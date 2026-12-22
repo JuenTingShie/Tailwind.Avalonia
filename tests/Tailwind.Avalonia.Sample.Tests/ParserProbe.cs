@@ -12,7 +12,7 @@ internal static class ParserProbe
         () => new Border(), () => new TextBlock(), () => new SelectableTextBlock(), () => new TextBox(), () => new Button(),
         () => new ContentControl(), () => new StackPanel(), () => new WrapPanel(), () => new Grid(), () => new Canvas(),
         () => new ScrollViewer(), () => new Image(), () => new global::Avalonia.Controls.Shapes.Path(), () => new Rectangle(),
-        () => new ThemeVariantScope(),
+        () => new ThemeVariantScope(), () => new FlexPanel(),
     ];
 
     /// <summary>Must run on the UI thread.</summary>

@@ -6,19 +6,19 @@ namespace Tailwind.Avalonia;
 
 public partial class Tw
 {
-    // Container utilities: flex-row/flex-col choose a panel's orientation and gap-*, gap-x-*, gap-y-*, space-x-* and
+    // Container utilities: flex-row/flex-col choose a panel's direction and gap-*, gap-x-*, gap-y-*, space-x-* and
     // space-y-* set the spacing between its children. Which Avalonia property carries the spacing depends on the
-    // panel (StackPanel.Spacing, WrapPanel.ItemSpacing/LineSpacing, Grid.ColumnSpacing/RowSpacing), so the values are
+    // panel (StackPanel.Spacing, WrapPanel.ItemSpacing/LineSpacing, Grid and FlexPanel ColumnSpacing/RowSpacing), so the values are
     // collected first and mapped once the element type is known.
     private sealed class LayoutState
     {
-        public Orientation? Orientation { get; set; }
+        public FlexDirection? Direction { get; set; }
 
         public double? GapX { get; set; }
 
         public double? GapY { get; set; }
 
-        public bool HasValues => Orientation is not null || GapX is not null || GapY is not null;
+        public bool HasValues => Direction is not null || GapX is not null || GapY is not null;
     }
 
     private static bool TryApplyLayoutToken(string token, LayoutState state)
@@ -31,10 +31,16 @@ public partial class Tw
         switch (token)
         {
             case "flex-row":
-                state.Orientation = Orientation.Horizontal;
+                state.Direction = FlexDirection.Row;
+                return true;
+            case "flex-row-reverse":
+                state.Direction = FlexDirection.RowReverse;
                 return true;
             case "flex-col":
-                state.Orientation = Orientation.Vertical;
+                state.Direction = FlexDirection.Column;
+                return true;
+            case "flex-col-reverse":
+                state.Direction = FlexDirection.ColumnReverse;
                 return true;
         }
 
@@ -85,11 +91,26 @@ public partial class Tw
 
     private static void AddLayoutValues(AvaloniaObject element, LayoutState state, Dictionary<string, object> values)
     {
-        var current = state.Orientation ?? GetCurrentOrientation(element);
-
-        if (state.Orientation is { } orientation)
+        Orientation? requested = state.Direction switch
         {
-            values["Orientation"] = orientation;
+            FlexDirection.Row => Orientation.Horizontal,
+            FlexDirection.Column => Orientation.Vertical,
+            _ => null,
+        };
+        var current = requested ?? GetCurrentOrientation(element);
+
+        if (state.Direction is { } direction)
+        {
+            // Only FlexPanel can reverse its children. Requesting a reversed Direction on any other element makes
+            // Tw.Class log its usual warning.
+            if (element is FlexPanel || requested is null)
+            {
+                values["Direction"] = direction;
+            }
+            else
+            {
+                values["Orientation"] = requested.Value;
+            }
         }
 
         if (state.GapX is null && state.GapY is null)
@@ -99,7 +120,7 @@ public partial class Tw
 
         switch (element)
         {
-            case Grid:
+            case Grid or FlexPanel:
                 SetIfPresent(values, "ColumnSpacing", state.GapX);
                 SetIfPresent(values, "RowSpacing", state.GapY);
                 break;

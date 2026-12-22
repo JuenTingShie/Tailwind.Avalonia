@@ -40,6 +40,8 @@ internal static class SampleCatalog
         Page("Layout",        "Scroll snap",               static () => new Layout.ScrollSnap()),
         Page("Layout",        "Self alignment",            static () => new Layout.SelfAlignment()),
         Page("Layout",        "Direction and gap",         static () => new Layout.FlexDirectionGap()),
+        Page("Layout",        "Flex container",            static () => new Layout.FlexContainer()),
+        Page("Layout",        "Flex items",                static () => new Layout.FlexItems()),
         Page("Layout",        "Position",                  static () => new Layout.Position()),
         Page("Layout",        "Grid",                      static () => new Layout.Grid()),
         Page("Layout",        "Object fit",                static () => new Layout.ObjectFit()),

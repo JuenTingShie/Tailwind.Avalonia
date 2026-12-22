@@ -1,0 +1,146 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Layout.FlexItems">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Flex items"
+        Intro="Utilities for how a child of a FlexPanel grows, shrinks, takes its initial size and is ordered."
+        Supported="These classes set the attached Flex properties and only have an effect on direct children of a FlexPanel. As in Tailwind, grow, shrink and basis-* win over flex-* in any class order. basis-* takes the spacing scale, a fraction, the container sizes 3xs to 7xl, or an arbitrary length or percentage. self-* sets Flex.AlignSelf inside a FlexPanel. The panel needs a bounded size on its main axis: inside a ScrollViewer or StackPanel that measures it without a limit, flex-&lt;number&gt; children collapse and a percentage basis makes Avalonia throw.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="flex-&lt;number&gt;" AxamlStyle="Flex.Grow: &lt;number&gt;, Flex.Shrink: 1, Flex.Basis: 0" />
+            <docs:UtilityReferenceRow ClassName="flex-1/2" AxamlStyle="Flex.Grow: 1, Flex.Shrink: 1, Flex.Basis: 50%" />
+            <docs:UtilityReferenceRow ClassName="flex-auto" AxamlStyle="Flex.Grow: 1, Flex.Shrink: 1, Flex.Basis: Auto" />
+            <docs:UtilityReferenceRow ClassName="flex-initial" AxamlStyle="Flex.Grow: 0, Flex.Shrink: 1, Flex.Basis: Auto" />
+            <docs:UtilityReferenceRow ClassName="flex-none" AxamlStyle="Flex.Grow: 0, Flex.Shrink: 0, Flex.Basis: Auto" />
+            <docs:UtilityReferenceRow ClassName="flex-[&lt;value&gt;]" AxamlStyle="the CSS flex shorthand, such as flex-[3_1_auto]" />
+            <docs:UtilityReferenceRow ClassName="grow" AxamlStyle="Flex.Grow: 1" />
+            <docs:UtilityReferenceRow ClassName="grow-&lt;number&gt;" AxamlStyle="Flex.Grow" />
+            <docs:UtilityReferenceRow ClassName="shrink" AxamlStyle="Flex.Shrink: 1" />
+            <docs:UtilityReferenceRow ClassName="shrink-&lt;number&gt;" AxamlStyle="Flex.Shrink" />
+            <docs:UtilityReferenceRow ClassName="basis-&lt;number&gt;" AxamlStyle="Flex.Basis on the spacing scale" />
+            <docs:UtilityReferenceRow ClassName="basis-1/3" AxamlStyle="Flex.Basis: 33.3%" />
+            <docs:UtilityReferenceRow ClassName="basis-full" AxamlStyle="Flex.Basis: 100%" />
+            <docs:UtilityReferenceRow ClassName="basis-auto" AxamlStyle="Flex.Basis: Auto" />
+            <docs:UtilityReferenceRow ClassName="basis-3xs" AxamlStyle="Flex.Basis: 256 (container sizes 3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="basis-[&lt;value&gt;]" AxamlStyle="Flex.Basis" />
+            <docs:UtilityReferenceRow ClassName="order-&lt;number&gt;" AxamlStyle="Flex.Order" />
+            <docs:UtilityReferenceRow ClassName="-order-&lt;number&gt;" AxamlStyle="Flex.Order, negated" />
+            <docs:UtilityReferenceRow ClassName="order-first" AxamlStyle="Flex.Order: -9999" />
+            <docs:UtilityReferenceRow ClassName="order-last" AxamlStyle="Flex.Order: 9999" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="flex-(&lt;custom-property&gt;) · grow-(&lt;custom-property&gt;) · shrink-(&lt;custom-property&gt;) · basis-(&lt;custom-property&gt;) · order-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Flex and grow"
+            Summary="Equal shares with flex-1, a double share with flex-2, and one growing child between fixed ones.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="20">
+                <FlexPanel
+                    tw:Tw.Class="w-72 gap-2 bg-slate-800">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="flex-1 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="flex-1" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="flex-1 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="flex-1" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="flex-2 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="flex-2" />
+                    </Border>
+                </FlexPanel>
+                <FlexPanel
+                    tw:Tw.Class="w-72 gap-2 bg-slate-800">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="flex-none w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="grow h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="grow" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="flex-none w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                </FlexPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Basis"
+            Summary="A quarter next to a child that takes the rest.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="20">
+                <FlexPanel
+                    tw:Tw.Class="w-72 gap-2 bg-slate-800">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="basis-1/4 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1/4" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="flex-1 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="flex-1" />
+                    </Border>
+                </FlexPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Order and self alignment"
+            Summary="The first child moves to the end; the second one is aligned on its own.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="20">
+                <FlexPanel
+                    tw:Tw.Class="w-72 h-20 gap-2 items-start bg-slate-800">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="order-last w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="self-end w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="2" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                </FlexPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
