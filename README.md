@@ -32,32 +32,32 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 ### Flexbox & Grid
 
-| Utility               | Implemented | Notes                                                                            |
-| --------------------- | :---------: | -------------------------------------------------------------------------------- |
-| flex-basis            |             | No Avalonia equivalent (StackPanel has no flex algorithm; use Grid star sizing)  |
-| flex-direction        |     ✅      | StackPanel orientation                                                           |
-| flex-wrap             |             | Use WrapPanel; there is no per-element property                                  |
-| flex                  |             | No Avalonia equivalent (use Grid star sizing)                                    |
-| flex-grow             |             | No Avalonia equivalent (use Grid star sizing)                                    |
-| flex-shrink           |             | No Avalonia equivalent                                                           |
-| order                 |             | No Avalonia equivalent                                                           |
-| grid-template-columns |     ✅      | All platforms                                                                    |
-| grid-column           |     ✅      | All platforms                                                                    |
-| grid-template-rows    |     ✅      | All platforms                                                                    |
-| grid-row              |     ✅      | All platforms                                                                    |
-| grid-auto-flow        |             | No Avalonia equivalent (Grid has no implicit tracks)                             |
-| grid-auto-columns     |             | No Avalonia equivalent (Grid has no implicit tracks)                             |
-| grid-auto-rows        |             | No Avalonia equivalent (Grid has no implicit tracks)                             |
-| gap                   |     ✅      | StackPanel, WrapPanel and Grid spacing                                           |
-| justify-content       |             | Container-level alignment is not available; use the *-self utilities on children |
-| justify-items         |             | Container-level alignment is not available; use the *-self utilities on children |
-| justify-self          |     ✅      | All platforms                                                                    |
-| align-content         |             | Container-level alignment is not available; use the *-self utilities on children |
-| align-items           |             | Container-level alignment is not available; use the *-self utilities on children |
-| align-self            |     ✅      | All platforms                                                                    |
-| place-content         |             | Container-level alignment is not available; use the *-self utilities on children |
-| place-items           |             | Container-level alignment is not available; use the *-self utilities on children |
-| place-self            |     ✅      | All platforms                                                                    |
+| Utility               | Implemented | Notes                                                                          |
+| --------------------- | :---------: | ------------------------------------------------------------------------------ |
+| flex-basis            |     ✅      | FlexPanel children (Flex.Basis); a percentage needs a bounded main axis        |
+| flex-direction        |     ✅      | StackPanel / WrapPanel orientation; FlexPanel also supports the -reverse forms |
+| flex-wrap             |     ✅      | FlexPanel only (WrapPanel always wraps); an exactly full line also wraps       |
+| flex                  |     ✅      | FlexPanel children; flex-<n> needs a bounded main axis                         |
+| flex-grow             |     ✅      | FlexPanel children (Flex.Grow)                                                 |
+| flex-shrink           |     ✅      | FlexPanel children (Flex.Shrink)                                               |
+| order                 |     ✅      | FlexPanel children (Flex.Order)                                                |
+| grid-template-columns |     ✅      | All platforms                                                                  |
+| grid-column           |     ✅      | All platforms                                                                  |
+| grid-template-rows    |     ✅      | All platforms                                                                  |
+| grid-row              |     ✅      | All platforms                                                                  |
+| grid-auto-flow        |             | No Avalonia equivalent (Grid has no implicit tracks)                           |
+| grid-auto-columns     |             | No Avalonia equivalent (Grid has no implicit tracks)                           |
+| grid-auto-rows        |             | No Avalonia equivalent (Grid has no implicit tracks)                           |
+| gap                   |     ✅      | StackPanel, WrapPanel, Grid and FlexPanel spacing                              |
+| justify-content       |     ➖      | Partial: FlexPanel only; no baseline or -safe values                           |
+| justify-items         |             | No Avalonia equivalent; use justify-self-* on the children                     |
+| justify-self          |     ✅      | HorizontalAlignment; no effect inside a FlexPanel, as in CSS                   |
+| align-content         |     ➖      | Partial: FlexPanel only; no baseline                                           |
+| align-items           |     ➖      | Partial: FlexPanel only; no baseline or -safe values                           |
+| align-self            |     ✅      | VerticalAlignment; Flex.AlignSelf inside a FlexPanel                           |
+| place-content         |     ➖      | Partial: FlexPanel only; no baseline or -safe values                           |
+| place-items           |             | No Avalonia equivalent; use place-self-* on the children                       |
+| place-self            |     ✅      | Both alignment properties; Flex.AlignSelf inside a FlexPanel                   |
 
 ### Spacing
 

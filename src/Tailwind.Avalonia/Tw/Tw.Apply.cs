@@ -48,6 +48,7 @@ public partial class Tw
         var hasBoxShadow = false;
         TransformState? transformState = null;
         LayoutState? layoutState = null;
+        FlexItemState? flexItemState = null;
         GradientState? gradientState = null;
         BackgroundImageState? backgroundImageState = null;
         RingState? ringState = null;
@@ -294,6 +295,11 @@ public partial class Tw
                 continue;
             }
 
+            if (TryApplyFlexItemToken(token, flexItemState ??= new FlexItemState()))
+            {
+                continue;
+            }
+
             if (transformState is null ? TryApplyTransformToken(token, transformState = new TransformState()) : TryApplyTransformToken(token, transformState))
             {
                 continue;
@@ -375,6 +381,12 @@ public partial class Tw
             if (TryParseKeywordUtility(token, out var keywordAssignments))
             {
                 keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
+
+                if (IsSelfAlignmentToken(token) && IsFlexItem(element))
+                {
+                    AddFlexSelfAlignment(token, keywordValues);
+                    continue;
+                }
 
                 foreach (var assignment in keywordAssignments)
                 {
@@ -578,6 +590,12 @@ public partial class Tw
         {
             keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
             AddLayoutValues(element, layout, keywordValues);
+        }
+
+        if (flexItemState is { HasValues: true } flexItem)
+        {
+            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
+            AddFlexItemValues(flexItem, keywordValues);
         }
 
         if (transformState is { } transform)
