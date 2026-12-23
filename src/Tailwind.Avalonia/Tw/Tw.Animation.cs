@@ -63,7 +63,7 @@ public partial class Tw
     {
         var current = element.GetValue(AnimationRunnerProperty);
 
-        if (current?.Name == name && (name is null || current.Timing == timing))
+        if (current is null ? name is null : current.Name == name && current.Timing == timing)
         {
             return;
         }
