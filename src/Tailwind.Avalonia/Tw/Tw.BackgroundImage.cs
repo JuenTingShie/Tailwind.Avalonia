@@ -122,13 +122,15 @@ public partial class Tw
 
     /// <summary>
     /// Creates the value for a background image, or returns null when no class sets one. An image that cannot be loaded
-    /// leaves a gradient of other classes or the <paramref name="color"/> visible.
+    /// leaves a gradient of other classes or the <paramref name="color"/> visible. On a mirrored element the brush is
+    /// mirrored once more.
     /// </summary>
     private static DeferredValue? CreateBackgroundValue(
         AvaloniaObject element,
         BackgroundState state,
         IBrush? color,
-        Func<Color> getCurrentColor)
+        Func<Color> getCurrentColor,
+        bool isMirrored)
     {
         var gradient = state.Gradient.ToGradient(getCurrentColor);
         var placement = state.Layers with { Images = new ValueList<CssImage>() };
@@ -137,20 +139,20 @@ public partial class Tw
         {
             var layers = state.Layers;
             return new DeferredValue(
-                (layers, state.Origin, gradient, SignatureOf(color)),
-                () => BuildBackgroundImages(element, layers, state.Origin) ?? BuildGradient() ?? color);
+                (layers, state.Origin, gradient, SignatureOf(color), isMirrored),
+                () => BuildBackgroundImages(element, layers, state.Origin, isMirrored) ?? BuildGradient() ?? color);
         }
 
         return state.Source == BackgroundSource.Gradient && gradient is not null
-            ? new DeferredValue((gradient, placement, state.Origin), BuildGradient)
+            ? new DeferredValue((gradient, placement, state.Origin, isMirrored), BuildGradient)
             : null;
 
         IBrush? BuildGradient() => gradient is null
             ? null
-            : BuildBackgroundImages(element, state.Layers with { Images = new ValueList<CssImage>(gradient) }, state.Origin);
+            : BuildBackgroundImages(element, state.Layers with { Images = new ValueList<CssImage>(gradient) }, state.Origin, isMirrored);
     }
 
-    private static IBrush? BuildBackgroundImages(AvaloniaObject element, ImageLayers layers, BackgroundOrigin origin)
+    private static IBrush? BuildBackgroundImages(AvaloniaObject element, ImageLayers layers, BackgroundOrigin origin, bool isMirrored)
     {
         var bitmaps = new Bitmap?[layers.Images.Count];
         var isEmpty = true;
@@ -167,20 +169,30 @@ public partial class Tw
 
         if (TryBuildPlainBrush(layers, origin, bitmaps, SizeOf(element)) is { } plain)
         {
-            return plain;
+            return isMirrored ? Mirror(plain) : plain;
         }
 
-        var painter = new BackgroundPainter(element, layers, origin, bitmaps);
+        var painter = new BackgroundPainter(element, layers, origin, bitmaps, isMirrored);
         var brush = new DrawingBrush { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
         brush.SetValue(BackgroundPainterProperty, painter);
         painter.Paint(brush);
+        return isMirrored ? Mirror(brush) : brush;
+    }
+
+    /// <summary>
+    /// Swaps left and right in a brush, so that it looks as intended on an element that Avalonia draws mirrored.
+    /// </summary>
+    private static Brush Mirror(Brush brush)
+    {
+        brush.Transform = new ScaleTransform(-1, 1);
+        brush.TransformOrigin = RelativePoint.Center;
         return brush;
     }
 
     /// <summary>
     /// Creates a brush of Avalonia itself when that can place the image. It needs no update when the element is resized.
     /// </summary>
-    private static IBrush? TryBuildPlainBrush(ImageLayers layers, BackgroundOrigin origin, Bitmap?[] bitmaps, Size size)
+    private static Brush? TryBuildPlainBrush(ImageLayers layers, BackgroundOrigin origin, Bitmap?[] bitmaps, Size size)
     {
         if (layers.Images.Count > 1 || origin != BackgroundOrigin.PaintedArea || !layers.SizeOf(0).IsKeyword)
         {
@@ -245,7 +257,8 @@ public partial class Tw
         AvaloniaObject element,
         ImageLayers layers,
         BackgroundOrigin origin,
-        Bitmap?[] bitmaps)
+        Bitmap?[] bitmaps,
+        bool isMirrored)
     {
         private (Rect Area, Rect Canvas)? _painted;
 
@@ -259,7 +272,7 @@ public partial class Tw
                 box = new Rect(0, 0, 1, 1);
             }
 
-            var border = ValueOf<Thickness>("BorderThickness");
+            var border = ThicknessOf("BorderThickness");
             var canvas = ValueOf<BackgroundSizing>(BackgroundSizingName) switch
             {
                 BackgroundSizing.OuterBorderEdge => box,
@@ -270,7 +283,7 @@ public partial class Tw
             {
                 BackgroundOrigin.Border => box,
                 BackgroundOrigin.Padding => box.Deflate(border),
-                BackgroundOrigin.Content => box.Deflate(border + ValueOf<Thickness>("Padding")),
+                BackgroundOrigin.Content => box.Deflate(border + ThicknessOf("Padding")),
                 _ => canvas,
             };
 
@@ -294,6 +307,13 @@ public partial class Tw
 
             brush.SourceRect = new RelativeRect(canvas, RelativeUnit.Absolute);
             brush.Drawing = drawings;
+        }
+
+        // As the user sees it, because the brush is mirrored after it has been painted.
+        private Thickness ThicknessOf(string propertyName)
+        {
+            var own = ValueOf<Thickness>(propertyName);
+            return isMirrored ? new Thickness(own.Right, own.Top, own.Left, own.Bottom) : own;
         }
 
         private T ValueOf<T>(string propertyName)

@@ -84,6 +84,24 @@ public partial class Tw
             new RotateFunction(new AxisRotation(AxisZ, RotateZDegrees)),
             new SkewFunction(SkewXDegrees, SkewYDegrees),
         ];
+
+        /// <summary>
+        /// The transform that looks the same where left and right are swapped. The origin and the projection are not part
+        /// of it.
+        /// </summary>
+        public TransformState Mirror() => this with
+        {
+            TranslateX = -TranslateX,
+            PartX = -PartX,
+            Rotation = Rotation.Mirror(),
+            RotateYDegrees = -RotateYDegrees,
+            RotateZDegrees = -RotateZDegrees,
+            SkewXDegrees = -SkewXDegrees,
+            SkewYDegrees = -SkewYDegrees,
+            Functions = Functions is { } functions
+                ? new ValueList<TransformFunction>([.. functions.Select(static function => function.Mirror())])
+                : null,
+        };
     }
 
     /// <summary>
@@ -102,6 +120,13 @@ public partial class Tw
         public static AxisRotation Around(Vector3D direction, double degrees) => direction is { X: 0, Y: 0 }
             ? new AxisRotation(AxisZ, degrees * Math.Sign(direction.Z))
             : new AxisRotation(Vector3D.Normalize(direction), degrees);
+
+        /// <summary>
+        /// The rotation that looks the same where left and right are swapped. Around the x axis nothing changes.
+        /// </summary>
+        public AxisRotation Mirror() => Axis.X == 0
+            ? this with { Degrees = -Degrees }
+            : this with { Axis = new Vector3D(Axis.X, -Axis.Y, -Axis.Z) };
     }
 
     private static readonly Vector3D AxisX = new(1, 0, 0);

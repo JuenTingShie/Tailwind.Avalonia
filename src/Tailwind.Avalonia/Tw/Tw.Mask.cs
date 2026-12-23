@@ -351,20 +351,23 @@ public partial class Tw
             size = new Size(1, 1);
         }
 
+        var isMirrored = element is Visual visual && IsDrawnMirrored(visual);
+
         return new DeferredValue(
-            (state, size),
+            (state, size, isMirrored),
             () =>
             {
                 var isImage = state.Source == MaskSource.Image;
                 var brushes = isImage ? BuildMaskImages(element, state, size) : BuildMaskGradients(state, size);
-                return brushes is { Count: > 0 } ? CombineMasks(brushes, size, state.AddsUp ?? isImage) : null;
+                var mask = brushes is { Count: > 0 } ? CombineMasks(brushes, size, state.AddsUp ?? isImage) : null;
+                return isMirrored && mask is not null ? Mirror(mask) : mask;
             });
     }
 
     /// <summary>
     /// Creates a brush for every gradient in use. As in CSS, one that is not valid takes the others with it.
     /// </summary>
-    private static List<IBrush> BuildMaskGradients(MaskState state, Size size)
+    private static List<Brush> BuildMaskGradients(MaskState state, Size size)
     {
         CssGradient?[] layers =
         [
@@ -380,7 +383,7 @@ public partial class Tw
         // In Tailwind a gradient without a class is there as well but hides nothing, so added up, nothing is hidden.
         return isInvalid || (state.AddsUp == true && layers.Contains(null))
             ? []
-            : layers.OfType<CssGradient>().Select(gradient => (IBrush)BuildGradientBrush(gradient, size)).ToList();
+            : layers.OfType<CssGradient>().Select(gradient => (Brush)BuildGradientBrush(gradient, size)).ToList();
 
         static CssGradient? Linear(MaskGradient gradient, double degrees) =>
             gradient.IsUsed ? gradient.WithShape(new LinearAngleShape(degrees)) : null;
@@ -391,7 +394,7 @@ public partial class Tw
     /// OpacityMask, so the others become the masks of nested drawings inside it. Masks that add up are drawn on top of each
     /// other.
     /// </summary>
-    private static IBrush CombineMasks(List<IBrush> brushes, Size size, bool addsUp)
+    private static Brush CombineMasks(List<Brush> brushes, Size size, bool addsUp)
     {
         if (brushes.Count == 1)
         {
@@ -416,13 +419,13 @@ public partial class Tw
 
         return DrawInBox(drawing, box);
 
-        Drawing Fill(IBrush brush) => new GeometryDrawing { Geometry = new RectangleGeometry(box), Brush = brush };
+        Drawing Fill(Brush brush) => new GeometryDrawing { Geometry = new RectangleGeometry(box), Brush = brush };
     }
 
-    private static List<IBrush> BuildMaskImages(AvaloniaObject element, MaskState state, Size size)
+    private static List<Brush> BuildMaskImages(AvaloniaObject element, MaskState state, Size size)
     {
         var box = new Rect(size);
-        var brushes = new List<IBrush>();
+        var brushes = new List<Brush>();
 
         for (var i = 0; i < state.Layers.Images.Count; i++)
         {

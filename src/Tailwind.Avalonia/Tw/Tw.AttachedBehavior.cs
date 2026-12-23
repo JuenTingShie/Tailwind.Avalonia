@@ -67,8 +67,8 @@ public partial class Tw
     }
 
     /// <summary>
-    /// The start of every class for a left, right, start or end side, without the dash before the value. Without one, a
-    /// border has its default width.
+    /// The start of every class that has a left and a right, without the dash before the value: those for one side, and
+    /// those that move, turn or paint something. Without a value, a border has its default width.
     /// </summary>
     private static readonly string[] SideUtilities = UtilityDescriptors.All
         .Where(static descriptor => IsSide(descriptor.Edge))
@@ -80,6 +80,8 @@ public partial class Tw
             .Where(static descriptor => descriptor.Edge is not (CornerRadiusEdge.All or CornerRadiusEdge.Top or CornerRadiusEdge.Bottom))
             .Select(static descriptor => descriptor.Prefix))
         .Concat(["left", "right", "inset-s", "inset-e"])
+        .Concat(["translate", "rotate", "skew", "transform", "origin", "animate", "object"])
+        .Concat(["bg", "mask", "drop-shadow"])
         .Select(static prefix => prefix.TrimEnd('-'))
         .ToArray();
 
