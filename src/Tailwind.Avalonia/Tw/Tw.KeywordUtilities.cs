@@ -135,17 +135,21 @@ public partial class Tw
         // Filters map to Visual.Effect. Effects are animatable objects that belong to the UI thread, so each element
         // gets its own instance created when the utility is applied. An element has a single Effect, so a blur and a
         // drop shadow on the same element replace each other and the last class wins.
-        void AddBlur(string token, double radius) =>
-            table[token] = [new KeywordAssignment("Effect", (Func<object>)(() => new BlurEffect { Radius = radius }))];
+        // backdrop-blur-* uses the same radii on Visual.BackdropEffect, which is separate, so it combines with both.
+        void AddBlur(string suffix, double radius)
+        {
+            table["blur-" + suffix] = [CreateBlur("Effect", radius)];
+            table["backdrop-blur-" + suffix] = [CreateBlur("BackdropEffect", radius)];
+        }
 
-        AddBlur("blur-none", 0);
-        AddBlur("blur-xs", 4);
-        AddBlur("blur-sm", 8);
-        AddBlur("blur-md", 12);
-        AddBlur("blur-lg", 16);
-        AddBlur("blur-xl", 24);
-        AddBlur("blur-2xl", 40);
-        AddBlur("blur-3xl", 64);
+        AddBlur("none", 0);
+        AddBlur("xs", 4);
+        AddBlur("sm", 8);
+        AddBlur("md", 12);
+        AddBlur("lg", 16);
+        AddBlur("xl", 24);
+        AddBlur("2xl", 40);
+        AddBlur("3xl", 64);
 
         void AddDropShadow(string token, double offsetY, double blurRadius, double opacity) =>
             table[token] =
@@ -214,6 +218,9 @@ public partial class Tw
         return table;
     }
 
+    private static KeywordAssignment CreateBlur(string propertyName, double radius) =>
+        new(propertyName, (Func<object>)(() => new BlurEffect { Radius = radius }));
+
     private static bool TryParseKeywordUtility(string token, out KeywordAssignment[] assignments)
     {
         if (KeywordUtilities.TryGetValue(token, out assignments!))
@@ -221,12 +228,14 @@ public partial class Tw
             return true;
         }
 
-        // blur-[<px>] takes an arbitrary radius.
-        if (token.StartsWith("blur-[", StringComparison.Ordinal) &&
-            TryParseArbitraryDouble(token["blur-".Length..], out var blurRadius) &&
+        // blur-[<px>] and backdrop-blur-[<px>] take an arbitrary radius.
+        var isBackdropBlur = token.StartsWith("backdrop-blur-[", StringComparison.Ordinal);
+
+        if ((isBackdropBlur || token.StartsWith("blur-[", StringComparison.Ordinal)) &&
+            TryParseArbitraryDouble(token[token.IndexOf('[')..], out var blurRadius) &&
             blurRadius >= 0)
         {
-            assignments = [new KeywordAssignment("Effect", (Func<object>)(() => new BlurEffect { Radius = blurRadius }))];
+            assignments = [CreateBlur(isBackdropBlur ? "BackdropEffect" : "Effect", blurRadius)];
             return true;
         }
 
