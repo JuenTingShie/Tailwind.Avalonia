@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia;
 
@@ -156,7 +157,7 @@ public partial class Tw
                     OffsetX = 0,
                     OffsetY = offsetY,
                     BlurRadius = ToAvaloniaBlurRadius(cssRadius),
-                    Color = Colors.Black,
+                    Color = AvaloniaColors.Black,
                     Opacity = opacity,
                 })),
             ];

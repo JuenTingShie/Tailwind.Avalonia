@@ -1,5 +1,7 @@
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
+using Tailwind.Avalonia.Colors;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -39,8 +41,8 @@ public class TwShapePaintTests
 
         Tw.SetClass(rect, "fill-none stroke-none");
 
-        Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(rect.Fill).Color);
-        Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(rect.Stroke).Color);
+        Assert.Equal(AvaloniaColors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(rect.Fill).Color);
+        Assert.Equal(AvaloniaColors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(rect.Stroke).Color);
 
         Tw.SetClass(rect, "");
 

@@ -1,3 +1,5 @@
+using Tailwind.Avalonia.Typography;
+
 namespace Tailwind.Avalonia.Tests;
 
 public class FontSizeScaleTests

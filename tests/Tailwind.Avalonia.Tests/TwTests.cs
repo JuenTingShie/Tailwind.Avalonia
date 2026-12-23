@@ -9,6 +9,8 @@ using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using Tailwind.Avalonia.Colors;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -397,7 +399,7 @@ public class TwTests
         Assert.Equal(blue700.R, background.R);
         Assert.Equal(blue700.G, background.G);
         Assert.Equal(blue700.B, background.B);
-        Assert.Equal(Colors.Transparent, borderBrush);
+        Assert.Equal(AvaloniaColors.Transparent, borderBrush);
         Assert.Equal((byte)64, foreground.A);
         Assert.Equal(orange800.R, foreground.R);
         Assert.Equal(orange800.G, foreground.G);

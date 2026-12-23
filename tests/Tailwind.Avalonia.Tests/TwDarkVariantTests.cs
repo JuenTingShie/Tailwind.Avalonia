@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Tailwind.Avalonia.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 

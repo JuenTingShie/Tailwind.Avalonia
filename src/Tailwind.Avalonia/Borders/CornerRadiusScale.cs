@@ -1,4 +1,4 @@
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Borders;
 
 internal static class CornerRadiusScale
 {

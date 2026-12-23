@@ -4,6 +4,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
+using Tailwind.Avalonia.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -72,7 +73,7 @@ public class TwV4ValueTests
         border.ApplyStyling();
         var ring = border.BoxShadow[0];
         Assert.Equal(2, ring.Spread);
-        Assert.Equal(Colors.Black, ring.Color);
+        Assert.Equal(AvaloniaColors.Black, ring.Color);
     }
 
     [Fact]

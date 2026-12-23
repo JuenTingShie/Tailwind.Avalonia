@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Tailwind.Avalonia.Spacing;
 
 namespace Tailwind.Avalonia;
 

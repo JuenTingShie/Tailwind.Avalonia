@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Tailwind.Avalonia.Colors;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -408,9 +410,9 @@ public class TwArbitraryValuesTests
         var borderBrush = Assert.IsType<SolidColorBrush>(border.BorderBrush).Color;
         var foreground = Assert.IsType<SolidColorBrush>(textBlock.Foreground).Color;
 
-        Assert.Equal(Colors.Red, background);
-        Assert.Equal(Colors.Lime, borderBrush);
-        Assert.Equal(Colors.Blue, foreground);
+        Assert.Equal(AvaloniaColors.Red, background);
+        Assert.Equal(AvaloniaColors.Lime, borderBrush);
+        Assert.Equal(AvaloniaColors.Blue, foreground);
     }
 
     [Fact]
@@ -426,14 +428,14 @@ public class TwArbitraryValuesTests
         var borderBrush = Assert.IsType<SolidColorBrush>(border.BorderBrush).Color;
 
         Assert.Equal((byte)255, background.A);
-        Assert.Equal(Colors.Red.R, background.R);
-        Assert.Equal(Colors.Red.G, background.G);
-        Assert.Equal(Colors.Red.B, background.B);
+        Assert.Equal(AvaloniaColors.Red.R, background.R);
+        Assert.Equal(AvaloniaColors.Red.G, background.G);
+        Assert.Equal(AvaloniaColors.Red.B, background.B);
 
         Assert.Equal((byte)128, borderBrush.A);
-        Assert.Equal(Colors.Lime.R, borderBrush.R);
-        Assert.Equal(Colors.Lime.G, borderBrush.G);
-        Assert.Equal(Colors.Lime.B, borderBrush.B);
+        Assert.Equal(AvaloniaColors.Lime.R, borderBrush.R);
+        Assert.Equal(AvaloniaColors.Lime.G, borderBrush.G);
+        Assert.Equal(AvaloniaColors.Lime.B, borderBrush.B);
     }
 
     [Fact]
@@ -448,9 +450,9 @@ public class TwArbitraryValuesTests
         var background = Assert.IsType<SolidColorBrush>(border.Background).Color;
 
         Assert.Equal((byte)128, background.A);
-        Assert.Equal(Colors.Red.R, background.R);
-        Assert.Equal(Colors.Red.G, background.G);
-        Assert.Equal(Colors.Red.B, background.B);
+        Assert.Equal(AvaloniaColors.Red.R, background.R);
+        Assert.Equal(AvaloniaColors.Red.G, background.G);
+        Assert.Equal(AvaloniaColors.Red.B, background.B);
     }
 
     [Fact]
@@ -470,15 +472,15 @@ public class TwArbitraryValuesTests
 
         // 75% opacity
         Assert.Equal((byte)191, background.A);
-        Assert.Equal(Colors.White.R, background.R);
-        Assert.Equal(Colors.White.G, background.G);
-        Assert.Equal(Colors.White.B, background.B);
+        Assert.Equal(AvaloniaColors.White.R, background.R);
+        Assert.Equal(AvaloniaColors.White.G, background.G);
+        Assert.Equal(AvaloniaColors.White.B, background.B);
 
         // 25% opacity
         Assert.Equal((byte)64, foreground.A);
-        Assert.Equal(Colors.Black.R, foreground.R);
-        Assert.Equal(Colors.Black.G, foreground.G);
-        Assert.Equal(Colors.Black.B, foreground.B);
+        Assert.Equal(AvaloniaColors.Black.R, foreground.R);
+        Assert.Equal(AvaloniaColors.Black.G, foreground.G);
+        Assert.Equal(AvaloniaColors.Black.B, foreground.B);
     }
 
     [Fact]
@@ -530,7 +532,7 @@ public class TwArbitraryValuesTests
 
         Assert.True(TailwindColorPalette.TryGetColor("blue-700", out var blue700));
         Assert.Equal(blue700, background);
-        Assert.Equal(Colors.White, foreground);
+        Assert.Equal(AvaloniaColors.White, foreground);
     }
 
     [Fact]
@@ -574,7 +576,7 @@ public class TwArbitraryValuesTests
         var background = Assert.IsType<SolidColorBrush>(border.Background).Color;
 
         // Should use the arbitrary value (red) as last value wins
-        Assert.Equal(Colors.Red, background);
+        Assert.Equal(AvaloniaColors.Red, background);
     }
 
     [Fact]
@@ -606,9 +608,9 @@ public class TwArbitraryValuesTests
         var borderBrush = Assert.IsType<SolidColorBrush>(border.BorderBrush).Color;
         var foreground = Assert.IsType<SolidColorBrush>(textBlock.Foreground).Color;
 
-        Assert.Equal(Colors.Red, background);
-        Assert.Equal(Colors.Lime, borderBrush);
-        Assert.Equal(Colors.Blue, foreground);
+        Assert.Equal(AvaloniaColors.Red, background);
+        Assert.Equal(AvaloniaColors.Lime, borderBrush);
+        Assert.Equal(AvaloniaColors.Blue, foreground);
     }
 
     [Fact]
@@ -628,9 +630,9 @@ public class TwArbitraryValuesTests
         var borderBrush = Assert.IsType<SolidColorBrush>(border.BorderBrush).Color;
         var foreground = Assert.IsType<SolidColorBrush>(textBlock.Foreground).Color;
 
-        Assert.Equal(Colors.Red, background);
-        Assert.Equal(Colors.Lime, borderBrush);
-        Assert.Equal(Colors.Blue, foreground);
+        Assert.Equal(AvaloniaColors.Red, background);
+        Assert.Equal(AvaloniaColors.Lime, borderBrush);
+        Assert.Equal(AvaloniaColors.Blue, foreground);
     }
 
     [Fact]
@@ -647,14 +649,14 @@ public class TwArbitraryValuesTests
         var borderBrush = Assert.IsType<SolidColorBrush>(border.BorderBrush).Color;
 
         Assert.Equal((byte)255, background.A);
-        Assert.Equal(Colors.Red.R, background.R);
-        Assert.Equal(Colors.Red.G, background.G);
-        Assert.Equal(Colors.Red.B, background.B);
+        Assert.Equal(AvaloniaColors.Red.R, background.R);
+        Assert.Equal(AvaloniaColors.Red.G, background.G);
+        Assert.Equal(AvaloniaColors.Red.B, background.B);
 
         Assert.Equal((byte)136, borderBrush.A);  // 0x88 = 136
-        Assert.Equal(Colors.Lime.R, borderBrush.R);
-        Assert.Equal(Colors.Lime.G, borderBrush.G);
-        Assert.Equal(Colors.Lime.B, borderBrush.B);
+        Assert.Equal(AvaloniaColors.Lime.R, borderBrush.R);
+        Assert.Equal(AvaloniaColors.Lime.G, borderBrush.G);
+        Assert.Equal(AvaloniaColors.Lime.B, borderBrush.B);
     }
 
     [Fact]
@@ -670,8 +672,8 @@ public class TwArbitraryValuesTests
         var background = Assert.IsType<SolidColorBrush>(border.Background).Color;
         var borderBrush = Assert.IsType<SolidColorBrush>(border.BorderBrush).Color;
 
-        Assert.Equal(Colors.White, background);
-        Assert.Equal(Colors.Black, borderBrush);
+        Assert.Equal(AvaloniaColors.White, background);
+        Assert.Equal(AvaloniaColors.Black, borderBrush);
     }
 
     [Fact]
@@ -685,7 +687,7 @@ public class TwArbitraryValuesTests
 
         var background = Assert.IsType<SolidColorBrush>(border.Background).Color;
 
-        Assert.Equal(Colors.Red, background);
+        Assert.Equal(AvaloniaColors.Red, background);
     }
 
     [Fact]
@@ -699,7 +701,7 @@ public class TwArbitraryValuesTests
 
         var background = Assert.IsType<SolidColorBrush>(border.Background).Color;
 
-        Assert.Equal(Colors.Red, background);
+        Assert.Equal(AvaloniaColors.Red, background);
     }
 
     [Fact]
@@ -713,7 +715,7 @@ public class TwArbitraryValuesTests
 
         var background = Assert.IsType<SolidColorBrush>(border.Background).Color;
 
-        Assert.Equal(Colors.Black, background);
+        Assert.Equal(AvaloniaColors.Black, background);
     }
 
     [Fact]
@@ -727,7 +729,7 @@ public class TwArbitraryValuesTests
 
         var foreground = Assert.IsType<SolidColorBrush>(textBlock.Foreground).Color;
 
-        Assert.Equal(Colors.Blue, foreground);
+        Assert.Equal(AvaloniaColors.Blue, foreground);
     }
 
     [Fact]
@@ -741,7 +743,7 @@ public class TwArbitraryValuesTests
 
         var borderBrush = Assert.IsType<SolidColorBrush>(border.BorderBrush).Color;
 
-        Assert.Equal(Colors.Lime, borderBrush);
+        Assert.Equal(AvaloniaColors.Lime, borderBrush);
     }
 
     [Fact]
@@ -756,9 +758,9 @@ public class TwArbitraryValuesTests
         var background = Assert.IsType<SolidColorBrush>(border.Background).Color;
 
         Assert.Equal((byte)128, background.A);
-        Assert.Equal(Colors.Red.R, background.R);
-        Assert.Equal(Colors.Red.G, background.G);
-        Assert.Equal(Colors.Red.B, background.B);
+        Assert.Equal(AvaloniaColors.Red.R, background.R);
+        Assert.Equal(AvaloniaColors.Red.G, background.G);
+        Assert.Equal(AvaloniaColors.Red.B, background.B);
     }
 
     [Fact]

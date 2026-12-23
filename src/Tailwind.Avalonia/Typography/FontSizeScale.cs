@@ -1,4 +1,4 @@
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Typography;
 
 internal static class FontSizeScale
 {
