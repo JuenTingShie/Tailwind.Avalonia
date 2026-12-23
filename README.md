@@ -345,6 +345,7 @@ Limits:
 - A value or binding set on the element itself wins over a variant for the same property. `Width="100"` with `hover:w-40` stays 100; write `w-25 hover:w-40` instead.
 - Themes draw some states on parts inside a control's template. Variants reach `PART_ContentPresenter` and `PART_BorderElement` (buttons, list items, text boxes), but not parts with other names, such as the box of a `CheckBox`.
 - A style added while the app is running can hide a variant's value until the element's state changes or it is attached again.
+
 ## License
 
 [MIT](https://github.com/JuenTingShie/Tailwind.Avalonia/blob/main/LICENSE). The license also applies to every earlier commit and version of this repository, including those published before the LICENSE file was added.
