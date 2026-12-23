@@ -1,17 +1,6 @@
 name: Test
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - '.editorconfig'
-      - '.github/workflows/test.yml'
-      - 'Tailwind.Avalonia.slnx'
-      - 'global.json'
-      - 'src/Tailwind.Avalonia/**'
-      - 'samples/**'
-      - 'tests/**'
   pull_request:
     branches:
       - main
@@ -24,6 +13,11 @@ on:
       - 'samples/**'
       - 'tests/**'
   workflow_dispatch:
+
+# A new commit makes the older run of the same pull request pointless. Manual runs never cancel each other.
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   style:
@@ -53,7 +47,6 @@ jobs:
         uses: actions/setup-dotnet@v6.0.0
         with:
           dotnet-version: 10.0.202
-          workloads: wasm-tools
 
       - name: Run tests
         run: dotnet test tests/Tailwind.Avalonia.Tests/Tailwind.Avalonia.Tests.csproj -c Release
