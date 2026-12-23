@@ -83,7 +83,7 @@ public class TextEffectRenderTests
         Assert.InRange(rows.Length, 6, 8);
     });
 
-    // The font asks for less room below the baseline and above the letters than these lines need.
+    // The lines lie outside the low bounds. Avalonia interrupts an overline at tall letters, so the text has none.
     [Theory]
     [InlineData("underline underline-offset-8")]
     [InlineData("underline underline-offset-8 decoration-dashed")]
@@ -91,9 +91,9 @@ public class TextEffectRenderTests
     [InlineData("overline")]
     public void A_Line_Is_Not_Cut_Off_At_The_Bounds(string classes) => RenderPlatformFixture.Run(() =>
     {
-        const string Classes = "antialiased text-black text-[20px] decoration-[#ff0000] decoration-4 ";
-        var rows = RowsWith(Render("HHH", Classes + classes).Frame, FrameSize, IsReddish);
-        var clippedRows = RowsWith(Render("HHH", Classes + classes + " overflow-hidden").Frame, FrameSize, IsReddish);
+        const string Classes = "antialiased text-black text-[20px] leading-[10px] decoration-[#ff0000] decoration-4 ";
+        var rows = RowsWith(Render("...", Classes + classes).Frame, FrameSize, IsReddish);
+        var clippedRows = RowsWith(Render("...", Classes + classes + " overflow-hidden").Frame, FrameSize, IsReddish);
 
         Assert.InRange(rows.Length, 4, 5);
         Assert.True(clippedRows.Length < rows.Length);
