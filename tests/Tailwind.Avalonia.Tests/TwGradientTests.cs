@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using AvaloniaColors = Avalonia.Media.Colors;
 
@@ -88,6 +89,19 @@ public class TwGradientTests
         Tw.SetClass(border, "bg-red-500 bg-linear-to-r from-white to-black");
 
         Assert.IsType<LinearGradientBrush>(border.Background);
+    }
+
+    // A Run is not a Visual and has no size.
+    [Theory]
+    [InlineData("bg-linear-45 from-white to-black")]
+    [InlineData("bg-linear-to-r from-white to-black bg-origin-padding bg-size-[10px]")]
+    public void SetClass_Works_On_A_Run(string classes)
+    {
+        var run = new Run("text");
+
+        Tw.SetClass(run, classes);
+
+        Assert.NotNull(run.Background);
     }
 
     [Fact]

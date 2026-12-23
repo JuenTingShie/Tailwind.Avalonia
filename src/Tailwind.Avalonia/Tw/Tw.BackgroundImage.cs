@@ -236,7 +236,7 @@ public partial class Tw
         };
     }
 
-    private static Size SizeOf(AvaloniaObject element) => element.GetValue(Visual.BoundsProperty).Size;
+    private static Size SizeOf(AvaloniaObject element) => element is Visual visual ? visual.Bounds.Size : default;
 
     /// <summary>
     /// Draws background images that Avalonia's own brushes cannot place.

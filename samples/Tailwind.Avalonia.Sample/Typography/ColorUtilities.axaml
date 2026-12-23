@@ -35,7 +35,7 @@
             <docs:UtilityReferenceRow ClassName="text-inherit" AxamlStyle="Foreground: the text color of the parent" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-(&lt;custom-property&gt;) · border-t-current · from-current · from-inherit" />
+            <docs:DocsGap Text="bg-(&lt;custom-property&gt;) · border-t-current" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

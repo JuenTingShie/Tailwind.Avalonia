@@ -67,12 +67,12 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
     /// <summary>
     /// Classes that make another class visible: ring-red-500 changes nothing until there is a ring. Tried in order, so
-    /// a class that works alone is described alone.
+    /// a class that works alone is described alone. The gradients are ones that need no extra stops between their colors.
     /// </summary>
     private static readonly string[] Companions =
     [
-        "", "ring-2", "underline", "shadow-lg", "inset-shadow-sm", "inset-ring-2", "text-shadow-lg", "transition", "flex-row",
-        "from-black to-white", "bg-linear-to-r from-black", "bg-linear-to-r from-black via-white to-black",
+        "", "ring-2", "underline", "shadow-lg", "inset-shadow-sm", "inset-ring-2", "text-shadow-lg", "drop-shadow-lg",
+        "transition", "flex-row", "from-black", "bg-linear-to-r/srgb from-black", "bg-linear-to-r/srgb from-black via-white to-black",
     ];
 
     private readonly TwWarningSink _warnings = new();
@@ -169,6 +169,11 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("-row-start", _) => $"Grid.Row=line {value} from the end",
             ("-col-end", _) => $"Grid.Column and Grid.ColumnSpan: up to line {value} from the end",
             ("-row-end", _) => $"Grid.Row and Grid.RowSpan: up to line {value} from the end",
+            ("bg", "none") => "takes back the gradient or image of an earlier class",
+            ("bg-origin", _) => $"places the gradient or image in the {value} box",
+            ("bg-repeat", "x" or "y") => $"repeats the image along the {value} axis",
+            ("bg-repeat", "round") => "stretches the image to repeat it a whole number of times",
+            ("bg-repeat", "space") => "repeats the image with space in between",
             ("text", "current" or "inherit") => "Foreground=text color of parent",
             (_, "current") when ColorTargetOf(utility) is { } target => $"{target}=text color",
             (_, "inherit") when ColorTargetOf(utility) is { } target => $"{target}=same color as parent",
@@ -186,7 +191,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
         "outline" => "outline color",
         "ring" or "inset-ring" or "shadow" or "inset-shadow" => "BoxShadow color",
         "stroke" => "Stroke",
-        "text-shadow" => "Effect color",
+        "text-shadow" or "drop-shadow" => "Effect color",
+        "from" or "via" or "to" => "gradient color",
         _ => null,
     };
 
