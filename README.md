@@ -2,6 +2,69 @@
 
 Tailwind-style utility classes for Avalonia, applied via `tw:Tw.Class="..."` on any `AvaloniaObject`.
 
+[Live sample](http://tailwind-avalonia.sating.cc/) · [Changelog](https://github.com/JuenTingShie/Tailwind.Avalonia/blob/main/CHANGELOG.md)
+
+## Versions
+
+The major version follows Avalonia.
+
+| Tailwind.Avalonia | Avalonia        | Tailwind CSS | .NET |
+| ----------------- | --------------- | ------------ | ---- |
+| 12.0.x            | 12.2.2 or later | v4.3         | 10   |
+
+## Installation
+
+The package is distributed through [GitHub Releases](https://github.com/JuenTingShie/Tailwind.Avalonia/releases), not nuget.org. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
+
+1. Download the `.nupkg` file from a release into a folder of your solution, such as `packages`.
+2. Add that folder as a package source in a `nuget.config` next to your solution. The source mapping makes sure `Tailwind.Avalonia` only ever comes from that folder:
+
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <configuration>
+     <packageSources>
+       <clear />
+       <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+       <add key="local" value="./packages" />
+     </packageSources>
+     <packageSourceMapping>
+       <packageSource key="nuget.org">
+         <package pattern="*" />
+       </packageSource>
+       <packageSource key="local">
+         <package pattern="Tailwind.Avalonia" />
+       </packageSource>
+     </packageSourceMapping>
+   </configuration>
+   ```
+
+3. Add the package to your project:
+
+   ```shell
+   dotnet add package Tailwind.Avalonia --version 12.0.0-preview.1
+   ```
+
+## Usage
+
+Add the namespace and set `tw:Tw.Class` on any control:
+
+```xml
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="MyApp.MainWindow">
+    <Border tw:Tw.Class="m-4 p-6 rounded-lg bg-slate-800 shadow-md">
+        <StackPanel tw:Tw.Class="flex-col gap-3">
+            <TextBlock tw:Tw.Class="text-xl font-bold text-white" Text="Hello" />
+            <Button tw:Tw.Class="bg-sky-600 hover:bg-sky-500 text-white" Content="Click me" />
+        </StackPanel>
+    </Border>
+</Window>
+```
+
+Classes that are not recognized, or that the control has no matching property for, are ignored and logged as a warning under the `Tailwind.Avalonia` log area.
+
 ## Utility coverage
 
 Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's utility sections. Checked = implemented in this library. The Notes column says how a utility maps to Avalonia and which platforms it works on (every implemented utility is built on core Avalonia properties, so desktop, Browser and mobile targets are all supported), or why a utility is not implemented: *No Avalonia equivalent* means the concept does not exist in Avalonia, *Not applicable* means it belongs to web-only layout, and *Feasible* / *Not implemented* mark utilities that could be added later.
@@ -272,3 +335,7 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 | screen readers (sr-only) |             | Not implemented: no Avalonia equivalent for visually hidden, screen-reader-only content |
 
 Additionally, `hover:`, `active:`, `focus:`, `focus-visible:`, `checked:`, `disabled:`, `first:`, `last:`, `odd:`, and `even:` variants are supported for the color (`bg-`, `text-`, `border-`) and `opacity-*` utilities above — see [CHANGELOG.md](CHANGELOG.md). `placeholder:text-<color>` sets PlaceholderForeground, and `selection:bg-<color>` / `selection:text-<color>` set SelectionBrush / SelectionForegroundBrush.
+
+## License
+
+[MIT](https://github.com/JuenTingShie/Tailwind.Avalonia/blob/main/LICENSE). The license also applies to every earlier commit and version of this repository, including those published before the LICENSE file was added.
