@@ -11,6 +11,9 @@ All notable changes to this project are documented in this file.
 - `inset-ring`, `inset-ring-<number>`, `inset-ring-[<px>]` and `inset-ring-<color>` draw a ring inside the element.
 - `shadow-current`, `inset-shadow-current`, `ring-current` and `inset-ring-current` use the text color.
 - Text shadows on `TextBlock`: `text-shadow-2xs` to `text-shadow-lg`, `text-shadow-none`, `text-shadow-<color>`, `text-shadow-current` and an opacity on the size (`text-shadow-lg/20`). They share the `Effect` property with `blur-*` and `drop-shadow-*`, so the last class wins. The `TextBlock` no longer clips to its bounds, so that the shadow is not cut off; `overflow-hidden` brings the clipping back.
+- `bg-clip-border`, `bg-clip-padding` and `bg-clip-text`. The last one paints `text-transparent` text with the background (`bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text text-transparent`).
+- Gradient masks: `mask-t-*`, `mask-r-*`, `mask-b-*`, `mask-l-*`, `mask-x-*`, `mask-y-*`, `mask-linear-*`, `mask-radial-*` and `mask-conic-*`, each with `from-*` and `to-*` stops (`mask-b-from-50%`, `mask-r-to-[80px]`). Masks on one element combine as in Tailwind. `mask-none` removes them.
+- Image masks: `mask-[url(avares://...)]` with `mask-auto`, `mask-cover`, `mask-contain`, `mask-size-[<value>]`, `mask-repeat`, `mask-repeat-x`, `mask-repeat-y`, `mask-no-repeat`, `mask-center` and the other positions, and `mask-position-[<value>]`.
 - `decoration-double`. As with text shadows, the `TextBlock` no longer clips to its bounds.
 - `antialiased` and `subpixel-antialiased`.
 - Track lists for `Grid`: `grid-cols-[200px_1fr]`, `grid-rows-[auto_minmax(100px,1fr)]`, `grid-cols-[repeat(2,100px)_1fr]`. A track is a length, `<n>fr`, `auto`, `max-content` or a `minmax()` whose maximum is `<n>fr` or `auto`. Unlike CSS, an `fr` track can become smaller than its content, and an `auto` track does not grow to fill space that is left over.

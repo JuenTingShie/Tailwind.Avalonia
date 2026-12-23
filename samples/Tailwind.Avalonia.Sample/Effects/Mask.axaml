@@ -1,0 +1,265 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Effects.Mask">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Mask"
+        Intro="Utilities that hide part of an element with a gradient or an image. They map to Avalonia&#x27;s Visual.OpacityMask."
+        Supported="A mask works on every control and also hides its children. mask-t-*, mask-r-*, mask-b-* and mask-l-* fade one edge, mask-x-* and mask-y-* two; mask-linear-&lt;deg&gt;, mask-radial-* and mask-conic-* cover the whole element. from-* and to-* say where the element starts to fade and where it is gone: a percentage, a number on the spacing scale or a length in brackets. Edges, radial and conic masks on one element combine, and only what all of them show stays visible. An angle and edges replace each other, as do gradients, an image and mask-none. mask-[url(avares://Assembly/Assets/file.png)] uses the opacity of an Avalonia resource; the size, repeat and position classes only apply to it. The mask follows the size of the element. transition-* does not animate it.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="mask-t-from-&lt;0-100&gt;% / mask-t-to-&lt;0-100&gt;%" AxamlStyle="fade towards the top" />
+            <docs:UtilityReferenceRow ClassName="mask-r-from-&lt;0-100&gt;%" AxamlStyle="fade towards the right" />
+            <docs:UtilityReferenceRow ClassName="mask-b-from-&lt;0-100&gt;%" AxamlStyle="fade towards the bottom" />
+            <docs:UtilityReferenceRow ClassName="mask-l-from-&lt;0-100&gt;%" AxamlStyle="fade towards the left" />
+            <docs:UtilityReferenceRow ClassName="mask-x-from-&lt;0-100&gt;%" AxamlStyle="fade towards the left and right" />
+            <docs:UtilityReferenceRow ClassName="mask-y-from-&lt;0-100&gt;%" AxamlStyle="fade towards the top and bottom" />
+            <docs:UtilityReferenceRow ClassName="mask-b-from-&lt;number&gt;" AxamlStyle="GradientStop.Offset, number × 4px" />
+            <docs:UtilityReferenceRow ClassName="mask-b-from-[&lt;px&gt;]" AxamlStyle="GradientStop.Offset, in pixels" />
+            <docs:UtilityReferenceRow ClassName="mask-b-from-&lt;color&gt;" AxamlStyle="GradientStop.Color; only its opacity matters" />
+            <docs:UtilityReferenceRow ClassName="mask-linear-&lt;deg&gt;" AxamlStyle="LinearGradientBrush at an angle" />
+            <docs:UtilityReferenceRow ClassName="-mask-linear-&lt;deg&gt;" AxamlStyle="LinearGradientBrush at a negative angle" />
+            <docs:UtilityReferenceRow ClassName="mask-linear-from-&lt;0-100&gt;%" AxamlStyle="first GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-linear-to-&lt;0-100&gt;%" AxamlStyle="last GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-from-&lt;0-100&gt;%" AxamlStyle="RadialGradientBrush, first GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-to-&lt;0-100&gt;%" AxamlStyle="RadialGradientBrush, last GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-circle / mask-ellipse" AxamlStyle="shape of the radial mask" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-closest-side / -closest-corner / -farthest-side / -farthest-corner" AxamlStyle="RadiusX and RadiusY" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-[50%_90%]" AxamlStyle="RadiusX and RadiusY; one length for a circle" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-at-top-left" AxamlStyle="RadialGradientBrush.Center; all nine positions" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-at-[30%_30%]" AxamlStyle="RadialGradientBrush.Center" />
+            <docs:UtilityReferenceRow ClassName="mask-conic-&lt;deg&gt;" AxamlStyle="ConicGradientBrush.Angle" />
+            <docs:UtilityReferenceRow ClassName="mask-conic-from-&lt;0-100&gt;%" AxamlStyle="ConicGradientBrush, first GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-conic-to-&lt;0-100&gt;%" AxamlStyle="ConicGradientBrush, last GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-[url(avares://...)]" AxamlStyle="ImageBrush.Source (avares:// resources only)" />
+            <docs:UtilityReferenceRow ClassName="mask-auto / mask-cover / mask-contain" AxamlStyle="size of the image" />
+            <docs:UtilityReferenceRow ClassName="mask-size-[50%_40px]" AxamlStyle="size of the image" />
+            <docs:UtilityReferenceRow ClassName="mask-repeat / mask-repeat-x / mask-repeat-y / mask-no-repeat" AxamlStyle="which axes the image repeats along" />
+            <docs:UtilityReferenceRow ClassName="mask-center / mask-top-left" AxamlStyle="position of the image; all nine positions" />
+            <docs:UtilityReferenceRow ClassName="mask-position-[10px_20px]" AxamlStyle="position of the image" />
+            <docs:UtilityReferenceRow ClassName="mask-none" AxamlStyle="no mask" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mask-[linear-gradient(black,transparent)] · mask-linear-[70deg,transparent_10%,black] · mask-repeat-round · mask-repeat-space · mask-add · mask-subtract · mask-exclude · mask-luminance · mask-clip-padding · mask-origin-padding" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Edges"
+            Summary="from-* is where the fade starts and to-* where it ends. The defaults are 0% and 100%.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-t-from-50% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-t-from-50%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-r-from-30% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-r-from-30%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-l-from-50% mask-l-to-90% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-l-from-50% mask-l-to-90%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-b-from-20% mask-b-to-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-b-from-20% mask-b-to-80%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-x-from-70% mask-x-to-90% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-x-from-70% mask-x-to-90%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-y-from-70% mask-y-to-90% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-y-from-70% mask-y-to-90%" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Angles"
+            Summary="0 degrees points up and larger angles turn clockwise.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-linear-50 mask-linear-from-60% mask-linear-to-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-linear-50 mask-linear-from-60% mask-linear-to-80%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="-mask-linear-50 mask-linear-from-60% mask-linear-to-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="-mask-linear-50 mask-linear-from-60% mask-linear-to-80%" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Radial and conic masks"
+            Summary="A radial mask is an ellipse around the center unless other classes change its shape, size or position.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-radial-from-40% mask-radial-to-70% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-radial-from-40% mask-radial-to-70%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-circle mask-radial-closest-side mask-radial-from-90% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-circle mask-radial-closest-side mask-radial-from-90%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-radial-[100%_100%] mask-radial-from-75% mask-radial-at-left bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-radial-[100%_100%] mask-radial-from-75% mask-radial-at-left" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-conic-from-75% mask-conic-to-75% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-conic-from-75% mask-conic-to-75%" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Combining masks"
+            Summary="Every mask hides a bit more.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-r-from-80% mask-b-from-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-r-from-80% mask-b-from-80%" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-b-from-50% mask-radial-[50%_90%] mask-radial-from-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-b-from-50% mask-radial-[50%_90%] mask-radial-from-80%" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Images"
+            Summary="The transparent parts of the image hide the element.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="repeats at its natural size" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-no-repeat mask-center bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-no-repeat mask-center" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-contain mask-no-repeat mask-right bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-contain mask-no-repeat mask-right" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-size-[32px] mask-repeat-x mask-center bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-size-[32px] mask-repeat-x mask-center" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

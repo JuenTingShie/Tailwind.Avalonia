@@ -75,12 +75,25 @@ public partial class Tw
             return true;
         }
 
+        if (!TryParseGradientColor(value, out var color))
+        {
+            return false;
+        }
+
+        stop.Color = color;
+        return true;
+    }
+
+    private static bool TryParseGradientColor(string value, out Color color)
+    {
+        color = default;
+
         if (!TryParseBrushUtility("bg-" + value, out var utility) || utility.Brush is not ISolidColorBrush solid)
         {
             return false;
         }
 
-        stop.Color = Color.FromArgb(
+        color = Color.FromArgb(
             (byte)Math.Round(solid.Color.A * solid.Opacity),
             solid.Color.R,
             solid.Color.G,

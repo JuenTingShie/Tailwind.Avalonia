@@ -15,6 +15,7 @@ public partial class Tw
     private sealed record ResolvedUtilities(
         Dictionary<string, object> Values,
         string? Animation,
+        MaskState Mask,
         AnimationTiming AnimationTiming,
         Outline? Outline,
         TextRenderingMode? FontSmoothing,
@@ -67,6 +68,8 @@ public partial class Tw
         FlexItemState? flexItemState = null;
         GradientState? gradientState = null;
         BackgroundImageState? backgroundImageState = null;
+        var clipsBackgroundToText = false;
+        var mask = new MaskState();
         ShadowState? shadowState = null;
         OutlineState? outlineState = null;
         ShadowLayers? textShadowState = null;
@@ -270,6 +273,23 @@ public partial class Tw
                 hasLineHeight = true;
                 lineHeightIsPaired = false;
                 lineHeightIsInherited = false;
+                continue;
+            }
+
+            if (TryParseBackgroundClipUtility(token, out var backgroundSizing))
+            {
+                clipsBackgroundToText = backgroundSizing is null;
+
+                if (backgroundSizing is { } sizing)
+                {
+                    values["BackgroundSizing"] = sizing;
+                }
+
+                continue;
+            }
+
+            if (TryApplyMaskToken(token, ref mask))
+            {
                 continue;
             }
 
@@ -615,6 +635,24 @@ public partial class Tw
                 () => TryBuildImageBrush(element, backgroundImage) ?? (fallback is DeferredValue deferred ? deferred.Create() : fallback));
         }
 
+        object? foregroundValue = hasForeground ? foreground : null;
+
+        // The background only shows inside the letters, where a text color covers it unless it is transparent.
+        if (clipsBackgroundToText)
+        {
+            if (backgroundValue is not null && foreground is ISolidColorBrush { Color.A: 0 } or ISolidColorBrush { Opacity: 0 })
+            {
+                foregroundValue = backgroundValue;
+            }
+
+            backgroundValue = null;
+        }
+
+        if (CreateMaskValue(element, mask) is { } opacityMask)
+        {
+            values[OpacityMaskName] = opacityMask;
+        }
+
         // w-full and h-full leave the size to layout and stretch the element inside its parent.
         if (hasWidth && widthFill)
         {
@@ -729,7 +767,7 @@ public partial class Tw
         Add("MaxHeight", hasMaxHeight, maxHeight);
         Add("FontSize", hasFontSize, Math.Max(fontSize, SmallestTextMetric));
         Add("Background", true, backgroundValue);
-        Add("Foreground", hasForeground, foreground);
+        Add("Foreground", true, foregroundValue);
         Add("BorderBrush", hasBorderBrush, borderBrush);
         Add("Opacity", hasOpacity, opacity);
         Add("TextAlignment", hasTextAlignment, textAlignment);
@@ -740,6 +778,7 @@ public partial class Tw
         return new ResolvedUtilities(
             values,
             animationName,
+            mask,
             TimingFrom(transitionState),
             outlineState?.Resolve(element, foreground),
             fontSmoothing,
