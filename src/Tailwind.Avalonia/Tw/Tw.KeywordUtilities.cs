@@ -126,6 +126,9 @@ public partial class Tw
 
         Add("whitespace-nowrap", "TextWrapping", TextWrapping.NoWrap);
         Add("whitespace-normal", "TextWrapping", TextWrapping.Wrap);
+        // Avalonia never collapses spaces or newlines, so the pre classes only choose whether the text wraps.
+        Add("whitespace-pre", "TextWrapping", TextWrapping.NoWrap);
+        Add("whitespace-pre-wrap", "TextWrapping", TextWrapping.Wrap);
 
         Add("overflow-hidden", "ClipToBounds", true);
         Add("overflow-clip", "ClipToBounds", true);

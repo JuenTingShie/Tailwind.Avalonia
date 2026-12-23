@@ -40,6 +40,39 @@ public class TwTextOverflowTests
         Assert.Equal(expected, textBlock.TextWrapping);
     }
 
+    [Theory]
+    [InlineData("whitespace-pre", TextWrapping.NoWrap)]
+    [InlineData("whitespace-pre-wrap", TextWrapping.Wrap)]
+    [InlineData("wrap-break-word", TextWrapping.Wrap)]
+    [InlineData("wrap-anywhere", TextWrapping.Wrap)]
+    [InlineData("wrap-normal", TextWrapping.WrapWithOverflow)]
+    [InlineData("wrap-normal wrap-break-word", TextWrapping.Wrap)]
+    [InlineData("wrap-break-word wrap-normal", TextWrapping.WrapWithOverflow)]
+    public void SetClass_Applies_White_Space_And_Overflow_Wrap(string classList, TextWrapping expected)
+    {
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(textBlock, classList);
+
+        Assert.Equal(expected, textBlock.TextWrapping);
+    }
+
+    [Theory]
+    [InlineData("whitespace-pre-wrap wrap-normal", TextWrapping.WrapWithOverflow)]
+    [InlineData("wrap-normal whitespace-pre-wrap", TextWrapping.WrapWithOverflow)]
+    [InlineData("line-clamp-2 wrap-normal", TextWrapping.WrapWithOverflow)]
+    [InlineData("whitespace-nowrap wrap-break-word", TextWrapping.NoWrap)]
+    [InlineData("wrap-break-word whitespace-pre", TextWrapping.NoWrap)]
+    [InlineData("truncate wrap-normal", TextWrapping.NoWrap)]
+    public void SetClass_Overflow_Wrap_Combines_With_White_Space_In_Any_Order(string classList, TextWrapping expected)
+    {
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(textBlock, classList);
+
+        Assert.Equal(expected, textBlock.TextWrapping);
+    }
+
     [Fact]
     public void SetClass_Later_Wrap_Overrides_Truncate_Wrapping()
     {
