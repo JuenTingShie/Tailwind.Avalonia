@@ -33,11 +33,11 @@ public class TwBoxShadowTests
         var second = border.BoxShadow[1];
 
         Assert.Equal(4d, first.OffsetY);
-        Assert.Equal(6d, first.Blur);
+        Assert.Equal(8.66, first.Blur, 2);
         Assert.Equal(-1d, first.Spread);
         Assert.Equal(Color.FromArgb(26, 0, 0, 0), first.Color);
         Assert.Equal(2d, second.OffsetY);
-        Assert.Equal(4d, second.Blur);
+        Assert.Equal(5.2, second.Blur, 2);
         Assert.Equal(-2d, second.Spread);
     }
 
@@ -51,7 +51,7 @@ public class TwBoxShadowTests
         var layer = border.BoxShadow[0];
 
         Assert.Equal(25d, layer.OffsetY);
-        Assert.Equal(50d, layer.Blur);
+        Assert.Equal(84.87, layer.Blur, 2);
         Assert.Equal(-12d, layer.Spread);
         Assert.Equal(Color.FromArgb(64, 0, 0, 0), layer.Color);
     }

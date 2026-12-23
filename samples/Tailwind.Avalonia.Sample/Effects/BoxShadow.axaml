@@ -8,21 +8,21 @@
         Section="Effects"
         Title="Box shadow"
         Intro="Utilities for adding an elevation shadow to an element. The shadow-* scale follows Tailwind v4 and maps onto Avalonia's BoxShadow property, so multi-layer shadows become multiple BoxShadow layers."
-        Supported="shadow-2xs, shadow-xs, shadow-sm, shadow-md, shadow-lg, shadow-xl, shadow-2xl, and shadow-none set BoxShadow on controls that expose it (Border and ContentPresenter). The last shadow class in the list wins, removing the class clears the shadow, and elements without a BoxShadow property ignore the token with a warning. The shadows are translucent black, so previews sit on a light surface to stay visible."
+        Supported="shadow-2xs, shadow-xs, shadow-sm, shadow-md, shadow-lg, shadow-xl, shadow-2xl, and shadow-none set BoxShadow on controls that expose it (Border and ContentPresenter). The last shadow class in the list wins, removing the class clears the shadow, and elements without a BoxShadow property ignore the token with a warning. The softness and offset match CSS on every screen. The BoxShadow values themselves differ from the CSS numbers, because Avalonia measures the blur differently and does not scale the offset on high-density screens. The shadows are translucent black, so previews sit on a light surface to stay visible."
         CollapsedRowCount="4"
         GapsBody="These shadow forms sit outside the current parser surface.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="shadow-2xs" AxamlStyle="&lt;Border BoxShadow=&quot;0 1 0 0 #0D000000&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="shadow-xs" AxamlStyle="&lt;Border BoxShadow=&quot;0 1 2 0 #0D000000&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="shadow-sm" AxamlStyle="&lt;Border BoxShadow=&quot;0 1 3 0 #1A000000, 0 1 2 -1 #1A000000&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="shadow-md" AxamlStyle="&lt;Border BoxShadow=&quot;0 4 6 -1 #1A000000, 0 2 4 -2 #1A000000&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="shadow-lg" AxamlStyle="&lt;Border BoxShadow=&quot;0 10 15 -3 #1A000000, 0 4 6 -4 #1A000000&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="shadow-xl" AxamlStyle="&lt;Border BoxShadow=&quot;0 20 25 -5 #1A000000, 0 8 10 -6 #1A000000&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="shadow-2xl" AxamlStyle="&lt;Border BoxShadow=&quot;0 25 50 -12 #40000000&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="shadow-2xs" AxamlStyle="BoxShadow, as soft as box-shadow: 0 1px" />
+            <docs:UtilityReferenceRow ClassName="shadow-xs" AxamlStyle="box-shadow: 0 1px 2px 0" />
+            <docs:UtilityReferenceRow ClassName="shadow-sm" AxamlStyle="box-shadow: 0 1px 3px 0, 0 1px 2px -1px" />
+            <docs:UtilityReferenceRow ClassName="shadow-md" AxamlStyle="box-shadow: 0 4px 6px -1px, 0 2px 4px -2px" />
+            <docs:UtilityReferenceRow ClassName="shadow-lg" AxamlStyle="box-shadow: 0 10px 15px -3px, 0 4px 6px -4px" />
+            <docs:UtilityReferenceRow ClassName="shadow-xl" AxamlStyle="box-shadow: 0 20px 25px -5px, 0 8px 10px -6px" />
+            <docs:UtilityReferenceRow ClassName="shadow-2xl" AxamlStyle="box-shadow: 0 25px 50px -12px" />
             <docs:UtilityReferenceRow ClassName="shadow-none" AxamlStyle="&lt;Border BoxShadow=&quot;none&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="inset-shadow-2xs" AxamlStyle="&lt;Border BoxShadow=&quot;inset 0 1 0 0 #0D000000&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="inset-shadow-xs" AxamlStyle="&lt;Border BoxShadow=&quot;inset 0 1 1 0 #0D000000&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="inset-shadow-sm" AxamlStyle="&lt;Border BoxShadow=&quot;inset 0 2 4 0 #0D000000&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-2xs" AxamlStyle="box-shadow: inset 0 1px" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-xs" AxamlStyle="box-shadow: inset 0 1px 1px" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-sm" AxamlStyle="box-shadow: inset 0 2px 4px" />
             <docs:UtilityReferenceRow ClassName="inset-shadow-none" AxamlStyle="removes the inset layer" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>

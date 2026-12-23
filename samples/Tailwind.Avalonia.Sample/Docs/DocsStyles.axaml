@@ -439,11 +439,21 @@
             Property="CornerRadius"
             Value="20" />
         <Setter
-            Property="ClipToBounds"
-            Value="True" />
-        <Setter
             Property="BoxShadow"
             Value="0 18 40 -20 #A6020617, 0 2 8 -3 #59020617" />
+    </Style>
+
+    <!-- Rounds the content inside the 1px border of a surface. Clipping on the
+         surface itself follows the outer edge, so the content would cover the
+         border in the corners. -->
+    <Style
+        Selector="Border.docs-surfaceClip">
+        <Setter
+            Property="CornerRadius"
+            Value="19" />
+        <Setter
+            Property="ClipToBounds"
+            Value="True" />
     </Style>
 
     <!-- Where a live preview sits inside a surface. -->
