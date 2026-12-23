@@ -3,6 +3,7 @@ using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
@@ -729,6 +730,10 @@ public partial class Tw
     /// itself for :pointerover, :pressed or :focus (FluentTheme gives a focused TextBox a 2px PART_BorderElement), which
     /// hides the value of the control.
     /// </summary>
+    /// <remarks>
+    /// The part is bound to the control instead of getting the value itself. The transitions are on the control, so only
+    /// its own property goes through the values in between; the part has none and would jump to the end.
+    /// </remarks>
     private sealed class TemplateParts : IDisposable
     {
         private static readonly (string Name, Type Type)[] KnownParts =
@@ -739,7 +744,12 @@ public partial class Tw
 
         private readonly TemplatedControl _control;
         private readonly Action _templateChanged;
-        private List<(Control Part, AppliedValues Values)>? _found;
+        private List<(Control Part, Dictionary<string, FollowedValue> Followed)>? _found;
+
+        /// <summary>
+        /// A property of a part that follows the control, with the value that the class list gave the control.
+        /// </summary>
+        private readonly record struct FollowedValue(object Value, IDisposable Binding);
 
         public TemplateParts(TemplatedControl control, Action templateChanged)
         {
@@ -760,21 +770,37 @@ public partial class Tw
                 _found = FindParts();
             }
 
-            foreach (var (part, values) in _found)
+            foreach (var (part, followed) in _found)
             {
                 foreach (var (propertyName, value) in changed)
                 {
-                    if (FindKeywordProperty(part.GetType(), propertyName) is not null)
-                    {
-                        values.Set(propertyName, value, asTrigger: true, reassert);
-                    }
+                    Follow(part, followed, propertyName, value, reassert);
                 }
 
-                foreach (var propertyName in values.Names.Where(name => !changed.ContainsKey(name)).ToArray())
+                foreach (var propertyName in followed.Keys.Where(name => !changed.ContainsKey(name)).ToArray())
                 {
-                    values.Release(propertyName);
+                    followed.Remove(propertyName, out var current);
+                    current.Binding.Dispose();
                 }
             }
+        }
+
+        private void Follow(Control part, Dictionary<string, FollowedValue> followed, string propertyName, object value, bool reassert)
+        {
+            var hasCurrent = followed.TryGetValue(propertyName, out var current);
+
+            if ((hasCurrent && !reassert && IsSameValue(current.Value, value)) ||
+                FindKeywordProperty(_control.GetType(), propertyName) is not { } source ||
+                FindKeywordProperty(part.GetType(), propertyName) is not { } target)
+            {
+                return;
+            }
+
+            // A new binding goes on top of styles that were applied in the meantime. The old one is taken out after it, so
+            // that the theme's value does not show in between.
+            var binding = part.Bind(target, _control.GetObservable(source), BindingPriority.StyleTrigger);
+            current.Binding?.Dispose();
+            followed[propertyName] = new FollowedValue(value, binding);
         }
 
         public void Dispose()
@@ -791,17 +817,21 @@ public partial class Tw
 
         private void Forget()
         {
-            _found?.ForEach(static part => part.Values.ReleaseAll());
+            foreach (var followed in _found?.SelectMany(static part => part.Followed.Values) ?? [])
+            {
+                followed.Binding.Dispose();
+            }
+
             _found = null;
         }
 
         // The exact type matters: a ScrollContentPresenter has the same name but is not what draws the control.
-        private List<(Control, AppliedValues)> FindParts() => _control
+        private List<(Control, Dictionary<string, FollowedValue>)> FindParts() => _control
             .GetVisualDescendants()
             .OfType<Control>()
             .Where(part => part.TemplatedParent == _control &&
                 Array.Exists(KnownParts, known => known.Name == part.Name && known.Type == part.GetType()))
-            .Select(part => (part, new AppliedValues(part)))
+            .Select(static part => (part, new Dictionary<string, FollowedValue>(StringComparer.Ordinal)))
             .ToList();
     }
 }
