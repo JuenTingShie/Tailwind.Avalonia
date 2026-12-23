@@ -43,7 +43,7 @@ public partial class Tw
         ["object-bottom-right"] = new(1, 1),
     };
 
-    private static readonly ConditionalWeakTable<Image, ObjectPositionHelper> ObjectPositionHelpers = new();
+    private static readonly ConditionalWeakTable<Image, ObjectPositionHelper> ObjectPositionHelpers = [];
 
     private static bool TryParseObjectPositionUtility(string token, out ObjectPosition position)
     {
@@ -362,17 +362,11 @@ public partial class Tw
                 return;
             }
 
-            if (watched is not null)
-            {
-                watched.Invalidated -= OnInnerInvalidated;
-            }
+            watched?.Invalidated -= OnInnerInvalidated;
 
             watched = drawing;
 
-            if (watched is not null)
-            {
-                watched.Invalidated += OnInnerInvalidated;
-            }
+            watched?.Invalidated += OnInnerInvalidated;
         }
 
         private void OnInnerInvalidated(object? sender, EventArgs e) => image.InvalidateVisual();

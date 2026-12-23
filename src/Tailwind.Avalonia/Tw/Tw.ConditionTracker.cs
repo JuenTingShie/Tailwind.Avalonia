@@ -70,10 +70,7 @@ public partial class Tw
             element.Classes.CollectionChanged -= OnClassesChanged;
             element.PropertyChanged -= OnPropertyChanged;
 
-            if (siblings is not null)
-            {
-                siblings.ChildIndexChanged -= OnChildIndexChanged;
-            }
+            siblings?.ChildIndexChanged -= OnChildIndexChanged;
 
             ForgetTheme();
         }
@@ -124,11 +121,8 @@ public partial class Tw
 
         private void ForgetTheme()
         {
-            if (themeSource is not null)
-            {
-                themeSource.ActualThemeVariantChanged -= OnThemeChanged;
-                themeSource = null;
-            }
+            themeSource?.ActualThemeVariantChanged -= OnThemeChanged;
+            themeSource = null;
 
             if (application is not null)
             {
@@ -152,18 +146,12 @@ public partial class Tw
 
         private void WatchSiblings()
         {
-            if (siblings is not null)
-            {
-                siblings.ChildIndexChanged -= OnChildIndexChanged;
-            }
+            siblings?.ChildIndexChanged -= OnChildIndexChanged;
 
             siblings = element.Parent as IChildIndexProvider;
             childIndex = siblings?.GetChildIndex(element) ?? -1;
 
-            if (siblings is not null)
-            {
-                siblings.ChildIndexChanged += OnChildIndexChanged;
-            }
+            siblings?.ChildIndexChanged += OnChildIndexChanged;
         }
 
         private void OnChildIndexChanged(object? sender, ChildIndexChangedEventArgs e)

@@ -1,5 +1,3 @@
-using Avalonia.Controls;
-
 namespace Tailwind.Avalonia;
 
 public partial class Tw

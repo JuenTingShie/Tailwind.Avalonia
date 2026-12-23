@@ -14,10 +14,7 @@ public partial class Tw
         ApplyClasses(element);
     }
 
-    private static void HandleFlowDirectionChanged(Visual visual, AvaloniaPropertyChangedEventArgs args)
-    {
-        ReapplyIfNeeded(visual);
-    }
+    private static void HandleFlowDirectionChanged(Visual visual, AvaloniaPropertyChangedEventArgs args) => ReapplyIfNeeded(visual);
 
     private static void HandleAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs args)
     {

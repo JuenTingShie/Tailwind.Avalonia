@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Layout;
 using Avalonia.Metadata;
 
 namespace Tailwind.Avalonia.Sample.Docs;

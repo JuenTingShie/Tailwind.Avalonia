@@ -34,7 +34,7 @@ internal sealed class RenderedFrame
     {
         get
         {
-            var start = y * stride + x * BytesPerPixel;
+            var start = (y * stride) + (x * BytesPerPixel);
             var (first, green, third) = (pixels[start], pixels[start + 1], pixels[start + 2]);
             return isBgra ? Color.FromRgb(third, green, first) : Color.FromRgb(first, green, third);
         }

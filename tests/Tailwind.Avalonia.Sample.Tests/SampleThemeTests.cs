@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
-using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -199,7 +198,7 @@ public class SampleThemeTests
         var alpha = above.A / 255d;
         return Color.FromRgb(Mix(above.R, below.R), Mix(above.G, below.G), Mix(above.B, below.B));
 
-        byte Mix(byte top, byte bottom) => (byte)Math.Round(top * alpha + bottom * (1 - alpha));
+        byte Mix(byte top, byte bottom) => (byte)Math.Round((top * alpha) + (bottom * (1 - alpha)));
     }
 
     // https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio
@@ -208,7 +207,7 @@ public class SampleThemeTests
         var (first, second) = (Luminance(a), Luminance(b));
         return (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
 
-        static double Luminance(Color color) => 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+        static double Luminance(Color color) => (0.2126 * Linear(color.R)) + (0.7152 * Linear(color.G)) + (0.0722 * Linear(color.B));
 
         static double Linear(byte channel)
         {

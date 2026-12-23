@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Logging;
@@ -667,12 +666,12 @@ public partial class Tw
             // Dash lengths are multiples of the line thickness. Dotted uses round caps so the dots are round.
             if (style == "dotted")
             {
-                decoration.StrokeDashArray = new AvaloniaList<double> { 0, 2 };
+                decoration.StrokeDashArray = [0, 2];
                 decoration.StrokeLineCap = PenLineCap.Round;
             }
             else if (style == "dashed")
             {
-                decoration.StrokeDashArray = new AvaloniaList<double> { 4, 3 };
+                decoration.StrokeDashArray = [4, 3];
             }
 
             decorations.Add(decoration);

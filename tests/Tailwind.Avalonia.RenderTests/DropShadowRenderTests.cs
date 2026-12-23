@@ -26,7 +26,7 @@ public class DropShadowRenderTests
         var frame = RenderBox(classes);
 
         // The CSS radius is the standard deviation, so one radius past the edge of the shadow 15.9% of it shows.
-        var expected = (byte)Math.Round(255 * (1 - 0.159 * opacity));
+        var expected = (byte)Math.Round(255 * (1 - (0.159 * opacity)));
         ColorAssert.Near(Color.FromRgb(expected, expected, expected).ToString(), frame[200, 300 + offsetY + cssRadius], tolerance: 2);
     });
 

@@ -3,7 +3,7 @@ namespace Tailwind.Avalonia;
 internal static class FontSizeScale
 {
     public static readonly (string Token, double Pixels)[] OrderedValues =
-    {
+    [
         ("xs", 12.0),
         ("sm", 14.0),
         ("base", 16.0),
@@ -17,7 +17,7 @@ internal static class FontSizeScale
         ("7xl", 72.0),
         ("8xl", 96.0),
         ("9xl", 128.0),
-    };
+    ];
 
     // Each v4 text-<size> also sets a line height (--text-<size>--line-height). Values in px; the 5xl and larger
     // sizes use a line height of 1 (the font size itself).

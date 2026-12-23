@@ -13,7 +13,7 @@ namespace Tailwind.Avalonia.PlatformTests;
 /// </summary>
 public sealed class HeadlessPlatformFixture : IDisposable
 {
-    private static readonly object RunLock = new();
+    private static readonly Lock RunLock = new();
 
     private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(HeadlessAppEntry));
 

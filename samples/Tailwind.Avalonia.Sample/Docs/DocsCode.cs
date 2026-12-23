@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.LogicalTree;
 
 namespace Tailwind.Avalonia.Sample.Docs;

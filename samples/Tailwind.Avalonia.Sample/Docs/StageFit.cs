@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -21,19 +20,13 @@ public class StageFit : Decorator
         base.OnAttachedToVisualTree(e);
         scroller = this.FindAncestorOfType<ScrollViewer>();
 
-        if (scroller is not null)
-        {
-            scroller.PropertyChanged += OnScrollerPropertyChanged;
-        }
+        scroller?.PropertyChanged += OnScrollerPropertyChanged;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (scroller is not null)
-        {
-            scroller.PropertyChanged -= OnScrollerPropertyChanged;
-            scroller = null;
-        }
+        scroller?.PropertyChanged -= OnScrollerPropertyChanged;
+        scroller = null;
 
         base.OnDetachedFromVisualTree(e);
     }
@@ -89,7 +82,7 @@ public class StageFit : Decorator
 
             var fixedWidth = false;
 
-            for (Visual? current = visual; current is not null && !ReferenceEquals(current, root.GetVisualParent()); current = current.GetVisualParent())
+            for (var current = visual; current is not null && !ReferenceEquals(current, root.GetVisualParent()); current = current.GetVisualParent())
             {
                 if (current is Layoutable { Width: > 0 } || current is ScrollViewer)
                 {
