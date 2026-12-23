@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
 - Shadow colors: `shadow-<color>`, `inset-shadow-<color>` and an opacity on the size (`shadow-lg/50`, `inset-shadow-sm/20`).
 - `inset-ring`, `inset-ring-<number>`, `inset-ring-[<px>]` and `inset-ring-<color>` draw a ring inside the element.
 - `shadow-current`, `inset-shadow-current`, `ring-current` and `inset-ring-current` use the text color.
+- Outlines: `outline`, `outline-<number>`, `outline-[<px>]`, `outline-<color>`, `outline-offset-<number>` and the styles `outline-solid`, `outline-dashed`, `outline-dotted`, `outline-double`, `outline-none` and `outline-hidden`. An outline width or style also replaces the focus adorner of the theme.
 
 ### Fixed
 
