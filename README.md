@@ -218,7 +218,7 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 | Utility               | Implemented | Notes                                                                     |
 | --------------------- | :---------: | ------------------------------------------------------------------------- |
-| box-shadow            |     ✅      | All platforms                                                             |
+| box-shadow            |     ✅      | As soft and as far offset as in CSS on every screen density               |
 | inset-shadow          |     ✅      | All platforms                                                             |
 | ring                  |     ✅      | ring-<number>, ring-[<px>], ring-<color>; default color currentColor (v4) |
 | text-shadow           |             | No Avalonia equivalent                                                    |

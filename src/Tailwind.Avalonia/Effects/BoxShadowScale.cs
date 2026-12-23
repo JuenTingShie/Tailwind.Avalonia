@@ -7,6 +7,12 @@ namespace Tailwind.Avalonia.Effects;
 /// </summary>
 internal static class BoxShadowScale
 {
+    /// <summary>
+    /// The smallest Avalonia blur that still blurs. The renderer skips the blur at 0, so a CSS blur of 1px needs a value
+    /// just above it.
+    /// </summary>
+    private const double MinimumBlur = 0.01;
+
     public static bool TryGetShadows(string token, out BoxShadows shadows)
     {
         switch (token)
@@ -87,8 +93,15 @@ internal static class BoxShadowScale
     {
         OffsetX = offsetX,
         OffsetY = offsetY,
-        Blur = blur,
+        Blur = ToAvaloniaBlur(blur),
         Spread = spread,
         Color = Color.FromArgb((byte)Math.Round(255 * opacity, MidpointRounding.AwayFromZero), 0, 0, 0),
     };
+
+    /// <summary>
+    /// Converts a CSS box-shadow blur to the Avalonia blur that looks the same. The standard deviation is half the blur
+    /// in CSS, but 0.288675 * blur + 0.5 in Avalonia's Skia renderer (SkBlurRadiusToSigma).
+    /// </summary>
+    private static double ToAvaloniaBlur(double cssBlur) =>
+        cssBlur <= 0 ? 0 : Math.Max(MinimumBlur, ((cssBlur / 2) - 0.5) / 0.288675);
 }

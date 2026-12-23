@@ -667,7 +667,7 @@ public partial class Tw
         Add("Foreground", hasForeground, foreground);
         Add("BorderBrush", hasBorderBrush, borderBrush);
         Add("Opacity", hasOpacity, opacity);
-        Add("BoxShadow", hasBoxShadow, boxShadow);
+        Add("BoxShadow", hasBoxShadow, ScaleShadowOffsets(boxShadow, RenderScalingOf(element)));
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));
         Add("LineHeight", hasLineHeight, lineHeight.Resolve(effectiveFontSize));

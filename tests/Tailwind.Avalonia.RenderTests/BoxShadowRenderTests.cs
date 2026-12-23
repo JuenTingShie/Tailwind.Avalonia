@@ -36,6 +36,55 @@ public class BoxShadowRenderTests
         Assert.True(extraLarge[100, 162].R < large[100, 162].R);
     });
 
+    // The expected values are the red channel of the same CSS box-shadow in Edge: 0, 2, 10 and 20px below the box.
+    [Theory]
+    [InlineData("shadow-2xs", 214, 226, 226, 226)]
+    [InlineData("shadow-sm", 205, 223, 226, 226)]
+    [InlineData("shadow-md", 200, 210, 226, 226)]
+    [InlineData("shadow-lg", 198, 205, 218, 226)]
+    [InlineData("shadow-xl", 192, 197, 211, 218)]
+    [InlineData("shadow-2xl", 192, 194, 199, 207)]
+    public void Looks_Like_The_Css_Shadow_At_Every_Pixel_Density(
+        string classes,
+        int at0,
+        int at2,
+        int at10,
+        int at20) => RenderPlatformFixture.Run(() =>
+    {
+        foreach (var scaling in new[] { 1, 3 })
+        {
+            // A 96x96 white box from (72,72) to (168,168) on slate-200, as on the sample page.
+            var box = new Border { Width = 96, Height = 96, Background = Brushes.White, CornerRadius = new(8) };
+            Tw.SetClass(box, classes);
+            Canvas.SetLeft(box, 72);
+            Canvas.SetTop(box, 72);
+            var canvas = new Canvas { Background = Brush.Parse("#e2e8f0"), Children = { box } };
+
+            var frame = RenderPlatformFixture.Render(canvas, 240, 240, scaling);
+
+            foreach (var (distance, expected) in new[] { (0, at0), (2, at2), (10, at10), (20, at20) })
+            {
+                var actual = frame[120 * scaling, ((168 + distance) * scaling) + (scaling / 2)].R;
+                Assert.True(
+                    Math.Abs(expected - actual) <= 3,
+                    $"{classes} at scaling {scaling}, {distance}px below the box: expected about {expected}, but got {actual}.");
+            }
+        }
+    });
+
+    [Fact]
+    public void Inset_Shadow_Is_Visible_At_A_High_Pixel_Density() => RenderPlatformFixture.Run(() =>
+    {
+        var box = new Border { Width = 100, Height = 100, Background = Brushes.White };
+        Tw.SetClass(box, "inset-shadow-2xs");
+
+        var frame = RenderPlatformFixture.Render(new Canvas { Children = { box } }, 100, 100, scaling: 3);
+
+        // The line is 1px high, which is three device pixels.
+        ColorAssert.Near("#f2f2f2", frame[150, 2], tolerance: 2);
+        ColorAssert.Near("#ffffff", frame[150, 4], tolerance: 2);
+    });
+
     [Fact]
     public void Shadow_None_Draws_Nothing() => RenderPlatformFixture.Run(() =>
         ColorAssert.Near("#ffffff", RenderBox("shadow-xl shadow-none")[100, 155], tolerance: 0));
