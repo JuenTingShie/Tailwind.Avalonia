@@ -83,6 +83,7 @@ public partial class Tw
         private readonly Dictionary<string, string[]> _propertiesByVariantClass = new(StringComparer.Ordinal);
 
         private ClassToken[] _tokens = [];
+        private MaskState _mask;
         private ConditionTracker? _tracker;
         private TemplateParts? _parts;
         private UpdateReason _pending;
@@ -162,11 +163,11 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Fits a gradient at an angle to the size of the element, now and whenever that changes.
+        /// Fits a gradient at an angle and a mask to the size of the element, now and whenever that changes.
         /// </summary>
         private void WatchBounds()
         {
-            var isNeeded = element is Visual && FitGradient();
+            var isNeeded = element is Visual && (FitGradient() | _mask.Source != MaskSource.None);
 
             if (isNeeded == _isWatchingBounds)
             {
@@ -190,6 +191,7 @@ public partial class Tw
             if (e.Property == Visual.BoundsProperty)
             {
                 FitGradient();
+                FitMask();
             }
         }
 
@@ -203,6 +205,17 @@ public partial class Tw
 
             FitGradientAngle(brush, degrees, element.GetValue(Visual.BoundsProperty).Size);
             return true;
+        }
+
+        // The new mask replaces the old one, because Avalonia does not notice changes inside an OpacityMask.
+        private void FitMask()
+        {
+            // One that could not be created has already been reported and does not fail because of the size. The brush
+            // goes in as it is, since a deferred value would be kept for every size the element has had.
+            if (_values.Contains(OpacityMaskName) && CreateMaskValue(element, _mask)?.Create() is { } mask)
+            {
+                WriteOne(OpacityMaskName, new Dictionary<string, object> { [OpacityMaskName] = mask }, reassert: false);
+            }
         }
 
         private void UpdateCore(UpdateReason reason)
@@ -234,6 +247,7 @@ public partial class Tw
             ReleaseScrollOverrides(element);
             Write(resolved.Values, reassert);
             ApplyScrollOverrides(element);
+            _mask = resolved.Mask;
             WatchTopLevel();
             WatchBounds();
 

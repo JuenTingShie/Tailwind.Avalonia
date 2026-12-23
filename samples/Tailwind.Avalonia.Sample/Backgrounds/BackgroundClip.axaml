@@ -1,0 +1,72 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Backgrounds.BackgroundClip">
+    <docs:DocsPage
+        Section="Backgrounds"
+        Title="Background clip"
+        Intro="Utilities for how far the background of an element reaches. They map to Avalonia&#x27;s BackgroundSizing, and bg-clip-text to the Foreground."
+        Supported="bg-clip-border draws the background under the border as well, and bg-clip-padding stops it at the inner edge of the border. The difference shows when the border is translucent. Without a class, Avalonia stops in the middle of the border, while CSS draws under all of it. bg-clip-text gives the letters the background as their color. Put it on a control with text, such as a TextBlock, and add text-transparent, because any other text color covers the background as in CSS. Unlike CSS, a gradient spans each line of text and not the whole element.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="bg-clip-border" AxamlStyle="BackgroundSizing: OuterBorderEdge" />
+            <docs:UtilityReferenceRow ClassName="bg-clip-padding" AxamlStyle="BackgroundSizing: InnerBorderEdge" />
+            <docs:UtilityReferenceRow ClassName="bg-clip-text" AxamlStyle="Foreground: the background brush, with text-transparent" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="bg-clip-content" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Border and padding"
+            Summary="The border is half transparent, so the background under it shows through.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-clip-border bg-indigo-500 border-8 border-amber-400/50 w-48 h-24 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-clip-border" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-clip-padding bg-indigo-500 border-8 border-amber-400/50 w-48 h-24 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-clip-padding" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Text"
+            Summary="The gradient is visible in the letters only.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="16">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text text-transparent text-5xl/16 font-extrabold"
+                        Text="Hello world" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="bg-linear-45 from-sky-500 to-emerald-400 bg-clip-text text-transparent text-3xl/10 font-bold"
+                        Text="At an angle" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

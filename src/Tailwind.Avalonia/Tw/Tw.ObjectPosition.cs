@@ -72,11 +72,26 @@ public partial class Tw
         Vertical,
     }
 
-    private readonly record struct PositionComponent(PositionAxis Axis, double Fraction);
+    private readonly record struct PositionComponent(PositionAxis Axis, double Fraction, double Pixels = 0);
 
     private static bool TryParseObjectPositionValue(string value, out ObjectPosition position)
     {
         position = default;
+
+        // An alignment has no place for a length.
+        if (!TryParsePositionPair(value, out var horizontal, out var vertical) || horizontal.Pixels != 0 || vertical.Pixels != 0)
+        {
+            return false;
+        }
+
+        position = new ObjectPosition(horizontal.Fraction, vertical.Fraction);
+        return true;
+    }
+
+    private static bool TryParsePositionPair(string value, out PositionComponent horizontal, out PositionComponent vertical)
+    {
+        horizontal = default;
+        vertical = default;
 
         var parts = value.Split('_', StringSplitOptions.RemoveEmptyEntries);
 
@@ -86,8 +101,6 @@ public partial class Tw
         }
 
         var center = new PositionComponent(PositionAxis.Either, 0.5);
-        PositionComponent horizontal;
-        PositionComponent vertical;
 
         if (parts.Length == 1)
         {
@@ -107,13 +120,7 @@ public partial class Tw
                 : (first, second);
         }
 
-        if (horizontal.Axis == PositionAxis.Vertical || vertical.Axis == PositionAxis.Horizontal)
-        {
-            return false;
-        }
-
-        position = new ObjectPosition(horizontal.Fraction, vertical.Fraction);
-        return true;
+        return horizontal.Axis != PositionAxis.Vertical && vertical.Axis != PositionAxis.Horizontal;
     }
 
     private static bool TryParsePositionComponent(string text, out PositionComponent component)
@@ -134,6 +141,12 @@ public partial class Tw
             double.IsFinite(percent))
         {
             component = new(PositionAxis.Either, percent / 100.0);
+            return true;
+        }
+
+        if (TryParseArbitraryDouble($"[{text}]", out var pixels))
+        {
+            component = new(PositionAxis.Either, 0, pixels);
             return true;
         }
 

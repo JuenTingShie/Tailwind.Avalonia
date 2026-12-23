@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -65,40 +67,82 @@ public partial class Tw
         }
     }
 
+    /// <summary>
+    /// Parses bg-clip-*. The sizing is null for bg-clip-text, which moves the background into the Foreground.
+    /// </summary>
+    private static bool TryParseBackgroundClipUtility(string token, out BackgroundSizing? sizing)
+    {
+        sizing = token switch
+        {
+            "bg-clip-border" => BackgroundSizing.OuterBorderEdge,
+            "bg-clip-padding" => BackgroundSizing.InnerBorderEdge,
+            _ => null,
+        };
+
+        return sizing is not null || token == "bg-clip-text";
+    }
+
     private static IBrush? TryBuildImageBrush(AvaloniaObject element, BackgroundImageState state)
     {
+        if (!TryLoadImage(element, state.Url, "background", out var bitmap))
+        {
+            return null;
+        }
+
+        var brush = new ImageBrush(bitmap)
+        {
+            Stretch = state.Stretch,
+            AlignmentX = state.AlignmentX,
+            AlignmentY = state.AlignmentY,
+        };
+
+        // Tiling only makes sense at the image's natural size; a stretched image already fills the element.
+        if (state.Repeat && state.Stretch == Stretch.None)
+        {
+            brush.TileMode = TileMode.Tile;
+            brush.DestinationRect = new RelativeRect(0, 0, bitmap.Size.Width, bitmap.Size.Height, RelativeUnit.Absolute);
+        }
+
+        return brush;
+    }
+
+    /// <summary>
+    /// Images that a brush still uses, by URL, so that a mask is not decoded again for every size of its element.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, WeakReference<Bitmap>> LoadedImages = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Loads an avares:// image, or logs why that is not possible.
+    /// </summary>
+    private static bool TryLoadImage(AvaloniaObject element, string? url, string purpose, [NotNullWhen(true)] out Bitmap? bitmap)
+    {
+        if (url is not null && LoadedImages.TryGetValue(url, out var loaded) && loaded.TryGetTarget(out bitmap))
+        {
+            return true;
+        }
+
         try
         {
-            if (!Uri.TryCreate(state.Url, UriKind.Absolute, out var uri) || uri.Scheme != "avares")
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "avares")
             {
-                throw new InvalidOperationException($"'{state.Url}' is not an avares:// resource URI.");
+                throw new InvalidOperationException($"'{url}' is not an avares:// resource URI.");
             }
 
-            var bitmap = new Bitmap(AssetLoader.Open(uri));
-            var brush = new ImageBrush(bitmap)
-            {
-                Stretch = state.Stretch,
-                AlignmentX = state.AlignmentX,
-                AlignmentY = state.AlignmentY,
-            };
-
-            // Tiling only makes sense at the image's natural size; a stretched image already fills the element.
-            if (state.Repeat && state.Stretch == Stretch.None)
-            {
-                brush.TileMode = TileMode.Tile;
-                brush.DestinationRect = new RelativeRect(0, 0, bitmap.Size.Width, bitmap.Size.Height, RelativeUnit.Absolute);
-            }
-
-            return brush;
+            using var stream = AssetLoader.Open(uri);
+            bitmap = new Bitmap(stream);
+            LoadedImages[url] = new WeakReference<Bitmap>(bitmap);
+            return true;
         }
         catch (Exception exception) when (exception is InvalidOperationException or IOException or ArgumentException or UriFormatException)
         {
             global::Avalonia.Logging.Logger.TryGet(global::Avalonia.Logging.LogEventLevel.Warning, LogArea)?.Log(
                 element,
-                "Tw.Class could not load the background image '{Url}' ({Reason}); the utility was ignored.",
-                state.Url,
+                "Tw.Class could not load the {Purpose} image '{Url}' ({Reason}); the utility was ignored.",
+                purpose,
+                url,
                 exception.Message);
-            return null;
+            bitmap = null;
+            return false;
         }
     }
 }
