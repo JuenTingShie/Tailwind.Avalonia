@@ -201,6 +201,23 @@ public class TwAlignmentInParentTests
         window.Close();
     });
 
+    [Fact]
+    public void Breakpoints_And_Important_Classes_Apply_On_Top() => HeadlessPlatformFixture.Run(() =>
+    {
+        var item = Item("w-32 mx-auto md:ml-0 md:mr-auto lg:w-fit h-8! h-fit");
+        var window = LayoutWindow.Show(new Border { Child = item }, 700);
+        Assert.Equal(new Rect(286, 284, 128, 32), item.Bounds);
+
+        window.Width = 800;
+        LayoutWindow.Settle(window);
+        Assert.Equal(new Rect(0, 284, 128, 32), item.Bounds);
+
+        window.Width = 1100;
+        LayoutWindow.Settle(window);
+        Assert.Equal(new Rect(0, 284, 60, 32), item.Bounds);
+        window.Close();
+    });
+
     [Theory]
     [InlineData("h-lh leading-6", 24)]
     [InlineData("leading-6 h-lh", 24)]

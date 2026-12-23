@@ -289,14 +289,9 @@ public partial class Tw
             ? isHorizontal ? constraint.Width : constraint.Height
             : double.NaN;
 
-    /// <summary>
-    /// Tailwind's breakpoints, sm to 2xl, in pixels. The container class makes an element as wide as the largest one that
-    /// fits in the window.
-    /// </summary>
-    private static readonly double[] ContainerWidths = [640, 768, 1024, 1280, 1536];
-
+    // The container class makes an element as wide as the largest breakpoint that fits in the window.
     private static double ContainerWidthIn(double viewportWidth) =>
-        ContainerWidths.LastOrDefault(width => width <= viewportWidth, double.PositiveInfinity);
+        Breakpoints.Values.Where(width => width <= viewportWidth).DefaultIfEmpty(double.PositiveInfinity).Max();
 
     /// <summary>
     /// The height of a line of text: the line height that applies to the element, or else the one its font asks for.

@@ -19,7 +19,7 @@
             <docs:UtilityReferenceRow ClassName="text-end" AxamlStyle="&lt;TextBlock TextAlignment=&quot;End&quot; /&gt;" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="text-justify-all · md:text-center" />
+            <docs:DocsGap Text="text-justify-all" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

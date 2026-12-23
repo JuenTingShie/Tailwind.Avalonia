@@ -21,9 +21,16 @@ export interface Suggestion {
   isVariant: boolean;
 }
 
+/** Breakpoints of any width, such as min-[600px]. They work with every class. */
+const arbitraryBreakpoint = /^(?:min|max)-\[[^[\]]+\]$/;
+
+function findVariant(list: ClassList, name: string): VariantEntry | undefined {
+  return arbitraryBreakpoint.test(name) ? [name] : list.variants.find(([known]) => known === name);
+}
+
 /** The classes and variants that can stand at the caret, in the order of Tailwind. */
 export function suggest(list: ClassList, context: ClassContext): Suggestion[] {
-  const used = context.variants.map((name) => list.variants.find(([known]) => known === name));
+  const used = context.variants.map((name) => findVariant(list, name));
 
   // Nothing works after an unknown variant, and a variant like placeholder: comes last.
   if (used.some((variant, index) => variant === undefined || (variant[1] !== undefined && index < used.length - 1))) {

@@ -464,14 +464,16 @@ public class TwVariantTests
     }
 
     [Fact]
-    public void Stacked_Variants_Sort_By_Their_Highest_Variant()
+    public void Stacked_Variants_Win_Over_A_Single_One()
     {
-        var border = With<Border>("active:w-3 focus:hover:w-2 focus:w-1");
+        var border = With<Border>("active:w-3 focus:hover:w-2 focus:w-1 active:hover:w-4");
         Set(border, Hover);
-        Set(border, Focus);
-        Assert.Equal(8, border.Width);
         Set(border, Active);
-        Assert.Equal(12, border.Width);
+        Assert.Equal(16, border.Width);
+        Set(border, Focus);
+        Assert.Equal(16, border.Width);
+        Tw.SetClass(border, "active:w-3 focus:hover:w-2 focus:w-1");
+        Assert.Equal(8, border.Width);
     }
 
     [Fact]
@@ -575,7 +577,7 @@ public class TwVariantTests
 
     [Theory]
     [InlineData("hover:not-a-class")]
-    [InlineData("hover:md:p-4")]
+    [InlineData("hover:3xl:p-4")]
     [InlineData("placeholder:hover:text-red-500")]
     [InlineData("hover:")]
     public void Unknown_Variant_Tokens_Log_One_Warning_With_The_Whole_Token(string token)

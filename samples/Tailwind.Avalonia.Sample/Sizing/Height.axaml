@@ -8,7 +8,7 @@
         Section="Sizing"
         Title="Height"
         Intro="Utilities for controlling an element's height, minimum height, and maximum height. The numeric spacing scale, fractions, viewport sizes and bracket arbitrary values map onto Avalonia's Height, MinHeight, and MaxHeight."
-        Supported="h-&lt;number&gt;, min-h-&lt;number&gt;, and max-h-&lt;number&gt; map the numeric spacing scale onto Height, MinHeight, and MaxHeight, as do bracket arbitrary values like h-[60px], min-h-[8rem], and max-h-[5em]. Fractions and percentages (h-1/2, h-[50%]) are part of the height the parent offers, viewport sizes (h-screen, h-dvh, h-[20vh]) of the window; both are kept up to date. dvh, lvh and svh are the same in Avalonia. h-lh, min-h-lh and max-h-lh are the height of a line of text: the LineHeight, or what the font asks for. Responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
+        Supported="h-&lt;number&gt;, min-h-&lt;number&gt;, and max-h-&lt;number&gt; map the numeric spacing scale onto Height, MinHeight, and MaxHeight, as do bracket arbitrary values like h-[60px], min-h-[8rem], and max-h-[5em]. Fractions and percentages (h-1/2, h-[50%]) are part of the height the parent offers, viewport sizes (h-screen, h-dvh, h-[20vh]) of the window; both are kept up to date. dvh, lvh and svh are the same in Avalonia. h-lh, min-h-lh and max-h-lh are the height of a line of text: the LineHeight, or what the font asks for. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
         CollapsedRowCount="4"
         GapsTitle="Official rows outside the current parser surface"
         GapsBody="">
@@ -33,7 +33,7 @@
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="content sizes" Text="min-h-fit · max-h-fit" />
-            <docs:DocsGap Title="custom properties and breakpoints" Text="h-(&lt;custom-property&gt;) · md:h-full · md:min-h-0 · md:max-h-96" />
+            <docs:DocsGap Title="custom properties" Text="h-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

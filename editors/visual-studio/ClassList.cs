@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
 namespace Tailwind.Avalonia.VisualStudio;
@@ -17,6 +18,11 @@ internal sealed class ClassList
         using var reader = new StreamReader(stream!);
         return Parse(reader.ReadToEnd());
     });
+
+    /// <summary>
+    /// Breakpoints of any width, such as min-[600px]. They work with every class.
+    /// </summary>
+    private static readonly Regex ArbitraryBreakpoint = new(@"\A(?:min|max)-\[[^\[\]]+\]\z", RegexOptions.CultureInvariant);
 
     private readonly Suggestion[] _classes;
 
@@ -60,15 +66,16 @@ internal sealed class ClassList
 
         foreach (var name in usedVariants)
         {
-            var index = Array.FindIndex(_variants, variant => variant.Key == name);
+            var isArbitrary = ArbitraryBreakpoint.IsMatch(name);
+            var index = isArbitrary ? -1 : Array.FindIndex(_variants, variant => variant.Key == name);
 
             // Nothing works after an unknown variant, and a variant like placeholder: comes last.
-            if (index < 0 || prefixes is not null)
+            if ((index < 0 && !isArbitrary) || prefixes is not null)
             {
                 return [];
             }
 
-            prefixes = _variants[index].Value;
+            prefixes = isArbitrary ? null : _variants[index].Value;
         }
 
         // text-sm shares its prefix with text-red-500, but these variants only take colors.
