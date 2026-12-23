@@ -34,10 +34,10 @@ public partial class Tw
     private const double SmallestTextMetric = 0.001;
 
     /// <summary>
-    /// The font size divided by this is the thickness of each decoration-double line when no class sets one. Most fonts
-    /// recommend about as much for a single underline.
+    /// The font size divided by this is the thickness of each decoration-double line, and of an underline with an offset,
+    /// when no class sets one. Most fonts recommend about as much for a single underline.
     /// </summary>
-    private const double FontSizePerDoubleLine = 16;
+    private const double FontSizePerLineThickness = 16;
 
     /// <summary>
     /// Which problems to log.
@@ -955,17 +955,24 @@ public partial class Tw
 
         if (hasTextDecoration)
         {
-            if (decorationStyle == "double" && textDecorationLocations.Count > 0)
+            if (textDecorationLocations.Count > 0)
             {
-                // The second line is placed by the thickness, so it cannot be left to the font.
-                decorationThickness ??= Math.Max(1, Math.Round(effectiveFontSize / FontSizePerDoubleLine));
                 ShowOutsideBounds();
+
+                if (decorationStyle == "double")
+                {
+                    // The second line is placed by the thickness, so it cannot be left to the font.
+                    decorationThickness ??= Math.Max(1, Math.Round(effectiveFontSize / FontSizePerLineThickness));
+                }
             }
+
+            // In CSS the offset goes from the baseline to the top of the line, in Avalonia to its middle.
+            var underlineOffset = decorationOffset + ((decorationThickness ?? (effectiveFontSize / FontSizePerLineThickness)) / 2);
 
             var signature = (
                 string.Join(',', textDecorationLocations),
                 decorationThickness,
-                decorationOffset,
+                underlineOffset,
                 decorationStyle,
                 SignatureOf(decorationBrush));
             values["TextDecorations"] = new DeferredValue(
@@ -973,7 +980,7 @@ public partial class Tw
                 () => BuildTextDecorations(
                     textDecorationLocations,
                     decorationThickness,
-                    decorationOffset,
+                    underlineOffset,
                     decorationStyle,
                     decorationBrush));
         }
@@ -1115,7 +1122,7 @@ public partial class Tw
     private static TextDecorationCollection BuildTextDecorations(
         List<TextDecorationLocation> locations,
         double? thickness,
-        double? offset,
+        double? underlineOffset,
         string? style,
         IBrush? brush)
     {
@@ -1123,12 +1130,20 @@ public partial class Tw
 
         foreach (var (location, shift) in locations.SelectMany(location => LineShifts(location, style, thickness)))
         {
-            var decoration = new TextDecoration { Location = location };
+            // As in CSS, the offset replaces the place that the font recommends and moves an underline only.
+            var offset = location == TextDecorationLocation.Underline ? underlineOffset : null;
+            var decoration = new TextDecoration { Location = offset is null ? location : TextDecorationLocation.Baseline };
 
             if (thickness is { } strokeThickness)
             {
                 decoration.StrokeThicknessUnit = TextDecorationUnit.Pixel;
                 decoration.StrokeThickness = strokeThickness;
+            }
+            else if (offset is not null)
+            {
+                // Avalonia only takes the thickness from the font when the font also places the line.
+                decoration.StrokeThicknessUnit = TextDecorationUnit.FontRenderingEmSize;
+                decoration.StrokeThickness = 1 / FontSizePerLineThickness;
             }
 
             if (offset is not null || shift is not null)

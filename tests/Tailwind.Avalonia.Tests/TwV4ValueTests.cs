@@ -96,17 +96,14 @@ public class TwV4ValueTests
         Assert.Equal(expected, border.BoxShadow[0].Spread);
     }
 
-    [Theory]
-    [InlineData("decoration-3", 3)]
-    [InlineData("underline-offset-6", 6)]
-    public void Decoration_Metrics_Accept_Any_Number(string className, double expected)
+    [Fact]
+    public void Decoration_Metrics_Accept_Any_Number()
     {
         var text = new TextBlock();
-        Tw.SetClass(text, "underline " + className);
+        Tw.SetClass(text, "underline decoration-3 underline-offset-6");
         var decoration = Assert.Single(text.TextDecorations!);
-        Assert.Equal(
-            expected,
-            className.StartsWith("decoration", StringComparison.Ordinal) ? decoration.StrokeThickness : decoration.StrokeOffset);
+        Assert.Equal(3, decoration.StrokeThickness);
+        Assert.Equal(6 + 1.5, decoration.StrokeOffset);
     }
 
     [Fact]

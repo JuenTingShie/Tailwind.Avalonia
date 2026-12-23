@@ -113,33 +113,74 @@
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Order and self alignment"
-            Summary="The first child moves to the end; the second one is aligned on its own.">
+            Heading="Order"
+            Summary="The numbers follow the order in the markup, and order-* changes the order on screen.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="20">
                 <FlexPanel
-                    tw:Tw.Class="w-72 h-20 gap-2 items-start bg-slate-800">
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.ShowChildren="True"
+                    tw:Tw.Class="w-72 justify-between">
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="order-last w-10 h-10 rounded-md bg-sky-600 p-2">
+                        docs:DocsCode.ShowChildren="True"
+                        tw:Tw.Class="order-3 size-14 rounded-lg bg-sky-500">
                         <TextBlock
-                            Text="1" />
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="place-self-center text-white"
+                            Text="01" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="self-end w-10 h-10 rounded-md bg-sky-600 p-2">
+                        docs:DocsCode.ShowChildren="True"
+                        tw:Tw.Class="order-1 size-14 rounded-lg bg-sky-500">
                         <TextBlock
-                            Text="2" />
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="place-self-center text-white"
+                            Text="02" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        docs:DocsCode.ShowChildren="True"
+                        tw:Tw.Class="order-2 size-14 rounded-lg bg-sky-500">
                         <TextBlock
-                            Text="3" />
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="place-self-center text-white"
+                            Text="03" />
                     </Border>
                 </FlexPanel>
-                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Self alignment"
+            Summary="The panel stretches its children, and self-end moves only the bright one to the end.">
+            <docs:DocsExample>
+                <FlexPanel
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.ShowChildren="True"
+                    tw:Tw.Class="w-72 h-24 gap-4 items-stretch">
+                    <Border
+                        docs:DocsCode.ShowChildren="True"
+                        tw:Tw.Class="flex-1 p-4 rounded-lg bg-sky-300 dark:bg-sky-800">
+                        <TextBlock
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="place-self-center text-sky-900 dark:text-sky-500"
+                            Text="01" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.ShowChildren="True"
+                        tw:Tw.Class="self-end flex-1 p-4 rounded-lg bg-sky-500">
+                        <TextBlock
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="place-self-center text-white"
+                            Text="02" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.ShowChildren="True"
+                        tw:Tw.Class="flex-1 p-4 rounded-lg bg-sky-300 dark:bg-sky-800">
+                        <TextBlock
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="place-self-center text-sky-900 dark:text-sky-500"
+                            Text="03" />
+                    </Border>
+                </FlexPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

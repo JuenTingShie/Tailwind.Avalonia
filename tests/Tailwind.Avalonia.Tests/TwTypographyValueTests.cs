@@ -144,7 +144,8 @@ public class TwTypographyValueTests
     [InlineData("underline-offset-[-3px]", -3)]
     [InlineData("underline-offset-4 -underline-offset-1", -1)]
     public void Negative_Underline_Offset(string classes, double expected) =>
-        Assert.Equal(expected, Assert.Single(TextWith("underline " + classes).TextDecorations!).StrokeOffset);
+        // Half of the line is above the place that Avalonia is given.
+        Assert.Equal(expected + 1, Assert.Single(TextWith("underline decoration-2 " + classes).TextDecorations!).StrokeOffset);
 
     [Theory]
     [InlineData("-underline-offset-auto")]
