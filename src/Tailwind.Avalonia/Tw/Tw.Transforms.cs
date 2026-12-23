@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation;
@@ -20,11 +21,25 @@ public partial class Tw
 
         public double TranslateY { get; set; }
 
+        public double TranslateZ { get; set; }
+
         public double ScaleX { get; set; } = 1;
 
         public double ScaleY { get; set; } = 1;
 
+        public double ScaleZ { get; set; } = 1;
+
+        /// <summary>
+        /// Whether scale-3d or scale-z-* is there. In Tailwind, scale-50 sets the depth too, but only these two use it.
+        /// </summary>
+        public bool ScalesDepth { get; set; }
+
         public double RotateDegrees { get; set; }
+
+        /// <summary>
+        /// The axis of <see cref="RotateDegrees"/>. An axis that points straight at the viewer is always this default one.
+        /// </summary>
+        public Vector3D RotateAxis { get; set; } = AxisZ;
 
         public double RotateXDegrees { get; set; }
 
@@ -46,8 +61,15 @@ public partial class Tw
         /// <summary>
         /// Whether the element leaves the plane of its parent, which is when a perspective makes a difference.
         /// </summary>
-        public bool Is3D => RotateXDegrees != 0 || RotateYDegrees != 0;
+        public bool Is3D =>
+            RotateXDegrees != 0 || RotateYDegrees != 0 || TranslateZ != 0 || (RotateDegrees != 0 && RotateAxis != AxisZ);
     }
+
+    private static readonly Vector3D AxisX = new(1, 0, 0);
+
+    private static readonly Vector3D AxisY = new(0, 1, 0);
+
+    private static readonly Vector3D AxisZ = new(0, 0, 1);
 
     private static bool TryApplyTransformToken(string token, TransformState state)
     {
@@ -81,6 +103,11 @@ public partial class Tw
             if (!TryParseTranslate(value, out var pixels)) { return false; }
             state.TranslateY = sign * pixels;
         }
+        else if (TryStripPrefix(name, "translate-z-", out value))
+        {
+            if (!TryParseTranslate(value, out var pixels)) { return false; }
+            state.TranslateZ = sign * pixels;
+        }
         else if (TryStripPrefix(name, "translate-", out value))
         {
             if (!TryParseTranslate(value, out var pixels)) { return false; }
@@ -106,10 +133,16 @@ public partial class Tw
             if (!TryParseDegrees(value, out var degrees)) { return false; }
             state.RotateZDegrees = sign * degrees;
         }
+        else if (!negative && TryStripPrefix(name, "rotate-", out value) && TryParseAxisRotation(value, out var axis, out var angle))
+        {
+            state.RotateDegrees = angle;
+            state.RotateAxis = axis;
+        }
         else if (TryStripPrefix(name, "rotate-", out value))
         {
             if (!TryParseDegrees(value, out var degrees)) { return false; }
             state.RotateDegrees = sign * degrees;
+            state.RotateAxis = AxisZ;
         }
         else if (TryStripPrefix(name, "scale-x-", out value))
         {
@@ -121,11 +154,22 @@ public partial class Tw
             if (!TryParseScale(value, out var factor)) { return false; }
             state.ScaleY = sign * factor;
         }
+        else if (TryStripPrefix(name, "scale-z-", out value))
+        {
+            if (!TryParseScale(value, out var factor)) { return false; }
+            state.ScaleZ = sign * factor;
+            state.ScalesDepth = true;
+        }
+        else if (token == "scale-3d")
+        {
+            state.ScalesDepth = true;
+        }
         else if (TryStripPrefix(name, "scale-", out value))
         {
             if (!TryParseScale(value, out var factor)) { return false; }
             state.ScaleX = sign * factor;
             state.ScaleY = sign * factor;
+            state.ScaleZ = sign * factor;
         }
         else if (TryStripPrefix(name, "skew-x-", out value))
         {
@@ -206,6 +250,62 @@ public partial class Tw
         }
 
         return TryParseNumber(value, out degrees);
+    }
+
+    // An axis and an angle, in either order: x_45deg, 45deg_y or the direction 1_1_0_45deg. Unlike TryParseDegrees, the angle
+    // needs its unit, which is what tells it from the numbers of the direction.
+    private static bool TryParseAxisRotation(string value, out Vector3D axis, out double degrees)
+    {
+        axis = AxisZ;
+        degrees = 0;
+
+        if (!TryUnwrapArbitrary(value, out var content) ||
+            content.Split('_', StringSplitOptions.RemoveEmptyEntries) is not { Length: 2 or 4 } parts)
+        {
+            return false;
+        }
+
+        var isAngleFirst = char.IsLetter(parts[0][^1]) && parts[0].Length > 1;
+        var angle = isAngleFirst ? parts[0] : parts[^1];
+        var direction = isAngleFirst ? parts[1..] : parts[..^1];
+
+        if (!char.IsLetter(angle[^1]) || !TryParseDegrees($"[{angle}]", out degrees))
+        {
+            return false;
+        }
+
+        switch (direction)
+        {
+            case ["x"]:
+                axis = AxisX;
+                return true;
+
+            case ["y"]:
+                axis = AxisY;
+                return true;
+
+            case ["z"]:
+                return true;
+
+            case [var first, var second, var third]
+                when TryParseSignedNumber(first, out var x) &&
+                     TryParseSignedNumber(second, out var y) &&
+                     TryParseSignedNumber(third, out var z):
+                if (x == 0 && y == 0)
+                {
+                    // Seen from behind, the element turns the other way. A direction of only zeros does not turn it at all.
+                    degrees *= Math.Sign(z);
+                }
+                else
+                {
+                    axis = Vector3D.Normalize(new Vector3D(x, y, z));
+                }
+
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     // Scale: a bare percentage (scale-150 = 1.5) or an arbitrary multiplier such as scale-[1.25].
@@ -328,44 +428,76 @@ public partial class Tw
         return builder.Build();
     }
 
-    // CSS applies skew, rotateZ, rotateY and rotateX first and scale, rotate and translate, which stay in the plane, last.
-    // The depth that the two rotations give a point only matters for the perspective.
+    // CSS applies skew, rotateZ, rotateY and rotateX first, then scale, rotate and translate. Only the ends of the x and y
+    // axes have to be followed, because the element itself is flat. Their depth only matters for the perspective.
     private static TransformOperations Build3DTransform(TransformState state)
     {
-        var (sinX, cosX) = Math.SinCos(state.RotateXDegrees * Math.PI / 180);
-        var (sinY, cosY) = Math.SinCos(state.RotateYDegrees * Math.PI / 180);
-
-        var before = BuildFlatTransform(new TransformState
-        {
-            SkewXDegrees = state.SkewXDegrees,
-            SkewYDegrees = state.SkewYDegrees,
-            RotateZDegrees = state.RotateZDegrees,
-        }).Value;
-        var after = BuildFlatTransform(state with { SkewXDegrees = 0, SkewYDegrees = 0, RotateZDegrees = 0 }).Value;
-        var matrix = before * new Matrix(cosY, sinY * sinX, 0, cosX, 0, 0) * after;
+        var skew = BuildFlatTransform(new TransformState { SkewXDegrees = state.SkewXDegrees, SkewYDegrees = state.SkewYDegrees }).Value;
+        var x = Turn(new Vector3D(skew.M11, skew.M12, 0));
+        var y = Turn(new Vector3D(skew.M21, skew.M22, 0));
+        var matrix = new Matrix(x.X, x.Y, y.X, y.Y, state.TranslateX, state.TranslateY);
 
         if (state.Projection is { } projection)
         {
-            // How far a unit along x and along y comes towards the viewer, as a part of the distance to the viewer.
-            var depthX = ((before.M12 * sinX) - (before.M11 * sinY * cosX)) / projection.Distance;
-            var depthY = ((before.M22 * sinX) - (before.M21 * sinY * cosX)) / projection.Distance;
-
-            // Dividing by 1 - depth enlarges what is closer. That is done around the viewpoint instead of the origin.
-            matrix = new Matrix(
-                matrix.M11 + (projection.OffsetX * depthX),
-                matrix.M12 + (projection.OffsetY * depthX),
-                -depthX,
-                matrix.M21 + (projection.OffsetX * depthY),
-                matrix.M22 + (projection.OffsetY * depthY),
-                -depthY,
-                matrix.M31,
-                matrix.M32,
-                1);
+            matrix = Project(matrix, x.Z / projection.Distance, y.Z / projection.Distance, state.TranslateZ / projection.Distance, projection);
         }
 
         var builder = new TransformOperations.Builder(1);
         builder.AppendMatrix(matrix);
         return builder.Build();
+
+        Vector3D Turn(Vector3D vector)
+        {
+            vector = Rotate(vector, AxisZ, state.RotateZDegrees);
+            vector = Rotate(vector, AxisY, state.RotateYDegrees);
+            vector = Rotate(vector, AxisX, state.RotateXDegrees);
+            vector = new Vector3D(vector.X * state.ScaleX, vector.Y * state.ScaleY, vector.Z * DepthScaleOf(state));
+            return Rotate(vector, state.RotateAxis, state.RotateDegrees);
+        }
+    }
+
+    private static double DepthScaleOf(TransformState state) => state.ScalesDepth ? state.ScaleZ : 1;
+
+    /// <summary>
+    /// Turns a vector around an axis of length 1 (Rodrigues' formula).
+    /// </summary>
+    private static Vector3D Rotate(Vector3D vector, Vector3D axis, double degrees)
+    {
+        var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+        var cross = new Vector3D(
+            (axis.Y * vector.Z) - (axis.Z * vector.Y),
+            (axis.Z * vector.X) - (axis.X * vector.Z),
+            (axis.X * vector.Y) - (axis.Y * vector.X));
+        return (vector * cos) + (cross * sin) + (axis * (Vector3D.Dot(axis, vector) * (1 - cos)));
+    }
+
+    // The depths say how far a unit along x, a unit along y and the transform origin come towards the viewer, as a part of
+    // the distance to the viewer. Dividing by 1 - depth enlarges what is closer. That is done around the viewpoint instead
+    // of the origin.
+    private static Matrix Project(Matrix matrix, double depthX, double depthY, double depth, Projection projection)
+    {
+        var isParallel = depthX == 0 && depthY == 0;
+
+        if (isParallel && depth >= 1)
+        {
+            // All of the element is behind the viewer.
+            return new Matrix(0, 0, 0, 0, 0, 0);
+        }
+
+        // Dividing everything by the same number changes nothing, but leaves a plain matrix when the element is parallel to
+        // the screen. A negative number would show what is behind the viewer.
+        var unit = depth < 1 ? 1 - depth : 1;
+
+        return new Matrix(
+            (matrix.M11 + (projection.OffsetX * depthX)) / unit,
+            (matrix.M12 + (projection.OffsetY * depthX)) / unit,
+            -depthX / unit,
+            (matrix.M21 + (projection.OffsetX * depthY)) / unit,
+            (matrix.M22 + (projection.OffsetY * depthY)) / unit,
+            -depthY / unit,
+            (matrix.M31 + (projection.OffsetX * depth)) / unit,
+            (matrix.M32 + (projection.OffsetY * depth)) / unit,
+            (1 - depth) / unit);
     }
 
     /// <summary>
@@ -386,14 +518,19 @@ public partial class Tw
         // An end that stays in the plane has no projection, but looks the same with that of the other end.
         var start = from.Projection ?? to.Projection;
         var end = to.Projection ?? from.Projection;
+        var (axis, degrees) = InterpolateRotation(from, to, progress);
 
         return new TransformState
         {
             TranslateX = Between(from.TranslateX, to.TranslateX),
             TranslateY = Between(from.TranslateY, to.TranslateY),
+            TranslateZ = Between(from.TranslateZ, to.TranslateZ),
             ScaleX = Between(from.ScaleX, to.ScaleX),
             ScaleY = Between(from.ScaleY, to.ScaleY),
-            RotateDegrees = Between(from.RotateDegrees, to.RotateDegrees),
+            ScaleZ = Between(DepthScaleOf(from), DepthScaleOf(to)),
+            ScalesDepth = true,
+            RotateDegrees = degrees,
+            RotateAxis = axis,
             RotateXDegrees = Between(from.RotateXDegrees, to.RotateXDegrees),
             RotateYDegrees = Between(from.RotateYDegrees, to.RotateYDegrees),
             RotateZDegrees = Between(from.RotateZDegrees, to.RotateZDegrees),
@@ -405,6 +542,29 @@ public partial class Tw
         };
 
         double Between(double first, double second) => first + ((second - first) * progress);
+    }
+
+    // Around one axis, the angle changes. An end that is not turned takes the axis of the other. Between two axes, CSS takes
+    // the shortest way from one position to the other.
+    private static (Vector3D Axis, double Degrees) InterpolateRotation(TransformState from, TransformState to, double progress)
+    {
+        if (from.RotateAxis == to.RotateAxis || from.RotateDegrees == 0 || to.RotateDegrees == 0)
+        {
+            var axis = from.RotateDegrees == 0 ? to.RotateAxis : from.RotateAxis;
+            return (axis, from.RotateDegrees + ((to.RotateDegrees - from.RotateDegrees) * progress));
+        }
+
+        var rotation = Quaternion.Slerp(QuaternionOf(from), QuaternionOf(to), (float)progress);
+        var direction = new Vector3D(rotation.X, rotation.Y, rotation.Z);
+        var length = direction.Length;
+
+        return length == 0
+            ? (AxisZ, 0)
+            : (Vector3D.Normalize(direction), 2 * Math.Atan2(length, rotation.W) * 180 / Math.PI);
+
+        static Quaternion QuaternionOf(TransformState state) => Quaternion.CreateFromAxisAngle(
+            new Vector3((float)state.RotateAxis.X, (float)state.RotateAxis.Y, (float)state.RotateAxis.Z),
+            (float)(state.RotateDegrees * Math.PI / 180));
     }
 
     /// <summary>

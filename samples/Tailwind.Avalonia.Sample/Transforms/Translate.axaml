@@ -15,9 +15,10 @@
             <docs:UtilityReferenceRow ClassName="-translate-x-&lt;n&gt;" AxamlStyle="move left" />
             <docs:UtilityReferenceRow ClassName="translate-&lt;n&gt;" AxamlStyle="move on both axes" />
             <docs:UtilityReferenceRow ClassName="translate-x-[&lt;px&gt;]" AxamlStyle="arbitrary pixels" />
+            <docs:UtilityReferenceRow ClassName="translate-z-&lt;n&gt;" AxamlStyle="move towards the viewer, seen in a perspective" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="translate-x-full · translate-x-1/2 · translate-z-*" />
+            <docs:DocsGap Text="translate-x-full · translate-x-1/2" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

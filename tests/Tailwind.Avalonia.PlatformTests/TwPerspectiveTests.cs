@@ -192,6 +192,81 @@ public class TwPerspectiveTests
         AssertNear(ExpectedCorner(50, 300, 100, 100), InParent(child, new Point(100, 0)));
     });
 
+    /// <summary>
+    /// Where the corner at 100, 0 of a 100 by 100 child ends up when it is moved by x and y from the center of the child
+    /// and by z towards a viewer 300px in front of it.
+    /// </summary>
+    private static Point ExpectedPoint(double x, double y, double z) =>
+        new(100 + (x * 300 / (300 - z)), 100 + (y * 300 / (300 - z)));
+
+    /// <summary>
+    /// How far rotate-y-60 takes the right edge away from the viewer.
+    /// </summary>
+    private static readonly double EdgeDepth = 50 * Math.Sin(Math.PI / 3);
+
+    [Theory]
+    [InlineData("translate-z-25", 100)]
+    [InlineData("-translate-z-25", -100)]
+    [InlineData("translate-z-px", 1)]
+    [InlineData("translate-z-[30px]", 30)]
+    [InlineData("translate-z-25 translate-z-0", 0)]
+    public void Translate_Z_Moves_The_Child_Towards_The_Viewer(string classes, double z) => HeadlessPlatformFixture.Run(() =>
+    {
+        var (_, child) = Show("perspective-near", $"w-25 h-25 {classes}");
+
+        AssertNear(ExpectedPoint(50, -50, z), InParent(child, new Point(100, 0)));
+        // Without a rotation, it only gets larger or smaller.
+        Assert.False(child.RenderTransform!.Value.ContainsPerspective());
+    });
+
+    [Fact]
+    public void Translate_Z_Moves_The_Child_Away_From_The_Viewpoint() => HeadlessPlatformFixture.Run(() =>
+    {
+        var (parent, child) = Show("perspective-near perspective-origin-top-left", "w-25 h-25 translate-z-25");
+        AssertNear(new Point(225, 75), InParent(child, new Point(100, 0)));
+
+        Tw.SetClass(parent, "perspective-normal perspective-origin-top-left");
+        AssertNear(new Point(187.5, 62.5), InParent(child, new Point(100, 0)));
+    });
+
+    [Theory]
+    [InlineData("scale-z-200", 25, -50, -2, 0)]
+    [InlineData("scale-z-0", 25, -50, 0, 0)]
+    [InlineData("-scale-z-100", 25, -50, 1, 0)]
+    [InlineData("scale-z-[0.5]", 25, -50, -0.5, 0)]
+    // scale-50 leaves the depth alone until scale-3d or scale-z-* brings it in.
+    [InlineData("scale-50", 12.5, -25, -1, 0)]
+    [InlineData("scale-50 scale-3d", 12.5, -25, -0.5, 0)]
+    [InlineData("scale-3d scale-50", 12.5, -25, -0.5, 0)]
+    [InlineData("scale-50 scale-z-150", 12.5, -25, -1.5, 0)]
+    // translate is applied after scale.
+    [InlineData("scale-z-50 translate-z-10", 25, -50, -0.5, 40)]
+    public void Scale_Z_Changes_The_Depth(string classes, double x, double y, double depth, double z) => HeadlessPlatformFixture.Run(() =>
+    {
+        var (_, child) = Show("perspective-near", $"{Child} {classes}");
+
+        AssertNear(ExpectedPoint(x, y, (EdgeDepth * depth) + z), InParent(child, new Point(100, 0)));
+    });
+
+    [Fact]
+    public void A_Rotation_Around_An_Axis_Has_Depth() => HeadlessPlatformFixture.Run(() =>
+    {
+        var (_, child) = Show("perspective-near", "w-25 h-25 rotate-[y_60deg]");
+
+        AssertNear(ExpectedCorner(50, 300, 100, 100), InParent(child, new Point(100, 0)));
+    });
+
+    [Fact]
+    public void A_Transition_Moves_Through_The_Depth() => HeadlessPlatformFixture.Run(() =>
+    {
+        var (_, child) = Show("perspective-near", $"{Child} scale-z-200 translate-z-25");
+        var (_, plain) = Show("perspective-near", Child);
+
+        var halfway = Tw.InterpolateTransform(plain.RenderTransform, child.RenderTransform, 0.5).Value;
+
+        AssertNear(ExpectedPoint(25, -50, (EdgeDepth * -1.5) + 50) - new Point(100, 100), halfway.Transform(new Point(50, -50)));
+    });
+
     [Fact]
     public void A_New_Layout_Does_Not_Animate() => HeadlessPlatformFixture.Run(() =>
     {
