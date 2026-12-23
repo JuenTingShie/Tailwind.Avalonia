@@ -217,7 +217,7 @@
 
         <docs:DocsSection
             Heading="Using logical properties"
-            Summary="Use ms-&lt;number&gt;, me-&lt;number&gt;, mbs-&lt;number&gt;, and mbe-&lt;number&gt; utilities when margin should follow the current text direction or writing mode. With FlowDirection RightToLeft, ms-* is on the right of the screen and me-* on the left, as in CSS.">
+            Summary="Use ms-&lt;number&gt;, me-&lt;number&gt;, mbs-&lt;number&gt;, and mbe-&lt;number&gt; utilities when margin should follow the current text direction or writing mode. With FlowDirection RightToLeft, ms-* is on the right of the screen and me-* on the left, as in CSS. ml-* and mr-* stay on the left and right.">
             <StackPanel
                 Spacing="18">
                 <docs:DocsExample

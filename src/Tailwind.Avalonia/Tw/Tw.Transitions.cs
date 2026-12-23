@@ -128,9 +128,9 @@ public partial class Tw
         ["border-radius"] = [CornerRadiusName],
         ["gap"] = ["ColumnSpacing", "RowSpacing", "ItemSpacing", "LineSpacing", "Spacing"],
         ["inset"] = ["Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom"],
-        ["left"] = ["Canvas.Left"],
+        ["left"] = [CanvasScreenLeft],
         ["top"] = ["Canvas.Top"],
-        ["right"] = ["Canvas.Right"],
+        ["right"] = [CanvasScreenRight],
         ["bottom"] = ["Canvas.Bottom"],
         ["font-size"] = ["FontSize"],
         ["letter-spacing"] = ["LetterSpacing"],
@@ -287,11 +287,11 @@ public partial class Tw
         return false;
     }
 
-    private static Transitions BuildTransitions(AvaloniaObject element, TransitionState state)
+    private static Transitions BuildTransitions(AvaloniaObject element, TransitionState state, IEnumerable<string> properties)
     {
         var transitions = new Transitions();
 
-        foreach (var propertyName in state.Properties)
+        foreach (var propertyName in properties)
         {
             if (FindKeywordProperty(element.GetType(), propertyName) is { IsDirect: false } property && CreateTransition(property) is { } transition)
             {
