@@ -7,11 +7,15 @@
     <docs:DocsPage
         Section="Layout"
         Title="Grid"
-        Intro="Utilities for placing children in a Grid. grid-cols-N and grid-rows-N create equal star tracks, while col-start, row-start, col-span and row-span set the attached Grid properties (1-based like CSS)."
-        Supported="grid-cols-N and grid-rows-N replace the Grid ColumnDefinitions or RowDefinitions with N star tracks; other elements ignore them. col-start/row-start/col-span/row-span set Grid.Column, Grid.Row, Grid.ColumnSpan and Grid.RowSpan on any child. Removing a class restores the definitions the Grid had before. These are core Avalonia properties and work on desktop, Browser and mobile.">
+        Intro="Utilities for placing children in a Grid. grid-cols-* and grid-rows-* create the tracks, while col-start, row-start, col-span and row-span set the attached Grid properties (1-based like CSS)."
+        Supported="grid-cols-N and grid-rows-N replace the Grid ColumnDefinitions or RowDefinitions with N star tracks; other elements ignore them. grid-cols-[...] and grid-rows-[...] take a CSS track list: a length becomes a fixed size, an fr value a star size, and auto or max-content an Auto size. minmax() sets the minimum of an fr or auto track, and repeat() with a number repeats tracks. Unlike CSS, an fr track can become smaller than its content (minmax(80px,1fr) prevents that), and an auto track does not grow to fill space that is left over. Percentages, min-content, fit-content() and minmax() with a length as the maximum are not supported. col-start/row-start/col-span/row-span set Grid.Column, Grid.Row, Grid.ColumnSpan and Grid.RowSpan on any child. Removing a class restores the definitions the Grid had before. These are core Avalonia properties and work on desktop, Browser and mobile.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="grid-cols-&lt;n&gt;" AxamlStyle="Grid.ColumnDefinitions: n star columns" />
             <docs:UtilityReferenceRow ClassName="grid-rows-&lt;n&gt;" AxamlStyle="Grid.RowDefinitions: n star rows" />
+            <docs:UtilityReferenceRow ClassName="grid-cols-[&lt;value&gt;]" AxamlStyle="Grid.ColumnDefinitions: CSS track list" />
+            <docs:UtilityReferenceRow ClassName="grid-rows-[&lt;value&gt;]" AxamlStyle="Grid.RowDefinitions: CSS track list" />
+            <docs:UtilityReferenceRow ClassName="grid-cols-none" AxamlStyle="Grid.ColumnDefinitions: empty" />
+            <docs:UtilityReferenceRow ClassName="grid-rows-none" AxamlStyle="Grid.RowDefinitions: empty" />
             <docs:UtilityReferenceRow ClassName="col-start-&lt;n&gt;" AxamlStyle="Grid.Column: n - 1" />
             <docs:UtilityReferenceRow ClassName="row-start-&lt;n&gt;" AxamlStyle="Grid.Row: n - 1" />
             <docs:UtilityReferenceRow ClassName="col-span-&lt;n&gt;" AxamlStyle="Grid.ColumnSpan: n" />
@@ -20,7 +24,7 @@
             <docs:UtilityReferenceRow ClassName="row-span-full" AxamlStyle="Grid.RowSpan: all rows" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="grid-cols-[...] · grid-flow-* · auto-cols-*" />
+            <docs:DocsGap Text="grid-cols-subgrid · grid-flow-* · auto-cols-*" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -32,6 +36,18 @@
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-emerald-500 col-start-3" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="col-start-3" /></Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-amber-500 row-start-2 col-start-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="row-start-2 col-start-2" TextWrapping="Wrap" /></Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-rose-500 row-start-2 col-start-3" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="row-start-2 col-start-3" TextWrapping="Wrap" /></Border>
+                </Grid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Custom track lists"
+            Summary="Brackets take a CSS track list with underscores for spaces. The sidebar column is always 120px and the content gets the rest; the header row is as tall as its text.">
+            <docs:DocsExample>
+                <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[120px_1fr] grid-rows-[auto_1fr] gap-2" Width="360" Height="140">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500 col-span-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="header" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-emerald-500 row-start-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="120px" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-amber-500 row-start-2 col-start-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="1fr" /></Border>
                 </Grid>
             </docs:DocsExample>
         </docs:DocsSection>
