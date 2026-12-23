@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- Track lists for `Grid`: `grid-cols-[200px_1fr]`, `grid-rows-[auto_minmax(100px,1fr)]`, `grid-cols-[repeat(2,100px)_1fr]`. A track is a length, `<n>fr`, `auto`, `max-content` or a `minmax()` whose maximum is `<n>fr` or `auto`. Unlike CSS, an `fr` track can become smaller than its content, and an `auto` track does not grow to fill space that is left over.
+- `grid-cols-none` and `grid-rows-none`.
+
 ## 12.0.0 — 2026-12-23
 
 ### Breaking
