@@ -29,6 +29,16 @@ public partial class Tw
         ViewportHeight,
 
         /// <summary>
+        /// The width inside the nearest container, or of the window when there is none.
+        /// </summary>
+        ContainerWidth,
+
+        /// <summary>
+        /// The height inside the nearest @container-size, or of the window when there is none.
+        /// </summary>
+        ContainerHeight,
+
+        /// <summary>
         /// The size of the canvas around the element, in the direction of the property that is set.
         /// </summary>
         Canvas,
@@ -126,7 +136,7 @@ public partial class Tw
         // Tailwind has no size-screen, because "screen" is another length for a width than for a height.
         var basis = (value, target) switch
         {
-            ("screen", SizingTarget.Size) or ("vw" or "vh", _) => null,
+            ("screen", SizingTarget.Size) or ("vw" or "vh" or "cqw" or "cqi" or "cqh" or "cqb", _) => null,
             ("screen", _) => IsHorizontal(target) ? RelativeTo.ViewportWidth : RelativeTo.ViewportHeight,
             _ => BasisOfUnit(value),
         };
@@ -173,6 +183,8 @@ public partial class Tw
         "%" => RelativeTo.Parent,
         "vw" or "dvw" or "lvw" or "svw" => RelativeTo.ViewportWidth,
         "vh" or "dvh" or "lvh" or "svh" => RelativeTo.ViewportHeight,
+        "cqw" or "cqi" => RelativeTo.ContainerWidth,
+        "cqh" or "cqb" => RelativeTo.ContainerHeight,
         _ => null,
     };
 
@@ -195,6 +207,8 @@ public partial class Tw
             {
                 RelativeTo.ViewportWidth => ViewportOf(layoutable)?.Width ?? double.NaN,
                 RelativeTo.ViewportHeight => ViewportOf(layoutable)?.Height ?? double.NaN,
+                RelativeTo.ContainerWidth => SpaceInContainerOrViewport(layoutable, isHorizontal: true),
+                RelativeTo.ContainerHeight => SpaceInContainerOrViewport(layoutable, isHorizontal: false),
                 RelativeTo.Canvas => layoutable.GetVisualParent() is Canvas canvas ? Along(canvas.Bounds.Size, isHorizontal) : double.NaN,
                 RelativeTo.Element => Along(layoutable.Bounds.Size, isHorizontal),
                 RelativeTo.ShorterSide => Math.Min(layoutable.Bounds.Width, layoutable.Bounds.Height),
@@ -219,7 +233,8 @@ public partial class Tw
         // A transform is not part of the layout, so nothing rounds it. A line would be cut off if it lost a part of a
         // pixel. Tracks are rounded one by one.
         var pixels = basis * length.Factor;
-        return length.Basis is RelativeTo.Parent or RelativeTo.ViewportWidth or RelativeTo.ViewportHeight or RelativeTo.Canvas
+        return length.Basis is RelativeTo.Parent or RelativeTo.ViewportWidth or RelativeTo.ViewportHeight or RelativeTo.Canvas or
+            RelativeTo.ContainerWidth or RelativeTo.ContainerHeight
             ? RoundDown((Layoutable)element, pixels)
             : pixels;
     }
@@ -249,6 +264,11 @@ public partial class Tw
 
         return topLevel?.ClientSize;
     }
+
+    private static double SpaceInContainerOrViewport(Layoutable element, bool isHorizontal) =>
+        FindContainer(element, name: string.Empty, isHorizontal) is { } container
+            ? SpaceInContainer(container, isHorizontal) ?? double.NaN
+            : ViewportOf(element) is { } viewport ? Along(viewport, isHorizontal) : double.NaN;
 
     /// <summary>
     /// The space the parent offers its child, not counting its padding and border. NaN when it is not known.

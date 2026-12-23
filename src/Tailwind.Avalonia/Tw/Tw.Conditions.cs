@@ -103,6 +103,8 @@ public partial class Tw
         HighContrast,
         MaxWidth,
         MinWidth,
+        ContainerMaxWidth,
+        ContainerMinWidth,
         Portrait,
         Landscape,
         LeftToRight,
@@ -157,7 +159,8 @@ public partial class Tw
         public double Width { get; init; }
 
         /// <summary>
-        /// What to look for on the element: the class of a named group (group/item), a style class, a type or a name.
+        /// What to look for on the element: the class of a named group (group/item), a style class, a type or a name, also
+        /// that of a container.
         /// For <see cref="ConditionKind.Has"/>, a > means only the direct children.
         /// </summary>
         public string Marker { get; init; } = string.Empty;
@@ -195,10 +198,20 @@ public partial class Tw
         public bool IsMedia => Kind switch
         {
             ConditionKind.Not => Inner!.IsMedia,
-            ConditionKind.HighContrast or ConditionKind.MaxWidth or ConditionKind.MinWidth or ConditionKind.Portrait or
-                ConditionKind.Landscape or ConditionKind.Dark or ConditionKind.Starting => true,
+            ConditionKind.HighContrast or ConditionKind.MaxWidth or ConditionKind.MinWidth or ConditionKind.ContainerMaxWidth or
+                ConditionKind.ContainerMinWidth or ConditionKind.Portrait or ConditionKind.Landscape or ConditionKind.Dark or ConditionKind.Starting => true,
             _ => false,
         };
+
+        /// <summary>
+        /// Whether this is the width of a container. Its name is the <see cref="Marker"/>.
+        /// </summary>
+        public bool IsAboutContainer => Kind is ConditionKind.ContainerMaxWidth or ConditionKind.ContainerMinWidth;
+
+        /// <summary>
+        /// The name of the container that this is about, or empty.
+        /// </summary>
+        public string ContainerName => Inner?.ContainerName ?? (IsAboutContainer ? Marker : string.Empty);
 
         /// <summary>
         /// Whether this is something that happens to an element, such as hover. The others only select another set of base
@@ -240,17 +253,24 @@ public partial class Tw
             // The narrower range wins: md: over sm:, and max-sm: over max-md:.
             var order = Kind switch
             {
-                ConditionKind.MaxWidth => other.Width.CompareTo(Width),
-                ConditionKind.MinWidth => Width.CompareTo(other.Width),
+                ConditionKind.MaxWidth or ConditionKind.ContainerMaxWidth => other.Width.CompareTo(Width),
+                ConditionKind.MinWidth or ConditionKind.ContainerMinWidth => Width.CompareTo(other.Width),
                 ConditionKind.Element => State.CompareTo(other.State),
                 _ when Inner is not null => Inner.CompareTo(other.Inner),
                 _ => CompareValues(Value, other.Value),
             };
 
-            return order != 0 ? order : string.CompareOrdinal(Marker, other.Marker);
+            if (order != 0)
+            {
+                return order;
+            }
+
+            // The name of a container only counts when everything else in the class is the same.
+            return IsAboutContainer ? 0 : string.CompareOrdinal(Marker, other.Marker);
         }
 
-        public bool Equals(Condition? other) => other is not null && Source == other.Source && CompareTo(other) == 0;
+        public bool Equals(Condition? other) => other is not null && Source == other.Source && Marker == other.Marker && CompareTo(other) == 0 &&
+            Inner == other.Inner;
 
         public override int GetHashCode() => HashCode.Combine(Kind, State, Width, Marker, Value, Inner, Source);
 
@@ -366,6 +386,10 @@ public partial class Tw
         {
             return TryParseNamedInner(rest, ConditionKind.Peer, PeerMarker, out condition);
         }
+        else if (name.StartsWith('@'))
+        {
+            return TryParseContainerSize(name[1..], out condition);
+        }
         else if (TryStripPrefix(name, "aria-", out rest))
         {
             condition = new Condition(ConditionKind.Aria) { Value = rest };
@@ -423,13 +447,9 @@ public partial class Tw
     /// </summary>
     private static bool TryParseNamedInner(string text, ConditionKind kind, string marker, out Condition condition)
     {
-        // A slash inside brackets belongs to the value.
-        var nameStart = text.IndexOf('/', text.LastIndexOf(']') + 1);
-        var name = nameStart < 0 ? string.Empty : text[nameStart..];
-
-        // A slash without a name is not valid.
         condition = null!;
-        return name.Length != 1 && TryParseInner(nameStart < 0 ? text : text[..nameStart], kind, marker + name, out condition);
+        return TrySplitName(text, out var inner, out var name) &&
+            TryParseInner(inner, kind, name.Length == 0 ? marker : marker + "/" + name, out condition);
     }
 
     /// <summary>
@@ -535,6 +555,47 @@ public partial class Tw
 
         condition = new Condition(isMax ? ConditionKind.MaxWidth : ConditionKind.MinWidth) { Width = width };
         return isKnown;
+    }
+
+    /// <summary>
+    /// Parses what follows the @: md, min-md, max-md, [475px], min-[475px], and all of them with a name (md/main).
+    /// </summary>
+    private static bool TryParseContainerSize(string text, out Condition condition)
+    {
+        condition = null!;
+
+        if (!TrySplitName(text, out var size, out var container))
+        {
+            return false;
+        }
+
+        var isMax = TryStripPrefix(size, "max-", out var value);
+
+        if (!isMax && !TryStripPrefix(size, "min-", out value))
+        {
+            value = size;
+        }
+
+        condition = new Condition(isMax ? ConditionKind.ContainerMaxWidth : ConditionKind.ContainerMinWidth)
+        {
+            Width = ContainerScale.TryGetValue(value, out var width) || TryParseArbitraryBreakpoint(value, out width) ? width : 0,
+            Marker = container,
+        };
+        return condition.Width > 0;
+    }
+
+    /// <summary>
+    /// Splits the name of a group, peer or container from the rest: hover and item for hover/item. The name is empty when
+    /// there is none.
+    /// </summary>
+    private static bool TrySplitName(string text, out string rest, out string name)
+    {
+        // A slash inside brackets belongs to the value.
+        var nameStart = text.IndexOf('/', text.LastIndexOf(']') + 1);
+        (rest, name) = nameStart < 0 ? (text, string.Empty) : (text[..nameStart], text[(nameStart + 1)..]);
+
+        // A slash without a name is not valid.
+        return nameStart < 0 || name.Length > 0;
     }
 
     // As in CSS, a width without a unit is not valid.
