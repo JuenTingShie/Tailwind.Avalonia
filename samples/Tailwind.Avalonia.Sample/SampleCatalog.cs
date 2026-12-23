@@ -61,6 +61,7 @@ internal static class SampleCatalog
         Page("Interactivity", "Pseudo-class variants",     static () => new Interactivity.PseudoClassVariants()),
         Page("Interactivity", "More variants",             static () => new Interactivity.MoreVariants()),
         Page("Interactivity", "Structural variants",       static () => new Interactivity.StructuralVariants()),
+        Page("Interactivity", "Group and peer",            static () => new Interactivity.GroupAndPeer()),
         Page("Interactivity", "Responsive design",         static () => new Interactivity.ResponsiveDesign()),
         Page("Interactivity", "Dark mode",                 static () => new Interactivity.DarkMode()),
         Page("Interactivity", "Cursor",                    static () => new Interactivity.Cursor()),
