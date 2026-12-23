@@ -102,6 +102,6 @@ internal static class BoxShadowScale
     /// Converts a CSS box-shadow blur to the Avalonia blur that looks the same. The standard deviation is half the blur
     /// in CSS, but 0.288675 * blur + 0.5 in Avalonia's Skia renderer (SkBlurRadiusToSigma).
     /// </summary>
-    private static double ToAvaloniaBlur(double cssBlur) =>
+    public static double ToAvaloniaBlur(double cssBlur) =>
         cssBlur <= 0 ? 0 : Math.Max(MinimumBlur, ((cssBlur / 2) - 0.5) / 0.288675);
 }

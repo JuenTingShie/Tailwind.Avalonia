@@ -148,6 +148,33 @@ public class LogicalSideRenderTests
             AssertSides(Divided("divide-x-[20px]", "border-s-[20px]"), "red", "red");
         });
 
+    // The corners as the user sees them: top left, top right, bottom right, bottom left.
+    [Theory]
+    [MemberData(nameof(Directions))]
+    public void Corners_Are_On_The_Side_Of_The_Text_Direction(FlowDirection parent, FlowDirection own, bool isStartOnRight) =>
+        RenderPlatformFixture.Run(() =>
+        {
+            AssertRounded("rounded-s-[20px]", start: true, end: false, top: true, bottom: true);
+            AssertRounded("rounded-e-[20px]", start: false, end: true, top: true, bottom: true);
+            AssertRounded("rounded-ss-[20px]", start: true, end: false, top: true, bottom: false);
+            AssertRounded("rounded-se-[20px]", start: false, end: true, top: true, bottom: false);
+            AssertRounded("rounded-ee-[20px]", start: false, end: true, top: false, bottom: true);
+            AssertRounded("rounded-es-[20px]", start: true, end: false, top: false, bottom: true);
+
+            void AssertRounded(string classes, bool start, bool end, bool top, bool bottom)
+            {
+                var frame = Render(Box(classes, own), parent);
+                var (left, right) = isStartOnRight ? (end, start) : (start, end);
+
+                Assert.Equal(left && top, IsCut(PanelLeft + 1, 1));
+                Assert.Equal(right && top, IsCut(PanelRight - 2, 1));
+                Assert.Equal(right && bottom, IsCut(PanelRight - 2, WindowHeight - 2));
+                Assert.Equal(left && bottom, IsCut(PanelLeft + 1, WindowHeight - 2));
+
+                bool IsCut(int x, int y) => frame[x, y].R > 128;
+            }
+        });
+
     [Theory]
     [InlineData(null)]
     [InlineData(Ltr)]

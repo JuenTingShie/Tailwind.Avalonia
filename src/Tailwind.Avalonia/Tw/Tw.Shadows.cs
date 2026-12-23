@@ -90,15 +90,30 @@ public partial class Tw
             ? this with { Opacity = Opacity * opacity }
             : this with { Fixed = MultiplyOpacity(Fixed, opacity) };
 
+        /// <summary>
+        /// The same color with this opacity, whatever it had before.
+        /// </summary>
+        public ColorUtility ReplaceOpacity(double opacity) => IsCurrent
+            ? this with { Opacity = opacity }
+            : this with { Fixed = ApplyOpacity(Fixed, opacity) };
+
         public Color Resolve(Color currentColor) => IsCurrent ? MultiplyOpacity(currentColor, Opacity) : Fixed;
     }
 
     /// <summary>
-    /// shadow-* or inset-shadow-*.
+    /// One shadow of a list with the color that it has unless a color class replaces that.
+    /// </summary>
+    private readonly record struct ShadowLayer(BoxShadow Shadow, ColorUtility Color);
+
+    /// <summary>
+    /// shadow-*, inset-shadow-*, text-shadow-* or drop-shadow-*.
     /// </summary>
     private sealed class ShadowLayers
     {
-        public BoxShadows? Size { get; set; }
+        /// <summary>
+        /// The shadows from back to front, or null without a class for the size.
+        /// </summary>
+        public IReadOnlyList<ShadowLayer>? Size { get; set; }
 
         /// <summary>
         /// The opacity after the slash in shadow-lg/50, which a color class is multiplied with.
@@ -106,11 +121,12 @@ public partial class Tw
         public double ColorOpacity { get; set; } = 1;
 
         /// <summary>
-        /// Null keeps the translucent black of the theme.
+        /// Null keeps the colors that the shadows have themselves.
         /// </summary>
         public ColorUtility? Color { get; set; }
 
-        public bool UsesCurrentColor => Size is not null && Color is { IsCurrent: true };
+        public bool UsesCurrentColor =>
+            Size is { } size && (Color?.IsCurrent ?? size.Any(static layer => layer.Color.IsCurrent));
 
         /// <summary>
         /// The color for shadow-inherit on a child. As in Tailwind it includes the opacity after the slash.
@@ -129,20 +145,12 @@ public partial class Tw
             }
         }
 
-        public IEnumerable<BoxShadow> Resolve(Color currentColor)
+        public IEnumerable<BoxShadow> Resolve(Color currentColor) => (Size ?? []).Select(layer => layer.Shadow with
         {
-            if (Size is not { } size)
-            {
-                yield break;
-            }
-
-            foreach (var layer in size)
-            {
-                yield return Color is { } color
-                    ? layer with { Color = MultiplyOpacity(color.Resolve(currentColor), ColorOpacity) }
-                    : layer;
-            }
-        }
+            Color = Color is { } color
+                ? MultiplyOpacity(color.Resolve(currentColor), ColorOpacity)
+                : layer.Color.Resolve(currentColor),
+        });
     }
 
     /// <summary>
@@ -178,15 +186,38 @@ public partial class Tw
             return false;
         }
 
-        return TryApplyShadowLayers(token, "shadow-", BoxShadowScale.TryGetShadows, state.Shadow) ||
-            TryApplyShadowLayers(token, "inset-shadow-", BoxShadowScale.TryGetInsetShadows, state.InsetShadow) ||
+        return TryApplyShadowLayers(token, "shadow-", BoxShadowScale.TryGetShadows, ShadowKind.Box, state.Shadow) ||
+            TryApplyShadowLayers(token, "inset-shadow-", BoxShadowScale.TryGetInsetShadows, ShadowKind.InsetBox, state.InsetShadow) ||
             TryApplyRing(token, "ring", state.Ring) ||
             TryApplyRing(token, "inset-ring", state.InsetRing);
     }
 
     private delegate bool ShadowScaleLookup(string token, out BoxShadows shadows);
 
-    private static bool TryApplyShadowLayers(string token, string prefix, ShadowScaleLookup scale, ShadowLayers layers)
+    private enum ShadowKind
+    {
+        /// <summary>
+        /// box-shadow, which can have a spread and be inside the box.
+        /// </summary>
+        Box,
+
+        /// <summary>
+        /// A box-shadow that Tailwind puts inside the box.
+        /// </summary>
+        InsetBox,
+
+        /// <summary>
+        /// text-shadow or drop-shadow().
+        /// </summary>
+        Effect,
+    }
+
+    private static bool TryApplyShadowLayers(
+        string token,
+        string prefix,
+        ShadowScaleLookup scale,
+        ShadowKind kind,
+        ShadowLayers layers)
     {
         if (!token.StartsWith(prefix, StringComparison.Ordinal))
         {
@@ -195,25 +226,19 @@ public partial class Tw
 
         var value = token[prefix.Length..];
 
-        if (scale(value, out var size))
+        if (TryGetLayers(value, out var size))
         {
             layers.Size = size;
             return true;
         }
 
-        if (value.IndexOf('/') is > 0 and var slash &&
-            scale(value[..slash], out size) &&
+        // A slash inside the brackets belongs to a color.
+        if (value.IndexOf('/', value.StartsWith('[') ? Math.Max(0, value.IndexOf(']')) : 0) is > 0 and var slash &&
+            TryGetLayers(value[..slash], out size) &&
             size.Count > 0 &&
             TryParseOpacity(value[(slash + 1)..], out var opacity))
         {
-            var recolored = new List<BoxShadow>();
-
-            foreach (var layer in size)
-            {
-                recolored.Add(layer with { Color = ApplyOpacity(layer.Color, opacity) });
-            }
-
-            layers.Size = new BoxShadows(recolored[0], recolored.Skip(1).ToArray());
+            layers.Size = size.Select(layer => layer with { Color = layer.Color.ReplaceOpacity(opacity) }).ToArray();
             layers.ColorOpacity = opacity;
             return true;
         }
@@ -225,6 +250,102 @@ public partial class Tw
 
         layers.Color = color;
         return true;
+
+        bool TryGetLayers(string name, out IReadOnlyList<ShadowLayer> found)
+        {
+            if (scale(name, out var shadows))
+            {
+                var sized = new List<ShadowLayer>();
+
+                foreach (var shadow in shadows)
+                {
+                    sized.Add(new ShadowLayer(shadow, new ColorUtility(shadow.Color, false, 1)));
+                }
+
+                found = sized;
+                return true;
+            }
+
+            var isList = TryParseList<ShadowLayer>(
+                name,
+                (string text, out ShadowLayer layer) => TryParseCssShadow(text, kind, out layer),
+                out var list);
+
+            // The first shadow of a CSS list is in front.
+            found = isList ? list!.Reverse().ToArray() : [];
+            return isList;
+        }
+    }
+
+    /// <summary>
+    /// Parses a CSS shadow: two to four lengths in a row, and before or after them a color and inset.
+    /// </summary>
+    private static bool TryParseCssShadow(string text, ShadowKind kind, out ShadowLayer layer)
+    {
+        layer = default;
+        var words = SplitOutsideParentheses(text, '_');
+        words.RemoveAll(static word => word.Length == 0);
+        var isInset = kind == ShadowKind.Box && words is ["inset", ..] or [.., "inset"];
+
+        if (isInset)
+        {
+            // Only one of them, so that a second one is left over and not valid.
+            words.RemoveAt(words[0] == "inset" ? 0 : words.Count - 1);
+        }
+
+        var color = ColorUtility.Current;
+
+        if (words.Count > 0 && !TryTakeColor(0))
+        {
+            TryTakeColor(words.Count - 1);
+        }
+
+        var lengths = new List<double>();
+
+        foreach (var word in words)
+        {
+            if (!TryParseArbitraryDouble($"[{word}]", out var length))
+            {
+                return false;
+            }
+
+            lengths.Add(length);
+        }
+
+        if (lengths.Count < 2 || lengths.Count > (kind == ShadowKind.Effect ? 3 : 4) || lengths.ElementAtOrDefault(2) < 0)
+        {
+            return false;
+        }
+
+        var blur = lengths.ElementAtOrDefault(2);
+        layer = new ShadowLayer(
+            new BoxShadow
+            {
+                OffsetX = lengths[0],
+                OffsetY = lengths[1],
+                Blur = kind == ShadowKind.Effect ? blur : BoxShadowScale.ToAvaloniaBlur(blur),
+                Spread = lengths.ElementAtOrDefault(3),
+                IsInset = isInset || kind == ShadowKind.InsetBox,
+            },
+            color);
+        return true;
+
+        bool TryTakeColor(int index)
+        {
+            var word = words[index];
+
+            if (TryParseArbitraryColor($"[{word.Replace('_', ' ')}]", out var parsed))
+            {
+                color = new ColorUtility(parsed, false, 1);
+            }
+            else if (!word.Equals("currentcolor", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            words.RemoveAt(index);
+            return true;
+        }
     }
 
     private static bool TryApplyRing(string token, string name, RingLayer ring)

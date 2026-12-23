@@ -257,7 +257,7 @@ public class TwVariantTests
     [Fact]
     public void Gradient_Stops_Compose()
     {
-        var border = With<Border>("bg-linear-to-r from-red-500 to-blue-500 hover:from-green-500");
+        var border = With<Border>("bg-linear-to-r/srgb from-red-500 to-blue-500 hover:from-green-500");
         Set(border, Hover);
         var stops = Assert.IsType<LinearGradientBrush>(border.Background).GradientStops;
         Assert.Equal([Named("green-500"), Named("blue-500")], stops.Select(stop => stop.Color));

@@ -35,7 +35,11 @@ public partial class Tw
     private readonly record struct UtilityDescriptor(string Prefix, SpacingTarget Target, SpacingEdge Edge);
     private readonly record struct BrushUtilityDescriptor(string Prefix, BrushTarget Target);
     private readonly record struct SizingUtilityDescriptor(string Prefix, SizingTarget Target);
-    private readonly record struct CornerRadiusUtility(CornerRadiusEdge Edge, double Pixels);
+
+    /// <summary>
+    /// A radius in pixels, or in <paramref name="Part"/> as a fraction of the shorter side of the element.
+    /// </summary>
+    private readonly record struct CornerRadiusUtility(CornerRadiusEdge Edge, double Pixels, double Part = 0);
     private readonly record struct CornerRadiusUtilityDescriptor(string Prefix, CornerRadiusEdge Edge);
     private readonly record struct BorderWidthUtilityDescriptor(string Prefix, SpacingEdge Edge);
 
@@ -96,6 +100,12 @@ public partial class Tw
         TopRight,
         BottomRight,
         BottomLeft,
+        Start,
+        End,
+        StartStart,
+        StartEnd,
+        EndEnd,
+        EndStart,
     }
 
     private static class UtilityDescriptors
@@ -165,6 +175,12 @@ public partial class Tw
     {
         public static readonly CornerRadiusUtilityDescriptor[] All =
         [
+            new("rounded-ss-", CornerRadiusEdge.StartStart),
+            new("rounded-se-", CornerRadiusEdge.StartEnd),
+            new("rounded-ee-", CornerRadiusEdge.EndEnd),
+            new("rounded-es-", CornerRadiusEdge.EndStart),
+            new("rounded-s-", CornerRadiusEdge.Start),
+            new("rounded-e-", CornerRadiusEdge.End),
             new("rounded-tl-", CornerRadiusEdge.TopLeft),
             new("rounded-tr-", CornerRadiusEdge.TopRight),
             new("rounded-br-", CornerRadiusEdge.BottomRight),

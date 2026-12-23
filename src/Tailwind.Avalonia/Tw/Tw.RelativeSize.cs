@@ -39,6 +39,11 @@ public partial class Tw
         Element,
 
         /// <summary>
+        /// The width or height of the element itself, whichever is smaller.
+        /// </summary>
+        ShorterSide,
+
+        /// <summary>
         /// The space the element itself may take up, for the tracks of a grid.
         /// </summary>
         OwnSpace,
@@ -192,6 +197,7 @@ public partial class Tw
                 RelativeTo.ViewportHeight => ViewportOf(layoutable)?.Height ?? double.NaN,
                 RelativeTo.Canvas => layoutable.GetVisualParent() is Canvas canvas ? Along(canvas.Bounds.Size, isHorizontal) : double.NaN,
                 RelativeTo.Element => Along(layoutable.Bounds.Size, isHorizontal),
+                RelativeTo.ShorterSide => Math.Min(layoutable.Bounds.Width, layoutable.Bounds.Height),
                 RelativeTo.OwnSpace => SpaceOf(layoutable, isHorizontal),
                 RelativeTo.Breakpoint => ViewportOf(layoutable) is { } viewport ? ContainerWidthIn(viewport.Width) : double.NaN,
                 RelativeTo.LineHeight => LineHeightOf(layoutable),
@@ -204,7 +210,7 @@ public partial class Tw
         {
             return propertyName switch
             {
-                "MinWidth" or "MinHeight" or "Margin" or "Padding" or TranslateXName or TranslateYName => 0,
+                "MinWidth" or "MinHeight" or "Margin" or "Padding" or CornerRadiusName or TranslateXName or TranslateYName => 0,
                 "MaxWidth" or "MaxHeight" => double.PositiveInfinity,
                 _ => double.NaN,
             };
