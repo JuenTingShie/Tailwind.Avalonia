@@ -1,0 +1,80 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Typography.VerticalAlign">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Vertical align"
+        Intro="Utilities for controlling where an inline sits in its line of text. They map to the BaselineAlignment property of Avalonia&#x27;s inlines."
+        Supported="Put the class on a Run or an InlineUIContainer inside a TextBlock. A TextBlock or another control ignores it with a warning; use self-* to align a control in its parent. A Span, Bold or Italic accepts the class, but Avalonia does not pass it on to the text inside, so nothing moves. Avalonia only knows the top, middle and bottom of the line: align-super equals align-top, align-sub equals align-bottom, and align-middle uses the middle of the line instead of the middle of the lowercase letters. The alignment shows when the inline is smaller than its line.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="align-baseline" AxamlStyle="BaselineAlignment: Baseline" />
+            <docs:UtilityReferenceRow ClassName="align-top" AxamlStyle="BaselineAlignment: Superscript" />
+            <docs:UtilityReferenceRow ClassName="align-middle" AxamlStyle="BaselineAlignment: Center" />
+            <docs:UtilityReferenceRow ClassName="align-bottom" AxamlStyle="BaselineAlignment: Bottom" />
+            <docs:UtilityReferenceRow ClassName="align-text-top" AxamlStyle="BaselineAlignment: Superscript" />
+            <docs:UtilityReferenceRow ClassName="align-text-bottom" AxamlStyle="BaselineAlignment: TextBottom" />
+            <docs:UtilityReferenceRow ClassName="align-sub" AxamlStyle="BaselineAlignment: Subscript" />
+            <docs:UtilityReferenceRow ClassName="align-super" AxamlStyle="BaselineAlignment: Superscript" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="align-[&lt;value&gt;]" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Position in the line"
+            Summary="Each small Run below sits at a different height of the same large line.">
+            <docs:DocsExample>
+                <Border
+                    Classes="docs-inset">
+                    <TextBlock
+                        FontSize="48">
+                        <Run Text="Ag" />
+                        <Run
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-sm text-sky-500 align-top"
+                            Text="top" />
+                        <Run
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-sm text-sky-500 align-middle"
+                            Text="middle" />
+                        <Run
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-sm text-sky-500 align-baseline"
+                            Text="baseline" />
+                        <Run
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-sm text-sky-500 align-bottom"
+                            Text="bottom" />
+                    </TextBlock>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Subscript and superscript"
+            Summary="Combine align-sub or align-super with a smaller text size.">
+            <docs:DocsExample>
+                <Border
+                    Classes="docs-inset">
+                    <TextBlock
+                        FontSize="24"><Run Text="H" /><Run
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-xs align-sub"
+                            Text="2" /><Run Text="O and E = mc" /><Run
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-xs align-super"
+                            Text="2" /></TextBlock>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
