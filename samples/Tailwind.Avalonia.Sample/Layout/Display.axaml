@@ -19,7 +19,7 @@
             <docs:UtilityReferenceRow ClassName="collapse" AxamlStyle="the same as invisible" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="flex · grid · inline · inline-block · contents · sm:hidden" />
+            <docs:DocsGap Text="flex · grid · inline · inline-block · contents" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

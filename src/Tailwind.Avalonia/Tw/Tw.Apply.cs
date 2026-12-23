@@ -20,6 +20,8 @@ public partial class Tw
     /// </summary>
     private static readonly string[] ReadBackProperties = ["FontSize", "Foreground", "Orientation"];
 
+    private static readonly IReadOnlySet<Condition> NoConditions = new HashSet<Condition>();
+
     private const string TransitionsName = "Transitions";
 
     private const string BoxShadowName = "BoxShadow";
@@ -82,9 +84,9 @@ public partial class Tw
         private readonly HashSet<string> _variantProperties = new(StringComparer.Ordinal);
 
         /// <summary>
-        /// The properties each variant class sets on its own, by class as written.
+        /// The properties that each class with a variant or the important modifier sets on its own, by class as written.
         /// </summary>
-        private readonly Dictionary<string, string[]> _propertiesByVariantClass = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string[]> _propertiesByLayeredClass = new(StringComparer.Ordinal);
 
         private ClassToken[] _tokens = [];
         private MaskState _mask;
@@ -343,9 +345,9 @@ public partial class Tw
                 FindVariantProperties(log);
             }
 
-            var active = _tracker?.Active ?? Conditions.None;
+            var active = _tracker?.Active ?? NoConditions;
             var resolved = ResolveCurrent(active, log);
-            var baseValues = active == Conditions.None ? resolved.Values : ResolveFor(Conditions.None).Values;
+            var baseValues = active.Count == 0 ? resolved.Values : ResolveFor(NoConditions).Values;
 
             if (_tracker is not null)
             {
@@ -387,9 +389,9 @@ public partial class Tw
 
         private void TrackConditions()
         {
-            var needed = _tokens.Aggregate(Conditions.None, static (all, token) => all | token.Conditions);
+            var needed = _tokens.SelectMany(static token => token.Layer.Conditions).ToHashSet();
             _tracker?.Dispose();
-            _tracker = needed != Conditions.None && element is StyledElement styled
+            _tracker = needed.Count > 0 && element is StyledElement styled
                 ? new ConditionTracker(
                     styled,
                     needed,
@@ -398,17 +400,17 @@ public partial class Tw
                 : null;
         }
 
-        private ResolvedUtilities ResolveFor(Conditions active, bool log = false) =>
-            Resolve(element, _tokens.Where(token => (token.Conditions & ~active) == 0), log);
+        private ResolvedUtilities ResolveFor(IReadOnlySet<Condition> active, bool log = false) =>
+            Resolve(element, _tokens.Where(token => token.Layer.HoldsIn(active)), log);
 
-        private ResolvedUtilities ResolveCurrent(Conditions active, bool log)
+        private ResolvedUtilities ResolveCurrent(IReadOnlySet<Condition> active, bool log)
         {
-            var resolved = ResolveFor(active, log && active == Conditions.None);
+            var resolved = ResolveFor(active, log && active.Count == 0);
 
-            if (log && active != Conditions.None)
+            if (log && active.Count > 0)
             {
                 // Variant classes are logged one by one; this reports the base classes.
-                ResolveFor(Conditions.None, log: true);
+                ResolveFor(NoConditions, log: true);
             }
 
             var isStale = false;
@@ -431,17 +433,24 @@ public partial class Tw
         private void FindVariantProperties(bool log)
         {
             _variantProperties.Clear();
-            _propertiesByVariantClass.Clear();
+            _propertiesByLayeredClass.Clear();
 
             foreach (var token in _tokens)
             {
-                if (token.Conditions == Conditions.None || _propertiesByVariantClass.ContainsKey(token.Raw))
+                if (token.Layer == ClassLayer.Base || _propertiesByLayeredClass.ContainsKey(token.Raw))
                 {
                     continue;
                 }
 
-                var resolved = Resolve(element, [token], log);
-                _propertiesByVariantClass[token.Raw] = resolved.Values.Keys.ToArray();
+                var hasVariant = token.Layer.Conditions.Count > 0;
+                var resolved = Resolve(element, [token], log && hasVariant);
+                _propertiesByLayeredClass[token.Raw] = resolved.Values.Keys.ToArray();
+
+                if (!hasVariant)
+                {
+                    continue;
+                }
+
                 _variantProperties.UnionWith(resolved.Values.Keys);
 
                 if (!log)
@@ -516,9 +525,9 @@ public partial class Tw
             }
         }
 
-        private void UpdateParts(Dictionary<string, object> current, Conditions active, bool reassert)
+        private void UpdateParts(Dictionary<string, object> current, IReadOnlySet<Condition> active, bool reassert)
         {
-            if (_tracker is null || element is not TemplatedControl control)
+            if ((_tracker is null && !Array.Exists(_tokens, static token => token.Layer.IsImportant)) || element is not TemplatedControl control)
             {
                 _parts?.Dispose();
                 _parts = null;
@@ -527,28 +536,28 @@ public partial class Tw
 
             _parts ??= new TemplateParts(control, () => Update(UpdateReason.SurroundingsChanged));
 
-            // dark: alone is another set of base classes, so the theme keeps its own hover and pressed look as it does
-            // for classes without a variant.
-            var states = active & ~Conditions.Dark;
-            var baseValues = states == Conditions.None ? current : ResolveFor(active & Conditions.Dark).Values;
-            var changedByVariant = new Dictionary<string, object>(StringComparer.Ordinal);
+            // dark: or md: alone is another set of base classes, so the theme keeps its own hover and pressed look as it
+            // does for classes without a variant. An important class is stronger than anything the theme does.
+            var media = active.Where(static condition => condition.IsMedia).ToHashSet();
+            var baseValues = media.Count == active.Count ? current : ResolveFor(media).Values;
+            var changed = new Dictionary<string, object>(StringComparer.Ordinal);
 
             foreach (var propertyName in ThemedPartProperties)
             {
                 var isChanged =
                     _tokens.Any(token =>
-                        (token.Conditions & states) != 0 &&
-                        (token.Conditions & ~active) == 0 &&
-                        _propertiesByVariantClass[token.Raw].Contains(propertyName)) ||
+                        (token.Layer.IsImportant || token.Layer.Conditions.Any(static condition => !condition.IsMedia)) &&
+                        token.Layer.HoldsIn(active) &&
+                        _propertiesByLayeredClass[token.Raw].Contains(propertyName)) ||
                     !IsSameValue(baseValues.GetValueOrDefault(propertyName), current.GetValueOrDefault(propertyName));
 
                 if (isChanged && _values.ValueOf(propertyName) is { } value)
                 {
-                    changedByVariant[propertyName] = value;
+                    changed[propertyName] = value;
                 }
             }
 
-            _parts.Apply(changedByVariant, reassert);
+            _parts.Apply(changed, reassert);
         }
     }
 
@@ -559,7 +568,7 @@ public partial class Tw
         ["Background", "Foreground", "BorderBrush", "BorderThickness", "CornerRadius", "BoxShadow"];
 
     /// <summary>
-    /// Repeats what a variant changes on the parts that draw a control. Built-in themes set these properties on the part
+    /// Repeats what a variant or an important class sets on the parts that draw a control. Built-in themes set these properties on the part
     /// itself for :pointerover, :pressed or :focus (FluentTheme gives a focused TextBox a 2px PART_BorderElement), which
     /// hides the value of the control.
     /// </summary>
