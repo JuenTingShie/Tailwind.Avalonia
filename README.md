@@ -67,7 +67,7 @@ Classes that are not recognized, or that the control has no matching property fo
 
 ## Utility coverage
 
-Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's utility sections. Checked = implemented in this library. The Notes column says how a utility maps to Avalonia and which platforms it works on (every implemented utility is built on core Avalonia properties, so desktop, Browser and mobile targets are all supported), or why a utility is not implemented: *No Avalonia equivalent* means the concept does not exist in Avalonia, *Not applicable* means it belongs to web-only layout, and *Feasible* / *Not implemented* mark utilities that could be added later. No utility accepts the custom-property form (`bg-(--my-color)`).
+Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's utility sections. Checked = implemented in this library. The Notes column says how a utility maps to Avalonia and which platforms it works on (every implemented utility is built on core Avalonia properties, so desktop, Browser and mobile targets are all supported), or why a utility is not implemented: *No Avalonia equivalent* means the concept does not exist in Avalonia, *Not applicable* means it belongs to web-only layout, and *Not implemented* marks utilities that could be added later, at least in part. No utility accepts the custom-property form (`bg-(--my-color)`).
 
 ### Layout
 
@@ -170,7 +170,7 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 | color                     |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`; no `text-current` or `text-inherit`                                                 |
 | text-decoration-line      |     ✅      | All platforms                                                                                                                                   |
 | text-decoration-color     |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`; no `decoration-current` or `decoration-inherit`                                     |
-| text-decoration-style     |     ✅      | solid / dotted / dashed only; double and wavy have no Avalonia equivalent                                                                       |
+| text-decoration-style     |     ✅      | `decoration-solid` / `dotted` / `dashed` only; `decoration-double` is not implemented yet; `decoration-wavy` has no Avalonia equivalent         |
 | text-decoration-thickness |     ✅      | `decoration-<number>`, `decoration-[<px>]`, `decoration-auto`, `decoration-from-font`                                                           |
 | text-underline-offset     |     ✅      | `underline-offset-<number>`, `underline-offset-[<px>]`, `underline-offset-auto`; no negative form (`-underline-offset-2`)                       |
 | text-transform            |             | No Avalonia equivalent                                                                                                                          |
@@ -178,10 +178,10 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 | text-wrap                 |     ✅      | text-wrap / text-nowrap / text-ellipsis / text-clip; text-balance and text-pretty are not supported                                             |
 | text-indent               |             | No Avalonia equivalent                                                                                                                          |
 | tab-size                  |             | No Avalonia equivalent                                                                                                                          |
-| vertical-align            |             | No Avalonia equivalent for inline text                                                                                                          |
+| vertical-align            |             | Not implemented: Inline.BaselineAlignment could cover it for inline text                                                                        |
 | white-space               |     ➖      | Partial: whitespace-nowrap / whitespace-normal only (see also text-wrap); pre-* are not supported                                               |
 | word-break                |             | No Avalonia equivalent (only TextWrapping)                                                                                                      |
-| overflow-wrap             |             | No Avalonia equivalent (only TextWrapping)                                                                                                      |
+| overflow-wrap             |             | Not implemented: the TextWrapping modes could cover it                                                                                          |
 | hyphens                   |             | No Avalonia equivalent                                                                                                                          |
 | content                   |             | Not applicable: no generated content                                                                                                            |
 
@@ -190,10 +190,10 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 | Utility               | Implemented | Notes                                                                                                                                                                                                                 |
 | --------------------- | :---------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | background-attachment |             | No Avalonia equivalent                                                                                                                                                                                                |
-| background-clip       |             | No Avalonia equivalent                                                                                                                                                                                                |
+| background-clip       |             | Not implemented: BackgroundSizing could cover border and padding, and a gradient Foreground could approximate `bg-clip-text`; `bg-clip-content` has no equivalent                                                     |
 | background-color      |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`; no `bg-current` or `bg-inherit`                                                                                                                           |
 | background-image      |     ✅      | Gradients (`bg-linear-to-*` with `from-` / `via-` / `to-<color>`) and images (`bg-[url(avares://...)]`); no `bg-none`, angles, `bg-radial`, `bg-conic` or stop positions (`from-10%`); remote URLs are not downloaded |
-| background-origin     |             | No Avalonia equivalent: the Background always covers the border box                                                                                                                                                   |
+| background-origin     |             | Not implemented: BackgroundSizing could cover border and padding; `bg-origin-content` has no equivalent                                                                                                               |
 | background-position   |     ✅      | `bg-center` / `top` / `bottom` / `left` / `right` and corners via ImageBrush alignment; no `bg-position-[<value>]`                                                                                                    |
 | background-repeat     |     ✅      | bg-repeat / bg-no-repeat only (no repeat-x / -y / -round / -space)                                                                                                                                                    |
 | background-size       |     ✅      | `bg-cover` / `bg-contain` / `bg-auto` via ImageBrush.Stretch; no `bg-size-[<value>]`                                                                                                                                  |
@@ -221,18 +221,18 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 | box-shadow            |     ✅      | `shadow-2xs` to `shadow-2xl` and `shadow-none`, as soft and as far offset as in CSS on every screen density; no `shadow-<color>`, `shadow-[<value>]` or `shadow-lg/<opacity>` |
 | inset-shadow          |     ✅      | `inset-shadow-2xs` to `inset-shadow-sm` and `inset-shadow-none`; no colors, `inset-shadow-[<value>]` or `/<opacity>`                                                          |
 | ring                  |     ✅      | `ring-<number>`, `ring-[<px>]`, `ring-<color>`; default color currentColor (v4); no `inset-ring-*`, `ring-current` or `ring-inherit`                                          |
-| text-shadow           |             | No Avalonia equivalent                                                                                                                                                        |
+| text-shadow           |             | Not implemented: DropShadowEffect could approximate one shadow, but shares the Effect property with `blur-*` and `drop-shadow-*`                                              |
 | opacity               |     ✅      | `opacity-<0-100>` and `opacity-[<fraction or %>]`                                                                                                                             |
-| mix-blend-mode        |             | No Avalonia equivalent                                                                                                                                                        |
+| mix-blend-mode        |             | Not implemented: only Image has a BlendMode; other controls have no equivalent                                                                                                |
 | background-blend-mode |             | No Avalonia equivalent                                                                                                                                                        |
 | mask-clip             |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
-| mask-composite        |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
-| mask-image            |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
+| mask-composite        |             | No Avalonia equivalent (an element has a single OpacityMask)                                                                                                                  |
+| mask-image            |             | Not implemented: Visual.OpacityMask could cover gradients; combining several masks has no equivalent                                                                          |
 | mask-mode             |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
 | mask-origin           |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
-| mask-position         |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
-| mask-repeat           |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
-| mask-size             |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
+| mask-position         |             | Not implemented: depends on mask-image                                                                                                                                        |
+| mask-repeat           |             | Not implemented: depends on mask-image                                                                                                                                        |
+| mask-size             |             | Not implemented: depends on mask-image                                                                                                                                        |
 | mask-type             |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
 
 ### Filters
@@ -280,19 +280,19 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 ### Transforms
 
-| Utility             | Implemented | Notes                                                                                                                                          |
-| ------------------- | :---------: | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| backface-visibility |             | No Avalonia equivalent (2D transforms only)                                                                                                    |
-| perspective         |             | No Avalonia equivalent (2D transforms only)                                                                                                    |
-| perspective-origin  |             | No Avalonia equivalent (2D transforms only)                                                                                                    |
-| rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn; no `rotate-none` or 3D (`rotate-x-*`, `rotate-y-*`, `rotate-z-*`)                    |
-| scale               |     ✅      | `scale-*`, `scale-x-*`, `scale-y-*`, also negative; no `scale-none`, 3D or percentages in brackets                                             |
-| skew                |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn                                                                                       |
-| transform           |     ✅      | transform-none only; transforms come from rotate/scale/skew/translate                                                                          |
-| transform-origin    |     ✅      | Named positions only; no `origin-[<value>]`                                                                                                    |
-| transform-style     |             | No Avalonia equivalent (2D transforms only)                                                                                                    |
-| translate           |     ✅      | Spacing scale and arbitrary lengths, also negative; no fractions (`translate-x-1/2`), `full`, percentages, `translate-none` or `translate-z-*` |
-| zoom                |             | No Avalonia equivalent (use Viewbox or LayoutTransformControl)                                                                                 |
+| Utility             | Implemented | Notes                                                                                                                                            |
+| ------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| backface-visibility |             | No Avalonia equivalent                                                                                                                           |
+| perspective         |             | Not implemented: Rotate3DTransform has a depth, but it applies to the element itself rather than to its children                                 |
+| perspective-origin  |             | Not implemented: depends on perspective                                                                                                          |
+| rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn; no `rotate-none`; 3D (`rotate-x-*`, `rotate-y-*`, `rotate-z-*`) is not implemented yet |
+| scale               |     ✅      | `scale-*`, `scale-x-*`, `scale-y-*`, also negative; no `scale-none`, 3D or percentages in brackets                                               |
+| skew                |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn                                                                                         |
+| transform           |     ✅      | transform-none only; transforms come from rotate/scale/skew/translate                                                                            |
+| transform-origin    |     ✅      | Named positions only; no `origin-[<value>]`                                                                                                      |
+| transform-style     |             | No Avalonia equivalent (elements do not share a 3D space)                                                                                        |
+| translate           |     ✅      | Spacing scale and arbitrary lengths, also negative; no fractions (`translate-x-1/2`), `full`, percentages, `translate-none` or `translate-z-*`   |
+| zoom                |             | No Avalonia equivalent (use Viewbox or LayoutTransformControl)                                                                                   |
 
 ### Interactivity
 
@@ -300,15 +300,15 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 | ----------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | accent-color      |             | No Avalonia equivalent (colors come from theme resources)                                                                                              |
 | appearance        |             | No Avalonia equivalent                                                                                                                                 |
-| caret-color       |     ✅      | TextBox and SelectableTextBlock; no `caret-current` or `caret-inherit`                                                                                 |
+| caret-color       |     ✅      | TextBox only; no `caret-current` or `caret-inherit`                                                                                                    |
 | color-scheme      |     ✅      | RequestedThemeVariant; effective on ThemeVariantScope or Window; no `scheme-light-dark` or `scheme-only-*`                                             |
 | cursor            |     ✅      | `auto`, `default`, `pointer`, `text`, `wait`, `progress`, `crosshair`, `move`, `help`, `not-allowed`, `none`, `ew-resize` and `ns-resize` only         |
 | field-sizing      |             | No Avalonia equivalent                                                                                                                                 |
 | pointer-events    |     ✅      | All platforms                                                                                                                                          |
 | resize            |             | No Avalonia equivalent                                                                                                                                 |
-| scroll-behavior   |             | No Avalonia equivalent                                                                                                                                 |
+| scroll-behavior   |             | Not implemented: a transition on ScrollViewer.Offset could cover `scroll-smooth`                                                                       |
 | scrollbar-color   |             | No Avalonia equivalent (theme-controlled)                                                                                                              |
-| scrollbar-width   |             | No Avalonia equivalent (theme-controlled)                                                                                                              |
+| scrollbar-width   |             | Not implemented: hidden scroll bars could cover `scrollbar-none`; `scrollbar-thin` depends on the theme                                                |
 | scrollbar-gutter  |             | No Avalonia equivalent (theme-controlled)                                                                                                              |
 | scroll-margin     |             | No Avalonia equivalent                                                                                                                                 |
 | scroll-padding    |             | No Avalonia equivalent                                                                                                                                 |
@@ -329,10 +329,10 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 ### Accessibility
 
-| Utility                  | Implemented | Notes                                                                                   |
-| ------------------------ | :---------: | --------------------------------------------------------------------------------------- |
-| forced-color-adjust      |             | Not applicable                                                                          |
-| screen readers (sr-only) |             | Not implemented: no Avalonia equivalent for visually hidden, screen-reader-only content |
+| Utility                  | Implemented | Notes                                                 |
+| ------------------------ | :---------: | ----------------------------------------------------- |
+| forced-color-adjust      |             | Not applicable                                        |
+| screen readers (sr-only) |             | Not implemented: a clipped 1px element could cover it |
 
 ### Variants
 
