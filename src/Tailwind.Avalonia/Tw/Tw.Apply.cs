@@ -239,6 +239,7 @@ public partial class Tw
 
             SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
             SyncOutline(element, resolved.Outline);
+            SyncDivide(element, resolved.Divider);
             SyncFontSmoothing(element, resolved.FontSmoothing);
             SyncScrollSnap(element);
 

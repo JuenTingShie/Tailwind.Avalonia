@@ -19,6 +19,8 @@ All notable changes to this project are documented in this file.
 - Radial and conic gradients: `bg-radial`, `bg-radial-[at_25%_25%]`, `bg-conic`, `bg-conic-180`, `-bg-conic-45`, `bg-conic-[from_45deg_at_25%_25%]`.
 - Gradient stop positions: `from-10%`, `via-30%`, `to-90%`, `from-[12.5%]`.
 - Outlines: `outline`, `outline-<number>`, `outline-[<px>]`, `outline-<color>`, `outline-offset-<number>` and the styles `outline-solid`, `outline-dashed`, `outline-dotted`, `outline-double`, `outline-none` and `outline-hidden`. An outline width or style also replaces the focus adorner of the theme.
+- Dividers between the children of a panel or the items of an `ItemsControl`: `divide-x`, `divide-y`, `divide-x-<number>`, `divide-x-[<px>]`, `divide-x-reverse`, `divide-y-reverse`, `divide-<color>` and `divide-current`. They set the border of every child but the last, so a child needs a border: put a `TextBlock` or a panel in a `Border`.
+- `sr-only` hides an element but keeps it available to screen readers. `not-sr-only` undoes it, also in a variant (`focus:not-sr-only`).
 - `whitespace-pre` and `whitespace-pre-wrap`.
 - `wrap-break-word`, `wrap-anywhere` and `wrap-normal`.
 - `align-baseline`, `align-top`, `align-middle`, `align-bottom`, `align-text-top`, `align-text-bottom`, `align-sub` and `align-super`, for inlines such as `Run`.

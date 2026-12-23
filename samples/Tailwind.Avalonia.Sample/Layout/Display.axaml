@@ -14,6 +14,8 @@
             <docs:UtilityReferenceRow ClassName="block" AxamlStyle="IsVisible: true" />
             <docs:UtilityReferenceRow ClassName="invisible" AxamlStyle="Opacity: 0; IsHitTestVisible: false (keeps its layout space)" />
             <docs:UtilityReferenceRow ClassName="visible" AxamlStyle="undoes invisible" />
+            <docs:UtilityReferenceRow ClassName="sr-only" AxamlStyle="Width and Height: 1; Margin: -1; empty Clip (stays in the automation tree)" />
+            <docs:UtilityReferenceRow ClassName="not-sr-only" AxamlStyle="undoes sr-only" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="collapse · flex · grid · inline · inline-block · contents · sm:hidden" />
@@ -57,6 +59,24 @@
                     <Border Background="#0284C7" Width="80" Height="56" CornerRadius="6" />
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="invisible bg-rose-600 w-20 h-14 rounded-md" />
                     <Border Background="#0284C7" Width="80" Height="56" CornerRadius="6" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Screen-reader only"
+            Summary="sr-only hides an element visually but not from screen readers, and not-sr-only undoes it. Press Tab from the first button to see the second one appear while it has the focus. An sr-only element still counts for gap-* and space-*.">
+            <docs:DocsExample>
+                <StackPanel
+                    Orientation="Horizontal">
+                    <Button
+                        Content="First" />
+                    <Button
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="sr-only focus:not-sr-only focus:px-3 focus:py-1 focus:mx-2"
+                        Content="Skip to content" />
+                    <Button
+                        Content="Last" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
