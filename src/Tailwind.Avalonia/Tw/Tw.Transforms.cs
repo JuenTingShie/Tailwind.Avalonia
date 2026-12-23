@@ -23,6 +23,16 @@ public partial class Tw
 
         public double TranslateZ { get; set; }
 
+        /// <summary>
+        /// The translation as a fraction of the width of the element. It is 0 when <see cref="TranslateX"/> has the pixels.
+        /// </summary>
+        public double PartX { get; set; }
+
+        /// <summary>
+        /// The translation as a fraction of the height of the element.
+        /// </summary>
+        public double PartY { get; set; }
+
         public double ScaleX { get; set; } = 1;
 
         public double ScaleY { get; set; } = 1;
@@ -95,24 +105,26 @@ public partial class Tw
 
         if (TryStripPrefix(name, "translate-x-", out var value))
         {
-            if (!TryParseTranslate(value, out var pixels)) { return false; }
-            state.TranslateX = sign * pixels;
+            if (!TryParseTranslate(value, sign, out var pixels, out var part)) { return false; }
+            state.TranslateX = pixels;
+            state.PartX = part;
         }
         else if (TryStripPrefix(name, "translate-y-", out value))
         {
-            if (!TryParseTranslate(value, out var pixels)) { return false; }
-            state.TranslateY = sign * pixels;
+            if (!TryParseTranslate(value, sign, out var pixels, out var part)) { return false; }
+            state.TranslateY = pixels;
+            state.PartY = part;
         }
         else if (TryStripPrefix(name, "translate-z-", out value))
         {
-            if (!TryParseTranslate(value, out var pixels)) { return false; }
-            state.TranslateZ = sign * pixels;
+            if (!TryParseTranslate(value, sign, out var pixels, out var part) || part != 0) { return false; }
+            state.TranslateZ = pixels;
         }
         else if (TryStripPrefix(name, "translate-", out value))
         {
-            if (!TryParseTranslate(value, out var pixels)) { return false; }
-            state.TranslateX = sign * pixels;
-            state.TranslateY = sign * pixels;
+            if (!TryParseTranslate(value, sign, out var pixels, out var part)) { return false; }
+            state.TranslateX = state.TranslateY = pixels;
+            state.PartX = state.PartY = part;
         }
         else if (token == "rotate-none")
         {
@@ -208,9 +220,23 @@ public partial class Tw
         return false;
     }
 
-    private static bool TryParseTranslate(string value, out double pixels) =>
-        (SpacingScale.TryGetPixels(value, out pixels) || TryParseArbitraryDouble(value, out pixels)) &&
-        double.IsFinite(pixels) && pixels >= 0;
+    // Either the pixels or the part is set; the other one is 0.
+    private static bool TryParseTranslate(string value, int sign, out double pixels, out double part)
+    {
+        pixels = 0;
+
+        if (TryParsePart(value, out part))
+        {
+            var isDoubleNegative = sign < 0 && part < 0;
+            part *= sign;
+            return !isDoubleNegative;
+        }
+
+        var isValid = (SpacingScale.TryGetPixels(value, out pixels) || TryParseArbitraryDouble(value, out pixels)) &&
+            double.IsFinite(pixels) && pixels >= 0;
+        pixels *= sign;
+        return isValid;
+    }
 
     private static bool TryParseNumber(string text, out double number) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number) &&

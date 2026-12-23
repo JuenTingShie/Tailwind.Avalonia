@@ -48,6 +48,9 @@ internal sealed class ClassListBuilder(Candidates candidates)
         Layoutable.MinHeightProperty, Layoutable.MinWidthProperty, Layoutable.WidthProperty,
     ];
 
+    private static readonly AttachedProperty<double>[] OffsetProperties =
+        [Canvas.BottomProperty, Canvas.LeftProperty, Canvas.RightProperty, Canvas.TopProperty];
+
     private static readonly JsonSerializerOptions JsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>
@@ -125,9 +128,9 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return null;
         }
 
-        if (DescribeRelativeSize(name) is { } relativeSize)
+        if ((DescribeRelativeSize(name) ?? DescribeRelativeTranslation(name)) is { } relativeValue)
         {
-            return relativeSize;
+            return relativeValue;
         }
 
         foreach (var companion in Companions)
@@ -146,31 +149,27 @@ internal sealed class ClassListBuilder(Candidates candidates)
     }
 
     /// <summary>
-    /// Describes w-1/2 or h-screen, whose value is only known in a window. Null for every other class.
+    /// Describes w-1/2, h-screen or left-1/2, whose value is only known in a window. Null for every other class.
     /// </summary>
     private static string? DescribeRelativeSize(string name)
     {
         var sample = new Border { UseLayoutRounding = false };
         Tw.SetClass(sample, name);
 
-        // Outside a window these sizes count as not set.
-        var open = SizeProperties.Where(property => sample.IsSet(property) && IsOpen(sample.GetValue(property))).ToArray();
+        // Outside a window these sizes and offsets count as not set.
+        var open = SizeProperties.Concat<StyledProperty<double>>(OffsetProperties).Where(property => sample.IsSet(property) && IsOpen(sample.GetValue(property))).ToArray();
 
         if (open.Length == 0)
         {
             return null;
         }
 
-        var window = new Window
-        {
-            Width = SampleWindow.Width,
-            Height = SampleWindow.Height,
-            Content = new Border { Width = SampleParent, Height = SampleParent, Child = sample },
-        };
-        window.Show();
-        window.UpdateLayout();
+        Control parent = Array.Exists(open, OffsetProperties.Contains)
+            ? new Canvas { Children = { sample } }
+            : new Border { Child = sample };
+        var window = ShowSample(parent);
         var changes = open
-            .Select(property => (property.Name, Value: sample.GetValue(property)))
+            .Select(property => (Name: GetName(sample, property), Value: sample.GetValue(property)))
             .Where(static size => !IsOpen(size.Value))
             .Select(static size => $"{size.Name}={FormatRelativeSize(size.Value)}")
             .ToArray();
@@ -179,12 +178,47 @@ internal sealed class ClassListBuilder(Candidates candidates)
         return changes.Length == 0 ? null : string.Join("; ", changes);
     }
 
+    /// <summary>
+    /// Describes translate-x-1/2, which is a part of the element itself. Null for every other class.
+    /// </summary>
+    private static string? DescribeRelativeTranslation(string name)
+    {
+        var sample = new Border { UseLayoutRounding = false };
+        Tw.SetClass(sample, name);
+
+        // An element that has no size yet does not move.
+        if (sample.RenderTransform?.Value.IsIdentity != true)
+        {
+            return null;
+        }
+
+        // It fills the parent, so both have the same size.
+        var window = ShowSample(new Border { Child = sample });
+        var matrix = sample.RenderTransform.Value;
+        window.Close();
+
+        return matrix.IsIdentity ? null : $"RenderTransform=translate({FormatPart(matrix.M31)}, {FormatPart(matrix.M32)}) of its size";
+    }
+
+    private static Window ShowSample(Control parent)
+    {
+        parent.Width = SampleParent;
+        parent.Height = SampleParent;
+        var window = new Window { Width = SampleWindow.Width, Height = SampleWindow.Height, Content = parent };
+        window.Show();
+        window.UpdateLayout();
+        return window;
+    }
+
     private static bool IsOpen(double size) => size == 0 || !double.IsFinite(size);
 
     private static string FormatRelativeSize(double size) =>
         size == SampleWindow.Width ? "window width"
         : size == SampleWindow.Height ? "window height"
-        : $"{ValueText.Format(Math.Round(size / SampleParent * 100, 2))}% of parent";
+        : $"{FormatPart(size)} of parent";
+
+    private static string FormatPart(double size) =>
+        size == 0 ? "0" : $"{ValueText.Format(Math.Round(size / SampleParent * 100, 2))}%";
 
     /// <summary>
     /// What a class changes on a control that already has the companion class, which may be empty.

@@ -8,16 +8,19 @@
         Section="Layout"
         Title="Position"
         Intro="Utilities for placing an element at an offset from its container&#x27;s edges. They map to the attached properties of Avalonia&#x27;s Canvas."
-        Supported="top-&lt;n&gt;, right-&lt;n&gt;, bottom-&lt;n&gt;, left-&lt;n&gt;, inset-&lt;n&gt;, inset-x-&lt;n&gt; and inset-y-&lt;n&gt; set Canvas.Top, Canvas.Right, Canvas.Bottom and Canvas.Left on the element, using the spacing scale or an arbitrary value such as left-[10px]. A leading minus gives a negative offset. Canvas is Avalonia&#x27;s absolute-positioning panel, so the element must sit directly inside a Canvas for the offsets to matter, and unlike CSS there is no absolute or relative keyword to add. Canvas does not stretch an element between two opposite offsets, so inset-x and inset-y anchor the element to both sides only in the sense of Canvas.Left plus Canvas.Right. Removing the classes clears the offsets. The attached properties are the same on every target.">
+        Supported="top-&lt;n&gt;, right-&lt;n&gt;, bottom-&lt;n&gt;, left-&lt;n&gt;, inset-&lt;n&gt;, inset-x-&lt;n&gt; and inset-y-&lt;n&gt; set Canvas.Top, Canvas.Right, Canvas.Bottom and Canvas.Left on the element, using the spacing scale or an arbitrary value such as left-[10px]. Fractions, full and percentages (left-1/2, top-full, left-[10%]) are a part of the size of the Canvas and follow it when it changes. A leading minus gives a negative offset. Canvas is Avalonia&#x27;s absolute-positioning panel, so the element must sit directly inside a Canvas for the offsets to matter, and unlike CSS there is no absolute or relative keyword to add. Canvas does not stretch an element between two opposite offsets, so inset-x and inset-y anchor the element to both sides only in the sense of Canvas.Left plus Canvas.Right. Removing the classes clears the offsets. The attached properties are the same on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="top-&lt;n&gt; / right-&lt;n&gt; / bottom-&lt;n&gt; / left-&lt;n&gt;" AxamlStyle="Canvas.Top / Right / Bottom / Left = n * 4px" />
             <docs:UtilityReferenceRow ClassName="-top-&lt;n&gt;" AxamlStyle="negative offset" />
             <docs:UtilityReferenceRow ClassName="inset-&lt;n&gt;" AxamlStyle="all four Canvas sides" />
             <docs:UtilityReferenceRow ClassName="inset-x-&lt;n&gt;" AxamlStyle="Canvas.Left and Canvas.Right" />
             <docs:UtilityReferenceRow ClassName="inset-y-&lt;n&gt;" AxamlStyle="Canvas.Top and Canvas.Bottom" />
+            <docs:UtilityReferenceRow ClassName="left-&lt;fraction&gt;" AxamlStyle="Canvas.Left: part of the width of the Canvas (also top-, right-, bottom-, inset-)" />
+            <docs:UtilityReferenceRow ClassName="left-full" AxamlStyle="Canvas.Left: the width of the Canvas" />
+            <docs:UtilityReferenceRow ClassName="left-[10%]" AxamlStyle="Canvas.Left: part of the width of the Canvas" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="absolute / relative / fixed / sticky · top-1/2 · inset-full · top-auto · start-* / end-*" />
+            <docs:DocsGap Text="absolute / relative / fixed / sticky · top-auto · inset-s-* / inset-e-*" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -61,6 +64,32 @@
                         <TextBlock
                             FontSize="11"
                             Text="left-24 top-14" />
+                    </Border>
+                </Canvas>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a fraction or percentage"
+            Summary="left-1/2 and top-1/2 put the corner of an element in the middle of the Canvas. Together with -translate-1/2, which moves it back by half of its own size, they center it.">
+            <docs:DocsExample>
+                <Canvas
+                    tw:Tw.Class="w-72 h-40 bg-slate-700"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="left-1/2 top-1/2 -translate-1/2 w-32 h-12 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="left-1/2 top-1/2 -translate-1/2"
+                            TextWrapping="Wrap" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="left-[5%] top-[5%] w-32 h-10 rounded-md bg-emerald-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="left-[5%] top-[5%]" />
                     </Border>
                 </Canvas>
             </docs:DocsExample>

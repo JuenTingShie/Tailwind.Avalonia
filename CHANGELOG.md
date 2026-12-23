@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- Percentages for padding and margin: `p-[10%]`, `mt-[5%]`, `-mx-[10%]`. As in CSS, they are part of the width in the parent, also for the top and bottom.
+- Fractions, `full` and percentages for offsets in a `Canvas`: `left-1/2`, `top-full`, `inset-x-[10%]`, `-left-1/4`.
+- Fractions, `full` and percentages of the element's own size for translations: `translate-x-1/2`, `-translate-y-full`, `translate-[10%]`. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.
+
 ## 12.0.0-preview.2 — 2026-12-23
 
 When you upgrade from preview.1, check Breaking and Changed first: they list what can look or behave differently without a change to your classes.

@@ -36,6 +36,18 @@ public partial class Tw
             return false;
         }
 
+        if (TryParsePart(value, out var part))
+        {
+            if (negative && part < 0)
+            {
+                return false;
+            }
+
+            var length = new RelativeLength(negative ? -part : part, RelativeTo.Canvas);
+            assignments = properties.Select(property => new KeywordAssignment(property, length)).ToArray();
+            return true;
+        }
+
         if (!TryParseScaleOrArbitraryPixels(value, SpacingScale.TryGetPixels, static p => double.IsFinite(p), out var pixels))
         {
             return false;
