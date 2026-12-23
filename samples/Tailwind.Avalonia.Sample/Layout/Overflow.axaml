@@ -7,19 +7,23 @@
     <docs:DocsPage
         Section="Layout"
         Title="Overflow"
-        Intro="Utilities for controlling how content that exceeds its container is drawn. They map to Avalonia&#x27;s ClipToBounds property."
-        Supported="overflow-hidden and overflow-clip set ClipToBounds to true, and overflow-visible sets it to false. Removing the class restores the control&#x27;s default. Avalonia panels and borders can only clip or not clip; on a ScrollViewer, overflow-x-* and overflow-y-* set the scrollbar visibility of each axis, and overscroll-* controls scroll chaining.">
+        Intro="Utilities for controlling how content that exceeds its container is drawn. They map to Avalonia&#x27;s ClipToBounds property and to the scroll bars of a ScrollViewer."
+        Supported="overflow-hidden and overflow-clip set ClipToBounds to true, and overflow-visible sets it to false. Removing the class restores the control&#x27;s default. Avalonia panels and borders can only clip or not clip; content only scrolls inside a ScrollViewer. There, overflow-auto and overflow-scroll set the scrollbar visibility of both axes, overflow-x-* and overflow-y-* set one axis, scrollbar-none hides the bars of the axes that scroll, and overscroll-* controls scroll chaining.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="overflow-hidden" AxamlStyle="ClipToBounds: true" />
             <docs:UtilityReferenceRow ClassName="overflow-clip" AxamlStyle="ClipToBounds: true" />
             <docs:UtilityReferenceRow ClassName="overflow-visible" AxamlStyle="ClipToBounds: false" />
+            <docs:UtilityReferenceRow ClassName="overflow-auto" AxamlStyle="ScrollViewer scroll bars, both axes: Auto" />
+            <docs:UtilityReferenceRow ClassName="overflow-scroll" AxamlStyle="ScrollViewer scroll bars, both axes: Visible" />
+            <docs:UtilityReferenceRow ClassName="scrollbar-none" AxamlStyle="ScrollViewer scroll bars: Hidden, on each axis that scrolls" />
+            <docs:UtilityReferenceRow ClassName="scrollbar-auto" AxamlStyle="undoes scrollbar-none" />
             <docs:UtilityReferenceRow ClassName="overscroll-auto" AxamlStyle="ScrollViewer.IsScrollChainingEnabled: true" />
             <docs:UtilityReferenceRow ClassName="overscroll-contain / overscroll-none" AxamlStyle="ScrollViewer.IsScrollChainingEnabled: false" />
             <docs:UtilityReferenceRow ClassName="overflow-x-auto / -scroll / -hidden / -clip" AxamlStyle="ScrollViewer.HorizontalScrollBarVisibility: Auto / Visible / Hidden / Disabled" />
             <docs:UtilityReferenceRow ClassName="overflow-y-auto / -scroll / -hidden / -clip" AxamlStyle="ScrollViewer.VerticalScrollBarVisibility: Auto / Visible / Hidden / Disabled" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="overflow-auto · overflow-scroll (use overflow-x-* / overflow-y-* on a ScrollViewer)" />
+            <docs:DocsGap Text="overflow-x-visible · overflow-y-visible · scrollbar-thin · scroll-smooth" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -42,6 +46,60 @@
                             tw:Tw.Class="w-48 h-8 bg-sky-500"
                             HorizontalAlignment="Left" />
                     </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scrolling both ways"
+            Summary="overflow-auto shows a scroll bar where the content does not fit. overflow-scroll always shows both.">
+            <docs:DocsExample>
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="20">
+                    <ScrollViewer
+                        docs:DocsCode.Show="True"
+                        Width="160"
+                        Height="120"
+                        tw:Tw.Class="overflow-auto">
+                        <Border
+                            tw:Tw.Class="w-72 h-60 bg-linear-to-br from-sky-100 to-violet-300" />
+                    </ScrollViewer>
+                    <ScrollViewer
+                        docs:DocsCode.Show="True"
+                        Width="160"
+                        Height="120"
+                        tw:Tw.Class="overflow-scroll">
+                        <Border
+                            tw:Tw.Class="w-72 h-60 bg-linear-to-br from-sky-100 to-violet-300" />
+                    </ScrollViewer>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Hiding the scroll bars"
+            Summary="scrollbar-none hides the bars, and the content still scrolls with the wheel or a touch drag. The second box only scrolls vertically.">
+            <docs:DocsExample>
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="20">
+                    <ScrollViewer
+                        docs:DocsCode.Show="True"
+                        Width="160"
+                        Height="120"
+                        tw:Tw.Class="overflow-auto scrollbar-none">
+                        <Border
+                            tw:Tw.Class="w-72 h-60 bg-linear-to-br from-sky-100 to-violet-300" />
+                    </ScrollViewer>
+                    <ScrollViewer
+                        docs:DocsCode.Show="True"
+                        Width="160"
+                        Height="120"
+                        tw:Tw.Class="overflow-y-auto scrollbar-none">
+                        <Border
+                            tw:Tw.Class="w-72 h-60 bg-linear-to-br from-sky-100 to-violet-300" />
+                    </ScrollViewer>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
