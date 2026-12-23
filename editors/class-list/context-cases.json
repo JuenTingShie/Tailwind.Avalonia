@@ -12,6 +12,7 @@
   { "name": "after an arbitrary breakpoint", "before": "<Border tw:Tw.Class=\"min-[600px]:hover:p-", "after": "\" />", "expected": { "variants": ["min-[600px]", "hover"], "partial": "p-", "after": 0 } },
   { "name": "after a selector with a colon", "before": "<Border tw:Tw.Class=\"[&:nth-child(3)]:hover:p-", "after": "\" />", "expected": { "variants": ["[&:nth-child(3)]", "hover"], "partial": "p-", "after": 0 } },
   { "name": "after a named group with a selector", "before": "<Border tw:Tw.Class=\"group-[.active]/item:p-", "after": "\" />", "expected": { "variants": ["group-[.active]/item"], "partial": "p-", "after": 0 } },
+  { "name": "after a named container", "before": "<Border tw:Tw.Class=\"@md/main:p-", "after": "\" />", "expected": { "variants": ["@md/main"], "partial": "p-", "after": 0 } },
   { "name": "before the important modifier", "before": "<Border tw:Tw.Class=\"md:p-", "after": "4! m-2\" />", "expected": { "variants": ["md"], "partial": "p-", "after": 1 } },
   { "name": "negative class", "before": "<Border tw:Tw.Class=\"-m", "after": "\" />", "expected": { "variants": [], "partial": "-m", "after": 0 } },
   { "name": "class with a percentage", "before": "<Border tw:Tw.Class=\"from-10%", "after": "\" />", "expected": { "variants": [], "partial": "from-10%", "after": 0 } },

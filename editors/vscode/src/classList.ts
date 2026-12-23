@@ -21,14 +21,14 @@ export interface Suggestion {
   isVariant: boolean;
 }
 
-/** Variants that take any value, such as data-active, nth-3, [&:hover] or min-[600px]. They work with every class. */
-const freeVariant = /^(?:\[.+\]|data-(?:[\w-]+|\[.+\])|nth-(?:last-)?(?:of-type-)?(?:\d+|\[.+\])|(?:min|max)-\[[^[\]]+\])$/;
+/** Variants that take any value, such as data-active, nth-3, [&:hover], min-[600px] or @[475px]. They work with every class. */
+const freeVariant = /^(?:\[.+\]|data-(?:[\w-]+|\[.+\])|nth-(?:last-)?(?:of-type-)?(?:\d+|\[.+\])|(?:@|@?(?:min|max)-)\[[^[\]]+\])$/;
 
 /** Variants that take another variant, such as has- in group-has-checked. */
 const compoundPrefix = /^(?:not|in|has|group|peer)-/;
 
-/** The name of a group or peer, such as /item in group-hover/item. A slash inside brackets belongs to the value. */
-const relativeName = /(?<=^(?:(?:not|in|has)-)*(?:group|peer)-.+)\/[^/\]]+$/;
+/** The name of a group, peer or container, such as /item in group-hover/item or @md/item. A slash inside brackets belongs to the value. */
+const relativeName = /(?<=^(?:(?:not|in|has)-)*(?:(?:group|peer)-|@).+)\/[^/\]]+$/;
 
 function findVariant(list: ClassList, name: string): VariantEntry | undefined {
   const unnamed = name.replace(relativeName, '');
