@@ -23686,6 +23686,8 @@
   "zoom-110",
   "zoom-125",
   "zoom-150",
-  "zoom-200"
+  "zoom-200",
+  "group",
+  "peer"
  ]
 }

@@ -9,7 +9,7 @@
         Title="Structural variants"
         Intro="first:, last:, odd: and even: apply a utility depending on the element&#x27;s position among its siblings. They follow the element when siblings are added, moved or removed."
         Supported="first:, last:, odd: and even: work with every utility. They match once the element has a parent, count from 1 like CSS, and can be stacked with hover: etc. They also work in virtualized lists and on every platform."
-        GapsBody="group-* variants are not implemented yet.">
+        GapsBody="These structural variants are not implemented yet.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="first:&lt;utility&gt;" AxamlStyle=":nth-child(1)" />
             <docs:UtilityReferenceRow ClassName="last:&lt;utility&gt;" AxamlStyle=":nth-last-child(1)" />
@@ -17,7 +17,7 @@
             <docs:UtilityReferenceRow ClassName="even:&lt;utility&gt;" AxamlStyle=":nth-child(2n)" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="group-hover: · aria-*" />
+            <docs:DocsGap Text="only: · nth-* · first-of-type:" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

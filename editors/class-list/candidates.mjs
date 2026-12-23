@@ -9,7 +9,8 @@ const { version } = require('tailwindcss/package.json');
 const css = readFileSync(require.resolve('tailwindcss/index.css'), 'utf8');
 const designSystem = await loadDesignSystem(css, { base: import.meta.dirname });
 
-const classes = designSystem.getClassList().map(([name]) => name);
+// Tailwind leaves group and peer out of its list, because they have no CSS of their own.
+const classes = [...designSystem.getClassList().map(([name]) => name), 'group', 'peer'];
 const variants = designSystem
   .getVariants()
   .flatMap(({ name, values }) => (values.length === 0 ? [name] : values.map((value) => `${name}-${value}`)));
