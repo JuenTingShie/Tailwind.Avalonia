@@ -84,6 +84,12 @@ public partial class Tw
         TransitionState? transitionState = null;
         var widthFill = false;
         var heightFill = false;
+        var widthFit = false;
+        var heightFit = false;
+        var layerSetsWidth = false;
+        var layerSetsMaxWidth = false;
+        var columns = new GridPlacement();
+        var rows = new GridPlacement();
         var relativeSizes = new Dictionary<string, RelativeSize>(StringComparer.Ordinal);
         var hasTextDecoration = false;
         var textDecorationLocations = new List<TextDecorationLocation>();
@@ -104,6 +110,7 @@ public partial class Tw
         var padding = default(Thickness);
         var marginParts = default(Thickness);
         var paddingParts = default(Thickness);
+        var autoMargins = default(Thickness);
         var borderWidth = element.GetValue(DividerProperty)?.Width ?? default;
         ColorUtility? backgroundColor = null;
         ColorUtility? foregroundColor = null;
@@ -163,6 +170,9 @@ public partial class Tw
                 decorationLineIsInherited = true;
                 transitionState?.BeginLayer();
                 flexItemState?.BeginLayer();
+                columns.BeginLayer();
+                rows.BeginLayer();
+                layerSetsWidth = layerSetsMaxWidth = false;
             }
 
             // placeholder: and selection: target pseudo-elements, which Avalonia exposes as plain brush properties:
@@ -187,6 +197,7 @@ public partial class Tw
 
                         margin = ApplyEdge(margin, spacingUtility.Edge, spacingUtility.Pixels, element, isOutside: true);
                         marginParts = ApplyEdge(marginParts, spacingUtility.Edge, spacingUtility.Part, element, isOutside: true);
+                        autoMargins = ApplyEdge(autoMargins, spacingUtility.Edge, spacingUtility.IsAuto ? 1 : 0, element, isOutside: true);
                         break;
 
                     case SpacingTarget.Padding:
@@ -209,23 +220,43 @@ public partial class Tw
                 continue;
             }
 
+            // Tailwind puts container before every other width in its CSS, so those win in any order.
+            if (token == "container")
+            {
+                if (!layerSetsWidth)
+                {
+                    width = Measure("Width", new RelativeLength(1, RelativeTo.Parent));
+                    hasWidth = widthFit = true;
+                    widthFill = false;
+                }
+
+                if (!layerSetsMaxWidth)
+                {
+                    maxWidth = Measure("MaxWidth", new RelativeLength(1, RelativeTo.Breakpoint));
+                    hasMaxWidth = true;
+                }
+
+                continue;
+            }
+
             if (TryParseSizingUtility(token, out var sizingUtility))
             {
                 switch (sizingUtility.Target)
                 {
                     case SizingTarget.Width:
                         width = PixelsOf("Width", sizingUtility);
-                        hasWidth = true;
+                        hasWidth = layerSetsWidth = true;
                         widthFill = sizingUtility.Fill;
+                        widthFit = sizingUtility.Fit;
                         break;
 
                     case SizingTarget.Size:
                         width = PixelsOf("Width", sizingUtility);
                         height = PixelsOf("Height", sizingUtility);
-                        hasWidth = true;
+                        hasWidth = layerSetsWidth = true;
                         hasHeight = true;
-                        widthFill = sizingUtility.Fill;
-                        heightFill = sizingUtility.Fill;
+                        widthFill = heightFill = sizingUtility.Fill;
+                        widthFit = heightFit = sizingUtility.Fit;
                         break;
 
                     case SizingTarget.MinWidth:
@@ -235,13 +266,14 @@ public partial class Tw
 
                     case SizingTarget.MaxWidth:
                         maxWidth = PixelsOf("MaxWidth", sizingUtility);
-                        hasMaxWidth = true;
+                        hasMaxWidth = layerSetsMaxWidth = true;
                         break;
 
                     case SizingTarget.Height:
                         height = PixelsOf("Height", sizingUtility);
                         hasHeight = true;
                         heightFill = sizingUtility.Fill;
+                        heightFit = sizingUtility.Fit;
                         break;
 
                     case SizingTarget.MinHeight:
@@ -498,6 +530,11 @@ public partial class Tw
                 continue;
             }
 
+            if (TryApplyGridPlacementToken(token, columns, rows) || TryApplySelfAuto(token, element, values))
+            {
+                continue;
+            }
+
             if (TryParseKeywordUtility(token, out var keywordAssignments))
             {
                 if (IsSelfAlignmentToken(token) && IsFlexItem(element))
@@ -506,11 +543,18 @@ public partial class Tw
                     continue;
                 }
 
-                foreach (var assignment in keywordAssignments)
+                foreach (var keywordAssignment in keywordAssignments)
                 {
+                    var assignment = ForElement(element, token, keywordAssignment);
+
                     if (assignment.Value is RelativeLength relative)
                     {
                         values[assignment.PropertyName] = Measure(assignment.PropertyName, relative);
+                    }
+                    else if (assignment.Value is GridTrackList { HasParts: true } tracks && element is Grid grid)
+                    {
+                        var gridSize = Measure(assignment.PropertyName, new RelativeLength(1, RelativeTo.OwnSpace));
+                        values[assignment.PropertyName] = tracks.Resolve(grid, gridSize);
                     }
                     else
                     {
@@ -535,10 +579,11 @@ public partial class Tw
                 continue;
             }
 
-            // invisible hides the element but keeps its place in layout (CSS visibility: hidden); visible undoes it.
-            if (token is "invisible" or "visible")
+            // invisible hides the element but keeps its place in layout (CSS visibility: hidden); visible undoes it. CSS
+            // only takes the rows and columns of a table away for collapse. Everywhere else it is the same as hidden.
+            if (token is "invisible" or "collapse" or "visible")
             {
-                invisible = token == "invisible";
+                invisible = token != "visible";
                 continue;
             }
 
@@ -556,10 +601,11 @@ public partial class Tw
                     padding = default;
                     marginParts = default;
                     paddingParts = default;
+                    autoMargins = default;
                     width = height = double.NaN;
                     hasMargin = hasWidth = hasHeight = true;
                     hasPadding = FindKeywordProperty(element.GetType(), "Padding") is not null;
-                    widthFill = heightFill = false;
+                    widthFill = heightFill = widthFit = heightFit = false;
                     relativeSizes.Remove("Width");
                     relativeSizes.Remove("Height");
                     values["ClipToBounds"] = false;
@@ -809,6 +855,17 @@ public partial class Tw
             values.TryAdd("VerticalAlignment", VerticalAlignment.Stretch);
         }
 
+        AddAlignmentInParent(element, new SizeInParent(autoMargins, widthFill, heightFill, widthFit, heightFit), values, Measure);
+
+        // The width has to be known to put a full one on one side. Alone, that side would shrink it to its content.
+        if (widthFill && autoMargins.Left != autoMargins.Right)
+        {
+            width = Measure("Width", new RelativeLength(1, RelativeTo.Parent));
+        }
+
+        columns.AddValues(GridColumn, GridColumnSpan, () => (int)Measure(GridColumn, new RelativeLength(1, RelativeTo.TrackCount)), values);
+        rows.AddValues(GridRow, GridRowSpan, () => (int)Measure(GridRow, new RelativeLength(1, RelativeTo.TrackCount)), values);
+
         if (layoutState is { HasValues: true } layout)
         {
             AddLayoutValues(element, layout, values);
@@ -846,6 +903,11 @@ public partial class Tw
         // Relative metrics (em / line-height multipliers) resolve against the class-list font size,
         // falling back to the element's current FontSize.
         var effectiveFontSize = hasFontSize ? fontSize : GetCurrentFontSize(element);
+
+        // The line height of these classes is not on the element yet.
+        height = LinesOf("Height", height);
+        minHeight = LinesOf("MinHeight", minHeight);
+        maxHeight = LinesOf("MaxHeight", maxHeight);
 
         if (hasTextDecoration)
         {
@@ -903,6 +965,26 @@ public partial class Tw
             }
 
             return new SolidColorBrush(color.Resolve(color.IsCurrent ? CurrentColor() : default));
+        }
+
+        double LinesOf(string propertyName, double pixels)
+        {
+            if (!relativeSizes.TryGetValue(propertyName, out var size) || size.Length.Basis != RelativeTo.LineHeight)
+            {
+                return pixels;
+            }
+
+            if (hasLineHeight && FindKeywordProperty(element.GetType(), "LineHeight") is not null)
+            {
+                pixels = Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric);
+            }
+            else if (hasFontSize && FindKeywordProperty(element.GetType(), "FontSize") is not null)
+            {
+                pixels = LineHeightOf((Layoutable)element, Math.Max(fontSize, SmallestTextMetric));
+            }
+
+            relativeSizes[propertyName] = size with { Pixels = pixels };
+            return pixels;
         }
 
         double TranslationOf(string name, double pixels, double part) =>

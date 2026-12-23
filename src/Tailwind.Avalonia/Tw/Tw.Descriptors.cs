@@ -5,11 +5,17 @@ namespace Tailwind.Avalonia;
 public partial class Tw
 {
     /// <summary>
-    /// A spacing in pixels, or in <paramref name="Part"/> as a fraction of the width of the parent.
+    /// A spacing in pixels, or in <paramref name="Part"/> as a fraction of the width of the parent. An auto margin takes
+    /// the space that is left over.
     /// </summary>
-    private readonly record struct SpacingUtility(SpacingTarget Target, SpacingEdge Edge, double Pixels, double Part = 0);
+    private readonly record struct SpacingUtility(
+        SpacingTarget Target,
+        SpacingEdge Edge,
+        double Pixels,
+        double Part = 0,
+        bool IsAuto = false);
     private readonly record struct BrushUtility(BrushTarget Target, ColorUtility Color);
-    private readonly record struct SizingUtility(SizingTarget Target, double Pixels, bool Fill = false, RelativeLength? Relative = null);
+    private readonly record struct SizingUtility(SizingTarget Target, double Pixels, bool Fill = false, RelativeLength? Relative = null, bool Fit = false);
 
     /// <summary>
     /// A font size. A relative one is a multiple of the font size of the parent.

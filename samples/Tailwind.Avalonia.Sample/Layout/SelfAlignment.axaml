@@ -8,14 +8,15 @@
         Section="Layout"
         Title="Self alignment"
         Intro="Utilities for aligning one element inside its parent. They map to Avalonia&#x27;s HorizontalAlignment and VerticalAlignment."
-        Supported="self-start, self-center, self-end and self-stretch set VerticalAlignment (CSS align-self, the block axis), justify-self-* set HorizontalAlignment (the inline axis) and place-self-* set both. start and end map to Top/Bottom and Left/Right. Removing a class restores the default and a later class overrides an earlier one on the same axis. Inside a FlexPanel self-* and place-self-* set Flex.AlignSelf instead, and justify-self-* has no effect, as in CSS. The alignment properties exist on every layoutable element on every target.">
+        Supported="self-start, self-center, self-end and self-stretch set VerticalAlignment (CSS align-self, the block axis), justify-self-* set HorizontalAlignment (the inline axis) and place-self-* set both. start and end map to Top/Bottom and Left/Right. Removing a class restores the default and a later class overrides an earlier one on the same axis; the auto forms take it back. Inside a FlexPanel self-* and place-self-* set Flex.AlignSelf instead, and justify-self-* has no effect, as in CSS. The alignment properties exist on every layoutable element on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="self-start / center / end / stretch" AxamlStyle="VerticalAlignment: Top / Center / Bottom / Stretch" />
             <docs:UtilityReferenceRow ClassName="justify-self-start / center / end / stretch" AxamlStyle="HorizontalAlignment: Left / Center / Right / Stretch" />
             <docs:UtilityReferenceRow ClassName="place-self-start / center / end / stretch" AxamlStyle="both axes" />
+            <docs:UtilityReferenceRow ClassName="self-auto / justify-self-auto / place-self-auto" AxamlStyle="as if the axis had no class" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="self-auto · self-baseline · justify-self-auto" />
+            <docs:DocsGap Text="self-baseline · self-end-safe · justify-self-end-safe" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

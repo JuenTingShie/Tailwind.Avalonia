@@ -40,6 +40,12 @@ public partial class Tw
                 return false;
             }
 
+            if (scaleToken == "auto")
+            {
+                utility = new SpacingUtility(descriptor.Target, descriptor.Edge, 0, IsAuto: true);
+                return descriptor.Target == SpacingTarget.Margin && !negative;
+            }
+
             // Tailwind has no fractions for padding and margin, only percentages in brackets (e.g. p-[10%]).
             if (TryParsePercentage(scaleToken, out var part))
             {
@@ -157,6 +163,20 @@ public partial class Tw
             if (descriptor.Target is SizingTarget.Width or SizingTarget.Height or SizingTarget.Size && scaleToken == "full")
             {
                 utility = new SizingUtility(descriptor.Target, double.NaN, Fill: true);
+                return true;
+            }
+
+            // An automatic minimum is 0: only a flex or grid item in CSS keeps the size of its content instead.
+            if (descriptor.Target is SizingTarget.MinWidth or SizingTarget.MinHeight && scaleToken == "auto")
+            {
+                utility = new SizingUtility(descriptor.Target, 0);
+                return true;
+            }
+
+            // As wide or high as the content. In CSS that is also what the smallest and largest height of a block are.
+            if ((isSize && scaleToken == "fit") || (descriptor.Target == SizingTarget.Height && scaleToken is "min" or "max"))
+            {
+                utility = new SizingUtility(descriptor.Target, double.NaN, Fit: true);
                 return true;
             }
 

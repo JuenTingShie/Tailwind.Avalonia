@@ -97,7 +97,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             .Select(static name => name[..^SampleColor.Length])
             .ToArray();
         var colors = details.Keys
-            .Where(static name => name.StartsWith("bg-", StringComparison.Ordinal))
+            .Where(static name => name.StartsWith("bg-", StringComparison.Ordinal) && name is not ("bg-current" or "bg-inherit"))
             .Select(static name => (Name: name["bg-".Length..], Color: GetBackground(name)))
             .Where(static entry => entry.Color is not null)
             .ToDictionary(static entry => entry.Name, static entry => entry.Color!, StringComparer.Ordinal);
@@ -128,7 +128,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return null;
         }
 
-        if ((DescribeRelativeSize(name) ?? DescribeRelativeTranslation(name)) is { } relativeValue)
+        if ((DescribeByHand(name) ?? DescribeRelativeSize(name) ?? DescribeRelativeTranslation(name)) is { } relativeValue)
         {
             return relativeValue;
         }
@@ -147,6 +147,48 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
         return string.Empty;
     }
+
+    /// <summary>
+    /// Describes a class whose value on a sample would be misleading, because it follows from the font, the breakpoints,
+    /// the tracks of the Grid, the colors around the element or the other classes. Null for every other class.
+    /// </summary>
+    private static string? DescribeByHand(string name)
+    {
+        var (utility, value) = name.LastIndexOf('-') is > 0 and var dash ? (name[..dash], name[(dash + 1)..]) : (name, string.Empty);
+
+        return (utility, value) switch
+        {
+            ("container", _) => "Width=100% of parent; MaxWidth=largest breakpoint that fits in the window",
+            ("self", "auto") => "takes back the VerticalAlignment of an earlier class",
+            ("justify-self", "auto") => "takes back the HorizontalAlignment of an earlier class",
+            ("place-self", "auto") => "takes back the HorizontalAlignment and VerticalAlignment of an earlier class",
+            ("h" or "block", "lh") => "Height=line height",
+            ("min-h" or "min-block", "lh") => "MinHeight=line height",
+            ("max-h" or "max-block", "lh") => "MaxHeight=line height",
+            ("-col-start", _) => $"Grid.Column=line {value} from the end",
+            ("-row-start", _) => $"Grid.Row=line {value} from the end",
+            ("-col-end", _) => $"Grid.Column and Grid.ColumnSpan: up to line {value} from the end",
+            ("-row-end", _) => $"Grid.Row and Grid.RowSpan: up to line {value} from the end",
+            ("text", "current" or "inherit") => "Foreground=text color of parent",
+            (_, "current") when ColorTargetOf(utility) is { } target => $"{target}=text color",
+            (_, "inherit") when ColorTargetOf(utility) is { } target => $"{target}=same color as parent",
+            _ => null,
+        };
+    }
+
+    private static string? ColorTargetOf(string utility) => utility switch
+    {
+        "bg" => "Background",
+        "border" or "divide" => "BorderBrush",
+        "caret" => "CaretBrush",
+        "decoration" => "TextDecorations color",
+        "fill" => "Fill",
+        "outline" => "outline color",
+        "ring" or "inset-ring" or "shadow" or "inset-shadow" => "BoxShadow color",
+        "stroke" => "Stroke",
+        "text-shadow" => "Effect color",
+        _ => null,
+    };
 
     /// <summary>
     /// Describes w-1/2, h-screen or left-1/2, whose value is only known in a window. Null for every other class.

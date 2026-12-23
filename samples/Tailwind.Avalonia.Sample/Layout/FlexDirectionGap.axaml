@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Direction and gap"
         Intro="Utilities for choosing how a panel lays out its children and how far apart they sit. They map to Avalonia&#x27;s panel Orientation and spacing properties."
-        Supported="flex-row and flex-col set Orientation on StackPanel and WrapPanel, and Direction on FlexPanel, which also takes the -reverse forms. gap-&lt;n&gt;, gap-x-&lt;n&gt;, gap-y-&lt;n&gt;, space-x-&lt;n&gt; and space-y-&lt;n&gt; use the spacing scale (or an arbitrary value such as gap-[10px]) and land on the property the panel offers: StackPanel.Spacing along its stack axis, WrapPanel.ItemSpacing and LineSpacing, and ColumnSpacing and RowSpacing on Grid and FlexPanel. A gap on the other axis of a StackPanel has nothing to space, so it is ignored, and elements without any spacing property ignore the token with a warning. Removing the classes restores the defaults. These are ordinary layout properties, so they behave the same on every target.">
+        Supported="flex-row and flex-col set Orientation on StackPanel and WrapPanel, and Direction on FlexPanel, which also takes the -reverse forms. gap-&lt;n&gt;, gap-x-&lt;n&gt;, gap-y-&lt;n&gt;, space-x-&lt;n&gt; and space-y-&lt;n&gt; use the spacing scale (or an arbitrary value such as gap-[10px]) and land on the property the panel offers: StackPanel.Spacing along its stack axis, WrapPanel.ItemSpacing and LineSpacing, and ColumnSpacing and RowSpacing on Grid and FlexPanel. A negative -space-x-&lt;n&gt; or -space-y-&lt;n&gt; makes the children overlap. A gap on the other axis of a StackPanel has nothing to space, so it is ignored, and elements without any spacing property ignore the token with a warning. Removing the classes restores the defaults. These are ordinary layout properties, so they behave the same on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="flex-row" AxamlStyle="Orientation: Horizontal" />
             <docs:UtilityReferenceRow ClassName="flex-col" AxamlStyle="Orientation: Vertical" />
@@ -16,6 +16,7 @@
             <docs:UtilityReferenceRow ClassName="gap-x-&lt;n&gt;" AxamlStyle="horizontal spacing" />
             <docs:UtilityReferenceRow ClassName="gap-y-&lt;n&gt;" AxamlStyle="vertical spacing" />
             <docs:UtilityReferenceRow ClassName="space-x-&lt;n&gt; / space-y-&lt;n&gt;" AxamlStyle="StackPanel.Spacing along that axis" />
+            <docs:UtilityReferenceRow ClassName="-space-x-&lt;n&gt; / -space-y-&lt;n&gt;" AxamlStyle="negative spacing along that axis" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="space-x-reverse · space-y-reverse" />
@@ -143,6 +144,19 @@
                             Text="4" />
                     </Border>
                 </Grid>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Overlapping children"
+            Summary="-space-x-3 moves every child 12px over the one before it.">
+            <docs:DocsExample>
+                <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-row -space-x-3">
+                    <Border tw:Tw.Class="size-10 rounded-full border-2 border-white bg-sky-500" />
+                    <Border tw:Tw.Class="size-10 rounded-full border-2 border-white bg-emerald-500" />
+                    <Border tw:Tw.Class="size-10 rounded-full border-2 border-white bg-amber-500" />
+                    <Border tw:Tw.Class="size-10 rounded-full border-2 border-white bg-rose-500" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

@@ -392,7 +392,15 @@ public partial class Tw
             }
 
             ReleaseScrollOverrides(element);
+            var alignSelf = _values.ValueOf(FlexAlignSelf);
             Write(resolved.Values, reassert);
+
+            // Avalonia only arranges the panel again, which adds the free space to auto margins a second time.
+            if (!Equals(alignSelf, _values.ValueOf(FlexAlignSelf)))
+            {
+                ((element as Visual)?.GetVisualParent() as FlexPanel)?.InvalidateMeasure();
+            }
+
             ApplyScrollOverrides(element);
             _mask = resolved.Mask;
             _relativeSizes = resolved.RelativeSizes;
