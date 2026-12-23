@@ -1,0 +1,94 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Effects.TextShadow">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Text shadow"
+        Intro="Utilities for a shadow behind the letters of a text. They map to Avalonia&#x27;s DropShadowEffect on Visual.Effect."
+        Supported="Put the class on a TextBlock; other controls ignore it with a warning. Tailwind&#x27;s sm, md and lg have three layers and an effect has one, so one shadow with their average offset and softness and their combined opacity stands in for them. The effect applies to everything the TextBlock draws, so give a background to a parent instead. blur-* and drop-shadow-* use the same Visual.Effect property, so the last of them wins. A TextBlock normally clips to its bounds, which would cut the shadow off, so these classes turn that off unless overflow-hidden is there too.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="text-shadow-2xs" AxamlStyle="DropShadowEffect, like text-shadow: 0 1px 0" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-xs" AxamlStyle="like 0 1px 1px" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-sm" AxamlStyle="three layers up to 0 2px 2px" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-md" AxamlStyle="three layers up to 0 2px 4px" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-lg" AxamlStyle="three layers up to 0 4px 8px" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-none" AxamlStyle="no shadow" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-lg/&lt;opacity&gt;" AxamlStyle="DropShadowEffect.Opacity" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-&lt;color&gt;" AxamlStyle="DropShadowEffect.Color" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="DropShadowEffect.Color and Opacity" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-current" AxamlStyle="the text color" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="text-shadow-[&lt;value&gt;] · text-shadow-inherit" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Text shadow sizes"
+            Summary="A larger size moves the shadow further down and makes it softer.">
+            <docs:DocsExample>
+                <Border
+                    tw:Tw.Class="bg-sky-200 rounded-lg p-8">
+                    <StackPanel
+                        Spacing="16">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-2xs text-3xl font-bold text-sky-900"
+                            Text="text-shadow-2xs" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-xs text-3xl font-bold text-sky-900"
+                            Text="text-shadow-xs" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-sm text-3xl font-bold text-sky-900"
+                            Text="text-shadow-sm" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-md text-3xl font-bold text-sky-900"
+                            Text="text-shadow-md" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-lg text-3xl font-bold text-sky-900"
+                            Text="text-shadow-lg" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Opacity and color"
+            Summary="An opacity after the size replaces the default one. A color on its own draws nothing, so combine it with a size.">
+            <docs:DocsExample>
+                <Border
+                    tw:Tw.Class="bg-sky-200 rounded-lg p-8">
+                    <StackPanel
+                        Spacing="16">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-lg/30 text-3xl font-bold text-sky-900"
+                            Text="text-shadow-lg/30" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-2xs text-shadow-sky-50 text-3xl font-bold text-sky-900"
+                            Text="text-shadow-sky-50" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-md text-shadow-rose-500/50 text-3xl font-bold text-sky-900"
+                            Text="text-shadow-rose-500/50" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
