@@ -125,6 +125,12 @@ public partial class Tw
                 return false;
             }
 
+            if (!IsAccepted(property, value))
+            {
+                ReportRejected(propertyName, value);
+                return false;
+            }
+
             // The new value goes in before the old one is taken out, so the property changes once and a transition runs
             // straight from the old value to the new one.
             var handle = element.SetValue(property, value, asTrigger ? BindingPriority.StyleTrigger : BindingPriority.LocalValue);
@@ -200,6 +206,34 @@ public partial class Tw
                     "Tw.Class could not find a compatible '{PropertyName}' property on {ElementType}; the utility was ignored.",
                     propertyName,
                     element.GetType());
+            }
+        }
+
+        /// <summary>
+        /// Asks the property's own validation, because SetValue throws when it says no. Every validated property that a
+        /// utility can set has one of these types.
+        /// </summary>
+        private static bool IsAccepted(AvaloniaProperty property, object value) => value switch
+        {
+            double number => PassesValidation(property, number),
+            int number => PassesValidation(property, number),
+            Thickness thickness => PassesValidation(property, thickness),
+            _ => true,
+        };
+
+        private static bool PassesValidation<T>(AvaloniaProperty property, T value) =>
+            property is not StyledProperty<T> { ValidateValue: { } isValid } || isValid(value);
+
+        private void ReportRejected(string propertyName, object value)
+        {
+            if (_reported.Add(propertyName))
+            {
+                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
+                    element,
+                    "Tw.Class could not set '{PropertyName}' on {ElementType} to {Value}, which it does not accept; the utility was ignored.",
+                    propertyName,
+                    element.GetType(),
+                    value);
             }
         }
 

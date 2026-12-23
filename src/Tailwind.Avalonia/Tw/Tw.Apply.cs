@@ -13,7 +13,7 @@ public partial class Tw
 
     /// <summary>
     /// Properties that other utilities read back from the element: relative line heights and letter spacing use the
-    /// font size, a ring uses the text color and gap-x / gap-y the orientation.
+    /// font size, a ring and an outline use the text color and gap-x / gap-y the orientation.
     /// </summary>
     private static readonly string[] ReadBackProperties = ["FontSize", "Foreground", "Orientation"];
 
@@ -189,6 +189,7 @@ public partial class Tw
             WatchTopLevel();
 
             SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
+            SyncOutline(element, resolved.Outline);
             SyncScrollSnap(element);
 
             if (log || element is Image)

@@ -87,8 +87,8 @@ public class TwRingTests
 
         var shadows = Shadows(border);
         Assert.Equal(3, shadows.Length);
-        Assert.Equal(2, shadows[0].Spread);
-        Assert.Equal(0, shadows[0].Blur);
+        Assert.Equal(2, shadows[^1].Spread);
+        Assert.Equal(0, shadows[^1].Blur);
     }
 
     [Fact]
