@@ -63,6 +63,7 @@ internal static class SampleCatalog
         Page("Effects",       "Box shadow",                static () => new Effects.BoxShadow()),
         Page("Effects",       "Ring",                      static () => new Effects.Ring()),
         Page("Effects",       "Blur",                      static () => new Effects.Blur()),
+        Page("Effects",       "Backdrop blur",             static () => new Effects.BackdropBlur()),
         Page("Effects",       "Drop shadow",               static () => new Effects.DropShadow()),
         Page("Effects",       "Transitions",               static () => new Effects.Transitions()),
         Page("Effects",       "Animation",                 static () => new Effects.Animation()),
