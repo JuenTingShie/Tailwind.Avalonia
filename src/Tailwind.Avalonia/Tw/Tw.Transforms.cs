@@ -147,10 +147,9 @@ public partial class Tw
 
     private static bool TryParseDegrees(string value, out double degrees)
     {
-        if (value.Length > 2 && value[0] == '[' && value[^1] == ']')
+        if (TryUnwrapArbitrary(value, out var inner))
         {
             // CSS angle units: deg (default), rad, grad and turn.
-            var inner = value[1..^1];
             var perUnit = 1d;
 
             foreach (var (unit, factor) in AngleUnits)
@@ -175,9 +174,8 @@ public partial class Tw
     // Scale: a bare percentage (scale-150 = 1.5) or an arbitrary multiplier such as scale-[1.25].
     private static bool TryParseScale(string value, out double factor)
     {
-        if (value.Length > 2 && value[0] == '[' && value[^1] == ']')
+        if (TryUnwrapArbitrary(value, out var inner))
         {
-            var inner = value[1..^1];
             var isNegative = inner.StartsWith('-');
             var ok = TryParseNumber(isNegative ? inner[1..] : inner, out factor);
             factor = isNegative ? -factor : factor;

@@ -350,9 +350,9 @@ public partial class Tw
         {
             var value = token["line-clamp-".Length..];
 
-            if (value.Length > 2 && value[0] == '[' && value[^1] == ']')
+            if (TryUnwrapArbitrary(value, out var content))
             {
-                value = value[1..^1];
+                value = content;
             }
 
             if (value == "none")
@@ -382,9 +382,9 @@ public partial class Tw
 
     private static bool TryParseZIndex(string value, out int zIndex)
     {
-        if (value.Length > 2 && value[0] == '[' && value[^1] == ']')
+        if (TryUnwrapArbitrary(value, out var content))
         {
-            value = value[1..^1];
+            value = content;
         }
         else if (value.StartsWith('[') || value.EndsWith(']'))
         {
