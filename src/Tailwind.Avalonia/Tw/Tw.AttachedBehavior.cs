@@ -20,9 +20,13 @@ public partial class Tw
     {
         if (sender is Visual visual)
         {
+            visual.GetValue(ElementStateProperty)?.RescaleShadow();
             ReapplyIfNeeded(visual, isAttaching: true);
         }
     }
+
+    private static void HandleDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs args) =>
+        (sender as Visual)?.GetValue(ElementStateProperty)?.ForgetTopLevel();
 
     private static void ReapplyIfNeeded(Visual visual, bool isAttaching = false)
     {
@@ -47,6 +51,7 @@ public partial class Tw
         }
 
         visual.AttachedToVisualTree += HandleAttachedToVisualTree;
+        visual.DetachedFromVisualTree += HandleDetachedFromVisualTree;
         visual.SetValue(AttachHandlerRegisteredProperty, true);
     }
 

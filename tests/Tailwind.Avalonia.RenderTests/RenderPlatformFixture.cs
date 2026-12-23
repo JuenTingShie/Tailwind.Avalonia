@@ -36,9 +36,10 @@ public sealed class RenderPlatformFixture : IDisposable
     }
 
     /// <summary>
-    /// Shows the content in a white window of the given size and returns the pixels Skia drew.
+    /// Shows the content in a white window of the given size and returns the pixels Skia drew. The scaling is
+    /// the number of device pixels per unit, as on a high-density screen.
     /// </summary>
-    internal static RenderedFrame Render(Control content, int width, int height)
+    internal static RenderedFrame Render(Control content, int width, int height, double scaling = 1)
     {
         var window = new Window
         {
@@ -50,6 +51,7 @@ public sealed class RenderPlatformFixture : IDisposable
         window.Show();
         try
         {
+            window.SetRenderScaling(scaling);
             using var bitmap = window.CaptureRenderedFrame()
                 ?? throw new InvalidOperationException("The headless window rendered no frame.");
             return new RenderedFrame(bitmap);

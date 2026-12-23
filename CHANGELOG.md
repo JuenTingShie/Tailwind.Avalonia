@@ -23,10 +23,12 @@ All notable changes to this project are documented in this file.
 - Numeric classes of the same kind replace each other (`tabular-nums proportional-nums`), as in Tailwind; the last one wins.
 - `blur-*` and `backdrop-blur-*` are now as strong as in Tailwind. They were about a third of that, because Avalonia measures the blur radius differently from CSS, so existing blurs look stronger.
 - `drop-shadow-*` is now as soft and wide as in Tailwind, for the same reason. Existing drop shadows spread about three times further from `drop-shadow-xl` up, and less than that for the smaller sizes.
+- `shadow-*` and `inset-shadow-*` are now as soft as in Tailwind, for the same reason. The larger shadows look softer and wider.
 
 ### Fixed
 
 - Gradients that fade to transparent (a missing `from-*` / `to-*`, or `from-transparent`, `via-transparent`, `to-transparent`) keep their color instead of turning whitish on the way.
+- `shadow-*` and `inset-shadow-*` are no longer almost invisible on phones and other high-density screens. Avalonia does not scale the shadow offset with the pixel density, so Tw now does. The offset in `BoxShadow` is therefore larger than the CSS number on such a screen.
 
 ## 12.0.0-preview.1 — 2026-12-23
 
