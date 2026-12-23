@@ -405,6 +405,20 @@ public class TwVariantTests
     }
 
     [Fact]
+    public void Arbitrary_Grid_Tracks_Follow_A_Variant()
+    {
+        var grid = new Grid();
+        Tw.SetClass(grid, "grid-cols-2 hover:grid-cols-[200px_minmax(50px,1fr)]");
+        Assert.All(grid.ColumnDefinitions, column => Assert.Equal(GridLength.Star, column.Width));
+
+        Set(grid, Hover);
+        Assert.Equal([new GridLength(200), GridLength.Star], grid.ColumnDefinitions.Select(column => column.Width));
+
+        Set(grid, Hover, false);
+        Assert.All(grid.ColumnDefinitions, column => Assert.Equal(GridLength.Star, column.Width));
+    }
+
+    [Fact]
     public void Order_Matches_Tailwind_Regardless_Of_Class_Order()
     {
         // Registration order in Tailwind v4.3 (packages/tailwindcss/src/variants.ts); a later one wins.
