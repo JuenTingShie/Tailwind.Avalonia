@@ -119,6 +119,37 @@ public class BackgroundImageRenderTests
         Assert.Equal((20, 45), (PaintedRows(frame, 45)[0], PaintedRows(frame, 45).Length));
     });
 
+    // The opaque part is 10 of the 20 columns and 15 of the 20 rows. Positions are in device pixels.
+    [Theory]
+    [InlineData("bg-repeat", 1, 0, 0)]
+    [InlineData("bg-repeat", 1.5, 0, 0)]
+    [InlineData("bg-repeat", 2, 0, 0)]
+    [InlineData("bg-repeat", 3, 0, 0)]
+    [InlineData("bg-no-repeat", 1.5, 0, 0)]
+    [InlineData("bg-no-repeat", 3, 0, 0)]
+    [InlineData("bg-no-repeat bg-center", 3, 90, 40)]
+    [InlineData("bg-no-repeat bg-bottom-right", 2, 180, 80)]
+    public void Natural_Size_Is_In_Units_On_A_High_Density_Screen(string classes, double scaling, int left, int top) =>
+        RenderPlatformFixture.Run(() =>
+        {
+            var box = new Border();
+            Tw.SetClass(box, Image + classes);
+            var frame = RenderPlatformFixture.Render(box, Width, Height, scaling);
+            var isRepeated = classes == "bg-repeat";
+
+            // The middle of a 5 x 5 block, which is opaque or transparent as a whole.
+            for (var y = 2.5; y < Height; y += 5)
+            {
+                for (var x = 2.5; x < Width; x += 5)
+                {
+                    var isInTile = isRepeated || (x > left && x < left + 20 && y > top && y < top + 20);
+                    var isOpaque = isInTile && (x - left) % 20 < 10 && (y - top) % 20 < 15;
+
+                    Assert.True(isOpaque == IsPainted(frame, (int)(x * scaling), (int)(y * scaling)), $"Wrong at {x}, {y}.");
+                }
+            }
+        });
+
     [Fact]
     public void Tiles_Are_Counted_From_The_Position() => RenderPlatformFixture.Run(() =>
     {

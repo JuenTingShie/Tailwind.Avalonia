@@ -13,7 +13,7 @@
             <docs:UtilityReferenceRow ClassName="bg-[url(avares://...)]" AxamlStyle="ImageBrush.Source (avares:// resources only)" />
             <docs:UtilityReferenceRow ClassName="bg-cover" AxamlStyle="Stretch: UniformToFill" />
             <docs:UtilityReferenceRow ClassName="bg-contain" AxamlStyle="Stretch: Uniform; repeats without bg-no-repeat" />
-            <docs:UtilityReferenceRow ClassName="bg-auto" AxamlStyle="Stretch: None (natural size)" />
+            <docs:UtilityReferenceRow ClassName="bg-auto" AxamlStyle="natural size: one image pixel per unit" />
             <docs:UtilityReferenceRow ClassName="bg-repeat" AxamlStyle="TileMode: Tile at natural size (default)" />
             <docs:UtilityReferenceRow ClassName="bg-no-repeat" AxamlStyle="TileMode: None" />
             <docs:UtilityReferenceRow ClassName="bg-repeat-x / bg-repeat-y" AxamlStyle="tiles along one axis" />
