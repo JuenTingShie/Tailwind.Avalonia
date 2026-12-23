@@ -25,10 +25,30 @@ public partial class Tw
         Parent,
         ViewportWidth,
         ViewportHeight,
+
+        /// <summary>
+        /// The size of the canvas around the element, in the direction of the property that is set.
+        /// </summary>
+        Canvas,
+
+        /// <summary>
+        /// The size of the element itself, in the direction of the property that is set.
+        /// </summary>
+        Element,
     }
 
     /// <summary>
-    /// A size that is only known from the layout: w-1/2, w-[50%], w-screen.
+    /// The horizontal half of a transform in the list of relative sizes. It is not a property of its own.
+    /// </summary>
+    private const string TranslateXName = "TranslateX";
+
+    /// <summary>
+    /// The vertical half of a transform in the list of relative sizes. It is not a property of its own.
+    /// </summary>
+    private const string TranslateYName = "TranslateY";
+
+    /// <summary>
+    /// A size that is only known from the layout: w-1/2, w-[50%], w-screen, left-1/2, translate-x-full.
     /// </summary>
     private readonly record struct RelativeLength(double Factor, RelativeTo Basis);
 
@@ -77,6 +97,38 @@ public partial class Tw
         return basis is not null;
     }
 
+    /// <summary>
+    /// Parses the relative values of offsets and translations: a fraction, "full" or a percentage in brackets.
+    /// </summary>
+    private static bool TryParsePart(string value, out double part)
+    {
+        if (value == "full")
+        {
+            part = 1;
+            return true;
+        }
+
+        return TryParseFraction(value, out part) || TryParsePercentage(value, out part);
+    }
+
+    /// <summary>
+    /// Parses a percentage in brackets, which can be negative: [12.5%] is 0.125.
+    /// </summary>
+    private static bool TryParsePercentage(string value, out double part)
+    {
+        part = default;
+
+        if (!TryUnwrapArbitrary(value, out var content) ||
+            !content.EndsWith('%') ||
+            !TryParseSignedNumber(content[..^1], out var percent))
+        {
+            return false;
+        }
+
+        part = percent / 100;
+        return true;
+    }
+
     // The large, small and dynamic viewports differ by the toolbars of a mobile browser. A window has no such thing.
     private static RelativeTo? BasisOfUnit(string unit) => unit switch
     {
@@ -95,13 +147,17 @@ public partial class Tw
     /// </summary>
     private static double MeasureRelativeSize(AvaloniaObject element, string propertyName, RelativeLength length)
     {
-        var isHorizontal = propertyName is "Width" or "MinWidth" or "MaxWidth";
+        // As in CSS, the top and bottom of a margin or padding are a part of the width too.
+        var isHorizontal = propertyName is
+            not ("Height" or "MinHeight" or "MaxHeight" or "Canvas.Top" or "Canvas.Bottom" or TranslateYName);
         var basis = element is not Layoutable layoutable
             ? double.NaN
             : length.Basis switch
             {
                 RelativeTo.ViewportWidth => ViewportOf(layoutable)?.Width ?? double.NaN,
                 RelativeTo.ViewportHeight => ViewportOf(layoutable)?.Height ?? double.NaN,
+                RelativeTo.Canvas => layoutable.GetVisualParent() is Canvas canvas ? Along(canvas.Bounds.Size, isHorizontal) : double.NaN,
+                RelativeTo.Element => Along(layoutable.Bounds.Size, isHorizontal),
                 _ => SpaceInParent(layoutable, isHorizontal),
             };
 
@@ -109,16 +165,19 @@ public partial class Tw
         {
             return propertyName switch
             {
-                "MinWidth" or "MinHeight" => 0,
+                "MinWidth" or "MinHeight" or "Margin" or "Padding" or TranslateXName or TranslateYName => 0,
                 "MaxWidth" or "MaxHeight" => double.PositiveInfinity,
                 _ => double.NaN,
             };
         }
 
-        return RoundDown((Layoutable)element, basis * length.Factor);
+        // A transform is not part of the layout, so nothing rounds it.
+        var pixels = basis * length.Factor;
+        return length.Basis == RelativeTo.Element ? pixels : RoundDown((Layoutable)element, pixels);
     }
 
-    // Avalonia rounds a size up to whole device pixels, so three times w-1/3 would not fit in a row.
+    // Avalonia rounds a size up to whole device pixels, so three times w-1/3 would not fit in a row. A negative margin or
+    // offset gets smaller too.
     private static double RoundDown(Layoutable element, double pixels)
     {
         if (!element.UseLayoutRounding)
@@ -127,7 +186,7 @@ public partial class Tw
         }
 
         var scale = LayoutHelper.GetLayoutScale(element);
-        return Math.Floor((pixels * scale) + SizeTolerance) / scale;
+        return Math.CopySign(Math.Floor((Math.Abs(pixels) * scale) + SizeTolerance) / scale, pixels);
     }
 
     // A popup is a top level of its own that is as large as its content; the window it belongs to is the viewport.
@@ -179,6 +238,8 @@ public partial class Tw
         LayoutInformation.GetPreviousMeasureConstraint(element) is { } constraint
             ? isHorizontal ? constraint.Width : constraint.Height
             : double.NaN;
+
+    private static double Along(Size size, bool isHorizontal) => isHorizontal ? size.Width : size.Height;
 
     private static double Along(Thickness thickness, bool isHorizontal) =>
         isHorizontal ? thickness.Left + thickness.Right : thickness.Top + thickness.Bottom;

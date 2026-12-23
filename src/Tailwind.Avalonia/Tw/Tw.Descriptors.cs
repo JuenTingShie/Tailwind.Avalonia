@@ -4,7 +4,10 @@ namespace Tailwind.Avalonia;
 
 public partial class Tw
 {
-    private readonly record struct SpacingUtility(SpacingTarget Target, SpacingEdge Edge, double Pixels);
+    /// <summary>
+    /// A spacing in pixels, or in <paramref name="Part"/> as a fraction of the width of the parent.
+    /// </summary>
+    private readonly record struct SpacingUtility(SpacingTarget Target, SpacingEdge Edge, double Pixels, double Part = 0);
     private readonly record struct BrushUtility(BrushTarget Target, IBrush Brush);
     private readonly record struct SizingUtility(SizingTarget Target, double Pixels, bool Fill = false, RelativeLength? Relative = null);
     private readonly record struct FontSizeUtility(double Pixels, TextMetricUtility? LineHeight = null, double? DefaultLineHeight = null);

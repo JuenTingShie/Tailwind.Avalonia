@@ -14,6 +14,7 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="p-&lt;number&gt;" AxamlStyle="&lt;Border Padding=&quot;&lt;number&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="p-[&lt;value&gt;]" AxamlStyle="&lt;Border Padding=&quot;&lt;parsed value&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="p-[10%]" AxamlStyle="Padding: part of the width in the parent (also for one side or axis)" />
             <docs:UtilityReferenceRow ClassName="px-&lt;number&gt;" AxamlStyle="&lt;Border Padding=&quot;&lt;number&gt;,0,&lt;number&gt;,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="px-[&lt;value&gt;]" AxamlStyle="&lt;Border Padding=&quot;&lt;parsed&gt;,0,&lt;parsed&gt;,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="py-&lt;number&gt;" AxamlStyle="&lt;Border Padding=&quot;0,&lt;number&gt;,0,&lt;number&gt;&quot; /&gt;" />
@@ -231,7 +232,7 @@
                         Spacing="8">
                         <TextBlock
                             Classes="docs-tableClass"
-                            Text="px · rem · em · unitless" />
+                            Text="px · rem · em · % · unitless" />
                         <TextBlock
                             Classes="docs-noteBody"
                             Text="Arbitrary padding values are parser-only and do not emit generated package keys." />
@@ -243,7 +244,7 @@
                             Text="Current parser only supports bracket arbitrary syntax. p-(&lt;custom-property&gt;) remains unsupported." />
                         <TextBlock
                             Classes="docs-noteBody"
-                            Text="Percentages stay unsupported; a % token fails to parse and that token is dropped, while the rest of the class list still applies." />
+                            Text="Percentages are a part of the width the parent offers and follow it when it changes. As in CSS, that also goes for the top and bottom." />
                     </StackPanel>
                 </docs:DocsNote>
                 <docs:DocsExample>
@@ -254,6 +255,13 @@
                             HorizontalAlignment="Center"
                             tw:Tw.Class="p-[12px]"
                             CoreClass="min-w-24 min-h-14" />
+                        <Border Width="320">
+                            <docs:PaddingSpecimen
+                                docs:DocsCode.Show="True"
+                                HorizontalAlignment="Center"
+                                tw:Tw.Class="p-[10%]"
+                                CoreClass="min-w-24 min-h-14" />
+                        </Border>
                         <docs:PaddingSpecimen
                             docs:DocsCode.Show="True"
                             HorizontalAlignment="Center"
