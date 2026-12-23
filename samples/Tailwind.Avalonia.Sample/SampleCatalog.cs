@@ -23,6 +23,7 @@ internal static class SampleCatalog
         Page("Backgrounds",   "Background image",          static () => new Backgrounds.BackgroundImage()),
         Page("Borders",       "Radius",                    static () => new Borders.Radius()),
         Page("Borders",       "Width",                     static () => new Borders.Width()),
+        Page("Borders",       "Outline",                   static () => new Borders.Outline()),
         Page("Typography",    "Font size",                 static () => new Typography.FontSize()),
         Page("Typography",    "Font weight",               static () => new Typography.FontWeight()),
         Page("Typography",    "Font style",                static () => new Typography.FontStyle()),

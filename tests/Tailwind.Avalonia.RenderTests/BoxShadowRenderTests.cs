@@ -100,4 +100,53 @@ public class BoxShadowRenderTests
         ColorAssert.Near("#ff0000", frame[49, 100]);
         ColorAssert.Near("#ffffff", frame[50, 100]);
     });
+
+    [Fact]
+    public void Ring_Is_Drawn_In_Front_Of_An_Opaque_Shadow() => RenderPlatformFixture.Run(() =>
+        ColorAssert.Near("#0000ff", RenderBox("shadow-xl shadow-[#ff0000] ring-4 ring-[#0000ff]")[100, 152]));
+
+    [Fact]
+    public void Colored_Shadow_Is_As_Far_Down_At_Every_Pixel_Density() => RenderPlatformFixture.Run(() =>
+    {
+        foreach (var scaling in new[] { 1, 3 })
+        {
+            var box = new Border { Width = 100, Height = 100, Background = Brushes.White };
+            Tw.SetClass(box, "shadow-2xs shadow-[#ff0000]");
+            Canvas.SetLeft(box, 50);
+            Canvas.SetTop(box, 50);
+
+            var frame = RenderPlatformFixture.Render(new Canvas { Children = { box } }, 200, 200, scaling);
+
+            // The line is 1px high, just below the box.
+            ColorAssert.Near("#ff0000", frame[100 * scaling, (151 * scaling) - 1]);
+            ColorAssert.Near("#ffffff", frame[100 * scaling, 151 * scaling]);
+        }
+    });
+
+    [Theory]
+    [InlineData("inset-ring-4 inset-ring-[#ff0000]", 0)]
+    [InlineData("inset-ring-4 inset-ring-[#ff0000] border-2 border-[#0000ff]", 2)]
+    public void Inset_Ring_Has_The_Exact_Width_Inside_The_Border(string classes, int borderWidth) => RenderPlatformFixture.Run(() =>
+    {
+        foreach (var scaling in new[] { 1, 3 })
+        {
+            var box = new Border { Width = 100, Height = 100, Background = Brushes.White };
+            Tw.SetClass(box, classes);
+            var frame = RenderPlatformFixture.Render(new Canvas { Children = { box } }, 100, 100, scaling);
+            var y = 50 * scaling;
+
+            if (borderWidth > 0)
+            {
+                ColorAssert.Near("#0000ff", frame[(borderWidth * scaling) - 1, y]);
+            }
+
+            ColorAssert.Near("#ff0000", frame[borderWidth * scaling, y]);
+            ColorAssert.Near("#ff0000", frame[((borderWidth + 4) * scaling) - 1, y]);
+            ColorAssert.Near("#ffffff", frame[(borderWidth + 4) * scaling, y]);
+        }
+    });
+
+    [Fact]
+    public void Inset_Shadow_Is_Drawn_In_Front_Of_The_Inset_Ring() => RenderPlatformFixture.Run(() =>
+        ColorAssert.Near("#ff0000", RenderBox("inset-shadow-2xs inset-shadow-[#ff0000] inset-ring-4 inset-ring-[#0000ff]")[100, 50]));
 }

@@ -7,16 +7,19 @@
     <docs:DocsPage
         Section="Effects"
         Title="Ring"
-        Intro="Utilities for drawing an outline ring around an element. They are built on Avalonia&#x27;s BoxShadow, since Avalonia has no outline property."
-        Supported="ring draws a 1px ring, ring-&lt;number&gt; picks a width in pixels (ring-2, ring-3, ...) and ring-[&lt;px&gt;] takes an arbitrary width. ring-&lt;color&gt; sets the color with the same values as bg-*: palette colors, named colors, hex and an opacity modifier. A color needs a width class to have an effect, and without one the ring uses currentColor: the text color in the same class list, otherwise the inherited Foreground. The ring is a spread-only BoxShadow with no blur or offset, so it follows the element&#x27;s corner radius and is drawn in front of any shadow-* utility. The ring is not part of layout, so a neighbor can overlap it, and the element needs to be a Border because BoxShadow belongs to Border. ring-offset and ring-inset are not included. BoxShadow is available on every target that renders with Skia, which is all Avalonia targets.">
+        Intro="Utilities for drawing an outline ring around an element. They are built on Avalonia&#x27;s BoxShadow, so a neighbor can cover them. outline-* draws above its neighbors instead."
+        Supported="ring draws a 1px ring, ring-&lt;number&gt; picks a width in pixels (ring-2, ring-3, ...) and ring-[&lt;px&gt;] takes an arbitrary width. ring-&lt;color&gt; sets the color with the same values as bg-*: palette colors, named colors, hex and an opacity modifier. A color needs a width class to have an effect, and without one the ring uses currentColor: the text color in the same class list, otherwise the inherited Foreground. The ring is a spread-only BoxShadow with no blur or offset, so it follows the element&#x27;s corner radius and is drawn in front of any shadow-* utility. The ring is not part of layout, so a neighbor can overlap it, and the element needs to be a Border because BoxShadow belongs to Border. inset-ring takes the same widths and colors and draws the ring inside the element, within its border. Avalonia draws no inset shadow on a Border whose sides have different widths, so inset-ring does not show together with border-t-2. ring-offset and ring-inset are not included. BoxShadow is available on every target that renders with Skia, which is all Avalonia targets.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="ring" AxamlStyle="BoxShadow: spread 1px" />
             <docs:UtilityReferenceRow ClassName="ring-&lt;number&gt;" AxamlStyle="BoxShadow: spread number px" />
             <docs:UtilityReferenceRow ClassName="ring-[&lt;px&gt;]" AxamlStyle="arbitrary width" />
             <docs:UtilityReferenceRow ClassName="ring-&lt;color&gt;" AxamlStyle="ring color, default currentColor" />
+            <docs:UtilityReferenceRow ClassName="inset-ring" AxamlStyle="BoxShadow: inset, spread 1px" />
+            <docs:UtilityReferenceRow ClassName="inset-ring-&lt;number&gt;" AxamlStyle="BoxShadow: inset, spread number px" />
+            <docs:UtilityReferenceRow ClassName="inset-ring-&lt;color&gt;" AxamlStyle="inset ring color, default currentColor" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="ring-inset · ring-offset-* · inset-ring-* · outline-*" />
+            <docs:DocsGap Text="ring-inset · ring-offset-* · ring-inherit" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -69,6 +72,22 @@
                             FontSize="11"
                             Text="ring-[6px] ring-amber-400" />
                     </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Inset rings"
+            Summary="inset-ring-* draws the ring inside the element. It can be combined with ring-*, shadow-* and inset-shadow-*.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="20"
+                    Margin="8"
+                    HorizontalAlignment="Left">
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="inset-ring-2 inset-ring-sky-400 rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="inset-ring-4 inset-ring-rose-500/50 rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="ring-2 ring-amber-400 inset-ring-2 inset-ring-emerald-400 rounded-lg bg-slate-700" />
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
