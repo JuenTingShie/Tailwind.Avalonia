@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 namespace Tailwind.Avalonia;
 
@@ -14,9 +15,42 @@ public partial class Tw
     private const int MaxGridTracks = 1000;
 
     /// <summary>
-    /// One column or row: its size and the size it never goes below.
+    /// The weight of a track that can grow up to a length. CSS lets it grow before an fr track gets any space, so it has
+    /// to outweigh every practical number of fr.
     /// </summary>
-    private readonly record struct GridTrack(GridLength Size, double Min = 0);
+    private const double GrowsFirst = 1_000_000;
+
+    /// <summary>
+    /// One column or row: its size and the sizes it never goes below and above. <paramref name="Parts"/> has the ones that
+    /// are a percentage.
+    /// </summary>
+    private readonly record struct GridTrack(
+        GridLength Size,
+        double Min = 0,
+        double Max = double.PositiveInfinity,
+        GridTrackParts Parts = default)
+    {
+        /// <summary>
+        /// Turns percentages into pixels. While the size of the grid is unknown, they count as auto, as in CSS.
+        /// </summary>
+        public GridTrack Resolve(Layoutable grid, double gridSize)
+        {
+            var isKnown = double.IsFinite(gridSize);
+            var min = PixelsOf(Parts.Min, 0) ?? Min;
+            return new GridTrack(
+                Parts.Size is null ? Size : isKnown ? new GridLength(PixelsOf(Parts.Size, 0)!.Value) : GridLength.Auto,
+                min,
+                Math.Max(min, PixelsOf(Parts.Max, double.PositiveInfinity) ?? Max));
+
+            double? PixelsOf(double? part, double unknown) =>
+                part is { } factor ? isKnown ? RoundDown(grid, factor * gridSize) : unknown : null;
+        }
+    }
+
+    /// <summary>
+    /// The sizes of a track that are a part of the grid, or null for each that is not.
+    /// </summary>
+    private readonly record struct GridTrackParts(double? Size, double? Min, double? Max);
 
     /// <summary>
     /// The tracks of one grid-cols-* or grid-rows-* class. Two lists are equal when their tracks are, so an unchanged
@@ -26,6 +60,11 @@ public partial class Tw
     {
         public GridTrack[] Tracks { get; } = tracks;
 
+        public bool HasParts => Array.Exists(Tracks, static track => track.Parts != default);
+
+        public GridTrackList Resolve(Layoutable grid, double gridSize) =>
+            new(Array.ConvertAll(Tracks, track => track.Resolve(grid, gridSize)));
+
         public bool Equals(GridTrackList? other) => other is not null && Tracks.AsSpan().SequenceEqual(other.Tracks);
 
         public override bool Equals(object? obj) => Equals(obj as GridTrackList);
@@ -33,7 +72,6 @@ public partial class Tw
         public override int GetHashCode() => Tracks.Aggregate(Tracks.Length, HashCode.Combine);
     }
 
-    // col-span-N / row-span-N / col-start-N / row-start-N set Grid's attached properties (1-based like CSS);
     // grid-cols-* / grid-rows-* replace the tracks of a Grid.
     private static bool TryParseGridUtility(string token, out KeywordAssignment[] assignments)
     {
@@ -51,48 +89,8 @@ public partial class Tw
             return true;
         }
 
-        if (token.Contains(':') || token.Contains('('))
-        {
-            return false;
-        }
-
-        if (token == "col-span-full" || token == "row-span-full")
-        {
-            // Spans every track that exists on the grid; Grid clamps the span to its track count.
-            var property = token.StartsWith("col", StringComparison.Ordinal) ? "Grid.ColumnSpan" : "Grid.RowSpan";
-            assignments = [new KeywordAssignment(property, MaxGridTracks)];
-            return true;
-        }
-
-        foreach (var (prefix, property, offset, min) in GridPrefixes)
-        {
-            if (!token.StartsWith(prefix, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            var text = token[prefix.Length..];
-
-            if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ||
-                number < min || number > MaxGridTracks)
-            {
-                return false;
-            }
-
-            assignments = [new KeywordAssignment(property, number + offset)];
-            return true;
-        }
-
         return false;
     }
-
-    private static readonly (string Prefix, string Property, int Offset, int Min)[] GridPrefixes =
-    [
-        ("col-span-", "Grid.ColumnSpan", 0, 1),
-        ("row-span-", "Grid.RowSpan", 0, 1),
-        ("col-start-", "Grid.Column", -1, 1),
-        ("row-start-", "Grid.Row", -1, 1),
-    ];
 
     // The value of grid-cols-* / grid-rows-*: a number of equal tracks, none, or a CSS track list in brackets with
     // underscores for spaces ([200px_minmax(0,1fr)]).
@@ -166,9 +164,8 @@ public partial class Tw
         return tracks.Length > 0;
     }
 
-    // A length, <n>fr, auto, max-content, or minmax() with a length or auto as the minimum and <n>fr or auto as the
-    // maximum. An Avalonia Auto track is as large as its content wants to be, which is CSS's max-content. A maximum
-    // length has no counterpart: CSS grows such a track before any fr track gets space, and Grid shares it out.
+    // A length or percentage, <n>fr, auto, max-content, fit-content() with a length, or minmax() with a length or auto as
+    // the minimum. An Avalonia Auto track is as large as its content wants to be, which is CSS's max-content.
     private static bool TryParseTrack(string text, out GridTrack track)
     {
         track = default;
@@ -176,15 +173,45 @@ public partial class Tw
         if (TryGetArguments(text, "minmax", out var arguments))
         {
             var min = 0.0;
+            double? minPart = null;
 
             if (arguments.Length != 2 ||
-                (arguments[0] != "auto" && !TryParseTrackLength(arguments[0], out min)) ||
-                !TryParseFlexibleTrack(arguments[1], out var max))
+                (arguments[0] != "auto" && !TryParseTrackLength(arguments[0], out min, out minPart)))
             {
                 return false;
             }
 
-            track = new GridTrack(max, min);
+            if (TryParseFlexibleTrack(arguments[1], out var flexible))
+            {
+                track = new GridTrack(flexible, min, Parts: new GridTrackParts(null, minPart, null));
+                return true;
+            }
+
+            if (!TryParseTrackLength(arguments[1], out var max, out var maxPart))
+            {
+                return false;
+            }
+
+            // As in CSS, the minimum wins over a smaller maximum.
+            track = new GridTrack(
+                new GridLength(GrowsFirst, GridUnitType.Star),
+                min,
+                maxPart is null ? Math.Max(min, max) : double.PositiveInfinity,
+                new GridTrackParts(null, minPart, maxPart));
+            return true;
+        }
+
+        if (TryGetArguments(text, "fit-content", out arguments))
+        {
+            if (arguments.Length != 1 || !TryParseTrackLength(arguments[0], out var limit, out var limitPart))
+            {
+                return false;
+            }
+
+            track = new GridTrack(
+                GridLength.Auto,
+                Max: limitPart is null ? limit : double.PositiveInfinity,
+                Parts: new GridTrackParts(null, null, limitPart));
             return true;
         }
 
@@ -200,9 +227,9 @@ public partial class Tw
             return true;
         }
 
-        if (TryParseTrackLength(text, out var pixels))
+        if (TryParseTrackLength(text, out var pixels, out var part))
         {
-            track = new GridTrack(new GridLength(pixels));
+            track = new GridTrack(new GridLength(pixels), Parts: new GridTrackParts(part, null, null));
             return true;
         }
 
@@ -227,8 +254,24 @@ public partial class Tw
         return true;
     }
 
-    private static bool TryParseTrackLength(string text, out double pixels) =>
-        TryParseArbitraryDouble($"[{text}]", out pixels) && pixels >= 0;
+    // A percentage gives a part of the grid and 0 pixels.
+    private static bool TryParseTrackLength(string text, out double pixels, out double? part)
+    {
+        part = null;
+
+        if (TryParseArbitraryDouble($"[{text}]", out pixels))
+        {
+            return pixels >= 0;
+        }
+
+        if (!text.EndsWith('%') || !TryParseFactor(text[..^1], out var percent))
+        {
+            return false;
+        }
+
+        part = percent / 100;
+        return true;
+    }
 
     // Reads the arguments of a CSS function: minmax(0, 1fr) gives 0 and 1fr.
     private static bool TryGetArguments(string text, string function, out string[] arguments)

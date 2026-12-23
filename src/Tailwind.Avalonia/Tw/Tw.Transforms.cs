@@ -399,7 +399,7 @@ public partial class Tw
             string.Join('_', parts.Select(static part => part == "0" ? "0%" : part)),
             out var position);
         origin = new RelativePoint(position.FractionX, position.FractionY, RelativeUnit.Relative);
-        return isRelative;
+        return isRelative && position is { PixelsX: 0, PixelsY: 0 };
     }
 
     /// <summary>

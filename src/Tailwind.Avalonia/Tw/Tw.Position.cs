@@ -1,3 +1,4 @@
+using Avalonia;
 using Tailwind.Avalonia.Spacing;
 
 namespace Tailwind.Avalonia;
@@ -36,6 +37,12 @@ public partial class Tw
             return false;
         }
 
+        if (value == "auto")
+        {
+            assignments = properties.Select(static property => new KeywordAssignment(property, double.NaN)).ToArray();
+            return !negative;
+        }
+
         if (TryParsePart(value, out var part))
         {
             if (negative && part < 0)
@@ -67,6 +74,10 @@ public partial class Tw
     // Longer prefixes first so inset-x- is not read as inset-.
     private static readonly (string Prefix, string[] Targets)[] PositionPrefixes =
     [
+        ("inset-s-", [CanvasInlineStart]),
+        ("inset-e-", [CanvasInlineEnd]),
+        ("inset-bs-", ["Canvas.Top"]),
+        ("inset-be-", ["Canvas.Bottom"]),
         ("inset-x-", ["Canvas.Left", "Canvas.Right"]),
         ("inset-y-", ["Canvas.Top", "Canvas.Bottom"]),
         ("inset-", ["Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom"]),
@@ -75,4 +86,27 @@ public partial class Tw
         ("bottom-", ["Canvas.Bottom"]),
         ("left-", ["Canvas.Left"]),
     ];
+
+    /// <summary>
+    /// The side of a canvas where a line of text starts. <see cref="PhysicalSideOf"/> turns it into a property.
+    /// </summary>
+    private const string CanvasInlineStart = "Canvas.InlineStart";
+
+    /// <summary>
+    /// The side of a canvas where a line of text ends.
+    /// </summary>
+    private const string CanvasInlineEnd = "Canvas.InlineEnd";
+
+    // An offset lies in the coordinates of the canvas, like a margin.
+    private static string PhysicalSideOf(AvaloniaObject element, string propertyName)
+    {
+        if (propertyName is not (CanvasInlineStart or CanvasInlineEnd))
+        {
+            return propertyName;
+        }
+
+        var isStartOnRight = element is Visual visual && IsInlineStartOnRight(visual, isOutside: true);
+        var isStart = propertyName == CanvasInlineStart;
+        return isStart == isStartOnRight ? "Canvas.Right" : "Canvas.Left";
+    }
 }
