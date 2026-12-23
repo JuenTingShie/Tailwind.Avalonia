@@ -28,6 +28,7 @@ Values now follow the v4 theme:
 ### Added
 
 - `object-position` utilities for `Image`: `object-top-left`, `object-top`, `object-top-right`, `object-left`, `object-center`, `object-right`, `object-bottom-left`, `object-bottom`, `object-bottom-right` and `object-[<x>_<y>]` with keywords and percentages (`object-[25%_75%]`, `object-[left_bottom]`). Avalonia's `Image` always centers its bitmap, so the position is applied per axis. Where the bitmap overflows the box (`object-cover`, `object-none` on a small box) the cropped window moves, and any percentage is exact. Where the bitmap is smaller than the box the `Image` control is placed with `HorizontalAlignment` / `VerticalAlignment`, so a percentage snaps to the nearest of 0%, 50% and 100%. Lengths (`object-[10px_20px]`) and `object-(<custom-property>)` are not supported, and a non-`Image` element ignores the utility with a warning. While a position other than `object-center` is active, `Image.Source` holds a thin wrapper around the original image (bindings keep working, and removing the class restores the original).
+- `backdrop-blur-xs` to `backdrop-blur-3xl`, `backdrop-blur-none` and `backdrop-blur-[<value>]` — set a `BlurEffect` on `Visual.BackdropEffect` (Avalonia 12.2), independent of `blur-*` and `drop-shadow-*`. Avalonia blurs the element's whole rectangle, so add `overflow-hidden` to a `Border` with `rounded-*` to clip the blur to its corners.
 
 ## 2.1.0 — 2026-08-27
 
