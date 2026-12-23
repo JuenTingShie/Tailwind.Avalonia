@@ -1,0 +1,109 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.AttributeVariants">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Attributes and children"
+        Intro="Apply a utility depending on a data attribute, a state for assistive technology or a selector of your own, or set it on the children of an element."
+        Supported="data-* looks for a style class, because Avalonia has no data attributes: data-active: applies with Classes=&quot;data-active&quot;, and data-[size=large]: with Classes=&quot;data-size=large&quot;. aria-* reads the state of the control itself, so aria-selected: works on every list item. [&amp;...] takes one selector for the element: style classes, a control type, a name and pseudo-classes, also those of Avalonia. not-* is the opposite of any other variant. * sets a class on every child and ** on everything inside.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="data-active:&lt;utility&gt;" AxamlStyle="Classes=&quot;data-active&quot;" />
+            <docs:UtilityReferenceRow ClassName="data-[size=large]:&lt;utility&gt;" AxamlStyle="Classes=&quot;data-size=large&quot;" />
+            <docs:UtilityReferenceRow ClassName="aria-selected:&lt;utility&gt;" AxamlStyle=":selected" />
+            <docs:UtilityReferenceRow ClassName="aria-checked:&lt;utility&gt;" AxamlStyle=":checked" />
+            <docs:UtilityReferenceRow ClassName="aria-expanded:&lt;utility&gt;" AxamlStyle=":expanded, :open, :dropdownopen or :flyout-open" />
+            <docs:UtilityReferenceRow ClassName="aria-pressed:&lt;utility&gt;" AxamlStyle=":checked on a ToggleButton" />
+            <docs:UtilityReferenceRow ClassName="aria-disabled:&lt;utility&gt;" AxamlStyle=":disabled" />
+            <docs:UtilityReferenceRow ClassName="aria-readonly:&lt;utility&gt;" AxamlStyle="IsReadOnly" />
+            <docs:UtilityReferenceRow ClassName="aria-required:&lt;utility&gt;" AxamlStyle="AutomationProperties.IsRequiredForForm" />
+            <docs:UtilityReferenceRow ClassName="aria-hidden:&lt;utility&gt;" AxamlStyle="AutomationProperties.AccessibilityView=&quot;Raw&quot;" />
+            <docs:UtilityReferenceRow ClassName="[&amp;.is-dragging]:&lt;utility&gt;" AxamlStyle="Classes=&quot;is-dragging&quot;" />
+            <docs:UtilityReferenceRow ClassName="not-hover:&lt;utility&gt;" AxamlStyle="not :pointerover (also the other variants)" />
+            <docs:UtilityReferenceRow ClassName="*:&lt;utility&gt;" AxamlStyle="every child" />
+            <docs:UtilityReferenceRow ClassName="**:&lt;utility&gt;" AxamlStyle="everything inside" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="aria-busy: · [&amp;_p]: · before: · after: · marker: · supports-[display:grid]:" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Children"
+            Summary="The classes are on the panel only. Every box gets them, and hover: looks at a single box.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    tw:Tw.Class="*:px-4 *:py-2 *:rounded-full *:bg-sky-100 *:hover:bg-sky-300 **:text-slate-900">
+                    <Border><TextBlock Text="Sales" /></Border>
+                    <Border><TextBlock Text="Marketing" /></Border>
+                    <Border><TextBlock Text="SEO" /></Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Data attributes"
+            Summary="Both boxes have the same classes in tw:Tw.Class. Only their Classes differ.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        Classes="data-active data-size=large"
+                        tw:Tw.Class="p-2 rounded-lg bg-slate-200 data-active:bg-emerald-200 data-[size=large]:p-6">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="active, large" />
+                    </Border>
+                    <Border
+                        VerticalAlignment="Center"
+                        tw:Tw.Class="p-2 rounded-lg bg-slate-200 data-active:bg-emerald-200 data-[size=large]:p-6">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="neither" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Selected items"
+            Summary="aria-selected: with * reaches the items of a list. Select another one.">
+            <docs:DocsExample>
+                <ListBox
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Left"
+                    SelectedIndex="0"
+                    tw:Tw.Class="w-60 *:aria-selected:font-bold">
+                    <ListBoxItem Content="Inbox" />
+                    <ListBoxItem Content="Drafts" />
+                    <ListBoxItem Content="Sent" />
+                </ListBox>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Not"
+            Summary="Every row but the last has a line below it, and the rows fade while the pointer is elsewhere.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="w-60 *:p-2 *:not-last:border-b *:border-slate-400 *:not-hover:opacity-60">
+                    <Border><TextBlock Text="Apples" /></Border>
+                    <Border><TextBlock Text="Pears" /></Border>
+                    <Border><TextBlock Text="Plums" /></Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Your own selector"
+            Summary="[&amp;.is-published]: applies while the element has that style class.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    Classes="is-published"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="p-4 rounded-lg bg-slate-200 [&amp;.is-published]:bg-amber-200">
+                    <TextBlock tw:Tw.Class="text-slate-900" Text="is-published" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -40,11 +40,29 @@ public partial class Tw
     private const double FontSizePerDoubleLine = 16;
 
     /// <summary>
+    /// Which problems to log.
+    /// </summary>
+    private enum LogLevel
+    {
+        None,
+
+        /// <summary>
+        /// Classes that do not exist.
+        /// </summary>
+        Unrecognized,
+
+        /// <summary>
+        /// Also classes that the element cannot use.
+        /// </summary>
+        All,
+    }
+
+    /// <summary>
     /// Combines utilities into property values without changing the element. The tokens are sorted into layers: base
-    /// utilities first, then one layer per variant, then the important ones (see <see cref="ParseClassList"/>). Within a layer the last class
+    /// utilities first, then one layer per variant, then the important ones (see <see cref="SortIntoLayers"/>). Within a layer the last class
     /// wins; a later layer also overrides what an earlier one set through a different class.
     /// </summary>
-    private static ResolvedUtilities Resolve(AvaloniaObject element, IEnumerable<ClassToken> tokens, bool logUnrecognized)
+    private static ResolvedUtilities Resolve(AvaloniaObject element, IEnumerable<ClassToken> tokens, LogLevel log)
     {
         var values = new Dictionary<string, object>(StringComparer.Ordinal);
         var surroundings = new Surroundings(element);
@@ -667,7 +685,7 @@ public partial class Tw
 
             if (!TryParseBrushUtility(token, out var brushUtility))
             {
-                if (logUnrecognized)
+                if (log >= LogLevel.Unrecognized)
                 {
                     Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
                         element,
@@ -1027,7 +1045,7 @@ public partial class Tw
 
         void ReportUnsupported(string utility)
         {
-            if (logUnrecognized)
+            if (log >= LogLevel.All)
             {
                 Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
                     element,

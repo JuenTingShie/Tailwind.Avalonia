@@ -32,14 +32,34 @@ export function findClassContext(before: string, after: string): ClassContext | 
 
   const token = /\S*$/.exec(classList)![0];
 
-  const parts = token.split(':');
+  const parts = splitVariants(token);
   const partial = parts.pop()!;
 
   // Arbitrary values (w-[120px]) are free text, but a class can follow a complete one in a variant (min-[600px]:).
-  if (partial.includes('[') || parts.some((part) => part.includes('[') && !part.endsWith(']'))) {
+  if (partial.includes('[')) {
     return undefined;
   }
 
   // The important modifier (p-4!) is not part of the name.
   return { variants: parts, partial, after: /^[^\s"'<>!]*/.exec(after)![0].length };
+}
+
+/** Splits at the colons, except those inside brackets ([&:hover]:p-4). */
+function splitVariants(token: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  let depth = 0;
+
+  for (let index = 0; index < token.length; index++) {
+    if (token[index] === '[') {
+      depth++;
+    } else if (token[index] === ']') {
+      depth--;
+    } else if (token[index] === ':' && depth === 0) {
+      parts.push(token.slice(start, index));
+      start = index + 1;
+    }
+  }
+
+  return [...parts, token.slice(start)];
 }
