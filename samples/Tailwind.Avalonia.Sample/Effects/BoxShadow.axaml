@@ -148,9 +148,9 @@
                 <Border
                     CornerRadius="14"
                     tw:Tw.Class="bg-slate-200 p-8">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="28">
+                    <WrapPanel
+                        ItemSpacing="28"
+                        LineSpacing="28">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-white rounded-lg shadow-lg w-32 h-24">
@@ -172,7 +172,7 @@
                                 tw:Tw.Class="text-slate-700 text-center"
                                 Text="shadow-lg shadow-none" />
                         </Border>
-                    </StackPanel>
+                    </WrapPanel>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>
