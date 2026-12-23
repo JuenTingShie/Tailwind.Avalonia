@@ -19,6 +19,16 @@ All notable changes to this project are documented in this file.
 - Percentages for padding and margin: `p-[10%]`, `mt-[5%]`, `-mx-[10%]`. As in CSS, they are part of the width in the parent, also for the top and bottom.
 - Fractions, `full` and percentages for offsets in a `Canvas`: `left-1/2`, `top-full`, `inset-x-[10%]`, `-left-1/4`.
 - Fractions, `full` and percentages of the element's own size for translations: `translate-x-1/2`, `-translate-y-full`, `translate-[10%]`. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.
+- The text color as a color for more utilities: `bg-current`, `text-current`, `border-current`, `decoration-current`, `caret-current`, `fill-current` and `stroke-current`, also with an opacity (`bg-current/20`) and after `placeholder:` and `selection:`. An icon with `fill-current` follows the hover color of its button.
+- The color of the parent: `bg-inherit`, `text-inherit`, `border-inherit`, `decoration-inherit`, `outline-inherit`, `divide-inherit`, `shadow-inherit`, `inset-shadow-inherit`, `ring-inherit`, `inset-ring-inherit` and `text-shadow-inherit`.
+- Any font: `font-[Open_Sans]`, with fallbacks (`font-[Open_Sans,serif]`) or from the application (`font-[avares://MyApp/Assets/Fonts#Nunito]`).
+- Font sizes as a percentage of the font size of the parent: `text-[120%]`, `text-[120%]/6`.
+- Percentages for the named font widths: `font-stretch-75%`, `font-stretch-[62.5%]`.
+- Negative letter spacing and underline offsets: `-tracking-[2px]`, `-tracking-wide`, `-underline-offset-2`, `underline-offset-[-3px]`.
+
+### Fixed
+
+- Shadows, rings, outlines and text shadows in the text color (`ring-2`, `shadow-current`) follow that color when a parent changes it. They kept the color from when the class was applied.
 
 ## 12.0.0-preview.2 — 2026-12-23
 

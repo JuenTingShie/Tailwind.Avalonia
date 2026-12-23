@@ -1,0 +1,131 @@
+using Avalonia;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+
+namespace Tailwind.Avalonia;
+
+public partial class Tw
+{
+    /// <summary>
+    /// The colors that an element hands down to *-inherit classes of its children.
+    /// </summary>
+    private static readonly AttachedProperty<ClassColors?> ClassColorsProperty =
+        AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, ClassColors?>("ClassColors");
+
+    /// <summary>
+    /// The color classes of an element that are not the value of a property. Null stands for a kind without a class.
+    /// </summary>
+    private sealed record ClassColors(
+        ColorUtility? Shadow = null,
+        ColorUtility? InsetShadow = null,
+        ColorUtility? Ring = null,
+        ColorUtility? InsetRing = null,
+        ColorUtility? TextShadow = null,
+        ColorUtility? Outline = null,
+        ColorUtility? Decoration = null)
+    {
+        public static ClassColors None { get; } = new();
+    }
+
+    private delegate ColorUtility? ClassColorPicker(ClassColors colors);
+
+    /// <summary>
+    /// Looks up what a class list takes from outside itself: the text color of the element, and the colors and font size
+    /// of its parents. Everything it reads is noted, so that the element can be updated when that changes.
+    /// </summary>
+    private sealed class Surroundings(AvaloniaObject element)
+    {
+        /// <summary>
+        /// The properties that were read, and those that decide which element is the parent.
+        /// </summary>
+        public HashSet<(AvaloniaObject Element, AvaloniaProperty Property)> Sources { get; } = [];
+
+        /// <summary>
+        /// currentColor: the text color set in the same class list, otherwise the one the element has.
+        /// </summary>
+        public Color CurrentColor(IBrush? classForeground)
+        {
+            if (classForeground is null)
+            {
+                Sources.Add((element, TextElement.ForegroundProperty));
+            }
+
+            return ResolveCurrentColor(element, classForeground);
+        }
+
+        /// <summary>
+        /// The text color for text-inherit, and for text-current, which is the same in CSS.
+        /// </summary>
+        public IBrush? InheritedForeground(double opacity)
+        {
+            var brush = ReadFromTextParent(TextElement.ForegroundProperty);
+
+            return opacity == 1 ? brush : new SolidColorBrush(MultiplyOpacity(SolidColorOf(brush), opacity));
+        }
+
+        public double InheritedFontSize() => ReadFromTextParent(TextElement.FontSizeProperty);
+
+        /// <summary>
+        /// The brush of the closest parent that has the property. Elements without one, such as the StackPanel between
+        /// two borders, have no counterpart in CSS and are passed over.
+        /// </summary>
+        public IBrush? InheritedBrush(string propertyName, bool includesElement = false)
+        {
+            for (var source = includesElement ? element : ParentOf(element); source is not null; source = ParentOf(source))
+            {
+                if (FindKeywordProperty(source.GetType(), propertyName) is { } property)
+                {
+                    Sources.Add((source, property));
+                    return source.GetValue(property) as IBrush;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// The color class of the closest parent that has one or could show it, which is when it has the given property.
+        /// </summary>
+        public ColorUtility? InheritedClassColor(ClassColorPicker pick, string propertyName)
+        {
+            for (var source = ParentOf(element); source is not null; source = ParentOf(source))
+            {
+                Sources.Add((source, ClassColorsProperty));
+
+                if (source.GetValue(ClassColorsProperty) is { } colors && pick(colors) is { } color)
+                {
+                    return color;
+                }
+
+                if (FindKeywordProperty(source.GetType(), propertyName) is not null)
+                {
+                    return null;
+                }
+            }
+
+            return null;
+        }
+
+        private StyledElement? ParentOf(AvaloniaObject source)
+        {
+            Sources.Add((source, StyledElement.ParentProperty));
+            return (source as StyledElement)?.Parent;
+        }
+
+        // Text properties come from the visual parent. Inside a button that is the part that has the hover color of the theme.
+        private T ReadFromTextParent<T>(StyledProperty<T> property)
+        {
+            Sources.Add((element, Visual.VisualParentProperty));
+            var parent = (element as Visual)?.GetVisualParent() ?? (AvaloniaObject?)ParentOf(element);
+
+            if (parent is null)
+            {
+                return property.GetDefaultValue(element.GetType());
+            }
+
+            Sources.Add((parent, property));
+            return parent.GetValue(property);
+        }
+    }
+}
