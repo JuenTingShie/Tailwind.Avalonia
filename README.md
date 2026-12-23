@@ -212,10 +212,10 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 | border-width   |     ✅      | All platforms                                                                                                                                                |
 | border-color   |     ✅      | Whole border. **Not yet:** `border-current`, `border-inherit`. **No equivalent:** per-side colors (`border-t-<color>`, `border-x-<color>`)                   |
 | border-style   |             | **No equivalent:** Avalonia borders are always solid (#58)                                                                                                   |
-| outline-width  |             | **Not yet:** a border in the AdornerLayer could cover it; `ring-*` covers the common use                                                                     |
-| outline-color  |             | **Not yet:** a border in the AdornerLayer could cover it; `ring-*` covers the common use                                                                     |
-| outline-style  |             | **Not yet:** a border in the AdornerLayer could cover `outline-solid` and `outline-none`. **No equivalent:** other styles; Avalonia borders are always solid |
-| outline-offset |             | **Not yet:** a border in the AdornerLayer could cover it; `ring-*` covers the common use                                                                     |
+| outline-width  |     ✅      | `outline`, `outline-<number>`, `outline-[<px>]`. Drawn in the AdornerLayer of the window, so an outline is above every neighbor and is not animated by `transition-*` |
+| outline-color  |     ✅      | `outline-<color>`, `outline-current`; default color currentColor. **Not yet:** `outline-inherit` |
+| outline-style  |     ✅      | `outline-solid`, `outline-dashed`, `outline-dotted`, `outline-double`, `outline-none`, `outline-hidden`. An outline width or style replaces the FocusAdorner of the theme |
+| outline-offset |     ✅      | `outline-offset-<number>`, `-outline-offset-<number>`, `outline-offset-[<px>]` |
 | divide-width   |             | **Not yet:** could set borders on the children                                                                                                               |
 | divide-color   |             | **Not yet:** could set borders on the children                                                                                                               |
 | divide-style   |             | **No equivalent:** Avalonia borders are always solid                                                                                                         |
