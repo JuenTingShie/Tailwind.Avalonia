@@ -15,6 +15,7 @@ All notable changes to this project are documented in this file.
 - Outlines: `outline`, `outline-<number>`, `outline-[<px>]`, `outline-<color>`, `outline-offset-<number>` and the styles `outline-solid`, `outline-dashed`, `outline-dotted`, `outline-double`, `outline-none` and `outline-hidden`. An outline width or style also replaces the focus adorner of the theme.
 - `whitespace-pre` and `whitespace-pre-wrap`.
 - `wrap-break-word`, `wrap-anywhere` and `wrap-normal`.
+- `align-baseline`, `align-top`, `align-middle`, `align-bottom`, `align-text-top`, `align-text-bottom`, `align-sub` and `align-super`, for inlines such as `Run`.
 
 ### Fixed
 
