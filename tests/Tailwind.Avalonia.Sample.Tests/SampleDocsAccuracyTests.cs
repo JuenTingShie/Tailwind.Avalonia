@@ -29,7 +29,7 @@ public partial class SampleDocsAccuracyTests
 
         SampleHeadless.Run(() =>
         {
-            var view = SamplePageTests.Open(section, page);
+            var view = SamplePageTests.OpenShared(section, page).View;
 
             foreach (var note in view.GetLogicalDescendants().OfType<DocsNote>().Where(n => n.Classes.Contains("gap")))
             {
@@ -57,7 +57,7 @@ public partial class SampleDocsAccuracyTests
 
         SampleHeadless.Run(() =>
         {
-            var view = SamplePageTests.Open(section, page);
+            var view = SamplePageTests.OpenShared(section, page).View;
 
             foreach (var table in view.GetLogicalDescendants().OfType<DocsUtilityTable>())
             {
