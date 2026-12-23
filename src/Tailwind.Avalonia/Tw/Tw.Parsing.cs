@@ -106,17 +106,18 @@ public partial class Tw
             // whitespace, so only space-free function syntax can ever survive tokenization —
             // bg-[rgb(255,0,0)] works, bg-[rgb(255, 0, 0)] cannot; that tokenizer limitation is
             // out of scope here.
-            if (colorToken.Contains('(') && !colorToken.StartsWith("[", StringComparison.Ordinal))
+            if (!TryParseColorUtility(colorToken, out var color))
             {
                 return false;
             }
 
-            if (!TryResolveUtilityColor(colorToken, out var color))
+            // Shapes and text boxes are not inside an element that has the same property, so there is nothing to inherit.
+            if (color.IsInherit && descriptor.Target is BrushTarget.CaretBrush or BrushTarget.Fill or BrushTarget.Stroke)
             {
                 return false;
             }
 
-            utility = new BrushUtility(descriptor.Target, new SolidColorBrush(color));
+            utility = new BrushUtility(descriptor.Target, color);
             return true;
         }
 
@@ -346,24 +347,40 @@ public partial class Tw
         var slash = sizeToken.LastIndexOf('/');
 
         if (slash > 0 &&
-            TryParseScaleOrArbitraryPixels(sizeToken[..slash], FontSizeScale.TryGetPixels, static p => p >= 0, out var sizedPixels) &&
+            TryParseFontSize(sizeToken[..slash], out var size) &&
             TryParseLineHeightValue(sizeToken[(slash + 1)..], out var lineHeight))
         {
-            utility = new FontSizeUtility(sizedPixels, lineHeight);
+            utility = new FontSizeUtility(size, lineHeight);
             return true;
         }
 
-        // Try a scale-table token first (e.g. text-lg), then an arbitrary value (e.g. text-[14px]).
-        if (TryParseScaleOrArbitraryPixels(sizeToken, FontSizeScale.TryGetPixels, static p => p >= 0, out var pixels))
+        if (TryParseFontSize(sizeToken, out size))
         {
             // A named size brings its theme line height (text-sm is 14px on a 20px line); arbitrary sizes do not.
             utility = FontSizeScale.TryGetLineHeight(sizeToken, out var themeLineHeight)
-                ? new FontSizeUtility(pixels, DefaultLineHeight: themeLineHeight)
-                : new FontSizeUtility(pixels);
+                ? new FontSizeUtility(size, DefaultLineHeight: themeLineHeight)
+                : new FontSizeUtility(size);
             return true;
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Parses a size of the scale (lg), an arbitrary length ([14px]) or a percentage of the font size of the parent
+    /// ([120%]).
+    /// </summary>
+    private static bool TryParseFontSize(string value, out TextMetricUtility size)
+    {
+        if (TryParsePercentage(value, out var part))
+        {
+            size = new TextMetricUtility(part, true);
+            return part >= 0;
+        }
+
+        var isSize = TryParseScaleOrArbitraryPixels(value, FontSizeScale.TryGetPixels, static p => p >= 0, out var pixels);
+        size = new TextMetricUtility(pixels, false);
+        return isSize;
     }
 
     // underline, overline and line-through combine; no-underline (reported as a null location) clears them all.
@@ -396,22 +413,23 @@ public partial class Tw
         isThickness = false;
         value = null;
         string rest;
+        var isNegative = token.StartsWith("-underline-offset-", StringComparison.Ordinal);
 
         if (token.StartsWith("decoration-", StringComparison.Ordinal))
         {
             isThickness = true;
             rest = token["decoration-".Length..];
         }
-        else if (token.StartsWith("underline-offset-", StringComparison.Ordinal))
+        else if (isNegative || token.StartsWith("underline-offset-", StringComparison.Ordinal))
         {
-            rest = token["underline-offset-".Length..];
+            rest = token[(isNegative ? "-underline-offset-" : "underline-offset-").Length..];
         }
         else
         {
             return false;
         }
 
-        if (rest == "auto" || (isThickness && rest == "from-font"))
+        if ((rest == "auto" && !isNegative) || (isThickness && rest == "from-font"))
         {
             value = null;
             return true;
@@ -420,13 +438,15 @@ public partial class Tw
         // decoration-<number> and underline-offset-<number> are that many pixels.
         if (int.TryParse(rest, NumberStyles.None, CultureInfo.InvariantCulture, out var metric))
         {
-            value = metric;
+            value = isNegative ? -metric : metric;
             return true;
         }
 
-        if (rest.StartsWith('[') && TryParseArbitraryDouble(rest, out var arbitrary) && arbitrary >= 0)
+        // An offset can be negative, but with only one minus sign.
+        if (rest.StartsWith('[') && TryParseArbitraryDouble(rest, out var arbitrary) &&
+            (arbitrary >= 0 || (!isThickness && !isNegative)))
         {
-            value = arbitrary;
+            value = isNegative ? -arbitrary : arbitrary;
             return true;
         }
 
@@ -466,12 +486,14 @@ public partial class Tw
     {
         utility = default;
 
-        if (!token.StartsWith("tracking-", StringComparison.Ordinal) || token.Contains(':'))
+        var isNegative = token.StartsWith('-');
+
+        if (!TryStripPrefix(isNegative ? token[1..] : token, "tracking-", out var value))
         {
             return false;
         }
 
-        var value = token["tracking-".Length..];
+        var sign = isNegative ? -1 : 1;
         double? em = value switch
         {
             "tighter" => -0.05,
@@ -485,13 +507,13 @@ public partial class Tw
 
         if (em is { } known)
         {
-            utility = new TextMetricUtility(known, true);
+            utility = new TextMetricUtility(sign * known, true);
             return true;
         }
 
-        if (TryParseArbitraryDouble(value, out var pixels))
+        if (TryParseArbitraryDouble(value, out var pixels) && (pixels >= 0 || !isNegative))
         {
-            utility = new TextMetricUtility(pixels, false);
+            utility = new TextMetricUtility(sign * pixels, false);
             return true;
         }
 

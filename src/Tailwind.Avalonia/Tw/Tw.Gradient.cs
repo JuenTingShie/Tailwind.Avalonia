@@ -184,16 +184,12 @@ public partial class Tw
     {
         color = default;
 
-        if (!TryParseBrushUtility("bg-" + value, out var utility) || utility.Brush is not ISolidColorBrush solid)
+        if (!TryParseColorUtility(value, out var utility) || utility.IsCurrent || utility.IsInherit)
         {
             return false;
         }
 
-        color = Color.FromArgb(
-            (byte)Math.Round(solid.Color.A * solid.Opacity),
-            solid.Color.R,
-            solid.Color.G,
-            solid.Color.B);
+        color = utility.Fixed;
         return true;
     }
 

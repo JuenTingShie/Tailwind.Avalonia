@@ -26,6 +26,8 @@ public partial class Tw
 
     private const string BoxShadowName = "BoxShadow";
 
+    private const string BorderBrushName = "BorderBrush";
+
     private const string RenderTransformName = "RenderTransform";
 
     private const string CornerRadiusName = "CornerRadius";
@@ -102,6 +104,8 @@ public partial class Tw
         private PerspectiveWatcher? _perspectiveWatcher;
         private Dictionary<string, RelativeSize> _relativeSizes = [];
         private bool _isWatchingLayout;
+        private IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> _sources =
+            new HashSet<(AvaloniaObject Element, AvaloniaProperty Property)>();
 
         public bool HasVariants => _tracker is not null;
 
@@ -205,6 +209,34 @@ public partial class Tw
             else
             {
                 layoutable.LayoutUpdated -= OnLayoutUpdated;
+            }
+        }
+
+        /// <summary>
+        /// Follows what the class list reads from the element and its parents, such as the text color for bg-current.
+        /// </summary>
+        private void WatchSources(IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> sources)
+        {
+            var before = _sources.Select(static source => source.Element).ToHashSet();
+            var after = sources.Select(static source => source.Element).ToHashSet();
+            _sources = sources;
+
+            foreach (var source in before.Except(after))
+            {
+                source.PropertyChanged -= OnSourceChanged;
+            }
+
+            foreach (var source in after.Except(before))
+            {
+                source.PropertyChanged += OnSourceChanged;
+            }
+        }
+
+        private void OnSourceChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (_sources.Contains(((AvaloniaObject)sender!, e.Property)))
+            {
+                Update(UpdateReason.StateChanged);
             }
         }
 
@@ -392,6 +424,7 @@ public partial class Tw
             ApplyScrollOverrides(element);
             _mask = resolved.Mask;
             _relativeSizes = resolved.RelativeSizes;
+            WatchSources(resolved.Sources);
             WatchTopLevel();
             WatchBounds();
             WatchPerspective();
@@ -403,6 +436,7 @@ public partial class Tw
             SyncFontSmoothing(element, resolved.FontSmoothing);
             SyncScrollSnap(element);
             element.SetValue(PerspectiveProperty, resolved.Perspective);
+            element.SetValue(ClassColorsProperty, resolved.Colors == ClassColors.None ? null : resolved.Colors);
 
             if (log || element is Image)
             {

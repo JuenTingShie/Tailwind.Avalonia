@@ -1,5 +1,3 @@
-using Avalonia.Media;
-
 namespace Tailwind.Avalonia;
 
 public partial class Tw
@@ -293,10 +291,10 @@ public partial class Tw
     private static bool TryParseArbitraryBreakpoint(string value, out double width) =>
         TryParseArbitraryDouble(value, out width) && !char.IsAsciiDigit(value[^2]);
 
-    private static bool TryParsePseudoElementBrush(string token, out string propertyName, out IBrush brush)
+    private static bool TryParsePseudoElementBrush(string token, out string propertyName, out ColorUtility color)
     {
         propertyName = string.Empty;
-        brush = null!;
+        color = default;
 
         var isPlaceholder = token.StartsWith("placeholder:", StringComparison.Ordinal);
         var isSelection = token.StartsWith("selection:", StringComparison.Ordinal);
@@ -327,7 +325,15 @@ public partial class Tw
         }
 
         propertyName = property;
-        brush = utility.Brush;
-        return true;
+        color = utility.Color;
+
+        // A placeholder is inside the text box, so its parent has the text color. The parent of a selection is the
+        // selection of the element around it, which Avalonia does not have.
+        if (color.IsInherit && isPlaceholder)
+        {
+            color = ColorUtility.Current;
+        }
+
+        return !color.IsInherit;
     }
 }

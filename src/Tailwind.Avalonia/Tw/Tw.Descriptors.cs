@@ -14,9 +14,15 @@ public partial class Tw
         double Pixels,
         double Part = 0,
         bool IsAuto = false);
-    private readonly record struct BrushUtility(BrushTarget Target, IBrush Brush);
+    private readonly record struct BrushUtility(BrushTarget Target, ColorUtility Color);
     private readonly record struct SizingUtility(SizingTarget Target, double Pixels, bool Fill = false, RelativeLength? Relative = null, bool Fit = false);
-    private readonly record struct FontSizeUtility(double Pixels, TextMetricUtility? LineHeight = null, double? DefaultLineHeight = null);
+
+    /// <summary>
+    /// A font size. A relative one is a multiple of the font size of the parent.
+    /// </summary>
+    private readonly record struct FontSizeUtility(
+        TextMetricUtility Size, TextMetricUtility? LineHeight = null, double? DefaultLineHeight = null);
+
     private readonly record struct TextAlignUtility(TextAlignment Alignment);
     /// <summary>
     /// A text metric that is either absolute pixels or a multiple of the font size.

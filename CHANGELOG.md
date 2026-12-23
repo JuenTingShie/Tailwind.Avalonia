@@ -31,10 +31,17 @@ All notable changes to this project are documented in this file.
 - `self-auto`, `justify-self-auto` and `place-self-auto` take back what an earlier class set.
 - `object-[10px_20px]` places the picture of an `Image` at a distance from the left and top.
 - `collapse`, which does the same as `invisible` because Avalonia has no table rows or columns.
+- The text color as a color for more utilities: `bg-current`, `text-current`, `border-current`, `decoration-current`, `caret-current`, `fill-current` and `stroke-current`, also with an opacity (`bg-current/20`) and after `placeholder:` and `selection:`. An icon with `fill-current` follows the hover color of its button.
+- The color of the parent: `bg-inherit`, `text-inherit`, `border-inherit`, `decoration-inherit`, `outline-inherit`, `divide-inherit`, `shadow-inherit`, `inset-shadow-inherit`, `ring-inherit`, `inset-ring-inherit` and `text-shadow-inherit`.
+- Any font: `font-[Open_Sans]`, with fallbacks (`font-[Open_Sans,serif]`) or from the application (`font-[avares://MyApp/Assets/Fonts#Nunito]`).
+- Font sizes as a percentage of the font size of the parent: `text-[120%]`, `text-[120%]/6`.
+- Percentages for the named font widths: `font-stretch-75%`, `font-stretch-[62.5%]`.
+- Negative letter spacing and underline offsets: `-tracking-[2px]`, `-tracking-wide`, `-underline-offset-2`, `underline-offset-[-3px]`.
 
 ### Fixed
 
 - A `Grid` measures its children again when a class changes the kind of a track, such as `grid-cols-[auto_1fr] hover:grid-cols-[40px_1fr]`. The column kept the width of its content.
+- Shadows, rings, outlines and text shadows in the text color (`ring-2`, `shadow-current`) follow that color when a parent changes it. They kept the color from when the class was applied.
 
 ## 12.0.0-preview.2 — 2026-12-23
 

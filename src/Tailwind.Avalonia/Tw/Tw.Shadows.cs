@@ -10,6 +10,8 @@ public partial class Tw
 {
     private const string CurrentColorName = "current";
 
+    private const string InheritColorName = "inherit";
+
     /// <summary>
     /// What shadow-*, inset-shadow-*, ring-* and inset-ring-* ask for. Tailwind keeps each of the four in its own
     /// variables and combines them into one box-shadow, and so does <see cref="Compose"/>.
@@ -25,14 +27,25 @@ public partial class Tw
         public RingLayer InsetRing { get; } = new();
 
         /// <summary>
+        /// Looks up the colors of the parent.
+        /// </summary>
+        public void ResolveInherit(Surroundings surroundings)
+        {
+            Shadow.ResolveInherit(surroundings, static colors => colors.Shadow, BoxShadowName);
+            InsetShadow.ResolveInherit(surroundings, static colors => colors.InsetShadow, BoxShadowName);
+            Ring.ResolveInherit(surroundings, static colors => colors.Ring);
+            InsetRing.ResolveInherit(surroundings, static colors => colors.InsetRing);
+        }
+
+        /// <summary>
         /// Whether a class sets a size. A color on its own draws nothing.
         /// </summary>
         public bool HasValue =>
             Shadow.Size is not null || InsetShadow.Size is not null || Ring.Width is not null || InsetRing.Width is not null;
 
         public bool UsesCurrentColor =>
-            Shadow is { Size: not null, Color.IsCurrent: true } ||
-            InsetShadow is { Size: not null, Color.IsCurrent: true } ||
+            Shadow.UsesCurrentColor ||
+            InsetShadow.UsesCurrentColor ||
             Ring is { Width: not null, Color.IsCurrent: true } ||
             InsetRing is { Width: not null, Color.IsCurrent: true };
 
@@ -64,11 +77,18 @@ public partial class Tw
     }
 
     /// <summary>
-    /// A color class: a fixed color, or the text color of the element (currentColor) with an opacity.
+    /// A color class: a fixed color, the text color of the element (currentColor) with an opacity, or the color that the
+    /// parent has. The last one is replaced by one of the others before it is used.
     /// </summary>
-    private readonly record struct ColorUtility(Color Fixed, bool IsCurrent, double Opacity)
+    private readonly record struct ColorUtility(Color Fixed, bool IsCurrent, double Opacity, bool IsInherit = false)
     {
         public static ColorUtility Current { get; } = new(default, true, 1);
+
+        public static ColorUtility Inherit { get; } = new(default, false, 1, true);
+
+        public ColorUtility WithOpacity(double opacity) => IsCurrent
+            ? this with { Opacity = Opacity * opacity }
+            : this with { Fixed = MultiplyOpacity(Fixed, opacity) };
 
         public Color Resolve(Color currentColor) => IsCurrent ? MultiplyOpacity(currentColor, Opacity) : Fixed;
     }
@@ -89,6 +109,25 @@ public partial class Tw
         /// Null keeps the translucent black of the theme.
         /// </summary>
         public ColorUtility? Color { get; set; }
+
+        public bool UsesCurrentColor => Size is not null && Color is { IsCurrent: true };
+
+        /// <summary>
+        /// The color for shadow-inherit on a child. As in Tailwind it includes the opacity after the slash.
+        /// </summary>
+        public ColorUtility? InheritableColor => Color?.WithOpacity(ColorOpacity);
+
+        /// <summary>
+        /// Looks up shadow-inherit. Without a color on the parent, the shadow keeps the color of the theme.
+        /// </summary>
+        public void ResolveInherit(Surroundings surroundings, ClassColorPicker pick, string propertyName)
+        {
+            if (Color is { IsInherit: true })
+            {
+                Color = surroundings.InheritedClassColor(pick, propertyName);
+                ColorOpacity = 1;
+            }
+        }
 
         public IEnumerable<BoxShadow> Resolve(Color currentColor)
         {
@@ -114,6 +153,14 @@ public partial class Tw
         public double? Width { get; set; }
 
         public ColorUtility Color { get; set; } = ColorUtility.Current;
+
+        public void ResolveInherit(Surroundings surroundings, ClassColorPicker pick)
+        {
+            if (Color.IsInherit)
+            {
+                Color = surroundings.InheritedClassColor(pick, BoxShadowName) ?? ColorUtility.Current;
+            }
+        }
 
         public IEnumerable<BoxShadow> Resolve(Color currentColor, bool isInset)
         {
@@ -238,6 +285,12 @@ public partial class Tw
             return isValid;
         }
 
+        if (value == InheritColorName)
+        {
+            color = ColorUtility.Inherit;
+            return true;
+        }
+
         // A '(' outside brackets is the custom property shorthand, which is not supported.
         if ((value.Contains('(') && !value.StartsWith('[')) || !TryResolveUtilityColor(value, out var fixedColor))
         {
@@ -257,6 +310,9 @@ public partial class Tw
         var property = global::Avalonia.Controls.Documents.TextElement.ForegroundProperty;
         var brush = classForeground ?? (element.GetBaseValue(property) is { HasValue: true } own ? own.Value : element.GetValue(property));
 
-        return brush is ISolidColorBrush solid ? MultiplyOpacity(solid.Color, solid.Opacity) : AvaloniaColors.Black;
+        return SolidColorOf(brush);
     }
+
+    private static Color SolidColorOf(IBrush? brush) =>
+        brush is ISolidColorBrush solid ? MultiplyOpacity(solid.Color, solid.Opacity) : AvaloniaColors.Black;
 }
