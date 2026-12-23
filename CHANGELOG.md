@@ -10,6 +10,8 @@ All notable changes to this project are documented in this file.
 - Shadow colors: `shadow-<color>`, `inset-shadow-<color>` and an opacity on the size (`shadow-lg/50`, `inset-shadow-sm/20`).
 - `inset-ring`, `inset-ring-<number>`, `inset-ring-[<px>]` and `inset-ring-<color>` draw a ring inside the element.
 - `shadow-current`, `inset-shadow-current`, `ring-current` and `inset-ring-current` use the text color.
+- Track lists for `Grid`: `grid-cols-[200px_1fr]`, `grid-rows-[auto_minmax(100px,1fr)]`, `grid-cols-[repeat(2,100px)_1fr]`. A track is a length, `<n>fr`, `auto`, `max-content` or a `minmax()` whose maximum is `<n>fr` or `auto`. Unlike CSS, an `fr` track can become smaller than its content, and an `auto` track does not grow to fill space that is left over.
+- `grid-cols-none` and `grid-rows-none`.
 - Outlines: `outline`, `outline-<number>`, `outline-[<px>]`, `outline-<color>`, `outline-offset-<number>` and the styles `outline-solid`, `outline-dashed`, `outline-dotted`, `outline-double`, `outline-none` and `outline-hidden`. An outline width or style also replaces the focus adorner of the theme.
 
 ### Fixed

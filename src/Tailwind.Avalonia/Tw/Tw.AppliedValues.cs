@@ -242,7 +242,7 @@ public partial class Tw
         private bool SetGridTracks(string propertyName, object raw, bool isSame, object? original)
         {
             // Non-Grid elements ignore the token silently, consistent with other layout-only utilities.
-            if (element is not Grid grid || raw is not int count)
+            if (element is not Grid grid || raw is not GridTrackList list)
             {
                 return false;
             }
@@ -252,17 +252,15 @@ public partial class Tw
                 return true;
             }
 
-            var tracks = Enumerable.Range(0, count);
-
             if (propertyName == GridColumnDefinitions)
             {
                 original ??= grid.ColumnDefinitions.ToArray();
-                Replace(grid.ColumnDefinitions, tracks.Select(static _ => new ColumnDefinition(1, GridUnitType.Star)));
+                Replace(grid.ColumnDefinitions, list.Tracks.Select(static track => new ColumnDefinition(track.Size) { MinWidth = track.Min }));
             }
             else
             {
                 original ??= grid.RowDefinitions.ToArray();
-                Replace(grid.RowDefinitions, tracks.Select(static _ => new RowDefinition(1, GridUnitType.Star)));
+                Replace(grid.RowDefinitions, list.Tracks.Select(static track => new RowDefinition(track.Size) { MinHeight = track.Min }));
             }
 
             _applied[propertyName] = new AppliedValue(raw, original, false, null);
