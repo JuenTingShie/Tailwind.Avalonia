@@ -23,7 +23,7 @@ public class TwBackdropBlurTests
 
         Tw.SetClass(border, classes);
 
-        Assert.Equal(radius, Assert.IsType<BlurEffect>(border.BackdropEffect).Radius);
+        BlurAssert.HasCssRadius(radius, border.BackdropEffect);
         Assert.Null(border.Effect);
     });
 

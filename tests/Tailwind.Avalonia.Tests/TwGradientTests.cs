@@ -58,14 +58,14 @@ public class TwGradientTests
     }
 
     [Fact]
-    public void SetClass_Missing_Stop_Is_Transparent()
+    public void SetClass_Missing_Stop_Is_The_Other_Color_At_Zero_Alpha()
     {
         var border = new Border();
 
         Tw.SetClass(border, "bg-linear-to-r from-red-500");
 
         var brush = GradientOf(border);
-        Assert.Equal(Colors.Transparent, brush.GradientStops[1].Color);
+        Assert.Equal(Color.Parse("#00fb2c36"), brush.GradientStops[1].Color);
     }
 
     [Fact]
@@ -129,6 +129,6 @@ public class TwGradientTests
         Tw.SetClass(border, "bg-linear-to-r from-notacolor to-blue-500");
 
         var brush = GradientOf(border);
-        Assert.Equal(Colors.Transparent, brush.GradientStops[0].Color);
+        Assert.Equal(0, brush.GradientStops[0].Color.A);
     }
 }
