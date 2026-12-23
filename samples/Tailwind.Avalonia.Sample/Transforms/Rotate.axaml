@@ -13,14 +13,19 @@
             <docs:UtilityReferenceRow ClassName="rotate-&lt;deg&gt;" AxamlStyle="RenderTransform: rotate n degrees" />
             <docs:UtilityReferenceRow ClassName="-rotate-&lt;deg&gt;" AxamlStyle="RenderTransform: rotate -n degrees" />
             <docs:UtilityReferenceRow ClassName="rotate-[&lt;deg&gt;deg]" AxamlStyle="RenderTransform: arbitrary angle in degrees" />
+            <docs:UtilityReferenceRow ClassName="rotate-none" AxamlStyle="RenderTransform: no rotate-&lt;deg&gt;" />
+            <docs:UtilityReferenceRow ClassName="rotate-x-&lt;deg&gt;" AxamlStyle="RenderTransform: tip the top away from the viewer" />
+            <docs:UtilityReferenceRow ClassName="rotate-y-&lt;deg&gt;" AxamlStyle="RenderTransform: turn the right side away from the viewer" />
+            <docs:UtilityReferenceRow ClassName="rotate-z-&lt;deg&gt;" AxamlStyle="RenderTransform: rotate in the plane, on top of rotate-&lt;deg&gt;" />
             <docs:UtilityReferenceRow ClassName="origin-center" AxamlStyle="RenderTransformOrigin: 50% 50%" />
             <docs:UtilityReferenceRow ClassName="origin-top-left" AxamlStyle="RenderTransformOrigin: 0 0" />
             <docs:UtilityReferenceRow ClassName="origin-&lt;side&gt;" AxamlStyle="top, right, bottom, left and the corners" />
+            <docs:UtilityReferenceRow ClassName="origin-[33%_75%]" AxamlStyle="RenderTransformOrigin: two percentages or two lengths" />
             <docs:UtilityReferenceRow ClassName="transform-none" AxamlStyle="RenderTransform: identity" />
             <docs:UtilityReferenceRow ClassName="rotate-[&lt;angle&gt;]" AxamlStyle="deg, rad, grad or turn: rotate-[0.125turn], rotate-[1rad]" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="rotate-x-* · rotate-y-* · rotate-z-* · 3D rotation" />
+            <docs:DocsGap Text="rotate-[x_45deg] · origin-[10px_50%]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -69,6 +74,43 @@
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[0.125turn] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="[0.125turn]" /></Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[1rad] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="[1rad]" /></Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-[50grad] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="-[50grad]" /></Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Rotating in 3D"
+            Summary="Each parent has perspective-near, which gives the rotation its depth. Hover over the last card to turn it around.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="8"
+                    LineSpacing="8">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-50 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="rotate-x-50" /></Border>
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-y-30 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="-rotate-y-30" /></Border>
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-50 rotate-z-45 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="rotate-y-50 rotate-z-45" /></Border>
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="transition-transform duration-700 hover:rotate-y-180 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="hover:rotate-y-180" /></Border>
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom origin"
+            Summary="Two percentages, keywords or lengths in brackets, with an underscore for the space.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="40"
+                    LineSpacing="24"
+                    Margin="24">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-12 origin-[33%_75%] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="[33%_75%]" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-12 origin-[10px_20px] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="[10px_20px]" /></Border>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

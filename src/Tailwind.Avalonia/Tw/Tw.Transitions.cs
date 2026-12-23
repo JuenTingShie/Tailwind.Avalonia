@@ -68,6 +68,18 @@ public partial class Tw
 
     private static bool TryApplyTransitionToken(string token, TransitionState state)
     {
+        if (TryStripPrefix(token, "ease-", out var curve) && TryUnwrapArbitrary(curve, out var function))
+        {
+            if (ParseArbitraryEasing(function) is not { } easing)
+            {
+                return false;
+            }
+
+            state.Easing = easing;
+            state.HasEasing = true;
+            return true;
+        }
+
         if (token.Contains(':') || token.Contains('('))
         {
             return false;
@@ -211,7 +223,7 @@ public partial class Tw
             }
             else if (property.PropertyType == typeof(ITransform))
             {
-                transition = new TransformOperationsTransition { Property = property, Duration = duration, Delay = delay, Easing = easing };
+                transition = new TransformTransition { Property = property, Duration = duration, Delay = delay, Easing = easing };
             }
             else if (property.PropertyType == typeof(BoxShadows))
             {
