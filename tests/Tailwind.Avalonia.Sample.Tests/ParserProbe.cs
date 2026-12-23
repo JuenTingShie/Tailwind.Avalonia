@@ -4,7 +4,9 @@ using Avalonia.Controls.Shapes;
 
 namespace Tailwind.Avalonia.Sample.Tests;
 
-/// <summary>Asks the real parser whether a single class token is understood by at least one kind of control.</summary>
+/// <summary>
+/// Asks the real parser whether a single class token is understood by at least one kind of control.
+/// </summary>
 internal static class ParserProbe
 {
     private static readonly Func<AvaloniaObject>[] Targets =
@@ -15,7 +17,9 @@ internal static class ParserProbe
         () => new ThemeVariantScope(), () => new FlexPanel(),
     ];
 
-    /// <summary>Must run on the UI thread.</summary>
+    /// <summary>
+    /// Must run on the UI thread.
+    /// </summary>
     public static bool IsRecognized(string token)
     {
         foreach (var create in Targets)

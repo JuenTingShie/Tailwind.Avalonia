@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Media;
-using Avalonia.Media.Transformation;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -79,13 +78,13 @@ public partial class Tw
 
     private sealed class AnimationRunner : IDisposable
     {
-        private readonly Visual visual;
-        private CancellationTokenSource? cancellation;
-        private bool ownsTransform;
+        private readonly Visual _visual;
+        private CancellationTokenSource? _cancellation;
+        private bool _ownsTransform;
 
         public AnimationRunner(Visual visual, string name, AnimationTiming timing)
         {
-            this.visual = visual;
+            _visual = visual;
             Name = name;
             Timing = timing;
             visual.AttachedToVisualTree += OnAttached;
@@ -107,8 +106,8 @@ public partial class Tw
 
         public void Dispose()
         {
-            visual.AttachedToVisualTree -= OnAttached;
-            visual.DetachedFromVisualTree -= OnDetached;
+            _visual.AttachedToVisualTree -= OnAttached;
+            _visual.DetachedFromVisualTree -= OnDetached;
             Stop();
         }
 
@@ -119,7 +118,7 @@ public partial class Tw
         private void Start()
         {
             Stop();
-            var source = cancellation = new CancellationTokenSource();
+            var source = _cancellation = new CancellationTokenSource();
 
             // Wait for layout so bounce can use the element's real height.
             Dispatcher.UIThread.Post(
@@ -130,7 +129,7 @@ public partial class Tw
                         return;
                     }
 
-                    ownsTransform = !visual.IsSet(Visual.RenderTransformProperty);
+                    _ownsTransform = !_visual.IsSet(Visual.RenderTransformProperty);
                     IsRunning = true;
                     _ = LoopAsync(source.Token);
                 },
@@ -143,7 +142,7 @@ public partial class Tw
             {
                 while (!token.IsCancellationRequested)
                 {
-                    await BuildAnimation(Name, visual, Timing).RunAsync(visual, token);
+                    await BuildAnimation(Name, _visual, Timing).RunAsync(_visual, token);
                 }
             }
             catch (OperationCanceledException)
@@ -158,15 +157,15 @@ public partial class Tw
         private void Stop()
         {
             IsRunning = false;
-            cancellation?.Cancel();
-            cancellation?.Dispose();
-            cancellation = null;
+            _cancellation?.Cancel();
+            _cancellation?.Dispose();
+            _cancellation = null;
 
             // The transform animator leaves the transform it created behind; remove it if the element had none before.
-            if (ownsTransform)
+            if (_ownsTransform)
             {
-                visual.ClearValue(Visual.RenderTransformProperty);
-                ownsTransform = false;
+                _visual.ClearValue(Visual.RenderTransformProperty);
+                _ownsTransform = false;
             }
         }
     }
@@ -226,7 +225,7 @@ public partial class Tw
                 {
                     IterationCount = LongRunning,
                     Duration = TimeSpan.FromSeconds(1),
-                    
+
                     Easing = new LinearEasing(),
                     Children = { Frame(0, Rotate(0)), Frame(1, Rotate(360)) },
                 };
@@ -236,7 +235,7 @@ public partial class Tw
                 {
                     IterationCount = LongRunning,
                     Duration = TimeSpan.FromSeconds(1),
-                    
+
                     Easing = new SplineEasing(0, 0, 0.2, 1),
                     Children =
                     {
@@ -251,7 +250,7 @@ public partial class Tw
                 {
                     IterationCount = LongRunning,
                     Duration = TimeSpan.FromSeconds(2),
-                    
+
                     Easing = new SplineEasing(0.4, 0, 0.6, 1),
                     Children = { Frame(0, Opacity(1)), Frame(0.5, Opacity(0.5)), Frame(1, Opacity(1)) },
                 };
@@ -263,7 +262,7 @@ public partial class Tw
                 {
                     IterationCount = LongRunning,
                     Duration = TimeSpan.FromSeconds(1),
-                    
+
                     Easing = new SplineEasing(0.4, 0, 0.6, 1),
                     Children = { Frame(0, TranslateY(-lift)), Frame(0.5, TranslateY(0)), Frame(1, TranslateY(-lift)) },
                 };

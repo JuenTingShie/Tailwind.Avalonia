@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -14,26 +13,20 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// </summary>
 public class StageFit : Decorator
 {
-    private ScrollViewer? scroller;
+    private ScrollViewer? _scroller;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        scroller = this.FindAncestorOfType<ScrollViewer>();
+        _scroller = this.FindAncestorOfType<ScrollViewer>();
 
-        if (scroller is not null)
-        {
-            scroller.PropertyChanged += OnScrollerPropertyChanged;
-        }
+        _scroller?.PropertyChanged += OnScrollerPropertyChanged;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (scroller is not null)
-        {
-            scroller.PropertyChanged -= OnScrollerPropertyChanged;
-            scroller = null;
-        }
+        _scroller?.PropertyChanged -= OnScrollerPropertyChanged;
+        _scroller = null;
 
         base.OnDetachedFromVisualTree(e);
     }
@@ -53,7 +46,7 @@ public class StageFit : Decorator
             return default;
         }
 
-        var width = scroller is { Viewport.Width: > 0 } ? scroller.Viewport.Width : (scroller?.Bounds.Width ?? 0);
+        var width = _scroller is { Viewport.Width: > 0 } ? _scroller.Viewport.Width : (_scroller?.Bounds.Width ?? 0);
 
         if (width <= 0 || double.IsInfinity(width))
         {
@@ -89,7 +82,9 @@ public class StageFit : Decorator
 
             var fixedWidth = false;
 
-            for (Visual? current = visual; current is not null && !ReferenceEquals(current, root.GetVisualParent()); current = current.GetVisualParent())
+            for (var current = visual;
+                current is not null && !ReferenceEquals(current, root.GetVisualParent());
+                current = current.GetVisualParent())
             {
                 if (current is Layoutable { Width: > 0 } || current is ScrollViewer)
                 {

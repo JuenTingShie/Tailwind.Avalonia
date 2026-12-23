@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia.Media;
+using Tailwind.Avalonia.Colors;
 
 namespace Tailwind.Avalonia;
 
@@ -115,10 +116,7 @@ public partial class Tw
         return true;
     }
 
-    private static bool IsIntegerValue(double value)
-    {
-        return value == Math.Floor(value);
-    }
+    private static bool IsIntegerValue(double value) => value == Math.Floor(value);
 
     private static Color ApplyOpacity(Color color, double opacity)
     {
@@ -226,7 +224,7 @@ public partial class Tw
             for (var i = 0; i < hex.Length; i++)
             {
                 expanded[i * 2] = hex[i];
-                expanded[i * 2 + 1] = hex[i];
+                expanded[(i * 2) + 1] = hex[i];
             }
             hex = new string(expanded);
         }

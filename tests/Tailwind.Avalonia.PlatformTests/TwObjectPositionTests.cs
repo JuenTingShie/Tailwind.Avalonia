@@ -27,15 +27,15 @@ public class TwObjectPositionTests
     // Minimal observable standing in for a view-model property pushed through a binding.
     private sealed class PushedSource : IObservable<IImage?>
     {
-        private IObserver<IImage?>? observer;
+        private IObserver<IImage?>? _observer;
 
         public IDisposable Subscribe(IObserver<IImage?> observer)
         {
-            this.observer = observer;
+            _observer = observer;
             return new Unsubscriber();
         }
 
-        public void Push(IImage? value) => observer?.OnNext(value);
+        public void Push(IImage? value) => _observer?.OnNext(value);
 
         private sealed class Unsubscriber : IDisposable
         {
@@ -65,8 +65,8 @@ public class TwObjectPositionTests
         recording.Calls.Clear();
         new RenderTargetBitmap(new PixelSize(400, 400)).Render(host);
 
-        var call = Assert.Single(recording.Calls);
-        return new Shown(image.Bounds, call.Source, call.Dest);
+        var (source, dest) = Assert.Single(recording.Calls);
+        return new Shown(image.Bounds, source, dest);
     }
 
     private static Shown Place(string classes, Stretch stretch, double boxWidth, double boxHeight)
@@ -272,10 +272,10 @@ public class TwObjectPositionTests
             host.Arrange(new Rect(0, 0, 400, 400));
             new RenderTargetBitmap(new PixelSize(400, 400)).Render(host);
 
-            var call = Assert.Single(recording.Calls);
+            var (source, dest) = Assert.Single(recording.Calls);
             AssertRect(new Rect(0, 0, 100, 100), image.Bounds);
-            AssertRect(new Rect(sourceX, 0, 100, 100), call.Source);
-            AssertRect(new Rect(0, 0, 100, 100), call.Dest);
+            AssertRect(new Rect(sourceX, 0, 100, 100), source);
+            AssertRect(new Rect(0, 0, 100, 100), dest);
         });
     }
 
@@ -301,7 +301,10 @@ public class TwObjectPositionTests
     [InlineData("object-left justify-self-end", HorizontalAlignment.Right, VerticalAlignment.Stretch)]
     [InlineData("justify-self-end object-left", HorizontalAlignment.Left, VerticalAlignment.Stretch)]
     [InlineData("justify-self-end object-center", HorizontalAlignment.Right, VerticalAlignment.Stretch)]
-    public void Alignment_Composes_With_Self_Alignment_In_Token_Order(string classes, HorizontalAlignment horizontal, VerticalAlignment vertical)
+    public void Alignment_Composes_With_Self_Alignment_In_Token_Order(
+        string classes,
+        HorizontalAlignment horizontal,
+        VerticalAlignment vertical)
     {
         HeadlessPlatformFixture.Run(() =>
         {

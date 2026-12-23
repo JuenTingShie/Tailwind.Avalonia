@@ -5,23 +5,43 @@ on:
     branches:
       - main
     paths:
+      - '.editorconfig'
+      - '.github/workflows/test.yml'
+      - 'Tailwind.Avalonia.slnx'
       - 'global.json'
       - 'src/Tailwind.Avalonia/**'
-      - 'samples/Tailwind.Avalonia.Sample.Browser/**'
-      - 'samples/Tailwind.Avalonia.Sample/**'
+      - 'samples/**'
       - 'tests/**'
   pull_request:
     branches:
       - main
     paths:
+      - '.editorconfig'
+      - '.github/workflows/test.yml'
+      - 'Tailwind.Avalonia.slnx'
       - 'global.json'
       - 'src/Tailwind.Avalonia/**'
-      - 'samples/Tailwind.Avalonia.Sample.Browser/**'
-      - 'samples/Tailwind.Avalonia.Sample/**'
+      - 'samples/**'
       - 'tests/**'
   workflow_dispatch:
 
 jobs:
+  style:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6.0.0
+        with:
+          dotnet-version: 10.0.202
+          workloads: wasm-tools
+
+      - name: Check code style
+        run: dotnet format Tailwind.Avalonia.slnx --severity warn --verify-no-changes
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10

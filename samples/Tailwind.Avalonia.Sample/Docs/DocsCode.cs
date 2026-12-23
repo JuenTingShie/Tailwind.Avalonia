@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.LogicalTree;
 
 namespace Tailwind.Avalonia.Sample.Docs;
@@ -23,11 +22,15 @@ public static class DocsCode
     public static readonly AttachedProperty<bool> ShowProperty =
         AvaloniaProperty.RegisterAttached<AvaloniaObject, bool>("Show", typeof(DocsCode));
 
-    /// <summary>Comma-separated plain properties (for example "Width,Height") printed before tw:Tw.Class.</summary>
+    /// <summary>
+    /// Comma-separated plain properties (for example "Width,Height") printed before tw:Tw.Class.
+    /// </summary>
     public static readonly AttachedProperty<string?> AttributesProperty =
         AvaloniaProperty.RegisterAttached<AvaloniaObject, string?>("Attributes", typeof(DocsCode));
 
-    /// <summary>Also prints the element's direct children that carry tw:Tw.Class, nested inside it.</summary>
+    /// <summary>
+    /// Also prints the element's direct children that carry tw:Tw.Class, nested inside it.
+    /// </summary>
     public static readonly AttachedProperty<bool> ShowChildrenProperty =
         AvaloniaProperty.RegisterAttached<AvaloniaObject, bool>("ShowChildren", typeof(DocsCode));
 
@@ -43,7 +46,9 @@ public static class DocsCode
 
     public static void SetAttributes(AvaloniaObject element, string? value) => element.SetValue(AttributesProperty, value);
 
-    /// <summary>Snippets for every marked element under <paramref name="root"/>, in document order, without repeats.</summary>
+    /// <summary>
+    /// Snippets for every marked element under <paramref name="root"/>, in document order, without repeats.
+    /// </summary>
     public static IReadOnlyList<string> Collect(object? root)
     {
         var snippets = new List<string>();
@@ -74,7 +79,10 @@ public static class DocsCode
         var typeName = element is IDocsSnippetElement snippetElement ? snippetElement.SnippetTypeName : element.GetType().Name;
         var builder = new StringBuilder("<").Append(typeName);
 
-        foreach (var name in (GetAttributes(element) ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        var names = (GetAttributes(element) ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        foreach (var name in names)
         {
             var value = element.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance)?.GetValue(element);
             builder.Append(' ').Append(name).Append("=\"").Append(Format(value)).Append('"');

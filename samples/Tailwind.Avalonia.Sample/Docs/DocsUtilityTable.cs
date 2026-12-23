@@ -31,11 +31,11 @@ public class DocsUtilityTable : TemplatedControl
     public static readonly DirectProperty<DocsUtilityTable, bool> CanToggleProperty =
         AvaloniaProperty.RegisterDirect<DocsUtilityTable, bool>(nameof(CanToggle), o => o.CanToggle);
 
-    private IReadOnlyList<UtilityReferenceRow> visibleRows = [];
-    private string toggleLabel = string.Empty;
-    private bool canToggle;
-    private bool isExpanded;
-    private Button? toggleButton;
+    private IReadOnlyList<UtilityReferenceRow> _visibleRows = [];
+    private string _toggleLabel = string.Empty;
+    private bool _canToggle;
+    private bool _isExpanded;
+    private Button? _toggleButton;
 
     static DocsUtilityTable()
     {
@@ -70,8 +70,8 @@ public class DocsUtilityTable : TemplatedControl
     /// </summary>
     public IReadOnlyList<UtilityReferenceRow> VisibleRows
     {
-        get => visibleRows;
-        private set => SetAndRaise(VisibleRowsProperty, ref visibleRows, value);
+        get => _visibleRows;
+        private set => SetAndRaise(VisibleRowsProperty, ref _visibleRows, value);
     }
 
     /// <summary>
@@ -79,8 +79,8 @@ public class DocsUtilityTable : TemplatedControl
     /// </summary>
     public string ToggleLabel
     {
-        get => toggleLabel;
-        private set => SetAndRaise(ToggleLabelProperty, ref toggleLabel, value);
+        get => _toggleLabel;
+        private set => SetAndRaise(ToggleLabelProperty, ref _toggleLabel, value);
     }
 
     /// <summary>
@@ -88,11 +88,13 @@ public class DocsUtilityTable : TemplatedControl
     /// </summary>
     public bool CanToggle
     {
-        get => canToggle;
-        private set => SetAndRaise(CanToggleProperty, ref canToggle, value);
+        get => _canToggle;
+        private set => SetAndRaise(CanToggleProperty, ref _canToggle, value);
     }
 
-    /// <summary>Below this width the class and its styles stack instead of sitting in two columns.</summary>
+    /// <summary>
+    /// Below this width the class and its styles stack instead of sitting in two columns.
+    /// </summary>
     public const double StackBelowWidth = 560;
 
     protected override Size MeasureOverride(Size availableSize)
@@ -126,24 +128,18 @@ public class DocsUtilityTable : TemplatedControl
     {
         base.OnApplyTemplate(e);
 
-        if (toggleButton is not null)
-        {
-            toggleButton.Click -= ToggleClicked;
-        }
+        _toggleButton?.Click -= ToggleClicked;
 
-        toggleButton = e.NameScope.Find<Button>("PART_ToggleButton");
+        _toggleButton = e.NameScope.Find<Button>("PART_ToggleButton");
 
-        if (toggleButton is not null)
-        {
-            toggleButton.Click += ToggleClicked;
-        }
+        _toggleButton?.Click += ToggleClicked;
 
         Refresh();
     }
 
     private void ToggleClicked(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
     {
-        isExpanded = !isExpanded;
+        _isExpanded = !_isExpanded;
         Refresh();
     }
 
@@ -158,17 +154,17 @@ public class DocsUtilityTable : TemplatedControl
 
         if (!isCollapsible)
         {
-            isExpanded = false;
+            _isExpanded = false;
         }
 
-        VisibleRows = isExpanded || !isCollapsible
+        VisibleRows = _isExpanded || !isCollapsible
             ? allRows
             : allRows.Take(collapsedCount).ToArray();
 
-        ToggleLabel = isExpanded
+        ToggleLabel = _isExpanded
             ? "Show fewer"
             : $"Show all {allRows.Count} classes";
 
-        PseudoClasses.Set(":expanded", isExpanded);
+        PseudoClasses.Set(":expanded", _isExpanded);
     }
 }

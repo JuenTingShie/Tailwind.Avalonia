@@ -1,3 +1,5 @@
+using Tailwind.Avalonia.Borders;
+
 namespace Tailwind.Avalonia.Tests;
 
 public class CornerRadiusScaleTests

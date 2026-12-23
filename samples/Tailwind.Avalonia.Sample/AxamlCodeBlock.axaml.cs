@@ -44,10 +44,7 @@ public partial class AxamlCodeBlock : UserControl
         set => SetValue(CodeProperty, value);
     }
 
-    private void ApplyCode()
-    {
-        Editor.Text = AxamlSnippetFormatter.Format(Code ?? string.Empty);
-    }
+    private void ApplyCode() => Editor.Text = AxamlSnippetFormatter.Format(Code ?? string.Empty);
 
     private async void OnCopyButtonClick(object? sender, RoutedEventArgs e)
     {

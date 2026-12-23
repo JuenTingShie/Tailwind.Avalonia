@@ -4,13 +4,11 @@ using System.Collections.Generic;
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Automation;
 using Avalonia.Layout;
 using Avalonia.Styling;
-using Avalonia.Threading;
 
 namespace Tailwind.Avalonia.Sample;
 
@@ -20,13 +18,13 @@ namespace Tailwind.Avalonia.Sample;
 public partial class SampleShell : UserControl
 {
 
-    private readonly Dictionary<SampleShellPageDescriptor, Control> pageCache = new();
-    private readonly SampleShellSectionDescriptor[] sections;
-    private bool isSynchronizingSelection;
-    private SampleLayout layout;
-    private bool? lastNarrowLayout;
-    private SampleShellPageDescriptor? shownPage;
-    private SampleShellSectionDescriptor? shownSection;
+    private readonly Dictionary<SampleShellPageDescriptor, Control> _pageCache = [];
+    private readonly SampleShellSectionDescriptor[] _sections;
+    private bool _isSynchronizingSelection;
+    private SampleLayout _layout;
+    private bool? _lastNarrowLayout;
+    private SampleShellPageDescriptor? _shownPage;
+    private SampleShellSectionDescriptor? _shownSection;
 
     /// <summary>
     /// Initializes the sample shell and shows the first page.
@@ -49,10 +47,10 @@ public partial class SampleShell : UserControl
         ConnectThemeOption(DarkThemeOption, ThemeVariant.Dark);
         ConnectThemeOption(SystemThemeOption, ThemeVariant.Default);
 
-        sections = CreateSections();
+        _sections = CreateSections();
         RefreshNavigationItems();
 
-        if (sections.Length == 0)
+        if (_sections.Length == 0)
         {
             return;
         }
@@ -76,9 +74,11 @@ public partial class SampleShell : UserControl
     // Navigation comes from SampleCatalog; kept here so tests and callers have one entry point.
     internal static SampleShellSectionDescriptor[] CreateSections() => SampleCatalog.CreateSections();
 
-    /// <summary>Every page in navigation order, used for the previous / next links.</summary>
+    /// <summary>
+    /// Every page in navigation order, used for the previous / next links.
+    /// </summary>
     private IEnumerable<(SampleShellSectionDescriptor Section, SampleShellPageDescriptor Page)> AllPages() =>
-        sections.SelectMany(section => section.Pages.Select(page => (section, page)));
+        _sections.SelectMany(section => section.Pages.Select(page => (section, page)));
 
     // One flat list: a heading item per section followed by its pages, filtered by the search text
     // (a section name match keeps all of its pages).
@@ -87,10 +87,12 @@ public partial class SampleShell : UserControl
         var query = NavigationSearch.Text?.Trim() ?? string.Empty;
         var items = new List<object>();
 
-        foreach (var section in sections)
+        foreach (var section in _sections)
         {
             var sectionMatches = query.Length == 0 || section.Header.Contains(query, StringComparison.OrdinalIgnoreCase);
-            var pages = section.Pages.Where(page => sectionMatches || page.Header.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+            var pages = section.Pages
+                .Where(page => sectionMatches || page.Header.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
             if (pages.Count == 0)
             {
@@ -106,16 +108,16 @@ public partial class SampleShell : UserControl
             items.Add(new SampleNavigationHeading("No matching pages"));
         }
 
-        isSynchronizingSelection = true;
+        _isSynchronizingSelection = true;
 
         try
         {
             NavigationList.ItemsSource = items;
-            NavigationList.SelectedItem = shownPage is not null && items.Contains(shownPage) ? shownPage : null;
+            NavigationList.SelectedItem = _shownPage is not null && items.Contains(_shownPage) ? _shownPage : null;
         }
         finally
         {
-            isSynchronizingSelection = false;
+            _isSynchronizingSelection = false;
         }
     }
 
@@ -127,12 +129,12 @@ public partial class SampleShell : UserControl
 
     private void NavigationSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (isSynchronizingSelection || NavigationList.SelectedItem is not SampleShellPageDescriptor page)
+        if (_isSynchronizingSelection || NavigationList.SelectedItem is not SampleShellPageDescriptor page)
         {
             return;
         }
 
-        var section = sections.First(s => s.Pages.Contains(page));
+        var section = _sections.First(s => s.Pages.Contains(page));
         ShowPage(section, page);
     }
 
@@ -152,22 +154,22 @@ public partial class SampleShell : UserControl
     }
 
     // Ctrl+K (Cmd+K) jumps to the page search from anywhere in the shell.
-    private TopLevel? shortcutHost;
+    private TopLevel? _shortcutHost;
 
     /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         // Listen on the TopLevel so Ctrl+K also works when nothing inside the shell has focus.
-        shortcutHost = TopLevel.GetTopLevel(this);
-        shortcutHost?.AddHandler(KeyDownEvent, ShellKeyDown, RoutingStrategies.Tunnel);
+        _shortcutHost = TopLevel.GetTopLevel(this);
+        _shortcutHost?.AddHandler(KeyDownEvent, ShellKeyDown, RoutingStrategies.Tunnel);
     }
 
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        shortcutHost?.RemoveHandler(KeyDownEvent, ShellKeyDown);
-        shortcutHost = null;
+        _shortcutHost?.RemoveHandler(KeyDownEvent, ShellKeyDown);
+        _shortcutHost = null;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -182,31 +184,33 @@ public partial class SampleShell : UserControl
         }
     }
 
-    /// <summary>Shows a page as if it had been picked in the navigation, and returns the hosted page control.</summary>
+    /// <summary>
+    /// Shows a page as if it had been picked in the navigation, and returns the hosted page control.
+    /// </summary>
     internal Control Navigate(string sectionHeader, string pageHeader)
     {
-        var section = sections.First(s => s.Header == sectionHeader);
+        var section = _sections.First(s => s.Header == sectionHeader);
         var page = section.Pages.First(p => p.Header == pageHeader);
         ShowPage(section, page);
-        return pageCache[page];
+        return _pageCache[page];
     }
 
     private void ShowPage(SampleShellSectionDescriptor section, SampleShellPageDescriptor page)
     {
         var targetPage = GetOrCreatePage(page);
 
-        foreach (var hostedPage in pageCache.Values)
+        foreach (var hostedPage in _pageCache.Values)
         {
             hostedPage.IsVisible = ReferenceEquals(hostedPage, targetPage);
         }
 
-        shownSection = section;
-        shownPage = page;
+        _shownSection = section;
+        _shownPage = page;
         CurrentSectionText.Text = section.Header;
         CurrentPageText.Text = page.Header;
         UpdateEmptyState();
 
-        isSynchronizingSelection = true;
+        _isSynchronizingSelection = true;
 
         try
         {
@@ -214,13 +218,13 @@ public partial class SampleShell : UserControl
         }
         finally
         {
-            isSynchronizingSelection = false;
+            _isSynchronizingSelection = false;
         }
 
         // Auto-close only while the pane is a modal overlay. On wide layouts it is
         // pinned inline beside the content, so navigating there must not dismiss the
         // navigation the user is still reading.
-        if (layout.IsNarrow)
+        if (_layout.IsNarrow)
         {
             SetPaneOpen(false);
         }
@@ -229,7 +233,7 @@ public partial class SampleShell : UserControl
     // Create a docs page lazily and keep it hosted for future visits.
     private Control GetOrCreatePage(SampleShellPageDescriptor page)
     {
-        if (pageCache.TryGetValue(page, out var cachedPage))
+        if (_pageCache.TryGetValue(page, out var cachedPage))
         {
             return cachedPage;
         }
@@ -239,14 +243,14 @@ public partial class SampleShell : UserControl
         AttachPager(createdPage, page);
         ApplyMobileDocsClass(createdPage);
         PageHost.Children.Add(createdPage);
-        pageCache.Add(page, createdPage);
+        _pageCache.Add(page, createdPage);
         return createdPage;
     }
 
     // Collapse every hosted page when there is temporarily no valid selection.
     private void HideAllPages()
     {
-        foreach (var hostedPage in pageCache.Values)
+        foreach (var hostedPage in _pageCache.Values)
         {
             hostedPage.IsVisible = false;
         }
@@ -260,7 +264,7 @@ public partial class SampleShell : UserControl
     {
         var hasVisiblePage = false;
 
-        foreach (var hostedPage in pageCache.Values)
+        foreach (var hostedPage in _pageCache.Values)
         {
             if (hostedPage.IsVisible)
             {
@@ -272,14 +276,8 @@ public partial class SampleShell : UserControl
         PageEmptyState.IsVisible = !hasVisiblePage;
     }
 
-
-
-
     // Toggle the navigation pane from either the content header or the pane itself.
-    private void NavigationToggleClicked(object? sender, RoutedEventArgs e)
-    {
-        SetPaneOpen(!NavigationSplitView.IsPaneOpen);
-    }
+    private void NavigationToggleClicked(object? sender, RoutedEventArgs e) => SetPaneOpen(!NavigationSplitView.IsPaneOpen);
 
     // Keep button chrome in sync however the pane closes, including Overlay light-dismiss
     // (tapping outside the pane), which flips IsPaneOpen without going through SetPaneOpen.
@@ -292,32 +290,30 @@ public partial class SampleShell : UserControl
     }
 
     // Switch between inline and overlay navigation so narrow screens keep the page readable.
-    private void SampleShellSizeChanged(object? sender, SizeChangedEventArgs e)
-    {
+    private void SampleShellSizeChanged(object? sender, SizeChangedEventArgs e) =>
         UpdateResponsiveLayout(e.NewSize.Width, e.NewSize.Height);
-    }
 
     // Apply the current pane mode, widths, and shell spacing based on available width.
     private void UpdateResponsiveLayout(double width, double height)
     {
-        layout = SampleLayout.For(width, height);
-        var useNarrowLayout = layout.IsNarrow;
+        _layout = SampleLayout.For(width, height);
+        var useNarrowLayout = _layout.IsNarrow;
         NavigationSplitView.DisplayMode = useNarrowLayout ? SplitViewDisplayMode.Overlay : SplitViewDisplayMode.CompactInline;
-        NavigationSplitView.OpenPaneLength = layout.PaneLength;
-        ShellHeader.Padding = layout.HeaderPadding;
-        PageContentChrome.Padding = layout.ContentPadding;
-        Classes.Set(SampleLayout.NarrowShellClass, layout.IsNarrow);
+        NavigationSplitView.OpenPaneLength = _layout.PaneLength;
+        ShellHeader.Padding = _layout.HeaderPadding;
+        PageContentChrome.Padding = _layout.ContentPadding;
+        Classes.Set(SampleLayout.NarrowShellClass, _layout.IsNarrow);
         RefreshPageLayoutClasses();
 
         // Pin the pane open on wide layouts, closed on narrow entry. Only touch
         // IsPaneOpen when the breakpoint actually crosses, so a manual toggle
         // inside the same band survives an unrelated resize event.
-        if (lastNarrowLayout != useNarrowLayout)
+        if (_lastNarrowLayout != useNarrowLayout)
         {
             SetPaneOpen(!useNarrowLayout);
         }
 
-        lastNarrowLayout = useNarrowLayout;
+        _lastNarrowLayout = useNarrowLayout;
 
         UpdateNavigationChrome();
     }
@@ -325,13 +321,13 @@ public partial class SampleShell : UserControl
     // Keep all loaded sample pages in sync with current mobile/desktop docs style mode.
     private void RefreshPageLayoutClasses()
     {
-        foreach (var cachedPage in pageCache.Values)
+        foreach (var cachedPage in _pageCache.Values)
         {
             ApplyMobileDocsClass(cachedPage);
         }
     }
 
-    private void ApplyMobileDocsClass(Control control) => layout.ApplyTo(control);
+    private void ApplyMobileDocsClass(Control control) => _layout.ApplyTo(control);
 
     // Keep the shell buttons aligned with the current open/closed pane state.
     private void UpdateNavigationChrome()
@@ -339,8 +335,8 @@ public partial class SampleShell : UserControl
         var isPaneOpen = NavigationSplitView.IsPaneOpen;
         PaneToggleButton.IsVisible = !isPaneOpen;
         PaneCloseButton.IsVisible = isPaneOpen;
-        ToolTip.SetTip(PaneToggleButton, layout.IsNarrow ? "Open navigation" : "Show navigation");
-        ToolTip.SetTip(PaneCloseButton, layout.IsNarrow ? "Close navigation" : "Hide navigation");
+        ToolTip.SetTip(PaneToggleButton, _layout.IsNarrow ? "Open navigation" : "Show navigation");
+        ToolTip.SetTip(PaneCloseButton, _layout.IsNarrow ? "Close navigation" : "Hide navigation");
     }
 
     // Previous / next links under every page, in navigation order, so a reader can walk the docs without
@@ -369,7 +365,11 @@ public partial class SampleShell : UserControl
         docsPage.Footer = pager;
     }
 
-    private Button PagerLink((SampleShellSectionDescriptor Section, SampleShellPageDescriptor Page) target, string label, HorizontalAlignment alignment, int column)
+    private Button PagerLink(
+        (SampleShellSectionDescriptor Section, SampleShellPageDescriptor Page) target,
+        string label,
+        HorizontalAlignment alignment,
+        int column)
     {
         var button = new Button
         {
@@ -391,7 +391,7 @@ public partial class SampleShell : UserControl
         {
             ShowPage(target.Section, target.Page);
 
-            if (pageCache[target.Page] is ContentControl { Content: Docs.DocsPage nextPage })
+            if (_pageCache[target.Page] is ContentControl { Content: Docs.DocsPage nextPage })
             {
                 nextPage.ScrollToTop();
             }
@@ -401,22 +401,19 @@ public partial class SampleShell : UserControl
     }
 
     // Chrome resync happens centrally in NavigationSplitViewPropertyChanged.
-    private void SetPaneOpen(bool isOpen)
-    {
-        NavigationSplitView.IsPaneOpen = isOpen;
-    }
+    private void SetPaneOpen(bool isOpen) => NavigationSplitView.IsPaneOpen = isOpen;
 
     private void SampleShellAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
         AttachedToVisualTree -= SampleShellAttachedToVisualTree;
         UpdateResponsiveLayout(Bounds.Width, Bounds.Height);
 
-        if (sections.Length == 0)
+        if (_sections.Length == 0)
         {
             return;
         }
 
-        var initialSection = sections[0];
+        var initialSection = _sections[0];
 
         if (initialSection.Pages.Count > 0)
         {
@@ -441,8 +438,5 @@ internal sealed class SampleShellPageDescriptor(string header, Func<Control> cre
     public string Header { get; } = header;
 
     // Build the page only when the user actually navigates to it.
-    public Control CreateView()
-    {
-        return createView();
-    }
+    public Control CreateView() => createView();
 }

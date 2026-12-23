@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
+using Tailwind.Avalonia.Spacing;
 
 namespace Tailwind.Avalonia;
 

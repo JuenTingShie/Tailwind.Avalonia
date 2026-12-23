@@ -1,10 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
-/// <summary>Scales and defaults that follow Tailwind CSS v4.3 values.</summary>
+/// <summary>
+/// Scales and defaults that follow Tailwind CSS v4.3 values.
+/// </summary>
 public class TwV4ValueTests
 {
     [Theory]
@@ -72,7 +75,7 @@ public class TwV4ValueTests
         border.ApplyStyling();
         var ring = border.BoxShadow[0];
         Assert.Equal(2, ring.Spread);
-        Assert.Equal(Colors.Black, ring.Color);
+        Assert.Equal(AvaloniaColors.Black, ring.Color);
     }
 
     [Fact]
@@ -101,7 +104,9 @@ public class TwV4ValueTests
         var text = new TextBlock();
         Tw.SetClass(text, "underline " + className);
         var decoration = Assert.Single(text.TextDecorations!);
-        Assert.Equal(expected, className.StartsWith("decoration", StringComparison.Ordinal) ? decoration.StrokeThickness : decoration.StrokeOffset);
+        Assert.Equal(
+            expected,
+            className.StartsWith("decoration", StringComparison.Ordinal) ? decoration.StrokeThickness : decoration.StrokeOffset);
     }
 
     [Fact]

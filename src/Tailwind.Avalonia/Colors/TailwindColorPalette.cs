@@ -2,8 +2,9 @@ using Avalonia.Media;
 
 using System.Text;
 using System.Text.RegularExpressions;
+using AvaloniaColors = Avalonia.Media.Colors;
 
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Colors;
 
 internal static class TailwindColorPalette
 {
@@ -15,16 +16,16 @@ internal static class TailwindColorPalette
         @"^[a-z]+-[0-9]+$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    private static readonly IReadOnlyList<TailwindColorToken> tokens = LoadTokens();
-    private static readonly IReadOnlyDictionary<string, Color> colorsByResourceSuffix = CreateLookup(tokens);
+    // Declared before the lookup, which is built from it.
+    public static IReadOnlyList<TailwindColorToken> Tokens { get; } = LoadTokens();
 
-    public static IReadOnlyList<TailwindColorToken> Tokens => tokens;
+    private static readonly IReadOnlyDictionary<string, Color> ColorsByResourceSuffix = CreateLookup(Tokens);
 
     internal static bool TryGetColor(string tokenName, out Color color)
     {
         if (string.Equals(tokenName, "transparent", StringComparison.Ordinal))
         {
-            color = Colors.Transparent;
+            color = AvaloniaColors.Transparent;
             return true;
         }
 
@@ -34,7 +35,7 @@ internal static class TailwindColorPalette
             return false;
         }
 
-        return colorsByResourceSuffix.TryGetValue(ToResourceSuffix(tokenName), out color);
+        return ColorsByResourceSuffix.TryGetValue(ToResourceSuffix(tokenName), out color);
     }
 
     private static IReadOnlyList<TailwindColorToken> LoadTokens()

@@ -11,7 +11,7 @@ public partial class Tw
     // Avalonia's own snap points only react to touch/pan gestures, so a mouse wheel or scrollbar drag never snaps.
     // While a ScrollViewer has snap-x / snap-y enabled, this helper settles the offset on the nearest child boundary
     // shortly after scrolling stops, which gives the CSS scroll-snap feel for every input device.
-    private static readonly ConditionalWeakTable<ScrollViewer, ScrollSnapHelper> ScrollSnapHelpers = new();
+    private static readonly ConditionalWeakTable<ScrollViewer, ScrollSnapHelper> ScrollSnapHelpers = [];
 
     private static void SyncScrollSnap(AvaloniaObject element)
     {
@@ -81,7 +81,7 @@ public partial class Tw
             var size = horizontal ? child.Bounds.Width : child.Bounds.Height;
             var target = alignment switch
             {
-                SnapPointsAlignment.Center => start + size / 2 - viewport / 2,
+                SnapPointsAlignment.Center => start + (size / 2) - (viewport / 2),
                 SnapPointsAlignment.Far => start + size - viewport,
                 _ => start,
             };
@@ -101,33 +101,33 @@ public partial class Tw
 
     private sealed class ScrollSnapHelper : IDisposable
     {
-        private readonly ScrollViewer viewer;
-        private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(120) };
+        private readonly ScrollViewer _viewer;
+        private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(120) };
 
         public ScrollSnapHelper(ScrollViewer viewer)
         {
-            this.viewer = viewer;
-            timer.Tick += OnTick;
+            _viewer = viewer;
+            _timer.Tick += OnTick;
             viewer.ScrollChanged += OnScrollChanged;
         }
 
         private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
         {
-            timer.Stop();
-            timer.Start();
+            _timer.Stop();
+            _timer.Start();
         }
 
         private void OnTick(object? sender, EventArgs e)
         {
-            timer.Stop();
-            SnapScrollViewer(viewer);
+            _timer.Stop();
+            SnapScrollViewer(_viewer);
         }
 
         public void Dispose()
         {
-            timer.Stop();
-            timer.Tick -= OnTick;
-            viewer.ScrollChanged -= OnScrollChanged;
+            _timer.Stop();
+            _timer.Tick -= OnTick;
+            _viewer.ScrollChanged -= OnScrollChanged;
         }
     }
 }

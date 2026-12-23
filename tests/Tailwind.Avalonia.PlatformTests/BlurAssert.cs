@@ -11,6 +11,6 @@ internal static class BlurAssert
     public static void HasCssRadius(double cssRadius, IEffect? effect)
     {
         var radius = Assert.IsType<BlurEffect>(effect).Radius;
-        Assert.Equal(cssRadius, radius > 0 ? 0.288675 * radius + 0.5 : 0, precision: 6);
+        Assert.Equal(cssRadius, radius > 0 ? (0.288675 * radius) + 0.5 : 0, precision: 6);
     }
 }

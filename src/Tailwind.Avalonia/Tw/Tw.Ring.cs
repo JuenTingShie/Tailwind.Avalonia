@@ -1,5 +1,7 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia;
 
@@ -36,7 +38,7 @@ public partial class Tw
         var value = token["ring-".Length..];
 
         // ring-<number> is that many pixels (ring-3, ring-6, ...).
-        if (int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var ringWidth))
+        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var ringWidth))
         {
             state.Width = ringWidth;
             return true;
@@ -71,7 +73,7 @@ public partial class Tw
 
         return brush is ISolidColorBrush solid
             ? Color.FromArgb((byte)Math.Round(solid.Color.A * solid.Opacity), solid.Color.R, solid.Color.G, solid.Color.B)
-            : Colors.Black;
+            : AvaloniaColors.Black;
     }
 
     private static BoxShadows ApplyRing(RingState ring, Color currentColor, bool hasShadow, BoxShadows existing)

@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -73,11 +74,11 @@ public class TwDarkVariantPlatformTests
         var border = With<Border>("bg-white dark:bg-black");
         Show(new Window { Content = border }, () =>
         {
-            Assert.Equal(Colors.White, ColorOf(border.Background));
+            Assert.Equal(AvaloniaColors.White, ColorOf(border.Background));
             app.RequestedThemeVariant = ThemeVariant.Dark;
-            Assert.Equal(Colors.Black, ColorOf(border.Background));
+            Assert.Equal(AvaloniaColors.Black, ColorOf(border.Background));
             app.RequestedThemeVariant = ThemeVariant.Light;
-            Assert.Equal(Colors.White, ColorOf(border.Background));
+            Assert.Equal(AvaloniaColors.White, ColorOf(border.Background));
         });
     });
 
@@ -104,14 +105,14 @@ public class TwDarkVariantPlatformTests
         Show(new Window { Content = new StackPanel { Children = { plain, dark, hover } } }, () =>
         {
             app.RequestedThemeVariant = ThemeVariant.Dark;
-            Assert.Equal(Colors.Black, ColorOf(PartBackground(dark)));
+            Assert.Equal(AvaloniaColors.Black, ColorOf(PartBackground(dark)));
 
             foreach (var button in new[] { plain, dark, hover })
             {
                 Set(button, Hover);
             }
 
-            Assert.NotEqual(Colors.Black, ColorOf(PartBackground(plain)));
+            Assert.NotEqual(AvaloniaColors.Black, ColorOf(PartBackground(plain)));
             Assert.Equal(ColorOf(PartBackground(plain)), ColorOf(PartBackground(dark)));
             Assert.Equal(ColorOf(With<Border>("bg-red-500").Background), ColorOf(PartBackground(hover)));
         });

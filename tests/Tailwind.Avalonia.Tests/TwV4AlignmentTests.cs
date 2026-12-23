@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -61,7 +62,7 @@ public class TwV4AlignmentTests
         var textBox = new TextBox();
         Tw.SetClass(textBox, "selection:bg-sky-500 selection:text-white");
         Assert.Equal(Color.Parse("#00a6f4"), ((ISolidColorBrush)textBox.SelectionBrush!).Color);
-        Assert.Equal(Colors.White, ((ISolidColorBrush)textBox.SelectionForegroundBrush!).Color);
+        Assert.Equal(AvaloniaColors.White, ((ISolidColorBrush)textBox.SelectionForegroundBrush!).Color);
     }
 
     [Fact]

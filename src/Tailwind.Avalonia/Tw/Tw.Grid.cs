@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Tailwind.Avalonia;
 
 public partial class Tw
@@ -19,7 +21,8 @@ public partial class Tw
         if (token == "col-span-full" || token == "row-span-full")
         {
             // Spans every track that exists on the grid; 1000 is clamped by Grid to the track count.
-            assignments = [new KeywordAssignment(token.StartsWith("col", StringComparison.Ordinal) ? "Grid.ColumnSpan" : "Grid.RowSpan", 1000)];
+            var property = token.StartsWith("col", StringComparison.Ordinal) ? "Grid.ColumnSpan" : "Grid.RowSpan";
+            assignments = [new KeywordAssignment(property, 1000)];
             return true;
         }
 
@@ -32,7 +35,7 @@ public partial class Tw
 
             var text = token[prefix.Length..];
 
-            if (!int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) ||
+            if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ||
                 number < min || number > 1000)
             {
                 return false;

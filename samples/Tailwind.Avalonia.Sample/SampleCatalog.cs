@@ -71,7 +71,9 @@ internal static class SampleCatalog
         Page("SVG",           "Fill and stroke",           static () => new Svg.FillStroke()),
     ];
 
-    /// <summary>Groups <see cref="Pages"/> into navigation sections.</summary>
+    /// <summary>
+    /// Groups <see cref="Pages"/> into navigation sections.
+    /// </summary>
     public static SampleShellSectionDescriptor[] CreateSections() =>
         Pages
             .GroupBy(page => page.Section)
@@ -83,7 +85,13 @@ internal static class SampleCatalog
     private static SamplePage Page(string section, string title, Func<Control> create) => new(section, title, create);
 }
 
-/// <param name="Section">Navigation section, in sentence case like the page eyebrow.</param>
-/// <param name="Title">Page title shown in the navigation list.</param>
-/// <param name="Create">Builds the page; called only when the page is first visited.</param>
+/// <param name="Section">
+/// Navigation section, in sentence case like the page eyebrow.
+/// </param>
+/// <param name="Title">
+/// Page title shown in the navigation list.
+/// </param>
+/// <param name="Create">
+/// Builds the page; called only when the page is first visited.
+/// </param>
 internal sealed record SamplePage(string Section, string Title, Func<Control> Create);

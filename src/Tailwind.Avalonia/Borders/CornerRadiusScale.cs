@@ -1,9 +1,9 @@
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Borders;
 
 internal static class CornerRadiusScale
 {
     public static readonly (string Token, double Pixels)[] OrderedValues =
-    {
+    [
         ("none", 0.0),
         ("xs", 2.0),
         ("sm", 4.0),
@@ -14,7 +14,7 @@ internal static class CornerRadiusScale
         ("3xl", 24.0),
         ("4xl", 32.0),
         ("full", 9999.0),
-    };
+    ];
 
     private static readonly Dictionary<string, double> TokenToPixels = CreateLookup();
 

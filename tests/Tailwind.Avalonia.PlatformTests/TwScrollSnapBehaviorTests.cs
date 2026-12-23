@@ -62,7 +62,7 @@ public class TwScrollSnapBehaviorTests
             Tw.SnapScrollViewer(viewer);
 
             // Card 2 spans 192..372, so its centre is 282; the viewport is 420 wide.
-            Assert.Equal(282 - viewer.Viewport.Width / 2, viewer.Offset.X, 1);
+            Assert.Equal(282 - (viewer.Viewport.Width / 2), viewer.Offset.X, 1);
         });
     }
 

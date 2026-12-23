@@ -13,7 +13,7 @@ namespace Tailwind.Avalonia.RenderTests;
 /// </summary>
 public sealed class RenderPlatformFixture : IDisposable
 {
-    private static readonly object RunLock = new();
+    private static readonly Lock RunLock = new();
 
     private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(RenderAppEntry));
 

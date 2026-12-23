@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 using System.Globalization;
 
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Colors;
 
 internal static class TailwindCssColorParser
 {
@@ -69,10 +69,10 @@ internal static class TailwindCssColorParser
 
     private static (double Red, double Green, double Blue) HslToRgb(double hue, double saturation, double lightness)
     {
-        var chroma = (1 - Math.Abs(2 * lightness - 1)) * saturation;
+        var chroma = (1 - Math.Abs((2 * lightness) - 1)) * saturation;
         var hPrime = hue / 60.0;
-        var x = chroma * (1 - Math.Abs(hPrime % 2 - 1));
-        var m = lightness - chroma / 2;
+        var x = chroma * (1 - Math.Abs((hPrime % 2) - 1));
+        var m = lightness - (chroma / 2);
 
         var (r, g, b) = (int)hPrime switch
         {
@@ -111,7 +111,7 @@ internal static class TailwindCssColorParser
 
         var colorPart = inner.ToString();
 
-        string[] components = colorPart.Contains(',')
+        var components = colorPart.Contains(',')
             ? colorPart.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             : colorPart.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
@@ -203,17 +203,17 @@ internal static class TailwindCssColorParser
         var b = chroma * Math.Sin(hueRadians);
 
         // Oklab to linear sRGB conversion from Bjorn Ottosson's reference implementation.
-        var lPrime = lightness + 0.3963377774 * a + 0.2158037573 * b;
-        var mPrime = lightness - 0.1055613458 * a - 0.0638541728 * b;
-        var sPrime = lightness - 0.0894841775 * a - 1.2914855480 * b;
+        var lPrime = lightness + (0.3963377774 * a) + (0.2158037573 * b);
+        var mPrime = lightness - (0.1055613458 * a) - (0.0638541728 * b);
+        var sPrime = lightness - (0.0894841775 * a) - (1.2914855480 * b);
 
         var l = lPrime * lPrime * lPrime;
         var m = mPrime * mPrime * mPrime;
         var s = sPrime * sPrime * sPrime;
 
-        var redLinear = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-        var greenLinear = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-        var blueLinear = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+        var redLinear = (+4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s);
+        var greenLinear = (-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s);
+        var blueLinear = (-0.0041960863 * l) - (0.7034186147 * m) + (1.7076147010 * s);
 
         return Color.FromArgb(
             ToByte(alpha),
@@ -226,15 +226,12 @@ internal static class TailwindCssColorParser
     {
         var value = linear <= 0.0031308
             ? 12.92 * linear
-            : 1.055 * Math.Pow(linear, 1.0 / 2.4) - 0.055;
+            : (1.055 * Math.Pow(linear, 1.0 / 2.4)) - 0.055;
 
         return Clamp01(value);
     }
 
-    private static byte ToByte(double value)
-    {
-        return (byte)Math.Round(Clamp01(value) * 255.0, MidpointRounding.AwayFromZero);
-    }
+    private static byte ToByte(double value) => (byte)Math.Round(Clamp01(value) * 255.0, MidpointRounding.AwayFromZero);
 
     private static double ParseLightness(string token) => ParsePercentOrNumber(token, 1.0);
 
