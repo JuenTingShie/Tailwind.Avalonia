@@ -56,9 +56,17 @@ All notable changes to this project are documented in this file.
 - `mix-blend-*` on an `Image`.
 - Masks: gradients in brackets (`mask-linear-[70deg,black,transparent]`, `mask-[linear-gradient(...)]`), several images at once, `mask-add`, `mask-intersect`, `mask-repeat-round` and `mask-repeat-space`.
 - `object-[right_10px_bottom_5px]` places the picture of an `Image` at a distance from the named sides.
+- `transition-[...]` animates the properties you name, by their CSS names: `transition-[width,height]`, `transition-[border-radius]`, `transition-[padding]`.
+- `duration-initial` and `ease-initial` go back to the default timing, for example in a variant.
+- Transforms written out as in CSS: `transform-[translateX(-50%)_rotate(12deg)]`, `transform-[perspective(300px)_rotateY(45deg)]`, `transform-[matrix(1,0.2,-0.2,1,0,0)]`.
+- `scale-none` and `translate-none`.
+- Percentages for scales, and a factor for each axis: `scale-[80%]`, `scale-[1.2_80%]`.
+- `scheme-light-dark` follows the theme of the application, also inside an element with another scheme. `scheme-only-light` and `scheme-only-dark` do the same as `scheme-light` and `scheme-dark`.
+- `snap-mandatory`. Snapping was already mandatory, so it changes nothing.
 
 ### Fixed
 
+- `transform-none` takes back an earlier `skew-*`, `rotate-x-*`, `rotate-y-*` or `rotate-z-*`, also in a variant (`skew-x-12 hover:transform-none`). It had no effect next to them.
 - A `Grid` measures its children again when a class changes the kind of a track, such as `grid-cols-[auto_1fr] hover:grid-cols-[40px_1fr]`. The column kept the width of its content.
 - Shadows, rings, outlines and text shadows in the text color (`ring-2`, `shadow-current`) follow that color when a parent changes it. They kept the color from when the class was applied.
 

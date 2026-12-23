@@ -19,10 +19,8 @@
             <docs:UtilityReferenceRow ClassName="translate-y-full" AxamlStyle="move by its own height" />
             <docs:UtilityReferenceRow ClassName="translate-x-[10%]" AxamlStyle="move by a part of its own width" />
             <docs:UtilityReferenceRow ClassName="translate-z-&lt;n&gt;" AxamlStyle="move towards the viewer, seen in a perspective" />
+            <docs:UtilityReferenceRow ClassName="translate-none" AxamlStyle="undo translate-*" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="translate-none" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Moving without changing layout"
@@ -82,6 +80,27 @@
                         <TextBlock
                             FontSize="11"
                             Text="translate-y-[25%]" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Undoing a translation"
+            Summary="translate-none takes translate-* back on every axis, here while the pointer is over the box. The rotation stays.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="36"
+                    LineSpacing="36"
+                    Margin="24"
+                    Width="460"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="translate-x-6 translate-y-2 rotate-6 hover:translate-none w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="translate-x-6" />
                     </Border>
                 </WrapPanel>
             </docs:DocsExample>

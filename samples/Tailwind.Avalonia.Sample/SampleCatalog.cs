@@ -58,6 +58,7 @@ internal static class SampleCatalog
         Page("Transforms",    "Scale",                     static () => new Transforms.Scale()),
         Page("Transforms",    "Translate",                 static () => new Transforms.Translate()),
         Page("Transforms",    "Skew",                      static () => new Transforms.Skew()),
+        Page("Transforms",    "Transform",                 static () => new Transforms.Transform()),
         Page("Interactivity", "Pseudo-class variants",     static () => new Interactivity.PseudoClassVariants()),
         Page("Interactivity", "More variants",             static () => new Interactivity.MoreVariants()),
         Page("Interactivity", "Structural variants",       static () => new Interactivity.StructuralVariants()),

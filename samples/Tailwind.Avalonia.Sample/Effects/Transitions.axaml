@@ -8,23 +8,26 @@
         Section="Effects"
         Title="Transitions"
         Intro="Utilities for animating a property change instead of applying it instantly. They create Avalonia Transitions for the element."
-        Supported="transition, transition-all, transition-colors, transition-opacity, transition-transform and transition-shadow choose what is animated. Colors covers Background, Foreground and BorderBrush, opacity covers Opacity, transform covers RenderTransform and shadow covers BoxShadow. duration-&lt;ms&gt; (or duration-[0.5s]) sets the length, 150ms by default, delay-&lt;ms&gt; delays the start, and ease-linear, ease-in, ease-out and ease-in-out set the easing, with ease-in-out as the default. ease-[&lt;value&gt;] takes cubic-bezier(), linear(), steps() and the CSS keywords, whose curves differ a little from the Tailwind classes with the same names. transition-none removes them. Timing classes only matter together with a transition-* class. A transition animates whatever changes the value, for example a hover: variant or code that sets the property later, and it uses the property of the element&#x27;s own type, so the utilities apply to elements that have those properties. Removing the classes clears the transitions. Avalonia&#x27;s animation system is the same on every target. Hover over each button to see the difference.">
+        Supported="transition, transition-all, transition-colors, transition-opacity, transition-transform and transition-shadow choose what is animated. Colors covers Background, Foreground and BorderBrush, opacity covers Opacity, transform covers RenderTransform and shadow covers BoxShadow. duration-&lt;ms&gt; (or duration-[0.5s]) sets the length, 150ms by default, delay-&lt;ms&gt; delays the start, and ease-linear, ease-in, ease-out and ease-in-out set the easing, with ease-in-out as the default. ease-[&lt;value&gt;] takes cubic-bezier(), linear(), steps() and the CSS keywords, whose curves differ a little from the Tailwind classes with the same names. transition-none removes them. duration-initial and ease-initial go back to the defaults, for example in a variant. transition-[...] takes the names of CSS properties with commas in between: colors (background-color, color, border-color, fill, stroke, caret-color), sizes (width, height and their min- and max- forms), margin, padding, border-width, border-radius, stroke-width, gap, left, top, right, bottom, inset, font-size, letter-spacing, line-height, opacity, box-shadow, text-shadow, filter, backdrop-filter, transform, translate, scale, rotate and transform-origin. Avalonia has one property for all sides of a margin, padding or border and one for the whole transform, so those animate together. As in CSS, a size cannot animate from or to auto. Timing classes only matter together with a transition-* class. A transition animates whatever changes the value, for example a hover: variant or code that sets the property later, and it uses the property of the element&#x27;s own type, so the utilities apply to elements that have those properties. Removing the classes clears the transitions. Avalonia&#x27;s animation system is the same on every target. Hover over each button to see the difference.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="transition / transition-all" AxamlStyle="colors, opacity, transform and shadow" />
             <docs:UtilityReferenceRow ClassName="transition-colors" AxamlStyle="Background, Foreground, BorderBrush" />
             <docs:UtilityReferenceRow ClassName="transition-opacity" AxamlStyle="Opacity" />
             <docs:UtilityReferenceRow ClassName="transition-transform" AxamlStyle="RenderTransform" />
             <docs:UtilityReferenceRow ClassName="transition-shadow" AxamlStyle="BoxShadow" />
+            <docs:UtilityReferenceRow ClassName="transition-[width,height]" AxamlStyle="the Avalonia properties for these CSS properties" />
             <docs:UtilityReferenceRow ClassName="transition-none" AxamlStyle="no transitions" />
             <docs:UtilityReferenceRow ClassName="duration-&lt;ms&gt;" AxamlStyle="length, default 150ms" />
+            <docs:UtilityReferenceRow ClassName="duration-initial" AxamlStyle="back to 150ms" />
             <docs:UtilityReferenceRow ClassName="delay-&lt;ms&gt;" AxamlStyle="start delay" />
             <docs:UtilityReferenceRow ClassName="ease-linear / in / out / in-out" AxamlStyle="easing" />
             <docs:UtilityReferenceRow ClassName="ease-[cubic-bezier(0.95,0.05,0.795,0.035)]" AxamlStyle="SplineEasing" />
             <docs:UtilityReferenceRow ClassName="ease-[linear(0,0.25_75%,1)]" AxamlStyle="straight lines between points" />
             <docs:UtilityReferenceRow ClassName="ease-[steps(4)]" AxamlStyle="easing in steps; also start, end and jump-*" />
+            <docs:UtilityReferenceRow ClassName="ease-initial" AxamlStyle="back to ease-in-out" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="transition-[&lt;property&gt;] · transition-behavior · duration-initial · motion-safe: / motion-reduce:" />
+            <docs:DocsGap Text="transition-behavior · motion-safe: / motion-reduce:" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -66,6 +69,65 @@
                         docs:DocsCode.Show="True"
                         Content="ease-[steps(4)]"
                         tw:Tw.Class="transition-transform duration-500 ease-[steps(4)] bg-sky-600 text-white hover:translate-x-10" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Any property"
+            Summary="Hover over each box. transition-[...] animates properties that the other classes leave out, here the size, the corners and the padding.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="10"
+                    Width="420"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transition-[width] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-64 hover:w-96">
+                        <TextBlock
+                            FontSize="11"
+                            Text="transition-[width]" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transition-[border-radius,background-color] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-64 rounded-none hover:rounded-3xl hover:bg-rose-600">
+                        <TextBlock
+                            FontSize="11"
+                            Text="transition-[border-radius, background-color]" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transition-[padding] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-64 hover:pl-10">
+                        <TextBlock
+                            FontSize="11"
+                            Text="transition-[padding]" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Back to the default timing"
+            Summary="Hover over each box. The first one takes a second both ways. In the second one, duration-initial and ease-initial apply while the pointer is over it, so it moves in within 150ms and takes a second to go back.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="10"
+                    Width="420"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transition-[width] duration-1000 ease-linear h-12 bg-sky-600 p-2 justify-self-start w-64 hover:w-96">
+                        <TextBlock
+                            FontSize="11"
+                            Text="duration-1000 ease-linear" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transition-[width] duration-1000 ease-linear hover:duration-initial hover:ease-initial h-12 bg-sky-600 p-2 justify-self-start w-64 hover:w-96">
+                        <TextBlock
+                            FontSize="11"
+                            Text="hover:duration-initial hover:ease-initial" />
+                    </Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
