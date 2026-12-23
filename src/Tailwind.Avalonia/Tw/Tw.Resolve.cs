@@ -550,9 +550,7 @@ public partial class Tw
         // A gradient replaces the Background color, because Avalonia has one Background brush.
         if (gradientState is { IsUsable: true } gradient)
         {
-            backgroundValue = new DeferredValue(
-                (gradient.Direction, gradient.From, gradient.Via, gradient.To),
-                () => BuildGradientBrush(gradient));
+            backgroundValue = new DeferredValue(gradient.Signature, () => BuildGradientBrush(gradient));
         }
 
         // A background image replaces the Background as well and wins over a gradient, unless it cannot be loaded.

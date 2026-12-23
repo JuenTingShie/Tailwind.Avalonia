@@ -12,6 +12,9 @@ All notable changes to this project are documented in this file.
 - `shadow-current`, `inset-shadow-current`, `ring-current` and `inset-ring-current` use the text color.
 - Track lists for `Grid`: `grid-cols-[200px_1fr]`, `grid-rows-[auto_minmax(100px,1fr)]`, `grid-cols-[repeat(2,100px)_1fr]`. A track is a length, `<n>fr`, `auto`, `max-content` or a `minmax()` whose maximum is `<n>fr` or `auto`. Unlike CSS, an `fr` track can become smaller than its content, and an `auto` track does not grow to fill space that is left over.
 - `grid-cols-none` and `grid-rows-none`.
+- Gradient angles: `bg-linear-45`, `-bg-linear-45`, `bg-linear-[25deg]`.
+- Radial and conic gradients: `bg-radial`, `bg-radial-[at_25%_25%]`, `bg-conic`, `bg-conic-180`, `-bg-conic-45`, `bg-conic-[from_45deg_at_25%_25%]`.
+- Gradient stop positions: `from-10%`, `via-30%`, `to-90%`, `from-[12.5%]`.
 - Outlines: `outline`, `outline-<number>`, `outline-[<px>]`, `outline-<color>`, `outline-offset-<number>` and the styles `outline-solid`, `outline-dashed`, `outline-dotted`, `outline-double`, `outline-none` and `outline-hidden`. An outline width or style also replaces the focus adorner of the theme.
 - `whitespace-pre` and `whitespace-pre-wrap`.
 - `wrap-break-word`, `wrap-anywhere` and `wrap-normal`.
