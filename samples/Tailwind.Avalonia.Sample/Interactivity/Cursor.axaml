@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Cursor"
         Intro="Utilities for choosing the mouse pointer shown over an element. They map to Avalonia&#x27;s Cursor property with the standard cursor shapes."
-        Supported="cursor-default, cursor-auto, cursor-pointer, cursor-text, cursor-wait, cursor-progress, cursor-crosshair, cursor-move, cursor-help, cursor-not-allowed, cursor-none, cursor-ew-resize and cursor-ns-resize set Cursor on any InputElement. The cursor is created when the class is applied because it needs the platform&#x27;s cursor service; if a target has none, the utility is ignored with a warning instead of throwing. Touch-only targets have no pointer, so the class has no visible effect there. Move the mouse over each box to see its pointer.">
+        Supported="cursor-default, cursor-auto, cursor-pointer, cursor-text, cursor-wait, cursor-progress, cursor-crosshair, cursor-move, cursor-help, cursor-not-allowed, cursor-none, cursor-alias, cursor-copy, cursor-no-drop, cursor-all-scroll and the resize cursors set Cursor on any InputElement. The cursor is created when the class is applied because it needs the platform&#x27;s cursor service; if a target has none, the utility is ignored with a warning instead of throwing. Each platform draws the shapes in its own way: Windows shows the same double arrow for both ends of an axis, and macOS shows a crosshair for the corners. Touch-only targets have no pointer, so the class has no visible effect there. Move the mouse over each box to see its pointer.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="cursor-default" AxamlStyle="Cursor: Arrow" />
             <docs:UtilityReferenceRow ClassName="cursor-pointer" AxamlStyle="Cursor: Hand" />
@@ -22,9 +22,23 @@
             <docs:UtilityReferenceRow ClassName="cursor-none" AxamlStyle="Cursor: None" />
             <docs:UtilityReferenceRow ClassName="cursor-ew-resize" AxamlStyle="Cursor: SizeWestEast" />
             <docs:UtilityReferenceRow ClassName="cursor-ns-resize" AxamlStyle="Cursor: SizeNorthSouth" />
+            <docs:UtilityReferenceRow ClassName="cursor-alias" AxamlStyle="Cursor: DragLink" />
+            <docs:UtilityReferenceRow ClassName="cursor-copy" AxamlStyle="Cursor: DragCopy" />
+            <docs:UtilityReferenceRow ClassName="cursor-no-drop" AxamlStyle="Cursor: No" />
+            <docs:UtilityReferenceRow ClassName="cursor-all-scroll" AxamlStyle="Cursor: SizeAll" />
+            <docs:UtilityReferenceRow ClassName="cursor-col-resize" AxamlStyle="Cursor: SizeWestEast" />
+            <docs:UtilityReferenceRow ClassName="cursor-row-resize" AxamlStyle="Cursor: SizeNorthSouth" />
+            <docs:UtilityReferenceRow ClassName="cursor-n-resize" AxamlStyle="Cursor: TopSide" />
+            <docs:UtilityReferenceRow ClassName="cursor-e-resize" AxamlStyle="Cursor: RightSide" />
+            <docs:UtilityReferenceRow ClassName="cursor-s-resize" AxamlStyle="Cursor: BottomSide" />
+            <docs:UtilityReferenceRow ClassName="cursor-w-resize" AxamlStyle="Cursor: LeftSide" />
+            <docs:UtilityReferenceRow ClassName="cursor-ne-resize / cursor-nesw-resize" AxamlStyle="Cursor: TopRightCorner" />
+            <docs:UtilityReferenceRow ClassName="cursor-nw-resize / cursor-nwse-resize" AxamlStyle="Cursor: TopLeftCorner" />
+            <docs:UtilityReferenceRow ClassName="cursor-se-resize" AxamlStyle="Cursor: BottomRightCorner" />
+            <docs:UtilityReferenceRow ClassName="cursor-sw-resize" AxamlStyle="Cursor: BottomLeftCorner" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="cursor-grab · cursor-grabbing · cursor-zoom-in · cursor-[url(...)] · other resize cursors" />
+            <docs:DocsGap Text="cursor-grab · cursor-grabbing · cursor-zoom-in · cursor-zoom-out · cursor-context-menu · cursor-cell · cursor-vertical-text · cursor-[url(...)]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -98,6 +112,48 @@
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-none" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-copy w-44 h-12 rounded-md bg-slate-700 p-2">
+                        <TextBlock
+                            tw:Tw.Class="text-white"
+                            Text="cursor-copy" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-alias w-44 h-12 rounded-md bg-slate-700 p-2">
+                        <TextBlock
+                            tw:Tw.Class="text-white"
+                            Text="cursor-alias" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-col-resize w-44 h-12 rounded-md bg-slate-700 p-2">
+                        <TextBlock
+                            tw:Tw.Class="text-white"
+                            Text="cursor-col-resize" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-row-resize w-44 h-12 rounded-md bg-slate-700 p-2">
+                        <TextBlock
+                            tw:Tw.Class="text-white"
+                            Text="cursor-row-resize" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-nwse-resize w-44 h-12 rounded-md bg-slate-700 p-2">
+                        <TextBlock
+                            tw:Tw.Class="text-white"
+                            Text="cursor-nwse-resize" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-nesw-resize w-44 h-12 rounded-md bg-slate-700 p-2">
+                        <TextBlock
+                            tw:Tw.Class="text-white"
+                            Text="cursor-nesw-resize" />
                     </Border>
                 </WrapPanel>
             </docs:DocsExample>

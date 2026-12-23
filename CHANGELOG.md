@@ -22,6 +22,10 @@ All notable changes to this project are documented in this file.
 - `whitespace-pre` and `whitespace-pre-wrap`.
 - `wrap-break-word`, `wrap-anywhere` and `wrap-normal`.
 - `align-baseline`, `align-top`, `align-middle`, `align-bottom`, `align-text-top`, `align-text-bottom`, `align-sub` and `align-super`, for inlines such as `Run`.
+- `overflow-auto` and `overflow-scroll` set the scroll bars of both axes of a `ScrollViewer`.
+- `scrollbar-none` hides the scroll bars of a `ScrollViewer` and keeps it scrollable. `scrollbar-auto` undoes it.
+- `snap-always` keeps a touch fling from skipping snap points, for the whole `ScrollViewer`. `snap-normal` undoes it.
+- More cursors: `cursor-alias`, `cursor-copy`, `cursor-no-drop`, `cursor-all-scroll`, `cursor-col-resize`, `cursor-row-resize` and the edge and corner cursors, such as `cursor-n-resize`, `cursor-se-resize` and `cursor-nwse-resize`.
 
 ### Fixed
 

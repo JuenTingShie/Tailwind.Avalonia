@@ -74,6 +74,21 @@ public partial class Tw
         Add("overflow-y-scroll", "ScrollViewer.VerticalScrollBarVisibility", ScrollBarVisibility.Visible);
         Add("overflow-y-hidden", "ScrollViewer.VerticalScrollBarVisibility", ScrollBarVisibility.Hidden);
         Add("overflow-y-clip", "ScrollViewer.VerticalScrollBarVisibility", ScrollBarVisibility.Disabled);
+
+        // overflow-auto and overflow-scroll set both axes. Only a control with a ScrollViewer can scroll its content.
+        void AddOverflow(string token, ScrollBarVisibility visibility) =>
+            table[token] =
+            [
+                new KeywordAssignment("ScrollViewer.HorizontalScrollBarVisibility", visibility),
+                new KeywordAssignment("ScrollViewer.VerticalScrollBarVisibility", visibility),
+            ];
+
+        AddOverflow("overflow-auto", ScrollBarVisibility.Auto);
+        AddOverflow("overflow-scroll", ScrollBarVisibility.Visible);
+
+        Add("scrollbar-auto", HidesScrollBars, false);
+        Add("scrollbar-none", HidesScrollBars, true);
+
         // SVG-style shape paint: fill-none / stroke-none clear the paint, stroke-<n> sets the outline thickness.
         Add("fill-none", "Fill", Brushes.Transparent);
         Add("stroke-none", "Stroke", Brushes.Transparent);
@@ -123,6 +138,9 @@ public partial class Tw
         AddSnapAlignment("snap-start", SnapPointsAlignment.Near);
         AddSnapAlignment("snap-center", SnapPointsAlignment.Center);
         AddSnapAlignment("snap-end", SnapPointsAlignment.Far);
+
+        Add("snap-normal", StopsAtEverySnapPoint, false);
+        Add("snap-always", StopsAtEverySnapPoint, true);
 
         Add("whitespace-nowrap", "TextWrapping", TextWrapping.NoWrap);
         Add("whitespace-normal", "TextWrapping", TextWrapping.Wrap);
@@ -264,6 +282,24 @@ public partial class Tw
         AddCursor("cursor-none", StandardCursorType.None);
         AddCursor("cursor-ew-resize", StandardCursorType.SizeWestEast);
         AddCursor("cursor-ns-resize", StandardCursorType.SizeNorthSouth);
+        AddCursor("cursor-alias", StandardCursorType.DragLink);
+        AddCursor("cursor-copy", StandardCursorType.DragCopy);
+        AddCursor("cursor-no-drop", StandardCursorType.No);
+        AddCursor("cursor-all-scroll", StandardCursorType.SizeAll);
+        AddCursor("cursor-col-resize", StandardCursorType.SizeWestEast);
+        AddCursor("cursor-row-resize", StandardCursorType.SizeNorthSouth);
+        AddCursor("cursor-n-resize", StandardCursorType.TopSide);
+        AddCursor("cursor-e-resize", StandardCursorType.RightSide);
+        AddCursor("cursor-s-resize", StandardCursorType.BottomSide);
+        AddCursor("cursor-w-resize", StandardCursorType.LeftSide);
+        AddCursor("cursor-ne-resize", StandardCursorType.TopRightCorner);
+        AddCursor("cursor-nw-resize", StandardCursorType.TopLeftCorner);
+        AddCursor("cursor-se-resize", StandardCursorType.BottomRightCorner);
+        AddCursor("cursor-sw-resize", StandardCursorType.BottomLeftCorner);
+
+        // Avalonia has no diagonal cursor with two arrows. On Windows its corner cursors look like one.
+        AddCursor("cursor-nesw-resize", StandardCursorType.TopRightCorner);
+        AddCursor("cursor-nwse-resize", StandardCursorType.TopLeftCorner);
         table["truncate"] =
         [
             new KeywordAssignment("TextTrimming", TextTrimming.CharacterEllipsis),
@@ -466,6 +502,8 @@ public partial class Tw
             "ScrollViewer.IsScrollChainingEnabled" => ScrollViewer.IsScrollChainingEnabledProperty,
             "ScrollViewer.HorizontalScrollBarVisibility" => ScrollViewer.HorizontalScrollBarVisibilityProperty,
             "ScrollViewer.VerticalScrollBarVisibility" => ScrollViewer.VerticalScrollBarVisibilityProperty,
+            HidesScrollBars => HidesScrollBarsProperty,
+            StopsAtEverySnapPoint => StopsAtEverySnapPointProperty,
             _ => KeywordPropertyCache.GetOrAdd(new PropertyLookupKey(type, propertyName), static key => FindPropertyField(key)),
         };
     }

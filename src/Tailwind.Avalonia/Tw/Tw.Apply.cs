@@ -231,7 +231,9 @@ public partial class Tw
                 AddDifferences(baseValues, resolved.Values);
             }
 
+            ReleaseScrollOverrides(element);
             Write(resolved.Values, reassert);
+            ApplyScrollOverrides(element);
             WatchTopLevel();
             WatchBounds();
 

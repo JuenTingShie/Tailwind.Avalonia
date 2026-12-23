@@ -106,6 +106,30 @@ public class TwGridImageOverflowTests
         Assert.Equal(ScrollBarVisibility.Hidden, viewer.VerticalScrollBarVisibility);
     }
 
+    [Theory]
+    [InlineData("overflow-auto", ScrollBarVisibility.Auto)]
+    [InlineData("overflow-scroll", ScrollBarVisibility.Visible)]
+    public void SetClass_Overflow_Sets_ScrollBar_Visibility_Of_Both_Axes(string token, ScrollBarVisibility expected)
+    {
+        var viewer = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
+
+        Tw.SetClass(viewer, token);
+
+        Assert.Equal(expected, viewer.HorizontalScrollBarVisibility);
+        Assert.Equal(expected, viewer.VerticalScrollBarVisibility);
+    }
+
+    [Fact]
+    public void SetClass_Overflow_Of_One_Axis_Replaces_The_Shorthand()
+    {
+        var viewer = new ScrollViewer();
+
+        Tw.SetClass(viewer, "overflow-scroll overflow-x-clip");
+
+        Assert.Equal(ScrollBarVisibility.Disabled, viewer.HorizontalScrollBarVisibility);
+        Assert.Equal(ScrollBarVisibility.Visible, viewer.VerticalScrollBarVisibility);
+    }
+
     [Fact]
     public void SetClass_Whitespace_Aliases_Set_TextWrapping()
     {

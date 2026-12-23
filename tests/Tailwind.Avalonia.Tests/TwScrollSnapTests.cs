@@ -48,6 +48,46 @@ public class TwScrollSnapTests
         Assert.Equal(expected, viewer.VerticalSnapPointsAlignment);
     }
 
+    [Theory]
+    [InlineData("snap-x snap-always")]
+    [InlineData("snap-always snap-x")]
+    public void SetClass_SnapAlways_Changes_The_Axis_That_Snaps(string classes)
+    {
+        var viewer = new ScrollViewer();
+
+        Tw.SetClass(viewer, classes);
+
+        Assert.Equal(SnapPointsType.MandatorySingle, viewer.HorizontalSnapPointsType);
+        Assert.Equal(SnapPointsType.None, viewer.VerticalSnapPointsType);
+    }
+
+    [Theory]
+    [InlineData("snap-x snap-always snap-normal", SnapPointsType.Mandatory)]
+    [InlineData("snap-x snap-always snap-none", SnapPointsType.None)]
+    [InlineData("snap-always", SnapPointsType.None)]
+    public void SetClass_SnapAlways_Needs_Snapping_And_Can_Be_Undone(string classes, SnapPointsType expected)
+    {
+        var viewer = new ScrollViewer();
+
+        Tw.SetClass(viewer, classes);
+
+        Assert.Equal(expected, viewer.HorizontalSnapPointsType);
+    }
+
+    [Fact]
+    public void SetClass_SnapAlways_Removal_Restores_Plain_Snapping()
+    {
+        var viewer = new ScrollViewer();
+
+        Tw.SetClass(viewer, "snap-y snap-always");
+        Tw.SetClass(viewer, "snap-y");
+        Assert.Equal(SnapPointsType.Mandatory, viewer.VerticalSnapPointsType);
+
+        Tw.SetClass(viewer, "snap-y snap-always");
+        Tw.SetClass(viewer, "snap-always");
+        Assert.Equal(SnapPointsType.None, viewer.VerticalSnapPointsType);
+    }
+
     [Fact]
     public void SetClass_Snap_Removal_Restores_Defaults()
     {
