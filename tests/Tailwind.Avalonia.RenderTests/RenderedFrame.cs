@@ -1,0 +1,60 @@
+using System.Runtime.InteropServices;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+
+namespace Tailwind.Avalonia.RenderTests;
+
+/// <summary>
+/// A copy of the pixels of one rendered frame.
+/// </summary>
+internal sealed class RenderedFrame
+{
+    private const int BytesPerPixel = 4;
+
+    private readonly byte[] pixels;
+    private readonly int stride;
+    private readonly bool isBgra;
+
+    public RenderedFrame(WriteableBitmap bitmap)
+    {
+        using var buffer = bitmap.Lock();
+        if (buffer.Format != PixelFormats.Bgra8888 && buffer.Format != PixelFormats.Rgba8888)
+        {
+            throw new NotSupportedException($"Unexpected pixel format {buffer.Format}.");
+        }
+
+        isBgra = buffer.Format == PixelFormats.Bgra8888;
+        stride = buffer.RowBytes;
+        pixels = new byte[stride * buffer.Size.Height];
+        Marshal.Copy(buffer.Address, pixels, 0, pixels.Length);
+    }
+
+    public Color this[int x, int y]
+    {
+        get
+        {
+            var start = y * stride + x * BytesPerPixel;
+            var (first, green, third) = (pixels[start], pixels[start + 1], pixels[start + 2]);
+            return isBgra ? Color.FromRgb(third, green, first) : Color.FromRgb(first, green, third);
+        }
+    }
+}
+
+internal static class ColorAssert
+{
+    /// <summary>
+    /// The largest per-channel difference that still counts as the same color, to absorb rounding and
+    /// anti-aliasing differences between platforms.
+    /// </summary>
+    private const int DefaultTolerance = 6;
+
+    public static void Near(string expected, Color actual, int tolerance = DefaultTolerance)
+    {
+        var color = Color.Parse(expected);
+        var difference = Math.Max(
+            Math.Abs(color.R - actual.R),
+            Math.Max(Math.Abs(color.G - actual.G), Math.Abs(color.B - actual.B)));
+        Assert.True(difference <= tolerance, $"Expected about {color}, but the pixel is {actual}.");
+    }
+}
