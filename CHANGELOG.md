@@ -44,6 +44,7 @@ All notable changes to this project are documented in this file.
 
 - `ring-*` is drawn in front of `shadow-*`, as in Tailwind. The shadow used to darken the ring.
 - `inset-shadow-*` starts at the inner edge of a `border-<number>` instead of halfway under it.
+- `border-s-*`, `border-e-*`, `ps-*`, `pe-*`, `ms-*` and `me-*` are on the correct side of the screen in right-to-left layouts. They were on the opposite side, because Avalonia draws right-to-left elements mirrored. Code that swapped the classes to work around this must swap them back.
 
 ## 12.0.0 — 2026-12-23
 
