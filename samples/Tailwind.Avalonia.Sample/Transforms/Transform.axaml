@@ -1,0 +1,129 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Transforms.Transform">
+    <docs:DocsPage
+        Section="Transforms"
+        Title="Transform"
+        Intro="Utilities for writing a transform out as in CSS. They map to Avalonia&#x27;s RenderTransform."
+        Supported="transform-[...] takes every CSS transform function: translate, scale, rotate, skew, their X, Y, Z and 3d forms, perspective, matrix and matrix3d. An underscore stands for a space. The first function is the outermost one, so the order matters. Angles need a unit, and a percentage in a translation is a part of the element&#x27;s own size. In CSS, translate-*, scale-* and rotate-* are properties of their own: they combine with transform-[...] and are applied after it. skew-*, rotate-x-*, rotate-y-* and rotate-z-* set the transform property too, so there the last class wins. transform-none takes that property back. A transition changes function by function when both ends have the same kinds of functions in the same order, and mixes the matrices otherwise.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="transform-[rotate(12deg)]" AxamlStyle="one CSS function" />
+            <docs:UtilityReferenceRow ClassName="transform-[rotate(12deg)_scale(80%)]" AxamlStyle="several, the first one outermost" />
+            <docs:UtilityReferenceRow ClassName="transform-[translateX(-50%)]" AxamlStyle="a part of its own size" />
+            <docs:UtilityReferenceRow ClassName="transform-[perspective(300px)_rotateY(45deg)]" AxamlStyle="3D without perspective-* on the parent" />
+            <docs:UtilityReferenceRow ClassName="transform-[matrix(1,0.2,-0.2,1,0,0)]" AxamlStyle="a matrix; also matrix3d()" />
+            <docs:UtilityReferenceRow ClassName="transform-none" AxamlStyle="undo transform-[...], skew-* and rotate-x/y/z-*" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="transform-gpu · transform-cpu" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Order of the functions"
+            Summary="The same two functions. On the left the box moves along the turned axis; on the right it moves first and turns afterwards.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="72"
+                    LineSpacing="72"
+                    Margin="24"
+                    Width="460"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transform-[rotate(20deg)_translateX(24px)] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="rotate, translateX" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transform-[translateX(24px)_rotate(20deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="translateX, rotate" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Perspective of its own"
+            Summary="perspective() shows the depth of the functions after it, without a class on the parent.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="36"
+                    LineSpacing="36"
+                    Margin="24"
+                    Width="460"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transform-[perspective(300px)_rotateY(45deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="rotateY(45deg)" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transform-[perspective(300px)_rotateX(45deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="rotateX(45deg)" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Matrix"
+            Summary="The six numbers of matrix() are the same as in CSS.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="36"
+                    LineSpacing="36"
+                    Margin="24"
+                    Width="460"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transform-[matrix(1,0.2,-0.2,1,0,0)] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="matrix(...)" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Undoing a transform"
+            Summary="Hover over each box. transform-none takes the skew back but not rotate-6, which is a property of its own.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="36"
+                    LineSpacing="36"
+                    Margin="24"
+                    Width="460"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="skew-x-12 hover:transform-none w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="skew-x-12" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="skew-x-12 rotate-6 hover:transform-none w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="rotate-6" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

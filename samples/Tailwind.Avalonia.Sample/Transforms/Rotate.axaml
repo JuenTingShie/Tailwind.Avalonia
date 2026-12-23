@@ -22,7 +22,6 @@
             <docs:UtilityReferenceRow ClassName="origin-top-left" AxamlStyle="RenderTransformOrigin: 0 0" />
             <docs:UtilityReferenceRow ClassName="origin-&lt;side&gt;" AxamlStyle="top, right, bottom, left and the corners" />
             <docs:UtilityReferenceRow ClassName="origin-[33%_75%]" AxamlStyle="RenderTransformOrigin: two percentages or two lengths" />
-            <docs:UtilityReferenceRow ClassName="transform-none" AxamlStyle="RenderTransform: identity" />
             <docs:UtilityReferenceRow ClassName="rotate-[&lt;angle&gt;]" AxamlStyle="deg, rad, grad or turn: rotate-[0.125turn], rotate-[1rad]" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>

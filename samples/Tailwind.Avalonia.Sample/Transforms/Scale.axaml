@@ -15,12 +15,12 @@
             <docs:UtilityReferenceRow ClassName="scale-y-&lt;n&gt;" AxamlStyle="scale vertically" />
             <docs:UtilityReferenceRow ClassName="-scale-x-100" AxamlStyle="mirror horizontally" />
             <docs:UtilityReferenceRow ClassName="scale-[1.25]" AxamlStyle="arbitrary multiplier" />
+            <docs:UtilityReferenceRow ClassName="scale-[80%]" AxamlStyle="arbitrary percentage (also scale-x-, scale-y-, scale-z-)" />
+            <docs:UtilityReferenceRow ClassName="scale-[1.2_80%]" AxamlStyle="a factor for each axis" />
+            <docs:UtilityReferenceRow ClassName="scale-none" AxamlStyle="undo scale-*" />
             <docs:UtilityReferenceRow ClassName="scale-z-&lt;n&gt;" AxamlStyle="scale the depth of a 3D rotation, seen in a perspective" />
             <docs:UtilityReferenceRow ClassName="scale-3d" AxamlStyle="let scale-&lt;n&gt; scale the depth too" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="scale-none · scale-[50%]" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Scaling and mirroring"
@@ -52,6 +52,62 @@
                         <TextBlock
                             FontSize="11"
                             Text="-scale-x-100" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Arbitrary values"
+            Summary="A number, a percentage, or one of them for each axis.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="36"
+                    LineSpacing="36"
+                    Margin="24"
+                    Width="460"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="scale-[80%] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="scale-[80%]" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="scale-x-[60%] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="scale-x-[60%]" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="scale-[1.2_80%] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="scale-[1.2_80%]" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Undoing a scale"
+            Summary="scale-none takes scale-* back, here while the pointer is over the box. The rotation is a property of its own and stays.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="36"
+                    LineSpacing="36"
+                    Margin="24"
+                    Width="460"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="scale-75 rotate-6 hover:scale-none w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="hover:scale-none" />
                     </Border>
                 </WrapPanel>
             </docs:DocsExample>
