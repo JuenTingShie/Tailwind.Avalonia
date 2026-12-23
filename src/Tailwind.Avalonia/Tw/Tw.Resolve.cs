@@ -39,7 +39,7 @@ public partial class Tw
 
     /// <summary>
     /// Combines utilities into property values without changing the element. The tokens are sorted into layers: base
-    /// utilities first, then one layer per variant (see <see cref="ParseClassList"/>). Within a layer the last class
+    /// utilities first, then one layer per variant, then the important ones (see <see cref="ParseClassList"/>). Within a layer the last class
     /// wins; a later layer also overrides what an earlier one set through a different class.
     /// </summary>
     private static ResolvedUtilities Resolve(AvaloniaObject element, IEnumerable<ClassToken> tokens, bool logUnrecognized)
@@ -117,7 +117,7 @@ public partial class Tw
         var fontSize = default(double);
         var cornerRadius = default(CornerRadius);
 
-        var layer = Conditions.None;
+        var layer = ClassLayer.Base;
         var lineHeightIsPaired = false;
         var lineHeightIsInherited = false;
         var decorationLineIsInherited = false;
@@ -154,11 +154,11 @@ public partial class Tw
             double Rounded(double part) => RoundDown(layoutable, part * parentWidth);
         }
 
-        foreach (var (rawToken, token, conditions) in tokens)
+        foreach (var (rawToken, token, tokenLayer) in tokens)
         {
-            if (conditions != layer)
+            if (!tokenLayer.Equals(layer))
             {
-                layer = conditions;
+                layer = tokenLayer;
                 lineHeightIsInherited = lineHeightIsPaired;
                 decorationLineIsInherited = true;
                 transitionState?.BeginLayer();
@@ -291,7 +291,7 @@ public partial class Tw
                 }
 
                 // An arbitrary size sets no line height, so in a variant the one from the base stays.
-                if (fontSizeUtility.DefaultLineHeight is not null || layer == Conditions.None)
+                if (fontSizeUtility.DefaultLineHeight is not null || layer == ClassLayer.Base)
                 {
                     defaultLineHeight = fontSizeUtility.DefaultLineHeight;
                 }

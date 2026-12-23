@@ -45,7 +45,7 @@
 
         <docs:DocsSection
             Heading="With other variants"
-            Summary="Both cards carry the same classes. dark: comes after the other variants, so dark:bg-slate-800 also wins over hover:bg-sky-100. Stack dark:hover: to give the dark theme its own hover color.">
+            Summary="Both cards carry the same classes. A state such as hover: wins over dark:, so hover:bg-sky-100 alone would also show in the dark theme. Stack dark:hover: to give the dark theme its own hover color.">
             <docs:DocsExample>
                 <StackPanel Orientation="Horizontal" Spacing="16">
                     <ThemeVariantScope RequestedThemeVariant="Light">

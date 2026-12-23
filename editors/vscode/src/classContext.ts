@@ -32,13 +32,14 @@ export function findClassContext(before: string, after: string): ClassContext | 
 
   const token = /\S*$/.exec(classList)![0];
 
-  // Arbitrary values (w-[120px]) are free text.
-  if (token.includes('[')) {
-    return undefined;
-  }
-
   const parts = token.split(':');
   const partial = parts.pop()!;
 
-  return { variants: parts, partial, after: /^[^\s"'<>]*/.exec(after)![0].length };
+  // Arbitrary values (w-[120px]) are free text, but a class can follow a complete one in a variant (min-[600px]:).
+  if (partial.includes('[') || parts.some((part) => part.includes('[') && !part.endsWith(']'))) {
+    return undefined;
+  }
+
+  // The important modifier (p-4!) is not part of the name.
+  return { variants: parts, partial, after: /^[^\s"'<>!]*/.exec(after)![0].length };
 }

@@ -1,0 +1,66 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.ResponsiveDesign">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Responsive design"
+        Intro="Prefix any utility with a breakpoint to apply it only while the window is at least that wide."
+        Supported="sm:, md:, lg:, xl: and 2xl: work on every utility, and so do max-sm: to max-2xl:, min-[600px]: and max-[600px]:. They follow the width of the window that the element is in, also inside a popup. A state such as hover: wins over a breakpoint, and dark: does too.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="sm:&lt;utility&gt;" AxamlStyle="window width of 640 or more" />
+            <docs:UtilityReferenceRow ClassName="md:&lt;utility&gt;" AxamlStyle="window width of 768 or more" />
+            <docs:UtilityReferenceRow ClassName="lg:&lt;utility&gt;" AxamlStyle="window width of 1024 or more" />
+            <docs:UtilityReferenceRow ClassName="xl:&lt;utility&gt;" AxamlStyle="window width of 1280 or more" />
+            <docs:UtilityReferenceRow ClassName="2xl:&lt;utility&gt;" AxamlStyle="window width of 1536 or more" />
+            <docs:UtilityReferenceRow ClassName="max-md:&lt;utility&gt;" AxamlStyle="window width below 768 (also sm, lg, xl, 2xl)" />
+            <docs:UtilityReferenceRow ClassName="min-[600px]:&lt;utility&gt;" AxamlStyle="window width of 600 or more (px, rem or em)" />
+            <docs:UtilityReferenceRow ClassName="max-[600px]:&lt;utility&gt;" AxamlStyle="window width below 600 (px, rem or em)" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="container queries" Text="@container · @md:* · @max-md:*" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Mobile first"
+            Summary="A class without a prefix applies at every width. The prefixed ones take over as the window gets wider. Resize the window to see the box change.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="p-4 rounded-lg bg-sky-200 md:p-8 md:bg-emerald-200 xl:p-12 xl:bg-amber-200">
+                    <TextBlock tw:Tw.Class="text-slate-900" Text="Resize the window" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the direction"
+            Summary="The boxes are below each other in a narrow window and next to each other in a wide one.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="flex-col gap-3 lg:flex-row">
+                    <Border tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="one" /></Border>
+                    <Border tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="two" /></Border>
+                    <Border tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="three" /></Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="A range of widths"
+            Summary="Stack a breakpoint with a max-* variant to apply a class only between the two. The box is highlighted from 768 up to 1280.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="p-4 rounded-lg bg-slate-200 md:max-xl:bg-rose-200">
+                    <TextBlock tw:Tw.Class="text-slate-900" Text="md:max-xl:bg-rose-200" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

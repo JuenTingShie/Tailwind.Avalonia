@@ -109,13 +109,13 @@ public class TwDarkVariantTests
     }
 
     [Fact]
-    public void Dark_Comes_After_The_Other_Variants()
+    public void State_Wins_Over_Dark_As_Its_Selector_Is_More_Specific()
     {
-        var border = With<Border>("dark:bg-black hover:bg-red-500 disabled:bg-blue-500");
+        var border = With<Border>("hover:bg-red-500 dark:bg-black");
         Scope(ThemeVariant.Dark, border);
-        Set(border, Hover);
-        Set(border, ":disabled");
         Assert.Equal(Named("black"), ColorOf(border.Background));
+        Set(border, Hover);
+        Assert.Equal(Named("red-500"), ColorOf(border.Background));
     }
 
     [Theory]
