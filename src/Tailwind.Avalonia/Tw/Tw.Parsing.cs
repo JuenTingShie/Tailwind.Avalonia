@@ -155,6 +155,14 @@ public partial class Tw
                 return true;
             }
 
+            if (TryParseRelativeLength(scaleToken, descriptor.Target, out var relative) ||
+                (descriptor.Target is SizingTarget.MinWidth or SizingTarget.MinHeight && scaleToken == "full" &&
+                    TryParseRelativeLength("1/1", descriptor.Target, out relative)))
+            {
+                utility = new SizingUtility(descriptor.Target, double.NaN, Relative: relative);
+                return true;
+            }
+
             if (isMax && scaleToken == "none")
             {
                 utility = new SizingUtility(descriptor.Target, double.PositiveInfinity);

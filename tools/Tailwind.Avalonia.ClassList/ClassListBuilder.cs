@@ -31,6 +31,23 @@ internal sealed class ClassListBuilder(Candidates candidates)
     /// </summary>
     private static readonly Rect SampleBounds = new(0, 0, 100, 100);
 
+    /// <summary>
+    /// The width and height of the parent used to describe sizes that follow the layout. Every fraction of it is smaller
+    /// than <see cref="SampleWindow"/>, so a size shows what it is a part of.
+    /// </summary>
+    private const double SampleParent = 1000;
+
+    /// <summary>
+    /// The window around that parent. Its width and height differ to tell w-screen from w-dvh.
+    /// </summary>
+    private static readonly Size SampleWindow = new(5000, 3000);
+
+    private static readonly StyledProperty<double>[] SizeProperties =
+    [
+        Layoutable.HeightProperty, Layoutable.MaxHeightProperty, Layoutable.MaxWidthProperty,
+        Layoutable.MinHeightProperty, Layoutable.MinWidthProperty, Layoutable.WidthProperty,
+    ];
+
     private static readonly JsonSerializerOptions JsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>
@@ -108,6 +125,11 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return null;
         }
 
+        if (DescribeRelativeSize(name) is { } relativeSize)
+        {
+            return relativeSize;
+        }
+
         foreach (var companion in Companions)
         {
             foreach (var controlType in accepting)
@@ -122,6 +144,47 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
         return string.Empty;
     }
+
+    /// <summary>
+    /// Describes w-1/2 or h-screen, whose value is only known in a window. Null for every other class.
+    /// </summary>
+    private static string? DescribeRelativeSize(string name)
+    {
+        var sample = new Border { UseLayoutRounding = false };
+        Tw.SetClass(sample, name);
+
+        // Outside a window these sizes count as not set.
+        var open = SizeProperties.Where(property => sample.IsSet(property) && IsOpen(sample.GetValue(property))).ToArray();
+
+        if (open.Length == 0)
+        {
+            return null;
+        }
+
+        var window = new Window
+        {
+            Width = SampleWindow.Width,
+            Height = SampleWindow.Height,
+            Content = new Border { Width = SampleParent, Height = SampleParent, Child = sample },
+        };
+        window.Show();
+        window.UpdateLayout();
+        var changes = open
+            .Select(property => (property.Name, Value: sample.GetValue(property)))
+            .Where(static size => !IsOpen(size.Value))
+            .Select(static size => $"{size.Name}={FormatRelativeSize(size.Value)}")
+            .ToArray();
+        window.Close();
+
+        return changes.Length == 0 ? null : string.Join("; ", changes);
+    }
+
+    private static bool IsOpen(double size) => size == 0 || !double.IsFinite(size);
+
+    private static string FormatRelativeSize(double size) =>
+        size == SampleWindow.Width ? "window width"
+        : size == SampleWindow.Height ? "window height"
+        : $"{ValueText.Format(Math.Round(size / SampleParent * 100, 2))}% of parent";
 
     /// <summary>
     /// What a class changes on a control that already has the companion class, which may be empty.

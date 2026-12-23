@@ -8,7 +8,7 @@
         Section="Sizing"
         Title="Width"
         Intro="Utilities for controlling an element's width, minimum width, and maximum width. The numeric spacing scale, the named container scale and bracket arbitrary values map onto Avalonia's Width, MinWidth, and MaxWidth."
-        Supported="w-&lt;number&gt;, min-w-&lt;number&gt;, and max-w-&lt;number&gt; map the numeric spacing scale onto Width, MinWidth, and MaxWidth, as do bracket arbitrary values like w-[100px], min-w-[12.5rem], and max-w-[5em]. The container scale names fixed widths from 3xs (256px) to 7xl (1280px), as in w-md, min-w-xs and max-w-2xl. Percentages, viewport units, size-*, and responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
+        Supported="w-&lt;number&gt;, min-w-&lt;number&gt;, and max-w-&lt;number&gt; map the numeric spacing scale onto Width, MinWidth, and MaxWidth, as do bracket arbitrary values like w-[100px], min-w-[12.5rem], and max-w-[5em]. The container scale names fixed widths from 3xs (256px) to 7xl (1280px), as in w-md, min-w-xs and max-w-2xl. Fractions and percentages (w-1/2, w-[50%]) are part of the space the parent offers, viewport sizes (w-screen, w-dvw, w-[25vw]) of the window; both are kept up to date. dvw, lvw and svw are the same in Avalonia. Responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
         CollapsedRowCount="4"
         GapsTitle="Official rows outside the current parser surface"
         GapsBody="">
@@ -22,14 +22,18 @@
             <docs:UtilityReferenceRow ClassName="w-md" AxamlStyle="Width: 448 (container sizes 3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="min-w-md" AxamlStyle="MinWidth: 448 (3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="max-w-md" AxamlStyle="MaxWidth: 448 (3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="w-&lt;fraction&gt;" AxamlStyle="Width: part of the space in the parent (also min-w-, max-w-)" />
+            <docs:UtilityReferenceRow ClassName="w-[50%]" AxamlStyle="Width: part of the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="min-w-full" AxamlStyle="MinWidth: the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="w-screen" AxamlStyle="Width: width of the window (also min-w-, max-w-)" />
+            <docs:UtilityReferenceRow ClassName="w-dvw" AxamlStyle="Width: width of the window (also lvw, svw)" />
+            <docs:UtilityReferenceRow ClassName="w-dvh" AxamlStyle="Width: height of the window (also lvh, svh)" />
             <docs:UtilityReferenceRow ClassName="inline-&lt;number&gt;" AxamlStyle="Width (alias of w-)" />
             <docs:UtilityReferenceRow ClassName="min-inline-&lt;number&gt;" AxamlStyle="MinWidth" />
             <docs:UtilityReferenceRow ClassName="max-inline-&lt;number&gt;" AxamlStyle="MaxWidth" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="percentages and fractions" Text="w-1/2 · w-2/5 · w-1/3 · w-1/4 · min-w-3/4 · max-w-9/10" />
-            <docs:DocsGap Title="viewport units" Text="w-screen · w-dvw · w-lvw · w-svw · w-dvh · w-lvh · w-svh" />
-            <docs:DocsGap Title="keywords and resets" Text="container" />
+            <docs:DocsGap Title="keywords and resets" Text="container · min-w-auto" />
             <docs:DocsGap Title="custom properties and breakpoints" Text="w-(&lt;custom-property&gt;) · md:w-full · md:min-w-0 · md:max-w-lg" />
         </docs:DocsPage.Gaps>
 
@@ -80,6 +84,61 @@
                         </Border>
                     </Border>
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a fraction or percentage"
+            Summary="w-&lt;fraction&gt; and w-[&lt;n&gt;%] are part of the space the parent offers, here 320px, and follow it when it changes.">
+            <docs:DocsExample>
+                <StackPanel
+                    HorizontalAlignment="Left"
+                    Spacing="14"
+                    Width="320">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Height"
+                        tw:Tw.Class="bg-sky-500 w-1/2"
+                        CornerRadius="10"
+                        Height="56"
+                        HorizontalAlignment="Left">
+                        <docs:DocsChip OnColor="True" Text="w-1/2" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Height"
+                        tw:Tw.Class="bg-violet-500 w-2/3"
+                        CornerRadius="10"
+                        Height="56"
+                        HorizontalAlignment="Left">
+                        <docs:DocsChip OnColor="True" Text="w-2/3" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Height"
+                        tw:Tw.Class="bg-emerald-500 w-[90%]"
+                        CornerRadius="10"
+                        Height="56"
+                        HorizontalAlignment="Left">
+                        <docs:DocsChip OnColor="True" Text="w-[90%]" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Matching the viewport"
+            Summary="w-screen is as wide as the window. A part of it goes in brackets: the bar takes a quarter of the window, so resize it to see the bar follow.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Height"
+                    tw:Tw.Class="bg-sky-500 w-[25vw]"
+                    CornerRadius="10"
+                    Height="56"
+                    HorizontalAlignment="Left">
+                    <docs:DocsChip OnColor="True" Text="w-[25vw]" />
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 

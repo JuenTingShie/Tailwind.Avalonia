@@ -154,20 +154,6 @@ public class TwArbitraryValuesTests
     }
 
     [Fact]
-    public void SetClass_Ignores_Arbitrary_Sizing_With_Percentage()
-    {
-        var border = new Border();
-        var defaultWidth = border.Width;
-        var defaultHeight = border.Height;
-
-        Tw.SetClass(border, "w-[50%] h-[100%]");
-
-        // Percentage values are not supported for sizing in Avalonia
-        Assert.Equal(defaultWidth, border.Width);
-        Assert.Equal(defaultHeight, border.Height);
-    }
-
-    [Fact]
     public void SetClass_Ignores_Arbitrary_Sizing_With_Negative_Value()
     {
         var border = new Border();

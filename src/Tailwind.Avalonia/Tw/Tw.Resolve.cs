@@ -22,7 +22,8 @@ public partial class Tw
         Outline? Outline,
         TextRenderingMode? FontSmoothing,
         ObjectPosition? ObjectPosition,
-        Divider? Divider);
+        Divider? Divider,
+        Dictionary<string, RelativeSize> RelativeSizes);
 
     /// <summary>
     /// The line height and font size used for 0, which Avalonia rejects. Text this small is not visible. A much smaller
@@ -83,6 +84,7 @@ public partial class Tw
         TransitionState? transitionState = null;
         var widthFill = false;
         var heightFill = false;
+        var relativeSizes = new Dictionary<string, RelativeSize>(StringComparer.Ordinal);
         var hasTextDecoration = false;
         var textDecorationLocations = new List<TextDecorationLocation>();
         double? decorationThickness = null;
@@ -117,6 +119,19 @@ public partial class Tw
         var lineHeightIsPaired = false;
         var lineHeightIsInherited = false;
         var decorationLineIsInherited = false;
+
+        double PixelsOf(string propertyName, SizingUtility utility)
+        {
+            if (utility.Relative is not { } length)
+            {
+                relativeSizes.Remove(propertyName);
+                return utility.Pixels;
+            }
+
+            var pixels = MeasureRelativeSize(element, propertyName, length);
+            relativeSizes[propertyName] = new RelativeSize(length, pixels);
+            return pixels;
+        }
 
         foreach (var (rawToken, token, conditions) in tokens)
         {
@@ -176,14 +191,14 @@ public partial class Tw
                 switch (sizingUtility.Target)
                 {
                     case SizingTarget.Width:
-                        width = sizingUtility.Pixels;
+                        width = PixelsOf("Width", sizingUtility);
                         hasWidth = true;
                         widthFill = sizingUtility.Fill;
                         break;
 
                     case SizingTarget.Size:
-                        width = sizingUtility.Pixels;
-                        height = sizingUtility.Pixels;
+                        width = PixelsOf("Width", sizingUtility);
+                        height = PixelsOf("Height", sizingUtility);
                         hasWidth = true;
                         hasHeight = true;
                         widthFill = sizingUtility.Fill;
@@ -191,28 +206,28 @@ public partial class Tw
                         break;
 
                     case SizingTarget.MinWidth:
-                        minWidth = sizingUtility.Pixels;
+                        minWidth = PixelsOf("MinWidth", sizingUtility);
                         hasMinWidth = true;
                         break;
 
                     case SizingTarget.MaxWidth:
-                        maxWidth = sizingUtility.Pixels;
+                        maxWidth = PixelsOf("MaxWidth", sizingUtility);
                         hasMaxWidth = true;
                         break;
 
                     case SizingTarget.Height:
-                        height = sizingUtility.Pixels;
+                        height = PixelsOf("Height", sizingUtility);
                         hasHeight = true;
                         heightFill = sizingUtility.Fill;
                         break;
 
                     case SizingTarget.MinHeight:
-                        minHeight = sizingUtility.Pixels;
+                        minHeight = PixelsOf("MinHeight", sizingUtility);
                         hasMinHeight = true;
                         break;
 
                     case SizingTarget.MaxHeight:
-                        maxHeight = sizingUtility.Pixels;
+                        maxHeight = PixelsOf("MaxHeight", sizingUtility);
                         hasMaxHeight = true;
                         break;
                 }
@@ -510,6 +525,8 @@ public partial class Tw
                     hasMargin = hasWidth = hasHeight = true;
                     hasPadding = FindKeywordProperty(element.GetType(), "Padding") is not null;
                     widthFill = heightFill = false;
+                    relativeSizes.Remove("Width");
+                    relativeSizes.Remove("Height");
                     values["ClipToBounds"] = false;
 
                     if (FindKeywordProperty(element.GetType(), "TextWrapping") is not null)
@@ -830,7 +847,8 @@ public partial class Tw
             srOnly == true ? null : outlineState?.Resolve(element, foreground),
             fontSmoothing,
             objectPosition,
-            divideState?.Resolve());
+            divideState?.Resolve(),
+            relativeSizes);
     }
 
     private static TextDecorationCollection BuildTextDecorations(

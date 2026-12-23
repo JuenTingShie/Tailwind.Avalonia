@@ -7,8 +7,8 @@
     <docs:DocsPage
         Section="Sizing"
         Title="Height"
-        Intro="Utilities for controlling an element's height, minimum height, and maximum height. Sizing currently maps the numeric spacing scale and bracket arbitrary values onto Avalonia's Height, MinHeight, and MaxHeight."
-        Supported="h-&lt;number&gt;, min-h-&lt;number&gt;, and max-h-&lt;number&gt; map the numeric spacing scale onto Height, MinHeight, and MaxHeight, as do bracket arbitrary values like h-[60px], min-h-[8rem], and max-h-[5em]. Percentages, viewport units, size-*, and responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
+        Intro="Utilities for controlling an element's height, minimum height, and maximum height. The numeric spacing scale, fractions, viewport sizes and bracket arbitrary values map onto Avalonia's Height, MinHeight, and MaxHeight."
+        Supported="h-&lt;number&gt;, min-h-&lt;number&gt;, and max-h-&lt;number&gt; map the numeric spacing scale onto Height, MinHeight, and MaxHeight, as do bracket arbitrary values like h-[60px], min-h-[8rem], and max-h-[5em]. Fractions and percentages (h-1/2, h-[50%]) are part of the height the parent offers, viewport sizes (h-screen, h-dvh, h-[20vh]) of the window; both are kept up to date. dvh, lvh and svh are the same in Avalonia. Responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
         CollapsedRowCount="4"
         GapsTitle="Official rows outside the current parser surface"
         GapsBody="">
@@ -19,15 +19,18 @@
             <docs:UtilityReferenceRow ClassName="min-h-[&lt;value&gt;]" AxamlStyle="&lt;Border MinHeight=&quot;&lt;parsed value&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="max-h-&lt;number&gt;" AxamlStyle="&lt;Border MaxHeight=&quot;&lt;number&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="max-h-[&lt;value&gt;]" AxamlStyle="&lt;Border MaxHeight=&quot;&lt;parsed value&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="h-&lt;fraction&gt;" AxamlStyle="Height: part of the height of the parent (also min-h-, max-h-)" />
+            <docs:UtilityReferenceRow ClassName="h-[50%]" AxamlStyle="Height: part of the height of the parent" />
+            <docs:UtilityReferenceRow ClassName="min-h-full" AxamlStyle="MinHeight: the height of the parent" />
+            <docs:UtilityReferenceRow ClassName="h-screen" AxamlStyle="Height: height of the window (also min-h-, max-h-)" />
+            <docs:UtilityReferenceRow ClassName="h-dvh" AxamlStyle="Height: height of the window (also lvh, svh)" />
+            <docs:UtilityReferenceRow ClassName="h-dvw" AxamlStyle="Height: width of the window (also lvw, svw)" />
             <docs:UtilityReferenceRow ClassName="block-&lt;number&gt;" AxamlStyle="Height (alias of h-)" />
             <docs:UtilityReferenceRow ClassName="min-block-&lt;number&gt;" AxamlStyle="MinHeight" />
             <docs:UtilityReferenceRow ClassName="max-block-&lt;number&gt;" AxamlStyle="MaxHeight" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="percentages and fractions" Text="h-&lt;fraction&gt; · min-h-&lt;fraction&gt; · max-h-&lt;fraction&gt;" />
-            <docs:DocsGap Title="viewport units" Text="h-screen · h-dvh · h-lvh · h-svh · h-dvw · h-lvw · h-svw" />
-            <docs:DocsGap Title="viewport units on min and max" Text="min-h-screen · min-h-dvh · min-h-svh · max-h-screen · max-h-dvh · max-h-svh" />
-            <docs:DocsGap Title="keywords and resets" Text="min-h-full" />
+            <docs:DocsGap Title="keywords and resets" Text="min-h-auto" />
             <docs:DocsGap Title="custom properties and breakpoints" Text="h-(&lt;custom-property&gt;) · md:h-full · md:min-h-0 · md:max-h-96" />
         </docs:DocsPage.Gaps>
 
@@ -241,6 +244,53 @@
                     </Border>
                 </docs:DocsExample>
             </StackPanel>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a fraction or percentage"
+            Summary="h-&lt;fraction&gt; and h-[&lt;n&gt;%] are part of the height of the parent, here 160px. As in CSS, they do nothing when that height depends on the content.">
+            <docs:DocsExample>
+                <StackPanel
+                    HorizontalAlignment="Left"
+                    Orientation="Horizontal"
+                    Spacing="14"
+                    Height="160">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width"
+                        tw:Tw.Class="bg-sky-500 h-1/2"
+                        CornerRadius="10"
+                        Width="110"
+                        VerticalAlignment="Top">
+                        <docs:DocsChip OnColor="True" Text="h-1/2" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width"
+                        tw:Tw.Class="bg-violet-500 h-[75%]"
+                        CornerRadius="10"
+                        Width="110"
+                        VerticalAlignment="Top">
+                        <docs:DocsChip OnColor="True" Text="h-[75%]" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Matching the viewport"
+            Summary="h-screen is as high as the window. A part of it goes in brackets: this bar takes a fifth of the window.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Width"
+                    tw:Tw.Class="bg-sky-500 h-[20vh]"
+                    CornerRadius="10"
+                    Width="110"
+                    HorizontalAlignment="Left">
+                    <docs:DocsChip OnColor="True" Text="h-[20vh]" />
+                </Border>
+            </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>
