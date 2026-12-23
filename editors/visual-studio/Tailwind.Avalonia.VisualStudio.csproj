@@ -1,0 +1,32 @@
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <!-- Not automatic, so the packed .vsix is the only output that matters: build it with MSBuild, then install it. -->
+    <DeployExtension>false</DeployExtension>
+    <GeneratePkgDefFile>false</GeneratePkgDefFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 17.14 is the last version before 18.11, and an extension built against 18.11 would not load in 18.0 to 18.10. -->
+    <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.14.40265" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="18.11.1098" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.ComponentModel.Composition" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\class-list\classes.json" LogicalName="classes.json" />
+  </ItemGroup>
+  <!-- The package needs the license with a .txt extension. -->
+  <Target Name="AddLicense" BeforeTargets="BeforeBuild">
+    <Copy SourceFiles="..\..\LICENSE" DestinationFiles="$(IntermediateOutputPath)LICENSE.txt" />
+    <ItemGroup>
+      <Content Include="$(IntermediateOutputPath)LICENSE.txt" Link="LICENSE.txt" IncludeInVSIX="true" />
+    </ItemGroup>
+  </Target>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets" Condition="Exists('$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets')" />
+</Project>

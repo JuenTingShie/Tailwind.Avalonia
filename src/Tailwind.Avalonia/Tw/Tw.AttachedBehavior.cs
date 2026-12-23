@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
 
@@ -14,7 +15,20 @@ public partial class Tw
         ApplyClasses(element);
     }
 
-    private static void HandleFlowDirectionChanged(Visual visual, AvaloniaPropertyChangedEventArgs args) => ReapplyIfNeeded(visual);
+    private static void HandleFlowDirectionChanged(Visual visual, AvaloniaPropertyChangedEventArgs args)
+    {
+        ReapplyIfNeeded(visual);
+
+        // Children that inherit the direction get their own event. One with its own direction does not, but its margin
+        // lies in the coordinates of this element, which may have just been mirrored.
+        foreach (var child in visual.GetVisualChildren())
+        {
+            if (child.IsSet(Visual.FlowDirectionProperty))
+            {
+                ReapplyIfNeeded(child);
+            }
+        }
+    }
 
     private static void HandleAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs args)
     {
