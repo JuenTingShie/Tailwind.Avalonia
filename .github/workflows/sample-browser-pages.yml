@@ -16,13 +16,13 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A newer push makes an unfinished build outdated, and the deploy job of a cancelled build is skipped.
+    concurrency:
+      group: pages-build-${{ github.ref }}
+      cancel-in-progress: true
     timeout-minutes: 10
     steps:
       - name: Checkout repository
@@ -48,6 +48,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    # Never cut off a deployment that is already publishing.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     timeout-minutes: 10
     environment:
       name: ${{ 'github-pages' }}
