@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Named widths from Tailwind's container scale, `3xs` (256px) to `7xl` (1280px): `w-md`, `min-w-xs`, `max-w-2xl`, and the same for `inline-*`, `min-inline-*` and `max-inline-*`. Tailwind has none for heights or `size-*`.
+- Fractions, percentages and viewport sizes: `w-1/2`, `h-[50%]`, `min-w-full`, `w-screen`, `max-h-dvh`, `size-1/2`, `w-[50vw]`, and the same for the other sizing utilities. They follow the parent or the window when it changes.
 - Shadow colors: `shadow-<color>`, `inset-shadow-<color>` and an opacity on the size (`shadow-lg/50`, `inset-shadow-sm/20`).
 - `inset-ring`, `inset-ring-<number>`, `inset-ring-[<px>]` and `inset-ring-<color>` draw a ring inside the element.
 - `shadow-current`, `inset-shadow-current`, `ring-current` and `inset-ring-current` use the text color.

@@ -6,7 +6,7 @@ public partial class Tw
 {
     private readonly record struct SpacingUtility(SpacingTarget Target, SpacingEdge Edge, double Pixels);
     private readonly record struct BrushUtility(BrushTarget Target, IBrush Brush);
-    private readonly record struct SizingUtility(SizingTarget Target, double Pixels, bool Fill = false);
+    private readonly record struct SizingUtility(SizingTarget Target, double Pixels, bool Fill = false, RelativeLength? Relative = null);
     private readonly record struct FontSizeUtility(double Pixels, TextMetricUtility? LineHeight = null, double? DefaultLineHeight = null);
     private readonly record struct TextAlignUtility(TextAlignment Alignment);
     /// <summary>

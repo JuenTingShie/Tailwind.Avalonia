@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.VisualTree;
@@ -95,6 +96,8 @@ public partial class Tw
         private TopLevel? _topLevel;
         private bool _isWatchingBounds;
         private PerspectiveWatcher? _perspectiveWatcher;
+        private Dictionary<string, RelativeSize> _relativeSizes = [];
+        private bool _isWatchingLayout;
 
         public bool HasVariants => _tracker is not null;
 
@@ -139,6 +142,44 @@ public partial class Tw
             if (_values.Contains(BoxShadowName))
             {
                 UpdateInstantly(BoxShadowName);
+            }
+        }
+
+        /// <summary>
+        /// Brings sizes such as w-1/2 and w-screen in line with the layout.
+        /// </summary>
+        public void RefreshRelativeSizes()
+        {
+            foreach (var (propertyName, size) in _relativeSizes)
+            {
+                if (!MeasureRelativeSize(element, propertyName, size.Length).Equals(size.Pixels))
+                {
+                    Update(UpdateReason.StateChanged);
+                    return;
+                }
+            }
+        }
+
+        private void OnLayoutUpdated(object? sender, EventArgs e) => RefreshRelativeSizes();
+
+        private void WatchLayout()
+        {
+            var isNeeded = _relativeSizes.Count > 0;
+
+            if (isNeeded == _isWatchingLayout || element is not Layoutable layoutable)
+            {
+                return;
+            }
+
+            _isWatchingLayout = isNeeded;
+
+            if (isNeeded)
+            {
+                layoutable.LayoutUpdated += OnLayoutUpdated;
+            }
+            else
+            {
+                layoutable.LayoutUpdated -= OnLayoutUpdated;
             }
         }
 
@@ -303,9 +344,11 @@ public partial class Tw
             Write(resolved.Values, reassert);
             ApplyScrollOverrides(element);
             _mask = resolved.Mask;
+            _relativeSizes = resolved.RelativeSizes;
             WatchTopLevel();
             WatchBounds();
             WatchPerspective();
+            WatchLayout();
 
             SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
             SyncOutline(element, resolved.Outline);
