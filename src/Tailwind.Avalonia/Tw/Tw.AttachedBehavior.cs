@@ -49,7 +49,7 @@ public partial class Tw
         var tokens = state.Tokens;
 
         // Styles that were applied on attach have the same priority as a variant's values and win when they come later.
-        if (ContainsLogicalUtilities(tokens) || (isAttaching && (state.HasVariants || NeedsSelfAlignmentUpdate(visual, tokens) || tokens.Any(AlignsInParent))))
+        if (state.HasOtherSides || (isAttaching && (state.HasVariants || NeedsSelfAlignmentUpdate(visual, tokens) || tokens.Any(AlignsInParent))))
         {
             state.Update(UpdateReason.SurroundingsChanged);
         }
@@ -66,21 +66,39 @@ public partial class Tw
         visual.SetValue(AttachHandlerRegisteredProperty, true);
     }
 
-    private static readonly string[] LogicalUtilityPrefixes = UtilityDescriptors.All
-        .Where(descriptor => descriptor.Edge is SpacingEdge.Start or SpacingEdge.End)
-        .Select(descriptor => descriptor.Prefix)
-        .Concat(["inset-s-", "inset-e-"])
+    /// <summary>
+    /// The start of every class for a left, right, start or end side, without the dash before the value. Without one, a
+    /// border has its default width.
+    /// </summary>
+    private static readonly string[] SideUtilities = UtilityDescriptors.All
+        .Where(static descriptor => IsSide(descriptor.Edge))
+        .Select(static descriptor => descriptor.Prefix)
+        .Concat(BorderWidthUtilityDescriptors.All
+            .Where(static descriptor => IsSide(descriptor.Edge))
+            .Select(static descriptor => descriptor.Prefix))
+        .Concat(CornerRadiusUtilityDescriptors.All
+            .Where(static descriptor => descriptor.Edge is not (CornerRadiusEdge.All or CornerRadiusEdge.Top or CornerRadiusEdge.Bottom))
+            .Select(static descriptor => descriptor.Prefix))
+        .Concat(["left", "right", "inset-s", "inset-e"])
+        .Select(static prefix => prefix.TrimEnd('-'))
         .ToArray();
 
-    private static bool ContainsLogicalUtilities(ClassToken[] tokens)
+    private static bool IsSide(SpacingEdge edge) =>
+        edge is SpacingEdge.Left or SpacingEdge.Right or SpacingEdge.Start or SpacingEdge.End;
+
+    private static bool ContainsSideUtilities(ClassToken[] tokens)
     {
         foreach (var (_, token, _) in tokens)
         {
-            var candidate = token.StartsWith("-", StringComparison.Ordinal) ? token[1..] : token;
+            var candidate = token.AsSpan(token.StartsWith('-') ? 1 : 0);
 
-            if (LogicalUtilityPrefixes.Any(prefix => candidate.StartsWith(prefix, StringComparison.Ordinal)))
+            foreach (var name in SideUtilities)
             {
-                return true;
+                if (candidate.StartsWith(name, StringComparison.Ordinal) &&
+                    (candidate.Length == name.Length || candidate[name.Length] == '-'))
+                {
+                    return true;
+                }
             }
         }
 

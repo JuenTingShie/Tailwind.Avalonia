@@ -161,7 +161,7 @@
 
         <docs:DocsSection
             Heading="Using logical properties"
-            Summary="Use border-s-&lt;number&gt;, border-e-&lt;number&gt;, border-bs-&lt;number&gt;, and border-be-&lt;number&gt; utilities to set the inline and block border width based on text direction. In LTR, s is on the left and e on the right; RTL swaps them.">
+            Summary="Use border-s-&lt;number&gt;, border-e-&lt;number&gt;, border-bs-&lt;number&gt;, and border-be-&lt;number&gt; utilities to set the inline and block border width based on text direction. In LTR, s is on the left and e on the right; RTL swaps them. border-l and border-r stay on the left and right.">
             <docs:DocsExample>
                 <Border
                     Classes="docs-inset"

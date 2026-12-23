@@ -157,6 +157,15 @@ Avalonia has no automatic margins, so these classes set the alignment and a marg
 - `ml-auto` pushes the element to the right and `mt-auto` to the bottom. `ms-auto` and `me-auto` follow FlowDirection.
 - They win over `self-*`, `justify-self-*` and the alignment of the `FlexPanel`. They have no effect in a `Canvas`.
 
+#### Right-to-left layouts
+
+Avalonia draws an element with `FlowDirection="RightToLeft"` mirrored. The classes for a side make up for that, so they end up where CSS puts them:
+
+- `pl-*`, `ml-*`, `border-l-*`, `rounded-l-*`, `rounded-tl-*`, `left-*` and their counterparts stay on the left or right of the screen. The property they set is the other one then: `pl-4` sets the right side of `Padding`.
+- `ps-*`, `ms-*`, `border-s-*`, `rounded-s-*`, `inset-s-*` and their counterparts follow the direction of the element.
+
+Other classes with a direction are still mirrored with the element or its parent: transforms (`translate-x-*`, `rotate-*`, `skew-*`, `origin-left`), gradients (`bg-linear-to-r`), the position of a background (`bg-left`), masks, `inset-shadow-[...]` and `drop-shadow-[...]` with a horizontal offset.
+
 ### Sizing
 
 | Utility         | Implemented | Notes                                                                                                                                                                                                                                                                                                                     |

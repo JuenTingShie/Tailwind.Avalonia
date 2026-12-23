@@ -334,7 +334,7 @@ public partial class Tw
                     hasCornerRadius = true;
                 }
 
-                var corners = ToPhysicalCorners(cornerRadiusUtility.Edge, element);
+                var corners = ToOwnCorners(cornerRadiusUtility.Edge, element);
                 cornerRadius = ApplyCornerRadiusEdge(cornerRadius, corners, cornerRadiusUtility.Pixels);
                 cornerRadiusParts = ApplyCornerRadiusEdge(cornerRadiusParts, corners, cornerRadiusUtility.Part);
                 continue;
@@ -820,12 +820,13 @@ public partial class Tw
 
         if (transitionState is { HasTransition: true } transition)
         {
+            var properties = transition.Properties.Select(name => OwnSideOf(element, name)).ToArray();
             var signature = (
-                string.Join(',', transition.Properties),
+                string.Join(',', properties),
                 transition.DurationMs,
                 transition.DelayMs,
                 transition.Easing);
-            values["Transitions"] = new DeferredValue(signature, () => BuildTransitions(element, transition));
+            values["Transitions"] = new DeferredValue(signature, () => BuildTransitions(element, transition, properties));
         }
 
         if (shadowState is { HasValue: true } shadow)
@@ -1215,11 +1216,7 @@ public partial class Tw
         AvaloniaObject element,
         bool isOutside = false)
     {
-        var isStartOnRight = edge is SpacingEdge.Start or SpacingEdge.End
-            && element is Visual visual
-            && IsInlineStartOnRight(visual, isOutside);
-
-        return edge switch
+        return ToOwnSide(edge, element, isOutside) switch
         {
             SpacingEdge.All => new Thickness(value),
             SpacingEdge.X => new Thickness(value, current.Top, value, current.Bottom),
@@ -1228,10 +1225,6 @@ public partial class Tw
             SpacingEdge.Right => new Thickness(current.Left, current.Top, value, current.Bottom),
             SpacingEdge.Bottom => new Thickness(current.Left, current.Top, current.Right, value),
             SpacingEdge.Left => new Thickness(value, current.Top, current.Right, current.Bottom),
-            SpacingEdge.Start when isStartOnRight => new Thickness(current.Left, current.Top, value, current.Bottom),
-            SpacingEdge.Start => new Thickness(value, current.Top, current.Right, current.Bottom),
-            SpacingEdge.End when isStartOnRight => new Thickness(value, current.Top, current.Right, current.Bottom),
-            SpacingEdge.End => new Thickness(current.Left, current.Top, value, current.Bottom),
             SpacingEdge.BlockStart => new Thickness(current.Left, value, current.Right, current.Bottom),
             SpacingEdge.BlockEnd => new Thickness(current.Left, current.Top, current.Right, value),
             _ => current,
@@ -1239,13 +1232,41 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Whether the inline start is the right side of a thickness. The start of a right-to-left element is on the right of
-    /// the screen, but Avalonia draws most right-to-left elements mirrored, which already puts the left side there.
+    /// Finds the side of a thickness that is drawn where a class wants it: left and right as the user sees them, start
+    /// and end by the flow direction. The other edges stay the same.
     /// </summary>
-    private static bool IsInlineStartOnRight(Visual visual, bool isOutside)
+    private static SpacingEdge ToOwnSide(SpacingEdge edge, AvaloniaObject element, bool isOutside)
     {
+        if (!IsSide(edge))
+        {
+            return edge;
+        }
+
+        var sides = element is Visual visual ? SidesOf(visual, isOutside) : default;
+
+        return edge switch
+        {
+            SpacingEdge.Left => sides.IsLeftOnRight ? SpacingEdge.Right : SpacingEdge.Left,
+            SpacingEdge.Right => sides.IsLeftOnRight ? SpacingEdge.Left : SpacingEdge.Right,
+            SpacingEdge.Start => sides.IsStartOnRight ? SpacingEdge.Right : SpacingEdge.Left,
+            _ => sides.IsStartOnRight ? SpacingEdge.Left : SpacingEdge.Right,
+        };
+    }
+
+    /// <summary>
+    /// Where the sides that the user sees are in the coordinates of Avalonia, which draws most right-to-left elements
+    /// mirrored: whether the left of the screen, and whether the start of a line of text, is the right side of a property.
+    /// </summary>
+    private readonly record struct Sides(bool IsLeftOnRight, bool IsStartOnRight);
+
+    /// <summary>
+    /// The sides inside an element, or outside it, where the coordinates are those of its parent.
+    /// </summary>
+    private static Sides SidesOf(Visual visual, bool isOutside)
+    {
+        var isMirrored = IsDrawnMirrored(isOutside ? visual.GetVisualParent() : visual);
         var isRightToLeft = Visual.GetFlowDirection(visual) == FlowDirection.RightToLeft;
-        return isRightToLeft != IsDrawnMirrored(isOutside ? visual.GetVisualParent() : visual);
+        return new Sides(isMirrored, isRightToLeft != isMirrored);
     }
 
     // Not the same as being right-to-left: a TextBlock, for example, is never mirrored. Avalonia only tells whether an
@@ -1263,16 +1284,25 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Finds the corners of a CornerRadius that a logical side or corner stands for.
+    /// Finds the corners of a CornerRadius that are drawn where a class wants them (see <see cref="ToOwnSide"/>).
     /// </summary>
-    private static CornerRadiusEdge ToPhysicalCorners(CornerRadiusEdge edge, AvaloniaObject element)
+    private static CornerRadiusEdge ToOwnCorners(CornerRadiusEdge edge, AvaloniaObject element)
     {
-        var isStartOnRight = edge >= CornerRadiusEdge.Start
-            && element is Visual visual
-            && IsInlineStartOnRight(visual, isOutside: false);
+        if (edge is CornerRadiusEdge.All or CornerRadiusEdge.Top or CornerRadiusEdge.Bottom)
+        {
+            return edge;
+        }
+
+        var (isLeftOnRight, isStartOnRight) = element is Visual visual ? SidesOf(visual, isOutside: false) : default;
 
         return edge switch
         {
+            CornerRadiusEdge.Left => isLeftOnRight ? CornerRadiusEdge.Right : CornerRadiusEdge.Left,
+            CornerRadiusEdge.Right => isLeftOnRight ? CornerRadiusEdge.Left : CornerRadiusEdge.Right,
+            CornerRadiusEdge.TopLeft => isLeftOnRight ? CornerRadiusEdge.TopRight : CornerRadiusEdge.TopLeft,
+            CornerRadiusEdge.TopRight => isLeftOnRight ? CornerRadiusEdge.TopLeft : CornerRadiusEdge.TopRight,
+            CornerRadiusEdge.BottomRight => isLeftOnRight ? CornerRadiusEdge.BottomLeft : CornerRadiusEdge.BottomRight,
+            CornerRadiusEdge.BottomLeft => isLeftOnRight ? CornerRadiusEdge.BottomRight : CornerRadiusEdge.BottomLeft,
             CornerRadiusEdge.Start => isStartOnRight ? CornerRadiusEdge.Right : CornerRadiusEdge.Left,
             CornerRadiusEdge.End => isStartOnRight ? CornerRadiusEdge.Left : CornerRadiusEdge.Right,
             CornerRadiusEdge.StartStart => isStartOnRight ? CornerRadiusEdge.TopRight : CornerRadiusEdge.TopLeft,

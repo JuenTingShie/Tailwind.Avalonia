@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
 - When several variants set the same thing, the same one now wins as in Tailwind's CSS:
   - A state wins over `dark:`. `hover:bg-red-500 dark:bg-black` is now red on hover in dark mode; it stayed black before. Add `dark:hover:bg-black` to keep it black.
   - Stacked states win over a single one. With `checked:hover:bg-red-500 active:bg-black`, a checked button that is pressed is now red; it was black before.
+- The classes for the left and right side stay on that side of the screen in right-to-left layouts, as in CSS: `pl-*`, `pr-*`, `ml-*`, `mr-*`, `border-l-*`, `border-r-*`, `rounded-l-*`, `rounded-r-*`, `rounded-tl-*` and the other corners, and `left-*` and `right-*` in a `Canvas`. They were on the opposite side, because Avalonia draws right-to-left elements mirrored. Use `ps-*`, `ms-*`, `border-s-*`, `rounded-s-*` and `inset-s-*` for a side that follows the direction. Code that swapped left and right to work around this must swap them back.
 
 ### Changed
 

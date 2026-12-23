@@ -82,13 +82,23 @@ public partial class Tw
         ("inset-y-", ["Canvas.Top", "Canvas.Bottom"]),
         ("inset-", ["Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom"]),
         ("top-", ["Canvas.Top"]),
-        ("right-", ["Canvas.Right"]),
+        ("right-", [CanvasScreenRight]),
         ("bottom-", ["Canvas.Bottom"]),
-        ("left-", ["Canvas.Left"]),
+        ("left-", [CanvasScreenLeft]),
     ];
 
     /// <summary>
-    /// The side of a canvas where a line of text starts. <see cref="PhysicalSideOf"/> turns it into a property.
+    /// The left side of a canvas as the user sees it. <see cref="OwnSideOf"/> turns it into a property.
+    /// </summary>
+    private const string CanvasScreenLeft = "Canvas.ScreenLeft";
+
+    /// <summary>
+    /// The right side of a canvas as the user sees it.
+    /// </summary>
+    private const string CanvasScreenRight = "Canvas.ScreenRight";
+
+    /// <summary>
+    /// The side of a canvas where a line of text starts.
     /// </summary>
     private const string CanvasInlineStart = "Canvas.InlineStart";
 
@@ -98,15 +108,19 @@ public partial class Tw
     private const string CanvasInlineEnd = "Canvas.InlineEnd";
 
     // An offset lies in the coordinates of the canvas, like a margin.
-    private static string PhysicalSideOf(AvaloniaObject element, string propertyName)
+    private static string OwnSideOf(AvaloniaObject element, string propertyName)
     {
-        if (propertyName is not (CanvasInlineStart or CanvasInlineEnd))
+        SpacingEdge? edge = propertyName switch
         {
-            return propertyName;
-        }
+            CanvasScreenLeft => SpacingEdge.Left,
+            CanvasScreenRight => SpacingEdge.Right,
+            CanvasInlineStart => SpacingEdge.Start,
+            CanvasInlineEnd => SpacingEdge.End,
+            _ => null,
+        };
 
-        var isStartOnRight = element is Visual visual && IsInlineStartOnRight(visual, isOutside: true);
-        var isStart = propertyName == CanvasInlineStart;
-        return isStart == isStartOnRight ? "Canvas.Right" : "Canvas.Left";
+        return edge is not { } side ? propertyName
+            : ToOwnSide(side, element, isOutside: true) == SpacingEdge.Left ? "Canvas.Left"
+            : "Canvas.Right";
     }
 }

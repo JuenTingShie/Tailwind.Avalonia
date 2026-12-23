@@ -107,6 +107,8 @@ public partial class Tw
         private readonly Dictionary<ChildStyler, ClassToken[]> _classesFromOthers = [];
 
         private ClassToken[] _tokens = [];
+        private bool _usesSides;
+        private (Sides Inside, Sides Outside) _sides;
         private ChildStyler? _childStyler;
         private bool _isReset;
         private MaskState _mask;
@@ -124,6 +126,11 @@ public partial class Tw
             new HashSet<(AvaloniaObject Element, AvaloniaProperty Property)>();
 
         public bool HasVariants => _tracker is not null;
+
+        /// <summary>
+        /// Whether a class such as pl-4 or ms-4 now belongs on another side of the element than when it was applied.
+        /// </summary>
+        public bool HasOtherSides => _usesSides && _sides != CurrentSides();
 
         /// <summary>
         /// The classes that this element looks at, sorted into layers.
@@ -439,6 +446,10 @@ public partial class Tw
             }
         }
 
+        private (Sides Inside, Sides Outside) CurrentSides() => element is Visual visual
+            ? (SidesOf(visual, isOutside: false), SidesOf(visual, isOutside: true))
+            : default;
+
         private void UpdateCore(UpdateReason reason)
         {
             var log = reason == UpdateReason.ClassesChanged;
@@ -450,8 +461,14 @@ public partial class Tw
                 var written = ParseClassList(GetClass(element), element as StyledElement);
                 _tokens = SortIntoLayers(
                     [.. _classesFromOthers.Values.SelectMany(static tokens => tokens), .. written.Where(static token => !token.Layer.IsForOthers)]);
+                _usesSides = ContainsSideUtilities(_tokens);
                 StyleOthers(written.Where(static token => token.Layer.IsForOthers).ToArray());
                 TrackConditions();
+            }
+
+            if (_usesSides)
+            {
+                _sides = CurrentSides();
             }
 
             if (reassert)

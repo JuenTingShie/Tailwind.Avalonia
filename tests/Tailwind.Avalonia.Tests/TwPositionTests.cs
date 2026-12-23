@@ -1,3 +1,4 @@
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Media;
 
@@ -45,6 +46,28 @@ public class TwPositionTests
 
         border.FlowDirection = FlowDirection.LeftToRight;
         Assert.Equal((16d, 8d), (Canvas.GetLeft(border), Canvas.GetRight(border)));
+    }
+
+    // A right-to-left canvas is drawn mirrored, so its left side on the screen is Canvas.Right.
+    [Theory]
+    [InlineData("transition-[left] left-4", "Left", "Right")]
+    [InlineData("transition-[right] right-4", "Right", "Left")]
+    public void Transition_Of_A_Side_Animates_The_Property_That_The_Side_Sets(string className, string normal, string mirrored)
+    {
+        var border = new Border();
+        var canvas = new Canvas { Children = { border } };
+        Tw.SetClass(border, className);
+        AssertSets(normal);
+
+        canvas.FlowDirection = FlowDirection.RightToLeft;
+        AssertSets(mirrored);
+
+        void AssertSets(string side)
+        {
+            Assert.Equal(side, Assert.IsAssignableFrom<TransitionBase>(Assert.Single(border.Transitions!)).Property!.Name);
+            Assert.Equal(side == "Left" ? 16 : double.NaN, border.GetBaseValue(Canvas.LeftProperty).GetValueOrDefault(double.NaN));
+            Assert.Equal(side == "Right" ? 16 : double.NaN, border.GetBaseValue(Canvas.RightProperty).GetValueOrDefault(double.NaN));
+        }
     }
 
     [Fact]
