@@ -9,62 +9,100 @@ namespace Tailwind.Avalonia;
 
 public partial class Tw
 {
-    // bg-[url(avares://...)] plus bg-cover / bg-contain / bg-auto, bg-repeat / bg-no-repeat and the bg-<position>
-    // keywords collect into one ImageBrush that replaces the element's Background (Avalonia has a single Background).
-    // Unset parts follow the CSS defaults: natural size, repeating, anchored top-left.
-    private sealed class BackgroundImageState
+    private const string BackgroundName = "Background";
+
+    private const string BackgroundSizingName = "BackgroundSizing";
+
+    /// <summary>
+    /// What draws the images of a background, so that they can be placed again when the size of the element changes.
+    /// </summary>
+    private static readonly AttachedProperty<BackgroundPainter?> BackgroundPainterProperty =
+        AvaloniaProperty.RegisterAttached<Tw, DrawingBrush, BackgroundPainter?>("BackgroundPainter");
+
+    private enum BackgroundSource
     {
-        public string? Url { get; set; }
-
-        public Stretch Stretch { get; set; } = Stretch.None;
-
-        public bool Repeat { get; set; } = true;
-
-        public AlignmentX AlignmentX { get; set; } = AlignmentX.Left;
-
-        public AlignmentY AlignmentY { get; set; } = AlignmentY.Top;
-
-        public bool IsUsable => Url is not null;
+        None,
+        Gradient,
+        Images,
     }
 
-    private static bool TryApplyBackgroundImageToken(string token, BackgroundImageState state)
+    /// <summary>
+    /// The box that the size and position of a background image refer to.
+    /// </summary>
+    private enum BackgroundOrigin
     {
-        if (token.StartsWith("bg-[url(", StringComparison.Ordinal) && token.EndsWith(")]", StringComparison.Ordinal))
+        /// <summary>
+        /// The part of the element that has a background, which Avalonia decides with BackgroundSizing.
+        /// </summary>
+        PaintedArea,
+        Border,
+        Padding,
+        Content,
+    }
+
+    // background-image is one CSS property: a gradient class, bg-[url(avares://...)] and bg-none replace each other. The
+    // result replaces the element's Background, because Avalonia has a single one for the color and the image. Unset
+    // parts follow the CSS defaults: natural size, repeating, anchored top left.
+    private sealed class BackgroundState
+    {
+        public BackgroundSource Source { get; set; }
+
+        public GradientState Gradient { get; } = new();
+
+        public ImageLayers Layers { get; set; } = ImageLayers.Default;
+
+        public BackgroundOrigin Origin { get; set; }
+    }
+
+    private static bool TryApplyBackgroundToken(string token, BackgroundState state)
+    {
+        if (TryApplyGradientStopToken(token, state.Gradient))
         {
-            var url = token["bg-[url(".Length..^2].Trim('\'', '"');
-
-            if (url.Length == 0)
-            {
-                return false;
-            }
-
-            state.Url = url;
             return true;
         }
 
-        if (token.Contains(':') || token.Contains('('))
+        if (TryApplyGradientShapeToken(token, state.Gradient))
+        {
+            state.Source = BackgroundSource.Gradient;
+            return true;
+        }
+
+        if (!TryStripPrefix(token, "bg-", out var name) || HasUnsupportedSyntax(token))
         {
             return false;
         }
 
-        switch (token)
+        if (name == "none")
         {
-            case "bg-auto": state.Stretch = Stretch.None; return true;
-            case "bg-cover": state.Stretch = Stretch.UniformToFill; return true;
-            case "bg-contain": state.Stretch = Stretch.Uniform; return true;
-            case "bg-repeat": state.Repeat = true; return true;
-            case "bg-no-repeat": state.Repeat = false; return true;
-            case "bg-center": state.AlignmentX = AlignmentX.Center; state.AlignmentY = AlignmentY.Center; return true;
-            case "bg-top": state.AlignmentX = AlignmentX.Center; state.AlignmentY = AlignmentY.Top; return true;
-            case "bg-bottom": state.AlignmentX = AlignmentX.Center; state.AlignmentY = AlignmentY.Bottom; return true;
-            case "bg-left": state.AlignmentX = AlignmentX.Left; state.AlignmentY = AlignmentY.Center; return true;
-            case "bg-right": state.AlignmentX = AlignmentX.Right; state.AlignmentY = AlignmentY.Center; return true;
-            case "bg-top-left": state.AlignmentX = AlignmentX.Left; state.AlignmentY = AlignmentY.Top; return true;
-            case "bg-top-right": state.AlignmentX = AlignmentX.Right; state.AlignmentY = AlignmentY.Top; return true;
-            case "bg-bottom-left": state.AlignmentX = AlignmentX.Left; state.AlignmentY = AlignmentY.Bottom; return true;
-            case "bg-bottom-right": state.AlignmentX = AlignmentX.Right; state.AlignmentY = AlignmentY.Bottom; return true;
-            default: return false;
+            state.Source = BackgroundSource.None;
+            return true;
         }
+
+        if (TryParseImages(name, out var images))
+        {
+            state.Layers = state.Layers with { Images = images };
+            state.Source = BackgroundSource.Images;
+            return true;
+        }
+
+        BackgroundOrigin? origin = name switch
+        {
+            "origin-border" => BackgroundOrigin.Border,
+            "origin-padding" => BackgroundOrigin.Padding,
+            "origin-content" => BackgroundOrigin.Content,
+            _ => null,
+        };
+
+        if (origin is { } box)
+        {
+            state.Origin = box;
+            return true;
+        }
+
+        var layers = state.Layers;
+        var isPlacement = TryApplyImagePlacement(name, ref layers);
+        state.Layers = layers;
+        return isPlacement;
     }
 
     /// <summary>
@@ -82,28 +120,181 @@ public partial class Tw
         return sizing is not null || token == "bg-clip-text";
     }
 
-    private static IBrush? TryBuildImageBrush(AvaloniaObject element, BackgroundImageState state)
+    /// <summary>
+    /// Creates the value for a background image, or returns null when no class sets one. An image that cannot be loaded
+    /// leaves a gradient of other classes or the <paramref name="color"/> visible.
+    /// </summary>
+    private static DeferredValue? CreateBackgroundValue(AvaloniaObject element, BackgroundState state, IBrush? color)
     {
-        if (!TryLoadImage(element, state.Url, "background", out var bitmap))
+        var gradient = state.Gradient.ToGradient();
+        var placement = state.Layers with { Images = new ValueList<CssImage>() };
+
+        if (state.Source == BackgroundSource.Images)
+        {
+            var layers = state.Layers;
+            return new DeferredValue(
+                (layers, state.Origin, gradient, SignatureOf(color)),
+                () => BuildBackgroundImages(element, layers, state.Origin) ?? BuildGradient() ?? color);
+        }
+
+        return state.Source == BackgroundSource.Gradient && gradient is not null
+            ? new DeferredValue((gradient, placement, state.Origin), BuildGradient)
+            : null;
+
+        IBrush? BuildGradient() => gradient is null
+            ? null
+            : BuildBackgroundImages(element, state.Layers with { Images = new ValueList<CssImage>(gradient) }, state.Origin);
+    }
+
+    private static IBrush? BuildBackgroundImages(AvaloniaObject element, ImageLayers layers, BackgroundOrigin origin)
+    {
+        var bitmaps = new Bitmap?[layers.Images.Count];
+        var isEmpty = true;
+
+        for (var i = 0; i < bitmaps.Length; i++)
+        {
+            isEmpty &= layers.Images[i] is ImageUrl { Url: var url } && !TryLoadImage(element, url, "background", out bitmaps[i]);
+        }
+
+        if (isEmpty)
         {
             return null;
         }
 
+        if (TryBuildPlainBrush(layers, origin, bitmaps, SizeOf(element)) is { } plain)
+        {
+            return plain;
+        }
+
+        var painter = new BackgroundPainter(element, layers, origin, bitmaps);
+        var brush = new DrawingBrush { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
+        brush.SetValue(BackgroundPainterProperty, painter);
+        painter.Paint(brush);
+        return brush;
+    }
+
+    /// <summary>
+    /// Creates a brush of Avalonia itself when that can place the image. It needs no update when the element is resized.
+    /// </summary>
+    private static IBrush? TryBuildPlainBrush(ImageLayers layers, BackgroundOrigin origin, Bitmap?[] bitmaps, Size size)
+    {
+        if (layers.Images.Count > 1 || origin != BackgroundOrigin.PaintedArea || !layers.SizeOf(0).IsKeyword)
+        {
+            return null;
+        }
+
+        if (layers.Images[0] is CssGradient gradient)
+        {
+            return BuildGradientBrush(gradient, size);
+        }
+
+        var fit = layers.SizeOf(0).Fit;
+        var isRepeated = (layers.RepeatX, layers.RepeatY) != (ImageRepeat.None, ImageRepeat.None);
+        var position = layers.PositionOf(0);
+
+        if (AlignmentOf(position.X) is not { } horizontal ||
+            AlignmentOf(position.Y) is not { } vertical ||
+            (isRepeated && fit != ImageFit.Cover && (fit, position, layers.RepeatX, layers.RepeatY) !=
+                (ImageFit.Auto, default, ImageRepeat.Repeat, ImageRepeat.Repeat)))
+        {
+            return null;
+        }
+
+        var bitmap = bitmaps[0]!;
         var brush = new ImageBrush(bitmap)
         {
-            Stretch = state.Stretch,
-            AlignmentX = state.AlignmentX,
-            AlignmentY = state.AlignmentY,
+            Stretch = fit switch
+            {
+                ImageFit.Cover => Stretch.UniformToFill,
+                ImageFit.Contain => Stretch.Uniform,
+                _ => Stretch.None,
+            },
+            AlignmentX = (AlignmentX)horizontal,
+            AlignmentY = (AlignmentY)vertical,
         };
 
-        // Tiling only makes sense at the image's natural size; a stretched image already fills the element.
-        if (state.Repeat && state.Stretch == Stretch.None)
+        if (isRepeated && fit == ImageFit.Auto)
         {
             brush.TileMode = TileMode.Tile;
-            brush.DestinationRect = new RelativeRect(0, 0, bitmap.Size.Width, bitmap.Size.Height, RelativeUnit.Absolute);
+            brush.DestinationRect = new RelativeRect(new Rect(bitmap.Size), RelativeUnit.Absolute);
         }
 
         return brush;
+
+        // Start, center and end have the same numbers for both axes.
+        static int? AlignmentOf(CssLength length) => length switch
+        {
+            { Pixels: not 0 } => null,
+            { Fraction: 0 } => (int)AlignmentX.Left,
+            { Fraction: 0.5 } => (int)AlignmentX.Center,
+            { Fraction: 1 } => (int)AlignmentX.Right,
+            _ => null,
+        };
+    }
+
+    private static Size SizeOf(AvaloniaObject element) => element.GetValue(Visual.BoundsProperty).Size;
+
+    /// <summary>
+    /// Draws background images that Avalonia's own brushes cannot place.
+    /// </summary>
+    private sealed class BackgroundPainter(
+        AvaloniaObject element,
+        ImageLayers layers,
+        BackgroundOrigin origin,
+        Bitmap?[] bitmaps)
+    {
+        private (Rect Area, Rect Canvas)? _painted;
+
+        public void Paint(DrawingBrush brush)
+        {
+            var box = new Rect(SizeOf(element));
+
+            // Nothing is drawn before layout, so any size will do until then.
+            if (box.Width <= 0 || box.Height <= 0)
+            {
+                box = new Rect(0, 0, 1, 1);
+            }
+
+            var border = ValueOf<Thickness>("BorderThickness");
+            var canvas = ValueOf<BackgroundSizing>(BackgroundSizingName) switch
+            {
+                BackgroundSizing.OuterBorderEdge => box,
+                BackgroundSizing.InnerBorderEdge => box.Deflate(border),
+                _ => box.Deflate(border * 0.5),
+            };
+            var area = origin switch
+            {
+                BackgroundOrigin.Border => box,
+                BackgroundOrigin.Padding => box.Deflate(border),
+                BackgroundOrigin.Content => box.Deflate(border + ValueOf<Thickness>("Padding")),
+                _ => canvas,
+            };
+
+            if (_painted == (area, canvas))
+            {
+                return;
+            }
+
+            _painted = (area, canvas);
+            var drawings = new DrawingGroup();
+
+            // The first image is in front, and what is drawn last covers the rest.
+            for (var i = layers.Images.Count - 1; i >= 0; i--)
+            {
+                if ((layers.Images[i] is CssGradient || bitmaps[i] is not null) &&
+                    DrawImage(layers.Images[i], bitmaps[i], layers, i, area, canvas) is { } drawing)
+                {
+                    drawings.Children.Add(drawing);
+                }
+            }
+
+            brush.SourceRect = new RelativeRect(canvas, RelativeUnit.Absolute);
+            brush.Drawing = drawings;
+        }
+
+        private T ValueOf<T>(string propertyName)
+            where T : struct =>
+            FindKeywordProperty(element.GetType(), propertyName) is { } property && element.GetValue(property) is T value ? value : default;
     }
 
     /// <summary>

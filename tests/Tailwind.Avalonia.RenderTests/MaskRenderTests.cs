@@ -212,6 +212,74 @@ public class MaskRenderTests
         Assert.Equal(Enumerable.Range(0, Height).Where(static y => y % 20 < 15), VisibleRows(alongY, 95));
     });
 
+    [Theory]
+    [InlineData("mask-linear-[90deg,black_50%,transparent_50%]")]
+    [InlineData("mask-linear-[to_right,black_100px,transparent_100px]")]
+    [InlineData("mask-[linear-gradient(90deg,black_50%,transparent_50%)]")]
+    [InlineData("mask-linear-45 mask-linear-[90deg,black_50%,transparent_50%]")]
+    [InlineData("mask-[linear-gradient(black,black)] mask-size-[50%_100%] mask-no-repeat")]
+    // The images of one class add up, and mask-intersect changes that.
+    [InlineData("mask-[linear-gradient(black,black),linear-gradient(black,black)] mask-size-[20%_100%,50%_100%] mask-no-repeat")]
+    [InlineData("mask-[linear-gradient(90deg,black_50%,transparent_50%),linear-gradient(black,black)] mask-intersect")]
+    public void Left_Half_Is_Visible(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        Assert.Equal(Enumerable.Range(0, 100), VisibleColumns(RenderMask(classes), 50));
+    });
+
+    [Fact]
+    public void Gradients_In_Brackets_Fade() => RenderPlatformFixture.Run(() =>
+    {
+        AssertAlpha(0.5, RenderMask("mask-linear-[90deg,black,transparent]"), 100, 50);
+        AssertAlpha(0.5, RenderMask("mask-radial-[circle_40px,black,transparent]"), 120, 50);
+        AssertAlpha(0.5, RenderMask("mask-conic-[black,transparent]"), 100, 75);
+    });
+
+    // Tailwind has a layer for every gradient, and those that no class sets show everything.
+    [Fact]
+    public void Added_Gradients_Only_Hide_What_No_Layer_Shows() => RenderPlatformFixture.Run(() =>
+    {
+        const string Quarter = "mask-r-from-50% mask-r-to-50% ";
+
+        AssertAlpha(0, RenderMask(Quarter), 150, 50);
+        AssertAlpha(1, RenderMask(Quarter + "mask-add"), 150, 50);
+        AssertAlpha(0, RenderMask(Quarter + "mask-add mask-intersect"), 150, 50);
+
+        var all = RenderMask(
+            "mask-add mask-linear-90 mask-linear-from-50% mask-linear-to-50% mask-conic-from-50% mask-conic-to-50% " +
+            "mask-circle mask-radial-[10px] mask-radial-at-[20px_20px] mask-radial-from-100%");
+
+        AssertAlpha(1, all, 50, 80);
+        AssertAlpha(1, all, 150, 80);
+    });
+
+    [Fact]
+    public void Added_Gradients_Hide_What_All_Of_Them_Hide() => RenderPlatformFixture.Run(() =>
+    {
+        // Left half, right half and a dot in the middle of the left one.
+        var frame = RenderMask(
+            "mask-add mask-linear-90 mask-linear-from-25% mask-linear-to-25% mask-conic-from-50% mask-conic-to-50% " +
+            "mask-circle mask-radial-[10px] mask-radial-at-[75px_50px] mask-radial-from-100%");
+
+        AssertAlpha(1, frame, 25, 50);
+        AssertAlpha(1, frame, 150, 50);
+        AssertAlpha(1, frame, 75, 50);
+        AssertAlpha(0, frame, 60, 20);
+        AssertAlpha(0, frame, 90, 80);
+    });
+
+    [Fact]
+    public void Image_Repeats_With_Space_Or_Rounded() => RenderPlatformFixture.Run(() =>
+    {
+        // Three tiles of 60 fit into 200 with 10 between them, or are stretched to 66.7.
+        var spaced = RenderMask(Image + "mask-size-[60px_40px] mask-repeat-space");
+        var rounded = RenderMask(Image + "mask-size-[60px_40px] mask-repeat-round");
+
+        Assert.Equal(Enumerable.Range(0, Width).Where(static x => x % 70 < 30), VisibleColumns(spaced, 5));
+        AssertAlpha(0, rounded, 64, 5);
+        AssertAlpha(1, rounded, 69, 5);
+        AssertAlpha(0, rounded, 198, 5);
+    });
+
     [Fact]
     public void Missing_Image_Leaves_The_Element_Visible() => RenderPlatformFixture.Run(() =>
     {
