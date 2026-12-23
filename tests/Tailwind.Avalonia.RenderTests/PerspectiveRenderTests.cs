@@ -37,4 +37,39 @@ public class PerspectiveRenderTests
         ColorAssert.Near("#ffffff", frame[97, 100]);
         ColorAssert.Near("#ffffff", frame[103, 100]);
     });
+
+    [Fact]
+    public void Draws_A_Child_Larger_When_It_Is_Closer() => RenderPlatformFixture.Run(() =>
+    {
+        // 100px closer to a viewer at 300px, the box covers 25 to 175 instead of 50 to 150.
+        var frame = Render("perspective-near", "translate-z-25");
+
+        ColorAssert.Near("#ff0000", frame[30, 30]);
+        ColorAssert.Near("#ff0000", frame[170, 170]);
+        ColorAssert.Near("#ffffff", frame[20, 100]);
+    });
+
+    [Theory]
+    [InlineData("translate-z-75")]
+    [InlineData("translate-z-100")]
+    public void Draws_Nothing_At_Or_Behind_The_Viewer(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = Render("perspective-near", classes);
+
+        ColorAssert.Near("#ffffff", frame[100, 100]);
+        ColorAssert.Near("#ffffff", frame[10, 10]);
+    });
+
+    // The left part of the box is behind the viewer and the rest reaches far beyond the left edge of the window.
+    [Theory]
+    [InlineData("rotate-y-60 translate-z-20", 20, 150)]
+    // Here the center of the box is behind the viewer too.
+    [InlineData("rotate-y-60 translate-z-30 -translate-x-7.5", 40, 120)]
+    public void Draws_The_Part_In_Front_Of_The_Viewer(string classes, int inside, int outside) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = Render("perspective-dramatic", classes);
+
+        ColorAssert.Near("#ff0000", frame[inside, 100]);
+        ColorAssert.Near("#ffffff", frame[outside, 100]);
+    });
 }

@@ -281,7 +281,7 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 | transition-property        |     ✅      | `transition`, `transition-all` / `colors` / `opacity` / `shadow` / `transform` / `none`. **Not yet:** `transition-[<value>]`                                   |
 | transition-behavior        |             | Not applicable: Avalonia transitions have no discrete-behavior mode                                                                                            |
 | transition-duration        |     ✅      | `duration-<ms>` and `duration-[<time>]`. **Not yet:** `duration-initial`                                                                                       |
-| transition-timing-function |     ✅      | `ease-linear` / `in` / `out` / `in-out`, `ease-[<value>]` with `cubic-bezier()`, `steps()` or a keyword. **Not yet:** `ease-initial`, `linear()`               |
+| transition-timing-function |     ✅      | `ease-linear` / `in` / `out` / `in-out`, `ease-[<value>]` with `cubic-bezier()`, `linear()`, `steps()` or a keyword. **Not yet:** `ease-initial`               |
 | transition-delay           |     ✅      | `delay-<ms>` and `delay-[<time>]`                                                                                                                              |
 | animation                  |     ✅      | `animate-spin` / `ping` / `pulse` / `bounce` / `none`, tuned with `duration-*`, `delay-*`, `ease-*`. **No equivalent:** `animate-[<value>]` (no CSS keyframes) |
 
@@ -290,15 +290,15 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 | Utility             | Implemented | Notes                                                                                                                                                                                                  |
 | ------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | backface-visibility |             | **No equivalent**                                                                                                                                                                                      |
-| perspective         |     ✅      | `perspective-dramatic` / `near` / `normal` / `midrange` / `distant` / `none`, `perspective-[<px>]`. Applies to the children in AXAML that have `rotate-x-*` or `rotate-y-*`                            |
+| perspective         |     ✅      | `perspective-dramatic` / `near` / `normal` / `midrange` / `distant` / `none`, `perspective-[<px>]`. Applies to the children in AXAML that are rotated or moved in 3D                                   |
 | perspective-origin  |     ✅      | Named positions, and two percentages, keywords or lengths in brackets                                                                                                                                  |
-| rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn. `rotate-x-*` and `rotate-y-*` are flat unless the parent has `perspective-*`, as in CSS. **Not yet:** a 3D axis (`rotate-[x_45deg]`)         |
-| scale               |     ✅      | `scale-*`, `scale-x-*`, `scale-y-*`, also negative. **Not yet:** `scale-none`, percentages in brackets, `scale-z-*`, `scale-3d`                                                                        |
+| rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn. `rotate-x-*`, `rotate-y-*` and an axis (`rotate-[x_45deg]`) are flat unless the parent has `perspective-*`, as in CSS                        |
+| scale               |     ✅      | `scale-*`, `scale-x-*`, `scale-y-*`, also negative. `scale-z-*` and `scale-3d` scale the depth of a 3D rotation. **Not yet:** `scale-none`, percentages in brackets                                    |
 | skew                |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn                                                                                                                                               |
 | transform           |     ✅      | `transform-none` only; transforms come from rotate/scale/skew/translate. **Not yet:** `transform-[<value>]`. **No equivalent:** `transform-gpu`, `transform-cpu`                                       |
 | transform-origin    |     ✅      | Named positions, and two percentages, keywords or lengths in brackets (`origin-[33%_75%]`). **No equivalent:** a length with a percentage or keyword (RelativePoint has one unit)                      |
 | transform-style     |             | **No equivalent:** elements do not share a 3D space                                                                                                                                                    |
-| translate           |     ✅      | Spacing scale and arbitrary lengths, also negative. **Not yet:** `translate-none`, `translate-z-*`; fractions (`translate-x-1/2`), `full` and percentages, which need size tracking                    |
+| translate           |     ✅      | Spacing scale and arbitrary lengths, also negative. `translate-z-*` needs a perspective. **Not yet:** `translate-none`; fractions (`translate-x-1/2`), `full` and percentages, which need size tracking |
 | zoom                |             | **No equivalent:** use Viewbox or LayoutTransformControl                                                                                                                                               |
 
 ### Interactivity

@@ -152,7 +152,7 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Keeps a 3D rotation in line with the perspective of the parent.
+        /// Keeps a 3D transform in line with the perspective of the parent.
         /// </summary>
         private void WatchPerspective()
         {
