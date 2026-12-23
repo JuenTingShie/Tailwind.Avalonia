@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- Named widths from Tailwind's container scale, `3xs` (256px) to `7xl` (1280px): `w-md`, `min-w-xs`, `max-w-2xl`, and the same for `inline-*`, `min-inline-*` and `max-inline-*`. Tailwind has none for heights or `size-*`.
+
 ## 12.0.0 — 2026-12-23
 
 ### Breaking

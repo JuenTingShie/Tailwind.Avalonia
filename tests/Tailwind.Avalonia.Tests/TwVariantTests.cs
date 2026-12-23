@@ -61,6 +61,7 @@ public class TwVariantTests
         { "w-10", typeof(Border), "Width" },
         { "min-w-10", typeof(Border), "MinWidth" },
         { "max-w-10", typeof(Border), "MaxWidth" },
+        { "max-w-md", typeof(Border), "MaxWidth" },
         { "h-10", typeof(Border), "Height" },
         { "min-h-10", typeof(Border), "MinHeight" },
         { "max-h-10", typeof(Border), "MaxHeight" },
