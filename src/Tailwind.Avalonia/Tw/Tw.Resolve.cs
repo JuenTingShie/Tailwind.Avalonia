@@ -574,7 +574,11 @@ public partial class Tw
                 {
                     var assignment = ForElement(element, token, keywordAssignment);
 
-                    if (assignment.Value is RelativeLength relative)
+                    if (assignment.Value == PreferredTheme)
+                    {
+                        values[assignment.PropertyName] = surroundings.ApplicationTheme();
+                    }
+                    else if (assignment.Value is RelativeLength relative)
                     {
                         values[assignment.PropertyName] = Measure(assignment.PropertyName, relative);
                     }
@@ -799,11 +803,7 @@ public partial class Tw
         if (transitionState is { HasTransition: true } transition)
         {
             var signature = (
-                transition.None,
-                transition.Colors,
-                transition.Opacity,
-                transition.Transform,
-                transition.Shadow,
+                string.Join(',', transition.Properties),
                 transition.DurationMs,
                 transition.DelayMs,
                 transition.Easing);
@@ -907,6 +907,9 @@ public partial class Tw
                     TranslateY = TranslationOf(TranslateYName, transform.TranslateY, transform.PartY),
                     PartX = 0,
                     PartY = 0,
+                    Functions = transform.Functions is { } functions
+                        ? new ValueList<TransformFunction>([.. functions.Select(ResolvePercentages)])
+                        : null,
                 });
             }
 
@@ -1015,6 +1018,12 @@ public partial class Tw
 
         double TranslationOf(string name, double pixels, double part) =>
             part == 0 ? pixels : Measure(name, new RelativeLength(part, RelativeTo.Element));
+
+        TransformFunction ResolvePercentages(TransformFunction function) => function is TranslateFunction { IsRelative: true } translation
+            ? translation.Resolve(new Size(
+                Measure(TranslateXName, new RelativeLength(1, RelativeTo.Element)),
+                Measure(TranslateYName, new RelativeLength(1, RelativeTo.Element))))
+            : function;
 
         void ReportUnsupported(string utility)
         {

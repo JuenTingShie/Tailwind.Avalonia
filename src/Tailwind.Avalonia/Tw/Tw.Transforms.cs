@@ -44,12 +44,7 @@ public partial class Tw
         /// </summary>
         public bool ScalesDepth { get; set; }
 
-        public double RotateDegrees { get; set; }
-
-        /// <summary>
-        /// The axis of <see cref="RotateDegrees"/>. An axis that points straight at the viewer is always this default one.
-        /// </summary>
-        public Vector3D RotateAxis { get; set; } = AxisZ;
+        public AxisRotation Rotation { get; set; } = AxisRotation.None;
 
         public double RotateXDegrees { get; set; }
 
@@ -61,6 +56,12 @@ public partial class Tw
 
         public double SkewYDegrees { get; set; }
 
+        /// <summary>
+        /// The value of transform-none or transform-[...], which stands in for rotate-x-*, rotate-y-*, rotate-z-* and
+        /// skew-*. All of them set the CSS transform property, so the last one counts. Null when that is not this one.
+        /// </summary>
+        public ValueList<TransformFunction>? Functions { get; set; }
+
         public RelativePoint? Origin { get; set; }
 
         /// <summary>
@@ -71,8 +72,36 @@ public partial class Tw
         /// <summary>
         /// Whether the element leaves the plane of its parent, which is when a perspective makes a difference.
         /// </summary>
-        public bool Is3D =>
-            RotateXDegrees != 0 || RotateYDegrees != 0 || TranslateZ != 0 || (RotateDegrees != 0 && RotateAxis != AxisZ);
+        public bool Is3D => TranslateZ != 0 || Rotation.LeavesPlane || OwnFunctions.Any(static function => function.LeavesPlane);
+
+        /// <summary>
+        /// The CSS transform property. The first function is the outermost one.
+        /// </summary>
+        public IReadOnlyList<TransformFunction> OwnFunctions => Functions ?? (IReadOnlyList<TransformFunction>)
+        [
+            new RotateFunction(new AxisRotation(AxisX, RotateXDegrees)),
+            new RotateFunction(new AxisRotation(AxisY, RotateYDegrees)),
+            new RotateFunction(new AxisRotation(AxisZ, RotateZDegrees)),
+            new SkewFunction(SkewXDegrees, SkewYDegrees),
+        ];
+    }
+
+    /// <summary>
+    /// A rotation around an axis of length 1. An axis that points straight at the viewer is always <see cref="AxisZ"/>.
+    /// </summary>
+    private readonly record struct AxisRotation(Vector3D Axis, double Degrees)
+    {
+        public static AxisRotation None { get; } = new(new Vector3D(0, 0, 1), 0);
+
+        public bool LeavesPlane => Degrees != 0 && Axis != AxisZ;
+
+        /// <summary>
+        /// The rotation around a direction of any length. Seen from behind, the element turns the other way. A direction
+        /// of only zeros does not turn it at all.
+        /// </summary>
+        public static AxisRotation Around(Vector3D direction, double degrees) => direction is { X: 0, Y: 0 }
+            ? new AxisRotation(AxisZ, degrees * Math.Sign(direction.Z))
+            : new AxisRotation(Vector3D.Normalize(direction), degrees);
     }
 
     private static readonly Vector3D AxisX = new(1, 0, 0);
@@ -83,6 +112,14 @@ public partial class Tw
 
     private static bool TryApplyTransformToken(string token, TransformState state)
     {
+        if (TryStripPrefix(token, "transform-", out var list))
+        {
+            if (!TryParseTransformFunctions(list, out var functions)) { return false; }
+            state.Functions = functions;
+            state.HasTransform = true;
+            return true;
+        }
+
         if (token.Contains(':') || token.Contains('('))
         {
             return false;
@@ -120,6 +157,11 @@ public partial class Tw
             if (!TryParseTranslate(value, sign, out var pixels, out var part) || part != 0) { return false; }
             state.TranslateZ = pixels;
         }
+        else if (token == "translate-none")
+        {
+            state.TranslateX = state.TranslateY = state.TranslateZ = 0;
+            state.PartX = state.PartY = 0;
+        }
         else if (TryStripPrefix(name, "translate-", out value))
         {
             if (!TryParseTranslate(value, sign, out var pixels, out var part)) { return false; }
@@ -128,33 +170,34 @@ public partial class Tw
         }
         else if (token == "rotate-none")
         {
-            state.RotateDegrees = 0;
+            state.Rotation = AxisRotation.None;
         }
         else if (TryStripPrefix(name, "rotate-x-", out value))
         {
             if (!TryParseDegrees(value, out var degrees)) { return false; }
             state.RotateXDegrees = sign * degrees;
+            state.Functions = null;
         }
         else if (TryStripPrefix(name, "rotate-y-", out value))
         {
             if (!TryParseDegrees(value, out var degrees)) { return false; }
             state.RotateYDegrees = sign * degrees;
+            state.Functions = null;
         }
         else if (TryStripPrefix(name, "rotate-z-", out value))
         {
             if (!TryParseDegrees(value, out var degrees)) { return false; }
             state.RotateZDegrees = sign * degrees;
+            state.Functions = null;
         }
-        else if (!negative && TryStripPrefix(name, "rotate-", out value) && TryParseAxisRotation(value, out var axis, out var angle))
+        else if (!negative && TryStripPrefix(name, "rotate-", out value) && TryParseAxisRotation(value, out var rotation))
         {
-            state.RotateDegrees = angle;
-            state.RotateAxis = axis;
+            state.Rotation = rotation;
         }
         else if (TryStripPrefix(name, "rotate-", out value))
         {
             if (!TryParseDegrees(value, out var degrees)) { return false; }
-            state.RotateDegrees = sign * degrees;
-            state.RotateAxis = AxisZ;
+            state.Rotation = new AxisRotation(AxisZ, sign * degrees);
         }
         else if (TryStripPrefix(name, "scale-x-", out value))
         {
@@ -176,6 +219,16 @@ public partial class Tw
         {
             state.ScalesDepth = true;
         }
+        else if (token == "scale-none")
+        {
+            state.ScaleX = state.ScaleY = state.ScaleZ = 1;
+            state.ScalesDepth = false;
+        }
+        else if (!negative && TryStripPrefix(name, "scale-", out value) && TryParseScaleList(value, out var factors))
+        {
+            (state.ScaleX, state.ScaleY, state.ScaleZ) = (factors[0], factors[1], factors is [_, _, var depth] ? depth : 1);
+            state.ScalesDepth = factors.Length == 3;
+        }
         else if (TryStripPrefix(name, "scale-", out value))
         {
             if (!TryParseScale(value, out var factor)) { return false; }
@@ -187,17 +240,20 @@ public partial class Tw
         {
             if (!TryParseDegrees(value, out var degrees)) { return false; }
             state.SkewXDegrees = sign * degrees;
+            state.Functions = null;
         }
         else if (TryStripPrefix(name, "skew-y-", out value))
         {
             if (!TryParseDegrees(value, out var degrees)) { return false; }
             state.SkewYDegrees = sign * degrees;
+            state.Functions = null;
         }
         else if (TryStripPrefix(name, "skew-", out value))
         {
             if (!TryParseDegrees(value, out var degrees)) { return false; }
             state.SkewXDegrees = sign * degrees;
             state.SkewYDegrees = sign * degrees;
+            state.Functions = null;
         }
         else
         {
@@ -280,10 +336,9 @@ public partial class Tw
 
     // An axis and an angle, in either order: x_45deg, 45deg_y or the direction 1_1_0_45deg. Unlike TryParseDegrees, the angle
     // needs its unit, which is what tells it from the numbers of the direction.
-    private static bool TryParseAxisRotation(string value, out Vector3D axis, out double degrees)
+    private static bool TryParseAxisRotation(string value, out AxisRotation rotation)
     {
-        axis = AxisZ;
-        degrees = 0;
+        rotation = default;
 
         if (!TryUnwrapArbitrary(value, out var content) ||
             content.Split('_', StringSplitOptions.RemoveEmptyEntries) is not { Length: 2 or 4 } parts)
@@ -295,54 +350,33 @@ public partial class Tw
         var angle = isAngleFirst ? parts[0] : parts[^1];
         var direction = isAngleFirst ? parts[1..] : parts[..^1];
 
-        if (!char.IsLetter(angle[^1]) || !TryParseDegrees($"[{angle}]", out degrees))
+        if (!char.IsLetter(angle[^1]) || !TryParseDegrees($"[{angle}]", out var degrees))
         {
             return false;
         }
 
-        switch (direction)
+        Vector3D? axis = direction switch
         {
-            case ["x"]:
-                axis = AxisX;
-                return true;
-
-            case ["y"]:
-                axis = AxisY;
-                return true;
-
-            case ["z"]:
-                return true;
-
-            case [var first, var second, var third]
+            ["x"] => AxisX,
+            ["y"] => AxisY,
+            ["z"] => AxisZ,
+            [var first, var second, var third]
                 when TryParseSignedNumber(first, out var x) &&
                      TryParseSignedNumber(second, out var y) &&
-                     TryParseSignedNumber(third, out var z):
-                if (x == 0 && y == 0)
-                {
-                    // Seen from behind, the element turns the other way. A direction of only zeros does not turn it at all.
-                    degrees *= Math.Sign(z);
-                }
-                else
-                {
-                    axis = Vector3D.Normalize(new Vector3D(x, y, z));
-                }
+                     TryParseSignedNumber(third, out var z) => new Vector3D(x, y, z),
+            _ => null,
+        };
 
-                return true;
-
-            default:
-                return false;
-        }
+        rotation = axis is { } known ? AxisRotation.Around(known, degrees) : default;
+        return axis is not null;
     }
 
-    // Scale: a bare percentage (scale-150 = 1.5) or an arbitrary multiplier such as scale-[1.25].
+    // Scale: a bare percentage (scale-150 = 1.5), or an arbitrary multiplier or percentage such as scale-[1.25] or scale-[125%].
     private static bool TryParseScale(string value, out double factor)
     {
         if (TryUnwrapArbitrary(value, out var inner))
         {
-            var isNegative = inner.StartsWith('-');
-            var ok = TryParseNumber(isNegative ? inner[1..] : inner, out factor);
-            factor = isNegative ? -factor : factor;
-            return ok;
+            return TryParseScaleFactor(inner, out factor);
         }
 
         if (TryParseNumber(value, out var percent))
@@ -353,6 +387,42 @@ public partial class Tw
 
         factor = default;
         return false;
+    }
+
+    /// <summary>
+    /// Parses a factor as CSS writes it: a number or a percentage, which can be negative.
+    /// </summary>
+    private static bool TryParseScaleFactor(string text, out double factor)
+    {
+        var isPercentage = text.EndsWith('%');
+        var isNegative = text.StartsWith('-');
+        var isValid = TryParseNumber(text[(isNegative ? 1 : 0)..(isPercentage ? ^1 : ^0)], out factor);
+        factor = (isNegative ? -factor : factor) / (isPercentage ? 100 : 1);
+        return isValid;
+    }
+
+    // scale-[1.2_80%] has a factor for each axis, and scale-[1.2_80%_2] one for the depth as well.
+    private static bool TryParseScaleList(string value, out double[] factors)
+    {
+        factors = [];
+
+        if (!TryUnwrapArbitrary(value, out var content) ||
+            content.Split('_', StringSplitOptions.RemoveEmptyEntries) is not { Length: 2 or 3 } parts)
+        {
+            return false;
+        }
+
+        factors = new double[parts.Length];
+
+        for (var index = 0; index < parts.Length; index++)
+        {
+            if (!TryParseScaleFactor(parts[index], out factors[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // A position name, or in brackets two percentages, keywords or lengths with `_` standing for a space. RelativePoint has
@@ -415,7 +485,7 @@ public partial class Tw
 
     private static TransformOperations BuildTransform(TransformState state)
     {
-        var transform = state.Is3D ? Build3DTransform(state) : BuildFlatTransform(state);
+        var transform = state.Is3D || state.Functions is { Count: > 0 } ? BuildMatrixTransform(state) : BuildFlatTransform(state);
         TransformSources.Add(transform, state);
         return transform;
     }
@@ -426,12 +496,14 @@ public partial class Tw
 
         // CSS applies translate outermost, then rotate, then scale. Avalonia multiplies operations for row vectors,
         // so they are appended in the reverse order to get the same result (a translation is not rotated or scaled).
-        if (state.SkewXDegrees != 0 || state.SkewYDegrees != 0)
+        var hasOwn = state.Functions is null;
+
+        if (hasOwn && (state.SkewXDegrees != 0 || state.SkewYDegrees != 0))
         {
             builder.AppendSkew(state.SkewXDegrees * Math.PI / 180, state.SkewYDegrees * Math.PI / 180);
         }
 
-        if (state.RotateZDegrees != 0)
+        if (hasOwn && state.RotateZDegrees != 0)
         {
             builder.AppendRotate(state.RotateZDegrees * Math.PI / 180);
         }
@@ -441,9 +513,9 @@ public partial class Tw
             builder.AppendScale(state.ScaleX, state.ScaleY);
         }
 
-        if (state.RotateDegrees != 0)
+        if (state.Rotation.Degrees != 0)
         {
-            builder.AppendRotate(state.RotateDegrees * Math.PI / 180);
+            builder.AppendRotate(state.Rotation.Degrees * Math.PI / 180);
         }
 
         if (state.TranslateX != 0 || state.TranslateY != 0)
@@ -454,32 +526,37 @@ public partial class Tw
         return builder.Build();
     }
 
-    // CSS applies skew, rotateZ, rotateY and rotateX first, then scale, rotate and translate. Only the ends of the x and y
-    // axes have to be followed, because the element itself is flat. Their depth only matters for the perspective.
-    private static TransformOperations Build3DTransform(TransformState state)
+    // CSS applies the transform property first, then scale, rotate and translate. The element itself is flat, so in the end
+    // only the rows and columns for x, y and the position are left. The depth matters for the perspective of the parent.
+    private static TransformOperations BuildMatrixTransform(TransformState state)
     {
-        var skew = BuildFlatTransform(new TransformState { SkewXDegrees = state.SkewXDegrees, SkewYDegrees = state.SkewYDegrees }).Value;
-        var x = Turn(new Vector3D(skew.M11, skew.M12, 0));
-        var y = Turn(new Vector3D(skew.M21, skew.M22, 0));
-        var matrix = new Matrix(x.X, x.Y, y.X, y.Y, state.TranslateX, state.TranslateY);
+        TransformFunction[] functions =
+        [
+            new TranslateFunction(new CssLength(0, state.TranslateX), new CssLength(0, state.TranslateY), state.TranslateZ),
+            new RotateFunction(state.Rotation),
+            new ScaleFunction(state.ScaleX, state.ScaleY, DepthScaleOf(state)),
+            .. state.OwnFunctions,
+        ];
+
+        var product = functions.Reverse().Select(static function => function.ToMatrix()).Aggregate(Multiply);
+        var matrix = new Matrix(
+            product[0, 0], product[0, 1], product[0, 3],
+            product[1, 0], product[1, 1], product[1, 3],
+            product[3, 0], product[3, 1], product[3, 3]);
 
         if (state.Projection is { } projection)
         {
-            matrix = Project(matrix, x.Z / projection.Distance, y.Z / projection.Distance, state.TranslateZ / projection.Distance, projection);
+            matrix = Project(
+                matrix,
+                product[0, 2] / projection.Distance,
+                product[1, 2] / projection.Distance,
+                product[3, 2] / projection.Distance,
+                projection);
         }
 
         var builder = new TransformOperations.Builder(1);
-        builder.AppendMatrix(matrix);
+        builder.AppendMatrix(HideBehindViewer(matrix));
         return builder.Build();
-
-        Vector3D Turn(Vector3D vector)
-        {
-            vector = Rotate(vector, AxisZ, state.RotateZDegrees);
-            vector = Rotate(vector, AxisY, state.RotateYDegrees);
-            vector = Rotate(vector, AxisX, state.RotateXDegrees);
-            vector = new Vector3D(vector.X * state.ScaleX, vector.Y * state.ScaleY, vector.Z * DepthScaleOf(state));
-            return Rotate(vector, state.RotateAxis, state.RotateDegrees);
-        }
     }
 
     private static double DepthScaleOf(TransformState state) => state.ScalesDepth ? state.ScaleZ : 1;
@@ -500,11 +577,22 @@ public partial class Tw
     // The depths say how far a unit along x, a unit along y and the transform origin come towards the viewer, as a part of
     // the distance to the viewer. Dividing by 1 - depth enlarges what is closer. That is done around the viewpoint instead
     // of the origin.
-    private static Matrix Project(Matrix matrix, double depthX, double depthY, double depth, Projection projection)
-    {
-        var isParallel = depthX == 0 && depthY == 0;
+    private static Matrix Project(Matrix matrix, double depthX, double depthY, double depth, Projection projection) => new(
+        matrix.M11 + (projection.OffsetX * depthX),
+        matrix.M12 + (projection.OffsetY * depthX),
+        matrix.M13 - depthX,
+        matrix.M21 + (projection.OffsetX * depthY),
+        matrix.M22 + (projection.OffsetY * depthY),
+        matrix.M23 - depthY,
+        matrix.M31 + (projection.OffsetX * depth),
+        matrix.M32 + (projection.OffsetY * depth),
+        matrix.M33 - depth);
 
-        if (isParallel && depth >= 1)
+    private static Matrix HideBehindViewer(Matrix matrix)
+    {
+        var isParallel = matrix is { M13: 0, M23: 0 };
+
+        if (isParallel && matrix.M33 <= 0)
         {
             // All of the element is behind the viewer.
             return new Matrix(0, 0, 0, 0, 0, 0);
@@ -512,18 +600,18 @@ public partial class Tw
 
         // Dividing everything by the same number changes nothing, but leaves a plain matrix when the element is parallel to
         // the screen. A negative number would show what is behind the viewer.
-        var unit = depth < 1 ? 1 - depth : 1;
+        var unit = matrix.M33 > 0 ? matrix.M33 : 1;
 
         return new Matrix(
-            (matrix.M11 + (projection.OffsetX * depthX)) / unit,
-            (matrix.M12 + (projection.OffsetY * depthX)) / unit,
-            -depthX / unit,
-            (matrix.M21 + (projection.OffsetX * depthY)) / unit,
-            (matrix.M22 + (projection.OffsetY * depthY)) / unit,
-            -depthY / unit,
-            (matrix.M31 + (projection.OffsetX * depth)) / unit,
-            (matrix.M32 + (projection.OffsetY * depth)) / unit,
-            (1 - depth) / unit);
+            matrix.M11 / unit,
+            matrix.M12 / unit,
+            matrix.M13 / unit,
+            matrix.M21 / unit,
+            matrix.M22 / unit,
+            matrix.M23 / unit,
+            matrix.M31 / unit,
+            matrix.M32 / unit,
+            matrix.M33 / unit);
     }
 
     /// <summary>
@@ -534,17 +622,25 @@ public partial class Tw
         var start = from as TransformOperations ?? TransformOperations.Identity;
         var end = to as TransformOperations ?? TransformOperations.Identity;
 
-        return SourceOf(start) is { } first && SourceOf(end) is { } second
-            ? BuildTransform(Interpolate(first, second, progress))
+        return SourceOf(start) is { } first && SourceOf(end) is { } second && Interpolate(first, second, progress) is { } state
+            ? BuildTransform(state)
             : TransformOperations.Interpolate(start, end, progress);
     }
 
-    private static TransformState Interpolate(TransformState from, TransformState to, double progress)
+    // Null when the functions of transform-[...] do not match. CSS then mixes matrices, and so does Avalonia.
+    private static TransformState? Interpolate(TransformState from, TransformState to, double progress)
     {
+        ValueList<TransformFunction>? functions = null;
+
+        if ((from.Functions ?? to.Functions) is not null &&
+            !TryInterpolateFunctions(ListOf(from), ListOf(to), progress, out functions))
+        {
+            return null;
+        }
+
         // An end that stays in the plane has no projection, but looks the same with that of the other end.
         var start = from.Projection ?? to.Projection;
         var end = to.Projection ?? from.Projection;
-        var (axis, degrees) = InterpolateRotation(from, to, progress);
 
         return new TransformState
         {
@@ -555,29 +651,34 @@ public partial class Tw
             ScaleY = Between(from.ScaleY, to.ScaleY),
             ScaleZ = Between(DepthScaleOf(from), DepthScaleOf(to)),
             ScalesDepth = true,
-            RotateDegrees = degrees,
-            RotateAxis = axis,
+            Rotation = InterpolateRotation(from.Rotation, to.Rotation, progress),
             RotateXDegrees = Between(from.RotateXDegrees, to.RotateXDegrees),
             RotateYDegrees = Between(from.RotateYDegrees, to.RotateYDegrees),
             RotateZDegrees = Between(from.RotateZDegrees, to.RotateZDegrees),
             SkewXDegrees = Between(from.SkewXDegrees, to.SkewXDegrees),
             SkewYDegrees = Between(from.SkewYDegrees, to.SkewYDegrees),
+            Functions = functions,
             Projection = start is { } a && end is { } b
                 ? new Projection(Between(a.Distance, b.Distance), Between(a.OffsetX, b.OffsetX), Between(a.OffsetY, b.OffsetY))
                 : null,
         };
 
-        double Between(double first, double second) => first + ((second - first) * progress);
+        double Between(double first, double second) => Tw.Between(first, second, progress);
+
+        // Without any of these classes there is no list to match, and every function of the other end starts from nothing.
+        static IReadOnlyList<TransformFunction> ListOf(TransformState state) =>
+            state is { Functions: null, RotateXDegrees: 0, RotateYDegrees: 0, RotateZDegrees: 0, SkewXDegrees: 0, SkewYDegrees: 0 }
+                ? []
+                : state.OwnFunctions;
     }
 
     // Around one axis, the angle changes. An end that is not turned takes the axis of the other. Between two axes, CSS takes
     // the shortest way from one position to the other.
-    private static (Vector3D Axis, double Degrees) InterpolateRotation(TransformState from, TransformState to, double progress)
+    private static AxisRotation InterpolateRotation(AxisRotation from, AxisRotation to, double progress)
     {
-        if (from.RotateAxis == to.RotateAxis || from.RotateDegrees == 0 || to.RotateDegrees == 0)
+        if (from.Axis == to.Axis || from.Degrees == 0 || to.Degrees == 0)
         {
-            var axis = from.RotateDegrees == 0 ? to.RotateAxis : from.RotateAxis;
-            return (axis, from.RotateDegrees + ((to.RotateDegrees - from.RotateDegrees) * progress));
+            return new AxisRotation(from.Degrees == 0 ? to.Axis : from.Axis, Between(from.Degrees, to.Degrees, progress));
         }
 
         var rotation = Quaternion.Slerp(QuaternionOf(from), QuaternionOf(to), (float)progress);
@@ -585,12 +686,12 @@ public partial class Tw
         var length = direction.Length;
 
         return length == 0
-            ? (AxisZ, 0)
-            : (Vector3D.Normalize(direction), 2 * Math.Atan2(length, rotation.W) * 180 / Math.PI);
+            ? AxisRotation.None
+            : new AxisRotation(Vector3D.Normalize(direction), 2 * Math.Atan2(length, rotation.W) * 180 / Math.PI);
 
-        static Quaternion QuaternionOf(TransformState state) => Quaternion.CreateFromAxisAngle(
-            new Vector3((float)state.RotateAxis.X, (float)state.RotateAxis.Y, (float)state.RotateAxis.Z),
-            (float)(state.RotateDegrees * Math.PI / 180));
+        static Quaternion QuaternionOf(AxisRotation rotation) => Quaternion.CreateFromAxisAngle(
+            new Vector3((float)rotation.Axis.X, (float)rotation.Axis.Y, (float)rotation.Axis.Z),
+            (float)(rotation.Degrees * Math.PI / 180));
     }
 
     /// <summary>
