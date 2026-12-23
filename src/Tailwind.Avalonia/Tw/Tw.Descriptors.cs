@@ -9,8 +9,6 @@ public partial class Tw
     private readonly record struct SizingUtility(SizingTarget Target, double Pixels, bool Fill = false);
     private readonly record struct FontSizeUtility(double Pixels, TextMetricUtility? LineHeight = null, double? DefaultLineHeight = null);
     private readonly record struct TextAlignUtility(TextAlignment Alignment);
-    private readonly record struct BoxShadowUtility(BoxShadows Shadows);
-
     /// <summary>
     /// A text metric that is either absolute pixels or a multiple of the font size.
     /// </summary>
