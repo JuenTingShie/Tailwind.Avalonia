@@ -250,8 +250,14 @@ public partial class Tw
         return table;
     }
 
-    private static KeywordAssignment CreateBlur(string propertyName, double radius) =>
-        new(propertyName, new DeferredValue((propertyName, radius), () => new BlurEffect { Radius = radius }));
+    private static KeywordAssignment CreateBlur(string propertyName, double cssRadius) =>
+        new(propertyName, new DeferredValue((propertyName, cssRadius), () => new BlurEffect { Radius = ToAvaloniaBlurRadius(cssRadius) }));
+
+    /// <summary>
+    /// Converts a CSS blur radius to the Avalonia radius that looks the same. CSS uses the radius as the standard
+    /// deviation of the blur, while Avalonia's Skia renderer uses 0.288675 * radius + 0.5 (SkBlurRadiusToSigma).
+    /// </summary>
+    private static double ToAvaloniaBlurRadius(double cssRadius) => Math.Max(0, (cssRadius - 0.5) / 0.288675);
 
     /// <summary>
     /// Whether a utility changes the theme variant of the element it is on (scheme-*).
