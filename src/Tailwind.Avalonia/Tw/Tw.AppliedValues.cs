@@ -176,14 +176,6 @@ public partial class Tw
             }
         }
 
-        public void ReleaseAll()
-        {
-            foreach (var propertyName in _applied.Keys.ToArray())
-            {
-                Release(propertyName);
-            }
-        }
-
         private object? CreateValue(string propertyName, object raw)
         {
             if (raw is not (DeferredValue or Func<object>))

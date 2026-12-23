@@ -69,6 +69,8 @@ All notable changes to this project are documented in this file.
 - `transform-none` takes back an earlier `skew-*`, `rotate-x-*`, `rotate-y-*` or `rotate-z-*`, also in a variant (`skew-x-12 hover:transform-none`). It had no effect next to them.
 - A `Grid` measures its children again when a class changes the kind of a track, such as `grid-cols-[auto_1fr] hover:grid-cols-[40px_1fr]`. The column kept the width of its content.
 - Shadows, rings, outlines and text shadows in the text color (`ring-2`, `shadow-current`) follow that color when a parent changes it. They kept the color from when the class was applied.
+- `transition-*` animates what a variant changes on a control that the theme draws with a part of its template, such as a `Button`, `ToggleButton`, `ListBoxItem` or `TextBox`: `transition-colors bg-slate-600 hover:bg-emerald-600`. The new color was there at once, and only the way back was animated.
+- A value set on such a control itself (`Background="Red"`) stays visible when a variant sets the same property, as on every other element.
 
 ## 12.0.0-preview.2 — 2026-12-23
 
