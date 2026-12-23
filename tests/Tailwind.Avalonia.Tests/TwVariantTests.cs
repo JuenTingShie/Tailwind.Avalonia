@@ -82,6 +82,7 @@ public class TwVariantTests
         { "shadow-lg", typeof(Border), "BoxShadow" },
         { "inset-shadow-sm", typeof(Border), "BoxShadow" },
         { "ring-2", typeof(Border), "BoxShadow" },
+        { "inset-ring-2", typeof(Border), "BoxShadow" },
         { "blur-sm", typeof(Border), "Effect" },
         { "drop-shadow-lg", typeof(Border), "Effect" },
         { "backdrop-blur-sm", typeof(Border), "BackdropEffect" },
