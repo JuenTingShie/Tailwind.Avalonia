@@ -41,7 +41,7 @@ The package is distributed through [GitHub Releases](https://github.com/JuenTing
 3. Add the package to your project:
 
    ```shell
-   dotnet add package Tailwind.Avalonia --version 12.0.0-preview.1
+   dotnet add package Tailwind.Avalonia --version 12.0.0
    ```
 
 ## Usage
