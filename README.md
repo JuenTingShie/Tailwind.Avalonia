@@ -358,7 +358,7 @@ Both follow the layout: they are looked up again after every change of the windo
 
 ### Variants
 
-Every utility above accepts these variants: `first:`, `last:`, `odd:`, `even:`, `checked:`, `focus-within:`, `hover:`, `focus:`, `focus-visible:`, `active:`, `enabled:`, `disabled:`, breakpoints (`md:`) and `dark:`. Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
+Every utility above accepts these variants: `group-*`, `peer-*`, `first:`, `last:`, `odd:`, `even:`, `checked:`, `focus-within:`, `hover:`, `focus:`, `focus-visible:`, `active:`, `enabled:`, `disabled:`, breakpoints (`md:`) and `dark:`. Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
 
 When several apply and set the same thing, the same one wins as in Tailwind, wherever it is written:
 
@@ -374,7 +374,9 @@ Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `s
 
 `sm:`, `md:`, `lg:`, `xl:` and `2xl:` apply from a window width of 640, 768, 1024, 1280 and 1536 up. `max-md:` applies below 768, and the others likewise. `min-[600px]:` and `max-[600px]:` take any width in `px`, `rem` or `em`. The content of a popup follows the window that the popup belongs to. Outside a window no breakpoint applies.
 
-**Not yet:** the other Tailwind variants, such as `group-*`, `peer-*`, `in-*`, `has-*`, `not-*`, `only:`, `nth-*`, `data-*` and container queries (`@md:`). **No equivalent:** `before:` and `after:`.
+`group-hover:` applies while an element around this one that has the class `group` is hovered, and `peer-hover:` looks at an earlier sibling with the class `peer`. Both take every state from `first` to `disabled` in the list above (`group-focus-within:`, `peer-checked:`). A name tells several apart: `group/item` with `group-hover/item:`. The content of a popup or flyout belongs to the groups around the control that opens it.
+
+**Not yet:** the other Tailwind variants, such as `in-*`, `has-*`, `not-*`, `only:`, `nth-*`, `data-*` and container queries (`@md:`). **No equivalent:** `before:` and `after:`.
 
 Limits:
 
