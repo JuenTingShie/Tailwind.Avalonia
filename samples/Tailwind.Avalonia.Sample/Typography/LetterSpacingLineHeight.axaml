@@ -17,6 +17,8 @@
             <docs:UtilityReferenceRow ClassName="tracking-wider" AxamlStyle="LetterSpacing: 0.05em" />
             <docs:UtilityReferenceRow ClassName="tracking-widest" AxamlStyle="LetterSpacing: 0.1em" />
             <docs:UtilityReferenceRow ClassName="tracking-[3px]" AxamlStyle="LetterSpacing: 3px" />
+            <docs:UtilityReferenceRow ClassName="-tracking-[2px]" AxamlStyle="LetterSpacing: -2px" />
+            <docs:UtilityReferenceRow ClassName="-tracking-wide" AxamlStyle="LetterSpacing: -0.025em" />
             <docs:UtilityReferenceRow ClassName="leading-none" AxamlStyle="LineHeight: 1 x font size" />
             <docs:UtilityReferenceRow ClassName="leading-6" AxamlStyle="LineHeight: 24px" />
             <docs:UtilityReferenceRow ClassName="leading-[18px]" AxamlStyle="LineHeight: 18px" />
@@ -26,7 +28,7 @@
 
         <docs:DocsSection
             Heading="Letter spacing"
-            Summary="Named tracking values scale with the font size in the class list. An arbitrary pixel value ignores the font size.">
+            Summary="Named tracking values scale with the font size in the class list. An arbitrary pixel value ignores the font size. A dash in front makes a value negative.">
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10">
@@ -50,6 +52,10 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="text-base tracking-[6px]"
                         Text="text-base tracking-[6px]" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="text-base -tracking-[1px]"
+                        Text="text-base -tracking-[1px]" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

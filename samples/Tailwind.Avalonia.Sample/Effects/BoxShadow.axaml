@@ -26,10 +26,12 @@
             <docs:UtilityReferenceRow ClassName="inset-shadow-none" AxamlStyle="removes the inset layer" />
             <docs:UtilityReferenceRow ClassName="shadow-&lt;color&gt;" AxamlStyle="BoxShadow color of every outer layer" />
             <docs:UtilityReferenceRow ClassName="inset-shadow-&lt;color&gt;" AxamlStyle="BoxShadow color of the inset layer" />
+            <docs:UtilityReferenceRow ClassName="shadow-inherit" AxamlStyle="the shadow color of the parent" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-inherit" AxamlStyle="the inset shadow color of the parent" />
             <docs:UtilityReferenceRow ClassName="shadow-lg/50" AxamlStyle="opacity of every layer" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="shadow (bare) · shadow-inherit · shadow-[0_4px_6px_black]" />
+            <docs:DocsGap Text="shadow (bare) · shadow-[0_4px_6px_black]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
