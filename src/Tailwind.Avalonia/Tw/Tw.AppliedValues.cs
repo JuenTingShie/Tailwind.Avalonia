@@ -44,25 +44,25 @@ public partial class Tw
     /// </remarks>
     private sealed class AppliedValues(AvaloniaObject element)
     {
-        private readonly Dictionary<string, AppliedValue> applied = new(StringComparer.Ordinal);
-        private readonly Dictionary<object, object?> created = [];
-        private readonly HashSet<string> reported = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, AppliedValue> _applied = new(StringComparer.Ordinal);
+        private readonly Dictionary<object, object?> _created = [];
+        private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
         private readonly record struct AppliedValue(object Raw, object? Value, bool IsTrigger, IDisposable? Handle);
 
-        public IReadOnlyCollection<string> Names => applied.Keys;
+        public IReadOnlyCollection<string> Names => _applied.Keys;
 
-        public bool Contains(string propertyName) => applied.ContainsKey(propertyName);
+        public bool Contains(string propertyName) => _applied.ContainsKey(propertyName);
 
-        public object? ValueOf(string propertyName) => applied.TryGetValue(propertyName, out var current) ? current.Value : null;
+        public object? ValueOf(string propertyName) => _applied.TryGetValue(propertyName, out var current) ? current.Value : null;
 
         /// <summary>
         /// Forgets created values and reported problems when the class list changes.
         /// </summary>
         public void Reset()
         {
-            created.Clear();
-            reported.Clear();
+            _created.Clear();
+            _reported.Clear();
         }
 
         /// <summary>
@@ -94,7 +94,7 @@ public partial class Tw
         /// </summary>
         public bool Set(string propertyName, object raw, bool asTrigger, bool reassert)
         {
-            var hasCurrent = applied.TryGetValue(propertyName, out var current);
+            var hasCurrent = _applied.TryGetValue(propertyName, out var current);
             var isSame = hasCurrent && IsSameValue(current.Raw, raw);
 
             if (isSame && !reassert && current.IsTrigger == asTrigger)
@@ -138,13 +138,13 @@ public partial class Tw
                 element.ClearValue(property);
             }
 
-            applied[propertyName] = new AppliedValue(raw, value, asTrigger, handle);
+            _applied[propertyName] = new AppliedValue(raw, value, asTrigger, handle);
             return true;
         }
 
         public void Release(string propertyName)
         {
-            if (!applied.Remove(propertyName, out var current))
+            if (!_applied.Remove(propertyName, out var current))
             {
                 return;
             }
@@ -165,7 +165,7 @@ public partial class Tw
 
         public void ReleaseAll()
         {
-            foreach (var propertyName in applied.Keys.ToArray())
+            foreach (var propertyName in _applied.Keys.ToArray())
             {
                 Release(propertyName);
             }
@@ -180,12 +180,12 @@ public partial class Tw
 
             // Kept for as long as the class list is, so that hovering does not load an image again, and one that cannot
             // be loaded is only reported once.
-            if (!created.TryGetValue(raw, out var value))
+            if (!_created.TryGetValue(raw, out var value))
             {
                 value = raw is DeferredValue deferred
                     ? deferred.Create()
                     : TryResolveKeywordValue(element, propertyName, raw, out var resolved) ? resolved : null;
-                created[raw] = value;
+                _created[raw] = value;
             }
 
             return value;
@@ -193,7 +193,7 @@ public partial class Tw
 
         private void ReportMissing(string propertyName)
         {
-            if (reported.Add(propertyName))
+            if (_reported.Add(propertyName))
             {
                 Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
                     element,
@@ -231,7 +231,7 @@ public partial class Tw
                 Replace(grid.RowDefinitions, tracks.Select(static _ => new RowDefinition(1, GridUnitType.Star)));
             }
 
-            applied[propertyName] = new AppliedValue(raw, original, false, null);
+            _applied[propertyName] = new AppliedValue(raw, original, false, null);
             return true;
         }
 

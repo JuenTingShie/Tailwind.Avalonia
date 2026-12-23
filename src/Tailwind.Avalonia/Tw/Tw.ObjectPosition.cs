@@ -268,14 +268,14 @@ public partial class Tw
 
     private sealed class PositionedImageSource : IImage
     {
-        private readonly Image owner;
-        private readonly ObjectPosition position;
+        private readonly Image _owner;
+        private readonly ObjectPosition _position;
 
         public PositionedImageSource(IImage inner, Image owner, ObjectPosition position)
         {
             Inner = inner;
-            this.owner = owner;
-            this.position = position;
+            _owner = owner;
+            _position = position;
         }
 
         public IImage Inner { get; }
@@ -284,7 +284,7 @@ public partial class Tw
 
         public void Draw(DrawingContext context, Rect sourceRect, Rect destRect)
         {
-            if (TryPlaceCroppedImage(Size, owner.Bounds.Size, sourceRect, destRect, position.FractionX, position.FractionY, out var placedSource))
+            if (TryPlaceCroppedImage(Size, _owner.Bounds.Size, sourceRect, destRect, _position.FractionX, _position.FractionY, out var placedSource))
             {
                 Inner.Draw(context, placedSource, destRect);
                 return;
@@ -296,19 +296,19 @@ public partial class Tw
 
     private sealed class ObjectPositionHelper : IDisposable
     {
-        private readonly Image image;
-        private ObjectPosition position;
-        private bool updating;
+        private readonly Image _image;
+        private ObjectPosition _position;
+        private bool _updating;
 
         // Image redraws when a DrawingImage changes in place through an internal Avalonia interface that a wrapper
         // cannot implement, so the helper forwards that notification itself. Other IImage types that change in place
         // need their Source reassigned to redraw while an object-position utility is active.
-        private DrawingImage? watched;
+        private DrawingImage? _watched;
 
         public ObjectPositionHelper(Image image, ObjectPosition position)
         {
-            this.image = image;
-            this.position = position;
+            _image = image;
+            _position = position;
             image.PropertyChanged += OnPropertyChanged;
             Refresh();
         }
@@ -317,22 +317,22 @@ public partial class Tw
         {
             set
             {
-                if (position == value)
+                if (_position == value)
                 {
                     return;
                 }
 
-                position = value;
+                _position = value;
                 Refresh();
             }
         }
 
         public void Dispose()
         {
-            image.PropertyChanged -= OnPropertyChanged;
+            _image.PropertyChanged -= OnPropertyChanged;
             Watch(null);
 
-            if (image.Source is PositionedImageSource wrapped)
+            if (_image.Source is PositionedImageSource wrapped)
             {
                 SetSource(wrapped.Inner);
             }
@@ -341,7 +341,7 @@ public partial class Tw
         private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
             // A new Source (set directly, or pushed by a binding) replaces our wrapper, so wrap the new image.
-            if (!updating && e.Property == Image.SourceProperty)
+            if (!_updating && e.Property == Image.SourceProperty)
             {
                 Refresh();
             }
@@ -349,44 +349,44 @@ public partial class Tw
 
         private void Refresh()
         {
-            var source = image.Source is PositionedImageSource wrapped ? wrapped.Inner : image.Source;
+            var source = _image.Source is PositionedImageSource wrapped ? wrapped.Inner : _image.Source;
 
             Watch(source as DrawingImage);
-            SetSource(source is null || position.IsDefault ? source : new PositionedImageSource(source, image, position));
+            SetSource(source is null || _position.IsDefault ? source : new PositionedImageSource(source, _image, _position));
         }
 
         private void Watch(DrawingImage? drawing)
         {
-            if (ReferenceEquals(watched, drawing))
+            if (ReferenceEquals(_watched, drawing))
             {
                 return;
             }
 
-            watched?.Invalidated -= OnInnerInvalidated;
+            _watched?.Invalidated -= OnInnerInvalidated;
 
-            watched = drawing;
+            _watched = drawing;
 
-            watched?.Invalidated += OnInnerInvalidated;
+            _watched?.Invalidated += OnInnerInvalidated;
         }
 
-        private void OnInnerInvalidated(object? sender, EventArgs e) => image.InvalidateVisual();
+        private void OnInnerInvalidated(object? sender, EventArgs e) => _image.InvalidateVisual();
 
         private void SetSource(IImage? target)
         {
-            if (ReferenceEquals(target, image.Source))
+            if (ReferenceEquals(target, _image.Source))
             {
                 return;
             }
 
-            updating = true;
+            _updating = true;
 
             try
             {
-                image.SetCurrentValue(Image.SourceProperty, target);
+                _image.SetCurrentValue(Image.SourceProperty, target);
             }
             finally
             {
-                updating = false;
+                _updating = false;
             }
         }
     }

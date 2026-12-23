@@ -49,8 +49,8 @@ public class DocsPage : TemplatedControl
     public static readonly StyledProperty<Control?> FooterProperty =
         AvaloniaProperty.Register<DocsPage, Control?>(nameof(Footer));
 
-    private Control? body;
-    private ScrollViewer? scroller;
+    private Control? _body;
+    private ScrollViewer? _scroller;
 
     /// <summary>Shown after the examples; the shell puts the previous / next links here.</summary>
     public Control? Footer
@@ -60,12 +60,12 @@ public class DocsPage : TemplatedControl
     }
 
     /// <summary>Scrolls the page back to its title.</summary>
-    public void ScrollToTop() => scroller?.ScrollToHome();
+    public void ScrollToTop() => _scroller?.ScrollToHome();
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        scroller = e.NameScope.Find<ScrollViewer>("PART_Scroller");
+        _scroller = e.NameScope.Find<ScrollViewer>("PART_Scroller");
     }
 
     /// <summary>Category label shown above the page title.</summary>
@@ -134,8 +134,8 @@ public class DocsPage : TemplatedControl
     /// <summary>The generated page body the template presents.</summary>
     public Control? Body
     {
-        get => body;
-        private set => SetAndRaise(BodyProperty, ref body, value);
+        get => _body;
+        private set => SetAndRaise(BodyProperty, ref _body, value);
     }
 
     protected override void OnInitialized()

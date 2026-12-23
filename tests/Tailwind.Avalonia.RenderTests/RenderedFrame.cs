@@ -12,9 +12,9 @@ internal sealed class RenderedFrame
 {
     private const int BytesPerPixel = 4;
 
-    private readonly byte[] pixels;
-    private readonly int stride;
-    private readonly bool isBgra;
+    private readonly byte[] _pixels;
+    private readonly int _stride;
+    private readonly bool _isBgra;
 
     public RenderedFrame(WriteableBitmap bitmap)
     {
@@ -24,19 +24,19 @@ internal sealed class RenderedFrame
             throw new NotSupportedException($"Unexpected pixel format {buffer.Format}.");
         }
 
-        isBgra = buffer.Format == PixelFormats.Bgra8888;
-        stride = buffer.RowBytes;
-        pixels = new byte[stride * buffer.Size.Height];
-        Marshal.Copy(buffer.Address, pixels, 0, pixels.Length);
+        _isBgra = buffer.Format == PixelFormats.Bgra8888;
+        _stride = buffer.RowBytes;
+        _pixels = new byte[_stride * buffer.Size.Height];
+        Marshal.Copy(buffer.Address, _pixels, 0, _pixels.Length);
     }
 
     public Color this[int x, int y]
     {
         get
         {
-            var start = (y * stride) + (x * BytesPerPixel);
-            var (first, green, third) = (pixels[start], pixels[start + 1], pixels[start + 2]);
-            return isBgra ? Color.FromRgb(third, green, first) : Color.FromRgb(first, green, third);
+            var start = (y * _stride) + (x * BytesPerPixel);
+            var (first, green, third) = (_pixels[start], _pixels[start + 1], _pixels[start + 2]);
+            return _isBgra ? Color.FromRgb(third, green, first) : Color.FromRgb(first, green, third);
         }
     }
 }
