@@ -1,0 +1,78 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+
+namespace Tailwind.Avalonia.Tests;
+
+/// <summary>
+/// An arbitrary value needs both brackets and something between them. Every utility that unwraps the brackets itself is
+/// covered here, except duration and delay, which need a platform.
+/// </summary>
+public class TwArbitraryBracketTests
+{
+    private static readonly AvaloniaProperty[] AffectedProperties =
+    [
+        Visual.OpacityProperty,
+        Visual.ZIndexProperty,
+        Visual.RenderTransformProperty,
+        TextBlock.BackgroundProperty,
+        TextBlock.MaxLinesProperty,
+        TextBlock.LineHeightProperty,
+        TextElement.FontSizeProperty,
+        Flex.GrowProperty,
+        Flex.ShrinkProperty,
+        Flex.BasisProperty,
+        Flex.OrderProperty,
+    ];
+
+    /// <summary>
+    /// Losing one character on either side of [11 or 11] leaves 1, which every utility here accepts. A check that looks
+    /// at only one bracket therefore sets a value and fails the test.
+    /// </summary>
+    private static readonly string[] MalformedValues = ["[", "]", "[]", "][", "[11", "11]"];
+
+    public static TheoryData<string, AvaloniaProperty> Utilities => new()
+    {
+        { "opacity-", Visual.OpacityProperty },
+        { "bg-sky-500/", TextBlock.BackgroundProperty },
+        { "z-", Visual.ZIndexProperty },
+        { "line-clamp-", TextBlock.MaxLinesProperty },
+        { "leading-", TextBlock.LineHeightProperty },
+        { "text-base/", TextBlock.LineHeightProperty },
+        { "rotate-", Visual.RenderTransformProperty },
+        { "skew-x-", Visual.RenderTransformProperty },
+        { "scale-", Visual.RenderTransformProperty },
+        { "flex-", Flex.GrowProperty },
+        { "grow-", Flex.GrowProperty },
+        { "shrink-", Flex.ShrinkProperty },
+        { "basis-", Flex.BasisProperty },
+        { "order-", Flex.OrderProperty },
+    };
+
+    [Theory]
+    [MemberData(nameof(Utilities), DisableDiscoveryEnumeration = true)]
+    public void A_Single_Character_Between_Brackets_Is_A_Value(string prefix, AvaloniaProperty property)
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, $"{prefix}[1]");
+
+        Assert.True(text.IsSet(property));
+    }
+
+    [Theory]
+    [MemberData(nameof(Utilities), DisableDiscoveryEnumeration = true)]
+    public void Missing_Or_Empty_Brackets_Set_Nothing(string prefix, AvaloniaProperty property)
+    {
+        Assert.Contains(property, AffectedProperties);
+
+        foreach (var value in MalformedValues)
+        {
+            var text = new TextBlock();
+
+            Tw.SetClass(text, prefix + value);
+
+            Assert.All(AffectedProperties, affected => Assert.False(text.IsSet(affected), $"{prefix}{value} set {affected}"));
+        }
+    }
+}

@@ -10,6 +10,7 @@ public class TwTransformTests
     [Theory]
     [InlineData("rotate-90", 90)]
     [InlineData("-rotate-45", -45)]
+    [InlineData("rotate-[5]", 5)]
     [InlineData("rotate-[30deg]", 30)]
     [InlineData("rotate-[-12.5deg]", -12.5)]
     public void SetClass_Applies_Rotation(string className, double degrees)
@@ -29,6 +30,7 @@ public class TwTransformTests
     [InlineData("scale-x-50", 0.5, 1)]
     [InlineData("scale-y-200", 1, 2)]
     [InlineData("-scale-x-100", -1, 1)]
+    [InlineData("scale-[2]", 2, 2)]
     [InlineData("scale-[1.25]", 1.25, 1.25)]
     public void SetClass_Applies_Scale(string className, double x, double y)
     {
