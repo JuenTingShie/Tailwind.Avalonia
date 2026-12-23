@@ -14,12 +14,14 @@
             <docs:UtilityReferenceRow ClassName="ring-&lt;number&gt;" AxamlStyle="BoxShadow: spread number px" />
             <docs:UtilityReferenceRow ClassName="ring-[&lt;px&gt;]" AxamlStyle="arbitrary width" />
             <docs:UtilityReferenceRow ClassName="ring-&lt;color&gt;" AxamlStyle="ring color, default currentColor" />
+            <docs:UtilityReferenceRow ClassName="ring-inherit" AxamlStyle="the ring color of the parent" />
             <docs:UtilityReferenceRow ClassName="inset-ring" AxamlStyle="BoxShadow: inset, spread 1px" />
             <docs:UtilityReferenceRow ClassName="inset-ring-&lt;number&gt;" AxamlStyle="BoxShadow: inset, spread number px" />
             <docs:UtilityReferenceRow ClassName="inset-ring-&lt;color&gt;" AxamlStyle="inset ring color, default currentColor" />
+            <docs:UtilityReferenceRow ClassName="inset-ring-inherit" AxamlStyle="the inset ring color of the parent" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="ring-inset · ring-offset-* · ring-inherit" />
+            <docs:DocsGap Text="ring-inset · ring-offset-*" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

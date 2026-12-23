@@ -67,7 +67,6 @@ public class TwDivideTests
     [InlineData("divide-2")]
     [InlineData("divide-nope")]
     [InlineData("divide-dashed")]
-    [InlineData("divide-inherit")]
     public void Unsupported_Values_Are_Ignored(string classes) =>
         Assert.Equal([default, default], Widths(PanelOf(2, classes)));
 

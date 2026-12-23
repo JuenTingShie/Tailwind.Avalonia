@@ -27,7 +27,16 @@
             <docs:UtilityReferenceRow ClassName="text-[&lt;name&gt;]" AxamlStyle="Foreground: the bracketed color" />
             <docs:UtilityReferenceRow ClassName="border-[&lt;name&gt;]" AxamlStyle="BorderBrush: the bracketed color" />
             <docs:UtilityReferenceRow ClassName="bg-[&lt;name&gt;]/&lt;opacity&gt;" AxamlStyle="Background: the bracketed color with opacity" />
+            <docs:UtilityReferenceRow ClassName="bg-current" AxamlStyle="Background: the text color" />
+            <docs:UtilityReferenceRow ClassName="border-current" AxamlStyle="BorderBrush: the text color" />
+            <docs:UtilityReferenceRow ClassName="text-current" AxamlStyle="Foreground: the text color of the parent" />
+            <docs:UtilityReferenceRow ClassName="bg-inherit" AxamlStyle="Background: the background color of the parent" />
+            <docs:UtilityReferenceRow ClassName="border-inherit" AxamlStyle="BorderBrush: the border color of the parent" />
+            <docs:UtilityReferenceRow ClassName="text-inherit" AxamlStyle="Foreground: the text color of the parent" />
         </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="bg-(&lt;custom-property&gt;) · border-t-current · from-current · from-inherit" />
+        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Text color"
@@ -263,6 +272,37 @@
                     </StackPanel>
                 </docs:DocsExample>
             </StackPanel>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="The current text color"
+            Summary="current stands for the text color of the element, also when it comes from a parent, a variant or the theme, and takes an opacity. It follows the text color when that changes: move the pointer over the button.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="20" LineSpacing="20">
+                    <Button docs:DocsCode.Show="True" tw:Tw.Class="text-sky-600 hover:text-rose-600 bg-current/10 border-2 border-current rounded-lg px-4 py-2" Content="bg-current/10 border-current" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="ring-2 ring-current/50 rounded-lg px-4 py-2">
+                        <TextBlock Text="ring-current/50" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Inheriting a color"
+            Summary="inherit takes the color of the parent. Parents without such a property, like the StackPanel for a border color, are passed over. Only a plain background color is inherited, not a gradient or image.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="bg-emerald-500/20 border-2 border-emerald-500 ring-emerald-500/40 rounded-xl p-4">
+                    <StackPanel tw:Tw.Class="gap-4">
+                        <Border tw:Tw.Class="bg-inherit border-2 border-inherit rounded-lg px-4 py-2">
+                            <TextBlock Text="bg-inherit border-inherit" />
+                        </Border>
+                        <Border tw:Tw.Class="ring-4 ring-inherit rounded-lg px-4 py-2">
+                            <TextBlock Text="ring-4 ring-inherit" />
+                        </Border>
+                        <Button tw:Tw.Class="text-inherit bg-transparent px-0" Content="text-inherit instead of the button color of the theme" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

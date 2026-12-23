@@ -20,9 +20,10 @@
             <docs:UtilityReferenceRow ClassName="text-shadow-&lt;color&gt;" AxamlStyle="DropShadowEffect.Color" />
             <docs:UtilityReferenceRow ClassName="text-shadow-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="DropShadowEffect.Color and Opacity" />
             <docs:UtilityReferenceRow ClassName="text-shadow-current" AxamlStyle="the text color" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-inherit" AxamlStyle="the text shadow color of the parent" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="text-shadow-[&lt;value&gt;] · text-shadow-inherit" />
+            <docs:DocsGap Text="text-shadow-[&lt;value&gt;]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

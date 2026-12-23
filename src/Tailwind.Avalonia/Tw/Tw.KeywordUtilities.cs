@@ -33,11 +33,9 @@ public partial class Tw
         void Add(string token, string propertyName, object value) =>
             table[token] = [new KeywordAssignment(propertyName, value)];
 
-        // Font stacks mirror Tailwind's defaults. Unknown families fall back to the platform default font, so
-        // the tokens are safe on desktop, Browser and mobile targets.
-        Add("font-sans", "FontFamily", new FontFamily("Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"));
-        Add("font-serif", "FontFamily", new FontFamily("Georgia, Cambria, Times New Roman, Times, serif"));
-        Add("font-mono", "FontFamily", new FontFamily("Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, monospace"));
+        Add("font-sans", "FontFamily", new FontFamily(SansFonts));
+        Add("font-serif", "FontFamily", new FontFamily(SerifFonts));
+        Add("font-mono", "FontFamily", new FontFamily(MonoFonts));
         Add("font-thin", "FontWeight", FontWeight.Thin);
         Add("font-extralight", "FontWeight", FontWeight.ExtraLight);
         Add("font-light", "FontWeight", FontWeight.Light);
@@ -387,12 +385,9 @@ public partial class Tw
             return true;
         }
 
-        // font-[<weight>] takes a numeric weight from 1 to 1000 (font-[600], font-[1000]).
-        if (token.StartsWith("font-[", StringComparison.Ordinal) && token.EndsWith(']') &&
-            int.TryParse(token["font-[".Length..^1], NumberStyles.None, CultureInfo.InvariantCulture, out var weight) &&
-            weight is >= 1 and <= 1000)
+        if (TryStripPrefix(token, "font-", out var font) && TryParseFontUtility(font, out var fontAssignment))
         {
-            assignments = [new KeywordAssignment("FontWeight", (FontWeight)weight)];
+            assignments = [fontAssignment];
             return true;
         }
 

@@ -8,16 +8,18 @@
         Section="SVG"
         Title="Fill and stroke"
         Intro="Utilities for painting Avalonia shapes. fill-* and stroke-* set the Fill and Stroke brushes, stroke-N sets StrokeThickness."
-        Supported="fill-&lt;color&gt;, stroke-&lt;color&gt;, fill-none, stroke-none, stroke-&lt;number&gt; and stroke-[px] apply to Shape controls (Ellipse, Rectangle, Path, Line, Polygon...). Other elements ignore the token with a warning. Core Avalonia properties, available on every platform.">
+        Supported="fill-&lt;color&gt;, stroke-&lt;color&gt;, fill-none, stroke-none, fill-current, stroke-current, stroke-&lt;number&gt; and stroke-[px] apply to Shape controls (Ellipse, Rectangle, Path, Line, Polygon...). Other elements ignore the token with a warning. Core Avalonia properties, available on every platform.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="fill-&lt;color&gt;" AxamlStyle="Shape.Fill" />
             <docs:UtilityReferenceRow ClassName="stroke-&lt;color&gt;" AxamlStyle="Shape.Stroke" />
+            <docs:UtilityReferenceRow ClassName="fill-current" AxamlStyle="Shape.Fill: the text color" />
+            <docs:UtilityReferenceRow ClassName="stroke-current" AxamlStyle="Shape.Stroke: the text color" />
             <docs:UtilityReferenceRow ClassName="fill-none / stroke-none" AxamlStyle="transparent brush" />
             <docs:UtilityReferenceRow ClassName="stroke-&lt;number&gt;" AxamlStyle="Shape.StrokeThickness" />
             <docs:UtilityReferenceRow ClassName="stroke-[&lt;px&gt;]" AxamlStyle="Shape.StrokeThickness" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="fill-current · stroke-current · fill-(--var) · stroke-dasharray" />
+            <docs:DocsGap Text="fill-inherit · stroke-inherit · fill-(--var) · stroke-dasharray" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -30,6 +32,19 @@
                     <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-amber-400 stroke-none" />
                     <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-emerald-500 stroke-slate-700 stroke-1" />
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the current color"
+            Summary="fill-current and stroke-current use the text color around the shape, so an icon in a button follows its hover color.">
+            <docs:DocsExample>
+                <Button docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="bg-white text-indigo-600 hover:bg-indigo-600 hover:text-white border border-indigo-600 rounded-full px-4 py-2">
+                    <StackPanel tw:Tw.Class="flex-row gap-2">
+                        <Path Data="M8,0 L10,6 L16,6 L11,10 L13,16 L8,12 L3,16 L5,10 L0,6 L6,6 Z" VerticalAlignment="Center" tw:Tw.Class="fill-current" />
+                        <TextBlock Text="Bookmark" />
+                    </StackPanel>
+                </Button>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

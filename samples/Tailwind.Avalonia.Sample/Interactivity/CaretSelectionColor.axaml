@@ -11,11 +11,12 @@
         Supported="caret-&lt;color&gt; sets CaretBrush. The selection: variant styles selected text: selection:bg-&lt;color&gt; sets SelectionBrush and selection:text-&lt;color&gt; sets SelectionForegroundBrush. They take the same color values as bg-* and text-*: palette colors, named colors, hex values and arbitrary colors with an opacity modifier. CaretBrush exists on TextBox; the selection brushes on TextBox and SelectableTextBlock; other elements ignore the token with a warning. Removing the class restores the theme&#x27;s brush. These are plain brush properties, so they work on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="caret-&lt;color&gt;" AxamlStyle="CaretBrush" />
+            <docs:UtilityReferenceRow ClassName="caret-current" AxamlStyle="CaretBrush: the text color" />
             <docs:UtilityReferenceRow ClassName="selection:bg-&lt;color&gt;" AxamlStyle="SelectionBrush" />
             <docs:UtilityReferenceRow ClassName="selection:text-&lt;color&gt;" AxamlStyle="SelectionForegroundBrush" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="accent-* · caret color on non-text controls · selection: with non-color utilities" />
+            <docs:DocsGap Text="accent-* · caret-inherit · caret color on non-text controls · selection: with non-color utilities" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -34,6 +35,10 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="caret-emerald-500 selection:bg-emerald-300"
                         Text="caret-emerald-500 selection:bg-emerald-300" />
+                    <TextBox
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="text-violet-600 caret-current selection:bg-current/30"
+                        Text="text-violet-600 caret-current" />
                     <SelectableTextBlock
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="selection:bg-amber-400 selection:text-slate-950"
