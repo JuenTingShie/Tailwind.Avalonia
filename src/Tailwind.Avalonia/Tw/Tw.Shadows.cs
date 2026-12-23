@@ -66,9 +66,9 @@ public partial class Tw
     /// <summary>
     /// A color class: a fixed color, or the text color of the element (currentColor) with an opacity.
     /// </summary>
-    private readonly record struct ShadowColor(Color Fixed, bool IsCurrent, double Opacity)
+    private readonly record struct ColorUtility(Color Fixed, bool IsCurrent, double Opacity)
     {
-        public static ShadowColor Current { get; } = new(default, true, 1);
+        public static ColorUtility Current { get; } = new(default, true, 1);
 
         public Color Resolve(Color currentColor) => IsCurrent ? MultiplyOpacity(currentColor, Opacity) : Fixed;
     }
@@ -88,7 +88,7 @@ public partial class Tw
         /// <summary>
         /// Null keeps the translucent black of the theme.
         /// </summary>
-        public ShadowColor? Color { get; set; }
+        public ColorUtility? Color { get; set; }
 
         public IEnumerable<BoxShadow> Resolve(Color currentColor)
         {
@@ -113,7 +113,7 @@ public partial class Tw
     {
         public double? Width { get; set; }
 
-        public ShadowColor Color { get; set; } = ShadowColor.Current;
+        public ColorUtility Color { get; set; } = ColorUtility.Current;
 
         public IEnumerable<BoxShadow> Resolve(Color currentColor, bool isInset)
         {
@@ -171,7 +171,7 @@ public partial class Tw
             return true;
         }
 
-        if (!TryParseShadowColor(value, out var color))
+        if (!TryParseColorUtility(value, out var color))
         {
             return false;
         }
@@ -213,7 +213,7 @@ public partial class Tw
             return true;
         }
 
-        if (!TryParseShadowColor(value, out var color))
+        if (!TryParseColorUtility(value, out var color))
         {
             return false;
         }
@@ -222,9 +222,9 @@ public partial class Tw
         return true;
     }
 
-    private static bool TryParseShadowColor(string value, out ShadowColor color)
+    private static bool TryParseColorUtility(string value, out ColorUtility color)
     {
-        color = ShadowColor.Current;
+        color = ColorUtility.Current;
 
         if (value == CurrentColorName)
         {
@@ -244,7 +244,7 @@ public partial class Tw
             return false;
         }
 
-        color = new ShadowColor(fixedColor, false, 1);
+        color = new ColorUtility(fixedColor, false, 1);
         return true;
     }
 
