@@ -62,7 +62,8 @@ public partial class Tw
 
     /// <summary>
     /// Splits a class list and sorts it into layers: classes without a variant first, then by variant order. Classes
-    /// in the same layer keep the order in which they are written.
+    /// in the same layer keep the order in which they are written. Only sr-only and not-sr-only go first in theirs, as in
+    /// Tailwind, so that padding, margin and size classes add to not-sr-only wherever they are written.
     /// </summary>
     private static ClassToken[] ParseClassList(string? classList)
     {
@@ -73,10 +74,12 @@ public partial class Tw
 
         var tokens = classList.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ParseVariants).ToArray();
 
-        return Array.TrueForAll(tokens, static token => token.Conditions == Conditions.None)
+        return Array.TrueForAll(tokens, static token => token.Conditions == Conditions.None && !IsScreenReaderToken(token))
             ? tokens
-            : tokens.OrderBy(static token => token.Conditions).ToArray();
+            : tokens.OrderBy(static token => token.Conditions).ThenByDescending(IsScreenReaderToken).ToArray();
     }
+
+    private static bool IsScreenReaderToken(ClassToken token) => token.Utility is SrOnly or NotSrOnly;
 
     private static ClassToken ParseVariants(string token)
     {
