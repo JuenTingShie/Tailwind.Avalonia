@@ -4,8 +4,17 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Breaking
+
+- When several variants set the same thing, the same one now wins as in Tailwind's CSS:
+  - A state wins over `dark:`. `hover:bg-red-500 dark:bg-black` is now red on hover in dark mode; it stayed black before. Add `dark:hover:bg-black` to keep it black.
+  - Stacked states win over a single one. With `checked:hover:bg-red-500 active:bg-black`, a checked button that is pressed is now red; it was black before.
+
 ### Added
 
+- Breakpoints on every utility: `sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-md:`, `min-[600px]:` and `max-[600px]:`. They follow the width of the window.
+- `focus-within:` and `enabled:` on every utility.
+- The important modifier: `p-4!` wins over every class without it, also over variants. `bg-sky-600!` on a button also hides the hover look of the theme.
 - Percentages for padding and margin: `p-[10%]`, `mt-[5%]`, `-mx-[10%]`. As in CSS, they are part of the width in the parent, also for the top and bottom.
 - Fractions, `full` and percentages for offsets in a `Canvas`: `left-1/2`, `top-full`, `inset-x-[10%]`, `-left-1/4`.
 - Fractions, `full` and percentages of the element's own size for translations: `translate-x-1/2`, `-translate-y-full`, `translate-[10%]`. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.

@@ -1,6 +1,6 @@
-using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.LogicalTree;
 using Avalonia.Styling;
 using Avalonia.Utilities;
@@ -10,7 +10,7 @@ namespace Tailwind.Avalonia;
 public partial class Tw
 {
     /// <summary>
-    /// Watches the states that an element's variants need and reports when the set that holds changes.
+    /// Watches what an element's variants ask for and reports when the set that holds changes.
     /// </summary>
     private sealed class ConditionTracker : IDisposable, IWeakEventSubscriber<EventArgs>
     {
@@ -23,83 +23,138 @@ public partial class Tw
 
         private readonly StyledElement _element;
         private readonly Action _changed;
-        private readonly Conditions _needed;
+        private readonly IReadOnlySet<Condition> _needed;
         private readonly bool _setsTheme;
-        private IChildIndexProvider? _siblings;
-        private int _childIndex = -1;
+        private readonly bool _watchesTheme;
+        private readonly bool _watchesWidth;
+        private readonly ElementWatcher? _own;
         private StyledElement? _themeSource;
         private Application? _application;
+        private TopLevel? _viewport;
+
+        /// <summary>
+        /// Not a number until the element is in a window. No breakpoint applies then.
+        /// </summary>
+        private double _viewportWidth = double.NaN;
 
         /// <param name="element">
         /// The element whose states to watch.
         /// </param>
         /// <param name="needed">
-        /// The states that its variants ask for.
+        /// What its variants ask for.
         /// </param>
         /// <param name="setsTheme">
         /// Whether the element's own classes change its theme. dark: then looks at the theme around the element, as
         /// scheme-light dark:scheme-dark needs. With its own theme, dark:scheme-light would switch itself on and off forever.
         /// </param>
         /// <param name="changed">
-        /// Called when another set of states holds.
+        /// Called when another set of conditions holds.
         /// </param>
-        public ConditionTracker(StyledElement element, Conditions needed, bool setsTheme, Action changed)
+        public ConditionTracker(StyledElement element, IReadOnlySet<Condition> needed, bool setsTheme, Action changed)
         {
             _element = element;
             _needed = needed;
             _setsTheme = setsTheme;
             _changed = changed;
-            element.Classes.CollectionChanged += OnClassesChanged;
+            _watchesTheme = needed.Any(static condition => condition.Kind == ConditionKind.Dark);
+            _watchesWidth = needed.Any(static condition => condition.Kind is ConditionKind.MinWidth or ConditionKind.MaxWidth);
+            var ownStates = needed
+                .Where(static condition => condition.Kind == ConditionKind.Element)
+                .Select(static condition => condition.State)
+                .ToArray();
 
-            if ((needed & StructuralConditions) != 0 || (WatchesTheme && setsTheme))
+            if (ownStates.Length > 0)
             {
-                element.PropertyChanged += OnPropertyChanged;
+                _own = new ElementWatcher(element, ownStates, Refresh);
             }
 
-            WatchParent();
+            if (_watchesTheme)
+            {
+                if (setsTheme)
+                {
+                    element.PropertyChanged += OnPropertyChanged;
+                }
+
+                WatchTheme();
+            }
+
+            if (_watchesWidth)
+            {
+                element.AttachedToLogicalTree += OnAttachedToLogicalTree;
+                element.DetachedFromLogicalTree += OnDetachedFromLogicalTree;
+                WatchViewport();
+            }
 
             Active = Evaluate();
         }
 
-        public Conditions Active { get; private set; }
-
-        private bool WatchesTheme => (_needed & Conditions.Dark) != 0;
+        public IReadOnlySet<Condition> Active { get; private set; }
 
         public void Dispose()
         {
-            _element.Classes.CollectionChanged -= OnClassesChanged;
+            _own?.Dispose();
             _element.PropertyChanged -= OnPropertyChanged;
-
-            _siblings?.ChildIndexChanged -= OnChildIndexChanged;
-
+            _element.AttachedToLogicalTree -= OnAttachedToLogicalTree;
+            _element.DetachedFromLogicalTree -= OnDetachedFromLogicalTree;
             ForgetTheme();
+            ForgetViewport();
         }
 
         void IWeakEventSubscriber<EventArgs>.OnEvent(object? sender, WeakEvent ev, EventArgs e) => Refresh();
 
         private void OnThemeChanged(object? sender, EventArgs e) => Refresh();
 
-        private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e) => Refresh();
-
         private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
             if (e.Property == StyledElement.ParentProperty)
             {
-                WatchParent();
+                WatchTheme();
                 Refresh();
             }
         }
 
-        private void WatchParent()
+        // This comes before the element is in the visual tree, where transitions start to run. An element that enters a
+        // wide window must not animate there from its narrow look.
+        private void OnAttachedToLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e)
         {
-            if ((_needed & StructuralConditions) != 0)
+            WatchViewport();
+            Refresh();
+        }
+
+        // The window can outlive the element.
+        private void OnDetachedFromLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e) => ForgetViewport();
+
+        // A popup is a top level of its own that is as large as its content; the window it belongs to is the viewport.
+        private void WatchViewport()
+        {
+            ForgetViewport();
+            var ancestor = _element;
+
+            while (ancestor is not null and (not TopLevel or PopupRoot))
             {
-                WatchSiblings();
+                ancestor = ancestor is PopupRoot popup ? popup.ParentTopLevel : ancestor.Parent;
             }
 
-            if (WatchesTheme)
+            if (ancestor is TopLevel topLevel)
             {
-                WatchTheme();
+                _viewport = topLevel;
+                _viewportWidth = topLevel.ClientSize.Width;
+                topLevel.PropertyChanged += OnViewportPropertyChanged;
+            }
+        }
+
+        private void ForgetViewport()
+        {
+            _viewport?.PropertyChanged -= OnViewportPropertyChanged;
+            _viewport = null;
+        }
+
+        private void OnViewportPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == TopLevel.ClientSizeProperty)
+            {
+                _viewportWidth = _viewport!.ClientSize.Width;
+                Refresh();
             }
         }
 
@@ -144,81 +199,25 @@ public partial class Tw
             return theme is not null;
         }
 
-        private void WatchSiblings()
-        {
-            _siblings?.ChildIndexChanged -= OnChildIndexChanged;
-
-            _siblings = _element.Parent as IChildIndexProvider;
-            _childIndex = _siblings?.GetChildIndex(_element) ?? -1;
-
-            _siblings?.ChildIndexChanged += OnChildIndexChanged;
-        }
-
-        private void OnChildIndexChanged(object? sender, ChildIndexChangedEventArgs e)
-        {
-            switch (e.Action)
-            {
-                case ChildIndexChangedAction.ChildIndexChanged when e.Child != _element:
-                    return;
-
-                // A virtualizing list raises this while it prepares the item, before it can look the item up.
-                case ChildIndexChangedAction.ChildIndexChanged when e.Index >= 0:
-                    _childIndex = e.Index;
-                    break;
-
-                default:
-                    _childIndex = _siblings!.GetChildIndex(_element);
-                    break;
-            }
-
-            Refresh();
-        }
-
         private void Refresh()
         {
             var active = Evaluate();
 
-            if (active != Active)
+            if (!active.SetEquals(Active))
             {
                 Active = active;
                 _changed();
             }
         }
 
-        private Conditions Evaluate()
+        private HashSet<Condition> Evaluate() => _needed.Where(Holds).ToHashSet();
+
+        private bool Holds(Condition condition) => condition.Kind switch
         {
-            var active = Conditions.None;
-
-            foreach (var (pseudoClass, condition) in PseudoClassConditions)
-            {
-                if ((_needed & condition) != 0 && _element.Classes.Contains(pseudoClass))
-                {
-                    active |= condition;
-                }
-            }
-
-            if (_siblings is not null && _childIndex >= 0)
-            {
-                // CSS counts children from 1, so the first child is odd.
-                active |= _childIndex % 2 == 0 ? Conditions.Odd : Conditions.Even;
-
-                if (_childIndex == 0)
-                {
-                    active |= Conditions.First;
-                }
-
-                if (_siblings.TryGetTotalCount(out var count) && _childIndex == count - 1)
-                {
-                    active |= Conditions.Last;
-                }
-            }
-
-            if (WatchesTheme && IsDark())
-            {
-                active |= Conditions.Dark;
-            }
-
-            return active & _needed;
-        }
+            ConditionKind.MaxWidth => _viewportWidth < condition.Width,
+            ConditionKind.MinWidth => _viewportWidth >= condition.Width,
+            ConditionKind.Dark => IsDark(),
+            _ => _own!.Holds(condition.State),
+        };
     }
 }

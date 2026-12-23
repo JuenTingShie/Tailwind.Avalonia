@@ -18,7 +18,7 @@
             <docs:UtilityReferenceRow ClassName="not-sr-only" AxamlStyle="undoes sr-only" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="collapse · flex · grid · inline · inline-block · contents · sm:hidden" />
+            <docs:DocsGap Text="collapse · flex · grid · inline · inline-block · contents" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

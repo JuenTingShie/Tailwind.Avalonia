@@ -41,7 +41,15 @@ test('suggests only text colors after placeholder', () => {
   assert.ok(items.every((item) => item.text.startsWith('text-') && item.color !== undefined));
 });
 
+test('suggests classes after focus-within, enabled and breakpoints', () => {
+  for (const variant of ['focus-within', 'enabled', 'sm', 'md', '2xl', 'max-lg', 'min-xl', 'min-[600px]', 'max-[40rem]']) {
+    assert.ok(suggestAfter(variant, 'hover').some((item) => item.text === 'p-4'), variant);
+  }
+
+  assert.ok(suggestAfter().some((item) => item.text === 'md:' && item.isVariant));
+});
+
 test('suggests nothing after an unknown variant or after placeholder and another variant', () => {
-  assert.deepEqual(suggestAfter('sm'), []);
+  assert.deepEqual(suggestAfter('3xl'), []);
   assert.deepEqual(suggestAfter('placeholder', 'hover'), []);
 });

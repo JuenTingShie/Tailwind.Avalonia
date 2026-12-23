@@ -7,12 +7,15 @@
     <docs:DocsPage
         Section="Interactivity"
         Title="More variants"
-        Intro="State variants that apply a utility only while the control is in that state. They select on Avalonia&#x27;s :disabled, :checked and :focus-visible pseudo-classes."
-        Supported="disabled:, checked: and focus-visible: work like hover:, active: and focus: and accept every utility. disabled: follows IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. When several states hold at once and set the same thing, the later one in Tailwind&#x27;s order wins: first, last, odd, even, checked, hover, focus, focus-visible, active, disabled, dark. They work on every target.">
+        Intro="State variants that apply a utility only while the control is in that state. They select on Avalonia&#x27;s :disabled, :checked, :focus-visible and :focus-within pseudo-classes."
+        Supported="disabled:, enabled:, checked:, focus-visible: and focus-within: work like hover:, active: and focus: and accept every utility. disabled: and enabled: follow IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. focus-within: applies while the control or anything inside it has the focus. When several states hold at once and set the same thing, the later one in Tailwind&#x27;s order wins: first, last, odd, even, checked, focus-within, hover, focus, focus-visible, active, enabled, disabled. More states in one class win over fewer. They work on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="disabled:&lt;utility&gt;" AxamlStyle=":disabled" />
+            <docs:UtilityReferenceRow ClassName="enabled:&lt;utility&gt;" AxamlStyle=":not(:disabled)" />
             <docs:UtilityReferenceRow ClassName="checked:&lt;utility&gt;" AxamlStyle=":checked" />
             <docs:UtilityReferenceRow ClassName="focus-visible:&lt;utility&gt;" AxamlStyle=":focus-visible" />
+            <docs:UtilityReferenceRow ClassName="focus-within:&lt;utility&gt;" AxamlStyle=":focus-within" />
+            <docs:UtilityReferenceRow ClassName="&lt;utility&gt;!" AxamlStyle="wins over every class without !" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="group-hover: · aria-*" />
@@ -42,6 +45,60 @@
                         docs:DocsCode.Show="True"
                         Content="focus-visible: press Tab to focus"
                         tw:Tw.Class="bg-slate-600 text-white focus-visible:bg-amber-600" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Focus within"
+            Summary="focus-within: styles a container while something inside it has the focus. Click one of the text boxes.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="p-4 rounded-lg bg-slate-100 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-sky-500">
+                    <StackPanel Spacing="8" Width="240">
+                        <TextBox PlaceholderText="First name" />
+                        <TextBox PlaceholderText="Last name" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Enabled"
+            Summary="enabled: is the opposite of disabled:. Stack it with hover: to leave a disabled control alone.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="p-4 rounded-lg bg-slate-200 enabled:bg-emerald-200 enabled:hover:bg-emerald-300">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="enabled, hover me" />
+                    </Border>
+                    <Border
+                        IsEnabled="False"
+                        tw:Tw.Class="p-4 rounded-lg bg-slate-200 enabled:bg-emerald-200 enabled:hover:bg-emerald-300">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="disabled" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Important modifier"
+            Summary="Add ! to the end of a class to let it win over every class without one, also over variants. The second box keeps its color on hover.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="p-4 rounded-lg bg-sky-200 hover:bg-amber-200">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="bg-sky-200" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="p-4 rounded-lg bg-sky-200! hover:bg-amber-200">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="bg-sky-200!" />
+                    </Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

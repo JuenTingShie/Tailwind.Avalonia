@@ -31,7 +31,7 @@
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="keywords and resets" Text="min-h-auto" />
-            <docs:DocsGap Title="custom properties and breakpoints" Text="h-(&lt;custom-property&gt;) · md:h-full · md:min-h-0 · md:max-h-96" />
+            <docs:DocsGap Title="custom properties" Text="h-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

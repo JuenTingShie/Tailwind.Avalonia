@@ -65,15 +65,19 @@ internal sealed class ClassContext
 
         var token = classList.Substring(tokenStart);
 
-        // Arbitrary values (w-[120px]) are free text.
-        if (token.Contains("["))
+        var parts = token.Split(':');
+        var variants = parts.Take(parts.Length - 1).ToArray();
+        var partial = parts[parts.Length - 1];
+
+        // Arbitrary values (w-[120px]) are free text, but a class can follow a complete one in a variant (min-[600px]:).
+        if (partial.Contains("[") || variants.Any(static part => part.Contains("[") && !part.EndsWith("]", StringComparison.Ordinal)))
         {
             return null;
         }
 
-        var parts = token.Split(':');
-        var end = after.TakeWhile(static character => !char.IsWhiteSpace(character) && "\"'<>".IndexOf(character) < 0).Count();
+        // The important modifier (p-4!) is not part of the name.
+        var end = after.TakeWhile(static character => !char.IsWhiteSpace(character) && "\"'<>!".IndexOf(character) < 0).Count();
 
-        return new ClassContext(parts.Take(parts.Length - 1).ToArray(), parts[parts.Length - 1], end);
+        return new ClassContext(variants, partial, end);
     }
 }
