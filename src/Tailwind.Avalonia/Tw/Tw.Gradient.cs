@@ -86,21 +86,34 @@ public partial class Tw
         return line is not null;
     }
 
+    // CSS ignores the hue of a fully transparent stop, but Avalonia mixes it in (Colors.Transparent is white), which
+    // would tint the fade. Giving the stop its neighbor's hue makes the color fade out unchanged.
+    private static Color FadeInto(Color stop, Color neighbor) =>
+        stop.A == 0 ? Color.FromArgb(0, neighbor.R, neighbor.G, neighbor.B) : stop;
+
     private static IBrush BuildGradientBrush(GradientState state)
     {
+        var from = state.From ?? Colors.Transparent;
+        var to = state.To ?? Colors.Transparent;
         var stops = new GradientStops();
-        var transparent = Colors.Transparent;
 
         if (state.Via is { } via)
         {
-            stops.Add(new GradientStop(state.From ?? transparent, 0));
-            stops.Add(new GradientStop(via, 0.5));
-            stops.Add(new GradientStop(state.To ?? transparent, 1));
+            stops.Add(new GradientStop(FadeInto(from, via), 0));
+            stops.Add(new GradientStop(FadeInto(via, from), 0.5));
+
+            // A transparent middle fades out of one color and into another, so it needs a stop for each side.
+            if (FadeInto(via, to) != FadeInto(via, from))
+            {
+                stops.Add(new GradientStop(FadeInto(via, to), 0.5));
+            }
+
+            stops.Add(new GradientStop(FadeInto(to, via), 1));
         }
         else
         {
-            stops.Add(new GradientStop(state.From ?? transparent, 0));
-            stops.Add(new GradientStop(state.To ?? transparent, 1));
+            stops.Add(new GradientStop(FadeInto(from, to), 0));
+            stops.Add(new GradientStop(FadeInto(to, from), 1));
         }
 
         var (start, end) = state.Direction!.Value;

@@ -25,8 +25,7 @@ public class TwFilterEffectTests
 
             Tw.SetClass(border, className);
 
-            var blur = Assert.IsType<BlurEffect>(border.Effect);
-            Assert.Equal(radius, blur.Radius);
+            BlurAssert.HasCssRadius(radius, border.Effect);
         });
     }
 
