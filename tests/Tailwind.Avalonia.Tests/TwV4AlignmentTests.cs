@@ -51,7 +51,8 @@ public class TwV4AlignmentTests
     {
         var button = new Button();
         Tw.SetClass(button, "bg-sky-500 active:bg-sky-700");
-        Assert.NotEmpty(button.Styles);
+        ((IPseudoClasses)button.Classes).Set(":pressed", true);
+        Assert.Equal(Color.Parse("#0069a8"), ((ISolidColorBrush)button.Background!).Color);
     }
 
     [Fact]

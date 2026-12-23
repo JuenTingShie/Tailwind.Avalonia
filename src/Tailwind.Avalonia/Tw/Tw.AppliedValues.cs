@@ -1,0 +1,259 @@
+using System.Diagnostics.CodeAnalysis;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Logging;
+using Avalonia.Media;
+
+namespace Tailwind.Avalonia;
+
+public partial class Tw
+{
+    /// <summary>
+    /// A value that is created when it is first applied, because it belongs to one element (effects, transitions) or is
+    /// expensive (images). Two of them are equal when their signatures are, so an unchanged value is recognized without
+    /// creating it again. <see cref="Create"/> returns null when the value is not available.
+    /// </summary>
+    private sealed class DeferredValue(object signature, Func<object?> create) : IEquatable<DeferredValue>
+    {
+        public Func<object?> Create { get; } = create;
+
+        private object Signature { get; } = signature;
+
+        public bool Equals(DeferredValue? other) => other is not null && Signature.Equals(other.Signature);
+
+        public override bool Equals(object? obj) => Equals(obj as DeferredValue);
+
+        public override int GetHashCode() => Signature.GetHashCode();
+    }
+
+    /// <summary>
+    /// Something to compare a raw value by. Parsing a color creates a new brush each time, so brushes compare by color.
+    /// </summary>
+    private static object? SignatureOf(object? raw) => raw is ISolidColorBrush brush ? (brush.Color, brush.Opacity) : raw;
+
+    private static bool IsSameValue(object? first, object? second) => Equals(SignatureOf(first), SignatureOf(second));
+
+    /// <summary>
+    /// The values Tw has written to one element, so that they can be compared, replaced and taken back.
+    /// </summary>
+    /// <remarks>
+    /// A value is written in one of two ways. Local values are what a class list without variants uses. Values that a
+    /// variant can change use <see cref="BindingPriority.StyleTrigger"/> instead, in every state: that is stronger than
+    /// a theme's own :pointerover setter, but leaves a value or binding the application set on the element alone.
+    /// </remarks>
+    private sealed class AppliedValues(AvaloniaObject element)
+    {
+        private readonly Dictionary<string, AppliedValue> applied = new(StringComparer.Ordinal);
+        private readonly Dictionary<object, object?> created = [];
+        private readonly HashSet<string> reported = new(StringComparer.Ordinal);
+
+        private readonly record struct AppliedValue(object Raw, object? Value, bool IsTrigger, IDisposable? Handle);
+
+        public IReadOnlyCollection<string> Names => applied.Keys;
+
+        public bool Contains(string propertyName) => applied.ContainsKey(propertyName);
+
+        public object? ValueOf(string propertyName) => applied.TryGetValue(propertyName, out var current) ? current.Value : null;
+
+        /// <summary>
+        /// Forgets created values and reported problems when the class list changes.
+        /// </summary>
+        public void Reset()
+        {
+            created.Clear();
+            reported.Clear();
+        }
+
+        /// <summary>
+        /// Finds the property for a utility, and logs once per class list when the element has none.
+        /// </summary>
+        public bool TryFindProperty(string propertyName, object raw, [NotNullWhen(true)] out AvaloniaProperty? property)
+        {
+            property = null;
+
+            if (IsGridTracks(propertyName))
+            {
+                return false;
+            }
+
+            property = FindKeywordProperty(element.GetType(), propertyName);
+
+            if (property is not null && (raw is DeferredValue or Func<object> || property.PropertyType.IsInstanceOfType(raw)))
+            {
+                return true;
+            }
+
+            ReportMissing(propertyName);
+            return false;
+        }
+
+        /// <summary>
+        /// Writes a value unless it is already there. <paramref name="reassert"/> writes it again, which puts it back on
+        /// top of styles that were applied in the meantime. Returns false when the value cannot be applied.
+        /// </summary>
+        public bool Set(string propertyName, object raw, bool asTrigger, bool reassert)
+        {
+            var hasCurrent = applied.TryGetValue(propertyName, out var current);
+            var isSame = hasCurrent && IsSameValue(current.Raw, raw);
+
+            if (isSame && !reassert && current.IsTrigger == asTrigger)
+            {
+                return true;
+            }
+
+            if (IsGridTracks(propertyName))
+            {
+                return SetGridTracks(propertyName, raw, isSame, hasCurrent ? current.Value : null);
+            }
+
+            if (!TryFindProperty(propertyName, raw, out var property))
+            {
+                return false;
+            }
+
+            var value = isSame ? current.Value : CreateValue(propertyName, raw);
+
+            if (value is null)
+            {
+                return false;
+            }
+
+            if (!property.PropertyType.IsInstanceOfType(value))
+            {
+                ReportMissing(propertyName);
+                return false;
+            }
+
+            // The new value goes in before the old one is taken out, so the property changes once and a transition runs
+            // straight from the old value to the new one.
+            var handle = element.SetValue(property, value, asTrigger ? BindingPriority.StyleTrigger : BindingPriority.LocalValue);
+
+            if (hasCurrent && current.IsTrigger)
+            {
+                current.Handle?.Dispose();
+            }
+            else if (hasCurrent && asTrigger)
+            {
+                element.ClearValue(property);
+            }
+
+            applied[propertyName] = new AppliedValue(raw, value, asTrigger, handle);
+            return true;
+        }
+
+        public void Release(string propertyName)
+        {
+            if (!applied.Remove(propertyName, out var current))
+            {
+                return;
+            }
+
+            if (IsGridTracks(propertyName))
+            {
+                RestoreGridTracks(propertyName, current.Value);
+            }
+            else if (current.Handle is { } handle)
+            {
+                handle.Dispose();
+            }
+            else if (FindKeywordProperty(element.GetType(), propertyName) is { } property)
+            {
+                element.ClearValue(property);
+            }
+        }
+
+        public void ReleaseAll()
+        {
+            foreach (var propertyName in applied.Keys.ToArray())
+            {
+                Release(propertyName);
+            }
+        }
+
+        private object? CreateValue(string propertyName, object raw)
+        {
+            if (raw is not (DeferredValue or Func<object>))
+            {
+                return raw;
+            }
+
+            // Kept for as long as the class list is, so that hovering does not load an image again, and one that cannot
+            // be loaded is only reported once.
+            if (!created.TryGetValue(raw, out var value))
+            {
+                value = raw is DeferredValue deferred
+                    ? deferred.Create()
+                    : TryResolveKeywordValue(element, propertyName, raw, out var resolved) ? resolved : null;
+                created[raw] = value;
+            }
+
+            return value;
+        }
+
+        private void ReportMissing(string propertyName)
+        {
+            if (reported.Add(propertyName))
+            {
+                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
+                    element,
+                    "Tw.Class could not find a compatible '{PropertyName}' property on {ElementType}; the utility was ignored.",
+                    propertyName,
+                    element.GetType());
+            }
+        }
+
+        // Tracks are not an Avalonia property. The grid's own definitions are set aside and put back afterwards. The
+        // collection itself stays, because Grid only notices changes inside it and not that it was swapped back.
+        private bool SetGridTracks(string propertyName, object raw, bool isSame, object? original)
+        {
+            // Non-Grid elements ignore the token silently, consistent with other layout-only utilities.
+            if (element is not Grid grid || raw is not int count)
+            {
+                return false;
+            }
+
+            if (isSame)
+            {
+                return true;
+            }
+
+            var tracks = Enumerable.Range(0, count);
+
+            if (propertyName == GridColumnDefinitions)
+            {
+                original ??= grid.ColumnDefinitions.ToArray();
+                Replace(grid.ColumnDefinitions, tracks.Select(static _ => new ColumnDefinition(1, GridUnitType.Star)));
+            }
+            else
+            {
+                original ??= grid.RowDefinitions.ToArray();
+                Replace(grid.RowDefinitions, tracks.Select(static _ => new RowDefinition(1, GridUnitType.Star)));
+            }
+
+            applied[propertyName] = new AppliedValue(raw, original, false, null);
+            return true;
+        }
+
+        private void RestoreGridTracks(string propertyName, object? original)
+        {
+            var grid = (Grid)element;
+
+            if (propertyName == GridColumnDefinitions)
+            {
+                Replace(grid.ColumnDefinitions, (ColumnDefinition[])original!);
+            }
+            else
+            {
+                Replace(grid.RowDefinitions, (RowDefinition[])original!);
+            }
+        }
+
+        private static void Replace<T>(DefinitionList<T> definitions, IEnumerable<T> replacement)
+            where T : DefinitionBase
+        {
+            definitions.Clear();
+            definitions.AddRange(replacement);
+        }
+    }
+}

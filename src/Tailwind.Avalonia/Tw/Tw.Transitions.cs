@@ -38,6 +38,28 @@ public partial class Tw
         public bool HasDelay { get; set; }
 
         public bool HasEasing { get; set; }
+
+        private bool IsInherited { get; set; }
+
+        /// <summary>
+        /// Starts a new variant layer. Its transition-* replaces the properties chosen so far, as transition-property
+        /// is one CSS property.
+        /// </summary>
+        public void BeginLayer() => IsInherited = true;
+
+        /// <summary>
+        /// Called for every transition-* class before it adds its properties.
+        /// </summary>
+        public void BeginTransition()
+        {
+            if (IsInherited)
+            {
+                Colors = Opacity = Transform = Shadow = false;
+                IsInherited = false;
+            }
+
+            HasTransition = true;
+        }
     }
 
     private static readonly Easing EaseLinear = new LinearEasing();
@@ -56,32 +78,32 @@ public partial class Tw
         {
             case "transition":
             case "transition-all":
-                state.HasTransition = true;
+                state.BeginTransition();
                 state.None = false;
                 state.Colors = state.Opacity = state.Transform = state.Shadow = true;
                 return true;
             case "transition-colors":
-                state.HasTransition = true;
+                state.BeginTransition();
                 state.None = false;
                 state.Colors = true;
                 return true;
             case "transition-opacity":
-                state.HasTransition = true;
+                state.BeginTransition();
                 state.None = false;
                 state.Opacity = true;
                 return true;
             case "transition-transform":
-                state.HasTransition = true;
+                state.BeginTransition();
                 state.None = false;
                 state.Transform = true;
                 return true;
             case "transition-shadow":
-                state.HasTransition = true;
+                state.BeginTransition();
                 state.None = false;
                 state.Shadow = true;
                 return true;
             case "transition-none":
-                state.HasTransition = true;
+                state.BeginTransition();
                 state.None = true;
                 state.Colors = state.Opacity = state.Transform = state.Shadow = false;
                 return true;

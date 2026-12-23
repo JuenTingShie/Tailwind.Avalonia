@@ -620,8 +620,7 @@ public class TwTests
         ((IPseudoClasses)border.Classes).Add(":pressed");
         border.ApplyStyling();
 
-        // Pressed is declared after Hover in VariantKind, so its Style is added
-        // later and wins while both pseudo-classes are simultaneously active.
+        // Tailwind sorts active: after hover:, so it wins while both pseudo-classes hold.
         Assert.Equal(green500, Assert.IsType<SolidColorBrush>(border.Background).Color);
     }
 
@@ -656,9 +655,10 @@ public class TwTests
         button.ApplyTemplate();
         var contentPresenter = Assert.IsType<ContentPresenter>(button.Presenter);
 
-        ((IPseudoClasses)button.Classes).Add(":pointerover");
+        // Styles are applied when a control is attached, before its state changes.
         button.ApplyStyling();
         contentPresenter.ApplyStyling();
+        ((IPseudoClasses)button.Classes).Add(":pointerover");
 
         Assert.Equal(blue700, Assert.IsAssignableFrom<ISolidColorBrush>(contentPresenter.Background).Color);
     }
@@ -692,9 +692,10 @@ public class TwTests
         textBox.ApplyTemplate();
         var border = Assert.IsType<Border>(textBox.GetVisualChildren().Single());
 
-        ((IPseudoClasses)textBox.Classes).Add(":focus");
+        // Styles are applied when a control is attached, before its state changes.
         textBox.ApplyStyling();
         border.ApplyStyling();
+        ((IPseudoClasses)textBox.Classes).Add(":focus");
 
         Assert.Equal(sky400, Assert.IsAssignableFrom<ISolidColorBrush>(border.BorderBrush).Color);
     }
@@ -709,11 +710,11 @@ public class TwTests
 
         try
         {
-            Tw.SetClass(border, "hover:p-4");
+            Tw.SetClass(border, "hover:not-a-class");
 
             var entry = Assert.Single(sink.Entries);
             Assert.Equal(LogEventLevel.Warning, entry.Level);
-            Assert.Equal("hover:p-4", entry.PropertyValues[0]);
+            Assert.Equal("hover:not-a-class", entry.PropertyValues[0]);
         }
         finally
         {

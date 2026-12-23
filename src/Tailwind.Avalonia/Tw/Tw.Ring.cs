@@ -65,7 +65,9 @@ public partial class Tw
     // currentColor: the text color set in the same class list, otherwise the element's inherited Foreground.
     private static Color ResolveCurrentColor(AvaloniaObject element, IBrush? classForeground)
     {
-        var brush = classForeground ?? element.GetValue(global::Avalonia.Controls.Documents.TextElement.ForegroundProperty);
+        // The base value, because the current one can be halfway through a transition.
+        var property = global::Avalonia.Controls.Documents.TextElement.ForegroundProperty;
+        var brush = classForeground ?? (element.GetBaseValue(property) is { HasValue: true } own ? own.Value : element.GetValue(property));
 
         return brush is ISolidColorBrush solid
             ? Color.FromArgb((byte)Math.Round(solid.Color.A * solid.Opacity), solid.Color.R, solid.Color.G, solid.Color.B)
