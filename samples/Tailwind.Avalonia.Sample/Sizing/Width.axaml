@@ -8,7 +8,7 @@
         Section="Sizing"
         Title="Width"
         Intro="Utilities for controlling an element's width, minimum width, and maximum width. The numeric spacing scale, the named container scale and bracket arbitrary values map onto Avalonia's Width, MinWidth, and MaxWidth."
-        Supported="w-&lt;number&gt;, min-w-&lt;number&gt;, and max-w-&lt;number&gt; map the numeric spacing scale onto Width, MinWidth, and MaxWidth, as do bracket arbitrary values like w-[100px], min-w-[12.5rem], and max-w-[5em]. The container scale names fixed widths from 3xs (256px) to 7xl (1280px), as in w-md, min-w-xs and max-w-2xl. Fractions and percentages (w-1/2, w-[50%]) are part of the space the parent offers, viewport sizes (w-screen, w-dvw, w-[25vw]) of the window; both are kept up to date. dvw, lvw and svw are the same in Avalonia. Responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
+        Supported="w-&lt;number&gt;, min-w-&lt;number&gt;, and max-w-&lt;number&gt; map the numeric spacing scale onto Width, MinWidth, and MaxWidth, as do bracket arbitrary values like w-[100px], min-w-[12.5rem], and max-w-[5em]. The container scale names fixed widths from 3xs (256px) to 7xl (1280px), as in w-md, min-w-xs and max-w-2xl. Fractions and percentages (w-1/2, w-[50%]) are part of the space the parent offers, viewport sizes (w-screen, w-dvw, w-[25vw]) of the window; both are kept up to date. dvw, lvw and svw are the same in Avalonia. container fills the parent up to the largest breakpoint that fits in the window. Responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
         CollapsedRowCount="4"
         GapsTitle="Official rows outside the current parser surface"
         GapsBody="">
@@ -31,9 +31,11 @@
             <docs:UtilityReferenceRow ClassName="inline-&lt;number&gt;" AxamlStyle="Width (alias of w-)" />
             <docs:UtilityReferenceRow ClassName="min-inline-&lt;number&gt;" AxamlStyle="MinWidth" />
             <docs:UtilityReferenceRow ClassName="max-inline-&lt;number&gt;" AxamlStyle="MaxWidth" />
+            <docs:UtilityReferenceRow ClassName="container" AxamlStyle="Width: 100%; MaxWidth: 640, 768, 1024, 1280 or 1536, by the width of the window" />
+            <docs:UtilityReferenceRow ClassName="min-w-auto" AxamlStyle="MinWidth: 0" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="keywords and resets" Text="container · min-w-auto" />
+            <docs:DocsGap Title="content sizes" Text="w-min · w-max · min-w-fit · max-w-fit" />
             <docs:DocsGap Title="custom properties and breakpoints" Text="w-(&lt;custom-property&gt;) · md:w-full · md:min-w-0 · md:max-w-lg" />
         </docs:DocsPage.Gaps>
 

@@ -31,7 +31,7 @@
         Section="Layout"
         Title="Object position"
         Intro="Utilities for choosing where an Image&#x27;s bitmap sits inside its box. Avalonia&#x27;s Image always centers the bitmap, so the position is applied per axis with what Avalonia offers."
-        Supported="object-top-left, object-top, object-top-right, object-left, object-center, object-right, object-bottom-left, object-bottom, object-bottom-right and object-[&lt;x&gt;_&lt;y&gt;] with keywords and percentages. Where the bitmap overflows the box (object-cover, or object-none on a small box) the cropped window moves, and any percentage is exact. Where the bitmap is smaller than the box (object-contain, object-scale-down) the Image control is placed with HorizontalAlignment and VerticalAlignment, so a percentage snaps to the nearest of 0%, 50% and 100%. While a position other than object-center is active, Image.Source holds a thin wrapper around your image (bindings keep working, and removing the class restores the original). Image only: other elements ignore the token with a warning. Core Avalonia behavior on every platform.">
+        Supported="object-top-left, object-top, object-top-right, object-left, object-center, object-right, object-bottom-left, object-bottom, object-bottom-right and object-[&lt;x&gt;_&lt;y&gt;] with keywords, percentages and lengths. Where the bitmap overflows the box (object-cover, or object-none on a small box) the cropped window moves, and any percentage is exact. Where the bitmap is smaller than the box (object-contain, object-scale-down) the Image control is placed with HorizontalAlignment and VerticalAlignment, so a percentage snaps to the nearest of 0%, 50% and 100%. A length such as object-[10px_20px] is the distance from the left and top of the box. While a position other than object-center is active, Image.Source holds a thin wrapper around your image (bindings keep working, and removing the class restores the original). Image only: other elements ignore the token with a warning. Core Avalonia behavior on every platform.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="object-top-left" AxamlStyle="Left / Top · crop window at the top-left" />
             <docs:UtilityReferenceRow ClassName="object-top" AxamlStyle="Top · crop window at the top" />
@@ -43,9 +43,10 @@
             <docs:UtilityReferenceRow ClassName="object-bottom" AxamlStyle="Bottom · crop window at the bottom" />
             <docs:UtilityReferenceRow ClassName="object-bottom-right" AxamlStyle="Right / Bottom · crop window at the bottom-right" />
             <docs:UtilityReferenceRow ClassName="object-[25%_75%]" AxamlStyle="Crop window at 25% / 75% · alignment snaps to the nearest of start, center, end" />
+            <docs:UtilityReferenceRow ClassName="object-[10px_20px]" AxamlStyle="Bitmap 10px from the left and 20px from the top" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="lengths" Text="object-[10px_20px] · object-[right_10px_bottom_5px]" />
+            <docs:DocsGap Title="lengths from another side" Text="object-[right_10px_bottom_5px]" />
             <docs:DocsGap Title="custom properties" Text="object-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
@@ -143,6 +144,16 @@
                     <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-right" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-right" /></StackPanel>
                     <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-[25%_0%]" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-[25%_0%]" /></StackPanel>
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Lengths"
+            Summary="The picture is drawn at its own size, 60px to the left of the box and 10px below its top.">
+            <docs:DocsExample>
+                <Border Width="120" Height="80" Background="#334155" HorizontalAlignment="Left">
+                    <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-[-60px_10px]" Source="{StaticResource SamplePositionImage}" />
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

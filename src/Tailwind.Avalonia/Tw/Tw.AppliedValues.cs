@@ -262,12 +262,14 @@ public partial class Tw
             if (propertyName == GridColumnDefinitions)
             {
                 original ??= grid.ColumnDefinitions.ToArray();
-                Replace(grid.ColumnDefinitions, list.Tracks.Select(static track => new ColumnDefinition(track.Size) { MinWidth = track.Min }));
+                InvalidateCells(grid);
+                Replace(grid.ColumnDefinitions, list.Tracks.Select(static track => new ColumnDefinition(track.Size) { MinWidth = track.Min, MaxWidth = track.Max }));
             }
             else
             {
                 original ??= grid.RowDefinitions.ToArray();
-                Replace(grid.RowDefinitions, list.Tracks.Select(static track => new RowDefinition(track.Size) { MinHeight = track.Min }));
+                InvalidateCells(grid);
+                Replace(grid.RowDefinitions, list.Tracks.Select(static track => new RowDefinition(track.Size) { MinHeight = track.Min, MaxHeight = track.Max }));
             }
 
             _applied[propertyName] = new AppliedValue(raw, original, false, null);
@@ -277,6 +279,7 @@ public partial class Tw
         private void RestoreGridTracks(string propertyName, object? original)
         {
             var grid = (Grid)element;
+            InvalidateCells(grid);
 
             if (propertyName == GridColumnDefinitions)
             {
@@ -286,6 +289,16 @@ public partial class Tw
             {
                 Replace(grid.RowDefinitions, (RowDefinition[])original!);
             }
+        }
+
+        // A grid remembers whether each cell is in a fixed, an auto or a star track, and does not notice when other
+        // definitions replace the ones it has. It does when the unit of a definition changes.
+        private static void InvalidateCells(Grid grid)
+        {
+            var column = new ColumnDefinition();
+            grid.ColumnDefinitions.Add(column);
+            column.Width = GridLength.Auto;
+            grid.ColumnDefinitions.Remove(column);
         }
 
         private static void Replace<T>(DefinitionList<T> definitions, IEnumerable<T> replacement)

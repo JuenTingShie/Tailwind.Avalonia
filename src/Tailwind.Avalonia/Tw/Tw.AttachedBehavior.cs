@@ -53,7 +53,7 @@ public partial class Tw
         var tokens = ParseClassList(GetClass(visual));
 
         // Styles that were applied on attach have the same priority as a variant's values and win when they come later.
-        if (ContainsLogicalUtilities(tokens) || (isAttaching && (state.HasVariants || NeedsSelfAlignmentUpdate(visual, tokens))))
+        if (ContainsLogicalUtilities(tokens) || (isAttaching && (state.HasVariants || NeedsSelfAlignmentUpdate(visual, tokens) || tokens.Any(AlignsInParent))))
         {
             state.Update(UpdateReason.SurroundingsChanged);
         }
@@ -73,6 +73,7 @@ public partial class Tw
     private static readonly string[] LogicalUtilityPrefixes = UtilityDescriptors.All
         .Where(descriptor => descriptor.Edge is SpacingEdge.Start or SpacingEdge.End)
         .Select(descriptor => descriptor.Prefix)
+        .Concat(["inset-s-", "inset-e-"])
         .ToArray();
 
     private static bool ContainsLogicalUtilities(ClassToken[] tokens)

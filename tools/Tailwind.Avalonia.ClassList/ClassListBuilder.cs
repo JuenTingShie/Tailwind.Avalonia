@@ -128,7 +128,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return null;
         }
 
-        if ((DescribeRelativeSize(name) ?? DescribeRelativeTranslation(name)) is { } relativeValue)
+        if ((DescribeByHand(name) ?? DescribeRelativeSize(name) ?? DescribeRelativeTranslation(name)) is { } relativeValue)
         {
             return relativeValue;
         }
@@ -146,6 +146,31 @@ internal sealed class ClassListBuilder(Candidates candidates)
         }
 
         return string.Empty;
+    }
+
+    /// <summary>
+    /// Describes a class whose value on a sample would be misleading, because it follows from the font, the breakpoints,
+    /// the tracks of the Grid or the other classes. Null for every other class.
+    /// </summary>
+    private static string? DescribeByHand(string name)
+    {
+        var (utility, value) = name.LastIndexOf('-') is > 0 and var dash ? (name[..dash], name[(dash + 1)..]) : (name, string.Empty);
+
+        return (utility, value) switch
+        {
+            ("container", _) => "Width=100% of parent; MaxWidth=largest breakpoint that fits in the window",
+            ("self", "auto") => "takes back the VerticalAlignment of an earlier class",
+            ("justify-self", "auto") => "takes back the HorizontalAlignment of an earlier class",
+            ("place-self", "auto") => "takes back the HorizontalAlignment and VerticalAlignment of an earlier class",
+            ("h" or "block", "lh") => "Height=line height",
+            ("min-h" or "min-block", "lh") => "MinHeight=line height",
+            ("max-h" or "max-block", "lh") => "MaxHeight=line height",
+            ("-col-start", _) => $"Grid.Column=line {value} from the end",
+            ("-row-start", _) => $"Grid.Row=line {value} from the end",
+            ("-col-end", _) => $"Grid.Column and Grid.ColumnSpan: up to line {value} from the end",
+            ("-row-end", _) => $"Grid.Row and Grid.RowSpan: up to line {value} from the end",
+            _ => null,
+        };
     }
 
     /// <summary>

@@ -36,12 +36,15 @@ public class TwGridTrackListTests
     [InlineData("[-1fr]")]
     [InlineData("[fr]")]
     [InlineData("[1.fr]")]
-    [InlineData("[50%_1fr]")]
     [InlineData("[min-content_1fr]")]
-    [InlineData("[fit-content(200px)_1fr]")]
+    [InlineData("[fit-content(1fr)]")]
+    [InlineData("[fit-content(100px,200px)]")]
+    [InlineData("[fit-content()]")]
+    [InlineData("[-50%_1fr]")]
+    [InlineData("[%_1fr]")]
     [InlineData("[subgrid]")]
     [InlineData("[minmax(1fr,200px)]")]
-    [InlineData("[minmax(100px,300px)]")]
+    [InlineData("[minmax(100px,-300px)]")]
     [InlineData("[minmax(100px)]")]
     [InlineData("[minmax(100px,1fr,2fr)]")]
     [InlineData("[repeat(0,1fr)]")]
@@ -111,6 +114,37 @@ public class TwGridTrackListTests
 
         Assert.Equal([200d, 250d, 250d], cells.Select(cell => cell.Bounds.Width));
     }
+
+    private static double[] WidthsIn(double width, string classes, int count)
+    {
+        var grid = new Grid();
+        Tw.SetClass(grid, classes);
+
+        for (var index = 0; index < count; index++)
+        {
+            var cell = new Border { Child = new Border { Width = 60, Height = 10 } };
+            Grid.SetColumn(cell, index);
+            grid.Children.Add(cell);
+        }
+
+        grid.Measure(new Size(width, 100));
+        grid.Arrange(new Rect(0, 0, width, 100));
+        return grid.ColumnDefinitions.Select(static column => column.ActualWidth).ToArray();
+    }
+
+    [Theory]
+    [InlineData("grid-cols-[minmax(100px,200px)_1fr]", 400, 200, 200)]
+    [InlineData("grid-cols-[minmax(100px,200px)_1fr]", 300, 200, 100)]
+    [InlineData("grid-cols-[minmax(100px,200px)_100fr]", 300, 200, 100)]
+    [InlineData("grid-cols-[minmax(100px,200px)_200px]", 350, 150, 200)]
+    [InlineData("grid-cols-[minmax(100px,200px)_200px]", 250, 100, 200)]
+    [InlineData("grid-cols-[repeat(2,minmax(100px,200px))]", 300, 150, 150)]
+    [InlineData("grid-cols-[repeat(2,minmax(100px,200px))]", 400, 200, 200)]
+    [InlineData("grid-cols-[minmax(150px,100px)_1fr]", 400, 150, 250)]
+    [InlineData("grid-cols-[fit-content(40px)_1fr]", 400, 40, 360)]
+    [InlineData("grid-cols-[fit-content(200px)_1fr]", 400, 60, 340)]
+    public void Layout_Limits_A_Track_To_Its_Largest_Size(string classes, double width, double first, double second) =>
+        Assert.Equal([first, second], WidthsIn(width, classes, 2).Select(static size => Math.Round(size, 2)));
 
     private static string Describe(IEnumerable<(GridLength Size, double Min)> tracks) =>
         string.Join(',', tracks.Select(track => FormattableString.Invariant($"{track.Size} {track.Min}")));

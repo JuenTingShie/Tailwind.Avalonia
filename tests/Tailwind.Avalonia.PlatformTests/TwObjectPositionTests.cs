@@ -228,6 +228,32 @@ public class TwObjectPositionTests
         AssertRect(new Rect(sourceX, 0, 100, 100), shown.Source);
     }
 
+    // The bitmap is 200x100. Drawn at 100%, it overflows the box horizontally and fits vertically.
+    [Theory]
+    [InlineData("object-[10px_20px]", 0, 140, 10, 20)]
+    [InlineData("object-[-30px_20px]", 30, 150, 0, 20)]
+    [InlineData("object-[-100px_-5px]", 100, 100, 0, -5)]
+    [InlineData("object-[1rem]", 0, 134, 16, 0)]
+    [InlineData("object-[0px_10px]", 0, 150, 0, 10)]
+    public void A_Length_Is_The_Distance_From_The_Left_And_Top(string classes, double sourceX, double width, double destX, double destY)
+    {
+        var shown = Place(classes, Stretch.None, 150, 150);
+
+        AssertRect(new Rect(sourceX, 0, width, 100), shown.Source);
+        AssertRect(new Rect(destX, destY, width, 100), shown.Dest);
+        Assert.Equal(classes == "object-[1rem]" ? 25 : 0, shown.Bounds.Y);
+    }
+
+    [Fact]
+    public void A_Length_Is_In_The_Pixels_Of_A_Scaled_Image()
+    {
+        // object-cover makes the bitmap 100x50 fill 60x50: 0.5 times its size, with 40px hidden.
+        var shown = Place("object-[-10px_0px]", Stretch.UniformToFill, 60, 50);
+
+        AssertRect(new Rect(20, 0, 120, 100), shown.Source);
+        AssertRect(new Rect(0, 0, 60, 50), shown.Dest);
+    }
+
     // The common Tailwind form puts the box size on the Image itself (size-24 object-cover object-top).
     [Theory]
     [InlineData("size-[100]", "object-contain", 25)]
@@ -321,8 +347,7 @@ public class TwObjectPositionTests
     [InlineData("object-[foo]")]
     [InlineData("object-[top_top]")]
     [InlineData("object-[left_right]")]
-    [InlineData("object-[10px]")]
-    [InlineData("object-[10px_20px]")]
+    [InlineData("object-[10pt_20px]")]
     [InlineData("object-[1_2_3]")]
     [InlineData("object-[]")]
     [InlineData("object-(--pos)")]
