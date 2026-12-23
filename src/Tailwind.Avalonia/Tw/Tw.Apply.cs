@@ -156,7 +156,7 @@ public partial class Tw
                 SyncObjectPosition(element, resolved.ObjectPosition);
             }
 
-            UpdateParts(baseValues, resolved.Values, active, reassert);
+            UpdateParts(resolved.Values, active, reassert);
         }
 
         private void TrackConditions()
@@ -164,7 +164,7 @@ public partial class Tw
             var needed = tokens.Aggregate(Conditions.None, static (all, token) => all | token.Conditions);
             tracker?.Dispose();
             tracker = needed != Conditions.None && element is StyledElement styled
-                ? new ConditionTracker(styled, needed, () => Update(UpdateReason.StateChanged))
+                ? new ConditionTracker(styled, needed, tokens.Any(static token => SetsTheme(token.Utility)), () => Update(UpdateReason.StateChanged))
                 : null;
         }
 
@@ -277,7 +277,7 @@ public partial class Tw
             }
         }
 
-        private void UpdateParts(Dictionary<string, object> baseValues, Dictionary<string, object> current, Conditions active, bool reassert)
+        private void UpdateParts(Dictionary<string, object> current, Conditions active, bool reassert)
         {
             if (tracker is null || element is not TemplatedControl control)
             {
@@ -288,13 +288,17 @@ public partial class Tw
 
             parts ??= new TemplateParts(control, () => Update(UpdateReason.SurroundingsChanged));
 
+            // dark: alone is another set of base classes, so the theme keeps its own hover and pressed look as it does
+            // for classes without a variant.
+            var states = active & ~Conditions.Dark;
+            var baseValues = states == Conditions.None ? current : ResolveFor(active & Conditions.Dark).Values;
             var changedByVariant = new Dictionary<string, object>(StringComparer.Ordinal);
 
             foreach (var propertyName in ThemedPartProperties)
             {
                 var isChanged =
                     tokens.Any(token =>
-                        token.Conditions != Conditions.None &&
+                        (token.Conditions & states) != 0 &&
                         (token.Conditions & ~active) == 0 &&
                         propertiesByVariantClass[token.Raw].Contains(propertyName)) ||
                     !IsSameValue(baseValues.GetValueOrDefault(propertyName), current.GetValueOrDefault(propertyName));

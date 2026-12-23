@@ -253,6 +253,13 @@ public partial class Tw
     private static KeywordAssignment CreateBlur(string propertyName, double radius) =>
         new(propertyName, new DeferredValue((propertyName, radius), () => new BlurEffect { Radius = radius }));
 
+    /// <summary>
+    /// Whether a utility changes the theme variant of the element it is on (scheme-*).
+    /// </summary>
+    private static bool SetsTheme(string utility) =>
+        KeywordUtilities.TryGetValue(utility, out var assignments) &&
+        Array.Exists(assignments, static assignment => assignment.PropertyName == "RequestedThemeVariant");
+
     private static bool TryParseKeywordUtility(string token, out KeywordAssignment[] assignments)
     {
         if (KeywordUtilities.TryGetValue(token, out assignments!))
