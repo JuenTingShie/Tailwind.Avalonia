@@ -1,10 +1,92 @@
 [*.cs]
 
-# IDE0290: Use primary constructor
-dotnet_diagnostic.IDE0290.severity = silent
+# Every file ends with a newline.
+insert_final_newline = true
+
+# Guide shown by editors. dotnet format does not check line length.
+max_line_length = 140
 
 # IDE0161: Convert to file-scoped namespace
 csharp_style_namespace_declarations = file_scoped:warning
 
+# IDE0130: Namespace matches the folder structure
+dotnet_style_namespace_match_folder = true:warning
+dotnet_diagnostic.IDE0130.severity = warning
+
+# IDE0005: Remove unnecessary usings
+dotnet_diagnostic.IDE0005.severity = warning
+
+# IDE0007: Use var everywhere
+csharp_style_var_for_built_in_types = true:warning
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_var_elsewhere = true:warning
+dotnet_diagnostic.IDE0007.severity = warning
+
+# IDE0011: Always use braces
+csharp_prefer_braces = true:warning
+dotnet_diagnostic.IDE0011.severity = warning
+
+# IDE0022: Use an expression body for methods that fit on one line
+csharp_style_expression_bodied_methods = when_on_single_line:warning
+dotnet_diagnostic.IDE0022.severity = warning
+
+# IDE0048: Add parentheses that make operator precedence clear
+dotnet_style_parentheses_in_arithmetic_binary_operators = always_for_clarity:warning
+dotnet_style_parentheses_in_relational_binary_operators = always_for_clarity:warning
+dotnet_style_parentheses_in_other_binary_operators = always_for_clarity:warning
+dotnet_diagnostic.IDE0048.severity = warning
+
+# IDE0046: An if followed by two returns may stay as it is
+dotnet_diagnostic.IDE0046.severity = silent
+
+# IDE0042: Deconstruction is recommended, not required
+dotnet_diagnostic.IDE0042.severity = suggestion
+
+# IDE0018: Inline out variable declarations
+dotnet_diagnostic.IDE0018.severity = warning
+
+# IDE0028, IDE0300, IDE0302: Use collection expressions
+dotnet_diagnostic.IDE0028.severity = warning
+dotnet_diagnostic.IDE0300.severity = warning
+dotnet_diagnostic.IDE0302.severity = warning
+
+# IDE0031: Use null propagation
+dotnet_diagnostic.IDE0031.severity = warning
+
+# IDE0060: Remove unused parameters
+dotnet_diagnostic.IDE0060.severity = warning
+
+# IDE0330: Use System.Threading.Lock
+dotnet_diagnostic.IDE0330.severity = warning
+
+# IDE0290: Use primary constructor
+dotnet_diagnostic.IDE0290.severity = silent
+
 # IDE0305: Simplify collection initialization
 dotnet_diagnostic.IDE0305.severity = silent
+
+# IDE1006: Private instance fields are _camelCase
+dotnet_naming_symbols.private_instance_fields.applicable_kinds = field
+dotnet_naming_symbols.private_instance_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+
+# Constants and static readonly fields stay PascalCase
+dotnet_naming_symbols.private_constants.applicable_kinds = field
+dotnet_naming_symbols.private_constants.applicable_accessibilities = private
+dotnet_naming_symbols.private_constants.required_modifiers = const
+dotnet_naming_symbols.private_static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.private_static_readonly_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_readonly_fields.required_modifiers = static, readonly
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+dotnet_naming_rule.private_constants_are_pascal_case.symbols = private_constants
+dotnet_naming_rule.private_constants_are_pascal_case.style = pascal_case
+dotnet_naming_rule.private_constants_are_pascal_case.severity = warning
+dotnet_naming_rule.private_static_readonly_fields_are_pascal_case.symbols = private_static_readonly_fields
+dotnet_naming_rule.private_static_readonly_fields_are_pascal_case.style = pascal_case
+dotnet_naming_rule.private_static_readonly_fields_are_pascal_case.severity = warning
+dotnet_naming_rule.private_instance_fields_are_underscore_camel_case.symbols = private_instance_fields
+dotnet_naming_rule.private_instance_fields_are_underscore_camel_case.style = underscore_camel_case
+dotnet_naming_rule.private_instance_fields_are_underscore_camel_case.severity = warning
+dotnet_diagnostic.IDE1006.severity = warning
