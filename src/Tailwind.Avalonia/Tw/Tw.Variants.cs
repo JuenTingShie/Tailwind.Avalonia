@@ -25,6 +25,7 @@ public partial class Tw
         FocusVisible = 1 << 7,
         Active = 1 << 8,
         Disabled = 1 << 9,
+        Dark = 1 << 10,
     }
 
     private const Conditions StructuralConditions = Conditions.First | Conditions.Last | Conditions.Odd | Conditions.Even;
@@ -41,6 +42,7 @@ public partial class Tw
         ("focus-visible:", Conditions.FocusVisible),
         ("active:", Conditions.Active),
         ("disabled:", Conditions.Disabled),
+        ("dark:", Conditions.Dark),
     ];
 
     private static readonly (string PseudoClass, Conditions Condition)[] PseudoClassConditions =
@@ -105,6 +107,7 @@ public partial class Tw
         rest = string.Empty;
         return false;
     }
+
     private static bool TryParsePseudoElementBrush(string token, out string propertyName, out IBrush brush)
     {
         propertyName = string.Empty;
