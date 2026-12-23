@@ -206,19 +206,88 @@
 
         <docs:DocsSection
             Heading="Inset shadows"
-            Summary="inset-shadow-* draws the shadow inside the box and can be combined with shadow-* and ring-*.">
+            Summary="inset-shadow-* draws the shadow inside the box and can be combined with shadow-* and ring-*. The default shadows are faint, at 5% black. An opacity on the size, as in inset-shadow-sm/50, or a color makes them stronger.">
             <docs:DocsExample>
                 <Border
                     CornerRadius="14"
-                    tw:Tw.Class="bg-white p-8">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="16">
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-slate-100 rounded-xl inset-shadow-2xs" />
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-slate-100 rounded-xl inset-shadow-xs" />
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-slate-100 rounded-xl inset-shadow-sm" />
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-slate-100 rounded-xl shadow-md inset-shadow-sm" />
-                    </StackPanel>
+                    tw:Tw.Class="bg-white p-6">
+                    <WrapPanel
+                        ItemsAlignment="Center"
+                        ItemSpacing="28"
+                        LineSpacing="24">
+                        <StackPanel Spacing="12">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontFamily="{StaticResource DocsMonoFontFamily}"
+                                FontSize="12"
+                                tw:Tw.Class="text-slate-500"
+                                Text="inset-shadow-2xs" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                HorizontalAlignment="Center"
+                                tw:Tw.Class="bg-white rounded-lg ring-1 ring-black/5 inset-shadow-2xs w-24 h-24" />
+                        </StackPanel>
+                        <StackPanel Spacing="12">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontFamily="{StaticResource DocsMonoFontFamily}"
+                                FontSize="12"
+                                tw:Tw.Class="text-slate-500"
+                                Text="inset-shadow-xs" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                HorizontalAlignment="Center"
+                                tw:Tw.Class="bg-white rounded-lg ring-1 ring-black/5 inset-shadow-xs w-24 h-24" />
+                        </StackPanel>
+                        <StackPanel Spacing="12">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontFamily="{StaticResource DocsMonoFontFamily}"
+                                FontSize="12"
+                                tw:Tw.Class="text-slate-500"
+                                Text="inset-shadow-sm" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                HorizontalAlignment="Center"
+                                tw:Tw.Class="bg-white rounded-lg ring-1 ring-black/5 inset-shadow-sm w-24 h-24" />
+                        </StackPanel>
+                        <StackPanel Spacing="12">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontFamily="{StaticResource DocsMonoFontFamily}"
+                                FontSize="12"
+                                tw:Tw.Class="text-slate-500"
+                                Text="inset-shadow-sm/50" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                HorizontalAlignment="Center"
+                                tw:Tw.Class="bg-white rounded-lg ring-1 ring-black/5 inset-shadow-sm/50 w-24 h-24" />
+                        </StackPanel>
+                        <StackPanel Spacing="12">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontFamily="{StaticResource DocsMonoFontFamily}"
+                                FontSize="12"
+                                tw:Tw.Class="text-slate-500"
+                                Text="inset-shadow-indigo-500" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                HorizontalAlignment="Center"
+                                tw:Tw.Class="bg-indigo-200 rounded-lg inset-shadow-sm inset-shadow-indigo-500 w-24 h-24" />
+                        </StackPanel>
+                        <StackPanel Spacing="12">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                FontFamily="{StaticResource DocsMonoFontFamily}"
+                                FontSize="12"
+                                tw:Tw.Class="text-slate-500"
+                                Text="shadow-md inset-shadow-sm" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                HorizontalAlignment="Center"
+                                tw:Tw.Class="bg-white rounded-lg ring-1 ring-black/5 shadow-md inset-shadow-sm w-24 h-24" />
+                        </StackPanel>
+                    </WrapPanel>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>
