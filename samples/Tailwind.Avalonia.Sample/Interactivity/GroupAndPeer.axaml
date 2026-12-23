@@ -7,8 +7,8 @@
     <docs:DocsPage
         Section="Interactivity"
         Title="Group and peer"
-        Intro="Apply a utility depending on the state of another element: a parent with the class group, or an earlier sibling with the class peer."
-        Supported="group-* and peer-* work on every utility and take the same states as the variants of the element itself: first, last, odd, even, checked, focus-within, hover, focus, focus-visible, active, enabled and disabled. Give a group or peer a name, as in group/item, to tell several apart. A peer must have the same parent and come before the element that looks at it.">
+        Intro="Apply a utility depending on the state of another element: a parent, an earlier sibling or something inside."
+        Supported="group-*, peer-*, in-* and has-* work on every utility and take every variant that is about an element, such as hover, checked, nth-3, data-active or [.is-open]. in-* looks at every element around this one, without a class group. has-* looks at everything inside, and has-[Button] asks for a type of control. They can be combined, as in group-has-checked. Give a group or peer a name, as in group/item, to tell several apart. A peer must have the same parent and come before the element that looks at it.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="group" AxamlStyle="marks an element for group-*" />
             <docs:UtilityReferenceRow ClassName="group-hover:&lt;utility&gt;" AxamlStyle="an element around this one is hovered (also the other states)" />
@@ -16,9 +16,14 @@
             <docs:UtilityReferenceRow ClassName="peer" AxamlStyle="marks an element for peer-*" />
             <docs:UtilityReferenceRow ClassName="peer-checked:&lt;utility&gt;" AxamlStyle="an earlier sibling is checked (also the other states)" />
             <docs:UtilityReferenceRow ClassName="peer-checked/item:&lt;utility&gt;" AxamlStyle="only looks at peer/item" />
+            <docs:UtilityReferenceRow ClassName="in-focus:&lt;utility&gt;" AxamlStyle="any element around this one has the focus" />
+            <docs:UtilityReferenceRow ClassName="has-checked:&lt;utility&gt;" AxamlStyle="something inside is checked" />
+            <docs:UtilityReferenceRow ClassName="has-[Button]:&lt;utility&gt;" AxamlStyle="there is a Button inside" />
+            <docs:UtilityReferenceRow ClassName="group-has-checked:&lt;utility&gt;" AxamlStyle="something inside the group is checked" />
+            <docs:UtilityReferenceRow ClassName="peer-has-checked:&lt;utility&gt;" AxamlStyle="something inside the peer is checked" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="in-* · has-* · group-has-* · group-aria-* · group-data-*" />
+            <docs:DocsGap Text="group-[.is-open_&amp;]: · has-group-hover:" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -85,6 +90,38 @@
                         <TextBlock tw:Tw.Class="text-slate-900" Text="You get one message a week." />
                     </Border>
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Styling based on what is inside"
+            Summary="Select a payment method. has-checked: highlights the row that holds the selected button.">
+            <docs:DocsExample>
+                <StackPanel Spacing="8" Width="280">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="px-4 py-2 rounded-lg border-2 border-slate-300 has-checked:bg-sky-100 has-checked:border-sky-500">
+                        <RadioButton Content="Card" GroupName="pay" IsChecked="True" tw:Tw.Class="checked:text-slate-900" />
+                    </Border>
+                    <Border tw:Tw.Class="px-4 py-2 rounded-lg border-2 border-slate-300 has-checked:bg-sky-100 has-checked:border-sky-500">
+                        <RadioButton Content="Bank transfer" GroupName="pay" tw:Tw.Class="checked:text-slate-900" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Without a group class"
+            Summary="in-hover: applies while any element around the text is hovered. The window counts too, so in-* fits states that only one element has, such as data-active.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    Classes="data-active"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="p-4 rounded-lg bg-slate-100">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="text-slate-900 in-data-active:font-bold"
+                        Text="Inside an active card" />
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

@@ -178,10 +178,7 @@ public partial class Tw
         }
 
         // The window can outlive the element, which keeps the look it had there.
-        private void OnDetachedFromLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e)
-        {
-            ForgetViewport();
-        }
+        private void OnDetachedFromLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e) => ForgetViewport();
 
         // A popup is a top level of its own that is as large as its content; the window it belongs to is the viewport.
         private void WatchViewport()
