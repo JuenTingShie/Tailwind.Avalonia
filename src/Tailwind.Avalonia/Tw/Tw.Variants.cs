@@ -29,6 +29,19 @@ public partial class Tw
     /// </summary>
     private enum ConditionKind
     {
+        /// <summary>
+        /// A state of an element around this one that has the class group.
+        /// </summary>
+        Group,
+
+        /// <summary>
+        /// A state of an earlier sibling that has the class peer.
+        /// </summary>
+        Peer,
+
+        /// <summary>
+        /// A state of the element itself.
+        /// </summary>
         Element,
         MaxWidth,
         MinWidth,
@@ -36,9 +49,11 @@ public partial class Tw
     }
 
     /// <summary>
-    /// One thing a variant asks for: a state of the element, a width of the window or a dark theme.
+    /// One thing a variant asks for: a state of this or a related element, a width of the window or a dark theme. A named
+    /// group or peer (group-hover/item) has the class it looks for as its marker (group/item).
     /// </summary>
-    private readonly record struct Condition(ConditionKind Kind, ElementCondition State = default, double Width = 0)
+    private readonly record struct Condition(
+        ConditionKind Kind, ElementCondition State = default, double Width = 0, string Marker = "")
         : IComparable<Condition>
     {
         /// <summary>
@@ -58,7 +73,8 @@ public partial class Tw
             {
                 ConditionKind.MaxWidth => other.Width.CompareTo(Width),
                 ConditionKind.MinWidth => Width.CompareTo(other.Width),
-                _ => State.CompareTo(other.State),
+                _ when State != other.State => State.CompareTo(other.State),
+                _ => string.CompareOrdinal(Marker, other.Marker),
             };
         }
     }
@@ -170,7 +186,10 @@ public partial class Tw
             return [];
         }
 
-        var tokens = classList.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ParseToken).ToArray();
+        var tokens = classList.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Where(static token => !IsMarker(token))
+            .Select(ParseToken)
+            .ToArray();
 
         return Array.TrueForAll(tokens, static token => token.Layer == ClassLayer.Base && !IsScreenReaderToken(token))
             ? tokens
@@ -252,6 +271,12 @@ public partial class Tw
         if (name == "dark")
         {
             condition = new Condition(ConditionKind.Dark);
+            return true;
+        }
+
+        if (TryParseRelation(name, GroupMarker, ConditionKind.Group, out condition) ||
+            TryParseRelation(name, PeerMarker, ConditionKind.Peer, out condition))
+        {
             return true;
         }
 

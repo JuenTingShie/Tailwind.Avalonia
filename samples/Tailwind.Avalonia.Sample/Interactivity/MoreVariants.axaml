@@ -18,7 +18,7 @@
             <docs:UtilityReferenceRow ClassName="&lt;utility&gt;!" AxamlStyle="wins over every class without !" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="group-hover: · aria-*" />
+            <docs:DocsGap Text="only: · empty: · aria-* · data-*" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

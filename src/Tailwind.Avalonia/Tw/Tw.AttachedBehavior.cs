@@ -12,6 +12,7 @@ public partial class Tw
             EnsureAttachHandlerRegistered(visual);
         }
 
+        UpdateMarkers(element);
         ApplyClasses(element);
     }
 

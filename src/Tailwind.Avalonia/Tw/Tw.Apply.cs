@@ -174,6 +174,11 @@ public partial class Tw
             }
         }
 
+        /// <summary>
+        /// Looks for the groups and peers of the element again, after another element became one or stopped being one.
+        /// </summary>
+        public void RefreshRelatives() => _tracker?.RefreshRelatives();
+
         private void OnLayoutUpdated(object? sender, EventArgs e) => RefreshRelativeSizes();
 
         private void WatchLayout()
