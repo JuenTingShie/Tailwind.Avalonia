@@ -20,7 +20,7 @@
             <docs:UtilityReferenceRow ClassName="bg-top-left / top-right / bottom-left / bottom-right" AxamlStyle="AlignmentX + AlignmentY" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-[url(https://...)] · bg-repeat-x / -y / -round / -space · bg-size-[...] · bg-position-[...] (arbitrary values) · bg-origin-* · bg-clip-* · bg-fixed" />
+            <docs:DocsGap Text="bg-[url(https://...)] · bg-repeat-x / -y / -round / -space · bg-size-[...] · bg-position-[...] (arbitrary values) · bg-origin-* · bg-fixed" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

@@ -1,0 +1,248 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace Tailwind.Avalonia.RenderTests;
+
+/// <summary>
+/// A red box over a white window: the green channel is 0 where the mask is opaque and 255 where it hides the box.
+/// </summary>
+public class MaskRenderTests
+{
+    private const int Width = 200;
+    private const int Height = 100;
+    private const int Tolerance = 4;
+
+    /// <summary>
+    /// A 20 x 20 image that is opaque in its left 10 columns and top 15 rows.
+    /// </summary>
+    private const string Image = "mask-[url(avares://Tailwind.Avalonia.RenderTests/Assets/mask.png)] ";
+
+    private static RenderedFrame RenderMask(string classes)
+    {
+        var box = new Border { Background = Brushes.Red };
+        Tw.SetClass(box, classes);
+        return RenderPlatformFixture.Render(box, Width, Height);
+    }
+
+    private static void AssertAlpha(double expected, RenderedFrame frame, int x, int y)
+    {
+        var actual = 255 - frame[x, y].G;
+        Assert.True(Math.Abs((expected * 255) - actual) <= Tolerance, $"Expected alpha {expected} at {x}, {y}, but it is {actual / 255d:0.###}.");
+    }
+
+    private static bool IsVisible(RenderedFrame frame, int x, int y) => frame[x, y].G < 128;
+
+    private static int[] VisibleColumns(RenderedFrame frame, int y) =>
+        Enumerable.Range(0, Width).Where(x => IsVisible(frame, x, y)).ToArray();
+
+    private static int[] VisibleRows(RenderedFrame frame, int x) =>
+        Enumerable.Range(0, Height).Where(y => IsVisible(frame, x, y)).ToArray();
+
+    [Fact]
+    public void Edge_Fades_Out_Towards_Its_Side() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask("mask-b-from-50%");
+
+        AssertAlpha(1, frame, 100, 10);
+        AssertAlpha(1, frame, 100, 48);
+        AssertAlpha(0.5, frame, 100, 75);
+        AssertAlpha(0, frame, 100, 99);
+    });
+
+    [Fact]
+    public void Spacing_And_Pixel_Stops_Are_Lengths() => RenderPlatformFixture.Run(() =>
+    {
+        // 40px to 80px from the left.
+        var frame = RenderMask("mask-r-from-10 mask-r-to-[80px]");
+
+        AssertAlpha(1, frame, 38, 50);
+        AssertAlpha(0.5, frame, 60, 50);
+        AssertAlpha(0, frame, 82, 50);
+    });
+
+    [Fact]
+    public void Both_Edges_Of_An_Axis_Fade() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask("mask-x-from-50%");
+
+        AssertAlpha(0.5, frame, 50, 50);
+        AssertAlpha(1, frame, 100, 50);
+        AssertAlpha(0.5, frame, 150, 50);
+    });
+
+    [Fact]
+    public void Several_Masks_Multiply() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask("mask-r-from-0% mask-b-from-0%");
+
+        AssertAlpha(0.25, frame, 100, 50);
+        AssertAlpha(0.75, frame, 50, 0);
+        AssertAlpha(0.125, frame, 150, 50);
+    });
+
+    [Fact]
+    public void Linear_Angle_Reaches_The_Corners() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask("mask-linear-45");
+
+        AssertAlpha(1, frame, 0, 99);
+        AssertAlpha(0.5, frame, 100, 50);
+        AssertAlpha(0, frame, 199, 0);
+        AssertAlpha((255 - frame[70, 20].G) / 255d, frame, 130, 80);
+    });
+
+    // The distance from the center at which the mask is half transparent: along the x axis and along the y axis.
+    [Theory]
+    [InlineData("mask-radial-closest-side", 50, 25d)]
+    [InlineData("mask-radial-farthest-side", 50, 25d)]
+    [InlineData("mask-radial-farthest-corner", 70.7, 35.4)]
+    [InlineData("mask-radial-closest-corner", 70.7, 35.4)]
+    [InlineData("mask-circle mask-radial-closest-side", 25, 25d)]
+    [InlineData("mask-circle mask-radial-farthest-side", 50, null)]
+    [InlineData("mask-circle mask-radial-farthest-corner", 55.9, null)]
+    [InlineData("mask-circle mask-radial-closest-corner", 55.9, null)]
+    [InlineData("mask-circle mask-radial-[40px]", 20, 20d)]
+    [InlineData("mask-radial-[60px_40px]", 30, 20d)]
+    [InlineData("mask-radial-[50%_90%]", 50, 45d)]
+    public void Radial_Size(string classes, double x, double? y) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask(classes + " mask-radial-from-0%");
+
+        AssertAlpha(0.5, frame, (int)Math.Round(100 + x), 50);
+
+        if (y is { } distance)
+        {
+            AssertAlpha(0.5, frame, 100, (int)Math.Round(50 + distance));
+        }
+    });
+
+    [Fact]
+    public void Radial_Size_Follows_The_Position() => RenderPlatformFixture.Run(() =>
+    {
+        var closest = RenderMask("mask-radial-closest-side mask-radial-from-100% mask-radial-at-[30%_30%]");
+        var farthest = RenderMask("mask-radial-farthest-side mask-radial-from-100% mask-radial-at-[30%_30%]");
+
+        // 60px to the left and 140px to the right of the center.
+        AssertAlpha(1, closest, 117, 30);
+        AssertAlpha(0, closest, 123, 30);
+        AssertAlpha(1, farthest, 196, 30);
+        AssertAlpha(1, farthest, 60, 97);
+    });
+
+    [Fact]
+    public void Conic_Hides_The_Last_Quarter() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask("mask-conic-from-75% mask-conic-to-75%");
+
+        AssertAlpha(1, frame, 150, 20);
+        AssertAlpha(1, frame, 150, 80);
+        AssertAlpha(1, frame, 50, 80);
+        AssertAlpha(0, frame, 50, 20);
+    });
+
+    [Fact]
+    public void Conic_Combined_With_An_Edge_Keeps_Its_Angles() => RenderPlatformFixture.Run(() =>
+    {
+        // The quarter ends at 45 degrees, which passes through (120, 30) in a box that is not a square.
+        var frame = RenderMask("mask-conic-45 mask-conic-from-50% mask-conic-to-50% mask-b-from-100%");
+
+        AssertAlpha(1, frame, 125, 30);
+        AssertAlpha(0, frame, 115, 30);
+    });
+
+    [Fact]
+    public void Image_Repeats_From_The_Top_Left_By_Default() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask(Image);
+
+        Assert.Equal(Enumerable.Range(0, Width).Where(static x => x % 20 < 10), VisibleColumns(frame, 5));
+        Assert.Equal(Enumerable.Range(0, Height).Where(static y => y % 20 < 15), VisibleRows(frame, 5));
+    });
+
+    [Theory]
+    [InlineData("mask-top-left", 0, 0)]
+    [InlineData("mask-top", 90, 0)]
+    [InlineData("mask-top-right", 180, 0)]
+    [InlineData("mask-left", 0, 40)]
+    [InlineData("mask-center", 90, 40)]
+    [InlineData("mask-right", 180, 40)]
+    [InlineData("mask-bottom-left", 0, 80)]
+    [InlineData("mask-bottom", 90, 80)]
+    [InlineData("mask-bottom-right", 180, 80)]
+    [InlineData("mask-position-[30px_10px]", 30, 10)]
+    [InlineData("mask-position-[25%_75%]", 45, 60)]
+    [InlineData("mask-position-[center_10px]", 90, 10)]
+    public void Image_Position(string position, int x, int y) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask(Image + "mask-no-repeat " + position);
+
+        Assert.Equal(Enumerable.Range(x, 10), VisibleColumns(frame, y + 5));
+        Assert.Equal(Enumerable.Range(y, 15), VisibleRows(frame, x + 5));
+    });
+
+    // The width and height of the opaque part, which is 1/2 by 3/4 of the image.
+    [Theory]
+    [InlineData("mask-auto", 10, 15)]
+    [InlineData("mask-contain", 50, 75)]
+    [InlineData("mask-cover", 100, 100)]
+    [InlineData("mask-size-[40px]", 20, 30)]
+    [InlineData("mask-size-[80px_40px]", 40, 30)]
+    [InlineData("mask-size-[auto_40px]", 20, 30)]
+    [InlineData("mask-size-[50%_40%]", 50, 30)]
+    public void Image_Size(string size, int width, int height) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask(Image + "mask-no-repeat " + size);
+
+        Assert.InRange(VisibleColumns(frame, 2).Length, width - 2, width + 2);
+        Assert.InRange(VisibleRows(frame, 2).Length, height - 2, height + 2);
+    });
+
+    [Fact]
+    public void Image_Repeats_Along_One_Axis() => RenderPlatformFixture.Run(() =>
+    {
+        var alongX = RenderMask(Image + "mask-repeat-x mask-center");
+        var alongY = RenderMask(Image + "mask-repeat-y mask-center");
+
+        // One tile starts at 90, 40.
+        Assert.Equal(Enumerable.Range(0, Width).Where(static x => (x + 10) % 20 < 10), VisibleColumns(alongX, 45));
+        Assert.Equal(Enumerable.Range(40, 15), VisibleRows(alongX, 95));
+        Assert.Equal(Enumerable.Range(90, 10), VisibleColumns(alongY, 45));
+        Assert.Equal(Enumerable.Range(0, Height).Where(static y => y % 20 < 15), VisibleRows(alongY, 95));
+    });
+
+    [Fact]
+    public void Missing_Image_Leaves_The_Element_Visible() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask("mask-[url(avares://Tailwind.Avalonia.RenderTests/Assets/missing.png)]");
+
+        AssertAlpha(1, frame, 100, 50);
+    });
+
+    [Theory]
+    [InlineData("mask-r-from-[50px] mask-r-to-[50px]")]
+    [InlineData(Image + "mask-size-[100px] mask-no-repeat")]
+    public void Lengths_Stay_The_Same_When_The_Element_Is_Resized(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        var box = new Border { Background = Brushes.Red, HorizontalAlignment = HorizontalAlignment.Left, Width = 60 };
+        Tw.SetClass(box, classes);
+        var window = new Window { Width = Width, Height = Height, Background = Brushes.White, Content = box };
+        window.Show();
+
+        try
+        {
+            window.CaptureRenderedFrame()?.Dispose();
+            box.Width = 200;
+            using var bitmap = window.CaptureRenderedFrame();
+            var frame = new RenderedFrame(bitmap!);
+
+            AssertAlpha(1, frame, 46, 10);
+            AssertAlpha(0, frame, 54, 10);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+}
