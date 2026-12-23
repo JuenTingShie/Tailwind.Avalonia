@@ -7,20 +7,27 @@
     <docs:DocsPage
         Section="Backgrounds"
         Title="Background image"
-        Intro="Utilities for image backgrounds. bg-[url(...)] sets the image and the size, repeat and position keywords shape it. They build an ImageBrush for the Background."
-        Supported="bg-[url(avares://Assembly/Assets/file.png)] loads an Avalonia resource (only avares:// URIs are supported, remote URLs are not downloaded). bg-cover, bg-contain and bg-auto set Stretch; bg-repeat and bg-no-repeat tile the image at its natural size or not; bg-center, bg-top, bg-bottom, bg-left, bg-right and the corner keywords align it. Unset parts follow the CSS defaults: natural size, repeating, top-left. The image replaces Background and wins over a gradient. Core Avalonia imaging, available on every platform.">
+        Intro="Utilities for image backgrounds. bg-[url(...)] sets the image and the size, repeat and position keywords shape it. They build a brush for the Background."
+        Supported="bg-[url(avares://Assembly/Assets/file.png)] loads an Avalonia resource (only avares:// URIs are supported, remote URLs are not downloaded). bg-cover, bg-contain, bg-auto and bg-size-[...] set its size; bg-repeat, bg-repeat-x, bg-repeat-y, bg-repeat-round, bg-repeat-space and bg-no-repeat say how it is tiled; bg-center, the other eight keywords and bg-position-[...] place it. bg-origin-border, bg-origin-padding and bg-origin-content choose the box that size and position refer to; without one it is the area that has a background. Unset parts follow the CSS defaults: natural size, repeating, top-left. These classes apply to gradients too, and several images or gradients can go in one pair of brackets with commas between them. An image and a gradient replace each other, so the last class wins; bg-none removes both and keeps the color. The color does not show through the transparent parts of an image, because Avalonia has a single Background for both. Core Avalonia imaging, available on every platform.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="bg-[url(avares://...)]" AxamlStyle="ImageBrush.Source (avares:// resources only)" />
             <docs:UtilityReferenceRow ClassName="bg-cover" AxamlStyle="Stretch: UniformToFill" />
-            <docs:UtilityReferenceRow ClassName="bg-contain" AxamlStyle="Stretch: Uniform" />
+            <docs:UtilityReferenceRow ClassName="bg-contain" AxamlStyle="Stretch: Uniform; repeats without bg-no-repeat" />
             <docs:UtilityReferenceRow ClassName="bg-auto" AxamlStyle="Stretch: None (natural size)" />
             <docs:UtilityReferenceRow ClassName="bg-repeat" AxamlStyle="TileMode: Tile at natural size (default)" />
             <docs:UtilityReferenceRow ClassName="bg-no-repeat" AxamlStyle="TileMode: None" />
+            <docs:UtilityReferenceRow ClassName="bg-repeat-x / bg-repeat-y" AxamlStyle="tiles along one axis" />
+            <docs:UtilityReferenceRow ClassName="bg-repeat-round" AxamlStyle="stretches the tiles so that a whole number fits" />
+            <docs:UtilityReferenceRow ClassName="bg-repeat-space" AxamlStyle="puts the left over space between the tiles" />
             <docs:UtilityReferenceRow ClassName="bg-center / top / bottom / left / right" AxamlStyle="AlignmentX / AlignmentY" />
             <docs:UtilityReferenceRow ClassName="bg-top-left / top-right / bottom-left / bottom-right" AxamlStyle="AlignmentX + AlignmentY" />
+            <docs:UtilityReferenceRow ClassName="bg-size-[auto_100px]" AxamlStyle="width and height of the image" />
+            <docs:UtilityReferenceRow ClassName="bg-position-[center_top_1rem]" AxamlStyle="position of the image" />
+            <docs:UtilityReferenceRow ClassName="bg-origin-border / bg-origin-padding / bg-origin-content" AxamlStyle="box that the image is placed in" />
+            <docs:UtilityReferenceRow ClassName="bg-none" AxamlStyle="no image or gradient" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-[url(https://...)] · bg-repeat-x / -y / -round / -space · bg-size-[...] · bg-position-[...] (arbitrary values) · bg-origin-* · bg-fixed" />
+            <docs:DocsGap Text="bg-[url(https://...)] · bg-size-(&lt;custom-property&gt;) · bg-fixed" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -47,6 +54,138 @@
                     <StackPanel Spacing="6">
                         <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-auto bg-no-repeat bg-bottom-right" />
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="bg-auto bg-bottom-right" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Repeating"
+            Summary="round fits a whole number of tiles by stretching them, and space by moving them apart.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-repeat-x w-48 h-28 rounded-lg border border-slate-600" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-repeat-x" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-repeat-y w-48 h-28 rounded-lg border border-slate-600" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-repeat-y" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-repeat-round w-48 h-28 rounded-lg border border-slate-600" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-repeat-round" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-repeat-space w-48 h-28 rounded-lg border border-slate-600" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-repeat-space" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Custom size and position"
+            Summary="A length or percentage in brackets, with _ for a space.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-no-repeat bg-size-[auto_60px] bg-center w-48 h-28 rounded-lg border border-slate-600" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-size-[auto_60px] bg-center" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-no-repeat bg-size-[50%] bg-position-[center_top_1rem] w-48 h-28 rounded-lg border border-slate-600" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-size-[50%] bg-position-[center_top_1rem]" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-no-repeat bg-size-[80px] bg-position-[right_10px_bottom_10px] w-48 h-28 rounded-lg border border-slate-600" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-size-[80px] bg-position-[right_10px_bottom_10px]" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[linear-gradient(90deg,#334155_1px,transparent_1px),linear-gradient(#334155_1px,#0f172a_1px)] bg-size-[16px_16px] w-48 h-28 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="two gradients as a grid" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Origin"
+            Summary="The image starts at the outer edge of the border, at the inner edge or at the content. The border and padding are wide here to show the difference.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-size-[80px] bg-no-repeat bg-clip-border bg-origin-border border-8 border-sky-500/40 p-4 w-48 h-28" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-origin-border" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-size-[80px] bg-no-repeat bg-clip-border bg-origin-padding border-8 border-sky-500/40 p-4 w-48 h-28" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-origin-padding" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-size-[80px] bg-no-repeat bg-clip-border bg-origin-content border-8 border-sky-500/40 p-4 w-48 h-28" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-origin-content" />
                     </StackPanel>
                 </WrapPanel>
             </docs:DocsExample>

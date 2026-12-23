@@ -23,7 +23,11 @@ public partial class Tw
         ColorUtility? InsetRing = null,
         ColorUtility? TextShadow = null,
         ColorUtility? Outline = null,
-        ColorUtility? Decoration = null)
+        ColorUtility? Decoration = null,
+        ColorUtility? DropShadow = null,
+        ColorUtility? GradientFrom = null,
+        ColorUtility? GradientVia = null,
+        ColorUtility? GradientTo = null)
     {
         public static ClassColors None { get; } = new();
     }

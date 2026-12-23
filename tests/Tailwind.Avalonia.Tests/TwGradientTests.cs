@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using AvaloniaColors = Avalonia.Media.Colors;
 
@@ -15,7 +16,7 @@ public class TwGradientTests
     {
         var border = new Border();
 
-        Tw.SetClass(border, "bg-linear-to-r from-red-500 to-blue-500");
+        Tw.SetClass(border, "bg-linear-to-r/srgb from-red-500 to-blue-500");
 
         var brush = GradientOf(border);
         Assert.Equal(2, brush.GradientStops.Count);
@@ -29,7 +30,7 @@ public class TwGradientTests
     {
         var border = new Border();
 
-        Tw.SetClass(border, "bg-linear-to-b from-red-500 via-white to-blue-500");
+        Tw.SetClass(border, "bg-linear-to-b/srgb from-red-500 via-white to-blue-500");
 
         var brush = GradientOf(border);
         Assert.Equal(3, brush.GradientStops.Count);
@@ -77,7 +78,7 @@ public class TwGradientTests
 
         var brush = GradientOf(border);
         Assert.Equal(Color.Parse("#ff0000"), brush.GradientStops[0].Color);
-        Assert.Equal(128, brush.GradientStops[1].Color.A);
+        Assert.Equal(128, brush.GradientStops[^1].Color.A);
     }
 
     [Fact]
@@ -88,6 +89,19 @@ public class TwGradientTests
         Tw.SetClass(border, "bg-red-500 bg-linear-to-r from-white to-black");
 
         Assert.IsType<LinearGradientBrush>(border.Background);
+    }
+
+    // A Run is not a Visual and has no size.
+    [Theory]
+    [InlineData("bg-linear-45 from-white to-black")]
+    [InlineData("bg-linear-to-r from-white to-black bg-origin-padding bg-size-[10px]")]
+    public void SetClass_Works_On_A_Run(string classes)
+    {
+        var run = new Run("text");
+
+        Tw.SetClass(run, classes);
+
+        Assert.NotNull(run.Background);
     }
 
     [Fact]
@@ -237,7 +251,7 @@ public class TwGradientTests
     [InlineData("bg-linear-[nonsense]")]
     [InlineData("-bg-radial")]
     [InlineData("bg-radial-45")]
-    [InlineData("bg-radial-[50%_75%]")]
+    [InlineData("bg-radial-[50%]")]
     [InlineData("-bg-conic")]
     [InlineData("bg-conic-[from_45]")]
     [InlineData("bg-conic-[at_25%_25%_from_45deg]")]
@@ -261,7 +275,7 @@ public class TwGradientTests
     {
         var border = new Border();
 
-        Tw.SetClass(border, $"bg-linear-to-r from-red-500 via-white to-blue-500 {positions}");
+        Tw.SetClass(border, $"bg-linear-to-r/srgb from-red-500 via-white to-blue-500 {positions}");
 
         Assert.Equal([from, via, to], GradientOf(border).GradientStops.Select(stop => Math.Round(stop.Offset, 6)));
     }
@@ -276,7 +290,7 @@ public class TwGradientTests
     {
         var border = new Border();
 
-        Tw.SetClass(border, $"bg-linear-to-r from-black to-white {positions}");
+        Tw.SetClass(border, $"bg-linear-to-r/srgb from-black to-white {positions}");
 
         var stops = GradientOf(border).GradientStops;
         Assert.Equal((0d, Color.Parse(first)), (stops[0].Offset, stops[0].Color));

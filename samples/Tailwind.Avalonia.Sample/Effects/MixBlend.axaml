@@ -1,0 +1,124 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Effects.MixBlend">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Mix blend mode"
+        Intro="Utilities for how the picture of an Image mixes with what is behind it. They set Image.BlendMode."
+        Supported="Put the class on an Image. Avalonia has a blend mode for bitmaps only, so other controls ignore these classes with a warning.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="mix-blend-normal" AxamlStyle="Image.BlendMode: SourceOver" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-multiply" AxamlStyle="Image.BlendMode: Multiply" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-screen" AxamlStyle="Image.BlendMode: Screen" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-overlay" AxamlStyle="Image.BlendMode: Overlay" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-darken" AxamlStyle="Image.BlendMode: Darken" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-lighten" AxamlStyle="Image.BlendMode: Lighten" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-color-dodge" AxamlStyle="Image.BlendMode: ColorDodge" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-color-burn" AxamlStyle="Image.BlendMode: ColorBurn" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-hard-light" AxamlStyle="Image.BlendMode: HardLight" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-soft-light" AxamlStyle="Image.BlendMode: SoftLight" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-difference" AxamlStyle="Image.BlendMode: Difference" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-exclusion" AxamlStyle="Image.BlendMode: Exclusion" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-hue" AxamlStyle="Image.BlendMode: Hue" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-saturation" AxamlStyle="Image.BlendMode: Saturation" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-color" AxamlStyle="Image.BlendMode: Color" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-luminosity" AxamlStyle="Image.BlendMode: Luminosity" />
+            <docs:UtilityReferenceRow ClassName="mix-blend-plus-lighter" AxamlStyle="Image.BlendMode: Plus" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mix-blend-plus-darker · bg-blend-multiply" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Blend modes"
+            Summary="The same photo over an orange and blue gradient.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="mix-blend-normal object-cover" />
+                        </Border>
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mix-blend-normal" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="mix-blend-multiply object-cover" />
+                        </Border>
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mix-blend-multiply" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="mix-blend-screen object-cover" />
+                        </Border>
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mix-blend-screen" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="mix-blend-overlay object-cover" />
+                        </Border>
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mix-blend-overlay" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="mix-blend-difference object-cover" />
+                        </Border>
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mix-blend-difference" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="mix-blend-luminosity object-cover" />
+                        </Border>
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mix-blend-luminosity" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

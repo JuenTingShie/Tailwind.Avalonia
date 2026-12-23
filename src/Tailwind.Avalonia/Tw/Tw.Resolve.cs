@@ -72,14 +72,14 @@ public partial class Tw
         Perspective? perspective = null;
         LayoutState? layoutState = null;
         FlexItemState? flexItemState = null;
-        GradientState? gradientState = null;
-        BackgroundImageState? backgroundImageState = null;
+        BackgroundState? backgroundState = null;
         var clipsBackgroundToText = false;
         var mask = new MaskState();
         ShadowState? shadowState = null;
         OutlineState? outlineState = null;
         DivideState? divideState = null;
         ShadowLayers? textShadowState = null;
+        ShadowLayers? dropShadowState = null;
         TextRenderingMode? fontSmoothing = null;
         TransitionState? transitionState = null;
         var widthFill = false;
@@ -123,6 +123,7 @@ public partial class Tw
         var maxHeight = default(double);
         var fontSize = default(double);
         var cornerRadius = default(CornerRadius);
+        var cornerRadiusParts = default(CornerRadius);
 
         var layer = ClassLayer.Base;
         var lineHeightIsPaired = false;
@@ -159,6 +160,23 @@ public partial class Tw
             return pixels + new Thickness(Rounded(parts.Left), Rounded(parts.Top), Rounded(parts.Right), Rounded(parts.Bottom));
 
             double Rounded(double part) => RoundDown(layoutable, part * parentWidth);
+        }
+
+        // CSS has a horizontal and a vertical radius for every corner and takes the percentage of each side. Avalonia has
+        // one radius, so it is a part of the shorter side, which is the same thing in a square.
+        CornerRadius AddCornerParts(CornerRadius pixels, CornerRadius parts)
+        {
+            if (parts == default)
+            {
+                return pixels;
+            }
+
+            var side = Measure(CornerRadiusName, new RelativeLength(1, RelativeTo.ShorterSide));
+            return new CornerRadius(
+                pixels.TopLeft + (parts.TopLeft * side),
+                pixels.TopRight + (parts.TopRight * side),
+                pixels.BottomRight + (parts.BottomRight * side),
+                pixels.BottomLeft + (parts.BottomLeft * side));
         }
 
         foreach (var (rawToken, token, tokenLayer) in tokens)
@@ -298,7 +316,9 @@ public partial class Tw
                     hasCornerRadius = true;
                 }
 
-                cornerRadius = ApplyCornerRadiusEdge(cornerRadius, cornerRadiusUtility.Edge, cornerRadiusUtility.Pixels);
+                var corners = ToPhysicalCorners(cornerRadiusUtility.Edge, element);
+                cornerRadius = ApplyCornerRadiusEdge(cornerRadius, corners, cornerRadiusUtility.Pixels);
+                cornerRadiusParts = ApplyCornerRadiusEdge(cornerRadiusParts, corners, cornerRadiusUtility.Part);
                 continue;
             }
 
@@ -355,7 +375,17 @@ public partial class Tw
 
                 if (backgroundSizing is { } sizing)
                 {
-                    values["BackgroundSizing"] = sizing;
+                    values[BackgroundSizingName] = sizing;
+                }
+
+                continue;
+            }
+
+            if (TryApplyDropShadowToken(token, dropShadowState ??= new ShadowLayers()))
+            {
+                if (dropShadowState.Size is not null)
+                {
+                    textShadowState?.Size = null;
                 }
 
                 continue;
@@ -366,16 +396,7 @@ public partial class Tw
                 continue;
             }
 
-            if (backgroundImageState is null
-                ? TryApplyBackgroundImageToken(token, backgroundImageState = new BackgroundImageState())
-                : TryApplyBackgroundImageToken(token, backgroundImageState))
-            {
-                continue;
-            }
-
-            if (gradientState is null
-                ? TryApplyGradientToken(token, gradientState = new GradientState())
-                : TryApplyGradientToken(token, gradientState))
+            if (TryApplyBackgroundToken(token, backgroundState ??= new BackgroundState()))
             {
                 continue;
             }
@@ -400,8 +421,14 @@ public partial class Tw
                 continue;
             }
 
+            // An element has one Effect, so a later shadow or filter replaces an earlier one.
             if (TryApplyTextShadowToken(token, textShadowState ??= new ShadowLayers()))
             {
+                if (textShadowState.Size is { Count: > 0 } && element is TextBlock)
+                {
+                    dropShadowState?.Size = null;
+                }
+
                 continue;
             }
 
@@ -562,10 +589,10 @@ public partial class Tw
                         relativeSizes.Remove(assignment.PropertyName);
                     }
 
-                    // An element has one Effect, so a later filter replaces the text shadow.
                     if (assignment.PropertyName == EffectName)
                     {
                         textShadowState?.Size = null;
+                        dropShadowState?.Size = null;
                     }
                 }
 
@@ -706,6 +733,8 @@ public partial class Tw
 
         shadowState?.ResolveInherit(surroundings);
         textShadowState?.ResolveInherit(surroundings, static colors => colors.TextShadow, EffectName);
+        dropShadowState?.ResolveInherit(surroundings, static colors => colors.DropShadow, EffectName);
+        backgroundState?.Gradient.ResolveInherit(surroundings);
 
         if (outlineState is { Color.IsInherit: true })
         {
@@ -735,7 +764,11 @@ public partial class Tw
             NotCurrent(shadowState?.InsetRing.Color),
             textShadowState?.InheritableColor,
             NotCurrent(outlineState?.Color),
-            decorationColor);
+            decorationColor,
+            dropShadowState?.InheritableColor,
+            backgroundState?.Gradient.From.Color,
+            backgroundState?.Gradient.Via.Color,
+            backgroundState?.Gradient.To.Color);
 
         // A named text size supplies the theme line height unless a leading-* or text-<size>/<n> class sets one,
         // in any order (Tailwind reads it through --tw-leading, so leading-* always wins).
@@ -788,8 +821,13 @@ public partial class Tw
             values["FocusAdorner"] = NoFocusAdorner;
         }
 
-        if (textShadowState is { Size: not null } &&
-            MergeTextShadow(textShadowState.Resolve(textShadowState.UsesCurrentColor ? CurrentColor() : default).ToArray()) is { } textShadow)
+        if (MergeEffect(dropShadowState, deviationPerBlur: 1) is { } dropShadow)
+        {
+            values[EffectName] = new DeferredValue(dropShadow, () => dropShadow.ToEffect());
+            ShowOutsideBounds();
+        }
+
+        if (MergeEffect(textShadowState, deviationPerBlur: 0.5) is { } textShadow)
         {
             if (element is TextBlock)
             {
@@ -804,26 +842,10 @@ public partial class Tw
 
         object? backgroundValue = background;
 
-        // A gradient replaces the Background color, because Avalonia has one Background brush.
-        if (gradientState is { IsUsable: true } gradient)
+        // A gradient or image replaces the Background color, because Avalonia has one Background brush.
+        if (backgroundState is not null && CreateBackgroundValue(element, backgroundState, background, CurrentColor) is { } image)
         {
-            backgroundValue = new DeferredValue(gradient.Signature, () => BuildGradientBrush(gradient));
-        }
-
-        // A background image replaces the Background as well and wins over a gradient, unless it cannot be loaded.
-        if (backgroundImageState is { IsUsable: true } backgroundImage)
-        {
-            var fallback = backgroundValue;
-            var signature = (
-                backgroundImage.Url,
-                backgroundImage.Stretch,
-                backgroundImage.Repeat,
-                backgroundImage.AlignmentX,
-                backgroundImage.AlignmentY,
-                SignatureOf(fallback));
-            backgroundValue = new DeferredValue(
-                signature,
-                () => TryBuildImageBrush(element, backgroundImage) ?? (fallback is DeferredValue deferred ? deferred.Create() : fallback));
+            backgroundValue = image;
         }
 
         object? foregroundValue = foreground;
@@ -936,6 +958,10 @@ public partial class Tw
 
         Color CurrentColor() => surroundings.CurrentColor(foreground);
 
+        EffectShadow? MergeEffect(ShadowLayers? layers, double deviationPerBlur) => layers is null
+            ? null
+            : MergeShadows(layers.Resolve(layers.UsesCurrentColor ? CurrentColor() : default).ToArray(), deviationPerBlur);
+
         // The default of these colors, which a child has anyway when its parent hands down nothing.
         static ColorUtility? NotCurrent(ColorUtility? color) => color == ColorUtility.Current ? null : color;
 
@@ -1036,7 +1062,7 @@ public partial class Tw
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));
         Add("LineHeight", hasLineHeight, Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric));
-        Add("CornerRadius", hasCornerRadius, cornerRadius);
+        Add(CornerRadiusName, hasCornerRadius, AddCornerParts(cornerRadius, cornerRadiusParts));
 
         if (srOnly == true && element is Control control)
         {
@@ -1207,6 +1233,27 @@ public partial class Tw
         }
 
         return isMirrored;
+    }
+
+    /// <summary>
+    /// Finds the corners of a CornerRadius that a logical side or corner stands for.
+    /// </summary>
+    private static CornerRadiusEdge ToPhysicalCorners(CornerRadiusEdge edge, AvaloniaObject element)
+    {
+        var isStartOnRight = edge >= CornerRadiusEdge.Start
+            && element is Visual visual
+            && IsInlineStartOnRight(visual, isOutside: false);
+
+        return edge switch
+        {
+            CornerRadiusEdge.Start => isStartOnRight ? CornerRadiusEdge.Right : CornerRadiusEdge.Left,
+            CornerRadiusEdge.End => isStartOnRight ? CornerRadiusEdge.Left : CornerRadiusEdge.Right,
+            CornerRadiusEdge.StartStart => isStartOnRight ? CornerRadiusEdge.TopRight : CornerRadiusEdge.TopLeft,
+            CornerRadiusEdge.StartEnd => isStartOnRight ? CornerRadiusEdge.TopLeft : CornerRadiusEdge.TopRight,
+            CornerRadiusEdge.EndEnd => isStartOnRight ? CornerRadiusEdge.BottomLeft : CornerRadiusEdge.BottomRight,
+            CornerRadiusEdge.EndStart => isStartOnRight ? CornerRadiusEdge.BottomRight : CornerRadiusEdge.BottomLeft,
+            _ => edge,
+        };
     }
 
     private static CornerRadius ApplyCornerRadiusEdge(CornerRadius current, CornerRadiusEdge edge, double value) => edge switch

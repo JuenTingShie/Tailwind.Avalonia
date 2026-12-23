@@ -89,12 +89,24 @@ public partial class Tw
         return true;
     }
 
-    private static bool TryParsePositionPair(string value, out PositionComponent horizontal, out PositionComponent vertical)
+    /// <summary>
+    /// Parses a CSS position of one, two or four parts. Only background-position also takes three of them.
+    /// </summary>
+    private static bool TryParsePositionPair(
+        string value,
+        out PositionComponent horizontal,
+        out PositionComponent vertical,
+        bool allowsThreeValues = false)
     {
         horizontal = default;
         vertical = default;
 
         var parts = value.Split('_', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length == 4 || (parts.Length == 3 && allowsThreeValues))
+        {
+            return TryParseSideOffsets(parts, out horizontal, out vertical);
+        }
 
         if (parts.Length is < 1 or > 2 || !TryParsePositionComponent(parts[0], out var first))
         {
@@ -121,6 +133,47 @@ public partial class Tw
                 : (first, second);
         }
 
+        return horizontal.Axis != PositionAxis.Vertical && vertical.Axis != PositionAxis.Horizontal;
+    }
+
+    // right_10px_bottom_20px measures from the named sides. With three parts one of the sides has no distance.
+    private static bool TryParseSideOffsets(string[] parts, out PositionComponent horizontal, out PositionComponent vertical)
+    {
+        horizontal = vertical = default;
+        var sides = new List<PositionComponent>();
+
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (!char.IsAsciiLetter(parts[i][0]) || !TryParsePositionComponent(parts[i], out var side))
+            {
+                return false;
+            }
+
+            if (i + 1 < parts.Length &&
+                !char.IsAsciiLetter(parts[i + 1][0]) &&
+                TryParsePositionComponent(parts[i + 1], out var distance))
+            {
+                if (side.Axis == PositionAxis.Either)
+                {
+                    return false;
+                }
+
+                var sign = side.Fraction == 1 ? -1 : 1;
+                side = side with { Fraction = side.Fraction + (sign * distance.Fraction), Pixels = sign * distance.Pixels };
+                i++;
+            }
+
+            sides.Add(side);
+        }
+
+        if (sides.Count != 2)
+        {
+            return false;
+        }
+
+        (horizontal, vertical) = sides[0].Axis == PositionAxis.Vertical || sides[1].Axis == PositionAxis.Horizontal
+            ? (sides[1], sides[0])
+            : (sides[0], sides[1]);
         return horizontal.Axis != PositionAxis.Vertical && vertical.Axis != PositionAxis.Horizontal;
     }
 

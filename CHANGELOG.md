@@ -10,6 +10,13 @@ All notable changes to this project are documented in this file.
   - A state wins over `dark:`. `hover:bg-red-500 dark:bg-black` is now red on hover in dark mode; it stayed black before. Add `dark:hover:bg-black` to keep it black.
   - Stacked states win over a single one. With `checked:hover:bg-red-500 active:bg-black`, a checked button that is pressed is now red; it was black before.
 
+### Changed
+
+- Gradients mix their colors in Oklab, as in Tailwind. The colors between the stops look different, usually brighter. Add `/srgb` for the old look (`bg-linear-to-r/srgb`). The brush also has more `GradientStops` than before.
+- A gradient and a background image replace each other, so the last class wins. The image always won before.
+- `bg-contain` repeats the image unless `bg-no-repeat` is there too, and `bg-center` and the other positions also apply to a repeated image, both as in CSS.
+- `drop-shadow-*` on a `TextBlock` is no longer cut off at its bounds, unless `overflow-hidden` is there too.
+
 ### Added
 
 - Breakpoints on every utility: `sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-md:`, `min-[600px]:` and `max-[600px]:`. They follow the width of the window.
@@ -37,6 +44,18 @@ All notable changes to this project are documented in this file.
 - Font sizes as a percentage of the font size of the parent: `text-[120%]`, `text-[120%]/6`.
 - Percentages for the named font widths: `font-stretch-75%`, `font-stretch-[62.5%]`.
 - Negative letter spacing and underline offsets: `-tracking-[2px]`, `-tracking-wide`, `-underline-offset-2`, `underline-offset-[-3px]`.
+- Logical corners: `rounded-s-lg`, `rounded-e-lg`, `rounded-ss-lg`, `rounded-se-lg`, `rounded-es-lg` and `rounded-ee-lg`. They follow the flow direction.
+- Percentages for the border radius: `rounded-[25%]`, a part of the shorter side of the element.
+- Interpolation modes for gradients: `/srgb`, `/hsl`, `/oklab`, `/oklch`, `/longer`, `/shorter`, `/increasing`, `/decreasing` and `/[in_hsl_longer_hue]`.
+- Gradients written out as in CSS: `bg-linear-[25deg,red_5%,teal]`, `bg-radial-[circle_at_center]`, `bg-conic-[from_45deg,red,teal]` and `bg-[linear-gradient(...)]`, also several at once.
+- `from-current` and `from-inherit`, and the same for `via-*` and `to-*`.
+- `bg-none` takes a gradient or image away and keeps the color.
+- `bg-size-[...]`, `bg-position-[...]`, `bg-repeat-x`, `bg-repeat-y`, `bg-repeat-round`, `bg-repeat-space` and `bg-origin-*`, for images and gradients.
+- Shadows written out as in CSS: `shadow-[0_35px_35px_rgba(0,0,0,0.25)]`, `inset-shadow-[...]`, `text-shadow-[...]` and `drop-shadow-[...]`.
+- Colors and opacity for drop shadows: `drop-shadow-indigo-500`, `drop-shadow-current`, `drop-shadow-inherit`, `drop-shadow-xl/50`.
+- `mix-blend-*` on an `Image`.
+- Masks: gradients in brackets (`mask-linear-[70deg,black,transparent]`, `mask-[linear-gradient(...)]`), several images at once, `mask-add`, `mask-intersect`, `mask-repeat-round` and `mask-repeat-space`.
+- `object-[right_10px_bottom_5px]` places the picture of an `Image` at a distance from the named sides.
 
 ### Fixed
 

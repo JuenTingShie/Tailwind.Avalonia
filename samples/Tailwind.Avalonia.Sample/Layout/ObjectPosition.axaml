@@ -44,9 +44,9 @@
             <docs:UtilityReferenceRow ClassName="object-bottom-right" AxamlStyle="Right / Bottom · crop window at the bottom-right" />
             <docs:UtilityReferenceRow ClassName="object-[25%_75%]" AxamlStyle="Crop window at 25% / 75% · alignment snaps to the nearest of start, center, end" />
             <docs:UtilityReferenceRow ClassName="object-[10px_20px]" AxamlStyle="Bitmap 10px from the left and 20px from the top" />
+            <docs:UtilityReferenceRow ClassName="object-[right_10px_bottom_5px]" AxamlStyle="Bitmap 10px from the right and 5px from the bottom" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="lengths from another side" Text="object-[right_10px_bottom_5px]" />
             <docs:DocsGap Title="custom properties" Text="object-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 

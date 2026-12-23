@@ -8,9 +8,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
-using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia;
 
@@ -182,31 +182,30 @@ public partial class Tw
         AddBlur("2xl", 40);
         AddBlur("3xl", 64);
 
-        void AddDropShadow(string token, double offsetY, double cssRadius, double opacity) =>
-            table[token] =
-            [
-                new KeywordAssignment("Effect", (Func<object>)(() => new DropShadowEffect
-                {
-                    OffsetX = 0,
-                    OffsetY = offsetY,
-                    BlurRadius = ToAvaloniaBlurRadius(cssRadius),
-                    Color = AvaloniaColors.Black,
-                    Opacity = opacity,
-                })),
-            ];
-
         table["drop-shadow-none"] =
         [
             new KeywordAssignment(
                 "Effect",
                 (Func<object>)(() => new DropShadowEffect { BlurRadius = 0, OffsetX = 0, OffsetY = 0, Opacity = 0 })),
         ];
-        AddDropShadow("drop-shadow-xs", 1, 1, 0.05);
-        AddDropShadow("drop-shadow-sm", 1, 2, 0.15);
-        AddDropShadow("drop-shadow-md", 3, 3, 0.12);
-        AddDropShadow("drop-shadow-lg", 4, 4, 0.15);
-        AddDropShadow("drop-shadow-xl", 9, 7, 0.1);
-        AddDropShadow("drop-shadow-2xl", 25, 25, 0.15);
+
+        Add("mix-blend-normal", "BlendMode", BitmapBlendingMode.SourceOver);
+        Add("mix-blend-multiply", "BlendMode", BitmapBlendingMode.Multiply);
+        Add("mix-blend-screen", "BlendMode", BitmapBlendingMode.Screen);
+        Add("mix-blend-overlay", "BlendMode", BitmapBlendingMode.Overlay);
+        Add("mix-blend-darken", "BlendMode", BitmapBlendingMode.Darken);
+        Add("mix-blend-lighten", "BlendMode", BitmapBlendingMode.Lighten);
+        Add("mix-blend-color-dodge", "BlendMode", BitmapBlendingMode.ColorDodge);
+        Add("mix-blend-color-burn", "BlendMode", BitmapBlendingMode.ColorBurn);
+        Add("mix-blend-hard-light", "BlendMode", BitmapBlendingMode.HardLight);
+        Add("mix-blend-soft-light", "BlendMode", BitmapBlendingMode.SoftLight);
+        Add("mix-blend-difference", "BlendMode", BitmapBlendingMode.Difference);
+        Add("mix-blend-exclusion", "BlendMode", BitmapBlendingMode.Exclusion);
+        Add("mix-blend-hue", "BlendMode", BitmapBlendingMode.Hue);
+        Add("mix-blend-saturation", "BlendMode", BitmapBlendingMode.Saturation);
+        Add("mix-blend-color", "BlendMode", BitmapBlendingMode.Color);
+        Add("mix-blend-luminosity", "BlendMode", BitmapBlendingMode.Luminosity);
+        Add("mix-blend-plus-lighter", "BlendMode", BitmapBlendingMode.Plus);
 
         // Self-alignment follows CSS grid semantics: align-self is the block (vertical) axis, justify-self the inline
         // (horizontal) axis and place-self sets both. Avalonia aligns an element inside its parent with these properties.

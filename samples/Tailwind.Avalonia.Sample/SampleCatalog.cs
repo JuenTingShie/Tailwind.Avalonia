@@ -73,6 +73,7 @@ internal static class SampleCatalog
         Page("Effects",       "Box shadow",                static () => new Effects.BoxShadow()),
         Page("Effects",       "Ring",                      static () => new Effects.Ring()),
         Page("Effects",       "Text shadow",               static () => new Effects.TextShadow()),
+        Page("Effects",       "Mix blend mode",            static () => new Effects.MixBlend()),
         Page("Effects",       "Mask",                      static () => new Effects.Mask()),
         Page("Effects",       "Blur",                      static () => new Effects.Blur()),
         Page("Effects",       "Backdrop blur",             static () => new Effects.BackdropBlur()),
