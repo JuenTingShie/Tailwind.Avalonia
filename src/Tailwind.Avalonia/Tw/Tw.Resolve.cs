@@ -47,13 +47,12 @@ public partial class Tw
         ObjectPosition? objectPosition = null;
         object? objectPositionHorizontal = null;
         object? objectPositionVertical = null;
-        var hasBoxShadow = false;
         TransformState? transformState = null;
         LayoutState? layoutState = null;
         FlexItemState? flexItemState = null;
         GradientState? gradientState = null;
         BackgroundImageState? backgroundImageState = null;
-        RingState? ringState = null;
+        ShadowState? shadowState = null;
         TransitionState? transitionState = null;
         var widthFill = false;
         var heightFill = false;
@@ -70,9 +69,6 @@ public partial class Tw
         var hasLineHeight = false;
         var letterSpacing = default(TextMetricUtility);
         var lineHeight = default(TextMetricUtility);
-        var boxShadow = default(BoxShadows);
-        var insetShadow = default(BoxShadows);
-        var hasInsetShadow = false;
         var textAlignment = default(TextAlignment);
         var opacity = default(double);
         var margin = default(Thickness);
@@ -273,7 +269,7 @@ public partial class Tw
                 continue;
             }
 
-            if (ringState is null ? TryApplyRingToken(token, ringState = new RingState()) : TryApplyRingToken(token, ringState))
+            if (TryApplyShadowToken(token, shadowState ??= new ShadowState()))
             {
                 continue;
             }
@@ -397,20 +393,6 @@ public partial class Tw
                 continue;
             }
 
-            if (TryParseInsetShadowUtility(token, out var insetShadowUtility))
-            {
-                insetShadow = insetShadowUtility;
-                hasInsetShadow = true;
-                continue;
-            }
-
-            if (TryParseBoxShadowUtility(token, out var boxShadowUtility))
-            {
-                boxShadow = boxShadowUtility.Shadows;
-                hasBoxShadow = true;
-                continue;
-            }
-
             if (TryParseTextAlignUtility(token, out var textAlignUtility))
             {
                 textAlignment = textAlignUtility.Alignment;
@@ -523,33 +505,10 @@ public partial class Tw
             values["Transitions"] = new DeferredValue(signature, () => BuildTransitions(element, transition));
         }
 
-        // A ring (width plus color) is combined with any shadow-* utility into one BoxShadow value.
-        if (ringState is { Width: not null } ring)
+        if (shadowState is { HasValue: true } shadow)
         {
-            boxShadow = ApplyRing(ring, ResolveCurrentColor(element, hasForeground ? foreground : null), hasBoxShadow, boxShadow);
-            hasBoxShadow = true;
-        }
-
-        // Inset shadows are appended after the outer shadows and ring so both can be active together.
-        if (hasInsetShadow && insetShadow.Count > 0)
-        {
-            var layers = new List<BoxShadow>();
-
-            if (hasBoxShadow)
-            {
-                foreach (var shadow in boxShadow)
-                {
-                    layers.Add(shadow);
-                }
-            }
-
-            foreach (var shadow in insetShadow)
-            {
-                layers.Add(shadow);
-            }
-
-            boxShadow = new BoxShadows(layers[0], layers.Skip(1).ToArray());
-            hasBoxShadow = true;
+            var currentColor = shadow.UsesCurrentColor ? ResolveCurrentColor(element, foreground) : default;
+            values[BoxShadowName] = ScaleShadowOffsets(shadow.Compose(currentColor, borderWidth), RenderScalingOf(element));
         }
 
         object? backgroundValue = hasBackground ? background : null;
@@ -667,7 +626,6 @@ public partial class Tw
         Add("Foreground", hasForeground, foreground);
         Add("BorderBrush", hasBorderBrush, borderBrush);
         Add("Opacity", hasOpacity, opacity);
-        Add("BoxShadow", hasBoxShadow, ScaleShadowOffsets(boxShadow, RenderScalingOf(element)));
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));
         Add("LineHeight", hasLineHeight, lineHeight.Resolve(effectiveFontSize));

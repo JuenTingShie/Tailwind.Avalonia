@@ -42,8 +42,8 @@ public class TwInsetShadowTests
 
         var shadows = Shadows(border);
         Assert.Equal(4, shadows.Length);
-        Assert.Equal(2, shadows[0].Spread);
-        Assert.False(shadows[0].IsInset);
+        Assert.Equal(2, shadows[2].Spread);
+        Assert.False(shadows[2].IsInset);
         Assert.True(shadows[^1].IsInset);
     }
 
