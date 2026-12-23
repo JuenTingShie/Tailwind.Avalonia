@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- The linked files list their usings, because the extension targets .NET Framework. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="4.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <!-- The extension itself only builds on Windows. The parts without Visual Studio types are tested here. -->
+  <ItemGroup>
+    <Compile Include="..\..\editors\visual-studio\ClassContext.cs" Link="Extension\ClassContext.cs" />
+    <Compile Include="..\..\editors\visual-studio\ClassList.cs" Link="Extension\ClassList.cs" />
+    <Compile Include="..\..\editors\visual-studio\Suggestion.cs" Link="Extension\Suggestion.cs" />
+    <EmbeddedResource Include="..\..\editors\class-list\classes.json" LogicalName="classes.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\context-cases.json" LogicalName="context-cases.json" />
+  </ItemGroup>
+</Project>
