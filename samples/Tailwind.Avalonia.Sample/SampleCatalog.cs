@@ -32,6 +32,8 @@ internal static class SampleCatalog
         Page("Typography",    "Text decoration",           static () => new Typography.TextDecoration()),
         Page("Typography",    "Line clamp",                static () => new Typography.LineClamp()),
         Page("Typography",    "Text overflow",             static () => new Typography.TextOverflow()),
+        Page("Typography",    "White space",               static () => new Typography.WhiteSpace()),
+        Page("Typography",    "Overflow wrap",             static () => new Typography.OverflowWrap()),
         Page("Typography",    "Tracking and leading",      static () => new Typography.LetterSpacingLineHeight()),
         Page("Typography",    "Text align",                static () => new Typography.TextAlign()),
         Page("Typography",    "Colors",                    static () => new Typography.ColorUtilities()),
