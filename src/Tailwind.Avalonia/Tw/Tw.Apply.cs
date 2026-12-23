@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
@@ -88,6 +89,7 @@ public partial class Tw
         private bool _isUpdating;
         private bool _isRescaling;
         private TopLevel? _topLevel;
+        private bool _isWatchingBounds;
 
         public bool HasVariants => _tracker is not null;
 
@@ -159,6 +161,50 @@ public partial class Tw
             }
         }
 
+        /// <summary>
+        /// Fits a gradient at an angle to the size of the element, now and whenever that changes.
+        /// </summary>
+        private void WatchBounds()
+        {
+            var isNeeded = element is Visual && FitGradient();
+
+            if (isNeeded == _isWatchingBounds)
+            {
+                return;
+            }
+
+            _isWatchingBounds = isNeeded;
+
+            if (isNeeded)
+            {
+                element.PropertyChanged += OnElementPropertyChanged;
+            }
+            else
+            {
+                element.PropertyChanged -= OnElementPropertyChanged;
+            }
+        }
+
+        private void OnElementPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == Visual.BoundsProperty)
+            {
+                FitGradient();
+            }
+        }
+
+        private bool FitGradient()
+        {
+            if (_values.ValueOf("Background") is not LinearGradientBrush brush ||
+                brush.GetValue(GradientAngleProperty) is not { } degrees)
+            {
+                return false;
+            }
+
+            FitGradientAngle(brush, degrees, element.GetValue(Visual.BoundsProperty).Size);
+            return true;
+        }
+
         private void UpdateCore(UpdateReason reason)
         {
             var log = reason == UpdateReason.ClassesChanged;
@@ -187,6 +233,7 @@ public partial class Tw
 
             Write(resolved.Values, reassert);
             WatchTopLevel();
+            WatchBounds();
 
             SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
             SyncOutline(element, resolved.Outline);
