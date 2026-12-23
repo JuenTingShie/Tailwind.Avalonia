@@ -1,0 +1,14 @@
+using Avalonia.Controls;
+
+namespace Tailwind.Avalonia.Sample.Typography;
+
+public partial class OverflowWrap : UserControl
+{
+    /// <summary>
+    /// Initializes the overflow wrap docs page.
+    /// </summary>
+    public OverflowWrap()
+    {
+        InitializeComponent();
+    }
+}

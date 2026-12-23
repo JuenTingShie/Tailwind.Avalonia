@@ -1,0 +1,43 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Typography.OverflowWrap">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Overflow wrap"
+        Intro="Utilities for controlling whether a line may break inside a word that is too long for it. They map to Avalonia&#x27;s TextWrapping property."
+        Supported="These classes also turn wrapping on. whitespace-nowrap, whitespace-pre, text-nowrap and truncate win over them in any order, because text that does not wrap has no line to break. wrap-anywhere equals wrap-break-word: they only differ in the smallest width of an element, which Avalonia does not compute. With wrap-normal, Avalonia still breaks a word that is too long when it is the last one of the text.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="wrap-break-word" AxamlStyle="TextWrapping: Wrap" />
+            <docs:UtilityReferenceRow ClassName="wrap-anywhere" AxamlStyle="TextWrapping: Wrap" />
+            <docs:UtilityReferenceRow ClassName="wrap-normal" AxamlStyle="TextWrapping: WrapWithOverflow" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Break word and normal"
+            Summary="wrap-break-word breaks the long word to stay inside the box. wrap-normal keeps the word whole and lets it overflow.">
+            <docs:DocsExample>
+                <StackPanel
+                    HorizontalAlignment="Left"
+                    Spacing="10">
+                    <Border
+                        Classes="docs-inset">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-48 wrap-break-word"
+                            Text="The longest word is pneumonoultramicroscopicsilicovolcanoconiosis in most dictionaries." />
+                    </Border>
+                    <Border
+                        Classes="docs-inset">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-48 wrap-normal"
+                            Text="The longest word is pneumonoultramicroscopicsilicovolcanoconiosis in most dictionaries." />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
