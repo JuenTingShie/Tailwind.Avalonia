@@ -123,6 +123,7 @@ public partial class Tw
         var maxHeight = default(double);
         var fontSize = default(double);
         var cornerRadius = default(CornerRadius);
+        var cornerRadiusParts = default(CornerRadius);
 
         var layer = ClassLayer.Base;
         var lineHeightIsPaired = false;
@@ -159,6 +160,23 @@ public partial class Tw
             return pixels + new Thickness(Rounded(parts.Left), Rounded(parts.Top), Rounded(parts.Right), Rounded(parts.Bottom));
 
             double Rounded(double part) => RoundDown(layoutable, part * parentWidth);
+        }
+
+        // CSS has a horizontal and a vertical radius for every corner and takes the percentage of each side. Avalonia has
+        // one radius, so it is a part of the shorter side, which is the same thing in a square.
+        CornerRadius AddCornerParts(CornerRadius pixels, CornerRadius parts)
+        {
+            if (parts == default)
+            {
+                return pixels;
+            }
+
+            var side = Measure(CornerRadiusName, new RelativeLength(1, RelativeTo.ShorterSide));
+            return new CornerRadius(
+                pixels.TopLeft + (parts.TopLeft * side),
+                pixels.TopRight + (parts.TopRight * side),
+                pixels.BottomRight + (parts.BottomRight * side),
+                pixels.BottomLeft + (parts.BottomLeft * side));
         }
 
         foreach (var (rawToken, token, tokenLayer) in tokens)
@@ -298,7 +316,9 @@ public partial class Tw
                     hasCornerRadius = true;
                 }
 
-                cornerRadius = ApplyCornerRadiusEdge(cornerRadius, cornerRadiusUtility.Edge, cornerRadiusUtility.Pixels);
+                var corners = ToPhysicalCorners(cornerRadiusUtility.Edge, element);
+                cornerRadius = ApplyCornerRadiusEdge(cornerRadius, corners, cornerRadiusUtility.Pixels);
+                cornerRadiusParts = ApplyCornerRadiusEdge(cornerRadiusParts, corners, cornerRadiusUtility.Part);
                 continue;
             }
 
@@ -956,7 +976,7 @@ public partial class Tw
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));
         Add("LineHeight", hasLineHeight, Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric));
-        Add("CornerRadius", hasCornerRadius, cornerRadius);
+        Add(CornerRadiusName, hasCornerRadius, AddCornerParts(cornerRadius, cornerRadiusParts));
 
         if (srOnly == true && element is Control control)
         {
@@ -1125,6 +1145,27 @@ public partial class Tw
         }
 
         return isMirrored;
+    }
+
+    /// <summary>
+    /// Finds the corners of a CornerRadius that a logical side or corner stands for.
+    /// </summary>
+    private static CornerRadiusEdge ToPhysicalCorners(CornerRadiusEdge edge, AvaloniaObject element)
+    {
+        var isStartOnRight = edge >= CornerRadiusEdge.Start
+            && element is Visual visual
+            && IsInlineStartOnRight(visual, isOutside: false);
+
+        return edge switch
+        {
+            CornerRadiusEdge.Start => isStartOnRight ? CornerRadiusEdge.Right : CornerRadiusEdge.Left,
+            CornerRadiusEdge.End => isStartOnRight ? CornerRadiusEdge.Left : CornerRadiusEdge.Right,
+            CornerRadiusEdge.StartStart => isStartOnRight ? CornerRadiusEdge.TopRight : CornerRadiusEdge.TopLeft,
+            CornerRadiusEdge.StartEnd => isStartOnRight ? CornerRadiusEdge.TopLeft : CornerRadiusEdge.TopRight,
+            CornerRadiusEdge.EndEnd => isStartOnRight ? CornerRadiusEdge.BottomLeft : CornerRadiusEdge.BottomRight,
+            CornerRadiusEdge.EndStart => isStartOnRight ? CornerRadiusEdge.BottomRight : CornerRadiusEdge.BottomLeft,
+            _ => edge,
+        };
     }
 
     private static CornerRadius ApplyCornerRadiusEdge(CornerRadius current, CornerRadiusEdge edge, double value) => edge switch

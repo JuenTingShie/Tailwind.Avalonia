@@ -28,6 +28,8 @@ public partial class Tw
 
     private const string RenderTransformName = "RenderTransform";
 
+    private const string CornerRadiusName = "CornerRadius";
+
     private static void ApplyClasses(AvaloniaObject element)
     {
         var state = element.GetValue(ElementStateProperty);
@@ -94,7 +96,7 @@ public partial class Tw
         private TemplateParts? _parts;
         private UpdateReason _pending;
         private bool _isUpdating;
-        private string? _instantProperty;
+        private string[] _instantProperties = [];
         private TopLevel? _topLevel;
         private bool _isWatchingBounds;
         private PerspectiveWatcher? _perspectiveWatcher;
@@ -153,24 +155,28 @@ public partial class Tw
         public void RefreshRelativeSizes()
         {
             var isChanged = false;
-            var isMoved = false;
+            var instantProperties = new List<string>();
 
             foreach (var (propertyName, size) in _relativeSizes)
             {
                 if (!MeasureRelativeSize(element, propertyName, size.Length).Equals(size.Pixels))
                 {
                     isChanged = true;
-                    isMoved |= size.Length.Basis == RelativeTo.Element;
+
+                    if (size.Length.Basis == RelativeTo.Element)
+                    {
+                        instantProperties.Add(RenderTransformName);
+                    }
+                    else if (size.Length.Basis == RelativeTo.ShorterSide)
+                    {
+                        instantProperties.Add(CornerRadiusName);
+                    }
                 }
             }
 
-            if (isMoved)
+            if (isChanged)
             {
-                UpdateInstantly(RenderTransformName);
-            }
-            else if (isChanged)
-            {
-                Update(UpdateReason.StateChanged);
+                UpdateInstantly([.. instantProperties]);
             }
         }
 
@@ -203,11 +209,11 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Updates after a change of the surroundings instead of the style, so this property must not animate.
+        /// Updates after a change of the surroundings instead of the style, so these properties must not animate.
         /// </summary>
-        private void UpdateInstantly(string propertyName)
+        private void UpdateInstantly(params string[] propertyNames)
         {
-            _instantProperty = propertyName;
+            _instantProperties = propertyNames;
             Update(UpdateReason.StateChanged);
         }
 
@@ -495,13 +501,18 @@ public partial class Tw
 
         private void Write(Dictionary<string, object> resolved, bool reassert)
         {
-            if (_instantProperty is { } instantProperty)
+            if (_instantProperties.Length > 0)
             {
-                // Another pixel density or layout is not a change of style, so the property must not animate. The
-                // transitions go back in after it.
+                // Another pixel density or layout is not a change of style, so the properties must not animate. The
+                // transitions go back in after them.
                 _values.Release(TransitionsName);
-                WriteOne(instantProperty, resolved, reassert);
-                _instantProperty = null;
+
+                foreach (var instantProperty in _instantProperties)
+                {
+                    WriteOne(instantProperty, resolved, reassert);
+                }
+
+                _instantProperties = [];
             }
 
             // CSS animates a change with the transition of the state being entered.
