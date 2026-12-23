@@ -124,7 +124,7 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Fits a value to the element: logical sides to its flow direction, and justify-* to a WrapPanel, which has a
+    /// Fits a value to the element: the sides of a canvas to how it is drawn, and justify-* to a WrapPanel, which has a
     /// property of its own for it.
     /// </summary>
     private static KeywordAssignment ForElement(AvaloniaObject element, string token, KeywordAssignment assignment)
@@ -144,7 +144,7 @@ public partial class Tw
             return alignment is { } value ? new KeywordAssignment("ItemsAlignment", value) : assignment;
         }
 
-        return assignment with { PropertyName = PhysicalSideOf(element, assignment.PropertyName) };
+        return assignment with { PropertyName = OwnSideOf(element, assignment.PropertyName) };
     }
 
     private static bool IsInFlexColumn(Layoutable element) =>
