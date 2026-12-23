@@ -54,9 +54,10 @@
             <docs:UtilityReferenceRow ClassName="divide-y-reverse" AxamlStyle="divide-y-* on the top side" />
             <docs:UtilityReferenceRow ClassName="divide-&lt;color&gt;" AxamlStyle="every child but the last: BorderBrush" />
             <docs:UtilityReferenceRow ClassName="divide-current" AxamlStyle="BorderBrush: the text color of the child (default)" />
+            <docs:UtilityReferenceRow ClassName="divide-inherit" AxamlStyle="BorderBrush: the border color of the list, or around the panel" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="divide-inherit · divide-dashed · divide-dotted · divide-double" />
+            <docs:DocsGap Text="divide-dashed · divide-dotted · divide-double" />
             <docs:DocsGap Text="border-(length:&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 

@@ -16,6 +16,7 @@
             <docs:UtilityReferenceRow ClassName="outline-[&lt;px&gt;]" AxamlStyle="arbitrary width" />
             <docs:UtilityReferenceRow ClassName="outline-&lt;color&gt;" AxamlStyle="outline color, default currentColor" />
             <docs:UtilityReferenceRow ClassName="outline-current" AxamlStyle="the text color" />
+            <docs:UtilityReferenceRow ClassName="outline-inherit" AxamlStyle="the outline color of the parent" />
             <docs:UtilityReferenceRow ClassName="outline-solid" AxamlStyle="solid line, the default" />
             <docs:UtilityReferenceRow ClassName="outline-dashed" AxamlStyle="dashed line" />
             <docs:UtilityReferenceRow ClassName="outline-dotted" AxamlStyle="round dots" />
@@ -27,7 +28,7 @@
             <docs:UtilityReferenceRow ClassName="outline-offset-[&lt;px&gt;]" AxamlStyle="arbitrary offset" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="outline-inherit · outline-(length:--my-width) · outline-offset-(--my-offset)" />
+            <docs:DocsGap Text="outline-(length:--my-width) · outline-offset-(--my-offset)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

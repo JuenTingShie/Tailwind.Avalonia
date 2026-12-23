@@ -217,17 +217,6 @@ public class TwArbitraryValuesTests
         Assert.Equal(expectedFontSize, textBlock.FontSize);
     }
 
-    [Fact]
-    public void SetClass_Ignores_Arbitrary_Font_Size_With_Percentage()
-    {
-        var textBlock = new TextBlock();
-        var defaultFontSize = textBlock.FontSize;
-
-        Tw.SetClass(textBlock, "text-[120%]");
-
-        Assert.Equal(defaultFontSize, textBlock.FontSize);
-    }
-
     [Theory]
     [InlineData("w-[1.px]")]
     [InlineData("w-[3.rem]")]

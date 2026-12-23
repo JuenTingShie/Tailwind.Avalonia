@@ -54,16 +54,16 @@ public partial class Tw
         /// </summary>
         public bool HasValue => Width is not null || Style is not null;
 
-        public Outline? Resolve(AvaloniaObject element, IBrush? classForeground)
+        public Outline? Resolve(Func<Color> currentColor)
         {
             if (!HasValue || Style == "none" || Width is 0)
             {
                 return null;
             }
 
-            var currentColor = Color.IsCurrent ? ResolveCurrentColor(element, classForeground) : default;
+            var color = Color.Resolve(Color.IsCurrent ? currentColor() : default);
 
-            return new Outline(Width ?? InitialOutlineWidth, Offset, Style ?? "solid", Color.Resolve(currentColor));
+            return new Outline(Width ?? InitialOutlineWidth, Offset, Style ?? "solid", color);
         }
     }
 
