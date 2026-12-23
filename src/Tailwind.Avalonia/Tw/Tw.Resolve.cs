@@ -19,6 +19,12 @@ public partial class Tw
         ObjectPosition? ObjectPosition);
 
     /// <summary>
+    /// The line height and font size used for 0, which Avalonia rejects. Text this small is not visible. A much smaller
+    /// number would not do: Avalonia treats a line height that is nearly 0 as not set.
+    /// </summary>
+    private const double SmallestTextMetric = 0.001;
+
+    /// <summary>
     /// Combines utilities into property values without changing the element. The tokens are sorted into layers: base
     /// utilities first, then one layer per variant (see <see cref="ParseClassList"/>). Within a layer the last class
     /// wins; a later layer also overrides what an earlier one set through a different class.
@@ -662,7 +668,7 @@ public partial class Tw
         Add("Height", hasHeight, height);
         Add("MinHeight", hasMinHeight, minHeight);
         Add("MaxHeight", hasMaxHeight, maxHeight);
-        Add("FontSize", hasFontSize, fontSize);
+        Add("FontSize", hasFontSize, Math.Max(fontSize, SmallestTextMetric));
         Add("Background", true, backgroundValue);
         Add("Foreground", hasForeground, foreground);
         Add("BorderBrush", hasBorderBrush, borderBrush);
@@ -670,7 +676,7 @@ public partial class Tw
         Add("BoxShadow", hasBoxShadow, ScaleShadowOffsets(boxShadow, RenderScalingOf(element)));
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));
-        Add("LineHeight", hasLineHeight, lineHeight.Resolve(effectiveFontSize));
+        Add("LineHeight", hasLineHeight, Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric));
         Add("CornerRadius", hasCornerRadius, cornerRadius);
 
         return new ResolvedUtilities(values, animationName, TimingFrom(transitionState), objectPosition);

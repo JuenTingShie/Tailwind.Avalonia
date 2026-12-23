@@ -30,6 +30,8 @@ All notable changes to this project are documented in this file.
 
 - Gradients that fade to transparent (a missing `from-*` / `to-*`, or `from-transparent`, `via-transparent`, `to-transparent`) keep their color instead of turning whitish on the way.
 - `shadow-*` and `inset-shadow-*` are no longer almost invisible on phones and other high-density screens. Avalonia does not scale the shadow offset with the pixel density, so Tw now does. The offset in `BoxShadow` is therefore larger than the CSS number on such a screen.
+- `leading-0`, `text-sm/0`, `text-[0px]` and other zero line heights and font sizes no longer throw. Avalonia accepts neither as 0, so they become 0.001px.
+- A value that the element's property does not accept is ignored with a warning instead of throwing.
 
 ## 12.0.0-preview.1 — 2026-12-23
 

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 
 namespace Tailwind.Avalonia.Tests;
@@ -89,5 +90,93 @@ public class TwTextSpacingTests
 
         Assert.Equal(0, textBlock.LetterSpacing);
         Assert.True(double.IsNaN(textBlock.LineHeight));
+    }
+
+    /// <summary>
+    /// Avalonia rejects a line height of 0, which used to throw. The closest it can show is a line of almost no height.
+    /// </summary>
+    [Theory]
+    [InlineData("leading-0")]
+    [InlineData("leading-[0]")]
+    [InlineData("leading-[0px]")]
+    [InlineData("leading-[0em]")]
+    [InlineData("text-sm/0")]
+    [InlineData("text-[14px]/[0]")]
+    public void SetClass_Zero_Leading_Collapses_The_Line(string className)
+    {
+        foreach (var control in new Control[] { new TextBlock(), new SelectableTextBlock(), new TextBox() })
+        {
+            Tw.SetClass(control, className);
+
+            Assert.InRange(control.GetValue(TextBlock.LineHeightProperty), double.Epsilon, 0.01);
+        }
+    }
+
+    /// <summary>
+    /// Avalonia rejects a font size of 0 as well.
+    /// </summary>
+    [Theory]
+    [InlineData("text-[0px]")]
+    [InlineData("text-[0]")]
+    [InlineData("text-[0rem] leading-none")]
+    [InlineData("text-[0px]/[1.5]")]
+    public void SetClass_Zero_Font_Size_Makes_The_Text_Vanish(string className)
+    {
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(textBlock, className);
+
+        Assert.InRange(textBlock.FontSize, double.Epsilon, 0.01);
+    }
+
+    [Fact]
+    public void SetClass_Zero_Font_Size_Keeps_A_Fixed_Leading()
+    {
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(textBlock, "text-[0px] leading-6");
+
+        Assert.Equal(24, textBlock.LineHeight);
+    }
+
+    [Fact]
+    public void SetClass_Zero_Leading_In_A_Variant_Applies_And_Clears()
+    {
+        var textBlock = new TextBlock();
+        var pseudoClasses = (IPseudoClasses)textBlock.Classes;
+
+        Tw.SetClass(textBlock, "leading-6 hover:leading-0");
+        pseudoClasses.Set(":pointerover", true);
+        Assert.InRange(textBlock.LineHeight, double.Epsilon, 0.01);
+
+        pseudoClasses.Set(":pointerover", false);
+        Assert.Equal(24, textBlock.LineHeight);
+    }
+
+    /// <summary>
+    /// A property can be stricter than the class allows, for example on a control of the application.
+    /// </summary>
+    [Fact]
+    public void SetClass_Ignores_A_Value_The_Property_Rejects()
+    {
+        var control = new StrictControl();
+
+        Tw.SetClass(control, "opacity-50 max-w-10 line-clamp-3");
+        Assert.Equal(2, control.MaxLines);
+        Assert.Equal(40, control.MaxWidth);
+
+        Tw.SetClass(control, "line-clamp-1");
+        Assert.Equal(1, control.MaxLines);
+
+        Tw.SetClass(control, "line-clamp-3");
+        Assert.Equal(2, control.MaxLines);
+    }
+
+    private sealed class StrictControl : Control
+    {
+        public static readonly StyledProperty<int> MaxLinesProperty =
+            AvaloniaProperty.Register<StrictControl, int>(nameof(MaxLines), 2, validate: static lines => lines <= 2);
+
+        public int MaxLines => GetValue(MaxLinesProperty);
     }
 }
