@@ -68,6 +68,46 @@ public class TwDarkVariantPlatformTests
         }
     }
 
+    // The theme of the application, and not the one around the element, which is what scheme-normal takes.
+    [Fact]
+    public void Scheme_Light_Dark_Follows_The_Application() => RunInLightApp(app =>
+    {
+        var inner = With<ThemeVariantScope>("scheme-light-dark");
+        var normal = With<ThemeVariantScope>("scheme-normal");
+        var outer = With<ThemeVariantScope>("scheme-dark");
+        outer.Child = new StackPanel { Children = { inner, normal } };
+
+        Show(new Window { Content = outer }, () =>
+        {
+            Assert.Equal(ThemeVariant.Light, inner.ActualThemeVariant);
+            Assert.Equal(ThemeVariant.Dark, normal.ActualThemeVariant);
+
+            app.RequestedThemeVariant = ThemeVariant.Dark;
+            Assert.Equal(ThemeVariant.Dark, inner.ActualThemeVariant);
+
+            app.RequestedThemeVariant = ThemeVariant.Light;
+            Assert.Equal(ThemeVariant.Light, inner.ActualThemeVariant);
+
+            Tw.SetClass(inner, null);
+            Assert.Equal(ThemeVariant.Dark, inner.ActualThemeVariant);
+        });
+    });
+
+    [Fact]
+    public void Scheme_Light_Dark_Does_Not_Keep_The_Element_Alive() => RunInLightApp(_ =>
+    {
+        var element = Create();
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(element.IsAlive);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static WeakReference Create() => new(With<ThemeVariantScope>("scheme-light-dark"));
+    });
+
     [Fact]
     public void Application_Theme_Drives_Dark() => RunInLightApp(app =>
     {

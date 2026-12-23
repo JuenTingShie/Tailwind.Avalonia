@@ -45,6 +45,12 @@ public class TwMiscInteractivityTests
 
         Tw.SetClass(border, "scheme-normal");
         Assert.Equal(ThemeVariant.Default, border.RequestedThemeVariant);
+
+        Tw.SetClass(border, "scheme-only-dark");
+        Assert.Equal(ThemeVariant.Dark, border.RequestedThemeVariant);
+
+        Tw.SetClass(border, "scheme-only-light");
+        Assert.Equal(ThemeVariant.Light, border.RequestedThemeVariant);
     }
 
     [Fact]
