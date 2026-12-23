@@ -2,10 +2,34 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 12.0.0-preview.2 — 2026-12-23
+
+When you upgrade from preview.1, check Breaking and Changed first: they list what can look or behave differently without a change to your classes.
+
+### Breaking
+
+- Variants now apply in Tailwind v4.3's order: first, last, odd, even, checked, hover, focus, focus-visible, active, disabled. When both states hold, `active:` now wins over `focus:` and `focus-visible:`, and `hover:` wins over `checked:`.
+- `border-s-*`, `border-e-*`, `ps-*`, `pe-*`, `ms-*` and `me-*` are on the correct side of the screen in right-to-left layouts. They were on the opposite side, because Avalonia draws right-to-left elements mirrored. Code that swapped the classes to work around this must swap them back.
+
+### Changed
+
+- Variants no longer add Avalonia Styles to the element.
+- Removing `grid-cols-*` / `grid-rows-*` restores the definitions the `Grid` had before instead of leaving it empty.
+- Numeric classes of the same kind replace each other (`tabular-nums proportional-nums`), as in Tailwind; the last one wins.
+- `blur-*` and `backdrop-blur-*` are now as strong as in Tailwind. They were about a third of that, because Avalonia measures the blur radius differently from CSS, so existing blurs look stronger.
+- `drop-shadow-*` is now as soft and wide as in Tailwind, for the same reason. Existing drop shadows spread about three times further from `drop-shadow-xl` up, and less than that for the smaller sizes.
+- `shadow-*` and `inset-shadow-*` are now as soft as in Tailwind, for the same reason. The larger shadows look softer and wider.
+- `ring-*` is drawn in front of `shadow-*`, as in Tailwind. The shadow used to darken the ring. The ring is therefore no longer the first entry in `BoxShadow`.
+- `transition-transform` changes each transform class from its old to its new value, as in CSS, also when the two states have different kinds of transforms. Avalonia's own transition mixed the matrices then. Code that looks for a `TransformOperationsTransition` in `Transitions` no longer finds one.
 
 ### Added
 
+- Every utility accepts the state and structural variants, not only colors and opacity: `hover:shadow-lg`, `hover:underline`, `focus:ring-2`, `hover:scale-105`, `disabled:hidden`, `hover:grid-cols-3`, `hover:animate-spin`. See Variants in the README for the limits.
+- A variant adds to the base classes (`p-4 hover:pt-8`, `shadow-md hover:ring-2`, `rotate-45 hover:scale-105`), and variants whose states hold together all apply.
+- Stacked variants: `hover:focus:bg-sky-500`, `checked:hover:font-bold`, `hover:placeholder:text-red-500`.
+- `dark:` on every utility, also stacked (`dark:hover:bg-slate-700`). It follows the element's actual theme variant: the application, window or `ThemeVariantScope`, or the system theme.
+- `focus:border-<number>`, `focus:rounded-*` and similar reach the template parts that FluentTheme styles itself, such as the border of a focused `TextBox`.
+- The `mauve`, `olive`, `mist` and `taupe` color families that Tailwind added in v4.2, in every shade from 50 to 950 (`bg-mauve-500`, `text-taupe-200`).
 - Named widths from Tailwind's container scale, `3xs` (256px) to `7xl` (1280px): `w-md`, `min-w-xs`, `max-w-2xl`, and the same for `inline-*`, `min-inline-*` and `max-inline-*`. Tailwind has none for heights or `size-*`.
 - Fractions, percentages and viewport sizes: `w-1/2`, `h-[50%]`, `min-w-full`, `w-screen`, `max-h-dvh`, `size-1/2`, `w-[50vw]`, and the same for the other sizing utilities. They follow the parent or the window when it changes.
 - Shadow colors: `shadow-<color>`, `inset-shadow-<color>` and an opacity on the size (`shadow-lg/50`, `inset-shadow-sm/20`).
@@ -40,46 +64,14 @@ All notable changes to this project are documented in this file.
 - More cursors: `cursor-alias`, `cursor-copy`, `cursor-no-drop`, `cursor-all-scroll`, `cursor-col-resize`, `cursor-row-resize` and the edge and corner cursors, such as `cursor-n-resize`, `cursor-se-resize` and `cursor-nwse-resize`.
 - Editor completion for `tw:Tw.Class` in Visual Studio 2026 and Visual Studio Code, as extensions that are built and installed separately. See [editors](https://github.com/JuenTingShie/Tailwind.Avalonia/tree/main/editors).
 
-### Changed
-
-- `transition-transform` changes each transform class from its old to its new value, as in CSS, also when the two states have different kinds of transforms. Avalonia's own transition mixed the matrices then.
-
-### Fixed
-
-- `ring-*` is drawn in front of `shadow-*`, as in Tailwind. The shadow used to darken the ring.
-- `inset-shadow-*` starts at the inner edge of a `border-<number>` instead of halfway under it.
-- `border-s-*`, `border-e-*`, `ps-*`, `pe-*`, `ms-*` and `me-*` are on the correct side of the screen in right-to-left layouts. They were on the opposite side, because Avalonia draws right-to-left elements mirrored. Code that swapped the classes to work around this must swap them back.
-
-## 12.0.0 — 2026-12-23
-
-### Breaking
-
-- Variants now apply in Tailwind v4.3's order: first, last, odd, even, checked, hover, focus, focus-visible, active, disabled. When both states hold, `active:` now wins over `focus:` and `focus-visible:`, and `hover:` wins over `checked:`.
-
-### Added
-
-- Every utility accepts the state and structural variants, not only colors and opacity: `hover:shadow-lg`, `hover:underline`, `focus:ring-2`, `hover:scale-105`, `disabled:hidden`, `hover:grid-cols-3`, `hover:animate-spin`. See Variants in the README for the limits.
-- A variant adds to the base classes (`p-4 hover:pt-8`, `shadow-md hover:ring-2`, `rotate-45 hover:scale-105`), and variants whose states hold together all apply.
-- Stacked variants: `hover:focus:bg-sky-500`, `checked:hover:font-bold`, `hover:placeholder:text-red-500`.
-- `dark:` on every utility, also stacked (`dark:hover:bg-slate-700`). It follows the element's actual theme variant: the application, window or `ThemeVariantScope`, or the system theme.
-- `focus:border-<number>`, `focus:rounded-*` and similar reach the template parts that FluentTheme styles itself, such as the border of a focused `TextBox`.
-- The `mauve`, `olive`, `mist` and `taupe` color families that Tailwind added in v4.2, in every shade from 50 to 950 (`bg-mauve-500`, `text-taupe-200`).
-
-### Changed
-
-- Variants no longer add Avalonia Styles to the element.
-- Removing `grid-cols-*` / `grid-rows-*` restores the definitions the `Grid` had before instead of leaving it empty.
-- Numeric classes of the same kind replace each other (`tabular-nums proportional-nums`), as in Tailwind; the last one wins.
-- `blur-*` and `backdrop-blur-*` are now as strong as in Tailwind. They were about a third of that, because Avalonia measures the blur radius differently from CSS, so existing blurs look stronger.
-- `drop-shadow-*` is now as soft and wide as in Tailwind, for the same reason. Existing drop shadows spread about three times further from `drop-shadow-xl` up, and less than that for the smaller sizes.
-- `shadow-*` and `inset-shadow-*` are now as soft as in Tailwind, for the same reason. The larger shadows look softer and wider.
-
 ### Fixed
 
 - Gradients that fade to transparent (a missing `from-*` / `to-*`, or `from-transparent`, `via-transparent`, `to-transparent`) keep their color instead of turning whitish on the way.
 - `shadow-*` and `inset-shadow-*` are no longer almost invisible on phones and other high-density screens. Avalonia does not scale the shadow offset with the pixel density, so Tw now does. The offset in `BoxShadow` is therefore larger than the CSS number on such a screen.
 - `leading-0`, `text-sm/0`, `text-[0px]` and other zero line heights and font sizes no longer throw. Avalonia accepts neither as 0, so they become 0.001px.
 - A value that the element's property does not accept is ignored with a warning instead of throwing.
+- `inset-shadow-*` starts at the inner edge of a `border-<number>` instead of halfway under it.
+- Positions in brackets accept `0` without a unit: `object-[0_50%]`.
 
 ## 12.0.0-preview.1 — 2026-12-23
 
