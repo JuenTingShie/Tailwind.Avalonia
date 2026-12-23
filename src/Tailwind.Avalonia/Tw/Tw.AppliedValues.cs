@@ -73,6 +73,11 @@ public partial class Tw
         }
 
         /// <summary>
+        /// Leaves problems with these properties out of the log.
+        /// </summary>
+        public void KeepQuietAbout(IEnumerable<string> propertyNames) => _reported.UnionWith(propertyNames);
+
+        /// <summary>
         /// Finds the property for a utility, and logs once per class list when the element has none.
         /// </summary>
         public bool TryFindProperty(string propertyName, object raw, [NotNullWhen(true)] out AvaloniaProperty? property)

@@ -1,8 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Platform;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.Utilities;
 
 namespace Tailwind.Avalonia;
@@ -10,9 +13,17 @@ namespace Tailwind.Avalonia;
 public partial class Tw
 {
     /// <summary>
+    /// Reports that another set of conditions holds.
+    /// </summary>
+    /// <param name="isReset">
+    /// Whether the element goes back to the look before it appears, which must not animate.
+    /// </param>
+    private delegate void ConditionsChanged(bool isReset);
+
+    /// <summary>
     /// Watches what an element's variants ask for and reports when the set that holds changes.
     /// </summary>
-    private sealed class ConditionTracker : IDisposable, IWeakEventSubscriber<EventArgs>
+    private sealed class ConditionTracker : IDisposable, IWeakEventSubscriber<EventArgs>, IWeakEventSubscriber<PlatformColorValues>
     {
         /// <summary>
         /// Weak, because the application outlives its windows.
@@ -21,28 +32,35 @@ public partial class Tw
             static (application, handler) => application.ActualThemeVariantChanged += handler,
             static (application, handler) => application.ActualThemeVariantChanged -= handler);
 
+        /// <summary>
+        /// Weak, for the same reason.
+        /// </summary>
+        private static readonly WeakEvent<IPlatformSettings, PlatformColorValues> SystemColorsChanged =
+            WeakEvent.Register<IPlatformSettings, PlatformColorValues>(
+                static (settings, handler) => settings.ColorValuesChanged += handler,
+                static (settings, handler) => settings.ColorValuesChanged -= handler);
+
         private readonly StyledElement _element;
-        private readonly Action _changed;
+        private readonly ConditionsChanged _changed;
         private readonly IReadOnlySet<Condition> _needed;
         private readonly bool _setsTheme;
         private readonly bool _watchesTheme;
-        private readonly bool _watchesWidth;
-        private readonly ElementWatcher? _own;
+        private readonly bool _watchesViewport;
 
         /// <summary>
-        /// The variants that look at another element, by what they look for.
+        /// One for each element that the conditions look at: this one, and the ones that have a * class for it.
         /// </summary>
-        private readonly ILookup<(ConditionKind Kind, string Marker), ElementCondition> _relations;
-        private readonly List<Relative> _relatives = [];
-        private IChildIndexProvider? _siblings;
+        private readonly Dictionary<StyledElement, ElementWatcher> _watchers;
+        private readonly AppearanceWatcher? _appearance;
         private StyledElement? _themeSource;
         private Application? _application;
+        private IPlatformSettings? _platform;
         private TopLevel? _viewport;
 
         /// <summary>
-        /// Not a number until the element is in a window. No breakpoint applies then.
+        /// Null until the element is in a window. No breakpoint applies then.
         /// </summary>
-        private double _viewportWidth = double.NaN;
+        private Size? _viewportSize;
 
         /// <param name="element">
         /// The element whose states to watch.
@@ -57,36 +75,31 @@ public partial class Tw
         /// <param name="changed">
         /// Called when another set of conditions holds.
         /// </param>
-        public ConditionTracker(StyledElement element, IReadOnlySet<Condition> needed, bool setsTheme, Action changed)
+        public ConditionTracker(StyledElement element, IReadOnlySet<Condition> needed, bool setsTheme, ConditionsChanged changed)
         {
             _element = element;
             _needed = needed;
             _setsTheme = setsTheme;
             _changed = changed;
-            _watchesTheme = needed.Any(static condition => condition.Kind == ConditionKind.Dark);
-            _watchesWidth = needed.Any(static condition => condition.Kind is ConditionKind.MinWidth or ConditionKind.MaxWidth);
-            _relations = needed
-                .Where(static condition => condition.Kind is ConditionKind.Group or ConditionKind.Peer)
-                .ToLookup(static condition => (condition.Kind, condition.Marker), static condition => condition.State);
-            var ownStates = needed
-                .Where(static condition => condition.Kind == ConditionKind.Element)
-                .Select(static condition => condition.State)
-                .ToArray();
+            var media = needed.Where(static condition => condition.IsMedia).Select(KindOfMedia).ToHashSet();
+            _watchesTheme = media.Contains(ConditionKind.Dark);
+            _watchesViewport = media.Overlaps(
+                [ConditionKind.MinWidth, ConditionKind.MaxWidth, ConditionKind.Portrait, ConditionKind.Landscape]);
+            _watchers = needed
+                .Where(static condition => !condition.IsMedia && condition.Kind is not (ConditionKind.Children or ConditionKind.Descendants))
+                .GroupBy(condition => condition.Source ?? element)
+                .ToDictionary(static source => source.Key, source => new ElementWatcher(source.Key, source, Refresh));
 
-            if (ownStates.Length > 0)
-            {
-                _own = new ElementWatcher(element, ownStates, Refresh);
-            }
-
-            if ((_watchesTheme && setsTheme) || _relations.Count > 0)
+            if (_watchesTheme && setsTheme)
             {
                 element.PropertyChanged += OnPropertyChanged;
             }
 
-            if (_watchesWidth || _relations.Count > 0)
+            if (_watchesViewport)
             {
                 element.AttachedToLogicalTree += OnAttachedToLogicalTree;
                 element.DetachedFromLogicalTree += OnDetachedFromLogicalTree;
+                WatchViewport();
             }
 
             if (_watchesTheme)
@@ -94,44 +107,53 @@ public partial class Tw
                 WatchTheme();
             }
 
-            if (_watchesWidth)
+            if (media.Contains(ConditionKind.HighContrast) && Application.Current?.PlatformSettings is { } platform)
             {
-                WatchViewport();
+                _platform = platform;
+                SystemColorsChanged.Subscribe(platform, this);
             }
 
-            WatchSiblings();
-            FindRelatives();
+            if (media.Contains(ConditionKind.Starting) && element is Control control)
+            {
+                _appearance = new AppearanceWatcher(control, Refresh);
+            }
 
             Active = Evaluate();
         }
-
-        /// <summary>
-        /// A group or peer of the element. The marker is the class that makes it one.
-        /// </summary>
-        private readonly record struct Relative(ConditionKind Kind, string Marker, StyledElement Element, ElementWatcher Watcher);
 
         public IReadOnlySet<Condition> Active { get; private set; }
 
         public void RefreshRelatives()
         {
-            FindRelatives();
-            Refresh();
+            foreach (var watcher in _watchers.Values)
+            {
+                watcher.RefreshRelatives();
+            }
         }
 
         public void Dispose()
         {
-            _own?.Dispose();
+            foreach (var watcher in _watchers.Values)
+            {
+                watcher.Dispose();
+            }
+
+            _appearance?.Dispose();
             _element.PropertyChanged -= OnPropertyChanged;
             _element.AttachedToLogicalTree -= OnAttachedToLogicalTree;
             _element.DetachedFromLogicalTree -= OnDetachedFromLogicalTree;
-            _siblings?.ChildIndexChanged -= OnChildIndexChanged;
-            _relatives.ForEach(static relative => relative.Watcher.Dispose());
-            _relatives.Clear();
             ForgetTheme();
             ForgetViewport();
+
+            if (_platform is not null)
+            {
+                SystemColorsChanged.Unsubscribe(_platform, this);
+            }
         }
 
         void IWeakEventSubscriber<EventArgs>.OnEvent(object? sender, WeakEvent ev, EventArgs e) => Refresh();
+
+        void IWeakEventSubscriber<PlatformColorValues>.OnEvent(object? sender, WeakEvent ev, PlatformColorValues e) => Refresh();
 
         private void OnThemeChanged(object? sender, EventArgs e) => Refresh();
 
@@ -139,91 +161,26 @@ public partial class Tw
         {
             if (e.Property == StyledElement.ParentProperty)
             {
-                if (_watchesTheme)
-                {
-                    WatchTheme();
-                }
-
-                WatchSiblings();
-                RefreshRelatives();
+                WatchTheme();
+                Refresh();
             }
         }
 
-        private void OnChildIndexChanged(object? sender, ChildIndexChangedEventArgs e) => RefreshRelatives();
-
-        private void WatchSiblings()
-        {
-            _siblings?.ChildIndexChanged -= OnChildIndexChanged;
-
-            _siblings = _relations.Any(static relation => relation.Key.Kind == ConditionKind.Peer)
-                ? _element.Parent as IChildIndexProvider
-                : null;
-
-            _siblings?.ChildIndexChanged += OnChildIndexChanged;
-        }
-
-        private void FindRelatives()
-        {
-            if (_relations.Count == 0)
-            {
-                return;
-            }
-
-            var found = _relations
-                .SelectMany(relation => (relation.Key.Kind == ConditionKind.Group ? Ancestors() : EarlierSiblings(relation.Key.Marker))
-                    .Where(other => HasMarker(other, relation.Key.Marker))
-                    .Select(other => (relation.Key.Kind, relation.Key.Marker, Element: other)))
-                .ToArray();
-
-            if (found.SequenceEqual(_relatives.Select(static relative => (relative.Kind, relative.Marker, relative.Element))))
-            {
-                return;
-            }
-
-            _relatives.ForEach(static relative => relative.Watcher.Dispose());
-            _relatives.Clear();
-            _relatives.AddRange(found.Select(other => new Relative(
-                other.Kind, other.Marker, other.Element, new ElementWatcher(other.Element, _relations[(other.Kind, other.Marker)], Refresh))));
-        }
-
-        private IEnumerable<StyledElement> Ancestors()
-        {
-            for (var ancestor = _element.Parent; ancestor is not null; ancestor = ancestor.Parent)
-            {
-                yield return ancestor;
-            }
-        }
-
-        private IEnumerable<StyledElement> EarlierSiblings(string marker)
-        {
-            var ownIndex = _siblings?.GetChildIndex(_element) ?? -1;
-
-            // The logical children of a virtualizing list are not in the order of its items.
-            return ownIndex <= 0
-                ? []
-                : ((ILogical)_element.Parent!).LogicalChildren
-                    .OfType<StyledElement>()
-                    .Where(sibling => HasMarker(sibling, marker) && sibling is ILogical logical &&
-                        _siblings!.GetChildIndex(logical) is >= 0 and var index && index < ownIndex);
-        }
+        private static ConditionKind KindOfMedia(Condition condition) =>
+            condition.Kind == ConditionKind.Not ? KindOfMedia(condition.Inner!) : condition.Kind;
 
         // This comes before the element is in the visual tree, where transitions start to run. An element that enters a
         // wide window must not animate there from its narrow look.
         private void OnAttachedToLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e)
         {
-            if (_watchesWidth)
-            {
-                WatchViewport();
-            }
-
-            RefreshRelatives();
+            WatchViewport();
+            Refresh();
         }
 
-        // The window and the groups can outlive the element, which has left them by now.
+        // The window can outlive the element, which keeps the look it had there.
         private void OnDetachedFromLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e)
         {
             ForgetViewport();
-            RefreshRelatives();
         }
 
         // A popup is a top level of its own that is as large as its content; the window it belongs to is the viewport.
@@ -240,7 +197,7 @@ public partial class Tw
             if (ancestor is TopLevel topLevel)
             {
                 _viewport = topLevel;
-                _viewportWidth = topLevel.ClientSize.Width;
+                _viewportSize = topLevel.ClientSize;
                 topLevel.PropertyChanged += OnViewportPropertyChanged;
             }
         }
@@ -255,7 +212,7 @@ public partial class Tw
         {
             if (e.Property == TopLevel.ClientSizeProperty)
             {
-                _viewportWidth = _viewport!.ClientSize.Width;
+                _viewportSize = _viewport!.ClientSize;
                 Refresh();
             }
         }
@@ -301,27 +258,103 @@ public partial class Tw
             return theme is not null;
         }
 
+        private bool IsHighContrast() => _platform?.GetColorValues().ContrastPreference == ColorContrastPreference.High;
+
         private void Refresh()
         {
             var active = Evaluate();
 
             if (!active.SetEquals(Active))
             {
+                // Going back to the look before the first appearance is not a change to show.
+                var isReset = active.Any(static condition => condition.Kind == ConditionKind.Starting) &&
+                    !Active.Any(static condition => condition.Kind == ConditionKind.Starting);
                 Active = active;
-                _changed();
+                _changed(isReset);
             }
         }
 
         private HashSet<Condition> Evaluate() => _needed.Where(Holds).ToHashSet();
 
-        private bool Holds(Condition condition) => condition.Kind switch
+        private bool Holds(Condition condition) => condition switch
         {
-            ConditionKind.Group or ConditionKind.Peer => _relatives.Exists(relative =>
-                relative.Kind == condition.Kind && relative.Marker == condition.Marker && relative.Watcher.Holds(condition.State)),
-            ConditionKind.MaxWidth => _viewportWidth < condition.Width,
-            ConditionKind.MinWidth => _viewportWidth >= condition.Width,
-            ConditionKind.Dark => IsDark(),
-            _ => _own!.Holds(condition.State),
+            { Kind: ConditionKind.Children or ConditionKind.Descendants } => true,
+            { IsMedia: false } => _watchers[condition.Source ?? _element].Holds(condition),
+
+            // Without a window there is no size that could be too small.
+            { Kind: ConditionKind.Not } => (!_watchesViewport || _viewportSize is not null || !IsAboutViewport(condition.Inner!)) &&
+                !Holds(condition.Inner!),
+            { Kind: ConditionKind.MaxWidth } => _viewportSize?.Width < condition.Width,
+            { Kind: ConditionKind.MinWidth } => _viewportSize?.Width >= condition.Width,
+            { Kind: ConditionKind.Portrait } => _viewportSize is { } size && size.Height >= size.Width,
+            { Kind: ConditionKind.Landscape } => _viewportSize is { } size && size.Width > size.Height,
+            { Kind: ConditionKind.HighContrast } => IsHighContrast(),
+            { Kind: ConditionKind.Starting } => _appearance?.IsStarting == true,
+            _ => IsDark(),
         };
+
+        private static bool IsAboutViewport(Condition condition) => KindOfMedia(condition)
+            is ConditionKind.MaxWidth or ConditionKind.MinWidth or ConditionKind.Portrait or ConditionKind.Landscape;
+    }
+
+    /// <summary>
+    /// Tells whether an element is about to appear: it is not in a window yet, or it is hidden.
+    /// </summary>
+    private sealed class AppearanceWatcher : IDisposable
+    {
+        private readonly Control _control;
+        private readonly Action _changed;
+        private bool _isDisposed;
+
+        public AppearanceWatcher(Control control, Action changed)
+        {
+            _control = control;
+            _changed = changed;
+            IsStarting = !IsShown;
+            control.Loaded += OnLoaded;
+            control.Unloaded += OnUnloaded;
+            control.PropertyChanged += OnPropertyChanged;
+        }
+
+        public bool IsStarting { get; private set; }
+
+        private bool IsShown => _control is { IsLoaded: true, IsVisible: true };
+
+        public void Dispose()
+        {
+            _isDisposed = true;
+            _control.Loaded -= OnLoaded;
+            _control.Unloaded -= OnUnloaded;
+            _control.PropertyChanged -= OnPropertyChanged;
+        }
+
+        private void OnLoaded(object? sender, RoutedEventArgs e) => Update();
+
+        private void OnUnloaded(object? sender, RoutedEventArgs e) => Update();
+
+        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == Visual.IsVisibleProperty)
+            {
+                if (_control.IsVisible)
+                {
+                    // The element has to be on screen with its starting look first.
+                    Dispatcher.UIThread.Post(Update, DispatcherPriority.Loaded);
+                }
+                else
+                {
+                    Update();
+                }
+            }
+        }
+
+        private void Update()
+        {
+            if (!_isDisposed && IsStarting == IsShown)
+            {
+                IsStarting = !IsShown;
+                _changed();
+            }
+        }
     }
 }

@@ -34,32 +34,6 @@ public partial class Tw
         element.GetValue(MarkersProperty) is { } markers && Array.IndexOf(markers, marker) >= 0;
 
     /// <summary>
-    /// Parses group-hover, peer-checked and the forms with a name, such as group-hover/item.
-    /// </summary>
-    private static bool TryParseRelation(string variant, string marker, ConditionKind kind, out Condition condition)
-    {
-        condition = default;
-
-        if (!TryStripPrefix(variant, marker + "-", out var rest))
-        {
-            return false;
-        }
-
-        var nameStart = rest.IndexOf('/');
-        var stateName = nameStart < 0 ? rest : rest[..nameStart];
-        var name = nameStart < 0 ? string.Empty : rest[nameStart..];
-
-        // A slash without a name is not valid.
-        if (!StateVariants.TryGetValue(stateName, out var state) || name.Length == 1)
-        {
-            return false;
-        }
-
-        condition = new Condition(kind, state, Marker: marker + name);
-        return true;
-    }
-
-    /// <summary>
     /// Keeps the markers of an element in line with its class list, and tells the elements that may look for them.
     /// </summary>
     private static void UpdateMarkers(AvaloniaObject element)
@@ -83,8 +57,9 @@ public partial class Tw
         }
 
         // The content of a popup is only in the logical tree, and the parts of a template only in the visual one.
+        // What is inside a sibling can look at this element through peer-hover:*:underline.
         var related = logical.GetLogicalDescendants()
-            .Concat(logical.LogicalParent?.LogicalChildren ?? Enumerable.Empty<ILogical>())
+            .Concat(logical.LogicalParent?.GetLogicalDescendants() ?? [])
             .OfType<AvaloniaObject>()
             .Concat(element is Visual visual ? visual.GetVisualDescendants() : []);
 
