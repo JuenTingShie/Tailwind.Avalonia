@@ -58,6 +58,12 @@ public class ClassListTests
     [InlineData("group-aria-selected")]
     [InlineData("not-group-hover/item")]
     [InlineData("*")]
+    [InlineData("@md")]
+    [InlineData("@max-md/item")]
+    [InlineData("@[475px]")]
+    [InlineData("@min-[475px]/item")]
+    [InlineData("not-@md")]
+    [InlineData("not-@max-[475px]")]
     public void Suggest_After_State_Breakpoint_Or_Group_Offers_Classes(string variant)
     {
         var items = ClassList.Embedded.Suggest([variant, "hover"]);
@@ -70,6 +76,7 @@ public class ClassListTests
     [InlineData("3xl")]
     [InlineData("hover/item")]
     [InlineData("in-md")]
+    [InlineData("@foo")]
     [InlineData("nth-odd")]
     [InlineData("group-has-print")]
     [InlineData("placeholder", "hover")]

@@ -22,6 +22,7 @@ All notable changes to this project are documented in this file.
 - Breakpoints on every utility: `sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-md:`, `min-[600px]:` and `max-[600px]:`. They follow the width of the window.
 - `focus-within:` and `enabled:` on every utility.
 - `group-*` and `peer-*` on every utility, for every state the element itself can use: `group-hover:text-white`, `peer-checked:block`. Mark the other element with `group` or `peer`, or with a name: `group/item` and `group-hover/item:underline`.
+- Container queries on every utility: `@container` on an element, and `@md:`, `@max-md:`, `@[475px]:` and the others on anything inside. `@container/main` with `@md/main:` picks a container by its name. `w-[50cqw]` is half the width of the container.
 - The other Tailwind variants on every utility:
   - `not-*`, `in-*` and `has-*`: `not-last:border-b`, `in-data-active:font-bold`, `has-checked:bg-sky-100`. They also work inside `group-*` and `peer-*` (`group-has-checked:underline`).
   - `*:` and `**:` set a class on the children or on everything inside: `*:p-4`.

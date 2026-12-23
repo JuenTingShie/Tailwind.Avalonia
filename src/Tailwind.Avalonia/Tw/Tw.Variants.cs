@@ -58,9 +58,13 @@ public partial class Tw
                 return IsImportant.CompareTo(other.IsImportant);
             }
 
-            return _specificity != other._specificity
-                ? _specificity.CompareTo(other._specificity)
-                : _conditions.AsSpan().SequenceCompareTo(other._conditions);
+            if (_specificity != other._specificity)
+            {
+                return _specificity.CompareTo(other._specificity);
+            }
+
+            var order = _conditions.AsSpan().SequenceCompareTo(other._conditions);
+            return order != 0 ? order : CompareContainers(other);
         }
 
         public bool Equals(ClassLayer? other) => CompareTo(other) == 0;
@@ -68,6 +72,22 @@ public partial class Tw
         public override bool Equals(object? obj) => Equals(obj as ClassLayer);
 
         public override int GetHashCode() => HashCode.Combine(IsImportant, _conditions.Length);
+
+        // @md: wins over @md/main:, and otherwise the names are in alphabetical order.
+        private int CompareContainers(ClassLayer other)
+        {
+            foreach (var (condition, counterpart) in _conditions.Zip(other._conditions))
+            {
+                var (name, otherName) = (condition.ContainerName, counterpart.ContainerName);
+
+                if (name != otherName)
+                {
+                    return name.Length == 0 ? 1 : otherName.Length == 0 ? -1 : string.CompareOrdinal(name, otherName);
+                }
+            }
+
+            return 0;
+        }
     }
 
     /// <summary>

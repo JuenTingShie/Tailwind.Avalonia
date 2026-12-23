@@ -19,9 +19,6 @@
             <docs:UtilityReferenceRow ClassName="min-[600px]:&lt;utility&gt;" AxamlStyle="window width of 600 or more (px, rem or em)" />
             <docs:UtilityReferenceRow ClassName="max-[600px]:&lt;utility&gt;" AxamlStyle="window width below 600 (px, rem or em)" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="container queries" Text="@container · @md:* · @max-md:*" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Mobile first"

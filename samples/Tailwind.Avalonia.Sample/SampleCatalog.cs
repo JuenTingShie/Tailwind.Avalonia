@@ -67,6 +67,7 @@ internal static class SampleCatalog
         Page("Interactivity", "Attributes and children",   static () => new Interactivity.AttributeVariants()),
         Page("Interactivity", "Window and direction",      static () => new Interactivity.WindowVariants()),
         Page("Interactivity", "Responsive design",         static () => new Interactivity.ResponsiveDesign()),
+        Page("Interactivity", "Container queries",         static () => new Interactivity.ContainerQueries()),
         Page("Interactivity", "Dark mode",                 static () => new Interactivity.DarkMode()),
         Page("Interactivity", "Cursor",                    static () => new Interactivity.Cursor()),
         Page("Interactivity", "Pointer events",            static () => new Interactivity.PointerEvents()),
