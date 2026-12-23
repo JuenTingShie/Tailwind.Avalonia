@@ -61,8 +61,9 @@ public partial class Tw
     private static void SyncAnimation(AvaloniaObject element, string? name, AnimationTiming timing)
     {
         var current = element.GetValue(AnimationRunnerProperty);
+        var isMirrored = name is not null && element is Visual moving && IsTurnedAround(moving);
 
-        if (current is null ? name is null : current.Name == name && current.Timing == timing)
+        if (current is null ? name is null : current.Name == name && current.Timing == timing && current.IsMirrored == isMirrored)
         {
             return;
         }
@@ -72,9 +73,12 @@ public partial class Tw
 
         if (name is not null && element is Visual visual)
         {
-            element.SetValue(AnimationRunnerProperty, new AnimationRunner(visual, name, timing));
+            element.SetValue(AnimationRunnerProperty, new AnimationRunner(visual, name, timing, isMirrored));
         }
     }
+
+    // A transform is applied in the coordinates of the parent, so clockwise is the other way around in a mirrored one.
+    private static bool IsTurnedAround(Visual visual) => SidesOf(visual, isOutside: true).IsLeftOnRight;
 
     private sealed class AnimationRunner : IDisposable
     {
@@ -82,11 +86,12 @@ public partial class Tw
         private CancellationTokenSource? _cancellation;
         private bool _ownsTransform;
 
-        public AnimationRunner(Visual visual, string name, AnimationTiming timing)
+        public AnimationRunner(Visual visual, string name, AnimationTiming timing, bool isMirrored)
         {
             _visual = visual;
             Name = name;
             Timing = timing;
+            IsMirrored = isMirrored;
             visual.AttachedToVisualTree += OnAttached;
             visual.DetachedFromVisualTree += OnDetached;
 
@@ -99,6 +104,11 @@ public partial class Tw
         public string Name { get; }
 
         public AnimationTiming Timing { get; }
+
+        /// <summary>
+        /// Whether the parent was drawn mirrored when the animation started.
+        /// </summary>
+        public bool IsMirrored { get; }
 
         public bool IsRunning { get; private set; }
 
@@ -227,7 +237,7 @@ public partial class Tw
                     Duration = TimeSpan.FromSeconds(1),
 
                     Easing = new LinearEasing(),
-                    Children = { Frame(0, Rotate(0)), Frame(1, Rotate(360)) },
+                    Children = { Frame(0, Rotate(0)), Frame(1, Rotate(IsTurnedAround(visual) ? -360 : 360)) },
                 };
 
             case "ping":

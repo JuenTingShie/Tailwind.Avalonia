@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace Tailwind.Avalonia.PlatformTests;
@@ -60,6 +61,13 @@ public class TwAnimationTests
         Tw.SetClass(border, classes);
         var window = new Window { Content = border };
         window.Show();
+        RunFrames();
+
+        return (window, border);
+    }
+
+    private static void RunFrames()
+    {
         Dispatcher.UIThread.RunJobs();
 
         for (var i = 0; i < 5; i++)
@@ -68,8 +76,6 @@ public class TwAnimationTests
             AvaloniaHeadlessPlatform.ForceRenderTimerTick(5);
             Dispatcher.UIThread.RunJobs();
         }
-
-        return (window, border);
     }
 
     [Fact]
@@ -160,6 +166,30 @@ public class TwAnimationTests
             Assert.Equal(TimeSpan.FromMilliseconds(300), animation.Delay);
             Assert.IsType<global::Avalonia.Animation.Easings.SplineEasing>(animation.Easing);
         });
+    }
+
+    // A parent that is drawn mirrored turns everything in it the other way around.
+    [Fact]
+    public void Spin_Is_Clockwise_On_The_Screen_In_Both_Directions()
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            // Slow enough that it is still in the first half of the turn.
+            var (window, border) = ShowAnimated("animate-spin duration-20000");
+            Assert.True(TurnOf(border) > 0);
+
+            window.FlowDirection = FlowDirection.RightToLeft;
+            RunFrames();
+            Assert.True(TurnOf(border) < 0);
+
+            window.FlowDirection = FlowDirection.LeftToRight;
+            RunFrames();
+            Assert.True(TurnOf(border) > 0);
+            window.Close();
+        });
+
+        // The sine of the angle.
+        static double TurnOf(Border border) => border.RenderTransform!.Value.M12;
     }
 
     [Fact]
