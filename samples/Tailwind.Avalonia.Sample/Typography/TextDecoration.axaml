@@ -73,7 +73,7 @@
 
         <docs:DocsSection
             Heading="Line style"
-            Summary="decoration-solid, decoration-dotted and decoration-dashed change the line pattern. double and wavy have no Avalonia equivalent. Combine with decoration-2 so the pattern is easy to see.">
+            Summary="decoration-solid, decoration-dotted and decoration-dashed change the line pattern. double is not implemented yet and wavy has no Avalonia equivalent. Combine with decoration-2 so the pattern is easy to see.">
             <docs:DocsExample>
                 <StackPanel Spacing="10">
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-2 decoration-sky-400 underline-offset-4" Text="decoration-solid (default)" />
