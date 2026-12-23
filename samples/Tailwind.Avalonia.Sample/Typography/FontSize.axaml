@@ -119,14 +119,15 @@
                             tw:Tw.Class="text-[2em]"
                             Text="text-[2em]" />
                         <StackPanel
-                            docs:DocsCode.Show="True"
                             TextElement.FontSize="20">
                             <TextBlock
                                 Text="The parent is 20px" />
                             <TextBlock
+                                docs:DocsCode.Show="True"
                                 tw:Tw.Class="text-[150%]"
                                 Text="text-[150%] is 30px" />
                             <TextBlock
+                                docs:DocsCode.Show="True"
                                 tw:Tw.Class="text-[70%]"
                                 Text="text-[70%] is 14px" />
                         </StackPanel>

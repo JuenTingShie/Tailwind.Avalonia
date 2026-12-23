@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
@@ -35,6 +37,31 @@ public partial class Tw
         /// The size of the element itself, in the direction of the property that is set.
         /// </summary>
         Element,
+
+        /// <summary>
+        /// The space the element itself may take up, for the tracks of a grid.
+        /// </summary>
+        OwnSpace,
+
+        /// <summary>
+        /// The width the container class allows in a window as wide as this one.
+        /// </summary>
+        Breakpoint,
+
+        /// <summary>
+        /// The height of one line of text in the element.
+        /// </summary>
+        LineHeight,
+
+        /// <summary>
+        /// Not a length but the number of tracks in the grid around the element, to count lines from the end.
+        /// </summary>
+        TrackCount,
+
+        /// <summary>
+        /// Not a length but the direction of the FlexPanel around the element: 1 for a column and 0 for a row.
+        /// </summary>
+        FlexDirection,
     }
 
     /// <summary>
@@ -82,6 +109,12 @@ public partial class Tw
             }
 
             length = new RelativeLength(percent / 100, unitBasis);
+            return true;
+        }
+
+        if (value == "lh" && target is SizingTarget.Height or SizingTarget.MinHeight or SizingTarget.MaxHeight)
+        {
+            length = new RelativeLength(1, RelativeTo.LineHeight);
             return true;
         }
 
@@ -149,7 +182,8 @@ public partial class Tw
     {
         // As in CSS, the top and bottom of a margin or padding are a part of the width too.
         var isHorizontal = propertyName is
-            not ("Height" or "MinHeight" or "MaxHeight" or "Canvas.Top" or "Canvas.Bottom" or TranslateYName);
+            not ("Height" or "MinHeight" or "MaxHeight" or "Canvas.Top" or "Canvas.Bottom" or TranslateYName
+                or GridRow or GridRowDefinitions);
         var basis = element is not Layoutable layoutable
             ? double.NaN
             : length.Basis switch
@@ -158,6 +192,11 @@ public partial class Tw
                 RelativeTo.ViewportHeight => ViewportOf(layoutable)?.Height ?? double.NaN,
                 RelativeTo.Canvas => layoutable.GetVisualParent() is Canvas canvas ? Along(canvas.Bounds.Size, isHorizontal) : double.NaN,
                 RelativeTo.Element => Along(layoutable.Bounds.Size, isHorizontal),
+                RelativeTo.OwnSpace => SpaceOf(layoutable, isHorizontal),
+                RelativeTo.Breakpoint => ViewportOf(layoutable) is { } viewport ? ContainerWidthIn(viewport.Width) : double.NaN,
+                RelativeTo.LineHeight => LineHeightOf(layoutable),
+                RelativeTo.TrackCount => TrackCountAround(layoutable, isHorizontal),
+                RelativeTo.FlexDirection => IsInFlexColumn(layoutable) ? 1 : 0,
                 _ => SpaceInParent(layoutable, isHorizontal),
             };
 
@@ -171,9 +210,12 @@ public partial class Tw
             };
         }
 
-        // A transform is not part of the layout, so nothing rounds it.
+        // A transform is not part of the layout, so nothing rounds it. A line would be cut off if it lost a part of a
+        // pixel. Tracks are rounded one by one.
         var pixels = basis * length.Factor;
-        return length.Basis == RelativeTo.Element ? pixels : RoundDown((Layoutable)element, pixels);
+        return length.Basis is RelativeTo.Parent or RelativeTo.ViewportWidth or RelativeTo.ViewportHeight or RelativeTo.Canvas
+            ? RoundDown((Layoutable)element, pixels)
+            : pixels;
     }
 
     // Avalonia rounds a size up to whole device pixels, so three times w-1/3 would not fit in a row. A negative margin or
@@ -220,24 +262,63 @@ public partial class Tw
             return offered;
         }
 
-        var own = isHorizontal ? parent.Width : parent.Height;
-
-        if (double.IsNaN(own))
-        {
-            own = OfferedTo(parent, isHorizontal) - Along(parent.Margin, isHorizontal);
-        }
-
         var inner = parent is ContentPresenter presenter
             ? Along(presenter.Padding, isHorizontal) + Along(presenter.BorderThickness, isHorizontal)
             : 0;
-        var (min, max) = isHorizontal ? (parent.MinWidth, parent.MaxWidth) : (parent.MinHeight, parent.MaxHeight);
-        return Math.Max(Math.Max(Math.Min(own, max), min) - inner, 0);
+        return Math.Max(SpaceOf(parent, isHorizontal) - inner, 0);
+    }
+
+    /// <summary>
+    /// The size an element has or could grow to, without its margin. NaN or infinite when it is not known.
+    /// </summary>
+    private static double SpaceOf(Layoutable element, bool isHorizontal)
+    {
+        var own = isHorizontal ? element.Width : element.Height;
+
+        if (double.IsNaN(own))
+        {
+            own = OfferedTo(element, isHorizontal) - Along(element.Margin, isHorizontal);
+        }
+
+        var (min, max) = isHorizontal ? (element.MinWidth, element.MaxWidth) : (element.MinHeight, element.MaxHeight);
+        return Math.Max(Math.Max(Math.Min(own, max), min), 0);
     }
 
     private static double OfferedTo(Layoutable element, bool isHorizontal) =>
         LayoutInformation.GetPreviousMeasureConstraint(element) is { } constraint
             ? isHorizontal ? constraint.Width : constraint.Height
             : double.NaN;
+
+    // The container class makes an element as wide as the largest breakpoint that fits in the window.
+    private static double ContainerWidthIn(double viewportWidth) =>
+        Breakpoints.Values.Where(width => width <= viewportWidth).DefaultIfEmpty(double.PositiveInfinity).Max();
+
+    /// <summary>
+    /// The height of a line of text: the line height that applies to the element, or else the one its font asks for.
+    /// </summary>
+    private static double LineHeightOf(Layoutable element, double? fontSize = null)
+    {
+        var lineHeight = element.GetValue(TextBlock.LineHeightProperty);
+
+        if (!double.IsNaN(lineHeight))
+        {
+            return lineHeight;
+        }
+
+        var typeface = new Typeface(
+            element.GetValue(TextElement.FontFamilyProperty),
+            element.GetValue(TextElement.FontStyleProperty),
+            element.GetValue(TextElement.FontWeightProperty),
+            element.GetValue(TextElement.FontStretchProperty));
+
+        if (!FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphs))
+        {
+            return double.NaN;
+        }
+
+        var metrics = glyphs.Metrics;
+        return (fontSize ?? element.GetValue(TextElement.FontSizeProperty)) * metrics.LineSpacing / metrics.DesignEmHeight;
+    }
 
     private static double Along(Size size, bool isHorizontal) => isHorizontal ? size.Width : size.Height;
 

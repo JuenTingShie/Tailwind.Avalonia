@@ -109,7 +109,7 @@ public partial class SampleDocsAccuracyTests
         }
     }
 
-    // Anything that looks like one Tailwind class: optional variant prefixes, a dashed name, optional [arbitrary] part.
-    [GeneratedRegex(@"(?<![\w\[-])-?(?:[a-z0-9-]+:)*[a-z][a-z0-9.%/-]*(?:\[[^\]\s]*\])?(?:/\d+)?")]
+    // Anything that looks like one Tailwind class: an optional minus or @, optional variant prefixes, a dashed name, optional [arbitrary] part.
+    [GeneratedRegex(@"(?<![\w\[@-])[-@]?(?:[a-z0-9-]+:)*[a-z][a-z0-9.%/-]*(?:\[[^\]\s]*\])?(?:/\d+)?")]
     private static partial Regex TokenPattern();
 }

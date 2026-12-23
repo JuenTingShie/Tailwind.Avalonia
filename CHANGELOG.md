@@ -19,6 +19,18 @@ All notable changes to this project are documented in this file.
 - Percentages for padding and margin: `p-[10%]`, `mt-[5%]`, `-mx-[10%]`. As in CSS, they are part of the width in the parent, also for the top and bottom.
 - Fractions, `full` and percentages for offsets in a `Canvas`: `left-1/2`, `top-full`, `inset-x-[10%]`, `-left-1/4`.
 - Fractions, `full` and percentages of the element's own size for translations: `translate-x-1/2`, `-translate-y-full`, `translate-[10%]`. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.
+- Auto margins: `mx-auto`, `ml-auto`, `mt-auto`, `m-auto` and the logical sides. They set the alignment; see Auto margins in the README.
+- `w-fit`, `h-fit`, `h-min`, `h-max`, `size-fit` make an element as large as its content, and `min-w-auto` and `min-h-auto` remove a minimum. The `inline-*` and `block-*` names work too.
+- `container` fills the parent up to the largest breakpoint that fits in the window.
+- `h-lh`, `min-h-lh` and `max-h-lh`: the height of a line of text.
+- Grid lines: `col-<n>`, `col-end-<n>`, negative lines (`-col-end-1`) and arbitrary values (`col-[1/3]`, `col-start-[2]`, `col-[span_2/-1]`), and the same for rows.
+- Percentages, `fit-content()` and `minmax()` with a length as the maximum in `grid-cols-[...]` and `grid-rows-[...]`.
+- `auto` and the logical sides `inset-s-*`, `inset-e-*`, `inset-bs-*` and `inset-be-*` for offsets in a `Canvas`.
+- Negative `-space-x-*` and `-space-y-*`, which make the children overlap.
+- `justify-start`, `justify-center`, `justify-end` and `justify-between` on a `WrapPanel`.
+- `self-auto`, `justify-self-auto` and `place-self-auto` take back what an earlier class set.
+- `object-[10px_20px]` places the picture of an `Image` at a distance from the left and top.
+- `collapse`, which does the same as `invisible` because Avalonia has no table rows or columns.
 - The text color as a color for more utilities: `bg-current`, `text-current`, `border-current`, `decoration-current`, `caret-current`, `fill-current` and `stroke-current`, also with an opacity (`bg-current/20`) and after `placeholder:` and `selection:`. An icon with `fill-current` follows the hover color of its button.
 - The color of the parent: `bg-inherit`, `text-inherit`, `border-inherit`, `decoration-inherit`, `outline-inherit`, `divide-inherit`, `shadow-inherit`, `inset-shadow-inherit`, `ring-inherit`, `inset-ring-inherit` and `text-shadow-inherit`.
 - Any font: `font-[Open_Sans]`, with fallbacks (`font-[Open_Sans,serif]`) or from the application (`font-[avares://MyApp/Assets/Fonts#Nunito]`).
@@ -28,6 +40,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- A `Grid` measures its children again when a class changes the kind of a track, such as `grid-cols-[auto_1fr] hover:grid-cols-[40px_1fr]`. The column kept the width of its content.
 - Shadows, rings, outlines and text shadows in the text color (`ring-2`, `shadow-current`) follow that color when a parent changes it. They kept the color from when the class was applied.
 
 ## 12.0.0-preview.2 — 2026-12-23

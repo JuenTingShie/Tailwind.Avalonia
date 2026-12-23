@@ -7,8 +7,8 @@
     <docs:DocsPage
         Section="Layout"
         Title="Grid"
-        Intro="Utilities for placing children in a Grid. grid-cols-* and grid-rows-* create the tracks, while col-start, row-start, col-span and row-span set the attached Grid properties (1-based like CSS)."
-        Supported="grid-cols-N and grid-rows-N replace the Grid ColumnDefinitions or RowDefinitions with N star tracks; other elements ignore them. grid-cols-[...] and grid-rows-[...] take a CSS track list: a length becomes a fixed size, an fr value a star size, and auto or max-content an Auto size. minmax() sets the minimum of an fr or auto track, and repeat() with a number repeats tracks. Unlike CSS, an fr track can become smaller than its content (minmax(80px,1fr) prevents that), and an auto track does not grow to fill space that is left over. Percentages, min-content, fit-content() and minmax() with a length as the maximum are not supported. col-start/row-start/col-span/row-span set Grid.Column, Grid.Row, Grid.ColumnSpan and Grid.RowSpan on any child. Removing a class restores the definitions the Grid had before. These are core Avalonia properties and work on desktop, Browser and mobile.">
+        Intro="Utilities for placing children in a Grid. grid-cols-* and grid-rows-* create the tracks, while col-*, col-start-*, col-end-*, col-span-* and the same for rows set the attached Grid properties (1-based like CSS)."
+        Supported="grid-cols-N and grid-rows-N replace the Grid ColumnDefinitions or RowDefinitions with N star tracks; other elements ignore them. grid-cols-[...] and grid-rows-[...] take a CSS track list: a length or a percentage of the grid becomes a fixed size, an fr value a star size, and auto or max-content an Auto size. minmax() sets the smallest and largest size of a track, fit-content() limits an Auto track, and repeat() with a number repeats tracks. Unlike CSS, an fr track can become smaller than its content (minmax(80px,1fr) prevents that), and an auto track does not grow to fill space that is left over. min-content is not supported. The line classes set Grid.Column, Grid.Row, Grid.ColumnSpan and Grid.RowSpan on any child; a negative line counts from the end. Removing a class restores the definitions the Grid had before. These are core Avalonia properties and work on desktop, Browser and mobile.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="grid-cols-&lt;n&gt;" AxamlStyle="Grid.ColumnDefinitions: n star columns" />
             <docs:UtilityReferenceRow ClassName="grid-rows-&lt;n&gt;" AxamlStyle="Grid.RowDefinitions: n star rows" />
@@ -22,9 +22,14 @@
             <docs:UtilityReferenceRow ClassName="row-span-&lt;n&gt;" AxamlStyle="Grid.RowSpan: n" />
             <docs:UtilityReferenceRow ClassName="col-span-full" AxamlStyle="Grid.ColumnSpan: all columns" />
             <docs:UtilityReferenceRow ClassName="row-span-full" AxamlStyle="Grid.RowSpan: all rows" />
+            <docs:UtilityReferenceRow ClassName="col-&lt;n&gt; / row-&lt;n&gt;" AxamlStyle="Grid.Column / Grid.Row: n - 1" />
+            <docs:UtilityReferenceRow ClassName="col-end-&lt;n&gt; / row-end-&lt;n&gt;" AxamlStyle="up to line n, together with a start or span class" />
+            <docs:UtilityReferenceRow ClassName="-col-end-&lt;n&gt;" AxamlStyle="up to line n from the end (also -col-start-, -col-, -row-)" />
+            <docs:UtilityReferenceRow ClassName="col-[1/3]" AxamlStyle="Grid.Column: 0; Grid.ColumnSpan: 2" />
+            <docs:UtilityReferenceRow ClassName="col-end-auto / row-end-auto" AxamlStyle="takes col-end- / row-end- back" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="grid-cols-subgrid · grid-flow-* · auto-cols-*" />
+            <docs:DocsGap Text="grid-cols-subgrid · grid-cols-[min-content] · col-auto · grid-flow-* · auto-cols-*" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -48,6 +53,30 @@
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500 col-span-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="header" /></Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-emerald-500 row-start-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="120px" /></Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-amber-500 row-start-2 col-start-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="1fr" /></Border>
+                </Grid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Lines"
+            Summary="A line is the edge of a track. -col-end-1 is the last edge, so the first cell fills the row however many columns there are.">
+            <docs:DocsExample>
+                <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-4 grid-rows-3 gap-2" Width="360" Height="140">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500 col-start-1 -col-end-1 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="col-start-1 -col-end-1" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-emerald-500 row-2 col-start-2 col-end-4 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="row-2 col-start-2 col-end-4" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-amber-500 row-3 col-[3/span_2] p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="row-3 col-[3/span_2]" /></Border>
+                </Grid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Limited tracks"
+            Summary="The first column takes a quarter of the grid. The second grows up to 100px before the last one gets the rest.">
+            <docs:DocsExample>
+                <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[25%_minmax(40px,100px)_1fr] gap-2" Width="360" Height="40">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="25%" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-emerald-500 col-2 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="up to 100px" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-amber-500 col-3 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="1fr" /></Border>
                 </Grid>
             </docs:DocsExample>
         </docs:DocsSection>

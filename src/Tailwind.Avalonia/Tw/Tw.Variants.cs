@@ -1,5 +1,3 @@
-using Avalonia.Media;
-
 namespace Tailwind.Avalonia;
 
 public partial class Tw

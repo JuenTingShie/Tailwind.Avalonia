@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Display"
         Intro="Utilities for showing and hiding elements. hidden maps to Avalonia&#x27;s IsVisible property."
-        Supported="hidden sets IsVisible to false, so the element no longer takes part in layout, like display: none. block sets IsVisible back to true, and the last of the two wins. Removing the class restores visibility. Avalonia has no separate layout-preserving visibility, so invisible and the other display values are not mapped.">
+        Supported="hidden sets IsVisible to false, so the element no longer takes part in layout, like display: none. block sets IsVisible back to true, and the last of the two wins. Removing the class restores visibility. invisible keeps the space of the element. collapse does the same as invisible, as in CSS for everything but table rows and columns.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="hidden" AxamlStyle="IsVisible: false" />
             <docs:UtilityReferenceRow ClassName="block" AxamlStyle="IsVisible: true" />
@@ -16,9 +16,10 @@
             <docs:UtilityReferenceRow ClassName="visible" AxamlStyle="undoes invisible" />
             <docs:UtilityReferenceRow ClassName="sr-only" AxamlStyle="Width and Height: 1; Margin: -1; empty Clip (stays in the automation tree)" />
             <docs:UtilityReferenceRow ClassName="not-sr-only" AxamlStyle="undoes sr-only" />
+            <docs:UtilityReferenceRow ClassName="collapse" AxamlStyle="the same as invisible" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="collapse · flex · grid · inline · inline-block · contents" />
+            <docs:DocsGap Text="flex · grid · inline · inline-block · contents" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
