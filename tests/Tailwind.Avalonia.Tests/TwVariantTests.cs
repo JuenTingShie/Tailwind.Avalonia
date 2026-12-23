@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Logging;
@@ -576,7 +575,7 @@ public class TwVariantTests
         Assert.Equal(["FontWeight"], messages);
     }
 
-    private static readonly object SinkLock = new();
+    private static readonly Lock SinkLock = new();
 
     private static List<object?> Capture(object source, Action action)
     {

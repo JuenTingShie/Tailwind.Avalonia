@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Media;
-using Avalonia.Media.Transformation;
 
 namespace Tailwind.Avalonia;
 
@@ -183,7 +182,7 @@ public partial class Tw
     {
         if (state.None)
         {
-            return new Transitions();
+            return [];
         }
 
         var transitions = new Transitions();

@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Layout;
 
 namespace Tailwind.Avalonia.Tests;
 

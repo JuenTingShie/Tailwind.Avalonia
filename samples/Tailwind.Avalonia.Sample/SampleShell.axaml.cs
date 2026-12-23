@@ -4,13 +4,11 @@ using System.Collections.Generic;
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Automation;
 using Avalonia.Layout;
 using Avalonia.Styling;
-using Avalonia.Threading;
 
 namespace Tailwind.Avalonia.Sample;
 
@@ -20,7 +18,7 @@ namespace Tailwind.Avalonia.Sample;
 public partial class SampleShell : UserControl
 {
 
-    private readonly Dictionary<SampleShellPageDescriptor, Control> pageCache = new();
+    private readonly Dictionary<SampleShellPageDescriptor, Control> pageCache = [];
     private readonly SampleShellSectionDescriptor[] sections;
     private bool isSynchronizingSelection;
     private SampleLayout layout;
@@ -276,10 +274,7 @@ public partial class SampleShell : UserControl
 
 
     // Toggle the navigation pane from either the content header or the pane itself.
-    private void NavigationToggleClicked(object? sender, RoutedEventArgs e)
-    {
-        SetPaneOpen(!NavigationSplitView.IsPaneOpen);
-    }
+    private void NavigationToggleClicked(object? sender, RoutedEventArgs e) => SetPaneOpen(!NavigationSplitView.IsPaneOpen);
 
     // Keep button chrome in sync however the pane closes, including Overlay light-dismiss
     // (tapping outside the pane), which flips IsPaneOpen without going through SetPaneOpen.
@@ -292,10 +287,7 @@ public partial class SampleShell : UserControl
     }
 
     // Switch between inline and overlay navigation so narrow screens keep the page readable.
-    private void SampleShellSizeChanged(object? sender, SizeChangedEventArgs e)
-    {
-        UpdateResponsiveLayout(e.NewSize.Width, e.NewSize.Height);
-    }
+    private void SampleShellSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateResponsiveLayout(e.NewSize.Width, e.NewSize.Height);
 
     // Apply the current pane mode, widths, and shell spacing based on available width.
     private void UpdateResponsiveLayout(double width, double height)
@@ -401,10 +393,7 @@ public partial class SampleShell : UserControl
     }
 
     // Chrome resync happens centrally in NavigationSplitViewPropertyChanged.
-    private void SetPaneOpen(bool isOpen)
-    {
-        NavigationSplitView.IsPaneOpen = isOpen;
-    }
+    private void SetPaneOpen(bool isOpen) => NavigationSplitView.IsPaneOpen = isOpen;
 
     private void SampleShellAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
@@ -441,8 +430,5 @@ internal sealed class SampleShellPageDescriptor(string header, Func<Control> cre
     public string Header { get; } = header;
 
     // Build the page only when the user actually navigates to it.
-    public Control CreateView()
-    {
-        return createView();
-    }
+    public Control CreateView() => createView();
 }

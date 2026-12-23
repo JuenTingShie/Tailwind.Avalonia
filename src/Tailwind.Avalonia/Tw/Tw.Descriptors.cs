@@ -86,7 +86,7 @@ public partial class Tw
     private static class UtilityDescriptors
     {
         public static readonly UtilityDescriptor[] All =
-        {
+        [
             new("mbs-", SpacingTarget.Margin, SpacingEdge.BlockStart),
             new("mbe-", SpacingTarget.Margin, SpacingEdge.BlockEnd),
             new("pbs-", SpacingTarget.Padding, SpacingEdge.BlockStart),
@@ -109,13 +109,13 @@ public partial class Tw
             new("pl-", SpacingTarget.Padding, SpacingEdge.Left),
             new("m-", SpacingTarget.Margin, SpacingEdge.All),
             new("p-", SpacingTarget.Padding, SpacingEdge.All),
-        };
+        ];
     }
 
     private static class BrushUtilityDescriptors
     {
         public static readonly BrushUtilityDescriptor[] All =
-        {
+        [
             new("bg-", BrushTarget.Background),
             new("text-", BrushTarget.Foreground),
             new("border-", BrushTarget.BorderBrush),
@@ -123,13 +123,13 @@ public partial class Tw
             new("decoration-", BrushTarget.DecorationBrush),
             new("fill-", BrushTarget.Fill),
             new("stroke-", BrushTarget.Stroke),
-        };
+        ];
     }
 
     private static class SizingUtilityDescriptors
     {
         public static readonly SizingUtilityDescriptor[] All =
-        {
+        [
             new("min-inline-", SizingTarget.MinWidth),
             new("max-inline-", SizingTarget.MaxWidth),
             new("min-block-", SizingTarget.MinHeight),
@@ -143,13 +143,13 @@ public partial class Tw
             new("size-", SizingTarget.Size),
             new("w-", SizingTarget.Width),
             new("h-", SizingTarget.Height),
-        };
+        ];
     }
 
     private static class CornerRadiusUtilityDescriptors
     {
         public static readonly CornerRadiusUtilityDescriptor[] All =
-        {
+        [
             new("rounded-tl-", CornerRadiusEdge.TopLeft),
             new("rounded-tr-", CornerRadiusEdge.TopRight),
             new("rounded-br-", CornerRadiusEdge.BottomRight),
@@ -159,13 +159,13 @@ public partial class Tw
             new("rounded-b-", CornerRadiusEdge.Bottom),
             new("rounded-l-", CornerRadiusEdge.Left),
             new("rounded-", CornerRadiusEdge.All),
-        };
+        ];
     }
 
     private static class BorderWidthUtilityDescriptors
     {
         public static readonly BorderWidthUtilityDescriptor[] All =
-        {
+        [
             new("border-bs", SpacingEdge.BlockStart),
             new("border-be", SpacingEdge.BlockEnd),
             new("border-x", SpacingEdge.X),
@@ -177,6 +177,6 @@ public partial class Tw
             new("border-b", SpacingEdge.Bottom),
             new("border-l", SpacingEdge.Left),
             new("border", SpacingEdge.All),
-        };
+        ];
     }
 }

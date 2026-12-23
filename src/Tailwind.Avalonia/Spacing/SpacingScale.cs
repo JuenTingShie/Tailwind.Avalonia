@@ -5,7 +5,7 @@ internal static class SpacingScale
     public const double BaseUnit = 4.0;
 
     public static readonly (string Token, double Pixels)[] OrderedValues =
-    {
+    [
         ("0", 0.0),
         ("px", 1.0),
         ("0.5", 2.0),
@@ -41,7 +41,7 @@ internal static class SpacingScale
         ("72", 288.0),
         ("80", 320.0),
         ("96", 384.0),
-    };
+    ];
 
     private static readonly Dictionary<string, double> TokenToPixels = CreateLookup();
 

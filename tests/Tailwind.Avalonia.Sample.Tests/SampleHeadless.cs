@@ -12,7 +12,7 @@ namespace Tailwind.Avalonia.Sample.Tests;
 /// </summary>
 public sealed class SampleHeadless : IDisposable
 {
-    private static readonly object RunLock = new();
+    private static readonly Lock RunLock = new();
     private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(SampleAppEntry));
 
     internal static readonly TwWarningSink Warnings = new();

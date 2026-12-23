@@ -44,9 +44,8 @@ public partial class Tw
                 return true;
         }
 
-        string? value;
 
-        if (TryStripGapPrefix(token, "gap-x-", out value) || TryStripGapPrefix(token, "space-x-", out value))
+        if (TryStripGapPrefix(token, "gap-x-", out var value) || TryStripGapPrefix(token, "space-x-", out value))
         {
             if (!TryParseGap(value, out var x)) { return false; }
             state.GapX = x;

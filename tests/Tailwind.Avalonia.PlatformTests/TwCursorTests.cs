@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Input;
 
 namespace Tailwind.Avalonia.PlatformTests;
 

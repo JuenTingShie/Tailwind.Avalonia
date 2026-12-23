@@ -116,8 +116,5 @@ public class DocsExample : ContentControl
         return size;
     }
 
-    private void RefreshHasCode()
-    {
-        HasCode = Snippets.Count > 0;
-    }
+    private void RefreshHasCode() => HasCode = Snippets.Count > 0;
 }

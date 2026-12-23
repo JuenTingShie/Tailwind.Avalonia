@@ -126,17 +126,11 @@ public class DocsUtilityTable : TemplatedControl
     {
         base.OnApplyTemplate(e);
 
-        if (toggleButton is not null)
-        {
-            toggleButton.Click -= ToggleClicked;
-        }
+        toggleButton?.Click -= ToggleClicked;
 
         toggleButton = e.NameScope.Find<Button>("PART_ToggleButton");
 
-        if (toggleButton is not null)
-        {
-            toggleButton.Click += ToggleClicked;
-        }
+        toggleButton?.Click += ToggleClicked;
 
         Refresh();
     }

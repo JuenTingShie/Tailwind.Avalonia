@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -725,7 +722,7 @@ public class TwTests
     private sealed class CapturingLogSink : ILogSink
     {
         private readonly object _expectedSource;
-        private readonly List<(LogEventLevel Level, string Area, string MessageTemplate, object?[] PropertyValues)> _entries = new();
+        private readonly List<(LogEventLevel Level, string Area, string MessageTemplate, object?[] PropertyValues)> _entries = [];
 
         public CapturingLogSink(object expectedSource)
         {
