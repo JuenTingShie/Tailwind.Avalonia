@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { findClassContext, type ClassContext } from '../src/classContext.ts';
+import { suggest, type ClassList } from '../src/classList.ts';
+
+interface ContextCase {
+  name: string;
+  before: string;
+  after: string;
+  expected: ClassContext | null;
+}
+
+const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+const cases: ContextCase[] = read('../../class-list/context-cases.json');
+const list: ClassList = read('../../class-list/classes.json');
+const suggestAfter = (...variants: string[]) => suggest(list, { variants, partial: '', after: 0 });
+
+for (const { name, before, after, expected } of cases) {
+  test(`context: ${name}`, () => assert.deepEqual(findClassContext(before, after) ?? null, expected));
+}
+
+test('suggests classes with their properties and colors', () => {
+  const items = suggestAfter();
+  assert.equal(items.find((item) => item.text === 'p-4')?.detail, 'Padding=16');
+  assert.equal(items.find((item) => item.text === 'bg-red-500')?.color, '#fb2c36');
+  assert.equal(items.find((item) => item.text === 'font-black')?.color, undefined);
+  assert.ok(items.some((item) => item.text === 'hover:' && item.isVariant));
+});
+
+test('suggests classes and the remaining variants after a variant', () => {
+  const texts = suggestAfter('hover').map((item) => item.text);
+  assert.ok(texts.includes('bg-red-500'));
+  assert.ok(texts.includes('focus:'));
+  assert.ok(!texts.includes('hover:'));
+});
+
+test('suggests only text colors after placeholder', () => {
+  const items = suggestAfter('hover', 'placeholder');
+  assert.ok(items.some((item) => item.text === 'text-red-500'));
+  assert.ok(items.every((item) => item.text.startsWith('text-') && item.color !== undefined));
+});
+
+test('suggests nothing after an unknown variant or after placeholder and another variant', () => {
+  assert.deepEqual(suggestAfter('sm'), []);
+  assert.deepEqual(suggestAfter('placeholder', 'hover'), []);
+});

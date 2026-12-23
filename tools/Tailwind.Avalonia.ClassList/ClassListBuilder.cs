@@ -1,0 +1,280 @@
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Controls.Shapes;
+using Avalonia.Layout;
+using Avalonia.Logging;
+using Avalonia.Media;
+
+namespace Tailwind.Avalonia.ClassList;
+
+/// <summary>
+/// Sets every candidate on real controls and keeps the ones Tailwind.Avalonia accepts. Must run on the UI thread.
+/// </summary>
+internal sealed class ClassListBuilder(Candidates candidates)
+{
+    /// <summary>
+    /// A class every control accepts, to find the variants that work with every class.
+    /// </summary>
+    private const string PlainClass = "opacity-50";
+
+    /// <summary>
+    /// The color used to tell which prefixes (bg-, text-, border-x-) take a color.
+    /// </summary>
+    private const string SampleColor = "red-500";
+
+    /// <summary>
+    /// The size an element gets to see which values follow from it. Square, so the angle of a gradient does not change.
+    /// </summary>
+    private static readonly Rect SampleBounds = new(0, 0, 100, 100);
+
+    private static readonly JsonSerializerOptions JsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>
+    /// One of each element that has properties of its own for some class. The order decides which control describes a
+    /// class that several accept.
+    /// </summary>
+    private static readonly Func<AvaloniaObject>[] Targets =
+    [
+        static () => new Border(), static () => new TextBlock(), static () => new TextBox(), static () => new Button(),
+        static () => new StackPanel(), static () => new FlexPanel(), static () => new WrapPanel(), static () => new Grid(),
+        static () => new Canvas(), static () => new ScrollViewer(), static () => new Image(), static () => new Rectangle(),
+        static () => new ThemeVariantScope(), static () => new Run(),
+    ];
+
+    /// <summary>
+    /// Classes that make another class visible: ring-red-500 changes nothing until there is a ring. Tried in order, so
+    /// a class that works alone is described alone.
+    /// </summary>
+    private static readonly string[] Companions =
+    [
+        "", "ring-2", "underline", "shadow-lg", "inset-shadow-sm", "inset-ring-2", "text-shadow-lg", "transition", "flex-row",
+        "from-black to-white", "bg-linear-to-r from-black", "bg-linear-to-r from-black via-white to-black",
+    ];
+
+    private readonly TwWarningSink _warnings = new();
+    private readonly List<string> _problems = [];
+
+    public ClassListResult Build()
+    {
+        Logger.Sink = _warnings;
+
+        var details = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var name in candidates.Classes)
+        {
+            if (Describe(name) is { } detail)
+            {
+                details[name] = detail;
+            }
+        }
+
+        var colorPrefixes = details.Keys
+            .Where(static name => name.EndsWith("-" + SampleColor, StringComparison.Ordinal))
+            .Select(static name => name[..^SampleColor.Length])
+            .ToArray();
+        var colors = details.Keys
+            .Where(static name => name.StartsWith("bg-", StringComparison.Ordinal))
+            .Select(static name => (Name: name["bg-".Length..], Color: GetBackground(name)))
+            .Where(static entry => entry.Color is not null)
+            .ToDictionary(static entry => entry.Name, static entry => entry.Color!, StringComparer.Ordinal);
+
+        var variantLines = candidates.Variants.Select(name => DescribeVariant(name, colorPrefixes)).OfType<string>().ToArray();
+        var classLines = details.Select(entry => ToLine(entry.Key, entry.Value, FindColor(entry.Key, colorPrefixes, colors))).ToArray();
+
+        // One entry per line, so a change to one class is one changed line.
+        var json = new StringBuilder()
+            .Append("{\n\"tailwind\": ").Append(Quote(candidates.Tailwind))
+            .Append(",\n\"variants\": [\n").AppendJoin(",\n", variantLines)
+            .Append("\n],\n\"classes\": [\n").AppendJoin(",\n", classLines)
+            .Append("\n]\n}\n")
+            .ToString();
+
+        return new ClassListResult(json, classLines.Length, variantLines.Length, _problems);
+    }
+
+    /// <summary>
+    /// The properties a class sets, or null when no control accepts it.
+    /// </summary>
+    private string? Describe(string name)
+    {
+        var accepting = Targets.Select(static create => create()).Where(control => Accepts(control, name)).Select(static control => control.GetType()).ToArray();
+
+        if (accepting.Length == 0)
+        {
+            return null;
+        }
+
+        foreach (var companion in Companions)
+        {
+            foreach (var controlType in accepting)
+            {
+                if (DescribeWith(controlType, companion, name) is { Length: > 0 } detail)
+                {
+                    // Some classes are accepted everywhere but only do something on one control, such as grid-cols-3.
+                    return accepting.Length > 1 && controlType == accepting[0] ? detail : $"{controlType.Name}: {detail}";
+                }
+            }
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// What a class changes on a control that already has the companion class, which may be empty.
+    /// </summary>
+    private string DescribeWith(Type controlType, string companion, string name)
+    {
+        var before = CreateSample(controlType);
+        var after = CreateSample(controlType);
+
+        if ((companion.Length > 0 && !Accepts(before, companion)) || !Accepts(after, $"{companion} {name}"))
+        {
+            return string.Empty;
+        }
+
+        var unchanged = ReadStableValues(before);
+        var changes = ReadStableValues(after).Where(value => !unchanged.Contains(value)).Order(StringComparer.Ordinal).ToArray();
+
+        return changes.Length == 0
+            ? string.Empty
+            : string.Join("; ", changes) + (companion.Length == 0 ? string.Empty : $" (with {companion})");
+    }
+
+    private static AvaloniaObject CreateSample(Type type)
+    {
+        var element = (AvaloniaObject)Activator.CreateInstance(type)!;
+
+        // Without a picture an Image has no size.
+        if (element is Image image)
+        {
+            image.Source = new DrawingImage(new GeometryDrawing { Brush = Brushes.Black, Geometry = new RectangleGeometry(SampleBounds) });
+        }
+
+        return element;
+    }
+
+    /// <summary>
+    /// The values that do not depend on the size of the element. Mask-b-from-4 has a stop at 16 pixels, which is another
+    /// fraction for every height.
+    /// </summary>
+    private static HashSet<string> ReadStableValues(AvaloniaObject control)
+    {
+        var values = ReadValues(control);
+
+        if (control is Layoutable layoutable)
+        {
+            layoutable.Measure(SampleBounds.Size);
+            layoutable.Arrange(SampleBounds);
+            values.IntersectWith(ReadValues(control));
+        }
+
+        return values;
+    }
+
+    private static HashSet<string> ReadValues(AvaloniaObject control)
+    {
+        var registry = AvaloniaPropertyRegistry.Instance;
+        var values = registry.GetRegistered(control)
+            .Concat(registry.GetRegisteredAttached(control.GetType()))
+            .Where(property => property.OwnerType.Namespace?.StartsWith("Tailwind.", StringComparison.Ordinal) != true)
+            .Where(control.IsSet)
+            .Select(property => (Property: property, Value: control.GetValue(property)))
+            // A template has no readable value. The outline classes set one to replace the focus adorner of the theme.
+            .Where(static entry => entry.Value is not ITemplate<Control>)
+            .Select(entry => $"{GetName(control, entry.Property)}={ValueText.Format(entry.Value)}")
+            .ToHashSet(StringComparer.Ordinal);
+
+        // The definitions of a Grid are plain collections, not Avalonia properties.
+        if (control is Grid grid)
+        {
+            AddDefinitions("ColumnDefinitions", grid.ColumnDefinitions.Select(static column => column.Width));
+            AddDefinitions("RowDefinitions", grid.RowDefinitions.Select(static row => row.Height));
+        }
+
+        return values;
+
+        void AddDefinitions(string property, IEnumerable<GridLength> lengths)
+        {
+            var text = string.Join(",", lengths);
+
+            if (text.Length > 0)
+            {
+                values.Add($"{property}={text}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// The name as AXAML writes it on this control: FontSize on a TextBlock, but Grid.ColumnSpan on a Border.
+    /// </summary>
+    private static string GetName(AvaloniaObject control, AvaloniaProperty property) =>
+        AvaloniaPropertyRegistry.Instance.FindRegistered(control, property.Name) == property
+            ? property.Name
+            : $"{property.OwnerType.Name}.{property.Name}";
+
+    private bool Accepts(AvaloniaObject control, string classList)
+    {
+        _warnings.Clear();
+
+        try
+        {
+            Tw.SetClass(control, classList);
+        }
+        catch (Exception exception)
+        {
+            _problems.Add($"{classList} on {control.GetType().Name} throws: {exception.Message}");
+            return false;
+        }
+
+        return !_warnings.HasWarning;
+    }
+
+    private static string? GetBackground(string name)
+    {
+        var border = new Border();
+        Tw.SetClass(border, name);
+        return border.Background is ISolidColorBrush brush ? ValueText.ToHex(brush.Color) : null;
+    }
+
+    /// <summary>
+    /// The color a class is about. Font-black is not a color: only a prefix that takes other colors too counts.
+    /// </summary>
+    private static string? FindColor(string name, string[] colorPrefixes, Dictionary<string, string> colors)
+    {
+        foreach (var prefix in colorPrefixes)
+        {
+            if (name.StartsWith(prefix, StringComparison.Ordinal) && colors.TryGetValue(name[prefix.Length..], out var color))
+            {
+                return color;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// A line for a variant that works: with every class, or only with the color classes it lists (placeholder:text-*).
+    /// </summary>
+    private string? DescribeVariant(string name, string[] colorPrefixes)
+    {
+        if (IsAcceptedAnywhere($"{name}:{PlainClass}"))
+        {
+            return $"[{Quote(name)}]";
+        }
+
+        var prefixes = colorPrefixes.Where(prefix => IsAcceptedAnywhere($"{name}:{prefix}{SampleColor}")).ToArray();
+
+        return prefixes.Length == 0 ? null : $"[{Quote(name)}, [{string.Join(", ", prefixes.Select(Quote))}]]";
+    }
+
+    private bool IsAcceptedAnywhere(string classList) => Array.Exists(Targets, create => Accepts(create(), classList));
+
+    private static string ToLine(string name, string detail, string? color) =>
+        color is null ? $"[{Quote(name)}, {Quote(detail)}]" : $"[{Quote(name)}, {Quote(detail)}, {Quote(color)}]";
+
+    private static string Quote(string text) => JsonSerializer.Serialize(text, JsonOptions);
+}
