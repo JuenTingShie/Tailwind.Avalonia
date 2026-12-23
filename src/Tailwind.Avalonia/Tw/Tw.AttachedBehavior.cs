@@ -11,39 +11,37 @@ public partial class Tw
             EnsureAttachHandlerRegistered(visual);
         }
 
-        ApplyUtilities(element, args.GetNewValue<string?>());
+        ApplyClasses(element);
     }
 
     private static void HandleFlowDirectionChanged(Visual visual, AvaloniaPropertyChangedEventArgs args)
     {
-        ReapplyIfLogicalUtilitiesPresent(visual);
+        ReapplyIfNeeded(visual);
     }
 
     private static void HandleAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs args)
     {
         if (sender is Visual visual)
         {
-            ReapplyIfLogicalUtilitiesPresent(visual, isAttaching: true);
+            ReapplyIfNeeded(visual, isAttaching: true);
         }
     }
 
-    private static void ReapplyIfLogicalUtilitiesPresent(Visual visual, bool isAttaching = false)
+    private static void ReapplyIfNeeded(Visual visual, bool isAttaching = false)
     {
-        var classList = GetClass(visual);
-
-        if (string.IsNullOrWhiteSpace(classList))
+        if (visual.GetValue(ElementStateProperty) is not { } state)
         {
             return;
         }
 
-        var tokens = classList.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var tokens = ParseClassList(GetClass(visual));
 
-        if (ContainsLogicalUtilities(tokens) || (isAttaching && NeedsSelfAlignmentUpdate(visual, tokens)))
+        // Styles that were applied on attach have the same priority as a variant's values and win when they come later.
+        if (ContainsLogicalUtilities(tokens) || (isAttaching && (state.HasVariants || NeedsSelfAlignmentUpdate(visual, tokens))))
         {
-            ApplyUtilities(visual, tokens);
+            state.Update(UpdateReason.SurroundingsChanged);
         }
     }
-
     private static void EnsureAttachHandlerRegistered(Visual visual)
     {
         if (visual.GetValue(AttachHandlerRegisteredProperty))
@@ -60,9 +58,9 @@ public partial class Tw
         .Select(descriptor => descriptor.Prefix)
         .ToArray();
 
-    private static bool ContainsLogicalUtilities(string[] tokens)
+    private static bool ContainsLogicalUtilities(ClassToken[] tokens)
     {
-        foreach (var token in tokens)
+        foreach (var (_, token, _) in tokens)
         {
             var candidate = token.StartsWith("-", StringComparison.Ordinal) ? token[1..] : token;
 
