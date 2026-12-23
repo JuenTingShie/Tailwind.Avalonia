@@ -1,0 +1,60 @@
+name: Editor extensions
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/editors.yml'
+      - 'editors/**'
+      - 'tests/Tailwind.Avalonia.VisualStudio.Tests/**'
+  workflow_dispatch:
+
+concurrency:
+  group: editors-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  vscode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: editors/vscode
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6.0.2
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build and pack
+        run: npm run package
+
+  visual-studio:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6.0.0
+        with:
+          dotnet-version: 10.0.202
+
+      - name: Run tests
+        run: dotnet test tests/Tailwind.Avalonia.VisualStudio.Tests/Tailwind.Avalonia.VisualStudio.Tests.csproj -c Release
+
+      - name: Check code style
+        run: dotnet format tests/Tailwind.Avalonia.VisualStudio.Tests/Tailwind.Avalonia.VisualStudio.Tests.csproj --severity warn --verify-no-changes
+
+      - name: Build the extension
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          & $msbuild editors/visual-studio/Tailwind.Avalonia.VisualStudio.csproj -restore -p:Configuration=Release -v:m -nologo

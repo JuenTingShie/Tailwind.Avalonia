@@ -26,10 +26,10 @@
             <docs:UtilityReferenceRow ClassName="pb-[&lt;value&gt;]" AxamlStyle="&lt;Border Padding=&quot;0,0,0,&lt;parsed&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="pl-&lt;number&gt;" AxamlStyle="&lt;Border Padding=&quot;&lt;number&gt;,0,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="pl-[&lt;value&gt;]" AxamlStyle="&lt;Border Padding=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="ps-&lt;number&gt;" AxamlStyle="LTR &lt;Border Padding=&quot;&lt;number&gt;,0,0,0&quot; /&gt;; RTL &lt;Border Padding=&quot;0,0,&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="ps-[&lt;value&gt;]" AxamlStyle="LTR &lt;Border Padding=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;; RTL &lt;Border Padding=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="pe-&lt;number&gt;" AxamlStyle="LTR &lt;Border Padding=&quot;0,0,&lt;number&gt;,0&quot; /&gt;; RTL &lt;Border Padding=&quot;&lt;number&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="pe-[&lt;value&gt;]" AxamlStyle="LTR &lt;Border Padding=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;; RTL &lt;Border Padding=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="ps-&lt;number&gt;" AxamlStyle="&lt;Border Padding=&quot;&lt;number&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="ps-[&lt;value&gt;]" AxamlStyle="&lt;Border Padding=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="pe-&lt;number&gt;" AxamlStyle="&lt;Border Padding=&quot;0,0,&lt;number&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="pe-[&lt;value&gt;]" AxamlStyle="&lt;Border Padding=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
             <docs:UtilityReferenceRow ClassName="pbs-&lt;number&gt;" AxamlStyle="&lt;Border Padding=&quot;0,&lt;number&gt;,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="pbs-[&lt;value&gt;]" AxamlStyle="&lt;Border Padding=&quot;0,&lt;parsed&gt;,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="pbe-&lt;number&gt;" AxamlStyle="&lt;Border Padding=&quot;0,0,0,&lt;number&gt;&quot; /&gt;" />
@@ -102,13 +102,9 @@
 
         <docs:DocsSection
             Heading="Using logical properties"
-            Summary="Use ps-&lt;number&gt;, pe-&lt;number&gt;, pbs-&lt;number&gt;, and pbe-&lt;number&gt; utilities to map padding based on text direction and writing mode. In Avalonia RTL, logical layout is resolved first from FlowDirection, then the final rendered result is mirrored, so the screen side can differ from the physical thickness side.">
+            Summary="Use ps-&lt;number&gt;, pe-&lt;number&gt;, pbs-&lt;number&gt;, and pbe-&lt;number&gt; utilities to map padding based on text direction and writing mode. With FlowDirection RightToLeft, ps-* is on the right of the screen and pe-* on the left, as in CSS.">
             <StackPanel
                 Spacing="18">
-                <docs:DocsNote
-                    Classes="supported"
-                    Title="Teaching note"
-                    Body="The visualized side-mapping demo below adds ScaleTransform only to cancel Avalonia&apos;s automatic RTL mirror for teaching. In the real RTL demo, layout logic is applied first, then Avalonia&apos;s mirror changes the final rendered side. Real app usage is the unmodified RTL rendering demo and the code examples below." />
                 <docs:DocsExample
                     CodeLabel="Actual usage">
                     <StackPanel
@@ -120,7 +116,7 @@
                                 Text="Real RTL rendering" />
                             <TextBlock
                                 Classes="docs-noteBody"
-                                Text="This preview shows the actual Avalonia result when FlowDirection changes. It uses tw:Tw.Class and FlowDirection only, with no extra transforms. Under RTL, the logical padding is calculated first, then Avalonia mirrors the rendered output." />
+                                Text="This preview shows the actual Avalonia result when FlowDirection changes. The start side moves to the right under RTL." />
                             <docs:DirectionCompare>
                                 <docs:DirectionCompare.LeftToRight>
                                     <StackPanel
@@ -215,43 +211,6 @@
                                                 HorizontalAlignment="Center"
                                                 tw:Tw.Class="pbe-8" />
                                         </docs:DirectionRow>
-                                    </StackPanel>
-                                </docs:DirectionCompare.RightToLeft>
-                            </docs:DirectionCompare>
-                        </StackPanel>
-                        <StackPanel
-                            Spacing="16">
-                            <TextBlock
-                                Classes="docs-miniTitle"
-                                Text="Visualized side mapping" />
-                            <TextBlock
-                                Classes="docs-noteBody"
-                                Text="This teaching preview cancels Avalonia&apos;s RTL mirror so the physical start/end side is easier to inspect side-by-side." />
-                            <docs:DirectionCompare>
-                                <docs:DirectionCompare.LeftToRight>
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Spacing="12">
-                                        <docs:PaddingSpecimen
-                                            FlowDirection="LeftToRight"
-                                            tw:Tw.Class="ps-8" />
-                                        <docs:PaddingSpecimen
-                                            FlowDirection="LeftToRight"
-                                            tw:Tw.Class="pe-8" />
-                                    </StackPanel>
-                                </docs:DirectionCompare.LeftToRight>
-                                <docs:DirectionCompare.RightToLeft>
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Spacing="12">
-                                        <docs:PaddingSpecimen
-                                            FlowDirection="RightToLeft"
-                                            tw:Tw.Class="ps-8"
-                                            Mirrored="True" />
-                                        <docs:PaddingSpecimen
-                                            FlowDirection="RightToLeft"
-                                            tw:Tw.Class="pe-8"
-                                            Mirrored="True" />
                                     </StackPanel>
                                 </docs:DirectionCompare.RightToLeft>
                             </docs:DirectionCompare>

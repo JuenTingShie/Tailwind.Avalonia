@@ -276,13 +276,13 @@ public class TwVariantPlatformTests
     [Fact]
     public void Logical_Edge_Variant_Follows_Flow_Direction() => HeadlessPlatformFixture.Run(() =>
     {
-        var border = With<Border>("hover:ps-4");
+        var border = With<Border>("hover:ms-4");
         Show(border, _ =>
         {
             Set(border, Hover);
-            Assert.Equal(new Thickness(16, 0, 0, 0), border.Padding);
+            Assert.Equal(new Thickness(16, 0, 0, 0), border.Margin);
             border.FlowDirection = FlowDirection.RightToLeft;
-            Assert.Equal(new Thickness(0, 0, 16, 0), border.Padding);
+            Assert.Equal(new Thickness(0, 0, 16, 0), border.Margin);
         });
     });
 
