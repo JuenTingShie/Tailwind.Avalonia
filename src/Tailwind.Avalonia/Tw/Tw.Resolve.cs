@@ -18,7 +18,8 @@ public partial class Tw
         AnimationTiming AnimationTiming,
         Outline? Outline,
         TextRenderingMode? FontSmoothing,
-        ObjectPosition? ObjectPosition);
+        ObjectPosition? ObjectPosition,
+        Divider? Divider);
 
     /// <summary>
     /// The line height and font size used for 0, which Avalonia rejects. Text this small is not visible. A much smaller
@@ -57,6 +58,7 @@ public partial class Tw
         var hasOpacity = false;
         double? defaultLineHeight = null;
         bool? invisible = null;
+        bool? srOnly = null;
         TextWrapping? overflowWrap = null;
         var hasTextAlignment = false;
         ObjectPosition? objectPosition = null;
@@ -69,6 +71,7 @@ public partial class Tw
         BackgroundImageState? backgroundImageState = null;
         ShadowState? shadowState = null;
         OutlineState? outlineState = null;
+        DivideState? divideState = null;
         ShadowLayers? textShadowState = null;
         TextRenderingMode? fontSmoothing = null;
         TransitionState? transitionState = null;
@@ -91,7 +94,7 @@ public partial class Tw
         var opacity = default(double);
         var margin = default(Thickness);
         var padding = default(Thickness);
-        var borderWidth = default(Thickness);
+        var borderWidth = element.GetValue(DividerProperty)?.Width ?? default;
         IBrush? background = null;
         IBrush? foreground = null;
         IBrush? borderBrush = null;
@@ -154,12 +157,7 @@ public partial class Tw
                         break;
 
                     case SpacingTarget.BorderWidth:
-                        if (!hasBorderWidth)
-                        {
-                            borderWidth = default;
-                            hasBorderWidth = true;
-                        }
-
+                        hasBorderWidth = true;
                         borderWidth = ApplyEdge(borderWidth, spacingUtility.Edge, spacingUtility.Pixels, element);
                         break;
                 }
@@ -294,6 +292,16 @@ public partial class Tw
 
             if (TryApplyOutlineToken(token, outlineState ??= new OutlineState()))
             {
+                continue;
+            }
+
+            if (TryApplyDivideToken(token, divideState ??= new DivideState()))
+            {
+                if (element is not (Panel or ItemsControl))
+                {
+                    ReportUnsupported("divide-*");
+                }
+
                 continue;
             }
 
@@ -450,6 +458,33 @@ public partial class Tw
             if (token is "invisible" or "visible")
             {
                 invisible = token == "invisible";
+                continue;
+            }
+
+            if (token is SrOnly or NotSrOnly)
+            {
+                srOnly = token == SrOnly;
+
+                if (element is not Control)
+                {
+                    ReportUnsupported(token);
+                }
+                else if (srOnly == false)
+                {
+                    margin = default;
+                    padding = default;
+                    width = height = double.NaN;
+                    hasMargin = hasWidth = hasHeight = true;
+                    hasPadding = FindKeywordProperty(element.GetType(), "Padding") is not null;
+                    widthFill = heightFill = false;
+                    values["ClipToBounds"] = false;
+
+                    if (FindKeywordProperty(element.GetType(), "TextWrapping") is not null)
+                    {
+                        values["TextWrapping"] = TextWrapping.Wrap;
+                    }
+                }
+
                 continue;
             }
 
@@ -737,13 +772,19 @@ public partial class Tw
         Add("LineHeight", hasLineHeight, Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric));
         Add("CornerRadius", hasCornerRadius, cornerRadius);
 
+        if (srOnly == true && element is Control control)
+        {
+            AddSrOnlyValues(control, values);
+        }
+
         return new ResolvedUtilities(
             values,
             animationName,
             TimingFrom(transitionState),
-            outlineState?.Resolve(element, foreground),
+            srOnly == true ? null : outlineState?.Resolve(element, foreground),
             fontSmoothing,
-            objectPosition);
+            objectPosition,
+            divideState?.Resolve());
     }
 
     private static TextDecorationCollection BuildTextDecorations(
