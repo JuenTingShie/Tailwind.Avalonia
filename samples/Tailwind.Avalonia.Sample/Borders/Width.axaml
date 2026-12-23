@@ -8,7 +8,7 @@
         Section="Borders"
         Title="Width"
         Intro="Utilities for controlling the width of an element's border. border-* folds a bare 1px default, non-negative integer values, physical sides, axis, logical inline/block edges, and bracket arbitrary values into Avalonia's BorderThickness."
-        Supported="border and border-&lt;number&gt; set BorderThickness on all sides; physical sides (border-t/r/b/l-*), axes (border-x/y-*), and logical inline/block edges (border-s/e-*, border-bs/be-*) target one or two sides, and bracket arbitrary values like border-[3px] take a direct value. divide-*, custom properties, and responsive variants are still out of scope."
+        Supported="border and border-&lt;number&gt; set BorderThickness on all sides; physical sides (border-t/r/b/l-*), axes (border-x/y-*), and logical inline/block edges (border-s/e-*, border-bs/be-*) target one or two sides, and bracket arbitrary values like border-[3px] take a direct value. divide-* sets the border of every child but the last. Custom properties and responsive variants are still out of scope."
         GapsBody="These Tailwind border-width rows remain outside the current parser surface.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="border" AxamlStyle="&lt;Border BorderThickness=&quot;1&quot; /&gt;" />
@@ -44,9 +44,19 @@
             <docs:UtilityReferenceRow ClassName="border-be" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,1&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="border-be-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,&lt;number&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="border-be-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,&lt;parsed&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="divide-x" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,1,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="divide-x-&lt;number&gt;" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="divide-x-[&lt;value&gt;]" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,&lt;parsed&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="divide-y" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,0,1&quot;" />
+            <docs:UtilityReferenceRow ClassName="divide-y-&lt;number&gt;" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="divide-y-[&lt;value&gt;]" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,0,&lt;parsed&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="divide-x-reverse" AxamlStyle="divide-x-* on the left side" />
+            <docs:UtilityReferenceRow ClassName="divide-y-reverse" AxamlStyle="divide-y-* on the top side" />
+            <docs:UtilityReferenceRow ClassName="divide-&lt;color&gt;" AxamlStyle="every child but the last: BorderBrush" />
+            <docs:UtilityReferenceRow ClassName="divide-current" AxamlStyle="BorderBrush: the text color of the child (default)" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="divide-x-* · divide-y-* · divide-x-reverse · divide-y-reverse (between children)" />
+            <docs:DocsGap Text="divide-inherit · divide-dashed · divide-dotted · divide-double" />
             <docs:DocsGap Text="border-(length:&lt;custom-property&gt;) · md:border-t-4 (responsive)" />
         </docs:DocsPage.Gaps>
 
@@ -184,6 +194,73 @@
                             <docs:DocsChip Text="be" />
                         </Border>
                     </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Between children"
+            Summary="Use divide-x-&lt;number&gt; and divide-y-&lt;number&gt; on a panel to draw a line between its children, and divide-&lt;color&gt; to color it. The line is the border of every child but the last, so each child needs a border: put a TextBlock or a panel in a Border.">
+            <docs:DocsExample>
+                <Border
+                    Classes="docs-inset"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="p-5">
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="32">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="flex-row divide-x-4 divide-sky-500">
+                            <Border tw:Tw.Class="px-4 py-2">
+                                <TextBlock Text="01" />
+                            </Border>
+                            <Border tw:Tw.Class="px-4 py-2">
+                                <TextBlock Text="02" />
+                            </Border>
+                            <Border tw:Tw.Class="px-4 py-2">
+                                <TextBlock Text="03" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="flex-col divide-y divide-rose-500">
+                            <Border tw:Tw.Class="px-4 py-2">
+                                <TextBlock Text="01" />
+                            </Border>
+                            <Border tw:Tw.Class="px-4 py-2">
+                                <TextBlock Text="02" />
+                            </Border>
+                            <Border tw:Tw.Class="px-4 py-2">
+                                <TextBlock Text="03" />
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Reversed children"
+            Summary="When flex-row-reverse or flex-col-reverse shows the children in reverse, add divide-x-reverse or divide-y-reverse to put the line on the other side of each child.">
+            <docs:DocsExample>
+                <Border
+                    Classes="docs-inset"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="p-5">
+                    <FlexPanel
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="flex-col-reverse divide-y-4 divide-y-reverse divide-sky-500">
+                        <Border tw:Tw.Class="px-4 py-2">
+                            <TextBlock Text="01" />
+                        </Border>
+                        <Border tw:Tw.Class="px-4 py-2">
+                            <TextBlock Text="02" />
+                        </Border>
+                        <Border tw:Tw.Class="px-4 py-2">
+                            <TextBlock Text="03" />
+                        </Border>
+                    </FlexPanel>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>

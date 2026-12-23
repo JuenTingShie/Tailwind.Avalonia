@@ -216,8 +216,8 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 | outline-color  |     ✅      | `outline-<color>`, `outline-current`; default color currentColor. **Not yet:** `outline-inherit` |
 | outline-style  |     ✅      | `outline-solid`, `outline-dashed`, `outline-dotted`, `outline-double`, `outline-none`, `outline-hidden`. An outline width or style replaces the FocusAdorner of the theme |
 | outline-offset |     ✅      | `outline-offset-<number>`, `-outline-offset-<number>`, `outline-offset-[<px>]` |
-| divide-width   |             | **Not yet:** could set borders on the children                                                                                                               |
-| divide-color   |             | **Not yet:** could set borders on the children                                                                                                               |
+| divide-width   |     ✅      | `divide-x`, `divide-y-<number>`, `divide-x-[<px>]`, `divide-x-reverse`. Sets the border of every child of a panel, or item of an `ItemsControl`, but the last. The child needs a border, so put a `TextBlock` or a panel in a `Border`. A `BorderThickness` set on the child wins |
+| divide-color   |     ✅      | `divide-<color>`, `divide-current`; default color currentColor. A `BorderBrush` set on the child wins. **Not yet:** `divide-inherit`                         |
 | divide-style   |             | **No equivalent:** Avalonia borders are always solid                                                                                                         |
 
 ### Effects
@@ -339,7 +339,7 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 | Utility                  | Implemented | Notes                                             |
 | ------------------------ | :---------: | ------------------------------------------------- |
 | forced-color-adjust      |             | Not applicable                                    |
-| screen readers (sr-only) |             | **Not yet:** a clipped 1px element could cover it |
+| screen readers (sr-only) |     ✅      | `sr-only` and `not-sr-only`. The element is clipped away but stays in the automation tree. It still counts for `gap-*` and `space-*`, because Avalonia cannot take it out of the layout |
 
 ### Variants
 
