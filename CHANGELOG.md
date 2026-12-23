@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- Shadow colors: `shadow-<color>`, `inset-shadow-<color>` and an opacity on the size (`shadow-lg/50`, `inset-shadow-sm/20`).
+- `inset-ring`, `inset-ring-<number>`, `inset-ring-[<px>]` and `inset-ring-<color>` draw a ring inside the element.
+- `shadow-current`, `inset-shadow-current`, `ring-current` and `inset-ring-current` use the text color.
+
+### Fixed
+
+- `ring-*` is drawn in front of `shadow-*`, as in Tailwind. The shadow used to darken the ring.
+- `inset-shadow-*` starts at the inner edge of a `border-<number>` instead of halfway under it.
+
 ## 12.0.0 — 2026-12-23
 
 ### Breaking
