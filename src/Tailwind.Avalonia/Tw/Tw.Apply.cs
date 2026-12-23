@@ -19,6 +19,8 @@ public partial class Tw
 
     private const string TransitionsName = "Transitions";
 
+    private const string BoxShadowName = "BoxShadow";
+
     private static void ApplyClasses(AvaloniaObject element)
     {
         var state = element.GetValue(ElementStateProperty);
@@ -84,6 +86,8 @@ public partial class Tw
         private TemplateParts? _parts;
         private UpdateReason _pending;
         private bool _isUpdating;
+        private bool _isRescaling;
+        private TopLevel? _topLevel;
 
         public bool HasVariants => _tracker is not null;
 
@@ -120,6 +124,41 @@ public partial class Tw
             }
         }
 
+        /// <summary>
+        /// Fits the shadow to the pixel density of the window that the element is in now.
+        /// </summary>
+        public void RescaleShadow()
+        {
+            if (_values.Contains(BoxShadowName))
+            {
+                _isRescaling = true;
+                Update(UpdateReason.StateChanged);
+            }
+        }
+
+        /// <summary>
+        /// Stops watching the window, which can outlive the element.
+        /// </summary>
+        public void ForgetTopLevel()
+        {
+            _topLevel?.ScalingChanged -= OnScalingChanged;
+            _topLevel = null;
+        }
+
+        private void OnScalingChanged(object? sender, EventArgs e) => RescaleShadow();
+
+        private void WatchTopLevel()
+        {
+            var topLevel = _values.Contains(BoxShadowName) ? TopLevel.GetTopLevel(element as Visual) : null;
+
+            if (topLevel != _topLevel)
+            {
+                ForgetTopLevel();
+                _topLevel = topLevel;
+                _topLevel?.ScalingChanged += OnScalingChanged;
+            }
+        }
+
         private void UpdateCore(UpdateReason reason)
         {
             var log = reason == UpdateReason.ClassesChanged;
@@ -147,6 +186,7 @@ public partial class Tw
             }
 
             Write(resolved.Values, reassert);
+            WatchTopLevel();
 
             SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
             SyncScrollSnap(element);
@@ -255,6 +295,15 @@ public partial class Tw
 
         private void Write(Dictionary<string, object> resolved, bool reassert)
         {
+            if (_isRescaling)
+            {
+                // Another pixel density is not a change of style, so the shadow must not animate. The transitions go
+                // back in after it.
+                _values.Release(TransitionsName);
+                WriteOne(BoxShadowName, resolved, reassert);
+                _isRescaling = false;
+            }
+
             // CSS animates a change with the transition of the state being entered.
             WriteOne(TransitionsName, resolved, reassert);
 

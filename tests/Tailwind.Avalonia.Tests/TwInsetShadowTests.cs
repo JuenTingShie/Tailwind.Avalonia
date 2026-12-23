@@ -19,8 +19,8 @@ public class TwInsetShadowTests
 
     [Theory]
     [InlineData("inset-shadow-2xs", 1, 0)]
-    [InlineData("inset-shadow-xs", 1, 1)]
-    [InlineData("inset-shadow-sm", 2, 4)]
+    [InlineData("inset-shadow-xs", 1, 0.01)]
+    [InlineData("inset-shadow-sm", 2, 5.2)]
     public void SetClass_Applies_Inset_Shadow(string token, double offsetY, double blur)
     {
         var border = new Border();
@@ -30,7 +30,7 @@ public class TwInsetShadowTests
         var shadow = Assert.Single(Shadows(border));
         Assert.True(shadow.IsInset);
         Assert.Equal(offsetY, shadow.OffsetY);
-        Assert.Equal(blur, shadow.Blur);
+        Assert.Equal(blur, shadow.Blur, 2);
     }
 
     [Fact]

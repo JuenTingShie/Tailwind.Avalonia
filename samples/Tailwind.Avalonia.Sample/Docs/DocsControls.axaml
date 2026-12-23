@@ -104,49 +104,52 @@
                 <ControlTemplate>
                     <Border
                         Classes="docs-surface">
-                        <StackPanel
-                            Spacing="0">
-                            <Border
-                                Classes="docs-stage">
-                                <ScrollViewer
-                                    AllowAutoHide="False"
-                                    HorizontalScrollBarVisibility="Auto"
-                                    VerticalScrollBarVisibility="Disabled">
-                                    <docs:StageFit>
-                                        <ContentPresenter
-                                            Name="PART_ContentPresenter"
-                                            Content="{TemplateBinding Content}"
-                                            ContentTemplate="{TemplateBinding ContentTemplate}" />
-                                    </docs:StageFit>
-                                </ScrollViewer>
-                            </Border>
-                            <Border
-                                Classes="docs-codeFooter"
-                                IsVisible="{TemplateBinding HasCode}">
-                                <StackPanel
-                                    Spacing="10">
-                                    <TextBlock
-                                        Classes="docs-miniTitle"
-                                        Text="{TemplateBinding CodeLabel}" />
-                                    <ItemsControl
-                                        ItemsSource="{TemplateBinding Snippets}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel
-                                                    Orientation="Vertical"
-                                                    Spacing="6" />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <sample:AxamlCodeBlock
-                                                    Code="{ReflectionBinding .}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
+                        <Border
+                            Classes="docs-surfaceClip">
+                            <StackPanel
+                                Spacing="0">
+                                <Border
+                                    Classes="docs-stage">
+                                    <ScrollViewer
+                                        AllowAutoHide="False"
+                                        HorizontalScrollBarVisibility="Auto"
+                                        VerticalScrollBarVisibility="Disabled">
+                                        <docs:StageFit>
+                                            <ContentPresenter
+                                                Name="PART_ContentPresenter"
+                                                Content="{TemplateBinding Content}"
+                                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                        </docs:StageFit>
+                                    </ScrollViewer>
+                                </Border>
+                                <Border
+                                    Classes="docs-codeFooter"
+                                    IsVisible="{TemplateBinding HasCode}">
+                                    <StackPanel
+                                        Spacing="10">
+                                        <TextBlock
+                                            Classes="docs-miniTitle"
+                                            Text="{TemplateBinding CodeLabel}" />
+                                        <ItemsControl
+                                            ItemsSource="{TemplateBinding Snippets}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel
+                                                        Orientation="Vertical"
+                                                        Spacing="6" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <sample:AxamlCodeBlock
+                                                        Code="{ReflectionBinding .}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
                     </Border>
                 </ControlTemplate>
             </Setter>
@@ -310,53 +313,56 @@
                 <ControlTemplate>
                     <Border
                         Classes="docs-surface">
-                        <StackPanel
-                            Spacing="0">
-                            <Border
-                                Classes="docs-referenceHeader">
-                                <DockPanel
-                                    Classes="docs-referenceRowColumns">
-                                    <TextBlock
-                                        Classes="docs-referenceHeading docs-referenceClassHeading"
-                                        Text="Class" />
-                                    <TextBlock
-                                        Classes="docs-referenceHeading"
-                                        Text="Styles" />
-                                </DockPanel>
-                            </Border>
-                            <ItemsControl
-                                Classes="docs-referenceList"
-                                ItemsSource="{TemplateBinding VisibleRows}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate
-                                        DataType="docs:UtilityReferenceRow">
-                                        <Border
-                                            Classes="docs-referenceRow">
-                                            <DockPanel
-                                                Classes="docs-referenceRowColumns">
-                                                <TextBlock
-                                                    Classes="docs-tableClass"
-                                                    Text="{CompiledBinding ClassName}"
-                                                    VerticalAlignment="Center" />
-                                                <TextBlock
-                                                    Classes="docs-tableStyle"
-                                                    Text="{CompiledBinding AxamlStyle}"
-                                                    VerticalAlignment="Center" />
-                                            </DockPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <Border
-                                Classes="docs-showMoreShell"
-                                IsVisible="{TemplateBinding CanToggle}">
-                                <Button
-                                    Name="PART_ToggleButton"
-                                    Classes="docs-showMoreButton"
-                                    Content="{TemplateBinding ToggleLabel}"
-                                    HorizontalAlignment="Center" />
-                            </Border>
-                        </StackPanel>
+                        <Border
+                            Classes="docs-surfaceClip">
+                            <StackPanel
+                                Spacing="0">
+                                <Border
+                                    Classes="docs-referenceHeader">
+                                    <DockPanel
+                                        Classes="docs-referenceRowColumns">
+                                        <TextBlock
+                                            Classes="docs-referenceHeading docs-referenceClassHeading"
+                                            Text="Class" />
+                                        <TextBlock
+                                            Classes="docs-referenceHeading"
+                                            Text="Styles" />
+                                    </DockPanel>
+                                </Border>
+                                <ItemsControl
+                                    Classes="docs-referenceList"
+                                    ItemsSource="{TemplateBinding VisibleRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate
+                                            DataType="docs:UtilityReferenceRow">
+                                            <Border
+                                                Classes="docs-referenceRow">
+                                                <DockPanel
+                                                    Classes="docs-referenceRowColumns">
+                                                    <TextBlock
+                                                        Classes="docs-tableClass"
+                                                        Text="{CompiledBinding ClassName}"
+                                                        VerticalAlignment="Center" />
+                                                    <TextBlock
+                                                        Classes="docs-tableStyle"
+                                                        Text="{CompiledBinding AxamlStyle}"
+                                                        VerticalAlignment="Center" />
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border
+                                    Classes="docs-showMoreShell"
+                                    IsVisible="{TemplateBinding CanToggle}">
+                                    <Button
+                                        Name="PART_ToggleButton"
+                                        Classes="docs-showMoreButton"
+                                        Content="{TemplateBinding ToggleLabel}"
+                                        HorizontalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
                     </Border>
                 </ControlTemplate>
             </Setter>
