@@ -17,6 +17,7 @@ public partial class Tw
         string? Animation,
         AnimationTiming AnimationTiming,
         Outline? Outline,
+        TextRenderingMode? FontSmoothing,
         ObjectPosition? ObjectPosition);
 
     /// <summary>
@@ -24,6 +25,12 @@ public partial class Tw
     /// number would not do: Avalonia treats a line height that is nearly 0 as not set.
     /// </summary>
     private const double SmallestTextMetric = 0.001;
+
+    /// <summary>
+    /// The font size divided by this is the thickness of each decoration-double line when no class sets one. Most fonts
+    /// recommend about as much for a single underline.
+    /// </summary>
+    private const double FontSizePerDoubleLine = 16;
 
     /// <summary>
     /// Combines utilities into property values without changing the element. The tokens are sorted into layers: base
@@ -62,6 +69,8 @@ public partial class Tw
         BackgroundImageState? backgroundImageState = null;
         ShadowState? shadowState = null;
         OutlineState? outlineState = null;
+        ShadowLayers? textShadowState = null;
+        TextRenderingMode? fontSmoothing = null;
         TransitionState? transitionState = null;
         var widthFill = false;
         var heightFill = false;
@@ -288,6 +297,23 @@ public partial class Tw
                 continue;
             }
 
+            if (TryApplyTextShadowToken(token, textShadowState ??= new ShadowLayers()))
+            {
+                continue;
+            }
+
+            if (TryParseFontSmoothingUtility(token, out var renderingMode))
+            {
+                fontSmoothing = renderingMode;
+
+                if (element is not Visual)
+                {
+                    ReportUnsupported(token);
+                }
+
+                continue;
+            }
+
             if (transitionState is null
                 ? TryApplyTransitionToken(token, transitionState = new TransitionState())
                 : TryApplyTransitionToken(token, transitionState))
@@ -334,7 +360,7 @@ public partial class Tw
                 continue;
             }
 
-            if (token is "decoration-solid" or "decoration-dotted" or "decoration-dashed")
+            if (token is "decoration-solid" or "decoration-double" or "decoration-dotted" or "decoration-dashed")
             {
                 decorationStyle = token["decoration-".Length..];
                 continue;
@@ -402,6 +428,12 @@ public partial class Tw
                 foreach (var assignment in keywordAssignments)
                 {
                     values[assignment.PropertyName] = assignment.Value;
+
+                    // An element has one Effect, so a later filter replaces the text shadow.
+                    if (assignment.PropertyName == EffectName)
+                    {
+                        textShadowState?.Size = null;
+                    }
                 }
 
                 continue;
@@ -545,6 +577,20 @@ public partial class Tw
             values["FocusAdorner"] = NoFocusAdorner;
         }
 
+        if (textShadowState is { Size: not null } &&
+            MergeTextShadow(textShadowState.Resolve(ResolveCurrentColor(element, foreground)).ToArray()) is { } textShadow)
+        {
+            if (element is TextBlock)
+            {
+                values[EffectName] = new DeferredValue(textShadow, () => textShadow.ToEffect());
+                ShowOutsideBounds();
+            }
+            else
+            {
+                ReportUnsupported("text-shadow-*");
+            }
+        }
+
         object? backgroundValue = hasBackground ? background : null;
 
         // A gradient replaces the Background color, because Avalonia has one Background brush.
@@ -616,8 +662,19 @@ public partial class Tw
             values["FontFeatures"] = new DeferredValue(features, () => FontFeatureCollection.Parse(features));
         }
 
+        // Relative metrics (em / line-height multipliers) resolve against the class-list font size,
+        // falling back to the element's current FontSize.
+        var effectiveFontSize = hasFontSize ? fontSize : GetCurrentFontSize(element);
+
         if (hasTextDecoration)
         {
+            if (decorationStyle == "double" && textDecorationLocations.Count > 0)
+            {
+                // The second line is placed by the thickness, so it cannot be left to the font.
+                decorationThickness ??= Math.Max(1, Math.Round(effectiveFontSize / FontSizePerDoubleLine));
+                ShowOutsideBounds();
+            }
+
             var signature = (
                 string.Join(',', textDecorationLocations),
                 decorationThickness,
@@ -634,9 +691,26 @@ public partial class Tw
                     decorationBrush));
         }
 
-        // Relative metrics (em / line-height multipliers) resolve against the class-list font size,
-        // falling back to the element's current FontSize.
-        var effectiveFontSize = hasFontSize ? fontSize : GetCurrentFontSize(element);
+        void ReportUnsupported(string utility)
+        {
+            if (logUnrecognized)
+            {
+                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
+                    element,
+                    "Tw.Class cannot apply '{Utility}' to {ElementType}; the utility was ignored.",
+                    utility,
+                    element.GetType());
+            }
+        }
+
+        // A TextBlock clips to its bounds by default, unlike CSS, which would cut off what is drawn next to the text.
+        void ShowOutsideBounds()
+        {
+            if (element is TextBlock)
+            {
+                values.TryAdd("ClipToBounds", false);
+            }
+        }
 
         void Add(string propertyName, bool hasValue, object? value)
         {
@@ -670,6 +744,7 @@ public partial class Tw
             animationName,
             TimingFrom(transitionState),
             outlineState?.Resolve(element, foreground),
+            fontSmoothing,
             objectPosition);
     }
 
@@ -682,7 +757,7 @@ public partial class Tw
     {
         var decorations = new TextDecorationCollection();
 
-        foreach (var location in locations)
+        foreach (var (location, shift) in locations.SelectMany(location => LineShifts(location, style, thickness)))
         {
             var decoration = new TextDecoration { Location = location };
 
@@ -692,10 +767,10 @@ public partial class Tw
                 decoration.StrokeThickness = strokeThickness;
             }
 
-            if (offset is { } strokeOffset)
+            if (offset is not null || shift is not null)
             {
                 decoration.StrokeOffsetUnit = TextDecorationUnit.Pixel;
-                decoration.StrokeOffset = strokeOffset;
+                decoration.StrokeOffset = (offset ?? 0) + (shift ?? 0);
             }
 
             if (brush is not null)
@@ -718,6 +793,28 @@ public partial class Tw
         }
 
         return decorations;
+    }
+
+    /// <summary>
+    /// The lines to draw for one location, each with its distance from the usual place. Avalonia has no double line, so
+    /// decoration-double is two of them with a gap as wide as a line, away from the text or around the middle of it.
+    /// </summary>
+    private static (TextDecorationLocation Location, double? Shift)[] LineShifts(
+        TextDecorationLocation location,
+        string? style,
+        double? thickness)
+    {
+        if (style != "double" || thickness is not { } line)
+        {
+            return [(location, null)];
+        }
+
+        return location switch
+        {
+            TextDecorationLocation.Overline => [(location, 0), (location, -2 * line)],
+            TextDecorationLocation.Strikethrough => [(location, -line), (location, line)],
+            _ => [(location, 0), (location, 2 * line)],
+        };
     }
 
     // Tailwind keeps figure, spacing and fraction styles in one variable each, so the last class of a kind wins.
