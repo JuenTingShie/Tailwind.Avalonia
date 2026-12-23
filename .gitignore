@@ -6,3 +6,6 @@
 
 # Subagent-driven-development scratch workspace (ledger, briefs, review packages)
 .superpowers/
+
+# Local design specs and implementation plans
+docs/superpowers/
