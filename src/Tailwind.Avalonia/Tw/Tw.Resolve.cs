@@ -16,7 +16,14 @@ public partial class Tw
         Dictionary<string, object> Values,
         string? Animation,
         AnimationTiming AnimationTiming,
+        Outline? Outline,
         ObjectPosition? ObjectPosition);
+
+    /// <summary>
+    /// The line height and font size used for 0, which Avalonia rejects. Text this small is not visible. A much smaller
+    /// number would not do: Avalonia treats a line height that is nearly 0 as not set.
+    /// </summary>
+    private const double SmallestTextMetric = 0.001;
 
     /// <summary>
     /// Combines utilities into property values without changing the element. The tokens are sorted into layers: base
@@ -47,13 +54,13 @@ public partial class Tw
         ObjectPosition? objectPosition = null;
         object? objectPositionHorizontal = null;
         object? objectPositionVertical = null;
-        var hasBoxShadow = false;
         TransformState? transformState = null;
         LayoutState? layoutState = null;
         FlexItemState? flexItemState = null;
         GradientState? gradientState = null;
         BackgroundImageState? backgroundImageState = null;
-        RingState? ringState = null;
+        ShadowState? shadowState = null;
+        OutlineState? outlineState = null;
         TransitionState? transitionState = null;
         var widthFill = false;
         var heightFill = false;
@@ -70,9 +77,6 @@ public partial class Tw
         var hasLineHeight = false;
         var letterSpacing = default(TextMetricUtility);
         var lineHeight = default(TextMetricUtility);
-        var boxShadow = default(BoxShadows);
-        var insetShadow = default(BoxShadows);
-        var hasInsetShadow = false;
         var textAlignment = default(TextAlignment);
         var opacity = default(double);
         var margin = default(Thickness);
@@ -273,7 +277,12 @@ public partial class Tw
                 continue;
             }
 
-            if (ringState is null ? TryApplyRingToken(token, ringState = new RingState()) : TryApplyRingToken(token, ringState))
+            if (TryApplyShadowToken(token, shadowState ??= new ShadowState()))
+            {
+                continue;
+            }
+
+            if (TryApplyOutlineToken(token, outlineState ??= new OutlineState()))
             {
                 continue;
             }
@@ -397,20 +406,6 @@ public partial class Tw
                 continue;
             }
 
-            if (TryParseInsetShadowUtility(token, out var insetShadowUtility))
-            {
-                insetShadow = insetShadowUtility;
-                hasInsetShadow = true;
-                continue;
-            }
-
-            if (TryParseBoxShadowUtility(token, out var boxShadowUtility))
-            {
-                boxShadow = boxShadowUtility.Shadows;
-                hasBoxShadow = true;
-                continue;
-            }
-
             if (TryParseTextAlignUtility(token, out var textAlignUtility))
             {
                 textAlignment = textAlignUtility.Alignment;
@@ -523,33 +518,15 @@ public partial class Tw
             values["Transitions"] = new DeferredValue(signature, () => BuildTransitions(element, transition));
         }
 
-        // A ring (width plus color) is combined with any shadow-* utility into one BoxShadow value.
-        if (ringState is { Width: not null } ring)
+        if (shadowState is { HasValue: true } shadow)
         {
-            boxShadow = ApplyRing(ring, ResolveCurrentColor(element, hasForeground ? foreground : null), hasBoxShadow, boxShadow);
-            hasBoxShadow = true;
+            var currentColor = shadow.UsesCurrentColor ? ResolveCurrentColor(element, foreground) : default;
+            values[BoxShadowName] = ScaleShadowOffsets(shadow.Compose(currentColor, borderWidth), RenderScalingOf(element));
         }
 
-        // Inset shadows are appended after the outer shadows and ring so both can be active together.
-        if (hasInsetShadow && insetShadow.Count > 0)
+        if (outlineState is { HasValue: true } && element is Control)
         {
-            var layers = new List<BoxShadow>();
-
-            if (hasBoxShadow)
-            {
-                foreach (var shadow in boxShadow)
-                {
-                    layers.Add(shadow);
-                }
-            }
-
-            foreach (var shadow in insetShadow)
-            {
-                layers.Add(shadow);
-            }
-
-            boxShadow = new BoxShadows(layers[0], layers.Skip(1).ToArray());
-            hasBoxShadow = true;
+            values["FocusAdorner"] = NoFocusAdorner;
         }
 
         object? backgroundValue = hasBackground ? background : null;
@@ -662,18 +639,22 @@ public partial class Tw
         Add("Height", hasHeight, height);
         Add("MinHeight", hasMinHeight, minHeight);
         Add("MaxHeight", hasMaxHeight, maxHeight);
-        Add("FontSize", hasFontSize, fontSize);
+        Add("FontSize", hasFontSize, Math.Max(fontSize, SmallestTextMetric));
         Add("Background", true, backgroundValue);
         Add("Foreground", hasForeground, foreground);
         Add("BorderBrush", hasBorderBrush, borderBrush);
         Add("Opacity", hasOpacity, opacity);
-        Add("BoxShadow", hasBoxShadow, ScaleShadowOffsets(boxShadow, RenderScalingOf(element)));
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));
-        Add("LineHeight", hasLineHeight, lineHeight.Resolve(effectiveFontSize));
+        Add("LineHeight", hasLineHeight, Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric));
         Add("CornerRadius", hasCornerRadius, cornerRadius);
 
-        return new ResolvedUtilities(values, animationName, TimingFrom(transitionState), objectPosition);
+        return new ResolvedUtilities(
+            values,
+            animationName,
+            TimingFrom(transitionState),
+            outlineState?.Resolve(element, foreground),
+            objectPosition);
     }
 
     private static TextDecorationCollection BuildTextDecorations(
