@@ -1,6 +1,3 @@
-using Avalonia;
-using Avalonia.Controls;
-
 namespace Tailwind.Avalonia;
 
 public partial class Tw
@@ -58,49 +55,5 @@ public partial class Tw
         ("grid-rows-", GridRowDefinitions, 0, 1),
     ];
 
-    private static bool TryApplyGridDefinitions(AvaloniaObject element, string propertyName, object value)
-    {
-        if (propertyName != GridColumnDefinitions && propertyName != GridRowDefinitions)
-        {
-            return false;
-        }
-
-        if (element is Grid grid && value is int count)
-        {
-            if (propertyName == GridColumnDefinitions)
-            {
-                grid.ColumnDefinitions.Clear();
-                for (var i = 0; i < count; i++)
-                {
-                    grid.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
-                }
-            }
-            else
-            {
-                grid.RowDefinitions.Clear();
-                for (var i = 0; i < count; i++)
-                {
-                    grid.RowDefinitions.Add(new RowDefinition(1, GridUnitType.Star));
-                }
-            }
-        }
-
-        // Non-Grid elements ignore the token silently, consistent with other layout-only utilities.
-        return true;
-    }
-
-    private static bool ClearGridDefinitions(AvaloniaObject element, string propertyName)
-    {
-        if (propertyName != GridColumnDefinitions && propertyName != GridRowDefinitions)
-        {
-            return false;
-        }
-
-        if (element is Grid grid)
-        {
-            (propertyName == GridColumnDefinitions ? (System.Collections.IList)grid.ColumnDefinitions : grid.RowDefinitions).Clear();
-        }
-
-        return true;
-    }
+    private static bool IsGridTracks(string propertyName) => propertyName is GridColumnDefinitions or GridRowDefinitions;
 }

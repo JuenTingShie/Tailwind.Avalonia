@@ -26,7 +26,7 @@
             <docs:UtilityReferenceRow ClassName="inset-shadow-none" AxamlStyle="removes the inset layer" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="shadow (bare) · shadow-red-500 · shadow-[0_4px_6px_black] · hover:shadow-lg" />
+            <docs:DocsGap Text="shadow (bare) · shadow-red-500 · shadow-[0_4px_6px_black]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

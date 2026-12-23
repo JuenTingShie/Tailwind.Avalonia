@@ -1,768 +1,397 @@
 using Avalonia;
-using Avalonia.Collections;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Avalonia.Logging;
-using Avalonia.Media;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
 
 public partial class Tw
 {
-    private static void ApplyUtilities(AvaloniaObject element, string? classList)
-    {
-        var tokens = string.IsNullOrWhiteSpace(classList)
-            ? Array.Empty<string>()
-            : classList.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+    private static readonly AttachedProperty<ElementState?> ElementStateProperty =
+        AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, ElementState?>("ElementState");
 
-        ApplyUtilities(element, tokens);
+    /// <summary>
+    /// Properties that other utilities read back from the element: relative line heights and letter spacing use the
+    /// font size, a ring uses the text color and gap-x / gap-y the orientation.
+    /// </summary>
+    private static readonly string[] ReadBackProperties = ["FontSize", "Foreground", "Orientation"];
+
+    private const string TransitionsName = "Transitions";
+
+    private static void ApplyClasses(AvaloniaObject element)
+    {
+        var state = element.GetValue(ElementStateProperty);
+
+        if (state is null)
+        {
+            state = new ElementState(element);
+            element.SetValue(ElementStateProperty, state);
+        }
+
+        state.Update(UpdateReason.ClassesChanged);
     }
 
-    private static void ApplyUtilities(AvaloniaObject element, string[] tokens)
+    /// <summary>
+    /// What led to an update, from the smallest amount of work to the largest.
+    /// </summary>
+    private enum UpdateReason
     {
-        var previousMask = element.GetValue(AppliedMaskProperty);
-        var newMask = 0;
+        None,
 
-        var hasMargin = false;
-        var hasPadding = false;
-        var hasBorderWidth = false;
-        var hasBackground = false;
-        var hasForeground = false;
-        var hasBorderBrush = false;
-        var hasWidth = false;
-        var hasMinWidth = false;
-        var hasMaxWidth = false;
-        var hasHeight = false;
-        var hasMinHeight = false;
-        var hasMaxHeight = false;
-        var hasFontSize = false;
-        var hasCornerRadius = false;
-        var hasOpacity = false;
-        double? defaultLineHeight = null;
-        bool? invisible = null;
-        var hasTextAlignment = false;
-        Dictionary<string, object>? keywordValues = null;
-        ObjectPosition? objectPosition = null;
-        object? objectPositionHorizontal = null;
-        object? objectPositionVertical = null;
-        var hasBoxShadow = false;
-        TransformState? transformState = null;
-        LayoutState? layoutState = null;
-        FlexItemState? flexItemState = null;
-        GradientState? gradientState = null;
-        BackgroundImageState? backgroundImageState = null;
-        RingState? ringState = null;
-        TransitionState? transitionState = null;
-        var widthFill = false;
-        var heightFill = false;
-        var hasTextDecoration = false;
-        var textDecorationLocations = new List<TextDecorationLocation>();
-        double? decorationThickness = null;
-        string? decorationStyle = null;
-        string? animationName = null;
-        var hasNumericVariants = false;
-        var numericFeatures = new List<string>();
-        double? decorationOffset = null;
-        IBrush? decorationBrush = null;
-        var hasLetterSpacing = false;
-        var hasLineHeight = false;
-        var letterSpacing = default(TextMetricUtility);
-        var lineHeight = default(TextMetricUtility);
-        var boxShadow = default(BoxShadows);
-        var insetShadow = default(BoxShadows);
-        var hasInsetShadow = false;
-        var textAlignment = default(TextAlignment);
-        var opacity = default(double);
-        var backgroundVariants = new IBrush?[VariantCount];
-        var foregroundVariants = new IBrush?[VariantCount];
-        var borderBrushVariants = new IBrush?[VariantCount];
-        var opacityVariants = new double?[VariantCount];
-        var margin = default(Thickness);
-        var padding = default(Thickness);
-        var borderWidth = default(Thickness);
-        IBrush? background = null;
-        IBrush? foreground = null;
-        IBrush? borderBrush = null;
-        var width = default(double);
-        var minWidth = default(double);
-        var maxWidth = default(double);
-        var height = default(double);
-        var minHeight = default(double);
-        var maxHeight = default(double);
-        var fontSize = default(double);
-        var cornerRadius = default(CornerRadius);
+        /// <summary>
+        /// Another set of variants applies. Only values that differ are written.
+        /// </summary>
+        StateChanged,
 
-        foreach (var rawToken in tokens)
+        /// <summary>
+        /// The parent, flow direction or applied styles changed. Everything is written again.
+        /// </summary>
+        SurroundingsChanged,
+
+        /// <summary>
+        /// Tw.Class changed. As above, and problems are logged.
+        /// </summary>
+        ClassesChanged,
+    }
+
+    /// <summary>
+    /// Keeps one element in line with its class list. The classes that apply right now, which are the base classes plus
+    /// those of every variant whose states hold, are combined as if they were one class list. That way shadows, transforms
+    /// and single edges compose across variants, any number of variants can hold at once, and features that are not a
+    /// property value (animations, grid tracks) need no separate handling.
+    /// </summary>
+    /// <remarks>
+    /// Variants are not turned into Avalonia Styles. An element's own Styles are matched against its whole subtree, and
+    /// a Setter replaces a complete property, so composed utilities would need one Style per combination of variants.
+    /// </remarks>
+    private sealed class ElementState(AvaloniaObject element)
+    {
+        private readonly AppliedValues values = new(element);
+
+        /// <summary>
+        /// Properties that a variant can change. They stay off the local value in every state.
+        /// </summary>
+        private readonly HashSet<string> variantProperties = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The properties each variant class sets on its own, by class as written.
+        /// </summary>
+        private readonly Dictionary<string, string[]> propertiesByVariantClass = new(StringComparer.Ordinal);
+
+        private ClassToken[] tokens = [];
+        private ConditionTracker? tracker;
+        private TemplateParts? parts;
+        private UpdateReason pending;
+        private bool isUpdating;
+
+        public bool HasVariants => tracker is not null;
+
+        public bool HasApplied(string propertyName) => values.Contains(propertyName);
+
+        /// <summary>
+        /// Brings the element up to date. Writing a value can itself change a state (disabled:hidden moves focus), so
+        /// updates requested meanwhile run afterwards instead of inside each other.
+        /// </summary>
+        public void Update(UpdateReason reason)
         {
-            // placeholder: and selection: target pseudo-elements, which Avalonia exposes as plain brush properties:
-            // placeholder:text-* -> PlaceholderForeground, selection:bg-* -> SelectionBrush and
-            // selection:text-* -> SelectionForegroundBrush.
-            if (TryParsePseudoElementBrush(rawToken, out var pseudoProperty, out var pseudoBrush))
+            pending = (UpdateReason)Math.Max((int)pending, (int)reason);
+
+            if (isUpdating)
             {
-                keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-                keywordValues[pseudoProperty] = pseudoBrush;
-                continue;
+                return;
             }
 
-            if (TryParseVariantToken(rawToken, out var variantKind, out var variantRemainder))
+            isUpdating = true;
+
+            try
             {
-                if (TryParseBrushUtility(variantRemainder, out var variantBrush))
+                while (pending != UpdateReason.None)
                 {
-                    switch (variantBrush.Target)
-                    {
-                        case BrushTarget.Background:
-                            backgroundVariants[(int)variantKind] = variantBrush.Brush;
-                            break;
+                    var current = pending;
+                    pending = UpdateReason.None;
+                    UpdateCore(current);
+                }
+            }
+            finally
+            {
+                isUpdating = false;
+                pending = UpdateReason.None;
+            }
+        }
 
-                        case BrushTarget.Foreground:
-                            foregroundVariants[(int)variantKind] = variantBrush.Brush;
-                            break;
+        private void UpdateCore(UpdateReason reason)
+        {
+            var log = reason == UpdateReason.ClassesChanged;
+            var reassert = reason >= UpdateReason.SurroundingsChanged;
 
-                        case BrushTarget.BorderBrush:
-                            borderBrushVariants[(int)variantKind] = variantBrush.Brush;
-                            break;
-                    }
+            if (log)
+            {
+                values.Reset();
+                tokens = ParseClassList(GetClass(element));
+                TrackConditions();
+            }
 
+            if (reassert)
+            {
+                FindVariantProperties(log);
+            }
+
+            var active = tracker?.Active ?? Conditions.None;
+            var resolved = ResolveCurrent(active, log);
+            var baseValues = active == Conditions.None ? resolved.Values : ResolveFor(Conditions.None).Values;
+
+            if (tracker is not null)
+            {
+                AddDifferences(baseValues, resolved.Values);
+            }
+
+            Write(resolved.Values, reassert);
+
+            SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
+            SyncScrollSnap(element);
+
+            if (log || element is Image)
+            {
+                SyncObjectPosition(element, resolved.ObjectPosition);
+            }
+
+            UpdateParts(baseValues, resolved.Values, active, reassert);
+        }
+
+        private void TrackConditions()
+        {
+            var needed = tokens.Aggregate(Conditions.None, static (all, token) => all | token.Conditions);
+            tracker?.Dispose();
+            tracker = needed != Conditions.None && element is StyledElement styled
+                ? new ConditionTracker(styled, needed, () => Update(UpdateReason.StateChanged))
+                : null;
+        }
+
+        private ResolvedUtilities ResolveFor(Conditions active, bool log = false) =>
+            Resolve(element, tokens.Where(token => (token.Conditions & ~active) == 0), log);
+
+        private ResolvedUtilities ResolveCurrent(Conditions active, bool log)
+        {
+            var resolved = ResolveFor(active, log && active == Conditions.None);
+
+            if (log && active != Conditions.None)
+            {
+                // Variant classes are logged one by one; this reports the base classes.
+                ResolveFor(Conditions.None, log: true);
+            }
+
+            var isStale = false;
+
+            foreach (var propertyName in ReadBackProperties)
+            {
+                // The value of the previous state must not be read as if it were the element's own.
+                if (values.Contains(propertyName) && !resolved.Values.ContainsKey(propertyName))
+                {
+                    values.Release(propertyName);
+                    isStale = true;
+                }
+            }
+
+            return isStale ? ResolveFor(active) : resolved;
+        }
+
+        // Looks at every variant class on its own, whether or not it applies yet, so that a property is on the right
+        // priority from the start and mistakes are reported before the pointer happens to reach the element.
+        private void FindVariantProperties(bool log)
+        {
+            variantProperties.Clear();
+            propertiesByVariantClass.Clear();
+
+            foreach (var token in tokens)
+            {
+                if (token.Conditions == Conditions.None || propertiesByVariantClass.ContainsKey(token.Raw))
+                {
                     continue;
                 }
 
-                if (TryParseOpacityUtility(variantRemainder, out var variantOpacity))
+                var resolved = Resolve(element, [token], log);
+                propertiesByVariantClass[token.Raw] = resolved.Values.Keys.ToArray();
+                variantProperties.UnionWith(resolved.Values.Keys);
+
+                if (!log)
                 {
-                    opacityVariants[(int)variantKind] = variantOpacity;
                     continue;
                 }
 
-                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
-                    element,
-                    "Tw.Class ignored unrecognized utility token '{Token}'.",
-                    rawToken);
-                continue;
-            }
-
-            var token = rawToken;
-
-            if (TryParseSpacingUtility(token, out var spacingUtility) || TryParseBorderWidthUtility(token, out spacingUtility))
-            {
-                switch (spacingUtility.Target)
+                foreach (var (propertyName, raw) in resolved.Values)
                 {
-                    case SpacingTarget.Margin:
-                        if (!hasMargin)
-                        {
-                            margin = default;
-                            hasMargin = true;
-                        }
-
-                        margin = ApplyEdge(margin, spacingUtility.Edge, spacingUtility.Pixels, element);
-                        break;
-
-                    case SpacingTarget.Padding:
-                        if (!hasPadding)
-                        {
-                            padding = default;
-                            hasPadding = true;
-                        }
-
-                        padding = ApplyEdge(padding, spacingUtility.Edge, spacingUtility.Pixels, element);
-                        break;
-
-                    case SpacingTarget.BorderWidth:
-                        if (!hasBorderWidth)
-                        {
-                            borderWidth = default;
-                            hasBorderWidth = true;
-                        }
-
-                        borderWidth = ApplyEdge(borderWidth, spacingUtility.Edge, spacingUtility.Pixels, element);
-                        break;
+                    values.TryFindProperty(propertyName, raw, out _);
                 }
 
-                continue;
-            }
-
-            if (TryParseSizingUtility(token, out var sizingUtility))
-            {
-                switch (sizingUtility.Target)
+                if (resolved.ObjectPosition is { } position && element is not Image)
                 {
-                    case SizingTarget.Width:
-                        width = sizingUtility.Pixels;
-                        hasWidth = true;
-                        widthFill = sizingUtility.Fill;
-                        break;
-
-                    case SizingTarget.Size:
-                        width = sizingUtility.Pixels;
-                        height = sizingUtility.Pixels;
-                        hasWidth = true;
-                        hasHeight = true;
-                        widthFill = sizingUtility.Fill;
-                        heightFill = sizingUtility.Fill;
-                        break;
-
-                    case SizingTarget.MinWidth:
-                        minWidth = sizingUtility.Pixels;
-                        hasMinWidth = true;
-                        break;
-
-                    case SizingTarget.MaxWidth:
-                        maxWidth = sizingUtility.Pixels;
-                        hasMaxWidth = true;
-                        break;
-
-                    case SizingTarget.Height:
-                        height = sizingUtility.Pixels;
-                        hasHeight = true;
-                        heightFill = sizingUtility.Fill;
-                        break;
-
-                    case SizingTarget.MinHeight:
-                        minHeight = sizingUtility.Pixels;
-                        hasMinHeight = true;
-                        break;
-
-                    case SizingTarget.MaxHeight:
-                        maxHeight = sizingUtility.Pixels;
-                        hasMaxHeight = true;
-                        break;
+                    SyncObjectPosition(element, position);
                 }
-
-                continue;
-            }
-
-            if (TryParseCornerRadiusUtility(token, out var cornerRadiusUtility))
-            {
-                if (!hasCornerRadius)
-                {
-                    cornerRadius = default;
-                    hasCornerRadius = true;
-                }
-
-                cornerRadius = ApplyCornerRadiusEdge(cornerRadius, cornerRadiusUtility.Edge, cornerRadiusUtility.Pixels);
-                continue;
-            }
-
-            if (TryParseFontSizeUtility(token, out var fontSizeUtility))
-            {
-                fontSize = fontSizeUtility.Pixels;
-                hasFontSize = true;
-
-                if (fontSizeUtility.LineHeight is { } pairedLineHeight)
-                {
-                    lineHeight = pairedLineHeight;
-                    hasLineHeight = true;
-                }
-
-                defaultLineHeight = fontSizeUtility.DefaultLineHeight;
-
-                continue;
-            }
-
-            if (TryParseLetterSpacingUtility(token, out var letterSpacingUtility))
-            {
-                letterSpacing = letterSpacingUtility;
-                hasLetterSpacing = true;
-                continue;
-            }
-
-            if (TryParseLineHeightUtility(token, out var lineHeightUtility))
-            {
-                lineHeight = lineHeightUtility;
-                hasLineHeight = true;
-                continue;
-            }
-
-            if (backgroundImageState is null ? TryApplyBackgroundImageToken(token, backgroundImageState = new BackgroundImageState()) : TryApplyBackgroundImageToken(token, backgroundImageState))
-            {
-                continue;
-            }
-
-            if (gradientState is null ? TryApplyGradientToken(token, gradientState = new GradientState()) : TryApplyGradientToken(token, gradientState))
-            {
-                continue;
-            }
-
-            if (ringState is null ? TryApplyRingToken(token, ringState = new RingState()) : TryApplyRingToken(token, ringState))
-            {
-                continue;
-            }
-
-            if (transitionState is null ? TryApplyTransitionToken(token, transitionState = new TransitionState()) : TryApplyTransitionToken(token, transitionState))
-            {
-                continue;
-            }
-
-            if (layoutState is null ? TryApplyLayoutToken(token, layoutState = new LayoutState()) : TryApplyLayoutToken(token, layoutState))
-            {
-                continue;
-            }
-
-            if (TryApplyFlexItemToken(token, flexItemState ??= new FlexItemState()))
-            {
-                continue;
-            }
-
-            if (transformState is null ? TryApplyTransformToken(token, transformState = new TransformState()) : TryApplyTransformToken(token, transformState))
-            {
-                continue;
-            }
-
-            if (TryParseAnimationUtility(token, out var animation))
-            {
-                animationName = animation;
-                continue;
-            }
-
-            if (TryParseNumericVariantUtility(token, out var numericFeature))
-            {
-                hasNumericVariants = true;
-
-                if (numericFeature is null)
-                {
-                    numericFeatures.Clear();
-                }
-                else if (!numericFeatures.Contains(numericFeature))
-                {
-                    numericFeatures.Add(numericFeature);
-                }
-
-                continue;
-            }
-
-            if (token is "decoration-solid" or "decoration-dotted" or "decoration-dashed")
-            {
-                decorationStyle = token["decoration-".Length..];
-                continue;
-            }
-
-            if (TryParseDecorationMetricUtility(token, out var isThickness, out var decorationMetric))
-            {
-                if (isThickness)
-                {
-                    decorationThickness = decorationMetric;
-                }
-                else
-                {
-                    decorationOffset = decorationMetric;
-                }
-
-                continue;
-            }
-
-            if (TryParseTextDecorationUtility(token, out var decorationLocation))
-            {
-                hasTextDecoration = true;
-
-                if (decorationLocation is null)
-                {
-                    textDecorationLocations.Clear();
-                }
-                else if (!textDecorationLocations.Contains(decorationLocation.Value))
-                {
-                    textDecorationLocations.Add(decorationLocation.Value);
-                }
-
-                continue;
-            }
-
-            // object-position is one CSS property, so the last object-<position> class wins as a whole. Its alignment
-            // half goes through the keyword values, in token order, so it composes with self-* / justify-self-*.
-            if (TryParseObjectPositionUtility(token, out var objectPositionUtility))
-            {
-                objectPosition = objectPositionUtility;
-
-                if (element is Image)
-                {
-                    keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-                    AssignObjectPositionAlignment(keywordValues, objectPositionUtility, ref objectPositionHorizontal, ref objectPositionVertical);
-                }
-
-                continue;
-            }
-
-            if (TryParseKeywordUtility(token, out var keywordAssignments))
-            {
-                keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-
-                if (IsSelfAlignmentToken(token) && IsFlexItem(element))
-                {
-                    AddFlexSelfAlignment(token, keywordValues);
-                    continue;
-                }
-
-                foreach (var assignment in keywordAssignments)
-                {
-                    keywordValues[assignment.PropertyName] = assignment.Value;
-                }
-
-                continue;
-            }
-
-            if (TryParseInsetShadowUtility(token, out var insetShadowUtility))
-            {
-                insetShadow = insetShadowUtility;
-                hasInsetShadow = true;
-                continue;
-            }
-
-            if (TryParseBoxShadowUtility(token, out var boxShadowUtility))
-            {
-                boxShadow = boxShadowUtility.Shadows;
-                hasBoxShadow = true;
-                continue;
-            }
-
-            if (TryParseTextAlignUtility(token, out var textAlignUtility))
-            {
-                textAlignment = textAlignUtility.Alignment;
-                hasTextAlignment = true;
-                continue;
-            }
-
-            // invisible hides the element but keeps its place in layout (CSS visibility: hidden); visible undoes it.
-            if (token is "invisible" or "visible")
-            {
-                invisible = token == "invisible";
-                continue;
-            }
-
-            if (TryParseOpacityUtility(token, out var opacityUtility))
-            {
-                opacity = opacityUtility;
-                hasOpacity = true;
-                continue;
-            }
-
-            if (!TryParseBrushUtility(token, out var brushUtility))
-            {
-                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
-                    element,
-                    "Tw.Class ignored unrecognized utility token '{Token}'.",
-                    token);
-                continue;
-            }
-
-            switch (brushUtility.Target)
-            {
-                case BrushTarget.Background:
-                    background = brushUtility.Brush;
-                    hasBackground = true;
-                    break;
-
-                case BrushTarget.Foreground:
-                    foreground = brushUtility.Brush;
-                    hasForeground = true;
-                    break;
-
-                case BrushTarget.BorderBrush:
-                    borderBrush = brushUtility.Brush;
-                    hasBorderBrush = true;
-                    break;
-
-                // Caret and selection colors are plain brush properties on text input controls (TextBox and
-                // SelectableTextBlock), applied through the keyword mechanism so removed classes are cleared.
-                case BrushTarget.CaretBrush:
-                    keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-                    keywordValues["CaretBrush"] = brushUtility.Brush;
-                    break;
-
-                case BrushTarget.PlaceholderForeground:
-                    keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-                    keywordValues["PlaceholderForeground"] = brushUtility.Brush;
-                    break;
-
-                case BrushTarget.Fill:
-                    keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-                    keywordValues["Fill"] = brushUtility.Brush;
-                    break;
-
-                case BrushTarget.Stroke:
-                    keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-                    keywordValues["Stroke"] = brushUtility.Brush;
-                    break;
-
-                case BrushTarget.DecorationBrush:
-                    decorationBrush = brushUtility.Brush;
-                    break;
-
-                case BrushTarget.SelectionBrush:
-                    keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-                    keywordValues["SelectionBrush"] = brushUtility.Brush;
-                    break;
             }
         }
 
-        // A named text size supplies the theme line height unless a leading-* or text-<size>/<n> class sets one,
-        // in any order (Tailwind reads it through --tw-leading, so leading-* always wins).
-        // Only where a LineHeight exists, so text-lg on a control without one warns about FontSize alone.
-        if (!hasLineHeight && defaultLineHeight is { } themeLineHeight &&
-            AvaloniaPropertyRegistry.Instance.FindRegistered(element, "LineHeight") is not null)
+        // Some classes only have an effect together with another one (hover:from-red-500 needs a direction from the
+        // base), so the properties they change show up as a difference.
+        private void AddDifferences(Dictionary<string, object> baseValues, Dictionary<string, object> current)
         {
-            lineHeight = new TextMetricUtility(themeLineHeight, false);
-            hasLineHeight = true;
-        }
-
-        // invisible: fully transparent and ignored by the pointer, but still measured and arranged. It wins over
-        // opacity-* and pointer-events-* in the same list, and over their state variants, as CSS visibility does.
-        if (invisible == true)
-        {
-            opacity = 0;
-            hasOpacity = true;
-            Array.Clear(opacityVariants);
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-            keywordValues["IsHitTestVisible"] = false;
-        }
-
-        // Only elements that combine a base value with at least one hover:/pressed:/focus:
-        // variant for the same property need to go through Avalonia's Style engine (required so
-        // the variant can outrank the base -- local values always beat styles otherwise). Routing
-        // every bg-/text-/border-/opacity- utility through a per-element Style regardless was an
-        // O(n^2) cost across a page: each Style carries a bare type selector, and Avalonia applies
-        // an element's local Styles to itself AND its whole subtree, so every such Style forces
-        // consideration of every same-typed descendant. Elements with no variant for a category
-        // keep going through the cheap, O(1) SetValue path used before variants existed.
-        var hasBackgroundVariant = Array.Exists(backgroundVariants, v => v is not null);
-        var hasForegroundVariant = Array.Exists(foregroundVariants, v => v is not null);
-        var hasBorderBrushVariant = Array.Exists(borderBrushVariants, v => v is not null);
-        var hasOpacityVariant = Array.Exists(opacityVariants, v => v is not null);
-
-        if (transitionState is { HasTransition: true } transition)
-        {
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-            keywordValues["Transitions"] = BuildTransitions(element, transition)!;
-        }
-
-        // A ring (width plus color) is combined with any shadow-* utility into one BoxShadow value.
-        if (ringState is { Width: not null } ring)
-        {
-            boxShadow = ApplyRing(ring, ResolveCurrentColor(element, hasForeground ? foreground : null), hasBoxShadow, boxShadow);
-            hasBoxShadow = true;
-        }
-
-        // Inset shadows are appended after the outer shadows and ring so both can be active together.
-        if (hasInsetShadow && insetShadow.Count > 0)
-        {
-            var layers = new List<BoxShadow>();
-
-            if (hasBoxShadow)
+            if (ReferenceEquals(baseValues, current))
             {
-                foreach (var shadow in boxShadow)
+                return;
+            }
+
+            foreach (var propertyName in baseValues.Keys.Union(current.Keys))
+            {
+                if (!IsSameValue(baseValues.GetValueOrDefault(propertyName), current.GetValueOrDefault(propertyName)))
                 {
-                    layers.Add(shadow);
+                    variantProperties.Add(propertyName);
                 }
-            }
-
-            foreach (var shadow in insetShadow)
-            {
-                layers.Add(shadow);
-            }
-
-            boxShadow = new BoxShadows(layers[0], layers.Skip(1).ToArray());
-            hasBoxShadow = true;
-        }
-
-        // A gradient replaces the Background color, because Avalonia has one Background brush.
-        if (gradientState is { IsUsable: true } gradient)
-        {
-            background = BuildGradientBrush(gradient);
-            hasBackground = true;
-        }
-
-        // A background image replaces the Background as well and wins over a gradient.
-        if (backgroundImageState is { IsUsable: true } backgroundImage && TryBuildImageBrush(element, backgroundImage) is { } imageBrush)
-        {
-            background = imageBrush;
-            hasBackground = true;
-        }
-
-        // w-full and h-full leave the size to layout and stretch the element inside its parent.
-        if (hasWidth && widthFill)
-        {
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-            keywordValues.TryAdd("HorizontalAlignment", HorizontalAlignment.Stretch);
-        }
-
-        if (hasHeight && heightFill)
-        {
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-            keywordValues.TryAdd("VerticalAlignment", VerticalAlignment.Stretch);
-        }
-
-        if (layoutState is { HasValues: true } layout)
-        {
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-            AddLayoutValues(element, layout, keywordValues);
-        }
-
-        if (flexItemState is { HasValues: true } flexItem)
-        {
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-            AddFlexItemValues(flexItem, keywordValues);
-        }
-
-        if (transformState is { } transform)
-        {
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-
-            if (transform.HasTransform)
-            {
-                keywordValues["RenderTransform"] = BuildTransform(transform);
-            }
-
-            if (transform.Origin is { } origin)
-            {
-                keywordValues["RenderTransformOrigin"] = origin;
             }
         }
 
-        if (hasNumericVariants && numericFeatures.Count > 0)
+        private void Write(Dictionary<string, object> resolved, bool reassert)
         {
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-            keywordValues["FontFeatures"] = FontFeatureCollection.Parse(string.Join(", ", numericFeatures));
-        }
+            // CSS animates a change with the transition of the state being entered.
+            WriteOne(TransitionsName, resolved, reassert);
 
-        if (hasTextDecoration)
-        {
-            var decorations = new TextDecorationCollection();
-
-            foreach (var location in textDecorationLocations)
+            foreach (var propertyName in resolved.Keys)
             {
-                var decoration = new TextDecoration { Location = location };
-
-                if (decorationThickness is { } thickness)
+                if (propertyName != TransitionsName)
                 {
-                    decoration.StrokeThicknessUnit = TextDecorationUnit.Pixel;
-                    decoration.StrokeThickness = thickness;
+                    WriteOne(propertyName, resolved, reassert);
                 }
-
-                if (decorationOffset is { } offset)
-                {
-                    decoration.StrokeOffsetUnit = TextDecorationUnit.Pixel;
-                    decoration.StrokeOffset = offset;
-                }
-
-                if (decorationBrush is not null)
-                {
-                    decoration.Stroke = decorationBrush;
-                }
-
-                // Dash lengths are multiples of the line thickness. Dotted uses round caps so the dots are round.
-                if (decorationStyle == "dotted")
-                {
-                    decoration.StrokeDashArray = new AvaloniaList<double> { 0, 2 };
-                    decoration.StrokeLineCap = PenLineCap.Round;
-                }
-                else if (decorationStyle == "dashed")
-                {
-                    decoration.StrokeDashArray = new AvaloniaList<double> { 4, 3 };
-                }
-
-                decorations.Add(decoration);
             }
 
-            keywordValues ??= new Dictionary<string, object>(StringComparer.Ordinal);
-            keywordValues["TextDecorations"] = decorations;
+            foreach (var propertyName in values.Names.Where(name => !resolved.ContainsKey(name)).ToArray())
+            {
+                values.Release(propertyName);
+            }
         }
 
-        var backgroundDirect = hasBackground && !hasBackgroundVariant;
-        var foregroundDirect = hasForeground && !hasForegroundVariant;
-        var borderBrushDirect = hasBorderBrush && !hasBorderBrushVariant;
-        var opacityDirect = hasOpacity && !hasOpacityVariant;
+        private void WriteOne(string propertyName, Dictionary<string, object> resolved, bool reassert)
+        {
+            if (!resolved.TryGetValue(propertyName, out var raw) ||
+                !values.Set(propertyName, raw, tracker is not null && variantProperties.Contains(propertyName), reassert))
+            {
+                values.Release(propertyName);
+            }
+        }
 
-        // Relative metrics (em / line-height multipliers) resolve against the class-list font size,
-        // falling back to the element's current FontSize.
-        var effectiveFontSize = hasFontSize ? fontSize : GetCurrentFontSize(element);
+        private void UpdateParts(Dictionary<string, object> baseValues, Dictionary<string, object> current, Conditions active, bool reassert)
+        {
+            if (tracker is null || element is not TemplatedControl control)
+            {
+                parts?.Dispose();
+                parts = null;
+                return;
+            }
 
-        Span<PendingUtility> pendingUtilities =
+            parts ??= new TemplateParts(control, () => Update(UpdateReason.SurroundingsChanged));
+
+            var changedByVariant = new Dictionary<string, object>(StringComparer.Ordinal);
+
+            foreach (var propertyName in ThemedPartProperties)
+            {
+                var isChanged =
+                    tokens.Any(token =>
+                        token.Conditions != Conditions.None &&
+                        (token.Conditions & ~active) == 0 &&
+                        propertiesByVariantClass[token.Raw].Contains(propertyName)) ||
+                    !IsSameValue(baseValues.GetValueOrDefault(propertyName), current.GetValueOrDefault(propertyName));
+
+                if (isChanged && values.ValueOf(propertyName) is { } value)
+                {
+                    changedByVariant[propertyName] = value;
+                }
+            }
+
+            parts.Apply(changedByVariant, reassert);
+        }
+    }
+
+    /// <summary>
+    /// Properties that themes set on a template part instead of leaving them to the control.
+    /// </summary>
+    private static readonly string[] ThemedPartProperties =
+        ["Background", "Foreground", "BorderBrush", "BorderThickness", "CornerRadius", "BoxShadow"];
+
+    /// <summary>
+    /// Repeats what a variant changes on the parts that draw a control. Built-in themes set these properties on the part
+    /// itself for :pointerover, :pressed or :focus (FluentTheme gives a focused TextBox a 2px PART_BorderElement), which
+    /// hides the value of the control.
+    /// </summary>
+    private sealed class TemplateParts : IDisposable
+    {
+        private static readonly (string Name, Type Type)[] KnownParts =
         [
-            new(MarginMask, hasMargin, () => TrySetThickness(element, "Margin", margin), () => ClearThickness(element, "Margin")),
-            new(PaddingMask, hasPadding, () => TrySetThickness(element, "Padding", padding), () => ClearThickness(element, "Padding")),
-            new(BorderWidthMask, hasBorderWidth, () => TrySetThickness(element, "BorderThickness", borderWidth), () => ClearThickness(element, "BorderThickness")),
-            new(WidthMask, hasWidth, () => TrySetDouble(element, "Width", width), () => ClearDouble(element, "Width")),
-            new(MinWidthMask, hasMinWidth, () => TrySetDouble(element, "MinWidth", minWidth), () => ClearDouble(element, "MinWidth")),
-            new(MaxWidthMask, hasMaxWidth, () => TrySetDouble(element, "MaxWidth", maxWidth), () => ClearDouble(element, "MaxWidth")),
-            new(HeightMask, hasHeight, () => TrySetDouble(element, "Height", height), () => ClearDouble(element, "Height")),
-            new(MinHeightMask, hasMinHeight, () => TrySetDouble(element, "MinHeight", minHeight), () => ClearDouble(element, "MinHeight")),
-            new(MaxHeightMask, hasMaxHeight, () => TrySetDouble(element, "MaxHeight", maxHeight), () => ClearDouble(element, "MaxHeight")),
-            new(FontSizeMask, hasFontSize, () => TrySetDouble(element, "FontSize", fontSize), () => ClearDouble(element, "FontSize")),
-            new(BackgroundMask, backgroundDirect, () => TrySetBrush(element, "Background", background), () => ClearBrush(element, "Background")),
-            new(ForegroundMask, foregroundDirect, () => TrySetBrush(element, "Foreground", foreground), () => ClearBrush(element, "Foreground")),
-            new(BorderBrushMask, borderBrushDirect, () => TrySetBrush(element, "BorderBrush", borderBrush), () => ClearBrush(element, "BorderBrush")),
-            new(OpacityMask, opacityDirect, () => TrySetDouble(element, "Opacity", opacity), () => ClearDouble(element, "Opacity")),
-            new(BoxShadowMask, hasBoxShadow, () => TrySetBoxShadows(element, "BoxShadow", boxShadow), () => ClearBoxShadows(element, "BoxShadow")),
-            new(TextAlignmentMask, hasTextAlignment, () => TrySetTextAlignment(element, "TextAlignment", textAlignment), () => ClearTextAlignment(element, "TextAlignment")),
-            new(LetterSpacingMask, hasLetterSpacing, () => TrySetDouble(element, "LetterSpacing", letterSpacing.Resolve(effectiveFontSize)), () => ClearDouble(element, "LetterSpacing")),
-            new(LineHeightMask, hasLineHeight, () => TrySetDouble(element, "LineHeight", lineHeight.Resolve(effectiveFontSize)), () => ClearDouble(element, "LineHeight")),
-            new(CornerRadiusMask, hasCornerRadius, () => TrySetCornerRadius(element, "CornerRadius", cornerRadius), () => ClearCornerRadius(element, "CornerRadius")),
+            ("PART_ContentPresenter", typeof(ContentPresenter)),
+            ("PART_BorderElement", typeof(Border)),
         ];
 
-        foreach (var pending in pendingUtilities)
+        private readonly TemplatedControl control;
+        private readonly Action templateChanged;
+        private List<(Control Part, AppliedValues Values)>? found;
+
+        public TemplateParts(TemplatedControl control, Action templateChanged)
         {
-            if (pending.HasValue && pending.TrySet())
+            this.control = control;
+            this.templateChanged = templateChanged;
+            control.TemplateApplied += OnTemplateApplied;
+        }
+
+        public void Apply(Dictionary<string, object> changed, bool reassert)
+        {
+            if (found is null)
             {
-                newMask |= pending.Mask;
+                if (changed.Count == 0)
+                {
+                    return;
+                }
+
+                found = FindParts();
             }
-            else if ((previousMask & pending.Mask) != 0)
+
+            foreach (var (part, values) in found)
             {
-                pending.Clear();
+                foreach (var (propertyName, value) in changed)
+                {
+                    if (FindKeywordProperty(part.GetType(), propertyName) is not null)
+                    {
+                        values.Set(propertyName, value, asTrigger: true, reassert);
+                    }
+                }
+
+                foreach (var propertyName in values.Names.Where(name => !changed.ContainsKey(name)).ToArray())
+                {
+                    values.Release(propertyName);
+                }
             }
         }
 
-        element.SetValue(AppliedMaskProperty, newMask);
-
-        ApplyKeywordUtilities(element, keywordValues);
-        SyncAnimation(element, animationName, TimingFrom(transitionState));
-        SyncScrollSnap(element);
-        SyncObjectPosition(element, objectPosition);
-
-        ApplyVariantStyles(
-            element,
-            new BrushCategoryState(hasBackground && hasBackgroundVariant, background, backgroundVariants),
-            new BrushCategoryState(hasForeground && hasForegroundVariant, foreground, foregroundVariants),
-            new BrushCategoryState(hasBorderBrush && hasBorderBrushVariant, borderBrush, borderBrushVariants),
-            new OpacityCategoryState(hasOpacity && hasOpacityVariant, opacity, opacityVariants));
-    }
-
-    private static double GetCurrentFontSize(AvaloniaObject element)
-    {
-        var property = FindDoubleProperty(element.GetType(), "FontSize");
-        return property is not null && element.GetValue(property) is double size ? size : 12;
-    }
-
-    private readonly record struct PendingUtility(int Mask, bool HasValue, Func<bool> TrySet, Action Clear);
-
-    private static Thickness ApplyEdge(Thickness current, SpacingEdge edge, double value, AvaloniaObject element)
-    {
-        var isRightToLeft = element is Visual visual && Visual.GetFlowDirection(visual) == FlowDirection.RightToLeft;
-
-        return edge switch
+        public void Dispose()
         {
-            SpacingEdge.All => new Thickness(value),
-            SpacingEdge.X => new Thickness(value, current.Top, value, current.Bottom),
-            SpacingEdge.Y => new Thickness(current.Left, value, current.Right, value),
-            SpacingEdge.Top => new Thickness(current.Left, value, current.Right, current.Bottom),
-            SpacingEdge.Right => new Thickness(current.Left, current.Top, value, current.Bottom),
-            SpacingEdge.Bottom => new Thickness(current.Left, current.Top, current.Right, value),
-            SpacingEdge.Left => new Thickness(value, current.Top, current.Right, current.Bottom),
-            SpacingEdge.Start when isRightToLeft => new Thickness(current.Left, current.Top, value, current.Bottom),
-            SpacingEdge.Start => new Thickness(value, current.Top, current.Right, current.Bottom),
-            SpacingEdge.End when isRightToLeft => new Thickness(value, current.Top, current.Right, current.Bottom),
-            SpacingEdge.End => new Thickness(current.Left, current.Top, value, current.Bottom),
-            SpacingEdge.BlockStart => new Thickness(current.Left, value, current.Right, current.Bottom),
-            SpacingEdge.BlockEnd => new Thickness(current.Left, current.Top, current.Right, value),
-            _ => current,
-        };
-    }
+            control.TemplateApplied -= OnTemplateApplied;
+            Forget();
+        }
 
-    private static CornerRadius ApplyCornerRadiusEdge(CornerRadius current, CornerRadiusEdge edge, double value) => edge switch
-    {
-        CornerRadiusEdge.All => new CornerRadius(value),
-        CornerRadiusEdge.Top => new CornerRadius(value, value, current.BottomRight, current.BottomLeft),
-        CornerRadiusEdge.Right => new CornerRadius(current.TopLeft, value, value, current.BottomLeft),
-        CornerRadiusEdge.Bottom => new CornerRadius(current.TopLeft, current.TopRight, value, value),
-        CornerRadiusEdge.Left => new CornerRadius(value, current.TopRight, current.BottomRight, value),
-        CornerRadiusEdge.TopLeft => new CornerRadius(value, current.TopRight, current.BottomRight, current.BottomLeft),
-        CornerRadiusEdge.TopRight => new CornerRadius(current.TopLeft, value, current.BottomRight, current.BottomLeft),
-        CornerRadiusEdge.BottomRight => new CornerRadius(current.TopLeft, current.TopRight, value, current.BottomLeft),
-        CornerRadiusEdge.BottomLeft => new CornerRadius(current.TopLeft, current.TopRight, current.BottomRight, value),
-        _ => current,
-    };
+        private void OnTemplateApplied(object? sender, TemplateAppliedEventArgs e)
+        {
+            Forget();
+            templateChanged();
+        }
+
+        private void Forget()
+        {
+            found?.ForEach(static part => part.Values.ReleaseAll());
+            found = null;
+        }
+
+        // The exact type matters: a ScrollContentPresenter has the same name but is not what draws the control.
+        private List<(Control, AppliedValues)> FindParts() => control
+            .GetVisualDescendants()
+            .OfType<Control>()
+            .Where(part => part.TemplatedParent == control && Array.Exists(KnownParts, known => known.Name == part.Name && known.Type == part.GetType()))
+            .Select(part => (part, new AppliedValues(part)))
+            .ToList();
+    }
 }

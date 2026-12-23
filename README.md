@@ -334,7 +334,17 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 | forced-color-adjust      |             | Not applicable                                                                          |
 | screen readers (sr-only) |             | Not implemented: no Avalonia equivalent for visually hidden, screen-reader-only content |
 
-Additionally, `hover:`, `active:`, `focus:`, `focus-visible:`, `checked:`, `disabled:`, `first:`, `last:`, `odd:`, and `even:` variants are supported for the color (`bg-`, `text-`, `border-`) and `opacity-*` utilities above — see [CHANGELOG.md](CHANGELOG.md). `placeholder:text-<color>` sets PlaceholderForeground, and `selection:bg-<color>` / `selection:text-<color>` set SelectionBrush / SelectionForegroundBrush.
+### Variants
+
+Every utility above accepts these variants: `first:`, `last:`, `odd:`, `even:`, `checked:`, `hover:`, `focus:`, `focus-visible:`, `active:` and `disabled:`. When several apply and set the same thing, the later one in this list wins, as in Tailwind. Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
+
+`placeholder:text-<color>` sets PlaceholderForeground, and `selection:bg-<color>` / `selection:text-<color>` set SelectionBrush / SelectionForegroundBrush. In a stack they come last (`hover:placeholder:text-red-500`). They do not accept other utilities.
+
+Limits:
+
+- A value or binding set on the element itself wins over a variant for the same property. `Width="100"` with `hover:w-40` stays 100; write `w-25 hover:w-40` instead.
+- Themes draw some states on parts inside a control's template. Variants reach `PART_ContentPresenter` and `PART_BorderElement` (buttons, list items, text boxes), but not parts with other names, such as the box of a `CheckBox`.
+- A style added while the app is running can hide a variant's value until the element's state changes or it is attached again.
 
 ## License
 

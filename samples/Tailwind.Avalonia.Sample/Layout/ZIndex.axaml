@@ -21,7 +21,7 @@
             <docs:UtilityReferenceRow ClassName="-z-&lt;number&gt;" AxamlStyle="ZIndex: -number" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="z-(&lt;custom-property&gt;) · variants such as hover:z-10" />
+            <docs:DocsGap Text="z-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

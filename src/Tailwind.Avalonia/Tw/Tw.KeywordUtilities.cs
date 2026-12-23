@@ -20,9 +20,6 @@ public partial class Tw
     // service (such as cursors) and so cannot be built up front.
     private readonly record struct KeywordAssignment(string PropertyName, object Value);
 
-    private static readonly AttachedProperty<string[]?> AppliedKeywordPropertiesProperty =
-        AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, string[]?>("AppliedKeywordProperties");
-
     private static readonly ConcurrentDictionary<PropertyLookupKey, AvaloniaProperty?> KeywordPropertyCache = new();
 
     private static readonly Dictionary<string, KeywordAssignment[]> KeywordUtilities = CreateKeywordUtilities();
@@ -254,7 +251,7 @@ public partial class Tw
     }
 
     private static KeywordAssignment CreateBlur(string propertyName, double radius) =>
-        new(propertyName, (Func<object>)(() => new BlurEffect { Radius = radius }));
+        new(propertyName, new DeferredValue((propertyName, radius), () => new BlurEffect { Radius = radius }));
 
     private static bool TryParseKeywordUtility(string token, out KeywordAssignment[] assignments)
     {
@@ -374,69 +371,6 @@ public partial class Tw
         }
 
         return int.TryParse(value, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out zIndex);
-    }
-
-    private static void ApplyKeywordUtilities(AvaloniaObject element, Dictionary<string, object>? values)
-    {
-        var previous = element.GetValue(AppliedKeywordPropertiesProperty);
-        var applied = new List<string>();
-
-        if (values is not null)
-        {
-            foreach (var (propertyName, rawValue) in values)
-            {
-                if (!TryResolveKeywordValue(element, propertyName, rawValue, out var value))
-                {
-                    continue;
-                }
-
-                if (TryApplyGridDefinitions(element, propertyName, value))
-                {
-                    applied.Add(propertyName);
-                    continue;
-                }
-
-                var property = FindKeywordProperty(element.GetType(), propertyName);
-
-                if (property is null || !property.PropertyType.IsInstanceOfType(value))
-                {
-                    Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
-                        element,
-                        "Tw.Class could not find a compatible '{PropertyName}' property on {ElementType}; the utility was ignored.",
-                        propertyName,
-                        element.GetType());
-                    continue;
-                }
-
-                element.SetValue(property, value);
-                applied.Add(propertyName);
-            }
-        }
-
-        if (previous is not null)
-        {
-            foreach (var propertyName in previous)
-            {
-                if (applied.Contains(propertyName))
-                {
-                    continue;
-                }
-
-                if (ClearGridDefinitions(element, propertyName))
-                {
-                    continue;
-                }
-
-                var property = FindKeywordProperty(element.GetType(), propertyName);
-
-                if (property is not null)
-                {
-                    element.ClearValue(property);
-                }
-            }
-        }
-
-        element.SetValue(AppliedKeywordPropertiesProperty, applied.Count > 0 ? applied.ToArray() : null);
     }
 
     internal static bool TryResolveKeywordValue(AvaloniaObject element, string propertyName, object rawValue, out object value)
