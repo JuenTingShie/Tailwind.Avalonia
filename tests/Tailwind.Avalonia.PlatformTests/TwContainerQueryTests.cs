@@ -1,9 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -163,6 +165,41 @@ public class TwContainerQueryTests
     [InlineData("@md:enabled:p-4 @lg:p-2", 16)]
     public void The_Later_Variant_Of_Tailwind_Wins(string classes, double expected) =>
         ShowIn("@container/main", 500, classes, (_, _, inside) => Assert.Equal(new Thickness(expected), inside.Padding));
+
+    [Fact]
+    public void Popup_Content_Is_In_The_Containers_Around_Its_Owner() => HeadlessPlatformFixture.Run(() =>
+    {
+        if (!Application.Current!.Styles.OfType<FluentTheme>().Any())
+        {
+            Application.Current.Styles.Add(new FluentTheme());
+        }
+
+        var content = With<Border>("p-1 @md:p-4 @2xl:p-8");
+        var popup = new Popup { Child = content };
+        var container = With<Panel>("@container");
+        container.Width = 500;
+        container.Children.Add(popup);
+        popup.PlacementTarget = container;
+        var window = LayoutWindow.Show(container);
+        popup.IsOpen = true;
+        LayoutWindow.Settle(window);
+        Assert.Equal(new Thickness(16), content.Padding);
+        popup.IsOpen = false;
+        window.Close();
+    });
+
+    [Fact]
+    public void Container_Queries_Of_Avalonia_Find_The_Container() =>
+        ShowIn("@container/main", 300, "p-1", (window, container, inside) =>
+        {
+            var query = new ContainerQuery(static query => query.Width(StyleQueryComparisonOperator.GreaterThanOrEquals, 400), "main");
+            query.Children.Add(new Style(static selector => selector.OfType<Border>()) { Setters = { new Setter(Visual.OpacityProperty, 0.5) } });
+            window.Styles.Add(query);
+            LayoutWindow.Settle(window);
+            Assert.Equal(1, inside.Opacity);
+            Resize(window, container, 500);
+            Assert.Equal(0.5, inside.Opacity);
+        });
 
     [Fact]
     public void An_Element_Is_Not_Its_Own_Container() =>
