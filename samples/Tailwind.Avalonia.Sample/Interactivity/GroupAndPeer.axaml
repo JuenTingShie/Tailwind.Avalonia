@@ -1,0 +1,91 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.GroupAndPeer">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Group and peer"
+        Intro="Apply a utility depending on the state of another element: a parent with the class group, or an earlier sibling with the class peer."
+        Supported="group-* and peer-* work on every utility and take the same states as the variants of the element itself: first, last, odd, even, checked, focus-within, hover, focus, focus-visible, active, enabled and disabled. Give a group or peer a name, as in group/item, to tell several apart. A peer must have the same parent and come before the element that looks at it.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="group" AxamlStyle="marks an element for group-*" />
+            <docs:UtilityReferenceRow ClassName="group-hover:&lt;utility&gt;" AxamlStyle="an element around this one is hovered (also the other states)" />
+            <docs:UtilityReferenceRow ClassName="group-hover/item:&lt;utility&gt;" AxamlStyle="only looks at group/item" />
+            <docs:UtilityReferenceRow ClassName="peer" AxamlStyle="marks an element for peer-*" />
+            <docs:UtilityReferenceRow ClassName="peer-checked:&lt;utility&gt;" AxamlStyle="an earlier sibling is checked (also the other states)" />
+            <docs:UtilityReferenceRow ClassName="peer-checked/item:&lt;utility&gt;" AxamlStyle="only looks at peer/item" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="in-* · has-* · group-has-* · group-aria-* · group-data-*" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Styling based on a parent"
+            Summary="Hover anywhere on the card. The title and the text change together, because both look at the card.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="group max-w-80 p-6 rounded-lg bg-white ring-1 ring-slate-200 hover:bg-sky-700">
+                    <StackPanel Spacing="8">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="font-semibold text-slate-900 group-hover:text-white"
+                            Text="New project" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="text-sm text-wrap text-slate-600 group-hover:text-white"
+                            Text="Create a new project from a variety of starting templates." />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Named groups"
+            Summary="Hover the row to make the button at its end stand out, and hover the button to underline its text.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="group/item p-4 rounded-lg bg-slate-100 hover:bg-slate-200">
+                    <StackPanel Orientation="Horizontal" Spacing="24">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            tw:Tw.Class="text-slate-900"
+                            Text="Leslie Abbott" />
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="group/edit px-3 py-1 rounded-full opacity-50 bg-white group-hover/item:opacity-100">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="text-slate-900 group-hover/edit:underline"
+                                Text="Call" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Styling based on a sibling"
+            Summary="Check the box to show the text below it.">
+            <docs:DocsExample>
+                <StackPanel Spacing="8">
+                    <CheckBox
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="peer"
+                        Content="Send me updates" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="hidden p-4 rounded-lg bg-emerald-100 peer-checked:block">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="You get one message a week." />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
