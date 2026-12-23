@@ -1,4 +1,4 @@
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Spacing;
 
 internal static class SpacingScale
 {

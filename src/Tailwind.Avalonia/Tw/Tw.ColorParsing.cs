@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia.Media;
+using Tailwind.Avalonia.Colors;
 
 namespace Tailwind.Avalonia;
 

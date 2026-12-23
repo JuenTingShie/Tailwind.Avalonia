@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 using System.Globalization;
 
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Colors;
 
 internal static class TailwindCssColorParser
 {

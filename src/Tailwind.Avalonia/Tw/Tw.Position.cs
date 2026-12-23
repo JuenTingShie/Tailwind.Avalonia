@@ -1,3 +1,5 @@
+using Tailwind.Avalonia.Spacing;
+
 namespace Tailwind.Avalonia;
 
 public partial class Tw

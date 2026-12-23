@@ -2,8 +2,9 @@ using Avalonia.Media;
 
 using System.Text;
 using System.Text.RegularExpressions;
+using AvaloniaColors = Avalonia.Media.Colors;
 
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Colors;
 
 internal static class TailwindColorPalette
 {
@@ -24,7 +25,7 @@ internal static class TailwindColorPalette
     {
         if (string.Equals(tokenName, "transparent", StringComparison.Ordinal))
         {
-            color = Colors.Transparent;
+            color = AvaloniaColors.Transparent;
             return true;
         }
 

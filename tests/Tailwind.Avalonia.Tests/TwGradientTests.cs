@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -33,7 +34,7 @@ public class TwGradientTests
         var brush = GradientOf(border);
         Assert.Equal(3, brush.GradientStops.Count);
         Assert.Equal(0.5, brush.GradientStops[1].Offset);
-        Assert.Equal(Colors.White, brush.GradientStops[1].Color);
+        Assert.Equal(AvaloniaColors.White, brush.GradientStops[1].Color);
     }
 
     [Theory]

@@ -1,5 +1,9 @@
 using System.Globalization;
 using Avalonia.Media;
+using Tailwind.Avalonia.Borders;
+using Tailwind.Avalonia.Effects;
+using Tailwind.Avalonia.Spacing;
+using Tailwind.Avalonia.Typography;
 
 namespace Tailwind.Avalonia;
 

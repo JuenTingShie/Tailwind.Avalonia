@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Tailwind.Avalonia.Colors;
 
 using Avalonia.Media;
 using Avalonia.Styling;

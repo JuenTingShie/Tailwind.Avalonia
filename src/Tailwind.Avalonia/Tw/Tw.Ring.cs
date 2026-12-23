@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia;
 
@@ -71,7 +72,7 @@ public partial class Tw
 
         return brush is ISolidColorBrush solid
             ? Color.FromArgb((byte)Math.Round(solid.Color.A * solid.Opacity), solid.Color.R, solid.Color.G, solid.Color.B)
-            : Colors.Black;
+            : AvaloniaColors.Black;
     }
 
     private static BoxShadows ApplyRing(RingState ring, Color currentColor, bool hasShadow, BoxShadows existing)
