@@ -20,10 +20,10 @@ internal sealed class ClassList
     });
 
     /// <summary>
-    /// Variants that take any value, such as data-active, nth-3, [&amp;:hover] or min-[600px]. They work with every class.
+    /// Variants that take any value, such as data-active, nth-3, [&amp;:hover], min-[600px] or @[475px]. They work with every class.
     /// </summary>
     private static readonly Regex FreeVariant = new(
-        @"\A(?:\[.+\]|data-(?:[\w-]+|\[.+\])|nth-(?:last-)?(?:of-type-)?(?:[0-9]+|\[.+\])|(?:min|max)-\[[^\[\]]+\])\z",
+        @"\A(?:\[.+\]|data-(?:[\w-]+|\[.+\])|nth-(?:last-)?(?:of-type-)?(?:[0-9]+|\[.+\])|(?:@|@?(?:min|max)-)\[[^\[\]]+\])\z",
         RegexOptions.CultureInvariant);
 
     /// <summary>
@@ -32,10 +32,11 @@ internal sealed class ClassList
     private static readonly Regex CompoundPrefix = new(@"\A(?:not|in|has|group|peer)-", RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// The name of a group or peer, such as /item in group-hover/item. A slash inside brackets belongs to the value.
+    /// The name of a group, peer or container, such as /item in group-hover/item or @md/item. A slash inside brackets
+    /// belongs to the value.
     /// </summary>
     private static readonly Regex RelativeName = new(
-        @"(?<=\A(?:(?:not|in|has)-)*(?:group|peer)-.+)/[^/\]]+\z", RegexOptions.CultureInvariant);
+        @"(?<=\A(?:(?:not|in|has)-)*(?:(?:group|peer)-|@).+)/[^/\]]+\z", RegexOptions.CultureInvariant);
 
     private readonly Suggestion[] _classes;
 

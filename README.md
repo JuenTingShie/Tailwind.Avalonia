@@ -161,7 +161,7 @@ Avalonia has no automatic margins, so these classes set the alignment and a marg
 
 | Utility         | Implemented | Notes                                                                                                                                                                                                                                                                                                                     |
 | --------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| width           |     ✅      | Numeric scale, named sizes (`w-md`), arbitrary lengths, `auto`, `full`, fractions and percentages (`w-1/2`, `w-[50%]`), viewport sizes (`w-screen`, `w-dvw`, `w-[50vw]`). See [below](#fractions-and-viewport-sizes). `w-fit` is as wide as the content. **No equivalent:** `w-min`, `w-max`                              |
+| width           |     ✅      | Numeric scale, named sizes (`w-md`), arbitrary lengths, `auto`, `full`, fractions and percentages (`w-1/2`, `w-[50%]`), viewport sizes (`w-screen`, `w-dvw`, `w-[50vw]`), container units (`w-[50cqw]`). See [below](#fractions-and-viewport-sizes). `w-fit` is as wide as the content. **No equivalent:** `w-min`, `w-max`                              |
 | min-width       |     ✅      | Same values as width, `min-w-auto` is 0. **No equivalent:** `min-w-min`, `min-w-max`, `min-w-fit`                                                                                                                                                                                                                         |
 | max-width       |     ✅      | Same values as width, with `none` instead of `auto`. `container` fills the parent up to the largest breakpoint (640, 768, 1024, 1280 or 1536px) that fits in the window. **No equivalent:** `max-w-min`, `max-w-max`, `max-w-fit`                                                                                         |
 | height          |     ✅      | Numeric scale, arbitrary lengths, `auto`, `full`, fractions and percentages (`h-1/2`, `h-[50%]`), viewport sizes (`h-screen`, `h-dvh`, `h-[50vh]`). See [below](#fractions-and-viewport-sizes). `h-fit`, `h-min` and `h-max` are as high as the content, `h-lh` as a line of text (LineHeight, or what the font asks for) |
@@ -184,6 +184,7 @@ Both follow the layout: they are looked up again after every change of the windo
 - A percentage of a padding or margin is part of the same space. Without a limit it is 0.
 - For `left-1/2` and the other offsets it is the size of the `Canvas`, for `translate-x-1/2` the size of the element. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.
 - Sizes are rounded down to whole device pixels, so that three times `w-1/3` fits in a row.
+- `w-[50cqw]` is part of the width of the nearest `@container`, and `h-[50cqh]` of the height of the nearest `@container-size`. `cqi` and `cqb` are the same. Without a container they are part of the window.
 - The viewport is the window, also inside a popup. The large, small and dynamic viewports (`lvw`, `svw`, `dvw`) are the same in Avalonia.
 
 ### Typography
@@ -395,7 +396,7 @@ Every utility above accepts these variants, from low to high priority:
 - Position: `first:`, `last:`, `only:`, `odd:`, `even:`, `first-of-type:`, `last-of-type:`, `only-of-type:`
 - State: `visited:`, `open:`, `default:`, `checked:`, `indeterminate:`, `placeholder-shown:`, `optional:`, `required:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:`, `read-only:`, `empty:`, `focus-within:`, `hover:`, `focus:`, `focus-visible:`, `active:`, `enabled:`, `disabled:`
 - `in-*`, `has-*`, `aria-*`, `data-*`, `nth-*`, `nth-last-*`, `nth-of-type-*`, `nth-last-of-type-*`
-- Window and theme: `contrast-more:`, breakpoints (`md:`), `portrait:`, `landscape:`, `ltr:`, `rtl:`, `dark:`, `starting:`
+- Window and theme: `contrast-more:`, breakpoints (`md:`), container queries (`@md:`), `portrait:`, `landscape:`, `ltr:`, `rtl:`, `dark:`, `starting:`
 - Your own selector: `[&.is-dragging]:`
 
 Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
@@ -413,6 +414,12 @@ When several apply and set the same thing, the same one wins as in Tailwind, whe
 Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `scheme-light dark:scheme-dark` works. Its children see the theme that `scheme-*` selects.
 
 `sm:`, `md:`, `lg:`, `xl:` and `2xl:` apply from a window width of 640, 768, 1024, 1280 and 1536 up. `max-md:` applies below 768, and the others likewise. `min-[600px]:` and `max-[600px]:` take any width in `px`, `rem` or `em`. The content of a popup follows the window that the popup belongs to. Outside a window no breakpoint applies.
+
+`@container` makes an element a container: `@3xs:` to `@7xl:` on anything inside then apply from a container width of 256 to 1280 up. `@max-md:` applies below 448, and `@[475px]:`, `@min-[475px]:` and `@max-[475px]:` take any width.
+
+- The nearest container counts, or the one with the same name: `@container/main` with `@md/main:`. The padding and border of the container do not count, and no size applies outside a container.
+- `@container` sets Avalonia's `Container.Sizing` to `Width`, `@container-size` to `WidthAndHeight` and `@container-normal` to `Normal`. A name goes to `Container.Name`. A container set with these properties works too.
+- A container takes the width that it is offered, whatever is in it. Where that has no limit, such as in a horizontal `StackPanel`, no size applies until it has a `Width` or `MaxWidth`.
 
 `group-hover:` applies while an element around this one that has the class `group` is hovered, and `peer-hover:` looks at an earlier sibling with the class `peer`. Both take every variant that is about an element (`group-focus-within:`, `peer-checked:`, `group-data-active:`, `group-has-checked:`). A name tells several apart: `group/item` with `group-hover/item:`. The content of a popup or flyout belongs to the groups around the control that opens it.
 
@@ -433,8 +440,6 @@ These variants look at something else than in a browser:
 | `starting:` | the element is not loaded yet or hidden. Use it with `transition` to animate how it appears |
 | `contrast-more:` | the system asks for high contrast |
 | `[&...]:` | the element matches one selector of style classes, a control type, a name and pseudo-classes, also those of Avalonia (`[&:pointerover]:`). `group-[.active]:`, `in-[ListBox]:` and the like take one too |
-
-**Not yet:** container queries (`@md:`).
 
 **No equivalent:**
 

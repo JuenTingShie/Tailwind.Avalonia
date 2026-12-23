@@ -52,6 +52,7 @@ public partial class Tw
         /// </summary>
         private readonly Dictionary<StyledElement, ElementWatcher> _watchers;
         private readonly AppearanceWatcher? _appearance;
+        private readonly ContainerWatcher? _containers;
         private StyledElement? _themeSource;
         private Application? _application;
         private IPlatformSettings? _platform;
@@ -81,7 +82,7 @@ public partial class Tw
             _needed = needed;
             _setsTheme = setsTheme;
             _changed = changed;
-            var media = needed.Where(static condition => condition.IsMedia).Select(KindOfMedia).ToHashSet();
+            var media = needed.Where(static condition => condition.IsMedia).Select(static condition => WithoutNot(condition).Kind).ToHashSet();
             _watchesTheme = media.Contains(ConditionKind.Dark);
             _watchesViewport = media.Overlaps(
                 [ConditionKind.MinWidth, ConditionKind.MaxWidth, ConditionKind.Portrait, ConditionKind.Landscape]);
@@ -93,6 +94,14 @@ public partial class Tw
             if (_watchesTheme && setsTheme)
             {
                 element.PropertyChanged += OnPropertyChanged;
+            }
+
+            var containers = needed.Where(static condition => condition.IsMedia).Select(WithoutNot).Where(static condition => condition.IsAboutContainer).ToArray();
+
+            if (containers.Length > 0)
+            {
+                _containers = new ContainerWatcher(element, containers.Select(static condition => condition.Marker), Refresh);
+                element.AttachedToLogicalTree += OnContainersChanged;
             }
 
             if (_watchesViewport)
@@ -139,6 +148,8 @@ public partial class Tw
             }
 
             _appearance?.Dispose();
+            _containers?.Dispose();
+            _element.AttachedToLogicalTree -= OnContainersChanged;
             _element.PropertyChanged -= OnPropertyChanged;
             _element.AttachedToLogicalTree -= OnAttachedToLogicalTree;
             _element.DetachedFromLogicalTree -= OnDetachedFromLogicalTree;
@@ -166,8 +177,15 @@ public partial class Tw
             }
         }
 
-        private static ConditionKind KindOfMedia(Condition condition) =>
-            condition.Kind == ConditionKind.Not ? KindOfMedia(condition.Inner!) : condition.Kind;
+        private static Condition WithoutNot(Condition condition) =>
+            condition.Kind == ConditionKind.Not ? WithoutNot(condition.Inner!) : condition;
+
+        // As for the viewport, an element that comes into a container of a known size does not animate.
+        private void OnContainersChanged(object? sender, LogicalTreeAttachmentEventArgs e)
+        {
+            _containers!.Reset();
+            Refresh();
+        }
 
         // This comes before the element is in the visual tree, where transitions start to run. An element that enters a
         // wide window must not animate there from its narrow look.
@@ -257,14 +275,16 @@ public partial class Tw
 
         private bool IsHighContrast() => _platform?.GetColorValues().ContrastPreference == ColorContrastPreference.High;
 
-        private void Refresh()
+        private void Refresh() => Refresh(isReset: false);
+
+        private void Refresh(bool isReset)
         {
             var active = Evaluate();
 
             if (!active.SetEquals(Active))
             {
                 // Going back to the look before the first appearance is not a change to show.
-                var isReset = active.Any(static condition => condition.Kind == ConditionKind.Starting) &&
+                isReset |= active.Any(static condition => condition.Kind == ConditionKind.Starting) &&
                     !Active.Any(static condition => condition.Kind == ConditionKind.Starting);
                 Active = active;
                 _changed(isReset);
@@ -278,9 +298,10 @@ public partial class Tw
             { Kind: ConditionKind.Children or ConditionKind.Descendants } => true,
             { IsMedia: false } => _watchers[condition.Source ?? _element].Holds(condition),
 
-            // Without a window there is no size that could be too small.
-            { Kind: ConditionKind.Not } => (!_watchesViewport || _viewportSize is not null || !IsAboutViewport(condition.Inner!)) &&
-                !Holds(condition.Inner!),
+            // Without a window or container there is no size that could be too small.
+            { Kind: ConditionKind.Not } => IsKnown(WithoutNot(condition)) && !Holds(condition.Inner!),
+            { Kind: ConditionKind.ContainerMaxWidth } => _containers!.WidthOf(condition.Marker) < condition.Width,
+            { Kind: ConditionKind.ContainerMinWidth } => _containers!.WidthOf(condition.Marker) >= condition.Width,
             { Kind: ConditionKind.MaxWidth } => _viewportSize?.Width < condition.Width,
             { Kind: ConditionKind.MinWidth } => _viewportSize?.Width >= condition.Width,
             { Kind: ConditionKind.Portrait } => _viewportSize is { } size && size.Height >= size.Width,
@@ -290,8 +311,12 @@ public partial class Tw
             _ => IsDark(),
         };
 
-        private static bool IsAboutViewport(Condition condition) => KindOfMedia(condition)
-            is ConditionKind.MaxWidth or ConditionKind.MinWidth or ConditionKind.Portrait or ConditionKind.Landscape;
+        private bool IsKnown(Condition condition) => condition.Kind switch
+        {
+            ConditionKind.MaxWidth or ConditionKind.MinWidth or ConditionKind.Portrait or ConditionKind.Landscape => _viewportSize is not null,
+            ConditionKind.ContainerMaxWidth or ConditionKind.ContainerMinWidth => _containers!.WidthOf(condition.Marker) is not null,
+            _ => true,
+        };
     }
 
     /// <summary>

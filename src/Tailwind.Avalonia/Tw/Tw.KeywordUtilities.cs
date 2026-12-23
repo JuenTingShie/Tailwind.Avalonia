@@ -401,6 +401,11 @@ public partial class Tw
             return true;
         }
 
+        if (TryParseContainerUtility(token, out assignments))
+        {
+            return true;
+        }
+
         // line-clamp-<n> limits the visible lines and ends the last one with an ellipsis; line-clamp-none removes the limit.
         if (token.StartsWith("line-clamp-", StringComparison.Ordinal))
         {
@@ -496,6 +501,8 @@ public partial class Tw
             "Flex.Basis" => Flex.BasisProperty,
             "Flex.Order" => Flex.OrderProperty,
             FlexAlignSelf => Flex.AlignSelfProperty,
+            ContainerSizingName => Container.SizingProperty,
+            ContainerNameName => Container.NameProperty,
             GridColumn => Grid.ColumnProperty,
             GridRow => Grid.RowProperty,
             GridColumnSpan => Grid.ColumnSpanProperty,
