@@ -1,0 +1,75 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.DarkMode">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Dark mode"
+        Intro="Prefix any utility with dark: to apply it only while the element is in a dark theme."
+        Supported="dark: works on every utility and follows the element&#x27;s ActualThemeVariant. That covers RequestedThemeVariant on the Application, a Window or a ThemeVariantScope, and the system theme when the application uses Default. Custom theme variants that inherit from Dark count as dark.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="dark:&lt;utility&gt;" AxamlStyle="ActualThemeVariant: Dark" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Switching the theme"
+            Summary="The button changes RequestedThemeVariant of the scope around the card. With transition, the colors fade.">
+            <docs:DocsExample>
+                <StackPanel Spacing="16">
+                    <ToggleButton
+                        x:Name="ThemeToggle"
+                        Content="Dark theme"
+                        IsCheckedChanged="OnThemeToggled" />
+                    <ThemeVariantScope x:Name="PreviewScope" RequestedThemeVariant="Light">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            HorizontalAlignment="Left"
+                            tw:Tw.Class="transition duration-300 max-w-80 p-6 rounded-lg ring-1 ring-gray-300 bg-white dark:bg-gray-800 dark:ring-gray-600">
+                            <StackPanel Spacing="8">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="font-medium text-gray-900 dark:text-white"
+                                    Text="Writes upside-down" />
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="text-sm text-wrap text-gray-500 dark:text-gray-400"
+                                    Text="The pen can be used in any orientation, including upside-down." />
+                            </StackPanel>
+                        </Border>
+                    </ThemeVariantScope>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="With other variants"
+            Summary="Both cards carry the same classes. dark: comes after the other variants, so dark:bg-slate-800 also wins over hover:bg-sky-100. Stack dark:hover: to give the dark theme its own hover color.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <ThemeVariantScope RequestedThemeVariant="Light">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="p-6 rounded-lg bg-white hover:bg-sky-100 dark:bg-slate-800 dark:hover:bg-sky-900">
+                            <TextBlock tw:Tw.Class="text-slate-900 dark:text-white" Text="Light, hover me" />
+                        </Border>
+                    </ThemeVariantScope>
+                    <ThemeVariantScope RequestedThemeVariant="Dark">
+                        <Border tw:Tw.Class="p-6 rounded-lg bg-white hover:bg-sky-100 dark:bg-slate-800 dark:hover:bg-sky-900">
+                            <TextBlock tw:Tw.Class="text-slate-900 dark:text-white" Text="Dark, hover me" />
+                        </Border>
+                    </ThemeVariantScope>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Together with scheme-*"
+            Summary="Where a class changes the theme.">
+            <docs:DocsNote
+                Title="dark: on the same element"
+                Body="Next to a scheme-* class, dark: looks at the theme around the element, so scheme-light dark:scheme-dark follows it. Children see the theme that scheme-* selects." />
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -8,14 +8,14 @@
         Section="Interactivity"
         Title="Color scheme"
         Intro="Utilities for choosing the light or dark theme of a subtree. scheme-* sets RequestedThemeVariant."
-        Supported="scheme-light, scheme-dark and scheme-normal set RequestedThemeVariant on the element that carries them, which is meaningful on ThemeVariantScope (and Window). Everything inside renders with that theme variant. Core Avalonia theming, available on every platform.">
+        Supported="scheme-light, scheme-dark and scheme-normal set RequestedThemeVariant on the element that carries them, which is meaningful on ThemeVariantScope (and Window). Everything inside renders with that theme variant, and dark: classes inside follow it. On the element itself, dark: looks at the surrounding theme, so scheme-light dark:scheme-dark works. Core Avalonia theming, available on every platform.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="scheme-light" AxamlStyle="RequestedThemeVariant: Light" />
             <docs:UtilityReferenceRow ClassName="scheme-dark" AxamlStyle="RequestedThemeVariant: Dark" />
             <docs:UtilityReferenceRow ClassName="scheme-normal" AxamlStyle="RequestedThemeVariant: Default" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="dark: variant · scheme-light-dark" />
+            <docs:DocsGap Text="scheme-light-dark" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

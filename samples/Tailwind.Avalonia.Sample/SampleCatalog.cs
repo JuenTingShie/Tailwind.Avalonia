@@ -54,6 +54,7 @@ internal static class SampleCatalog
         Page("Interactivity", "Pseudo-class variants",     static () => new Interactivity.PseudoClassVariants()),
         Page("Interactivity", "More variants",             static () => new Interactivity.MoreVariants()),
         Page("Interactivity", "Structural variants",       static () => new Interactivity.StructuralVariants()),
+        Page("Interactivity", "Dark mode",                 static () => new Interactivity.DarkMode()),
         Page("Interactivity", "Cursor",                    static () => new Interactivity.Cursor()),
         Page("Interactivity", "Pointer events",            static () => new Interactivity.PointerEvents()),
         Page("Interactivity", "Caret and selection color", static () => new Interactivity.CaretSelectionColor()),
