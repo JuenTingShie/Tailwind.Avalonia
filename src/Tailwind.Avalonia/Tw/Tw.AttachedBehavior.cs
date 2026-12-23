@@ -7,11 +7,6 @@ public partial class Tw
 {
     private static void HandleClassChanged(AvaloniaObject element, AvaloniaPropertyChangedEventArgs args)
     {
-        if (element is Visual visual)
-        {
-            EnsureAttachHandlerRegistered(visual);
-        }
-
         UpdateMarkers(element);
         ApplyClasses(element);
     }
@@ -51,7 +46,7 @@ public partial class Tw
             return;
         }
 
-        var tokens = ParseClassList(GetClass(visual));
+        var tokens = state.Tokens;
 
         // Styles that were applied on attach have the same priority as a variant's values and win when they come later.
         if (ContainsLogicalUtilities(tokens) || (isAttaching && (state.HasVariants || NeedsSelfAlignmentUpdate(visual, tokens) || tokens.Any(AlignsInParent))))

@@ -44,6 +44,26 @@ public class ClassListTests
     [InlineData("min-[600px]")]
     [InlineData("group-hover")]
     [InlineData("peer-checked/item")]
+    [InlineData("data-active")]
+    [InlineData("data-[size=large]")]
+    [InlineData("nth-3")]
+    [InlineData("nth-last-of-type-[2n+1]")]
+    [InlineData("[&:hover]")]
+    [InlineData("has-[Button]")]
+    [InlineData("has-checked")]
+    [InlineData("not-min-[600px]")]
+    [InlineData("group-data-active/item")]
+    [InlineData("group-[.active]/item")]
+    [InlineData("group-has-checked")]
+    [InlineData("group-aria-selected")]
+    [InlineData("not-group-hover/item")]
+    [InlineData("*")]
+    [InlineData("@md")]
+    [InlineData("@max-md/item")]
+    [InlineData("@[475px]")]
+    [InlineData("@min-[475px]/item")]
+    [InlineData("not-@md")]
+    [InlineData("not-@max-[475px]")]
     public void Suggest_After_State_Breakpoint_Or_Group_Offers_Classes(string variant)
     {
         var items = ClassList.Embedded.Suggest([variant, "hover"]);
@@ -55,6 +75,10 @@ public class ClassListTests
     [Theory]
     [InlineData("3xl")]
     [InlineData("hover/item")]
+    [InlineData("in-md")]
+    [InlineData("@foo")]
+    [InlineData("nth-odd")]
+    [InlineData("group-has-print")]
     [InlineData("placeholder", "hover")]
     public void Suggest_After_Invalid_Variants_Offers_Nothing(params string[] variants) =>
         Assert.Empty(ClassList.Embedded.Suggest(variants));
