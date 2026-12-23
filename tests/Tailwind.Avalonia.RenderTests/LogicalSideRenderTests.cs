@@ -127,6 +127,29 @@ public class LogicalSideRenderTests
     });
 
     [Theory]
+    [MemberData(nameof(Directions))]
+    public void Divider_Is_On_The_Side_Of_The_Text_Direction(FlowDirection parent, FlowDirection own, bool isStartOnRight) =>
+        RenderPlatformFixture.Run(() =>
+        {
+            // Both children cover the whole panel. The last one gets no divider and draws nothing.
+            RenderedFrame Divided(string classes, string childClasses)
+            {
+                var panel = Host(Box(childClasses, own), parent);
+                panel.Children.Add(new Border());
+                Tw.SetClass(panel, "divide-[#ff0000] " + classes);
+                return RenderPlatformFixture.Render(new Panel { Children = { panel } }, WindowWidth, WindowHeight);
+            }
+
+            var (start, end) = isStartOnRight ? ("lime", "red") : ("red", "lime");
+            AssertSides(Divided("divide-x-[20px]", ""), end, start);
+            AssertSides(Divided("divide-x-[20px] divide-x-reverse", ""), start, end);
+
+            // The child's own class replaces the divider on that side only.
+            AssertSides(Divided("divide-x-[20px]", "border-e-0"), "lime", "lime");
+            AssertSides(Divided("divide-x-[20px]", "border-s-[20px]"), "red", "red");
+        });
+
+    [Theory]
     [InlineData(null)]
     [InlineData(Ltr)]
     [InlineData(Rtl)]
