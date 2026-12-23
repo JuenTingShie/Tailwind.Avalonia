@@ -7,17 +7,27 @@
     <docs:DocsPage
         Section="Interactivity"
         Title="Structural variants"
-        Intro="first:, last:, odd: and even: apply a utility depending on the element&#x27;s position among its siblings. They follow the element when siblings are added, moved or removed."
-        Supported="first:, last:, odd: and even: work with every utility. They match once the element has a parent, count from 1 like CSS, and can be stacked with hover: etc. They also work in virtualized lists and on every platform."
-        GapsBody="These structural variants are not implemented yet.">
+        Intro="Apply a utility depending on the element&#x27;s position among its siblings, or on whether it has any content. They follow the element when siblings are added, moved or removed."
+        Supported="first:, last:, only:, odd:, even:, nth-*, nth-last-*, the forms that end in of-type, and empty: work with every utility. nth-[2n+1] takes the same positions as :nth-child() in CSS. The of-type variants only count siblings of the same control type. Positions match once the element has a parent, count from 1 like CSS, and can be stacked with hover: etc. They also work in virtualized lists and on every platform."
+        GapsBody="A selector inside nth-* is not supported.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="first:&lt;utility&gt;" AxamlStyle=":nth-child(1)" />
             <docs:UtilityReferenceRow ClassName="last:&lt;utility&gt;" AxamlStyle=":nth-last-child(1)" />
             <docs:UtilityReferenceRow ClassName="odd:&lt;utility&gt;" AxamlStyle=":nth-child(2n+1)" />
             <docs:UtilityReferenceRow ClassName="even:&lt;utility&gt;" AxamlStyle=":nth-child(2n)" />
+            <docs:UtilityReferenceRow ClassName="only:&lt;utility&gt;" AxamlStyle="no other siblings" />
+            <docs:UtilityReferenceRow ClassName="nth-&lt;n&gt;:&lt;utility&gt;" AxamlStyle=":nth-child(n)" />
+            <docs:UtilityReferenceRow ClassName="nth-[2n+1]:&lt;utility&gt;" AxamlStyle=":nth-child(2n+1)" />
+            <docs:UtilityReferenceRow ClassName="nth-last-&lt;n&gt;:&lt;utility&gt;" AxamlStyle=":nth-last-child(n)" />
+            <docs:UtilityReferenceRow ClassName="first-of-type:&lt;utility&gt;" AxamlStyle="first of its control type" />
+            <docs:UtilityReferenceRow ClassName="last-of-type:&lt;utility&gt;" AxamlStyle="last of its control type" />
+            <docs:UtilityReferenceRow ClassName="only-of-type:&lt;utility&gt;" AxamlStyle="the only one of its control type" />
+            <docs:UtilityReferenceRow ClassName="nth-of-type-&lt;n&gt;:&lt;utility&gt;" AxamlStyle="n-th of its control type" />
+            <docs:UtilityReferenceRow ClassName="nth-last-of-type-&lt;n&gt;:&lt;utility&gt;" AxamlStyle="n-th of its control type from the end" />
+            <docs:UtilityReferenceRow ClassName="empty:&lt;utility&gt;" AxamlStyle="no children, Content, Text or items" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="only: · nth-* · first-of-type:" />
+            <docs:DocsGap Text="nth-[2n+1_of_li]:" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -30,6 +40,35 @@
                     <ContentControl CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 3" /></ContentControl>
                     <ContentControl CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 4" /></ContentControl>
                     <ContentControl CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 5" /></ContentControl>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Any position"
+            Summary="The third box is blue, every second one is round and the last one is amber.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="1" /></Border>
+                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="2" /></Border>
+                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="3" /></Border>
+                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="4" /></Border>
+                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="5" /></Border>
+                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="6" /></Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Only and empty"
+            Summary="The first row has one box and the second has two. A box without content is hidden.">
+            <docs:DocsExample>
+                <StackPanel Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden"><TextBlock tw:Tw.Class="text-slate-900" Text="alone" /></Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden"><TextBlock tw:Tw.Class="text-slate-900" Text="with an empty one" /></Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden" />
+                    </StackPanel>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
