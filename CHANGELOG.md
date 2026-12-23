@@ -15,6 +15,7 @@ All notable changes to this project are documented in this file.
 - Stacked variants: `hover:focus:bg-sky-500`, `checked:hover:font-bold`, `hover:placeholder:text-red-500`.
 - `dark:` on every utility, also stacked (`dark:hover:bg-slate-700`). It follows the element's actual theme variant: the application, window or `ThemeVariantScope`, or the system theme.
 - `focus:border-<number>`, `focus:rounded-*` and similar reach the template parts that FluentTheme styles itself, such as the border of a focused `TextBox`.
+- The `mauve`, `olive`, `mist` and `taupe` color families that Tailwind added in v4.2, in every shade from 50 to 950 (`bg-mauve-500`, `text-taupe-200`).
 
 ### Changed
 
