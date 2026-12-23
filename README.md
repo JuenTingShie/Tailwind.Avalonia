@@ -453,7 +453,7 @@ Not supported: selectors about other elements (`[&_p]:`), `nth-[2n+1_of_li]:`, c
 Limits:
 
 - A value or binding set on the element itself wins over a variant for the same property. `Width="100"` with `hover:w-40` stays 100; write `w-25 hover:w-40` instead. Unlike in CSS, this also goes for `hover:w-40!`.
-- Themes draw some states on parts inside a control's template. Variants reach `PART_ContentPresenter` and `PART_BorderElement` (buttons, list items, text boxes), but not parts with other names, such as the box of a `CheckBox`. The theme keeps its own hover and pressed look on those parts next to classes without a state variant, unless they are important (`bg-sky-600!`).
+- Themes draw some states on parts inside a control's template. Variants reach `PART_ContentPresenter` and `PART_BorderElement` (buttons, list items, text boxes), but not parts with other names, such as the box of a `CheckBox`. The theme keeps its own hover and pressed look on those parts next to classes without a state variant, unless they are important (`bg-sky-600!`). `transition-*` animates what the classes change there, but not that look of the theme.
 - A style added while the app is running can hide a variant's value until the element's state changes or it is attached again.
 - A window that changes its own width with a breakpoint (`md:w-[500px]` on the `Window`) can keep switching back and forth.
 
