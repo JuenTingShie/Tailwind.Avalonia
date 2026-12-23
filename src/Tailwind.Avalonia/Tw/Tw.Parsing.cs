@@ -133,6 +133,7 @@ public partial class Tw
 
             var isSize = descriptor.Target is SizingTarget.Width or SizingTarget.Height or SizingTarget.Size;
             var isMax = descriptor.Target is SizingTarget.MaxWidth or SizingTarget.MaxHeight;
+            var isWidth = descriptor.Target is SizingTarget.Width or SizingTarget.MinWidth or SizingTarget.MaxWidth;
 
             // auto clears an explicit size, full stretches to the parent, none lifts a maximum.
             if (isSize && scaleToken == "auto")
@@ -158,6 +159,13 @@ public partial class Tw
             if (isMax && scaleToken == "none")
             {
                 utility = new SizingUtility(descriptor.Target, double.PositiveInfinity);
+                return true;
+            }
+
+            // The container scale (w-md, max-w-7xl) is for widths only: Tailwind has no h-md or size-md.
+            if (isWidth && ContainerScale.TryGetValue(scaleToken, out var containerPixels))
+            {
+                utility = new SizingUtility(descriptor.Target, containerPixels);
                 return true;
             }
 
