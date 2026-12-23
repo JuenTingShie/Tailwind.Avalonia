@@ -35,6 +35,33 @@ public class TwSelfAlignmentTests
         Assert.Equal(VerticalAlignment.Bottom, border.VerticalAlignment);
     }
 
+    [Theory]
+    [InlineData("place-self-end self-auto", HorizontalAlignment.Right, VerticalAlignment.Stretch)]
+    [InlineData("place-self-end justify-self-auto", HorizontalAlignment.Stretch, VerticalAlignment.Bottom)]
+    [InlineData("place-self-end place-self-auto", HorizontalAlignment.Stretch, VerticalAlignment.Stretch)]
+    [InlineData("self-auto self-end", HorizontalAlignment.Stretch, VerticalAlignment.Bottom)]
+    public void Auto_Takes_The_Alignment_Back(string classes, HorizontalAlignment horizontal, VerticalAlignment vertical)
+    {
+        var border = new Border();
+
+        Tw.SetClass(border, classes);
+
+        Assert.Equal((horizontal, vertical), (border.HorizontalAlignment, border.VerticalAlignment));
+    }
+
+    [Fact]
+    public void Auto_Leaves_The_Alignment_Of_A_Flex_Item_To_The_Panel()
+    {
+        var item = new Border();
+        _ = new FlexPanel { Children = { item } };
+
+        Tw.SetClass(item, "self-center self-auto");
+        Assert.Null(Flex.GetAlignSelf(item));
+
+        Tw.SetClass(item, "place-self-center justify-self-auto");
+        Assert.Equal(FlexAlignItems.Center, Flex.GetAlignSelf(item));
+    }
+
     [Fact]
     public void SetClass_PlaceSelf_Aligns_Both_Axes()
     {

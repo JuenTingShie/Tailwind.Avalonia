@@ -8,7 +8,7 @@
         Section="Sizing"
         Title="Height"
         Intro="Utilities for controlling an element's height, minimum height, and maximum height. The numeric spacing scale, fractions, viewport sizes and bracket arbitrary values map onto Avalonia's Height, MinHeight, and MaxHeight."
-        Supported="h-&lt;number&gt;, min-h-&lt;number&gt;, and max-h-&lt;number&gt; map the numeric spacing scale onto Height, MinHeight, and MaxHeight, as do bracket arbitrary values like h-[60px], min-h-[8rem], and max-h-[5em]. Fractions and percentages (h-1/2, h-[50%]) are part of the height the parent offers, viewport sizes (h-screen, h-dvh, h-[20vh]) of the window; both are kept up to date. dvh, lvh and svh are the same in Avalonia. Responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
+        Supported="h-&lt;number&gt;, min-h-&lt;number&gt;, and max-h-&lt;number&gt; map the numeric spacing scale onto Height, MinHeight, and MaxHeight, as do bracket arbitrary values like h-[60px], min-h-[8rem], and max-h-[5em]. Fractions and percentages (h-1/2, h-[50%]) are part of the height the parent offers, viewport sizes (h-screen, h-dvh, h-[20vh]) of the window; both are kept up to date. dvh, lvh and svh are the same in Avalonia. h-lh, min-h-lh and max-h-lh are the height of a line of text: the LineHeight, or what the font asks for. Responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
         CollapsedRowCount="4"
         GapsTitle="Official rows outside the current parser surface"
         GapsBody="">
@@ -28,9 +28,11 @@
             <docs:UtilityReferenceRow ClassName="block-&lt;number&gt;" AxamlStyle="Height (alias of h-)" />
             <docs:UtilityReferenceRow ClassName="min-block-&lt;number&gt;" AxamlStyle="MinHeight" />
             <docs:UtilityReferenceRow ClassName="max-block-&lt;number&gt;" AxamlStyle="MaxHeight" />
+            <docs:UtilityReferenceRow ClassName="h-lh" AxamlStyle="Height: one line of text (also min-h-, max-h-)" />
+            <docs:UtilityReferenceRow ClassName="min-h-auto" AxamlStyle="MinHeight: 0" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="keywords and resets" Text="min-h-auto" />
+            <docs:DocsGap Title="content sizes" Text="min-h-fit · max-h-fit" />
             <docs:DocsGap Title="custom properties and breakpoints" Text="h-(&lt;custom-property&gt;) · md:h-full · md:min-h-0 · md:max-h-96" />
         </docs:DocsPage.Gaps>
 
@@ -290,6 +292,17 @@
                     HorizontalAlignment="Left">
                     <docs:DocsChip OnColor="True" Text="h-[20vh]" />
                 </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Matching the line height"
+            Summary="The bar is as high as a line of the text next to it, because both inherit the same line height.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" Spacing="8" TextBlock.LineHeight="28">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-lh w-2 self-start bg-sky-500" />
+                    <TextBlock Text="The first line&#x0a;and the second" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>
