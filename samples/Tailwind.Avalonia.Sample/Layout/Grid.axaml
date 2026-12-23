@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Grid"
         Intro="Utilities for placing children in a Grid. grid-cols-N and grid-rows-N create equal star tracks, while col-start, row-start, col-span and row-span set the attached Grid properties (1-based like CSS)."
-        Supported="grid-cols-N and grid-rows-N replace the Grid ColumnDefinitions or RowDefinitions with N star tracks; other elements ignore them. col-start/row-start/col-span/row-span set Grid.Column, Grid.Row, Grid.ColumnSpan and Grid.RowSpan on any child. Removing a class restores the default. These are core Avalonia properties and work on desktop, Browser and mobile.">
+        Supported="grid-cols-N and grid-rows-N replace the Grid ColumnDefinitions or RowDefinitions with N star tracks; other elements ignore them. col-start/row-start/col-span/row-span set Grid.Column, Grid.Row, Grid.ColumnSpan and Grid.RowSpan on any child. Removing a class restores the definitions the Grid had before. These are core Avalonia properties and work on desktop, Browser and mobile.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="grid-cols-&lt;n&gt;" AxamlStyle="Grid.ColumnDefinitions: n star columns" />
             <docs:UtilityReferenceRow ClassName="grid-rows-&lt;n&gt;" AxamlStyle="Grid.RowDefinitions: n star rows" />
@@ -20,7 +20,7 @@
             <docs:UtilityReferenceRow ClassName="row-span-full" AxamlStyle="Grid.RowSpan: all rows" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="grid-cols-[...] · grid-flow-* · auto-cols-* · order-*" />
+            <docs:DocsGap Text="grid-cols-[...] · grid-flow-* · auto-cols-*" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

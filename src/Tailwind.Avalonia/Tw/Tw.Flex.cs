@@ -54,7 +54,40 @@ public partial class Tw
 
         public int? Order { get; set; }
 
-        public bool HasValues => Shorthand is not null || Grow is not null || Shrink is not null || Basis is not null || Order is not null;
+        private FlexItemState? Earlier { get; set; }
+
+        private double? EffectiveGrow => Grow ?? Shorthand?.Grow ?? Earlier?.EffectiveGrow;
+
+        private double? EffectiveShrink => Shrink ?? Shorthand?.Shrink ?? Earlier?.EffectiveShrink;
+
+        private FlexBasis? EffectiveBasis => Basis ?? Shorthand?.Basis ?? Earlier?.EffectiveBasis;
+
+        /// <summary>
+        /// Starts a new variant layer. Its shorthand also replaces the longhands set so far.
+        /// </summary>
+        public void BeginLayer()
+        {
+            Earlier = new FlexItemState { Shorthand = Shorthand, Grow = Grow, Shrink = Shrink, Basis = Basis, Earlier = Earlier };
+            Shorthand = null;
+            Grow = Shrink = null;
+            Basis = null;
+        }
+
+        public void AddValues(Dictionary<string, object> values)
+        {
+            Add("Flex.Grow", EffectiveGrow);
+            Add("Flex.Shrink", EffectiveShrink);
+            Add("Flex.Basis", EffectiveBasis);
+            Add("Flex.Order", Order);
+
+            void Add(string propertyName, object? value)
+            {
+                if (value is not null)
+                {
+                    values[propertyName] = value;
+                }
+            }
+        }
     }
 
     private static bool TryApplyFlexItemToken(string token, FlexItemState state)
@@ -101,29 +134,6 @@ public partial class Tw
         }
 
         return false;
-    }
-
-    private static void AddFlexItemValues(FlexItemState state, Dictionary<string, object> values)
-    {
-        if ((state.Grow ?? state.Shorthand?.Grow) is { } grow)
-        {
-            values["Flex.Grow"] = grow;
-        }
-
-        if ((state.Shrink ?? state.Shorthand?.Shrink) is { } shrink)
-        {
-            values["Flex.Shrink"] = shrink;
-        }
-
-        if ((state.Basis ?? state.Shorthand?.Basis) is { } basis)
-        {
-            values["Flex.Basis"] = basis;
-        }
-
-        if (state.Order is { } order)
-        {
-            values["Flex.Order"] = order;
-        }
     }
 
     // flex-<number>, flex-<fraction>, flex-auto, flex-initial, flex-none and flex-[<value>].
@@ -357,9 +367,9 @@ public partial class Tw
 
     // The parent is not known yet when XAML sets the class, so self-alignment is resolved again on attach when the
     // element entered or left a FlexPanel.
-    private static bool NeedsSelfAlignmentUpdate(Visual visual, string[] tokens)
+    private static bool NeedsSelfAlignmentUpdate(Visual visual, ClassToken[] tokens)
     {
-        var appliedAsFlexItem = visual.GetValue(AppliedKeywordPropertiesProperty)?.Contains(FlexAlignSelf) == true;
-        return (IsFlexItem(visual) || appliedAsFlexItem) && tokens.Any(IsSelfAlignmentToken);
+        var appliedAsFlexItem = visual.GetValue(ElementStateProperty)?.HasApplied(FlexAlignSelf) == true;
+        return (IsFlexItem(visual) || appliedAsFlexItem) && tokens.Any(static token => IsSelfAlignmentToken(token.Utility));
     }
 }

@@ -7,15 +7,15 @@
     <docs:DocsPage
         Section="Interactivity"
         Title="More variants"
-        Intro="State variants that apply a color or opacity utility only while the control is in that state. They select on Avalonia&#x27;s :disabled, :checked and :focus-visible pseudo-classes."
-        Supported="disabled:, checked: and focus-visible: work like hover:, active: and focus: and accept the same utilities: background, text and border colors and opacity. disabled: follows IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. When several states are active at once the later one in the list disabled, checked, focus-visible, focus, pressed, hover wins, so disabled beats hover. Other utilities, such as padding, are ignored in a variant with a warning. The variants are pseudo-class Styles, so they work on every target.">
+        Intro="State variants that apply a utility only while the control is in that state. They select on Avalonia&#x27;s :disabled, :checked and :focus-visible pseudo-classes."
+        Supported="disabled:, checked: and focus-visible: work like hover:, active: and focus: and accept every utility. disabled: follows IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. When several states hold at once and set the same thing, the later one in Tailwind&#x27;s order wins: first, last, odd, even, checked, hover, focus, focus-visible, active, disabled. They work on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="disabled:&lt;utility&gt;" AxamlStyle=":disabled" />
             <docs:UtilityReferenceRow ClassName="checked:&lt;utility&gt;" AxamlStyle=":checked" />
             <docs:UtilityReferenceRow ClassName="focus-visible:&lt;utility&gt;" AxamlStyle=":focus-visible" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="dark: · group-hover: · aria-* · variants on non-color utilities" />
+            <docs:DocsGap Text="dark: · group-hover: · aria-*" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -43,6 +43,18 @@
                         Content="focus-visible: press Tab to focus"
                         tw:Tw.Class="bg-slate-600 text-white focus-visible:bg-amber-600" />
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Stacked variants"
+            Summary="Put several variants in front of one utility to require all of their states. The second color only appears while the checked button is hovered.">
+            <docs:DocsExample>
+                <ToggleButton
+                    docs:DocsCode.Show="True"
+                    Content="click, then hover"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="bg-slate-600 text-white checked:bg-emerald-600 checked:hover:bg-emerald-800 checked:hover:font-bold" />
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>
