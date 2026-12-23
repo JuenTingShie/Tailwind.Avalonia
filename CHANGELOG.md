@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file.
 - Variants no longer add Avalonia Styles to the element.
 - Removing `grid-cols-*` / `grid-rows-*` restores the definitions the `Grid` had before instead of leaving it empty.
 - Numeric classes of the same kind replace each other (`tabular-nums proportional-nums`), as in Tailwind; the last one wins.
+- `blur-*` and `backdrop-blur-*` are now as strong as in Tailwind. They were about a third of that, because Avalonia measures the blur radius differently from CSS, so existing blurs look stronger.
 
 ### Fixed
 
