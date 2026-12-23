@@ -5,65 +5,163 @@ namespace Tailwind.Avalonia;
 public partial class Tw
 {
     /// <summary>
-    /// The states a variant can ask for. A stacked variant (hover:focus:) asks for several at once.
+    /// A state of one element, in the order in which Tailwind v4.3 registers its variants
+    /// (packages/tailwindcss/src/variants.ts).
     /// </summary>
-    /// <remarks>
-    /// The bits follow the order in which Tailwind v4.3 registers its variants (packages/tailwindcss/src/variants.ts).
-    /// Tailwind sorts rules by this mask before anything else, so comparing two values as numbers tells which one wins.
-    /// </remarks>
-    [Flags]
-    private enum Conditions
+    private enum ElementCondition
     {
-        None = 0,
-        First = 1 << 0,
-        Last = 1 << 1,
-        Odd = 1 << 2,
-        Even = 1 << 3,
-        Checked = 1 << 4,
-        Hover = 1 << 5,
-        Focus = 1 << 6,
-        FocusVisible = 1 << 7,
-        Active = 1 << 8,
-        Disabled = 1 << 9,
-        Dark = 1 << 10,
+        First,
+        Last,
+        Odd,
+        Even,
+        Checked,
+        FocusWithin,
+        Hover,
+        Focus,
+        FocusVisible,
+        Active,
+        Enabled,
+        Disabled,
     }
 
-    private const Conditions StructuralConditions = Conditions.First | Conditions.Last | Conditions.Odd | Conditions.Even;
-
-    private static readonly (string Prefix, Conditions Condition)[] VariantPrefixes =
-    [
-        ("first:", Conditions.First),
-        ("last:", Conditions.Last),
-        ("odd:", Conditions.Odd),
-        ("even:", Conditions.Even),
-        ("checked:", Conditions.Checked),
-        ("hover:", Conditions.Hover),
-        ("focus:", Conditions.Focus),
-        ("focus-visible:", Conditions.FocusVisible),
-        ("active:", Conditions.Active),
-        ("disabled:", Conditions.Disabled),
-        ("dark:", Conditions.Dark),
-    ];
-
-    private static readonly (string PseudoClass, Conditions Condition)[] PseudoClassConditions =
-    [
-        (":checked", Conditions.Checked),
-        (":pointerover", Conditions.Hover),
-        (":focus", Conditions.Focus),
-        (":focus-visible", Conditions.FocusVisible),
-        (":pressed", Conditions.Active),
-        (":disabled", Conditions.Disabled),
-    ];
-
     /// <summary>
-    /// One class: the token as written, the utility without its variants, and the states it needs.
+    /// What a variant looks at, in the order in which Tailwind registers its variants.
     /// </summary>
-    private readonly record struct ClassToken(string Raw, string Utility, Conditions Conditions);
+    private enum ConditionKind
+    {
+        Element,
+        MaxWidth,
+        MinWidth,
+        Dark,
+    }
 
     /// <summary>
-    /// Splits a class list and sorts it into layers: classes without a variant first, then by variant order. Classes
-    /// in the same layer keep the order in which they are written. Only sr-only and not-sr-only go first in theirs, as in
-    /// Tailwind, so that padding, margin and size classes add to not-sr-only wherever they are written.
+    /// One thing a variant asks for: a state of the element, a width of the window or a dark theme.
+    /// </summary>
+    private readonly record struct Condition(ConditionKind Kind, ElementCondition State = default, double Width = 0)
+        : IComparable<Condition>
+    {
+        /// <summary>
+        /// Whether this is a media query in CSS and not a pseudo-class.
+        /// </summary>
+        public bool IsMedia => Kind is ConditionKind.MaxWidth or ConditionKind.MinWidth or ConditionKind.Dark;
+
+        public int CompareTo(Condition other)
+        {
+            if (Kind != other.Kind)
+            {
+                return Kind.CompareTo(other.Kind);
+            }
+
+            // The narrower range wins: md: over sm:, and max-sm: over max-md:.
+            return Kind switch
+            {
+                ConditionKind.MaxWidth => other.Width.CompareTo(Width),
+                ConditionKind.MinWidth => Width.CompareTo(other.Width),
+                _ => State.CompareTo(other.State),
+            };
+        }
+    }
+
+    /// <summary>
+    /// The variants and the important modifier of a class. Classes in the same layer override each other in the order in
+    /// which they are written, and every class of a later layer overrides those of an earlier one.
+    /// </summary>
+    private sealed class ClassLayer : IComparable<ClassLayer>, IEquatable<ClassLayer>
+    {
+        public static readonly ClassLayer Base = new([], false);
+
+        /// <summary>
+        /// Without duplicates, and the last one of Tailwind's order first.
+        /// </summary>
+        private readonly Condition[] _conditions;
+
+        /// <summary>
+        /// The number of pseudo-classes in the selector. A media query adds nothing to it, so hover:p-8 wins over md:p-6
+        /// and dark:p-6.
+        /// </summary>
+        private readonly int _specificity;
+
+        public ClassLayer(IEnumerable<Condition> conditions, bool isImportant)
+        {
+            _conditions = conditions.Distinct().OrderDescending().ToArray();
+            _specificity = _conditions.Count(static condition => !condition.IsMedia);
+            IsImportant = isImportant;
+        }
+
+        public IReadOnlyList<Condition> Conditions => _conditions;
+
+        public bool IsImportant { get; }
+
+        public bool HoldsIn(IReadOnlySet<Condition> active) => Array.TrueForAll(_conditions, active.Contains);
+
+        /// <summary>
+        /// Orders layers as a browser orders the rules that Tailwind writes for them: by specificity, and then by their
+        /// place in the style sheet. There Tailwind compares the last variant of each rule first and the next ones when
+        /// those are the same.
+        /// </summary>
+        public int CompareTo(ClassLayer? other)
+        {
+            if (other is null)
+            {
+                return 1;
+            }
+
+            if (IsImportant != other.IsImportant)
+            {
+                return IsImportant.CompareTo(other.IsImportant);
+            }
+
+            return _specificity != other._specificity
+                ? _specificity.CompareTo(other._specificity)
+                : _conditions.AsSpan().SequenceCompareTo(other._conditions);
+        }
+
+        public bool Equals(ClassLayer? other) => CompareTo(other) == 0;
+
+        public override bool Equals(object? obj) => Equals(obj as ClassLayer);
+
+        public override int GetHashCode() => HashCode.Combine(IsImportant, _conditions.Length);
+    }
+
+    private static readonly Dictionary<string, ElementCondition> StateVariants = new(StringComparer.Ordinal)
+    {
+        ["first"] = ElementCondition.First,
+        ["last"] = ElementCondition.Last,
+        ["odd"] = ElementCondition.Odd,
+        ["even"] = ElementCondition.Even,
+        ["checked"] = ElementCondition.Checked,
+        ["focus-within"] = ElementCondition.FocusWithin,
+        ["hover"] = ElementCondition.Hover,
+        ["focus"] = ElementCondition.Focus,
+        ["focus-visible"] = ElementCondition.FocusVisible,
+        ["active"] = ElementCondition.Active,
+        ["enabled"] = ElementCondition.Enabled,
+        ["disabled"] = ElementCondition.Disabled,
+    };
+
+    /// <summary>
+    /// Tailwind's default breakpoints (40rem to 96rem) in pixels.
+    /// </summary>
+    private static readonly Dictionary<string, double> Breakpoints = new(StringComparer.Ordinal)
+    {
+        ["sm"] = 640,
+        ["md"] = 768,
+        ["lg"] = 1024,
+        ["xl"] = 1280,
+        ["2xl"] = 1536,
+    };
+
+    /// <summary>
+    /// One class: the token as written, the utility without its variants and important modifier, and the layer it is in.
+    /// </summary>
+    private readonly record struct ClassToken(string Raw, string Utility, ClassLayer Layer);
+
+    /// <summary>
+    /// Splits a class list and sorts it into layers: classes without a variant first, then by variant order, then the
+    /// important ones. Classes in the same layer keep the order in which they are written. Only sr-only and not-sr-only
+    /// go first in theirs, as in Tailwind, so that padding, margin and size classes add to not-sr-only wherever they are
+    /// written.
     /// </summary>
     private static ClassToken[] ParseClassList(string? classList)
     {
@@ -72,44 +170,103 @@ public partial class Tw
             return [];
         }
 
-        var tokens = classList.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ParseVariants).ToArray();
+        var tokens = classList.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(ParseToken).ToArray();
 
-        return Array.TrueForAll(tokens, static token => token.Conditions == Conditions.None && !IsScreenReaderToken(token))
+        return Array.TrueForAll(tokens, static token => token.Layer == ClassLayer.Base && !IsScreenReaderToken(token))
             ? tokens
-            : tokens.OrderBy(static token => token.Conditions).ThenByDescending(IsScreenReaderToken).ToArray();
+            : tokens.OrderBy(static token => token.Layer).ThenByDescending(IsScreenReaderToken).ToArray();
     }
 
     private static bool IsScreenReaderToken(ClassToken token) => token.Utility is SrOnly or NotSrOnly;
 
-    private static ClassToken ParseVariants(string token)
+    private static ClassToken ParseToken(string token)
     {
         var utility = token;
-        var conditions = Conditions.None;
+        var conditions = new List<Condition>();
 
         while (TryStripVariant(utility, out var condition, out var rest))
         {
-            conditions |= condition;
+            conditions.Add(condition);
             utility = rest;
         }
 
-        return new ClassToken(token, utility, conditions);
-    }
+        var isImportant = utility is [_, .., '!'];
 
-    private static bool TryStripVariant(string token, out Conditions condition, out string rest)
-    {
-        foreach (var (prefix, candidate) in VariantPrefixes)
+        if (isImportant)
         {
-            if (TryStripPrefix(token, prefix, out rest))
-            {
-                condition = candidate;
-                return true;
-            }
+            utility = utility[..^1];
         }
 
-        condition = Conditions.None;
+        return new ClassToken(
+            token, utility, conditions.Count == 0 && !isImportant ? ClassLayer.Base : new ClassLayer(conditions, isImportant));
+    }
+
+    private static bool TryStripVariant(string token, out Condition condition, out string rest)
+    {
+        var end = FindVariantEnd(token);
+
+        if (end > 0 && end < token.Length - 1 && TryParseVariant(token[..end], out condition))
+        {
+            rest = token[(end + 1)..];
+            return true;
+        }
+
+        condition = default;
         rest = string.Empty;
         return false;
     }
+
+    // The colon in bg-[url(avares://...)] does not end a variant.
+    private static int FindVariantEnd(string token)
+    {
+        var depth = 0;
+
+        for (var index = 0; index < token.Length; index++)
+        {
+            switch (token[index])
+            {
+                case '[':
+                    depth++;
+                    break;
+
+                case ']':
+                    depth--;
+                    break;
+
+                case ':' when depth == 0:
+                    return index;
+            }
+        }
+
+        return -1;
+    }
+
+    private static bool TryParseVariant(string name, out Condition condition)
+    {
+        if (StateVariants.TryGetValue(name, out var state))
+        {
+            condition = new Condition(ConditionKind.Element, state);
+            return true;
+        }
+
+        if (name == "dark")
+        {
+            condition = new Condition(ConditionKind.Dark);
+            return true;
+        }
+
+        var isMax = TryStripPrefix(name, "max-", out var value);
+        var isRange = isMax || TryStripPrefix(name, "min-", out value);
+        var isKnown = Breakpoints.TryGetValue(isRange ? value : name, out var width) ||
+            (isRange && TryParseArbitraryBreakpoint(value, out width));
+
+        condition = new Condition(isMax ? ConditionKind.MaxWidth : ConditionKind.MinWidth, Width: width);
+        return isKnown;
+    }
+
+    // As in CSS, a width without a unit is not valid.
+    private static bool TryParseArbitraryBreakpoint(string value, out double width) =>
+        TryParseArbitraryDouble(value, out width) && !char.IsAsciiDigit(value[^2]);
 
     private static bool TryParsePseudoElementBrush(string token, out string propertyName, out IBrush brush)
     {

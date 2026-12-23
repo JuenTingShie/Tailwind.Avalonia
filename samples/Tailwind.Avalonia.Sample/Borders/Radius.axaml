@@ -8,7 +8,7 @@
         Section="Borders"
         Title="Radius"
         Intro="Utilities for controlling the border radius of an element. rounded-* folds a fixed named scale, physical sides, physical corners, and bracket arbitrary values into Avalonia's CornerRadius."
-        Supported="rounded-* maps the named scale (none, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, full), physical sides (rounded-t/r/b/l-*), physical corners (rounded-tl/tr/br/bl-*), and bracket arbitrary values like rounded-[6px] onto CornerRadius. Logical properties, custom properties, and responsive variants are still out of scope."
+        Supported="rounded-* maps the named scale (none, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, full), physical sides (rounded-t/r/b/l-*), physical corners (rounded-tl/tr/br/bl-*), and bracket arbitrary values like rounded-[6px] onto CornerRadius. Logical properties and custom properties are still out of scope."
         GapsBody="These Tailwind border-radius rows remain outside the current parser surface.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="rounded-none" AxamlStyle="&lt;Border CornerRadius=&quot;0&quot; /&gt;" />
@@ -40,7 +40,7 @@
             <docs:UtilityReferenceRow ClassName="rounded-bl-[&lt;value&gt;]" AxamlStyle="&lt;Border CornerRadius=&quot;0,0,0,&lt;parsed&gt;&quot; /&gt;" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="rounded-(&lt;custom-property&gt;) · md:rounded-lg (responsive)" />
+            <docs:DocsGap Text="rounded-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

@@ -36,7 +36,22 @@ public class ClassListTests
     }
 
     [Theory]
-    [InlineData("sm")]
+    [InlineData("focus-within")]
+    [InlineData("enabled")]
+    [InlineData("md")]
+    [InlineData("max-lg")]
+    [InlineData("min-xl")]
+    [InlineData("min-[600px]")]
+    public void Suggest_After_State_Or_Breakpoint_Offers_Classes(string variant)
+    {
+        var items = ClassList.Embedded.Suggest([variant, "hover"]);
+
+        Assert.Contains(items, static item => item.Text == "p-4");
+        Assert.Contains(items, static item => item.Text == "focus:");
+    }
+
+    [Theory]
+    [InlineData("3xl")]
     [InlineData("placeholder", "hover")]
     public void Suggest_After_Invalid_Variants_Offers_Nothing(params string[] variants) =>
         Assert.Empty(ClassList.Embedded.Suggest(variants));

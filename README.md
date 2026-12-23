@@ -358,22 +358,30 @@ Both follow the layout: they are looked up again after every change of the windo
 
 ### Variants
 
-Every utility above accepts these variants: `first:`, `last:`, `odd:`, `even:`, `checked:`, `hover:`, `focus:`, `focus-visible:`, `active:`, `disabled:` and `dark:`. When several apply and set the same thing, the later one in this list wins, as in Tailwind. Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
+Every utility above accepts these variants: `first:`, `last:`, `odd:`, `even:`, `checked:`, `focus-within:`, `hover:`, `focus:`, `focus-visible:`, `active:`, `enabled:`, `disabled:`, breakpoints (`md:`) and `dark:`. Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
+
+When several apply and set the same thing, the same one wins as in Tailwind, wherever it is written:
+
+- More states win over fewer: `checked:hover:` over `active:`. Breakpoints and `dark:` do not count, so `hover:` wins over `md:` and `dark:`. Add `dark:hover:bg-red-500` for a dark hover color.
+- With the same number of states, the later one in the list above wins.
+- The important modifier (`p-4!`) wins over all classes without it.
 
 `placeholder:text-<color>` sets PlaceholderForeground, and `selection:bg-<color>` / `selection:text-<color>` set SelectionBrush / SelectionForegroundBrush. In a stack they come last (`hover:placeholder:text-red-500`). They do not accept other utilities.
 
 `dark:` follows the element's `ActualThemeVariant`, so it reacts to `RequestedThemeVariant` on the application, a window or a `ThemeVariantScope`, and to the system theme when the application uses `Default`. Custom theme variants that inherit from `Dark` count as dark.
 
-- `dark:` comes last in the order: `hover:bg-red-500 dark:bg-black` stays black on hover in dark mode. Add `dark:hover:bg-red-500` for a dark hover color.
-- Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `scheme-light dark:scheme-dark` works. Its children see the theme that `scheme-*` selects.
+Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `scheme-light dark:scheme-dark` works. Its children see the theme that `scheme-*` selects.
 
-**Not yet:** the other Tailwind variants, such as `group-*`, `peer-*`, `focus-within:`, `enabled:` and breakpoints (`md:`), and the important modifier (`p-4!`). **No equivalent:** `before:` and `after:`.
+`sm:`, `md:`, `lg:`, `xl:` and `2xl:` apply from a window width of 640, 768, 1024, 1280 and 1536 up. `max-md:` applies below 768, and the others likewise. `min-[600px]:` and `max-[600px]:` take any width in `px`, `rem` or `em`. The content of a popup follows the window that the popup belongs to. Outside a window no breakpoint applies.
+
+**Not yet:** the other Tailwind variants, such as `group-*`, `peer-*`, `in-*`, `has-*`, `not-*`, `only:`, `nth-*`, `data-*` and container queries (`@md:`). **No equivalent:** `before:` and `after:`.
 
 Limits:
 
-- A value or binding set on the element itself wins over a variant for the same property. `Width="100"` with `hover:w-40` stays 100; write `w-25 hover:w-40` instead.
-- Themes draw some states on parts inside a control's template. Variants reach `PART_ContentPresenter` and `PART_BorderElement` (buttons, list items, text boxes), but not parts with other names, such as the box of a `CheckBox`.
+- A value or binding set on the element itself wins over a variant for the same property. `Width="100"` with `hover:w-40` stays 100; write `w-25 hover:w-40` instead. Unlike in CSS, this also goes for `hover:w-40!`.
+- Themes draw some states on parts inside a control's template. Variants reach `PART_ContentPresenter` and `PART_BorderElement` (buttons, list items, text boxes), but not parts with other names, such as the box of a `CheckBox`. The theme keeps its own hover and pressed look on those parts next to classes without a state variant, unless they are important (`bg-sky-600!`).
 - A style added while the app is running can hide a variant's value until the element's state changes or it is attached again.
+- A window that changes its own width with a breakpoint (`md:w-[500px]` on the `Window`) can keep switching back and forth.
 
 ## License
 
