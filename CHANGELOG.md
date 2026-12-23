@@ -25,8 +25,17 @@ Values now follow the v4 theme:
 - `ring-<number>`, `decoration-<number>`, `underline-offset-<number>` and `stroke-<number>` accept any number.
 - Added `drop-shadow-none`.
 
+### Changed
+
+- The package now requires Avalonia 12.2.2 or later.
+- Inside a `FlexPanel`, `self-*` and `place-self-*` set `Flex.AlignSelf` instead of `VerticalAlignment` / `HorizontalAlignment`, and `justify-self-*` has no effect, as in a CSS flex container.
+
 ### Added
 
+- Flexbox utilities for Avalonia's `FlexPanel`:
+  - Container: `flex-wrap`, `flex-nowrap`, `flex-wrap-reverse`, `flex-row-reverse`, `flex-col-reverse`, `justify-*`, `items-*`, `content-*` and `place-content-*`. `flex-row`, `flex-col`, `gap-*` and `space-*` work on `FlexPanel` too. The `baseline` and `-safe` values are not supported, and other panels ignore the new classes with a warning.
+  - Children: `flex-<number>`, `flex-<fraction>`, `flex-auto`, `flex-initial`, `flex-none`, `flex-[<value>]`, `grow`, `grow-*`, `shrink`, `shrink-*`, `basis-*` and `order-*`. `grow`, `shrink` and `basis-*` win over `flex-*` in any class order.
+  - Limits of Avalonia 12.2.2's `FlexPanel`: a line that is exactly full also wraps, so two `basis-1/2` children in a `flex-wrap` panel do not share a line. When the main axis is unbounded, `flex-<number>` children collapse to zero and a percentage basis throws during measure.
 - `object-position` utilities for `Image`: `object-top-left`, `object-top`, `object-top-right`, `object-left`, `object-center`, `object-right`, `object-bottom-left`, `object-bottom`, `object-bottom-right` and `object-[<x>_<y>]` with keywords and percentages (`object-[25%_75%]`, `object-[left_bottom]`). Avalonia's `Image` always centers its bitmap, so the position is applied per axis. Where the bitmap overflows the box (`object-cover`, `object-none` on a small box) the cropped window moves, and any percentage is exact. Where the bitmap is smaller than the box the `Image` control is placed with `HorizontalAlignment` / `VerticalAlignment`, so a percentage snaps to the nearest of 0%, 50% and 100%. Lengths (`object-[10px_20px]`) and `object-(<custom-property>)` are not supported, and a non-`Image` element ignores the utility with a warning. While a position other than `object-center` is active, `Image.Source` holds a thin wrapper around the original image (bindings keep working, and removing the class restores the original).
 
 ## 2.1.0 — 2026-08-27
