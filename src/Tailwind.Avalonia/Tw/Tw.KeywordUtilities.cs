@@ -11,7 +11,6 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
-using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia;
 

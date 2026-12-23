@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Mask"
         Intro="Utilities that hide part of an element with a gradient or an image. They map to Avalonia&#x27;s Visual.OpacityMask."
-        Supported="A mask works on every control and also hides its children. mask-t-*, mask-r-*, mask-b-* and mask-l-* fade one edge, mask-x-* and mask-y-* two; mask-linear-&lt;deg&gt;, mask-radial-* and mask-conic-* cover the whole element. from-* and to-* say where the element starts to fade and where it is gone: a percentage, a number on the spacing scale or a length in brackets. Edges, radial and conic masks on one element combine, and only what all of them show stays visible. An angle and edges replace each other, as do gradients, an image and mask-none. mask-[url(avares://Assembly/Assets/file.png)] uses the opacity of an Avalonia resource; the size, repeat and position classes only apply to it. The mask follows the size of the element. transition-* does not animate it.">
+        Supported="A mask works on every control and also hides its children. mask-t-*, mask-r-*, mask-b-* and mask-l-* fade one edge, mask-x-* and mask-y-* two; mask-linear-&lt;deg&gt;, mask-radial-* and mask-conic-* cover the whole element. from-* and to-* say where the element starts to fade and where it is gone: a percentage, a number on the spacing scale or a length in brackets. Edges, radial and conic masks on one element combine, and only what all of them show stays visible. An angle and edges replace each other, as do gradients, an image and mask-none. mask-[url(avares://Assembly/Assets/file.png)] uses the opacity of an Avalonia resource. The brackets also take gradients as in CSS, and several images with commas between them, which add up. The size, repeat and position classes apply to these images. mask-add shows what any of the masks shows; edges, radial and conic masks that no class sets show everything, so it only hides something when all of them are in use. The mask follows the size of the element. transition-* does not animate it.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="mask-t-from-&lt;0-100&gt;% / mask-t-to-&lt;0-100&gt;%" AxamlStyle="fade towards the top" />
             <docs:UtilityReferenceRow ClassName="mask-r-from-&lt;0-100&gt;%" AxamlStyle="fade towards the right" />
@@ -37,12 +37,16 @@
             <docs:UtilityReferenceRow ClassName="mask-auto / mask-cover / mask-contain" AxamlStyle="size of the image" />
             <docs:UtilityReferenceRow ClassName="mask-size-[50%_40px]" AxamlStyle="size of the image" />
             <docs:UtilityReferenceRow ClassName="mask-repeat / mask-repeat-x / mask-repeat-y / mask-no-repeat" AxamlStyle="which axes the image repeats along" />
+            <docs:UtilityReferenceRow ClassName="mask-repeat-round / mask-repeat-space" AxamlStyle="fits a whole number of tiles" />
             <docs:UtilityReferenceRow ClassName="mask-center / mask-top-left" AxamlStyle="position of the image; all nine positions" />
             <docs:UtilityReferenceRow ClassName="mask-position-[10px_20px]" AxamlStyle="position of the image" />
             <docs:UtilityReferenceRow ClassName="mask-none" AxamlStyle="no mask" />
+            <docs:UtilityReferenceRow ClassName="mask-linear-[70deg,transparent_10%,black,transparent_80%]" AxamlStyle="LinearGradientBrush with its own colors; also radial and conic" />
+            <docs:UtilityReferenceRow ClassName="mask-[linear-gradient(black,transparent)]" AxamlStyle="one or more gradients or images" />
+            <docs:UtilityReferenceRow ClassName="mask-add / mask-intersect" AxamlStyle="how several masks combine" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="mask-[linear-gradient(black,transparent)] · mask-linear-[70deg,transparent_10%,black] · mask-repeat-round · mask-repeat-space · mask-add · mask-subtract · mask-exclude · mask-luminance · mask-clip-padding · mask-origin-padding" />
+            <docs:DocsGap Text="mask-subtract · mask-exclude · mask-luminance · mask-clip-padding · mask-origin-padding" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -257,6 +261,53 @@
                         <TextBlock
                             tw:Tw.Class="text-slate-500 text-xs"
                             Text="mask-size-[32px] mask-repeat-x mask-center" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Custom masks"
+            Summary="The brackets take the gradients of CSS, with _ for a space. Images in one class add up.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-linear-[70deg,transparent_10%,black,transparent_80%] bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-linear-[70deg,transparent_10%,black,transparent_80%]" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-[radial-gradient(circle_30px,black_90%,transparent),linear-gradient(90deg,transparent_60%,black)] bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="a radial and a linear gradient" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-size-[40px] mask-repeat-space bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-size-[40px] mask-repeat-space" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-size-[40px] mask-repeat-round bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="mask-size-[40px] mask-repeat-round" />
                     </StackPanel>
                 </WrapPanel>
             </docs:DocsExample>

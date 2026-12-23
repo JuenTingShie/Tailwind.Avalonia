@@ -8,7 +8,7 @@
         Section="Backgrounds"
         Title="Gradients"
         Intro="Utilities for linear, radial and conic color gradients. They build a gradient brush for the element&#x27;s Background."
-        Supported="bg-linear-to-&lt;direction&gt; runs to a side or corner: t, tr, r, br, b, bl, l or tl. bg-linear-&lt;deg&gt; runs at an angle and follows the size of the element. bg-radial is an ellipse that ends in the farthest corner, and bg-conic turns clockwise from the top. from-&lt;color&gt;, via-&lt;color&gt; and to-&lt;color&gt; set the start, middle and end colors and accept the same values as bg-*: palette colors, named colors, hex, and an opacity modifier. A percentage (from-10%) moves a stop; the defaults are 0%, 50% and 100%. A missing from or to is transparent, and the gradient needs a shape and at least one color. Avalonia mixes the colors in sRGB, while Tailwind defaults to Oklab, so the colors in between can differ slightly. Avalonia has a single Background brush, so a gradient replaces any bg-&lt;color&gt; on the same element, and removing the classes clears it.">
+        Supported="bg-linear-to-&lt;direction&gt; runs to a side or corner: t, tr, r, br, b, bl, l or tl. bg-linear-&lt;deg&gt; runs at an angle and follows the size of the element. bg-radial is an ellipse that ends in the farthest corner, and bg-conic turns clockwise from the top. from-&lt;color&gt;, via-&lt;color&gt; and to-&lt;color&gt; set the start, middle and end colors and accept the same values as bg-*: palette colors, named colors, hex, and an opacity modifier. A percentage (from-10%) moves a stop; the defaults are 0%, 50% and 100%. A missing from or to is transparent, and the gradient needs a shape and at least one color. The colors are mixed in Oklab unless a modifier names another way (bg-linear-to-r/srgb). Avalonia itself only mixes in sRGB, so the brush gets extra stops in between. The brackets take what CSS allows in a gradient, with a shape, colors and positions; without &quot;in oklab&quot; those colors are mixed in sRGB, as in CSS. bg-none removes the gradient and keeps the color. Avalonia has a single Background brush, so a gradient replaces any bg-&lt;color&gt; on the same element, and removing the classes clears it.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="bg-linear-to-t / tr / r / br / b / bl / l / tl" AxamlStyle="LinearGradientBrush direction" />
             <docs:UtilityReferenceRow ClassName="bg-linear-&lt;deg&gt;" AxamlStyle="LinearGradientBrush at an angle" />
@@ -26,9 +26,17 @@
             <docs:UtilityReferenceRow ClassName="from-&lt;0-100&gt;%" AxamlStyle="first GradientStop.Offset" />
             <docs:UtilityReferenceRow ClassName="via-&lt;0-100&gt;%" AxamlStyle="middle GradientStop.Offset" />
             <docs:UtilityReferenceRow ClassName="to-&lt;0-100&gt;%" AxamlStyle="last GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="bg-linear-to-r/&lt;mode&gt;" AxamlStyle="extra stops for srgb, hsl, oklab, oklch, longer, shorter, increasing or decreasing" />
+            <docs:UtilityReferenceRow ClassName="bg-linear-[25deg,red_5%,teal]" AxamlStyle="LinearGradientBrush with its own colors" />
+            <docs:UtilityReferenceRow ClassName="bg-radial-[circle_at_center]" AxamlStyle="RadialGradientBrush with a shape, size and center" />
+            <docs:UtilityReferenceRow ClassName="bg-conic-[from_45deg,red,teal]" AxamlStyle="ConicGradientBrush with its own colors" />
+            <docs:UtilityReferenceRow ClassName="bg-[linear-gradient(...)]" AxamlStyle="the same as CSS; also radial-gradient() and conic-gradient()" />
+            <docs:UtilityReferenceRow ClassName="from-current / via-current / to-current" AxamlStyle="the text color" />
+            <docs:UtilityReferenceRow ClassName="from-inherit / via-inherit / to-inherit" AxamlStyle="the same stop of the parent" />
+            <docs:UtilityReferenceRow ClassName="bg-none" AxamlStyle="no gradient or image" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-none · bg-radial-[circle_at_center] · bg-linear-[25deg,red,teal] · bg-linear-to-r/oklch" />
+            <docs:DocsGap Text="bg-linear-(&lt;custom-property&gt;) · bg-[repeating-linear-gradient(red,teal_10px)]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -108,6 +116,136 @@
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="bg-conic-180 from-indigo-600 via-indigo-50 to-indigo-600 size-24 rounded-full" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Interpolation mode"
+            Summary="The same two colors, mixed in different color spaces. longer, increasing and decreasing choose the way around the color wheel.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r/srgb from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-to-r/srgb" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r/hsl from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-to-r/hsl" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r/oklab from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-to-r/oklab" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r/oklch from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-to-r/oklch" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r/longer from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-to-r/longer" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r/shorter from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-to-r/shorter" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r/increasing from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-to-r/increasing" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r/decreasing from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-to-r/decreasing" />
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Custom gradients"
+            Summary="The brackets take a direction or shape, the colors and their positions, with _ for a space.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-[25deg,red_5%,yellow_60%,lime_90%,teal] w-48 h-24 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-linear-[25deg,red_5%,yellow_60%,lime_90%,teal]" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-radial-[circle_at_top_left,#fde68a,#ea580c_60%,#431407] w-48 h-24 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-radial-[circle_at_top_left,#fde68a,#ea580c_60%,#431407]" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-conic-[from_45deg,#0ea5e9,#a855f7,#0ea5e9] w-48 h-24 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-conic-[from_45deg,#0ea5e9,#a855f7,#0ea5e9]" />
+                    </StackPanel>
+                    <StackPanel
+                        Spacing="6">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[linear-gradient(90deg,#4f46e5_50%,#0ea5e9_50%)] w-48 h-24 rounded-lg" />
+                        <TextBlock
+                            tw:Tw.Class="text-slate-500 text-xs"
+                            Text="bg-[linear-gradient(90deg,#4f46e5_50%,#0ea5e9_50%)]" />
+                    </StackPanel>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

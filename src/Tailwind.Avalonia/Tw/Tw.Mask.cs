@@ -343,7 +343,7 @@ public partial class Tw
             return null;
         }
 
-        var size = element is Visual visual ? visual.Bounds.Size : default;
+        var size = SizeOf(element);
 
         // Nothing is drawn before layout, so any size will do until then.
         if (size.Width <= 0 || size.Height <= 0)
@@ -353,10 +353,12 @@ public partial class Tw
 
         return new DeferredValue(
             (state, size),
-            () => (state.Source == MaskSource.Image ? BuildMaskImages(element, state, size) : BuildMaskGradients(state, size)) is
-                { Count: > 0 } brushes
-                    ? CombineMasks(brushes, size, state.AddsUp ?? state.Source == MaskSource.Image)
-                    : null);
+            () =>
+            {
+                var isImage = state.Source == MaskSource.Image;
+                var brushes = isImage ? BuildMaskImages(element, state, size) : BuildMaskGradients(state, size);
+                return brushes is { Count: > 0 } ? CombineMasks(brushes, size, state.AddsUp ?? isImage) : null;
+            });
     }
 
     /// <summary>

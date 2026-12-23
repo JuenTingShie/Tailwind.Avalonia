@@ -461,7 +461,7 @@ public partial class Tw
             return null;
         }
 
-        var shape = new RadialShape(center, isCircle ?? words.Count == 1, Radius: (radiusX, words.Count == 1 ? null : radiusY));
+        var shape = new RadialShape(center, isCircle ?? (words.Count == 1), Radius: (radiusX, words.Count == 1 ? null : radiusY));
         return shape.IsValid ? shape : null;
 
         static bool TryParseSize(string word, out CssLength size) =>

@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Text shadow"
         Intro="Utilities for a shadow behind the letters of a text. They map to Avalonia&#x27;s DropShadowEffect on Visual.Effect."
-        Supported="Put the class on a TextBlock; other controls ignore it with a warning. Tailwind&#x27;s sm, md and lg have three layers and an effect has one, so one shadow with their average offset and softness and their combined opacity stands in for them. The effect applies to everything the TextBlock draws, so give a background to a parent instead. blur-* and drop-shadow-* use the same Visual.Effect property, so the last of them wins. A TextBlock normally clips to its bounds, which would cut the shadow off, so these classes turn that off unless overflow-hidden is there too.">
+        Supported="Put the class on a TextBlock; other controls ignore it with a warning. Tailwind&#x27;s sm, md and lg have three layers and an effect has one, so one shadow with their average offset and softness and their combined opacity stands in for them. Several shadows in brackets become one in the same way, with their average color. The effect applies to everything the TextBlock draws, so give a background to a parent instead. blur-* and drop-shadow-* use the same Visual.Effect property, so the last of them wins. A TextBlock normally clips to its bounds, which would cut the shadow off, so these classes turn that off unless overflow-hidden is there too.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="text-shadow-2xs" AxamlStyle="DropShadowEffect, like text-shadow: 0 1px 0" />
             <docs:UtilityReferenceRow ClassName="text-shadow-xs" AxamlStyle="like 0 1px 1px" />
@@ -21,9 +21,10 @@
             <docs:UtilityReferenceRow ClassName="text-shadow-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="DropShadowEffect.Color and Opacity" />
             <docs:UtilityReferenceRow ClassName="text-shadow-current" AxamlStyle="the text color" />
             <docs:UtilityReferenceRow ClassName="text-shadow-inherit" AxamlStyle="the text shadow color of the parent" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-[2px_2px_4px_red]" AxamlStyle="DropShadowEffect with these offsets, blur and color" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="text-shadow-[&lt;value&gt;]" />
+            <docs:DocsGap Text="text-shadow-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -87,6 +88,11 @@
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="text-shadow-md text-shadow-rose-500/50 text-3xl font-bold text-sky-900"
                             Text="text-shadow-rose-500/50" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="text-shadow-[3px_3px_2px_#f43f5e] text-3xl font-bold text-sky-900"
+                            Text="text-shadow-[3px_3px_2px_#f43f5e]" />
                     </StackPanel>
                 </Border>
             </docs:DocsExample>
