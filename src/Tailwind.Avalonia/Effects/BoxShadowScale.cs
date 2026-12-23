@@ -11,7 +11,7 @@ internal static class BoxShadowScale
     /// The smallest Avalonia blur that still blurs. The renderer skips the blur at 0, so a CSS blur of 1px needs a value
     /// just above it.
     /// </summary>
-    private const double MinimumBlur = 0.01;
+    internal const double MinimumBlur = 0.01;
 
     public static bool TryGetShadows(string token, out BoxShadows shadows)
     {

@@ -190,6 +190,7 @@ public partial class Tw
 
             SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
             SyncOutline(element, resolved.Outline);
+            SyncFontSmoothing(element, resolved.FontSmoothing);
             SyncScrollSnap(element);
 
             if (log || element is Image)

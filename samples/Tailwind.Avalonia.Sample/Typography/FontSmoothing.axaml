@@ -1,0 +1,40 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Typography.FontSmoothing">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Font smoothing"
+        Intro="Utilities for choosing how the edges of letters are smoothed. They map to the text rendering mode of Avalonia&#x27;s TextOptions."
+        Supported="The class works on any control and also applies to the text inside it. Removing it brings back the mode the control had before. Subpixel smoothing colors the left and right edges of the letters to match the stripes of an LCD screen. Avalonia uses grayscale instead where that is not possible, for example inside an effect or an opacity.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="antialiased" AxamlStyle="TextRenderingMode: Antialias" />
+            <docs:UtilityReferenceRow ClassName="subpixel-antialiased" AxamlStyle="TextRenderingMode: SubpixelAntialias" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Grayscale and subpixel"
+            Summary="The difference is small. It is easiest to see on a low-density screen with a magnifier.">
+            <docs:DocsExample>
+                <Border
+                    Classes="docs-inset">
+                    <StackPanel
+                        Spacing="16">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="antialiased text-lg"
+                            Text="The quick brown fox jumps over the lazy dog." />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            tw:Tw.Class="subpixel-antialiased text-lg"
+                            Text="The quick brown fox jumps over the lazy dog." />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

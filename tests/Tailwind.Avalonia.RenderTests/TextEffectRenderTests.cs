@@ -1,0 +1,94 @@
+using Avalonia.Controls;
+using Avalonia.Media;
+
+namespace Tailwind.Avalonia.RenderTests;
+
+/// <summary>
+/// Checks what text-shadow-*, decoration-double and font smoothing draw around or inside real glyphs.
+/// </summary>
+public class TextEffectRenderTests
+{
+    private const int FrameSize = 200;
+
+    private const int Margin = 50;
+
+    private static (TextBlock Text, RenderedFrame Frame) Render(string text, string classes, double scaling = 1)
+    {
+        var block = new TextBlock { Text = text };
+        Tw.SetClass(block, classes);
+        Canvas.SetLeft(block, Margin);
+        Canvas.SetTop(block, Margin);
+        var frame = RenderPlatformFixture.Render(new Canvas { Children = { block } }, FrameSize, FrameSize, scaling);
+        return (block, frame);
+    }
+
+    private static int[] RowsWith(RenderedFrame frame, int size, Func<Color, bool> isMatch) =>
+        [.. Enumerable.Range(0, size).Where(y => Enumerable.Range(0, size).Any(x => isMatch(frame[x, y])))];
+
+    private static bool IsReddish(Color color) => color.R - color.G > 40 && color.R - color.B > 40;
+
+    private static bool IsRed(Color color) => color is { R: > 200, G: < 60, B: < 60 };
+
+    // The shadow of a black H starts as far below its feet as the offset, on every pixel density.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void Text_Shadow_Is_Moved_Down(double scaling) => RenderPlatformFixture.Run(() =>
+    {
+        var size = (int)(FrameSize * scaling);
+        var plain = Render("H", "text-[80px] text-black", scaling).Frame;
+        var shadow = Render("H", "text-[80px] text-black text-shadow-2xs text-shadow-[#ff0000]", scaling).Frame;
+
+        var feet = RowsWith(plain, size, static color => color.R < 128)[^1];
+        var end = RowsWith(shadow, size, IsReddish)[^1];
+
+        Assert.InRange(end - feet, scaling - 1, scaling + 1);
+        Assert.True(end > feet);
+    });
+
+    [Fact]
+    public void Text_Shadow_Follows_The_Glyphs_And_Not_The_Box() => RenderPlatformFixture.Run(() =>
+    {
+        var (text, frame) = Render("H", "text-[80px] text-black text-shadow-lg text-shadow-[#ff0000]");
+
+        Assert.Contains(RowsWith(frame, FrameSize, IsReddish), static _ => true);
+        ColorAssert.Near("#ffffff", frame[Margin + (int)(text.Bounds.Width / 2), Margin + 2]);
+    });
+
+    // The line is lower than the glyph, so the shadow lies outside the bounds of the TextBlock.
+    [Fact]
+    public void Text_Shadow_Is_Not_Cut_Off_At_The_Bounds() => RenderPlatformFixture.Run(() =>
+    {
+        const string Classes = "text-[80px] leading-[40px] text-black text-shadow-lg text-shadow-[#ff0000] ";
+        var (text, frame) = Render("g", Classes);
+        var bottom = Margin + (int)Math.Ceiling(text.Bounds.Height);
+
+        Assert.True(RowsWith(frame, FrameSize, IsReddish)[^1] > bottom);
+        Assert.DoesNotContain(RowsWith(Render("g", Classes + "overflow-hidden").Frame, FrameSize, IsReddish), y => y > bottom);
+    });
+
+    [Theory]
+    [InlineData("underline decoration-4")]
+    [InlineData("overline decoration-4")]
+    [InlineData("line-through decoration-4")]
+    [InlineData("underline decoration-4 text-[12px]")]
+    public void Double_Draws_Two_Lines_With_A_Gap(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        // No part of an H goes below the baseline, where it would interrupt the line.
+        var frame = Render("HHH", "text-black text-[40px] decoration-[#ff0000] decoration-double " + classes).Frame;
+        var rows = RowsWith(frame, FrameSize, IsRed);
+
+        var gaps = rows.Zip(rows.Skip(1), static (above, below) => below - above).Where(static step => step > 1);
+        Assert.InRange(Assert.Single(gaps), 4, 6);
+        Assert.InRange(rows.Length, 6, 8);
+    });
+
+    [Fact]
+    public void Antialiased_Has_No_Colored_Edges() => RenderPlatformFixture.Run(() =>
+    {
+        static bool IsColored(Color color) => color.R != color.G || color.G != color.B;
+
+        Assert.NotEmpty(RowsWith(Render("Wave", "text-black subpixel-antialiased").Frame, FrameSize, IsColored));
+        Assert.Empty(RowsWith(Render("Wave", "text-black antialiased").Frame, FrameSize, IsColored));
+    });
+}
