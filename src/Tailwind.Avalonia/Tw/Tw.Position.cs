@@ -106,6 +106,7 @@ public partial class Tw
         }
 
         var isStartOnRight = element is Visual visual && IsInlineStartOnRight(visual, isOutside: true);
-        return (propertyName == CanvasInlineStart) == isStartOnRight ? "Canvas.Right" : "Canvas.Left";
+        var isStart = propertyName == CanvasInlineStart;
+        return isStart == isStartOnRight ? "Canvas.Right" : "Canvas.Left";
     }
 }
