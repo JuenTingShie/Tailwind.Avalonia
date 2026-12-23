@@ -17,6 +17,7 @@
             <docs:UtilityReferenceRow ClassName="rotate-x-&lt;deg&gt;" AxamlStyle="RenderTransform: tip the top away from the viewer" />
             <docs:UtilityReferenceRow ClassName="rotate-y-&lt;deg&gt;" AxamlStyle="RenderTransform: turn the right side away from the viewer" />
             <docs:UtilityReferenceRow ClassName="rotate-z-&lt;deg&gt;" AxamlStyle="RenderTransform: rotate in the plane, on top of rotate-&lt;deg&gt;" />
+            <docs:UtilityReferenceRow ClassName="rotate-[x_45deg]" AxamlStyle="RenderTransform: rotate around x, y, z or a direction such as 1_1_0" />
             <docs:UtilityReferenceRow ClassName="origin-center" AxamlStyle="RenderTransformOrigin: 50% 50%" />
             <docs:UtilityReferenceRow ClassName="origin-top-left" AxamlStyle="RenderTransformOrigin: 0 0" />
             <docs:UtilityReferenceRow ClassName="origin-&lt;side&gt;" AxamlStyle="top, right, bottom, left and the corners" />
@@ -25,7 +26,7 @@
             <docs:UtilityReferenceRow ClassName="rotate-[&lt;angle&gt;]" AxamlStyle="deg, rad, grad or turn: rotate-[0.125turn], rotate-[1rad]" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="rotate-[x_45deg] · origin-[10px_50%]" />
+            <docs:DocsGap Text="origin-[10px_50%]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

@@ -66,7 +66,8 @@ public class TwTests
 
         Tw.SetClass(border, "border-s-6 border-e-2");
 
-        Assert.Equal(new Thickness(2, 0, 6, 0), border.BorderThickness);
+        // Avalonia mirrors the border, so the left side is drawn on the right.
+        Assert.Equal(new Thickness(6, 0, 2, 0), border.BorderThickness);
     }
 
     [Fact]
@@ -142,23 +143,28 @@ public class TwTests
             FlowDirection = FlowDirection.RightToLeft,
         };
 
-        Tw.SetClass(border, "ps-6 pe-2 py-4");
+        Tw.SetClass(border, "ps-6 pe-2 py-4 ms-6 me-2");
 
-        Assert.Equal(new Thickness(8, 16, 24, 16), border.Padding);
+        // Avalonia mirrors what is inside the border, but not the margin around it.
+        Assert.Equal(new Thickness(24, 16, 8, 16), border.Padding);
+        Assert.Equal(new Thickness(8, 0, 24, 0), border.Margin);
     }
 
     [Fact]
     public void SetClass_Reapplies_Logical_Spacing_When_FlowDirection_Changes()
     {
-        var border = new Border();
+        var text = new TextBlock();
 
-        Tw.SetClass(border, "ps-6 pe-2 py-4");
+        Tw.SetClass(text, "ps-6 pe-2 py-4 ms-6");
 
-        Assert.Equal(new Thickness(24, 16, 8, 16), border.Padding);
+        Assert.Equal(new Thickness(24, 16, 8, 16), text.Padding);
+        Assert.Equal(new Thickness(24, 0, 0, 0), text.Margin);
 
-        border.FlowDirection = FlowDirection.RightToLeft;
+        text.FlowDirection = FlowDirection.RightToLeft;
 
-        Assert.Equal(new Thickness(8, 16, 24, 16), border.Padding);
+        // Avalonia never mirrors a TextBlock.
+        Assert.Equal(new Thickness(8, 16, 24, 16), text.Padding);
+        Assert.Equal(new Thickness(0, 0, 24, 0), text.Margin);
     }
 
     [Fact]
@@ -175,7 +181,8 @@ public class TwTests
         psBorder.Measure(new Size(100, 20));
         psBorder.Arrange(new Rect(0, 0, 100, 20));
 
-        Assert.Equal(new Rect(0, 0, 76, 20), psChild.Bounds);
+        // Bounds are in the mirrored coordinates of the border: x = 24 is 24 from its right side on the screen.
+        Assert.Equal(new Rect(24, 0, 76, 20), psChild.Bounds);
 
         var peChild = new Canvas();
         var peBorder = new Border
@@ -188,7 +195,7 @@ public class TwTests
         peBorder.Measure(new Size(100, 20));
         peBorder.Arrange(new Rect(0, 0, 100, 20));
 
-        Assert.Equal(new Rect(8, 0, 92, 20), peChild.Bounds);
+        Assert.Equal(new Rect(0, 0, 92, 20), peChild.Bounds);
     }
 
     [Fact]

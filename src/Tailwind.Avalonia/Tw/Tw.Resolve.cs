@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
 
@@ -163,7 +164,7 @@ public partial class Tw
                             hasMargin = true;
                         }
 
-                        margin = ApplyEdge(margin, spacingUtility.Edge, spacingUtility.Pixels, element);
+                        margin = ApplyEdge(margin, spacingUtility.Edge, spacingUtility.Pixels, element, isOutside: true);
                         break;
 
                     case SpacingTarget.Padding:
@@ -943,9 +944,20 @@ public partial class Tw
         return property is not null && element.GetValue(property) is double size ? size : 12;
     }
 
-    private static Thickness ApplyEdge(Thickness current, SpacingEdge edge, double value, AvaloniaObject element)
+    /// <summary>
+    /// Sets one edge of a thickness. A margin lies outside the element, in the coordinates of its parent; a padding or
+    /// border width lies inside, in the element's own.
+    /// </summary>
+    private static Thickness ApplyEdge(
+        Thickness current,
+        SpacingEdge edge,
+        double value,
+        AvaloniaObject element,
+        bool isOutside = false)
     {
-        var isRightToLeft = element is Visual visual && Visual.GetFlowDirection(visual) == FlowDirection.RightToLeft;
+        var isStartOnRight = edge is SpacingEdge.Start or SpacingEdge.End
+            && element is Visual visual
+            && IsInlineStartOnRight(visual, isOutside);
 
         return edge switch
         {
@@ -956,14 +968,38 @@ public partial class Tw
             SpacingEdge.Right => new Thickness(current.Left, current.Top, value, current.Bottom),
             SpacingEdge.Bottom => new Thickness(current.Left, current.Top, current.Right, value),
             SpacingEdge.Left => new Thickness(value, current.Top, current.Right, current.Bottom),
-            SpacingEdge.Start when isRightToLeft => new Thickness(current.Left, current.Top, value, current.Bottom),
+            SpacingEdge.Start when isStartOnRight => new Thickness(current.Left, current.Top, value, current.Bottom),
             SpacingEdge.Start => new Thickness(value, current.Top, current.Right, current.Bottom),
-            SpacingEdge.End when isRightToLeft => new Thickness(value, current.Top, current.Right, current.Bottom),
+            SpacingEdge.End when isStartOnRight => new Thickness(value, current.Top, current.Right, current.Bottom),
             SpacingEdge.End => new Thickness(current.Left, current.Top, value, current.Bottom),
             SpacingEdge.BlockStart => new Thickness(current.Left, value, current.Right, current.Bottom),
             SpacingEdge.BlockEnd => new Thickness(current.Left, current.Top, current.Right, value),
             _ => current,
         };
+    }
+
+    /// <summary>
+    /// Whether the inline start is the right side of a thickness. The start of a right-to-left element is on the right of
+    /// the screen, but Avalonia draws most right-to-left elements mirrored, which already puts the left side there.
+    /// </summary>
+    private static bool IsInlineStartOnRight(Visual visual, bool isOutside)
+    {
+        var isRightToLeft = Visual.GetFlowDirection(visual) == FlowDirection.RightToLeft;
+        return isRightToLeft != IsDrawnMirrored(isOutside ? visual.GetVisualParent() : visual);
+    }
+
+    // Not the same as being right-to-left: a TextBlock, for example, is never mirrored. Avalonia only tells whether an
+    // element is mirrored relative to its parent, so two mirrored ones in a row cancel out.
+    private static bool IsDrawnMirrored(Visual? visual)
+    {
+        var isMirrored = false;
+
+        for (; visual is not null; visual = visual.GetVisualParent())
+        {
+            isMirrored ^= visual.HasMirrorTransform;
+        }
+
+        return isMirrored;
     }
 
     private static CornerRadius ApplyCornerRadiusEdge(CornerRadius current, CornerRadiusEdge edge, double value) => edge switch
