@@ -159,12 +159,14 @@ Avalonia has no automatic margins, so these classes set the alignment and a marg
 
 #### Right-to-left layouts
 
-Avalonia draws an element with `FlowDirection="RightToLeft"` mirrored. The classes for a side make up for that, so they end up where CSS puts them:
+Avalonia draws an element with `FlowDirection="RightToLeft"` mirrored. The classes make up for that, so they look as in CSS:
 
 - `pl-*`, `ml-*`, `border-l-*`, `rounded-l-*`, `rounded-tl-*`, `left-*` and their counterparts stay on the left or right of the screen. The property they set is the other one then: `pl-4` sets the right side of `Padding`.
 - `ps-*`, `ms-*`, `border-s-*`, `rounded-s-*`, `inset-s-*` and their counterparts follow the direction of the element.
 
-Other classes with a direction are still mirrored with the element or its parent: transforms (`translate-x-*`, `rotate-*`, `skew-*`, `origin-left`), gradients (`bg-linear-to-r`), the position of a background (`bg-left`), masks, `inset-shadow-[...]` and `drop-shadow-[...]` with a horizontal offset.
+- Everything else looks the same in both directions: transforms (`translate-x-*`, `rotate-*`, `skew-*`, `origin-left`), `animate-spin`, gradients (`bg-linear-to-r`), background images and their position (`bg-left`), masks, shadows and `object-left`. Use `rtl:` to change one: `rtl:-translate-x-4`. The property can have another value than the class then: `translate-x-4` moves by -16 in a mirrored parent.
+
+**Limitation:** Avalonia leaves a gap at the edge of a mirrored element when an inset shadow is moved sideways by more than its blur. `inset-shadow-[20px_0_0_red]` is not visible there at all.
 
 ### Sizing
 

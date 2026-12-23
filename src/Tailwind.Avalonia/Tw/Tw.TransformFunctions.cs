@@ -29,6 +29,11 @@ public partial class Tw
         /// The function part of the way to another one. Null when the two can only be mixed as matrices.
         /// </summary>
         public abstract TransformFunction? Towards(TransformFunction end, double progress);
+
+        /// <summary>
+        /// The function that looks the same where left and right are swapped.
+        /// </summary>
+        public abstract TransformFunction Mirror();
     }
 
     private sealed record TranslateFunction(CssLength X, CssLength Y, double Z) : TransformFunction
@@ -50,6 +55,8 @@ public partial class Tw
                 new CssLength(0, Between(Y.Pixels, to.Y.Pixels, progress)),
                 Between(Z, to.Z, progress))
             : null;
+
+        public override TransformFunction Mirror() => this with { X = new CssLength(-X.Fraction, -X.Pixels) };
     }
 
     private sealed record ScaleFunction(double X, double Y, double Z) : TransformFunction
@@ -61,6 +68,8 @@ public partial class Tw
         public override TransformFunction? Towards(TransformFunction end, double progress) => end is ScaleFunction to
             ? new ScaleFunction(Between(X, to.X, progress), Between(Y, to.Y, progress), Between(Z, to.Z, progress))
             : null;
+
+        public override TransformFunction Mirror() => this;
     }
 
     private sealed record RotateFunction(AxisRotation Rotation) : TransformFunction
@@ -79,6 +88,8 @@ public partial class Tw
 
         public override TransformFunction? Towards(TransformFunction end, double progress) =>
             end is RotateFunction to ? new RotateFunction(InterpolateRotation(Rotation, to.Rotation, progress)) : null;
+
+        public override TransformFunction Mirror() => new RotateFunction(Rotation.Mirror());
     }
 
     private sealed record SkewFunction(double XDegrees, double YDegrees) : TransformFunction
@@ -96,6 +107,8 @@ public partial class Tw
         public override TransformFunction? Towards(TransformFunction end, double progress) => end is SkewFunction to
             ? new SkewFunction(Between(XDegrees, to.XDegrees, progress), Between(YDegrees, to.YDegrees, progress))
             : null;
+
+        public override TransformFunction Mirror() => new SkewFunction(-XDegrees, -YDegrees);
     }
 
     /// <summary>
@@ -110,6 +123,8 @@ public partial class Tw
 
         public override TransformFunction? Towards(TransformFunction end, double progress) =>
             end is PerspectiveFunction to ? new PerspectiveFunction(Between(Closeness, to.Closeness, progress)) : null;
+
+        public override TransformFunction Mirror() => this;
     }
 
     /// <summary>
@@ -134,6 +149,10 @@ public partial class Tw
         }
 
         public override TransformFunction? Towards(TransformFunction end, double progress) => null;
+
+        // The numbers that turn x into something else or the other way around change their sign.
+        public override TransformFunction Mirror() => new MatrixFunction(
+            new ValueList<double>([.. Numbers.Select(static (number, index) => index / 4 == 0 != (index % 4 == 0) ? -number : number)]));
     }
 
     private static double Between(double start, double end, double progress) => start + ((end - start) * progress);
