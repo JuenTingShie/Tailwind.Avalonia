@@ -4,12 +4,21 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>Tailwind.Avalonia</PackageId>
-    <Version>2.1.0</Version>
-    <Description>Tailwind-style color and spacing resources plus utility parsing for Avalonia.</Description>
-    <PackageTags>avalonia;tailwind;styles;spacing;colors;xaml</PackageTags>
+    <Version>12.0.0-preview.1</Version>
+    <Authors>JuenTingShie</Authors>
+    <Description>Tailwind CSS v4.3 utility classes for Avalonia 12, applied with tw:Tw.Class.</Description>
+    <PackageTags>avalonia;tailwind;tailwindcss;styles;utility-classes;xaml</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/JuenTingShie/Tailwind.Avalonia</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JuenTingShie/Tailwind.Avalonia</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsPackable>true</IsPackable>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
   </ItemGroup>

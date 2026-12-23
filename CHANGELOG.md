@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+## 12.0.0-preview.1 — 2026-12-23
+
+The first public release. From this version on, the major version follows Avalonia: 12.x supports Avalonia 12. The versions listed below it were never published.
+
+The project is now under the MIT license, which also covers every earlier commit and version.
+
 ### Breaking — aligned with Tailwind CSS v4.3
 
 Classes that are not part of Tailwind v4.3 are no longer recognized (they log the usual unrecognized-token warning):
