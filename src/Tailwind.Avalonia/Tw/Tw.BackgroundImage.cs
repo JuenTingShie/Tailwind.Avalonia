@@ -124,9 +124,13 @@ public partial class Tw
     /// Creates the value for a background image, or returns null when no class sets one. An image that cannot be loaded
     /// leaves a gradient of other classes or the <paramref name="color"/> visible.
     /// </summary>
-    private static DeferredValue? CreateBackgroundValue(AvaloniaObject element, BackgroundState state, IBrush? color)
+    private static DeferredValue? CreateBackgroundValue(
+        AvaloniaObject element,
+        BackgroundState state,
+        IBrush? color,
+        Func<Color> getCurrentColor)
     {
-        var gradient = state.Gradient.ToGradient();
+        var gradient = state.Gradient.ToGradient(getCurrentColor);
         var placement = state.Layers with { Images = new ValueList<CssImage>() };
 
         if (state.Source == BackgroundSource.Images)

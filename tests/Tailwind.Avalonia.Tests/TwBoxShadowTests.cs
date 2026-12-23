@@ -90,7 +90,7 @@ public class TwBoxShadowTests
     [Theory]
     [InlineData("shadow")]
     [InlineData("shadow-huge")]
-    [InlineData("shadow-[0_4px_6px_black]")]
+    [InlineData("shadow-[0_4px_black_6px]")]
     public void SetClass_Ignores_Unsupported_Shadow_Tokens(string className)
     {
         var border = new Border();
