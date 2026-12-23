@@ -259,12 +259,16 @@ public partial class Tw
                 continue;
             }
 
-            if (backgroundImageState is null ? TryApplyBackgroundImageToken(token, backgroundImageState = new BackgroundImageState()) : TryApplyBackgroundImageToken(token, backgroundImageState))
+            if (backgroundImageState is null
+                ? TryApplyBackgroundImageToken(token, backgroundImageState = new BackgroundImageState())
+                : TryApplyBackgroundImageToken(token, backgroundImageState))
             {
                 continue;
             }
 
-            if (gradientState is null ? TryApplyGradientToken(token, gradientState = new GradientState()) : TryApplyGradientToken(token, gradientState))
+            if (gradientState is null
+                ? TryApplyGradientToken(token, gradientState = new GradientState())
+                : TryApplyGradientToken(token, gradientState))
             {
                 continue;
             }
@@ -274,7 +278,9 @@ public partial class Tw
                 continue;
             }
 
-            if (transitionState is null ? TryApplyTransitionToken(token, transitionState = new TransitionState()) : TryApplyTransitionToken(token, transitionState))
+            if (transitionState is null
+                ? TryApplyTransitionToken(token, transitionState = new TransitionState())
+                : TryApplyTransitionToken(token, transitionState))
             {
                 continue;
             }
@@ -289,7 +295,9 @@ public partial class Tw
                 continue;
             }
 
-            if (transformState is null ? TryApplyTransformToken(token, transformState = new TransformState()) : TryApplyTransformToken(token, transformState))
+            if (transformState is null
+                ? TryApplyTransformToken(token, transformState = new TransformState())
+                : TryApplyTransformToken(token, transformState))
             {
                 continue;
             }
@@ -503,7 +511,15 @@ public partial class Tw
 
         if (transitionState is { HasTransition: true } transition)
         {
-            var signature = (transition.None, transition.Colors, transition.Opacity, transition.Transform, transition.Shadow, transition.DurationMs, transition.DelayMs, transition.Easing);
+            var signature = (
+                transition.None,
+                transition.Colors,
+                transition.Opacity,
+                transition.Transform,
+                transition.Shadow,
+                transition.DurationMs,
+                transition.DelayMs,
+                transition.Easing);
             values["Transitions"] = new DeferredValue(signature, () => BuildTransitions(element, transition));
         }
 
@@ -541,15 +557,25 @@ public partial class Tw
         // A gradient replaces the Background color, because Avalonia has one Background brush.
         if (gradientState is { IsUsable: true } gradient)
         {
-            backgroundValue = new DeferredValue((gradient.Direction, gradient.From, gradient.Via, gradient.To), () => BuildGradientBrush(gradient));
+            backgroundValue = new DeferredValue(
+                (gradient.Direction, gradient.From, gradient.Via, gradient.To),
+                () => BuildGradientBrush(gradient));
         }
 
         // A background image replaces the Background as well and wins over a gradient, unless it cannot be loaded.
         if (backgroundImageState is { IsUsable: true } backgroundImage)
         {
             var fallback = backgroundValue;
-            var signature = (backgroundImage.Url, backgroundImage.Stretch, backgroundImage.Repeat, backgroundImage.AlignmentX, backgroundImage.AlignmentY, SignatureOf(fallback));
-            backgroundValue = new DeferredValue(signature, () => TryBuildImageBrush(element, backgroundImage) ?? (fallback is DeferredValue deferred ? deferred.Create() : fallback));
+            var signature = (
+                backgroundImage.Url,
+                backgroundImage.Stretch,
+                backgroundImage.Repeat,
+                backgroundImage.AlignmentX,
+                backgroundImage.AlignmentY,
+                SignatureOf(fallback));
+            backgroundValue = new DeferredValue(
+                signature,
+                () => TryBuildImageBrush(element, backgroundImage) ?? (fallback is DeferredValue deferred ? deferred.Create() : fallback));
         }
 
         // w-full and h-full leave the size to layout and stretch the element inside its parent.
@@ -574,7 +600,14 @@ public partial class Tw
         {
             if (transform.HasTransform)
             {
-                var signature = (transform.TranslateX, transform.TranslateY, transform.ScaleX, transform.ScaleY, transform.RotateDegrees, transform.SkewXDegrees, transform.SkewYDegrees);
+                var signature = (
+                    transform.TranslateX,
+                    transform.TranslateY,
+                    transform.ScaleX,
+                    transform.ScaleY,
+                    transform.RotateDegrees,
+                    transform.SkewXDegrees,
+                    transform.SkewYDegrees);
                 values["RenderTransform"] = new DeferredValue(signature, () => BuildTransform(transform));
             }
 
@@ -592,10 +625,20 @@ public partial class Tw
 
         if (hasTextDecoration)
         {
-            var signature = (string.Join(',', textDecorationLocations), decorationThickness, decorationOffset, decorationStyle, SignatureOf(decorationBrush));
+            var signature = (
+                string.Join(',', textDecorationLocations),
+                decorationThickness,
+                decorationOffset,
+                decorationStyle,
+                SignatureOf(decorationBrush));
             values["TextDecorations"] = new DeferredValue(
                 signature,
-                () => BuildTextDecorations(textDecorationLocations, decorationThickness, decorationOffset, decorationStyle, decorationBrush));
+                () => BuildTextDecorations(
+                    textDecorationLocations,
+                    decorationThickness,
+                    decorationOffset,
+                    decorationStyle,
+                    decorationBrush));
         }
 
         // Relative metrics (em / line-height multipliers) resolve against the class-list font size,

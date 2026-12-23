@@ -164,7 +164,11 @@ public partial class Tw
             var needed = _tokens.Aggregate(Conditions.None, static (all, token) => all | token.Conditions);
             _tracker?.Dispose();
             _tracker = needed != Conditions.None && element is StyledElement styled
-                ? new ConditionTracker(styled, needed, _tokens.Any(static token => SetsTheme(token.Utility)), () => Update(UpdateReason.StateChanged))
+                ? new ConditionTracker(
+                    styled,
+                    needed,
+                    _tokens.Any(static token => SetsTheme(token.Utility)),
+                    () => Update(UpdateReason.StateChanged))
                 : null;
         }
 
@@ -394,7 +398,8 @@ public partial class Tw
         private List<(Control, AppliedValues)> FindParts() => _control
             .GetVisualDescendants()
             .OfType<Control>()
-            .Where(part => part.TemplatedParent == _control && Array.Exists(KnownParts, known => known.Name == part.Name && known.Type == part.GetType()))
+            .Where(part => part.TemplatedParent == _control &&
+                Array.Exists(KnownParts, known => known.Name == part.Name && known.Type == part.GetType()))
             .Select(part => (part, new AppliedValues(part)))
             .ToList();
     }

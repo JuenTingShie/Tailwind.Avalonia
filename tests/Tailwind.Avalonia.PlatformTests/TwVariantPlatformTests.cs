@@ -136,7 +136,10 @@ public class TwVariantPlatformTests
     [Fact]
     public void Application_Style_Applied_On_Attach_Does_Not_Win() => HeadlessPlatformFixture.Run(() =>
     {
-        var style = new Style(x => x.OfType<Border>().Class("app-style-probe").Class(Hover)) { Setters = { new Setter(Border.BackgroundProperty, Brushes.Red) } };
+        var style = new Style(x => x.OfType<Border>().Class("app-style-probe").Class(Hover))
+        {
+            Setters = { new Setter(Border.BackgroundProperty, Brushes.Red) },
+        };
         Application.Current!.Styles.Add(style);
 
         try
@@ -160,7 +163,10 @@ public class TwVariantPlatformTests
     {
         var border = new Border();
         var panel = new StackPanel { Children = { border } };
-        panel.Styles.Add(new Style(x => x.OfType<Border>()) { Setters = { new Setter(Tw.ClassProperty, "w-10 bg-sky-500 hover:bg-red-500 hover:p-4") } });
+        panel.Styles.Add(new Style(x => x.OfType<Border>())
+        {
+            Setters = { new Setter(Tw.ClassProperty, "w-10 bg-sky-500 hover:bg-red-500 hover:p-4") },
+        });
         Show(panel, _ =>
         {
             Assert.Equal(Named("sky-500"), ColorOf(border.Background));
@@ -221,7 +227,8 @@ public class TwVariantPlatformTests
         {
             Set(border, Hover);
             var changes = 0;
-            border.PropertyChanged += (_, e) => changes += e.Property == Border.BackgroundProperty || e.Property == Animatable.TransitionsProperty ? 1 : 0;
+            border.PropertyChanged += (_, e) =>
+                changes += e.Property == Border.BackgroundProperty || e.Property == Animatable.TransitionsProperty ? 1 : 0;
             Set(border, ":pressed");
             Assert.Equal(new Thickness(16), border.Padding);
             Assert.Equal(0, changes);
@@ -283,7 +290,10 @@ public class TwVariantPlatformTests
     public void Structural_Variants_Work_In_A_Virtualized_List() => HeadlessPlatformFixture.Run(() =>
     {
         var list = new ListBox { ItemsSource = Enumerable.Range(0, 500).ToArray() };
-        list.Styles.Add(new Style(x => x.OfType<ListBoxItem>()) { Setters = { new Setter(Tw.ClassProperty, "bg-white odd:bg-red-500 first:font-bold") } });
+        list.Styles.Add(new Style(x => x.OfType<ListBoxItem>())
+        {
+            Setters = { new Setter(Tw.ClassProperty, "bg-white odd:bg-red-500 first:font-bold") },
+        });
         Show(list, _ =>
         {
             void Check()
@@ -333,7 +343,8 @@ public class TwVariantPlatformTests
     [Fact]
     public void Object_Position_And_Scroll_Snap_Follow_The_State() => HeadlessPlatformFixture.Run(() =>
     {
-        var source = new DrawingImage(new GeometryDrawing { Brush = Brushes.Red, Geometry = new RectangleGeometry(new Rect(0, 0, 10, 40)) });
+        var source = new DrawingImage(
+            new GeometryDrawing { Brush = Brushes.Red, Geometry = new RectangleGeometry(new Rect(0, 0, 10, 40)) });
         var image = new Image { Source = source };
         Tw.SetClass(image, "object-cover hover:object-top");
         Show(image, _ =>
@@ -349,7 +360,8 @@ public class TwVariantPlatformTests
     [Fact]
     public void Cursor_And_Background_Image_Follow_The_State() => HeadlessPlatformFixture.Run(() =>
     {
-        var border = With<Border>("bg-sky-500 hover:cursor-pointer hover:bg-[url(avares://Tailwind.Avalonia.PlatformTests/Assets/pattern.png)]");
+        var border = With<Border>(
+            "bg-sky-500 hover:cursor-pointer hover:bg-[url(avares://Tailwind.Avalonia.PlatformTests/Assets/pattern.png)]");
         Show(border, _ =>
         {
             Set(border, Hover);
@@ -364,7 +376,10 @@ public class TwVariantPlatformTests
     [Fact]
     public void Application_Style_On_A_Template_Part_Does_Not_Win() => HeadlessPlatformFixture.Run(() =>
     {
-        Style PartStyle(string state) => new(x => x.OfType<Button>().Class("part-style-probe").Class(state).Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
+        Style PartStyle(string state) => new(x => x
+            .OfType<Button>().Class("part-style-probe").Class(state)
+            .Template()
+            .OfType<ContentPresenter>().Name("PART_ContentPresenter"))
         {
             Setters = { new Setter(ContentPresenter.BackgroundProperty, Brushes.Red) },
         };
@@ -424,7 +439,9 @@ public class TwVariantPlatformTests
     [Fact]
     public void Unchanged_Values_Are_Not_Rewritten() => HeadlessPlatformFixture.Run(() =>
     {
-        var border = With<Border>("transition blur-sm bg-linear-to-r from-red-500 to-blue-500 bg-sky-500 hover:scale-105 hover:transition hover:blur-sm hover:from-red-500");
+        var border = With<Border>(
+            "transition blur-sm bg-linear-to-r from-red-500 to-blue-500 bg-sky-500 " +
+            "hover:scale-105 hover:transition hover:blur-sm hover:from-red-500");
         var before = (border.Transitions, border.Effect, border.Background);
         Set(border, Hover);
         Assert.NotNull(border.RenderTransform);

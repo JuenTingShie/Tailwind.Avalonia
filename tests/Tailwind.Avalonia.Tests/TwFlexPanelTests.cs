@@ -178,7 +178,15 @@ public class TwFlexPanelTests
         Tw.SetClass(child, null);
 
         Assert.All(
-            [FlexPanel.DirectionProperty, FlexPanel.WrapProperty, FlexPanel.JustifyContentProperty, FlexPanel.AlignItemsProperty, FlexPanel.AlignContentProperty, FlexPanel.ColumnSpacingProperty, FlexPanel.RowSpacingProperty],
+            [
+                FlexPanel.DirectionProperty,
+                FlexPanel.WrapProperty,
+                FlexPanel.JustifyContentProperty,
+                FlexPanel.AlignItemsProperty,
+                FlexPanel.AlignContentProperty,
+                FlexPanel.ColumnSpacingProperty,
+                FlexPanel.RowSpacingProperty
+            ],
             (global::Avalonia.AvaloniaProperty property) => Assert.False(panel.IsSet(property)));
         Assert.All(
             [Flex.GrowProperty, Flex.ShrinkProperty, Flex.BasisProperty, Flex.OrderProperty],

@@ -365,7 +365,7 @@ public partial class Tw
         }
 
         // decoration-<number> and underline-offset-<number> are that many pixels.
-        if (int.TryParse(rest, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var metric))
+        if (int.TryParse(rest, NumberStyles.None, CultureInfo.InvariantCulture, out var metric))
         {
             value = metric;
             return true;
@@ -384,7 +384,9 @@ public partial class Tw
     private static bool TryParseNumericVariantUtility(string token, out string? feature)
     {
         // font-features-[smcp,liga=0] is the arbitrary font-feature-settings form; underscores stand for spaces.
-        if (token.StartsWith("font-features-[", StringComparison.Ordinal) && token.EndsWith(']') && token.Length > "font-features-[]".Length)
+        if (token.StartsWith("font-features-[", StringComparison.Ordinal) &&
+            token.EndsWith(']') &&
+            token.Length > "font-features-[]".Length)
         {
             feature = token["font-features-[".Length..^1].Replace('_', ' ').Replace("'", string.Empty).Replace("\"", string.Empty);
             return true;
@@ -556,7 +558,11 @@ public partial class Tw
 
     private delegate bool ScalePixelLookup(string token, out double pixels);
 
-    private static bool TryParseScaleOrArbitraryPixels(string token, ScalePixelLookup scaleLookup, Predicate<double>? isValid, out double pixels) =>
+    private static bool TryParseScaleOrArbitraryPixels(
+        string token,
+        ScalePixelLookup scaleLookup,
+        Predicate<double>? isValid,
+        out double pixels) =>
         (scaleLookup(token, out pixels) || TryParseArbitraryDouble(token, out pixels)) && (isValid is null || isValid(pixels));
 
     private static bool TryParseArbitraryDouble(string token, out double value)

@@ -16,9 +16,13 @@ public sealed class UtilityReferenceRow
         AxamlStyle = axamlStyle;
     }
 
-    /// <summary>The utility class, with placeholders such as &lt;number&gt; or [&lt;value&gt;].</summary>
+    /// <summary>
+    /// The utility class, with placeholders such as &lt;number&gt; or [&lt;value&gt;].
+    /// </summary>
     public string ClassName { get; set; } = string.Empty;
 
-    /// <summary>The AXAML the class is equivalent to.</summary>
+    /// <summary>
+    /// The AXAML the class is equivalent to.
+    /// </summary>
     public string AxamlStyle { get; set; } = string.Empty;
 }

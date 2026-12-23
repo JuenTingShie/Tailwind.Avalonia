@@ -478,9 +478,9 @@ public class TwTests
         {
             Tw.SetClass(border, "not-a-real-utility");
 
-            var entry = Assert.Single(sink.Entries);
-            Assert.Equal(LogEventLevel.Warning, entry.Level);
-            Assert.Equal("not-a-real-utility", entry.PropertyValues[0]);
+            var (level, _, _, propertyValues) = Assert.Single(sink.Entries);
+            Assert.Equal(LogEventLevel.Warning, level);
+            Assert.Equal("not-a-real-utility", propertyValues[0]);
         }
         finally
         {
@@ -500,9 +500,9 @@ public class TwTests
         {
             Tw.SetClass(rectangle, "p-4");
 
-            var entry = Assert.Single(sink.Entries);
-            Assert.Equal(LogEventLevel.Warning, entry.Level);
-            Assert.Equal("Padding", entry.PropertyValues[0]);
+            var (level, _, _, propertyValues) = Assert.Single(sink.Entries);
+            Assert.Equal(LogEventLevel.Warning, level);
+            Assert.Equal("Padding", propertyValues[0]);
         }
         finally
         {
@@ -522,9 +522,9 @@ public class TwTests
         {
             Tw.SetClass(rectangle, "text-lg");
 
-            var entry = Assert.Single(sink.Entries);
-            Assert.Equal(LogEventLevel.Warning, entry.Level);
-            Assert.Equal("FontSize", entry.PropertyValues[0]);
+            var (level, _, _, propertyValues) = Assert.Single(sink.Entries);
+            Assert.Equal(LogEventLevel.Warning, level);
+            Assert.Equal("FontSize", propertyValues[0]);
         }
         finally
         {
@@ -544,9 +544,9 @@ public class TwTests
         {
             Tw.SetClass(rectangle, "bg-red-500");
 
-            var entry = Assert.Single(sink.Entries);
-            Assert.Equal(LogEventLevel.Warning, entry.Level);
-            Assert.Equal("Background", entry.PropertyValues[0]);
+            var (level, _, _, propertyValues) = Assert.Single(sink.Entries);
+            Assert.Equal(LogEventLevel.Warning, level);
+            Assert.Equal("Background", propertyValues[0]);
         }
         finally
         {
@@ -644,7 +644,8 @@ public class TwTests
         };
 
         // Stand-in for FluentTheme's own `^:pointerover /template/ ContentPresenter#PART_ContentPresenter` style.
-        button.Styles.Add(new Style(x => x.OfType<Button>().Class(":pointerover").Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
+        button.Styles.Add(new Style(
+            x => x.OfType<Button>().Class(":pointerover").Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
         {
             Setters = { new Setter(ContentPresenter.BackgroundProperty, Brushes.Gray) },
         });
@@ -681,7 +682,8 @@ public class TwTests
         };
 
         // Stand-in for FluentTheme's own `^:focus /template/ Border#PART_BorderElement` style.
-        textBox.Styles.Add(new Style(x => x.OfType<TemplatedControl>().Class(":focus").Template().OfType<Border>().Name("PART_BorderElement"))
+        textBox.Styles.Add(new Style(
+            x => x.OfType<TemplatedControl>().Class(":focus").Template().OfType<Border>().Name("PART_BorderElement"))
         {
             Setters = { new Setter(Border.BorderBrushProperty, Brushes.Gray) },
         });
@@ -711,9 +713,9 @@ public class TwTests
         {
             Tw.SetClass(border, "hover:not-a-class");
 
-            var entry = Assert.Single(sink.Entries);
-            Assert.Equal(LogEventLevel.Warning, entry.Level);
-            Assert.Equal("hover:not-a-class", entry.PropertyValues[0]);
+            var (level, _, _, propertyValues) = Assert.Single(sink.Entries);
+            Assert.Equal(LogEventLevel.Warning, level);
+            Assert.Equal("hover:not-a-class", propertyValues[0]);
         }
         finally
         {

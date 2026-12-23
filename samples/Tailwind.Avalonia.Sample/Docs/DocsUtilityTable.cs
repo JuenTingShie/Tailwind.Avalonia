@@ -92,7 +92,9 @@ public class DocsUtilityTable : TemplatedControl
         private set => SetAndRaise(CanToggleProperty, ref _canToggle, value);
     }
 
-    /// <summary>Below this width the class and its styles stack instead of sitting in two columns.</summary>
+    /// <summary>
+    /// Below this width the class and its styles stack instead of sitting in two columns.
+    /// </summary>
     public const double StackBelowWidth = 560;
 
     protected override Size MeasureOverride(Size availableSize)

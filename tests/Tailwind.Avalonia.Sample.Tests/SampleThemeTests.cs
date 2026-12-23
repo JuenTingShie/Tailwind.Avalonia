@@ -64,7 +64,13 @@ public class SampleThemeTests
 
             foreach (var text in view.GetVisualDescendants().OfType<TextBlock>())
             {
-                if (text is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true, Text.Length: > 0, Foreground: ISolidColorBrush foreground } &&
+                if (text is
+                    {
+                        IsEffectivelyVisible: true,
+                        IsEffectivelyEnabled: true,
+                        Text.Length: > 0,
+                        Foreground: ISolidColorBrush foreground,
+                    } &&
                     BackgroundBehind(text) is { } background &&
                     Contrast(Blend(foreground.Color, background), background) is var contrast and < MinimumContrast)
                 {
@@ -87,19 +93,19 @@ public class SampleThemeTests
         try
         {
             // The first pass and the switches back and forth, because the highlighting is installed once.
-            var light = CodeColors(footer);
+            var (lightBackground, lightText) = CodeColors(footer);
             Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
-            var dark = CodeColors(footer);
+            var (darkBackground, darkText) = CodeColors(footer);
             Application.Current.RequestedThemeVariant = ThemeVariant.Light;
 
-            Assert.True(light.Text.Count >= 4, "The code should be highlighted.");
-            Assert.Empty(light.Text.Intersect(dark.Text));
-            Assert.NotEqual(light.Background, dark.Background);
-            Assert.Equal(light.Text, CodeColors(footer).Text);
+            Assert.True(lightText.Count >= 4, "The code should be highlighted.");
+            Assert.Empty(lightText.Intersect(darkText));
+            Assert.NotEqual(lightBackground, darkBackground);
+            Assert.Equal(lightText, CodeColors(footer).Text);
 
             // Small text, so the WCAG AA minimum applies here.
-            Assert.All(light.Text, color => Assert.True(Contrast(color, light.Background) >= 4.5, $"{color} on {light.Background}"));
-            Assert.All(dark.Text, color => Assert.True(Contrast(color, dark.Background) >= 4.5, $"{color} on {dark.Background}"));
+            Assert.All(lightText, color => Assert.True(Contrast(color, lightBackground) >= 4.5, $"{color} on {lightBackground}"));
+            Assert.All(darkText, color => Assert.True(Contrast(color, darkBackground) >= 4.5, $"{color} on {darkBackground}"));
         }
         finally
         {
@@ -131,7 +137,11 @@ public class SampleThemeTests
 
         try
         {
-            var options = shell.GetVisualDescendants().OfType<RadioButton>().Where(option => option.GroupName == "Theme").ToDictionary(option => ToolTip.GetTip(option)!);
+            var options = shell
+                .GetVisualDescendants()
+                .OfType<RadioButton>()
+                .Where(option => option.GroupName == "Theme")
+                .ToDictionary(option => ToolTip.GetTip(option)!);
             Assert.True(options["System theme"].IsChecked);
 
             options["Dark theme"].IsChecked = true;

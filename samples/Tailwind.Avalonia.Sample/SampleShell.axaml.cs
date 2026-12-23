@@ -74,7 +74,9 @@ public partial class SampleShell : UserControl
     // Navigation comes from SampleCatalog; kept here so tests and callers have one entry point.
     internal static SampleShellSectionDescriptor[] CreateSections() => SampleCatalog.CreateSections();
 
-    /// <summary>Every page in navigation order, used for the previous / next links.</summary>
+    /// <summary>
+    /// Every page in navigation order, used for the previous / next links.
+    /// </summary>
     private IEnumerable<(SampleShellSectionDescriptor Section, SampleShellPageDescriptor Page)> AllPages() =>
         _sections.SelectMany(section => section.Pages.Select(page => (section, page)));
 
@@ -88,7 +90,9 @@ public partial class SampleShell : UserControl
         foreach (var section in _sections)
         {
             var sectionMatches = query.Length == 0 || section.Header.Contains(query, StringComparison.OrdinalIgnoreCase);
-            var pages = section.Pages.Where(page => sectionMatches || page.Header.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+            var pages = section.Pages
+                .Where(page => sectionMatches || page.Header.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
             if (pages.Count == 0)
             {
@@ -180,7 +184,9 @@ public partial class SampleShell : UserControl
         }
     }
 
-    /// <summary>Shows a page as if it had been picked in the navigation, and returns the hosted page control.</summary>
+    /// <summary>
+    /// Shows a page as if it had been picked in the navigation, and returns the hosted page control.
+    /// </summary>
     internal Control Navigate(string sectionHeader, string pageHeader)
     {
         var section = _sections.First(s => s.Header == sectionHeader);
@@ -270,9 +276,6 @@ public partial class SampleShell : UserControl
         PageEmptyState.IsVisible = !hasVisiblePage;
     }
 
-
-
-
     // Toggle the navigation pane from either the content header or the pane itself.
     private void NavigationToggleClicked(object? sender, RoutedEventArgs e) => SetPaneOpen(!NavigationSplitView.IsPaneOpen);
 
@@ -287,7 +290,8 @@ public partial class SampleShell : UserControl
     }
 
     // Switch between inline and overlay navigation so narrow screens keep the page readable.
-    private void SampleShellSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateResponsiveLayout(e.NewSize.Width, e.NewSize.Height);
+    private void SampleShellSizeChanged(object? sender, SizeChangedEventArgs e) =>
+        UpdateResponsiveLayout(e.NewSize.Width, e.NewSize.Height);
 
     // Apply the current pane mode, widths, and shell spacing based on available width.
     private void UpdateResponsiveLayout(double width, double height)
@@ -361,7 +365,11 @@ public partial class SampleShell : UserControl
         docsPage.Footer = pager;
     }
 
-    private Button PagerLink((SampleShellSectionDescriptor Section, SampleShellPageDescriptor Page) target, string label, HorizontalAlignment alignment, int column)
+    private Button PagerLink(
+        (SampleShellSectionDescriptor Section, SampleShellPageDescriptor Page) target,
+        string label,
+        HorizontalAlignment alignment,
+        int column)
     {
         var button = new Button
         {

@@ -53,7 +53,9 @@ public class DocsCodeTests
             Tw.SetClass(wrapper, "-scale-x-100");
             DocsCode.SetShowChildren(wrapper, true);
 
-            Assert.Equal("<Border tw:Tw.Class=\"-scale-x-100\">\n    <Grid tw:Tw.Class=\"animate-spin\" />\n</Border>", DocsCode.Build(wrapper));
+            Assert.Equal(
+                "<Border tw:Tw.Class=\"-scale-x-100\">\n    <Grid tw:Tw.Class=\"animate-spin\" />\n</Border>",
+                DocsCode.Build(wrapper));
         });
     }
 }

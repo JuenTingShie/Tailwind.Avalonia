@@ -128,7 +128,7 @@ public partial class Tw
             return false;
         }
 
-        string? property = (isPlaceholder, utility.Target) switch
+        var property = (isPlaceholder, utility.Target) switch
         {
             (true, BrushTarget.Foreground) => "PlaceholderForeground",
             (false, BrushTarget.Background) => "SelectionBrush",

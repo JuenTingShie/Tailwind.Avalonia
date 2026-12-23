@@ -19,19 +19,20 @@ internal sealed class AxamlHighlightColorizer : DocumentColorizingTransformer
     private static readonly Regex TwClassAttributePattern = new(@"tw:Tw\.Class=""([^""]*)""", RegexOptions.Compiled);
     private static readonly Regex TokenPattern = new(@"\S+", RegexOptions.Compiled);
 
-    private static readonly (IBrush MarkupExtension, IBrush UtilityClass) LightBrushes = (CreateBrush("violet-700"), CreateBrush("sky-700"));
+    private static readonly (IBrush MarkupExtension, IBrush UtilityClass) LightBrushes =
+        (CreateBrush("violet-700"), CreateBrush("sky-700"));
     private static readonly (IBrush MarkupExtension, IBrush UtilityClass) DarkBrushes = (CreateBrush("violet-300"), CreateBrush("sky-400"));
 
     protected override void ColorizeLine(DocumentLine line)
     {
         var text = CurrentContext.Document.GetText(line);
-        var brushes = CurrentContext.TextView.ActualThemeVariant == ThemeVariant.Dark ? DarkBrushes : LightBrushes;
+        var (markupExtension, utilityClass) = CurrentContext.TextView.ActualThemeVariant == ThemeVariant.Dark ? DarkBrushes : LightBrushes;
 
         foreach (Match match in MarkupExtensionPattern.Matches(text))
         {
             var start = line.Offset + match.Index;
             var end = start + match.Length;
-            ChangeLinePart(start, end, element => element.TextRunProperties.SetForegroundBrush(brushes.MarkupExtension));
+            ChangeLinePart(start, end, element => element.TextRunProperties.SetForegroundBrush(markupExtension));
         }
 
         foreach (Match attribute in TwClassAttributePattern.Matches(text))
@@ -42,7 +43,7 @@ internal sealed class AxamlHighlightColorizer : DocumentColorizingTransformer
             {
                 var start = line.Offset + value.Index + token.Index;
                 var end = start + token.Length;
-                ChangeLinePart(start, end, element => element.TextRunProperties.SetForegroundBrush(brushes.UtilityClass));
+                ChangeLinePart(start, end, element => element.TextRunProperties.SetForegroundBrush(utilityClass));
             }
         }
     }
