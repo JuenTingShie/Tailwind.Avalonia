@@ -1,0 +1,37 @@
+name: Class list
+
+# A change to the library can add or change classes, which makes the class list of the editor extensions out of date.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/class-list.yml'
+      - 'editors/class-list/**'
+      - 'global.json'
+      - 'src/Tailwind.Avalonia/**'
+      - 'tools/**'
+  workflow_dispatch:
+
+concurrency:
+  group: class-list-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6.0.0
+        with:
+          dotnet-version: 10.0.202
+
+      - name: Check that the class list is up to date
+        run: dotnet run --project tools/Tailwind.Avalonia.ClassList -c Release -- --check
+
+      - name: Check code style
+        run: dotnet format tools/Tailwind.Avalonia.ClassList/Tailwind.Avalonia.ClassList.csproj --severity warn --verify-no-changes

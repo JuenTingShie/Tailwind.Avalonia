@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+
+namespace Tailwind.Avalonia.VisualStudio;
+
+/// <summary>
+/// The content of classes.json, written by tools/Tailwind.Avalonia.ClassList.
+/// </summary>
+internal sealed class ClassList
+{
+    private static readonly Lazy<ClassList> EmbeddedList = new(static () =>
+    {
+        using var stream = typeof(ClassList).Assembly.GetManifestResourceStream("classes.json");
+        using var reader = new StreamReader(stream!);
+        return Parse(reader.ReadToEnd());
+    });
+
+    private readonly Suggestion[] _classes;
+
+    /// <summary>
+    /// Each variant with the class prefixes it works with, or null when it works with every class.
+    /// </summary>
+    private readonly KeyValuePair<string, string[]?>[] _variants;
+
+    private ClassList(Suggestion[] classes, KeyValuePair<string, string[]?>[] variants)
+    {
+        _classes = classes;
+        _variants = variants;
+    }
+
+    /// <summary>
+    /// The list inside this extension.
+    /// </summary>
+    public static ClassList Embedded => EmbeddedList.Value;
+
+    public static ClassList Parse(string json)
+    {
+        var root = JObject.Parse(json);
+        var classes = root["classes"]!
+            .Select(static entry => new Suggestion(
+                (string)entry[0]!, (string)entry[1]!, entry.Count() > 2 ? (string?)entry[2] : null, isVariant: false))
+            .ToArray();
+        var variants = root["variants"]!
+            .Select(static entry => new KeyValuePair<string, string[]?>(
+                (string)entry[0]!, entry.Count() > 1 ? entry[1]!.Select(static prefix => (string)prefix!).ToArray() : null))
+            .ToArray();
+
+        return new ClassList(classes, variants);
+    }
+
+    /// <summary>
+    /// The classes and variants that can follow the given variants, in the order of Tailwind.
+    /// </summary>
+    public IReadOnlyList<Suggestion> Suggest(IReadOnlyList<string> usedVariants)
+    {
+        string[]? prefixes = null;
+
+        foreach (var name in usedVariants)
+        {
+            var index = Array.FindIndex(_variants, variant => variant.Key == name);
+
+            // Nothing works after an unknown variant, and a variant like placeholder: comes last.
+            if (index < 0 || prefixes is not null)
+            {
+                return [];
+            }
+
+            prefixes = _variants[index].Value;
+        }
+
+        // text-sm shares its prefix with text-red-500, but these variants only take colors.
+        if (prefixes is not null)
+        {
+            return _classes
+                .Where(item => item.Color is not null && prefixes.Any(prefix => item.Text.StartsWith(prefix, StringComparison.Ordinal)))
+                .ToArray();
+        }
+
+        return _variants
+            .Where(variant => !usedVariants.Contains(variant.Key))
+            .Select(static variant => new Suggestion(variant.Key + ":", DescribeVariant(variant.Value), color: null, isVariant: true))
+            .Concat(_classes)
+            .ToArray();
+    }
+
+    private static string DescribeVariant(string[]? prefixes) =>
+        prefixes is null ? "Variant" : "Variant for " + string.Join(", ", prefixes.Select(static prefix => prefix + "<color>"));
+}

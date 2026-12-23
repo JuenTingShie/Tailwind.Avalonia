@@ -35,6 +35,7 @@ All notable changes to this project are documented in this file.
 - `scrollbar-none` hides the scroll bars of a `ScrollViewer` and keeps it scrollable. `scrollbar-auto` undoes it.
 - `snap-always` keeps a touch fling from skipping snap points, for the whole `ScrollViewer`. `snap-normal` undoes it.
 - More cursors: `cursor-alias`, `cursor-copy`, `cursor-no-drop`, `cursor-all-scroll`, `cursor-col-resize`, `cursor-row-resize` and the edge and corner cursors, such as `cursor-n-resize`, `cursor-se-resize` and `cursor-nwse-resize`.
+- Editor completion for `tw:Tw.Class` in Visual Studio 2026 and Visual Studio Code, as extensions that are built and installed separately. See [editors](https://github.com/JuenTingShie/Tailwind.Avalonia/tree/main/editors).
 
 ### Changed
 
