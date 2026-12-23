@@ -85,8 +85,8 @@ public class TwBoxShadowScalingTests
 
         window.SetRenderScaling(3);
 
-        Assert.Equal(2, border.BoxShadow[0].Spread);
-        Assert.Equal(60, border.BoxShadow[1].OffsetY);
+        Assert.Equal(60, border.BoxShadow[0].OffsetY);
+        Assert.Equal(2, border.BoxShadow[^1].Spread);
         window.Close();
     });
 }

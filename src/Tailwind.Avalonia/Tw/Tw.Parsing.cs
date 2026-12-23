@@ -1,7 +1,6 @@
 using System.Globalization;
 using Avalonia.Media;
 using Tailwind.Avalonia.Borders;
-using Tailwind.Avalonia.Effects;
 using Tailwind.Avalonia.Spacing;
 using Tailwind.Avalonia.Typography;
 
@@ -516,28 +515,6 @@ public partial class Tw
 
         utility = alignment is { } value ? new TextAlignUtility(value) : default;
         return alignment is not null;
-    }
-
-    private static bool TryParseInsetShadowUtility(string token, out BoxShadows shadows)
-    {
-        shadows = default;
-
-        return token.StartsWith("inset-shadow-", StringComparison.Ordinal) &&
-            BoxShadowScale.TryGetInsetShadows(token["inset-shadow-".Length..], out shadows);
-    }
-
-    private static bool TryParseBoxShadowUtility(string token, out BoxShadowUtility utility)
-    {
-        utility = default;
-
-        if (!token.StartsWith("shadow-", StringComparison.Ordinal) ||
-            !BoxShadowScale.TryGetShadows(token["shadow-".Length..], out var shadows))
-        {
-            return false;
-        }
-
-        utility = new BoxShadowUtility(shadows);
-        return true;
     }
 
     private static bool TryParseOpacityUtility(string token, out double opacity)
