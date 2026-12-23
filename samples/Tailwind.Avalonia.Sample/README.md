@@ -26,7 +26,7 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
         <docs:UtilityReferenceRow ClassName="z-&lt;number&gt;" AxamlStyle="ZIndex: &lt;number&gt;" />
     </docs:DocsPage.Utilities>
     <docs:DocsPage.Gaps>
-        <docs:DocsGap Text="-z-10 · hover:z-10" />
+        <docs:DocsGap Text="-z-10" />
     </docs:DocsPage.Gaps>
 
     <docs:DocsSection Heading="Stacking" Summary="What the example shows.">
@@ -46,6 +46,13 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
 - **Diagram helpers** in `Docs/DocsSpecimens.cs`: `DocsChip` (centered label), `PaddingSpecimen`,
   `MarginSpecimen`, `DirectionRow` (start/end labels) and `DirectionCompare` (LTR next to RTL).
 
+## Themes
+
+The switch next to the title selects the light, dark or system theme for the whole application; system is the
+default. The shell and `Docs/DocsStyles.axaml` carry both sets of colors with `dark:`; `AxamlHighlighting` does the same for code.
+Previews sit on white in the light theme and on slate-950 in the dark one, so give text on a page a color that
+works on both, or none at all.
+
 ## Responsive layout
 
 `SampleLayout` holds the breakpoints. Below 960 px wide (or 640 px high) pages get the `docs-mobile` class,
@@ -57,6 +64,7 @@ than the column.
 `tests/Tailwind.Avalonia.Sample.Tests` opens every page headlessly and fails when:
 
 - a class on a page is not understood by the parser;
+- text on a page is unreadable in the light or the dark theme;
 - an example has no code, or its code names a class the preview does not use;
 - a `Gaps` entry is actually supported, or a utility-table class is rejected;
 - a page is missing from `SampleCatalog` or registered twice;

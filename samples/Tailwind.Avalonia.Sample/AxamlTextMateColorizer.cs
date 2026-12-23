@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Styling;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using TextMateSharp.Grammars;
@@ -19,19 +20,11 @@ namespace Tailwind.Avalonia.Sample;
 /// Since AxamlCodeBlock's editor is read-only and its text never changes after being set, we
 /// don't need TMModel's incremental re-tokenization - a one-time synchronous pass is enough.
 /// </summary>
-internal sealed class AxamlTextMateColorizer : DocumentColorizingTransformer
+internal sealed class AxamlTextMateColorizer(Lazy<AxamlSyntaxColors> light, Lazy<AxamlSyntaxColors> dark) : DocumentColorizingTransformer
 {
     private static readonly TimeSpan TokenizeTimeLimit = TimeSpan.FromMilliseconds(3000);
 
-    private readonly Theme _theme;
-    private readonly Dictionary<int, IBrush> _brushes;
     private IToken[][] _lineTokens = [];
-
-    public AxamlTextMateColorizer(Theme theme)
-    {
-        _theme = theme;
-        _brushes = BuildBrushes(theme);
-    }
 
     public void Tokenize(IGrammar grammar, TextDocument document)
     {
@@ -56,6 +49,7 @@ internal sealed class AxamlTextMateColorizer : DocumentColorizingTransformer
             return;
         }
 
+        var colors = (CurrentContext.TextView.ActualThemeVariant == ThemeVariant.Dark ? dark : light).Value;
         var tokens = _lineTokens[lineIndex];
         var lineStartOffset = line.Offset;
 
@@ -77,7 +71,7 @@ internal sealed class AxamlTextMateColorizer : DocumentColorizingTransformer
             var foreground = 0;
             var background = 0;
 
-            foreach (var rule in _theme.Match(token.Scopes))
+            foreach (var rule in colors.Theme.Match(token.Scopes))
             {
                 if (foreground == 0 && rule.foreground > 0)
                 {
@@ -97,18 +91,28 @@ internal sealed class AxamlTextMateColorizer : DocumentColorizingTransformer
 
             ChangeLinePart(start, end, element =>
             {
-                if (foreground != 0 && _brushes.TryGetValue(foreground, out var foregroundBrush))
+                if (foreground != 0 && colors.Brushes.TryGetValue(foreground, out var foregroundBrush))
                 {
                     element.TextRunProperties.SetForegroundBrush(foregroundBrush);
                 }
 
-                if (background != 0 && _brushes.TryGetValue(background, out var backgroundBrush))
+                if (background != 0 && colors.Brushes.TryGetValue(background, out var backgroundBrush))
                 {
                     element.TextRunProperties.SetBackgroundBrush(backgroundBrush);
                 }
             });
         }
     }
+}
+
+/// <summary>
+/// A TextMate theme with a brush for each of its colors.
+/// </summary>
+internal sealed class AxamlSyntaxColors(Theme theme)
+{
+    public Theme Theme { get; } = theme;
+
+    public IReadOnlyDictionary<int, IBrush> Brushes { get; } = BuildBrushes(theme);
 
     private static Dictionary<int, IBrush> BuildBrushes(Theme theme)
     {

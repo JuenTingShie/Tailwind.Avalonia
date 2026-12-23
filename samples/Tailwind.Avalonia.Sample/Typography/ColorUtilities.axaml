@@ -40,19 +40,19 @@
                         FontSize="28"
                         FontWeight="Bold"
                         LetterSpacing="-0.5"
-                        tw:Tw.Class="text-sky-300"
-                        Text="text-sky-300" />
+                        tw:Tw.Class="text-sky-500"
+                        Text="text-sky-500" />
                     <TextBlock
                         docs:DocsCode.Show="True"
                         FontSize="20"
                         FontWeight="SemiBold"
-                        tw:Tw.Class="text-rose-300/80"
-                        Text="text-rose-300/80" />
+                        tw:Tw.Class="text-rose-500/80"
+                        Text="text-rose-500/80" />
                     <TextBlock
                         docs:DocsCode.Show="True"
                         FontSize="16"
-                        tw:Tw.Class="text-slate-200"
-                        Text="text-slate-200 keeps longer copy readable on dark surfaces." />
+                        tw:Tw.Class="text-slate-500"
+                        Text="text-slate-500 is readable on light and dark surfaces." />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -84,7 +84,7 @@
                         BorderThickness="2"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
-                        tw:Tw.Class="bg-amber-400/20 text-amber-100 border-amber-300/45 px-[18px] py-3.5"
+                        tw:Tw.Class="bg-amber-400/20 text-amber-900 dark:text-amber-100 border-amber-300/45 px-[18px] py-3.5"
                         Content="bg-amber-400/20 border-amber-300/45" />
                     <Button
                         docs:DocsCode.Show="True"
@@ -94,7 +94,7 @@
                         BorderThickness="2"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
-                        tw:Tw.Class="bg-transparent text-sky-200 border-sky-400 px-[18px] py-3.5"
+                        tw:Tw.Class="bg-transparent text-sky-800 dark:text-sky-200 border-sky-400 px-[18px] py-3.5"
                         Content="bg-transparent" />
                     <Button
                         docs:DocsCode.Show="True"
@@ -104,7 +104,7 @@
                         BorderThickness="2"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
-                        tw:Tw.Class="bg-violet-500/20 text-violet-100 border-violet-300/55 px-[18px] py-3.5"
+                        tw:Tw.Class="bg-violet-500/20 text-violet-900 dark:text-violet-100 border-violet-300/55 px-[18px] py-3.5"
                         Content="border-violet-300/55" />
                 </Grid>
             </docs:DocsExample>
@@ -123,11 +123,11 @@
                         Grid.Column="0"
                         CornerRadius="14"
                         BorderThickness="3"
-                        tw:Tw.Class="border-cyan-400 bg-slate-900 p-[18px]">
+                        tw:Tw.Class="border-cyan-400 bg-slate-50 dark:bg-slate-900 p-[18px]">
                         <StackPanel
                             Spacing="8">
                             <TextBlock
-                                Classes="docs-chip"
+                                Classes="docs-noteTitle"
                                 Text="border-cyan-400" />
                             <TextBlock
                                 Classes="docs-noteBody"
@@ -140,11 +140,11 @@
                         Grid.Column="1"
                         CornerRadius="14"
                         BorderThickness="3"
-                        tw:Tw.Class="border-rose-400/65 bg-slate-900 p-[18px]">
+                        tw:Tw.Class="border-rose-400/65 bg-slate-50 dark:bg-slate-900 p-[18px]">
                         <StackPanel
                             Spacing="8">
                             <TextBlock
-                                Classes="docs-chip"
+                                Classes="docs-noteTitle"
                                 Text="border-rose-400/65" />
                             <TextBlock
                                 Classes="docs-noteBody"
@@ -201,14 +201,14 @@
                             docs:DocsCode.Show="True"
                             FontSize="20"
                             FontWeight="SemiBold"
-                            tw:Tw.Class="text-[#4ecdc4]/70"
-                            Text="text-[#4ecdc4]/70" />
+                            tw:Tw.Class="text-[#0d9488]/70"
+                            Text="text-[#0d9488]/70" />
                         <Button
                             docs:DocsCode.Show="True"
                             CornerRadius="10"
                             BorderThickness="2"
                             HorizontalAlignment="Left"
-                            tw:Tw.Class="bg-[#95e1d3] text-[#38ada9] border-[#1abc9c] px-3.5 py-[9px]"
+                            tw:Tw.Class="bg-[#95e1d3] text-[#0b5351] border-[#1abc9c] px-3.5 py-[9px]"
                             Content="bg / text / border arbitrary" />
                     </StackPanel>
                 </docs:DocsExample>
@@ -226,8 +226,8 @@
                             docs:DocsCode.Show="True"
                             FontSize="20"
                             FontWeight="SemiBold"
-                            tw:Tw.Class="text-[hsl(175,50%,55%)]/70"
-                            Text="text-[hsl(175,50%,55%)]/70" />
+                            tw:Tw.Class="text-[hsl(175,50%,35%)]/70"
+                            Text="text-[hsl(175,50%,35%)]/70" />
                         <Button
                             docs:DocsCode.Show="True"
                             CornerRadius="10"
@@ -251,8 +251,8 @@
                             docs:DocsCode.Show="True"
                             FontSize="20"
                             FontWeight="SemiBold"
-                            tw:Tw.Class="text-[orchid]/70"
-                            Text="text-[orchid]/70" />
+                            tw:Tw.Class="text-[mediumorchid]/70"
+                            Text="text-[mediumorchid]/70" />
                         <Button
                             docs:DocsCode.Show="True"
                             CornerRadius="10"

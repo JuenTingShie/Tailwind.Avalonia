@@ -2,9 +2,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="Tailwind.Avalonia.Sample.App"
-    RequestedThemeVariant="Dark">
-    <!-- The docs are authored dark end to end, so pin the variant instead of
-         following the system and half-rendering in light. -->
+    RequestedThemeVariant="Default">
     <Application.Styles>
         <FluentTheme />
         <StyleInclude

@@ -71,3 +71,29 @@ body {
 .tailwind-avalonia-splash--error .tailwind-avalonia-splash__body {
     color: #fecaca;
 }
+
+/* The sample starts in the system theme, so the splash matches it. */
+@media (prefers-color-scheme: light) {
+    body {
+        background: #ffffff;
+        color: #1e293b;
+    }
+
+    .tailwind-avalonia-splash:not(.tailwind-avalonia-splash--error) {
+        background:
+            radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 40%),
+            linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+
+    .tailwind-avalonia-splash:not(.tailwind-avalonia-splash--error) .tailwind-avalonia-splash__eyebrow {
+        color: #64748b;
+    }
+
+    .tailwind-avalonia-splash:not(.tailwind-avalonia-splash--error) .tailwind-avalonia-splash__title {
+        color: #0f172a;
+    }
+
+    .tailwind-avalonia-splash:not(.tailwind-avalonia-splash--error) .tailwind-avalonia-splash__body {
+        color: #475569;
+    }
+}

@@ -36,8 +36,8 @@
                     <TextBlock
                         docs:DocsCode.Show="True"
                         FontSize="20"
-                        tw:Tw.Class="italic font-bold text-sky-300"
-                        Text="italic font-bold text-sky-300" />
+                        tw:Tw.Class="italic font-bold text-sky-500"
+                        Text="italic font-bold text-sky-500" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

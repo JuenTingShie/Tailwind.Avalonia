@@ -11,6 +11,9 @@
     <UserControl.Resources>
         <StreamGeometry x:Key="HamburgerIconGeometry">M4,5 H20 V7 H4 Z M4,11 H20 V13 H4 Z M4,17 H20 V19 H4 Z</StreamGeometry>
         <StreamGeometry x:Key="CloseIconGeometry">M17.5 4C17.2239 4 17 4.22386 17 4.5V15.5C17 15.7761 17.2239 16 17.5 16C17.7761 16 18 15.7761 18 15.5V4.5C18 4.22386 17.7761 4 17.5 4Z M15 10C15 9.72386 14.7761 9.5 14.5 9.5H3.70711L6.8536 6.35355C7.0488 6.15829 7.0488 5.84171 6.8536 5.64645C6.6583 5.45118 6.3417 5.45118 6.1464 5.64645L2.1464 9.64645C2.09389 9.69898 2.05551 9.76028 2.03125 9.82563C2.01104 9.87992 2 9.93867 2 10C2 10.0613 2.01104 10.1201 2.03125 10.1744C2.05551 10.2397 2.09389 10.301 2.1464 10.3536L6.1464 14.3536C6.3417 14.5488 6.6583 14.5488 6.8536 14.3536C7.0488 14.1583 7.0488 13.8417 6.8536 13.6465L3.7071 10.5H14.5C14.7761 10.5 15 10.2761 15 10Z</StreamGeometry>
+        <StreamGeometry x:Key="LightIconGeometry">M12,7 A5,5 0 1 1 12,17 A5,5 0 1 1 12,7 Z M11,1 H13 V4 H11 Z M11,20 H13 V23 H11 Z M1,11 H4 V13 H1 Z M20,11 H23 V13 H20 Z M4.93,3.51 L7.05,5.64 L5.64,7.05 L3.51,4.93 Z M18.36,16.95 L20.49,19.07 L19.07,20.49 L16.95,18.36 Z M16.95,5.64 L19.07,3.51 L20.49,4.93 L18.36,7.05 Z M5.64,16.95 L7.05,18.36 L4.93,20.49 L3.51,19.07 Z</StreamGeometry>
+        <StreamGeometry x:Key="DarkIconGeometry">M21,12.79 A9,9 0 1 1 11.21,3 A7,7 0 0 0 21,12.79 Z</StreamGeometry>
+        <StreamGeometry x:Key="SystemIconGeometry">F0 M3,4 H21 V17 H3 Z M5,6 V15 H19 V6 Z M8,19 H16 V21 H8 Z</StreamGeometry>
     </UserControl.Resources>
     <UserControl.Styles>
         <!-- ===================================================================
@@ -25,7 +28,7 @@
             Selector="Border.shell-paneSurface">
             <Setter
                 Property="tw:Tw.Class"
-                Value="bg-slate-950/97 border-slate-800" />
+                Value="bg-white/97 dark:bg-slate-950/97 border-slate-200 dark:border-slate-800" />
             <Setter
                 Property="BorderThickness"
                 Value="0,0,1,0" />
@@ -43,7 +46,7 @@
             Selector="Border.shell-navGroup">
             <Setter
                 Property="tw:Tw.Class"
-                Value="bg-slate-900 border-slate-800 p-3.5" />
+                Value="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 p-3.5" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -61,7 +64,7 @@
             Selector="Border.shell-headerSurface">
             <Setter
                 Property="tw:Tw.Class"
-                Value="bg-slate-950/97 border-slate-800" />
+                Value="bg-white/97 dark:bg-slate-950/97 border-slate-200 dark:border-slate-800" />
             <Setter
                 Property="BorderThickness"
                 Value="0,0,0,1" />
@@ -80,7 +83,7 @@
             Selector="Border.shell-contentFrame">
             <Setter
                 Property="tw:Tw.Class"
-                Value="bg-slate-900/40 border-slate-800 m-3" />
+                Value="bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 m-3" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -103,7 +106,7 @@
             Selector=":is(UserControl).shell-narrow Border.shell-contentFrame">
             <Setter
                 Property="tw:Tw.Class"
-                Value="bg-slate-900/40 border-slate-800" />
+                Value="bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800" />
             <Setter
                 Property="BorderThickness"
                 Value="0" />
@@ -127,7 +130,7 @@
             Selector="Button.shell-toggle">
             <Setter
                 Property="tw:Tw.Class"
-                Value="bg-slate-800 border-slate-700 text-white w-[46px] h-[46px] p-0 hover:opacity-92 active:opacity-82" />
+                Value="bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white w-[46px] h-[46px] p-0 hover:opacity-92 active:opacity-82" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -174,10 +177,30 @@
                  here next to the sky ring. Dropping one would clear that property. -->
             <Setter
                 Property="tw:Tw.Class"
-                Value="bg-slate-800 border-sky-400 text-white w-[46px] h-[46px] p-0 hover:opacity-92 active:opacity-82" />
+                Value="bg-slate-100 dark:bg-slate-800 border-sky-400 text-slate-900 dark:text-white w-[46px] h-[46px] p-0 hover:opacity-92 active:opacity-82" />
             <Setter
                 Property="BorderThickness"
                 Value="1.5" />
+        </Style>
+
+        <!-- Light, dark and system switch. -->
+        <Style
+            Selector="RadioButton.shell-theme">
+            <Setter
+                Property="Theme"
+                Value="{StaticResource {x:Type ToggleButton}}" />
+            <Setter
+                Property="GroupName"
+                Value="Theme" />
+            <Setter
+                Property="tw:Tw.Class"
+                Value="size-8 p-0 border rounded-lg border-transparent bg-transparent text-slate-500 hover:text-slate-900 checked:bg-slate-200 checked:text-slate-900 dark:text-slate-400 dark:hover:text-white dark:checked:bg-slate-800 dark:checked:text-white focus-visible:border-sky-400" />
+            <Setter
+                Property="HorizontalContentAlignment"
+                Value="Center" />
+            <Setter
+                Property="VerticalContentAlignment"
+                Value="Center" />
         </Style>
 
         <!-- ===================================================================
@@ -206,7 +229,7 @@
             Selector="TextBlock.shell-currentSection">
             <Setter
                 Property="tw:Tw.Class"
-                Value="text-sky-300 text-[13px]" />
+                Value="text-sky-700 dark:text-sky-300 text-[13px]" />
             <Setter
                 Property="FontWeight"
                 Value="Medium" />
@@ -222,7 +245,7 @@
             Selector="TextBlock.shell-currentPage">
             <Setter
                 Property="tw:Tw.Class"
-                Value="text-white text-[20px]" />
+                Value="text-slate-900 dark:text-white text-[20px]" />
             <Setter
                 Property="FontWeight"
                 Value="SemiBold" />
@@ -239,7 +262,7 @@
             Selector="TextBox.shell-search">
             <Setter
                 Property="tw:Tw.Class"
-                Value="bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-sky-400" />
+                Value="bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 focus:border-sky-400 dark:focus:border-sky-400" />
             <Setter
                 Property="BorderThickness"
                 Value="1" />
@@ -266,7 +289,7 @@
             Selector="ListBox.shell-nav ListBoxItem">
             <Setter
                 Property="tw:Tw.Class"
-                Value="text-slate-400" />
+                Value="text-slate-600 dark:text-slate-400" />
             <Setter
                 Property="Padding"
                 Value="12,8" />
@@ -286,26 +309,26 @@
         <Style
             Selector="ListBox.shell-nav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter
-                Property="Background"
-                Value="#1E293B" />
+                Property="tw:Tw.Class"
+                Value="bg-slate-100 dark:bg-slate-800" />
         </Style>
         <Style
             Selector="ListBox.shell-nav ListBoxItem:pointerover">
             <Setter
                 Property="tw:Tw.Class"
-                Value="text-slate-100" />
+                Value="text-slate-800 dark:text-slate-100" />
         </Style>
         <Style
             Selector="ListBox.shell-nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
             <Setter
-                Property="Background"
-                Value="#082F49" />
+                Property="tw:Tw.Class"
+                Value="bg-sky-100 dark:bg-sky-950" />
         </Style>
         <Style
             Selector="ListBox.shell-nav ListBoxItem:selected">
             <Setter
                 Property="tw:Tw.Class"
-                Value="text-sky-200" />
+                Value="text-sky-800 dark:text-sky-200" />
             <Setter
                 Property="FontWeight"
                 Value="SemiBold" />
@@ -335,7 +358,7 @@
     </UserControl.Styles>
     <SplitView
         x:Name="NavigationSplitView"
-        tw:Tw.Class="bg-slate-950"
+        tw:Tw.Class="bg-white dark:bg-slate-950"
         CompactPaneLength="0"
         DisplayMode="Overlay"
         IsPaneOpen="False"
@@ -350,16 +373,43 @@
                         RowDefinitions="Auto,Auto,*"
                         tw:Tw.Class="mx-3 mt-3">
                         <Grid
-                            ColumnDefinitions="*,Auto"
+                            ColumnDefinitions="*,Auto,Auto"
                             ColumnSpacing="10">
                             <TextBlock
                                 Classes="shell-navLabel"
                                 VerticalAlignment="Center"
                                 Text="Tailwind.Avalonia" />
+                            <StackPanel
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="2"
+                                VerticalAlignment="Center">
+                                <RadioButton
+                                    x:Name="LightThemeOption"
+                                    Classes="shell-theme"
+                                    ToolTip.Tip="Light theme"
+                                    AutomationProperties.Name="Light theme">
+                                    <PathIcon tw:Tw.Class="size-4" Data="{StaticResource LightIconGeometry}" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="DarkThemeOption"
+                                    Classes="shell-theme"
+                                    ToolTip.Tip="Dark theme"
+                                    AutomationProperties.Name="Dark theme">
+                                    <PathIcon tw:Tw.Class="size-4" Data="{StaticResource DarkIconGeometry}" />
+                                </RadioButton>
+                                <RadioButton
+                                    x:Name="SystemThemeOption"
+                                    Classes="shell-theme"
+                                    ToolTip.Tip="System theme"
+                                    AutomationProperties.Name="System theme">
+                                    <PathIcon tw:Tw.Class="size-4" Data="{StaticResource SystemIconGeometry}" />
+                                </RadioButton>
+                            </StackPanel>
                             <Button
                                 x:Name="PaneCloseButton"
                                 Classes="shell-toggle"
-                                Grid.Column="1"
+                                Grid.Column="2"
                                 ToolTip.Tip="Hide navigation"
                                 AutomationProperties.Name="Hide navigation">
                                 <PathIcon
@@ -402,7 +452,7 @@
 
         <SplitView.Content>
             <Grid
-                tw:Tw.Class="bg-slate-950"
+                tw:Tw.Class="bg-white dark:bg-slate-950"
                 ClipToBounds="True"
                 RowDefinitions="Auto,*">
                 <Border
@@ -436,7 +486,7 @@
                                 VerticalAlignment="Center" />
                             <TextBlock
                                 Grid.Column="1"
-                                tw:Tw.Class="text-slate-600"
+                                tw:Tw.Class="text-slate-400 dark:text-slate-600"
                                 Text="/"
                                 VerticalAlignment="Center" />
                             <TextBlock
