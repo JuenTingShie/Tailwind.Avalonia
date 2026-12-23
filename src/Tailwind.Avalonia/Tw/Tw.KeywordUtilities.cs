@@ -9,7 +9,6 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Media.Transformation;
 using Avalonia.Styling;
 
 namespace Tailwind.Avalonia;
@@ -21,6 +20,11 @@ public partial class Tw
     // A Value that is a Func<object> is created when the utility is applied, for values that need a platform
     // service (such as cursors) and so cannot be built up front.
     private readonly record struct KeywordAssignment(string PropertyName, object Value);
+
+    /// <summary>
+    /// Stands for the theme that the user prefers, which is looked up when the class is applied and followed from then on.
+    /// </summary>
+    private static readonly object PreferredTheme = new();
 
     private static readonly ConcurrentDictionary<PropertyLookupKey, AvaloniaProperty?> KeywordPropertyCache = new();
 
@@ -109,8 +113,12 @@ public partial class Tw
         Add("scheme-light", "RequestedThemeVariant", ThemeVariant.Light);
         Add("scheme-dark", "RequestedThemeVariant", ThemeVariant.Dark);
         Add("scheme-normal", "RequestedThemeVariant", ThemeVariant.Default);
+        Add("scheme-light-dark", "RequestedThemeVariant", PreferredTheme);
 
-        Add("transform-none", "RenderTransform", TransformOperations.Identity);
+        // "only" keeps a browser from darkening a light page by itself, which Avalonia never does.
+        Add("scheme-only-light", "RequestedThemeVariant", ThemeVariant.Light);
+        Add("scheme-only-dark", "RequestedThemeVariant", ThemeVariant.Dark);
+
         // scroll-snap-type maps to ScrollViewer snap points. Avalonia has no "proximity" strictness, so snap-x / snap-y /
         // snap-both use mandatory snapping; snap-start / center / end align the snap points of the whole scroller.
         table["snap-x"] = [new KeywordAssignment("ScrollViewer.HorizontalSnapPointsType", SnapPointsType.Mandatory)];
@@ -125,6 +133,9 @@ public partial class Tw
             new KeywordAssignment("ScrollViewer.HorizontalSnapPointsType", SnapPointsType.None),
             new KeywordAssignment("ScrollViewer.VerticalSnapPointsType", SnapPointsType.None),
         ];
+
+        // Snapping is always mandatory here, so there is nothing to set. As in CSS, it does not turn snapping on by itself.
+        table["snap-mandatory"] = [];
 
         void AddSnapAlignment(string token, SnapPointsAlignment alignment) =>
             table[token] =

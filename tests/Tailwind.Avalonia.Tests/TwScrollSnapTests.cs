@@ -34,6 +34,21 @@ public class TwScrollSnapTests
         Assert.Equal(SnapPointsType.None, viewer.VerticalSnapPointsType);
     }
 
+    // As in CSS, the strictness does nothing without an axis.
+    [Theory]
+    [InlineData("snap-x snap-mandatory", SnapPointsType.Mandatory)]
+    [InlineData("snap-mandatory snap-x", SnapPointsType.Mandatory)]
+    [InlineData("snap-mandatory", SnapPointsType.None)]
+    public void SetClass_SnapMandatory_Keeps_The_Axis(string classes, SnapPointsType expected)
+    {
+        var viewer = new ScrollViewer();
+
+        Tw.SetClass(viewer, classes);
+
+        Assert.Equal(expected, viewer.HorizontalSnapPointsType);
+        Assert.Equal(SnapPointsType.None, viewer.VerticalSnapPointsType);
+    }
+
     [Theory]
     [InlineData("snap-start", SnapPointsAlignment.Near)]
     [InlineData("snap-center", SnapPointsAlignment.Center)]

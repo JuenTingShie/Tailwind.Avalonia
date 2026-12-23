@@ -1,10 +1,12 @@
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
+using Avalonia.Utilities;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
@@ -78,7 +80,7 @@ public partial class Tw
     /// Variants are not turned into Avalonia Styles. An element's own Styles are matched against its whole subtree, and
     /// a Setter replaces a complete property, so composed utilities would need one Style per combination of variants.
     /// </remarks>
-    private sealed class ElementState(AvaloniaObject element)
+    private sealed class ElementState(AvaloniaObject element) : IWeakEventSubscriber<AvaloniaPropertyChangedEventArgs>
     {
         private readonly AppliedValues _values = new(element);
 
@@ -175,6 +177,10 @@ public partial class Tw
                     {
                         instantProperties.Add(CornerRadiusName);
                     }
+                    else if (HasTransitionFor(propertyName))
+                    {
+                        instantProperties.Add(propertyName);
+                    }
                 }
             }
 
@@ -183,6 +189,10 @@ public partial class Tw
                 UpdateInstantly([.. instantProperties]);
             }
         }
+
+        private bool HasTransitionFor(string propertyName) =>
+            FindKeywordProperty(element.GetType(), propertyName) is { } property &&
+            (element as Animatable)?.Transitions?.OfType<TransitionBase>().Any(transition => transition.Property == property) == true;
 
         /// <summary>
         /// Looks for the groups and peers of the element again, after another element became one or stopped being one.
@@ -213,7 +223,8 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Follows what the class list reads from the element and its parents, such as the text color for bg-current.
+        /// Follows what the class list reads from outside itself, such as the text color for bg-current. The application is
+        /// one of the sources and outlives the element, so it must not hold on to it.
         /// </summary>
         private void WatchSources(IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> sources)
         {
@@ -223,16 +234,16 @@ public partial class Tw
 
             foreach (var source in before.Except(after))
             {
-                source.PropertyChanged -= OnSourceChanged;
+                WeakEvents.AvaloniaPropertyChanged.Unsubscribe(source, this);
             }
 
             foreach (var source in after.Except(before))
             {
-                source.PropertyChanged += OnSourceChanged;
+                WeakEvents.AvaloniaPropertyChanged.Subscribe(source, this);
             }
         }
 
-        private void OnSourceChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        void IWeakEventSubscriber<AvaloniaPropertyChangedEventArgs>.OnEvent(object? sender, WeakEvent ev, AvaloniaPropertyChangedEventArgs e)
         {
             if (_sources.Contains(((AvaloniaObject)sender!, e.Property)))
             {

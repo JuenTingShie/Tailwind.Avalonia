@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
@@ -35,8 +36,8 @@ public partial class Tw
     private delegate ColorUtility? ClassColorPicker(ClassColors colors);
 
     /// <summary>
-    /// Looks up what a class list takes from outside itself: the text color of the element, and the colors and font size
-    /// of its parents. Everything it reads is noted, so that the element can be updated when that changes.
+    /// Looks up what a class list takes from outside itself: the text color of the element, the colors and font size of its
+    /// parents, and the theme of the application. Everything it reads is noted, so that the element can be updated when that changes.
     /// </summary>
     private sealed class Surroundings(AvaloniaObject element)
     {
@@ -109,6 +110,20 @@ public partial class Tw
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// The theme of the application, which is the one of the system unless the application asks for another.
+        /// </summary>
+        public ThemeVariant ApplicationTheme()
+        {
+            if (Application.Current is not { } application)
+            {
+                return ThemeVariant.Default;
+            }
+
+            Sources.Add((application, Application.ActualThemeVariantProperty));
+            return application.ActualThemeVariant;
         }
 
         private StyledElement? ParentOf(AvaloniaObject source)

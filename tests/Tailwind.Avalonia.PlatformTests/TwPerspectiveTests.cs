@@ -256,6 +256,17 @@ public class TwPerspectiveTests
         AssertNear(ExpectedCorner(50, 300, 100, 100), InParent(child, new Point(100, 0)));
     });
 
+    // The perspective of the parent treats a function like the class for the same rotation.
+    [Theory]
+    [InlineData("transform-[rotateY(60deg)]")]
+    [InlineData("transform-[rotate3d(0,1,0,60deg)]")]
+    public void A_Transform_Function_Has_Depth(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var (_, child) = Show("perspective-near", $"w-25 h-25 {classes}");
+
+        AssertNear(ExpectedCorner(50, 300, 100, 100), InParent(child, new Point(100, 0)));
+    });
+
     [Fact]
     public void A_Transition_Moves_Through_The_Depth() => HeadlessPlatformFixture.Run(() =>
     {
