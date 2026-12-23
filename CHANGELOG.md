@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
 - Every utility accepts the state and structural variants, not only colors and opacity: `hover:shadow-lg`, `hover:underline`, `focus:ring-2`, `hover:scale-105`, `disabled:hidden`, `hover:grid-cols-3`, `hover:animate-spin`. See Variants in the README for the limits.
 - A variant adds to the base classes (`p-4 hover:pt-8`, `shadow-md hover:ring-2`, `rotate-45 hover:scale-105`), and variants whose states hold together all apply.
 - Stacked variants: `hover:focus:bg-sky-500`, `checked:hover:font-bold`, `hover:placeholder:text-red-500`.
+- `dark:` on every utility, also stacked (`dark:hover:bg-slate-700`). It follows the element's actual theme variant: the application, window or `ThemeVariantScope`, or the system theme.
 - `focus:border-<number>`, `focus:rounded-*` and similar reach the template parts that FluentTheme styles itself, such as the border of a focused `TextBox`.
 
 ### Changed

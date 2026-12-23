@@ -73,7 +73,7 @@
                         <StackPanel
                             Spacing="8">
                             <TextBlock
-                                Classes="docs-chip"
+                                Classes="docs-noteTitle"
                                 Text="text-left" />
                             <TextBlock
                                 docs:DocsCode.Show="True"
@@ -91,7 +91,7 @@
                         <StackPanel
                             Spacing="8">
                             <TextBlock
-                                Classes="docs-chip"
+                                Classes="docs-noteTitle"
                                 Text="text-justify" />
                             <TextBlock
                                 docs:DocsCode.Show="True"
@@ -150,8 +150,8 @@
                     tw:Tw.Class="p-4">
                     <TextBlock
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-center text-2xl text-sky-300"
-                        Text="text-center text-2xl text-sky-300" />
+                        tw:Tw.Class="text-center text-2xl text-sky-500"
+                        Text="text-center text-2xl text-sky-500" />
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>

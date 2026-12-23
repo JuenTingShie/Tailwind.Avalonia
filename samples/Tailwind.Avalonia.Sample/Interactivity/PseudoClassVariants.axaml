@@ -108,7 +108,7 @@
                     <TextBlock
                         docs:DocsCode.Show="True"
                         HorizontalAlignment="Left"
-                        tw:Tw.Class="text-sky-400 hover:underline hover:font-bold hover:italic"
+                        tw:Tw.Class="text-sky-500 hover:underline hover:font-bold hover:italic"
                         Text="hover:underline hover:font-bold hover:italic" />
                     <TextBox
                         docs:DocsCode.Show="True"

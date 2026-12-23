@@ -259,6 +259,13 @@ public partial class Tw
     /// </summary>
     private static double ToAvaloniaBlurRadius(double cssRadius) => Math.Max(0, (cssRadius - 0.5) / 0.288675);
 
+    /// <summary>
+    /// Whether a utility changes the theme variant of the element it is on (scheme-*).
+    /// </summary>
+    private static bool SetsTheme(string utility) =>
+        KeywordUtilities.TryGetValue(utility, out var assignments) &&
+        Array.Exists(assignments, static assignment => assignment.PropertyName == "RequestedThemeVariant");
+
     private static bool TryParseKeywordUtility(string token, out KeywordAssignment[] assignments)
     {
         if (KeywordUtilities.TryGetValue(token, out assignments!))
