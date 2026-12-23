@@ -19,7 +19,7 @@ public partial class Tw
     private const int OrderFirst = -9999;
 
     /// <summary>
-    /// The --container-* theme sizes that basis-3xs to basis-7xl refer to, in pixels.
+    /// The --container-* theme sizes that basis-*, w-*, min-w-* and max-w-* refer to by name (3xs to 7xl), in pixels.
     /// </summary>
     private static readonly Dictionary<string, double> ContainerScale = new(StringComparer.Ordinal)
     {

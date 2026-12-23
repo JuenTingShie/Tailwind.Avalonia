@@ -7,8 +7,8 @@
     <docs:DocsPage
         Section="Sizing"
         Title="Width"
-        Intro="Utilities for controlling an element's width, minimum width, and maximum width. Sizing currently maps the numeric spacing scale and bracket arbitrary values onto Avalonia's Width, MinWidth, and MaxWidth."
-        Supported="w-&lt;number&gt;, min-w-&lt;number&gt;, and max-w-&lt;number&gt; map the numeric spacing scale onto Width, MinWidth, and MaxWidth, as do bracket arbitrary values like w-[100px], min-w-[12.5rem], and max-w-[5em]. Percentages, the container scale, viewport units, size-*, and responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
+        Intro="Utilities for controlling an element's width, minimum width, and maximum width. The numeric spacing scale, the named container scale and bracket arbitrary values map onto Avalonia's Width, MinWidth, and MaxWidth."
+        Supported="w-&lt;number&gt;, min-w-&lt;number&gt;, and max-w-&lt;number&gt; map the numeric spacing scale onto Width, MinWidth, and MaxWidth, as do bracket arbitrary values like w-[100px], min-w-[12.5rem], and max-w-[5em]. The container scale names fixed widths from 3xs (256px) to 7xl (1280px), as in w-md, min-w-xs and max-w-2xl. Percentages, viewport units, size-*, and responsive variants are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
         CollapsedRowCount="4"
         GapsTitle="Official rows outside the current parser surface"
         GapsBody="">
@@ -19,13 +19,15 @@
             <docs:UtilityReferenceRow ClassName="min-w-[&lt;value&gt;]" AxamlStyle="&lt;Border MinWidth=&quot;&lt;parsed value&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="max-w-&lt;number&gt;" AxamlStyle="&lt;Border MaxWidth=&quot;&lt;number&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="max-w-[&lt;value&gt;]" AxamlStyle="&lt;Border MaxWidth=&quot;&lt;parsed value&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="w-md" AxamlStyle="Width: 448 (container sizes 3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="min-w-md" AxamlStyle="MinWidth: 448 (3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="max-w-md" AxamlStyle="MaxWidth: 448 (3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="inline-&lt;number&gt;" AxamlStyle="Width (alias of w-)" />
             <docs:UtilityReferenceRow ClassName="min-inline-&lt;number&gt;" AxamlStyle="MinWidth" />
             <docs:UtilityReferenceRow ClassName="max-inline-&lt;number&gt;" AxamlStyle="MaxWidth" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="percentages and fractions" Text="w-1/2 · w-2/5 · w-1/3 · w-1/4 · min-w-3/4 · max-w-9/10" />
-            <docs:DocsGap Title="container scale" Text="w-3xs…w-2xl · min-w-3xs…min-w-2xl · max-w-3xs…max-w-7xl · max-w-prose" />
             <docs:DocsGap Title="viewport units" Text="w-screen · w-dvw · w-lvw · w-svw · w-dvh · w-lvh · w-svh" />
             <docs:DocsGap Title="keywords and resets" Text="container" />
             <docs:DocsGap Title="custom properties and breakpoints" Text="w-(&lt;custom-property&gt;) · md:w-full · md:min-w-0 · md:max-w-lg" />
@@ -75,6 +77,57 @@
                             Height="56"
                             HorizontalAlignment="Left">
                             <docs:DocsChip OnColor="True" Text="w-64" />
+                        </Border>
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the container scale"
+            Summary="The named sizes 3xs to 7xl set a width from 256px to 1280px. They also work with min-w-* and max-w-*: the last bar sets Width=&quot;440&quot; and max-w-xs holds it to 320px.">
+            <docs:DocsExample>
+                <StackPanel
+                    HorizontalAlignment="Left"
+                    Spacing="14">
+                    <Border
+                        Classes="docs-inset"
+                        tw:Tw.Class="w-[460px]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="bg-sky-500 w-3xs"
+                            CornerRadius="10"
+                            Height="56"
+                            HorizontalAlignment="Left">
+                            <docs:DocsChip OnColor="True" Text="w-3xs" />
+                        </Border>
+                    </Border>
+                    <Border
+                        Classes="docs-inset"
+                        tw:Tw.Class="w-[460px]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="bg-violet-500 w-sm"
+                            CornerRadius="10"
+                            Height="56"
+                            HorizontalAlignment="Left">
+                            <docs:DocsChip OnColor="True" Text="w-sm" />
+                        </Border>
+                    </Border>
+                    <Border
+                        Classes="docs-inset"
+                        tw:Tw.Class="w-[460px]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width,Height"
+                            tw:Tw.Class="bg-rose-500 max-w-xs"
+                            CornerRadius="10"
+                            Width="440"
+                            Height="56"
+                            HorizontalAlignment="Left">
+                            <docs:DocsChip OnColor="True" Text="max-w-xs" />
                         </Border>
                     </Border>
                 </StackPanel>
