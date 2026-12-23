@@ -1,0 +1,47 @@
+{
+  "name": "tailwind-avalonia",
+  "displayName": "Tailwind.Avalonia IntelliSense",
+  "description": "Completes the Tailwind classes of Tailwind.Avalonia in tw:Tw.Class, with the Avalonia properties they set and color previews.",
+  "version": "0.1.0",
+  "publisher": "JuenTingShie",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JuenTingShie/Tailwind.Avalonia.git",
+    "directory": "editors/vscode"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "avalonia",
+    "axaml",
+    "tailwind",
+    "tailwindcss",
+    "xaml"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "activationEvents": [
+    "workspaceContains:**/*.axaml",
+    "onLanguage:axaml",
+    "onLanguage:AXAML"
+  ],
+  "main": "./out/extension.js",
+  "files": [
+    "out",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc && node copy-assets.mjs",
+    "test": "node --test \"test/*.test.ts\"",
+    "package": "npm run build && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/vscode": "^1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.9.3"
+  }
+}

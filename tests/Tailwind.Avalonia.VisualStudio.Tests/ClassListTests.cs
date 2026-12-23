@@ -1,0 +1,43 @@
+using System;
+using System.Linq;
+
+namespace Tailwind.Avalonia.VisualStudio.Tests;
+
+public class ClassListTests
+{
+    [Fact]
+    public void Suggest_Describes_Classes_And_Colors()
+    {
+        var items = ClassList.Embedded.Suggest([]);
+
+        Assert.Equal("Padding=16", items.Single(static item => item.Text == "p-4").Detail);
+        Assert.Equal("#fb2c36", items.Single(static item => item.Text == "bg-red-500").Color);
+        Assert.Null(items.Single(static item => item.Text == "font-black").Color);
+        Assert.True(items.Single(static item => item.Text == "hover:").IsVariant);
+    }
+
+    [Fact]
+    public void Suggest_After_Variant_Leaves_That_Variant_Out()
+    {
+        var texts = ClassList.Embedded.Suggest(["hover"]).Select(static item => item.Text).ToArray();
+
+        Assert.Contains("bg-red-500", texts);
+        Assert.Contains("focus:", texts);
+        Assert.DoesNotContain("hover:", texts);
+    }
+
+    [Fact]
+    public void Suggest_After_Placeholder_Offers_Only_Text_Colors()
+    {
+        var items = ClassList.Embedded.Suggest(["hover", "placeholder"]);
+
+        Assert.Contains(items, static item => item.Text == "text-red-500");
+        Assert.All(items, static item => Assert.True(item.Text.StartsWith("text-", StringComparison.Ordinal) && item.Color is not null));
+    }
+
+    [Theory]
+    [InlineData("sm")]
+    [InlineData("placeholder", "hover")]
+    public void Suggest_After_Invalid_Variants_Offers_Nothing(params string[] variants) =>
+        Assert.Empty(ClassList.Embedded.Suggest(variants));
+}
