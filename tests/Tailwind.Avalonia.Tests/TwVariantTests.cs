@@ -1,10 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
+using Tailwind.Avalonia.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -416,7 +416,17 @@ public class TwVariantTests
         panel.Children.Add(border);
         Assert.Equal(12, border.Width);
 
-        foreach (var (pseudoClass, width) in new[] { (Checked, 16), (Hover, 20), (Focus, 24), (FocusVisible, 28), (Active, 32), (Disabled, 36) })
+        var expectedWidths = new[]
+        {
+            (Checked, 16),
+            (Hover, 20),
+            (Focus, 24),
+            (FocusVisible, 28),
+            (Active, 32),
+            (Disabled, 36),
+        };
+
+        foreach (var (pseudoClass, width) in expectedWidths)
         {
             Set(border, pseudoClass);
             Assert.Equal(width, border.Width);
@@ -576,7 +586,7 @@ public class TwVariantTests
         Assert.Equal(["FontWeight"], messages);
     }
 
-    private static readonly object SinkLock = new();
+    private static readonly Lock SinkLock = new();
 
     private static List<object?> Capture(object source, Action action)
     {

@@ -1,4 +1,5 @@
-using Avalonia.Media;
+using Tailwind.Avalonia.Colors;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -21,7 +22,7 @@ public class TailwindColorPaletteTests
     {
         Assert.True(TailwindColorPalette.TryGetColor("red-500", out _));
         Assert.True(TailwindColorPalette.TryGetColor("black", out var black));
-        Assert.Equal(Colors.Black, black);
+        Assert.Equal(AvaloniaColors.Black, black);
     }
 
     [Theory]

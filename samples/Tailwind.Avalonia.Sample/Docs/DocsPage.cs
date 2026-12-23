@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Layout;
 using Avalonia.Metadata;
 
 namespace Tailwind.Avalonia.Sample.Docs;
@@ -50,47 +49,59 @@ public class DocsPage : TemplatedControl
     public static readonly StyledProperty<Control?> FooterProperty =
         AvaloniaProperty.Register<DocsPage, Control?>(nameof(Footer));
 
-    private Control? body;
-    private ScrollViewer? scroller;
+    private Control? _body;
+    private ScrollViewer? _scroller;
 
-    /// <summary>Shown after the examples; the shell puts the previous / next links here.</summary>
+    /// <summary>
+    /// Shown after the examples; the shell puts the previous / next links here.
+    /// </summary>
     public Control? Footer
     {
         get => GetValue(FooterProperty);
         set => SetValue(FooterProperty, value);
     }
 
-    /// <summary>Scrolls the page back to its title.</summary>
-    public void ScrollToTop() => scroller?.ScrollToHome();
+    /// <summary>
+    /// Scrolls the page back to its title.
+    /// </summary>
+    public void ScrollToTop() => _scroller?.ScrollToHome();
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        scroller = e.NameScope.Find<ScrollViewer>("PART_Scroller");
+        _scroller = e.NameScope.Find<ScrollViewer>("PART_Scroller");
     }
 
-    /// <summary>Category label shown above the page title.</summary>
+    /// <summary>
+    /// Category label shown above the page title.
+    /// </summary>
     public string? Section
     {
         get => GetValue(SectionProperty);
         set => SetValue(SectionProperty, value);
     }
 
-    /// <summary>Display title for the page.</summary>
+    /// <summary>
+    /// Display title for the page.
+    /// </summary>
     public string? Title
     {
         get => GetValue(TitleProperty);
         set => SetValue(TitleProperty, value);
     }
 
-    /// <summary>Opening paragraph that explains what the utility family does.</summary>
+    /// <summary>
+    /// Opening paragraph that explains what the utility family does.
+    /// </summary>
     public string? Intro
     {
         get => GetValue(IntroProperty);
         set => SetValue(IntroProperty, value);
     }
 
-    /// <summary>What this library implements for the family, shown as the green note.</summary>
+    /// <summary>
+    /// What this library implements for the family, shown as the green note.
+    /// </summary>
     public string? Supported
     {
         get => GetValue(SupportedProperty);
@@ -103,7 +114,9 @@ public class DocsPage : TemplatedControl
         set => SetValue(SupportedTitleProperty, value);
     }
 
-    /// <summary>Utility table rows shown before the reader expands the table.</summary>
+    /// <summary>
+    /// Utility table rows shown before the reader expands the table.
+    /// </summary>
     public int CollapsedRowCount
     {
         get => GetValue(CollapsedRowCountProperty);
@@ -122,21 +135,29 @@ public class DocsPage : TemplatedControl
         set => SetValue(GapsBodyProperty, value);
     }
 
-    /// <summary>Class-to-AXAML reference rows.</summary>
+    /// <summary>
+    /// Class-to-AXAML reference rows.
+    /// </summary>
     public AvaloniaList<UtilityReferenceRow> Utilities { get; } = [];
 
-    /// <summary>Tailwind forms the parser does not accept; tests check each concrete class really is rejected.</summary>
+    /// <summary>
+    /// Tailwind forms the parser does not accept; tests check each concrete class really is rejected.
+    /// </summary>
     public AvaloniaList<DocsGap> Gaps { get; } = [];
 
-    /// <summary>The example sections, in order.</summary>
+    /// <summary>
+    /// The example sections, in order.
+    /// </summary>
     [Content]
     public AvaloniaList<Control> Examples { get; } = [];
 
-    /// <summary>The generated page body the template presents.</summary>
+    /// <summary>
+    /// The generated page body the template presents.
+    /// </summary>
     public Control? Body
     {
-        get => body;
-        private set => SetAndRaise(BodyProperty, ref body, value);
+        get => _body;
+        private set => SetAndRaise(BodyProperty, ref _body, value);
     }
 
     protected override void OnInitialized()
@@ -226,11 +247,15 @@ public class DocsPage : TemplatedControl
     }
 }
 
-/// <summary>One line of a page's "not implemented yet" note, optionally under a small group title.</summary>
+/// <summary>
+/// One line of a page's "not implemented yet" note, optionally under a small group title.
+/// </summary>
 public sealed class DocsGap
 {
     public string? Title { get; set; }
 
-    /// <summary>Classes separated by " · "; parentheses hold short prose.</summary>
+    /// <summary>
+    /// Classes separated by " · "; parentheses hold short prose.
+    /// </summary>
     public string Text { get; set; } = string.Empty;
 }

@@ -12,7 +12,7 @@ namespace Tailwind.Avalonia.Sample.Tests;
 /// </summary>
 public sealed class SampleHeadless : IDisposable
 {
-    private static readonly object RunLock = new();
+    private static readonly Lock RunLock = new();
     private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(SampleAppEntry));
 
     internal static readonly TwWarningSink Warnings = new();
@@ -41,11 +41,11 @@ public static class SampleAppEntry
 
 internal sealed class TwWarningSink : ILogSink
 {
-    private readonly List<string> messages = [];
+    private readonly List<string> _messages = [];
 
-    public IReadOnlyList<string> Messages => messages;
+    public IReadOnlyList<string> Messages => _messages;
 
-    public void Clear() => messages.Clear();
+    public void Clear() => _messages.Clear();
 
     public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning && area == "Tailwind.Avalonia";
 
@@ -53,7 +53,7 @@ internal sealed class TwWarningSink : ILogSink
     {
         if (IsEnabled(level, area))
         {
-            messages.Add(messageTemplate);
+            _messages.Add(messageTemplate);
         }
     }
 
@@ -61,7 +61,7 @@ internal sealed class TwWarningSink : ILogSink
     {
         if (IsEnabled(level, area))
         {
-            messages.Add($"{messageTemplate} [{string.Join(", ", propertyValues)}]");
+            _messages.Add($"{messageTemplate} [{string.Join(", ", propertyValues)}]");
         }
     }
 }

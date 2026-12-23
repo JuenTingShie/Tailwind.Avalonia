@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Logging;
 using Avalonia.Controls;
@@ -9,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Styling;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia;
 
@@ -60,7 +62,8 @@ public partial class Tw
         Add("object-cover", "Stretch", Stretch.UniformToFill);
         Add("object-fill", "Stretch", Stretch.Fill);
         Add("object-none", "Stretch", Stretch.None);
-        table["object-scale-down"] = [new KeywordAssignment("Stretch", Stretch.Uniform), new KeywordAssignment("StretchDirection", StretchDirection.DownOnly)];
+        table["object-scale-down"] =
+            [new KeywordAssignment("Stretch", Stretch.Uniform), new KeywordAssignment("StretchDirection", StretchDirection.DownOnly)];
 
         // Per-axis overflow maps to ScrollViewer scroll bar visibility.
         Add("overflow-x-auto", "ScrollViewer.HorizontalScrollBarVisibility", ScrollBarVisibility.Auto);
@@ -156,12 +159,17 @@ public partial class Tw
                     OffsetX = 0,
                     OffsetY = offsetY,
                     BlurRadius = ToAvaloniaBlurRadius(cssRadius),
-                    Color = Colors.Black,
+                    Color = AvaloniaColors.Black,
                     Opacity = opacity,
                 })),
             ];
 
-        table["drop-shadow-none"] = [new KeywordAssignment("Effect", (Func<object>)(() => new DropShadowEffect { BlurRadius = 0, OffsetX = 0, OffsetY = 0, Opacity = 0 }))];
+        table["drop-shadow-none"] =
+        [
+            new KeywordAssignment(
+                "Effect",
+                (Func<object>)(() => new DropShadowEffect { BlurRadius = 0, OffsetX = 0, OffsetY = 0, Opacity = 0 })),
+        ];
         AddDropShadow("drop-shadow-xs", 1, 1, 0.05);
         AddDropShadow("drop-shadow-sm", 1, 2, 0.15);
         AddDropShadow("drop-shadow-md", 3, 3, 0.12);
@@ -287,7 +295,7 @@ public partial class Tw
 
         // stroke-<number> sets the stroke width in pixels.
         if (token.StartsWith("stroke-", StringComparison.Ordinal) &&
-            int.TryParse(token["stroke-".Length..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var strokeWidth))
+            int.TryParse(token["stroke-".Length..], NumberStyles.None, CultureInfo.InvariantCulture, out var strokeWidth))
         {
             assignments = [new KeywordAssignment("StrokeThickness", (double)strokeWidth)];
             return true;
@@ -330,7 +338,7 @@ public partial class Tw
 
         // font-[<weight>] takes a numeric weight from 1 to 1000 (font-[600], font-[1000]).
         if (token.StartsWith("font-[", StringComparison.Ordinal) && token.EndsWith(']') &&
-            int.TryParse(token["font-[".Length..^1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var weight) &&
+            int.TryParse(token["font-[".Length..^1], NumberStyles.None, CultureInfo.InvariantCulture, out var weight) &&
             weight is >= 1 and <= 1000)
         {
             assignments = [new KeywordAssignment("FontWeight", (FontWeight)weight)];
@@ -357,7 +365,7 @@ public partial class Tw
                 return true;
             }
 
-            if (int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var lines) && lines > 0)
+            if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var lines) && lines > 0)
             {
                 assignments =
                 [
@@ -384,7 +392,7 @@ public partial class Tw
             return false;
         }
 
-        return int.TryParse(value, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out zIndex);
+        return int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out zIndex);
     }
 
     internal static bool TryResolveKeywordValue(AvaloniaObject element, string propertyName, object rawValue, out object value)
@@ -413,7 +421,11 @@ public partial class Tw
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "Avalonia property lookup intentionally inspects runtime control types for public static *Property fields on the supported control surface.")]
+    [UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2067",
+        Justification = "Avalonia property lookup intentionally inspects runtime control types " +
+            "for public static *Property fields on the supported control surface.")]
     private static AvaloniaProperty? FindKeywordProperty(Type type, string propertyName)
     {
         // Canvas position utilities set Canvas' attached properties, which are not declared on the element's own type.

@@ -1,4 +1,4 @@
-using Avalonia.Controls;
+using Tailwind.Avalonia.Spacing;
 
 namespace Tailwind.Avalonia;
 

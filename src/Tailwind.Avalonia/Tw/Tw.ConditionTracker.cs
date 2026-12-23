@@ -21,14 +21,14 @@ public partial class Tw
             static (application, handler) => application.ActualThemeVariantChanged += handler,
             static (application, handler) => application.ActualThemeVariantChanged -= handler);
 
-        private readonly StyledElement element;
-        private readonly Action changed;
-        private readonly Conditions needed;
-        private readonly bool setsTheme;
-        private IChildIndexProvider? siblings;
-        private int childIndex = -1;
-        private StyledElement? themeSource;
-        private Application? application;
+        private readonly StyledElement _element;
+        private readonly Action _changed;
+        private readonly Conditions _needed;
+        private readonly bool _setsTheme;
+        private IChildIndexProvider? _siblings;
+        private int _childIndex = -1;
+        private StyledElement? _themeSource;
+        private Application? _application;
 
         /// <param name="element">
         /// The element whose states to watch.
@@ -45,10 +45,10 @@ public partial class Tw
         /// </param>
         public ConditionTracker(StyledElement element, Conditions needed, bool setsTheme, Action changed)
         {
-            this.element = element;
-            this.needed = needed;
-            this.setsTheme = setsTheme;
-            this.changed = changed;
+            _element = element;
+            _needed = needed;
+            _setsTheme = setsTheme;
+            _changed = changed;
             element.Classes.CollectionChanged += OnClassesChanged;
 
             if ((needed & StructuralConditions) != 0 || (WatchesTheme && setsTheme))
@@ -63,17 +63,14 @@ public partial class Tw
 
         public Conditions Active { get; private set; }
 
-        private bool WatchesTheme => (needed & Conditions.Dark) != 0;
+        private bool WatchesTheme => (_needed & Conditions.Dark) != 0;
 
         public void Dispose()
         {
-            element.Classes.CollectionChanged -= OnClassesChanged;
-            element.PropertyChanged -= OnPropertyChanged;
+            _element.Classes.CollectionChanged -= OnClassesChanged;
+            _element.PropertyChanged -= OnPropertyChanged;
 
-            if (siblings is not null)
-            {
-                siblings.ChildIndexChanged -= OnChildIndexChanged;
-            }
+            _siblings?.ChildIndexChanged -= OnChildIndexChanged;
 
             ForgetTheme();
         }
@@ -95,7 +92,7 @@ public partial class Tw
 
         private void WatchParent()
         {
-            if ((needed & StructuralConditions) != 0)
+            if ((_needed & StructuralConditions) != 0)
             {
                 WatchSiblings();
             }
@@ -109,38 +106,35 @@ public partial class Tw
         private void WatchTheme()
         {
             ForgetTheme();
-            themeSource = setsTheme ? element.Parent : element;
+            _themeSource = _setsTheme ? _element.Parent : _element;
 
-            if (themeSource is not null)
+            if (_themeSource is not null)
             {
-                themeSource.ActualThemeVariantChanged += OnThemeChanged;
+                _themeSource.ActualThemeVariantChanged += OnThemeChanged;
             }
-            else if (element is TopLevel && Application.Current is { } current)
+            else if (_element is TopLevel && Application.Current is { } current)
             {
-                application = current;
+                _application = current;
                 ApplicationThemeChanged.Subscribe(current, this);
             }
         }
 
         private void ForgetTheme()
         {
-            if (themeSource is not null)
-            {
-                themeSource.ActualThemeVariantChanged -= OnThemeChanged;
-                themeSource = null;
-            }
+            _themeSource?.ActualThemeVariantChanged -= OnThemeChanged;
+            _themeSource = null;
 
-            if (application is not null)
+            if (_application is not null)
             {
-                ApplicationThemeChanged.Unsubscribe(application, this);
-                application = null;
+                ApplicationThemeChanged.Unsubscribe(_application, this);
+                _application = null;
             }
         }
 
         // A custom theme variant is dark when it falls back to Dark. An element outside a window has no theme yet.
         private bool IsDark()
         {
-            var theme = themeSource?.ActualThemeVariant ?? application?.ActualThemeVariant;
+            var theme = _themeSource?.ActualThemeVariant ?? _application?.ActualThemeVariant;
 
             while (theme is not null && theme != ThemeVariant.Dark)
             {
@@ -152,34 +146,28 @@ public partial class Tw
 
         private void WatchSiblings()
         {
-            if (siblings is not null)
-            {
-                siblings.ChildIndexChanged -= OnChildIndexChanged;
-            }
+            _siblings?.ChildIndexChanged -= OnChildIndexChanged;
 
-            siblings = element.Parent as IChildIndexProvider;
-            childIndex = siblings?.GetChildIndex(element) ?? -1;
+            _siblings = _element.Parent as IChildIndexProvider;
+            _childIndex = _siblings?.GetChildIndex(_element) ?? -1;
 
-            if (siblings is not null)
-            {
-                siblings.ChildIndexChanged += OnChildIndexChanged;
-            }
+            _siblings?.ChildIndexChanged += OnChildIndexChanged;
         }
 
         private void OnChildIndexChanged(object? sender, ChildIndexChangedEventArgs e)
         {
             switch (e.Action)
             {
-                case ChildIndexChangedAction.ChildIndexChanged when e.Child != element:
+                case ChildIndexChangedAction.ChildIndexChanged when e.Child != _element:
                     return;
 
                 // A virtualizing list raises this while it prepares the item, before it can look the item up.
                 case ChildIndexChangedAction.ChildIndexChanged when e.Index >= 0:
-                    childIndex = e.Index;
+                    _childIndex = e.Index;
                     break;
 
                 default:
-                    childIndex = siblings!.GetChildIndex(element);
+                    _childIndex = _siblings!.GetChildIndex(_element);
                     break;
             }
 
@@ -193,7 +181,7 @@ public partial class Tw
             if (active != Active)
             {
                 Active = active;
-                changed();
+                _changed();
             }
         }
 
@@ -203,23 +191,23 @@ public partial class Tw
 
             foreach (var (pseudoClass, condition) in PseudoClassConditions)
             {
-                if ((needed & condition) != 0 && element.Classes.Contains(pseudoClass))
+                if ((_needed & condition) != 0 && _element.Classes.Contains(pseudoClass))
                 {
                     active |= condition;
                 }
             }
 
-            if (siblings is not null && childIndex >= 0)
+            if (_siblings is not null && _childIndex >= 0)
             {
                 // CSS counts children from 1, so the first child is odd.
-                active |= childIndex % 2 == 0 ? Conditions.Odd : Conditions.Even;
+                active |= _childIndex % 2 == 0 ? Conditions.Odd : Conditions.Even;
 
-                if (childIndex == 0)
+                if (_childIndex == 0)
                 {
                     active |= Conditions.First;
                 }
 
-                if (siblings.TryGetTotalCount(out var count) && childIndex == count - 1)
+                if (_siblings.TryGetTotalCount(out var count) && _childIndex == count - 1)
                 {
                     active |= Conditions.Last;
                 }
@@ -230,7 +218,7 @@ public partial class Tw
                 active |= Conditions.Dark;
             }
 
-            return active & needed;
+            return active & _needed;
         }
     }
 }

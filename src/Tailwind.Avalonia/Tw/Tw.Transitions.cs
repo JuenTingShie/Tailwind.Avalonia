@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Media;
-using Avalonia.Media.Transformation;
 
 namespace Tailwind.Avalonia;
 
@@ -171,7 +170,9 @@ public partial class Tw
             return false;
         }
 
-        if (value.Length > 0 && value.All(char.IsAsciiDigit) && double.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out milliseconds))
+        if (value.Length > 0 &&
+            value.All(char.IsAsciiDigit) &&
+            double.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out milliseconds))
         {
             return true;
         }
@@ -183,7 +184,7 @@ public partial class Tw
     {
         if (state.None)
         {
-            return new Transitions();
+            return [];
         }
 
         var transitions = new Transitions();

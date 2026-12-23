@@ -63,7 +63,8 @@ public class SampleNarrowLayoutTests
                 continue;
             }
 
-            if (child is ScrollViewer { HorizontalScrollBarVisibility: not ScrollBarVisibility.Disabled } && !ReferenceEquals(child, column))
+            if (child is ScrollViewer { HorizontalScrollBarVisibility: not ScrollBarVisibility.Disabled } &&
+                !ReferenceEquals(child, column))
             {
                 continue;
             }

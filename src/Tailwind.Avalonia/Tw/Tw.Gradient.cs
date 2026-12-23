@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia;
 
@@ -40,7 +41,11 @@ public partial class Tw
                 if (TryParseBrushUtility("bg-" + token[prefix.Length..], out var utility) &&
                     utility.Brush is ISolidColorBrush solid)
                 {
-                    var color = Color.FromArgb((byte)Math.Round(solid.Color.A * solid.Opacity), solid.Color.R, solid.Color.G, solid.Color.B);
+                    var color = Color.FromArgb(
+                        (byte)Math.Round(solid.Color.A * solid.Opacity),
+                        solid.Color.R,
+                        solid.Color.G,
+                        solid.Color.B);
                     assign(state, color);
                     return true;
                 }
@@ -86,15 +91,15 @@ public partial class Tw
         return line is not null;
     }
 
-    // CSS ignores the hue of a fully transparent stop, but Avalonia mixes it in (Colors.Transparent is white), which
+    // CSS ignores the hue of a fully transparent stop, but Avalonia mixes it in (AvaloniaColors.Transparent is white), which
     // would tint the fade. Giving the stop its neighbor's hue makes the color fade out unchanged.
     private static Color FadeInto(Color stop, Color neighbor) =>
         stop.A == 0 ? Color.FromArgb(0, neighbor.R, neighbor.G, neighbor.B) : stop;
 
     private static IBrush BuildGradientBrush(GradientState state)
     {
-        var from = state.From ?? Colors.Transparent;
-        var to = state.To ?? Colors.Transparent;
+        var from = state.From ?? AvaloniaColors.Transparent;
+        var to = state.To ?? AvaloniaColors.Transparent;
         var stops = new GradientStops();
 
         if (state.Via is { } via)

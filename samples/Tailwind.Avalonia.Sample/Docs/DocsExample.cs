@@ -25,7 +25,7 @@ public class DocsExample : ContentControl
     public static readonly DirectProperty<DocsExample, AvaloniaList<string>> SnippetsProperty =
         AvaloniaProperty.RegisterDirect<DocsExample, AvaloniaList<string>>(nameof(Snippets), o => o.Snippets);
 
-    private bool hasCode;
+    private bool _hasCode;
 
     static DocsExample()
     {
@@ -70,8 +70,8 @@ public class DocsExample : ContentControl
     /// </summary>
     public bool HasCode
     {
-        get => hasCode;
-        private set => SetAndRaise(HasCodeProperty, ref hasCode, value);
+        get => _hasCode;
+        private set => SetAndRaise(HasCodeProperty, ref _hasCode, value);
     }
 
     private void ApplyCode()
@@ -84,7 +84,7 @@ public class DocsExample : ContentControl
         }
     }
 
-    private bool generated;
+    private bool _generated;
 
     /// <summary>
     /// Appends the snippets generated from preview elements marked with <see cref="DocsCode.ShowProperty"/>.
@@ -95,13 +95,13 @@ public class DocsExample : ContentControl
     {
         var size = base.MeasureOverride(availableSize);
 
-        if (!generated)
+        if (!_generated)
         {
             var found = DocsCode.Collect(Content);
 
             if (found.Count > 0)
             {
-                generated = true;
+                _generated = true;
 
                 foreach (var snippet in found)
                 {
@@ -116,8 +116,5 @@ public class DocsExample : ContentControl
         return size;
     }
 
-    private void RefreshHasCode()
-    {
-        HasCode = Snippets.Count > 0;
-    }
+    private void RefreshHasCode() => HasCode = Snippets.Count > 0;
 }

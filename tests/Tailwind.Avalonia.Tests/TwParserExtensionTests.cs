@@ -1,11 +1,12 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
 namespace Tailwind.Avalonia.Tests;
 
-/// <summary>Utilities documented by Tailwind v4 that extend existing families with new value forms.</summary>
+/// <summary>
+/// Utilities documented by Tailwind v4 that extend existing families with new value forms.
+/// </summary>
 public class TwParserExtensionTests
 {
     [Theory]

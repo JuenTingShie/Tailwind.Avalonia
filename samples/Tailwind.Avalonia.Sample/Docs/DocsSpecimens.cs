@@ -72,14 +72,18 @@ public class PaddingSpecimen : Border, IDocsSnippetElement
         Classes.Add("docs-paddingShell");
     }
 
-    /// <summary>Chip text; defaults to the specimen's own tw:Tw.Class.</summary>
+    /// <summary>
+    /// Chip text; defaults to the specimen's own tw:Tw.Class.
+    /// </summary>
     public string? Label
     {
         get => GetValue(LabelProperty);
         set => SetValue(LabelProperty, value);
     }
 
-    /// <summary>Utilities that size the core so the padding around it reads clearly.</summary>
+    /// <summary>
+    /// Utilities that size the core so the padding around it reads clearly.
+    /// </summary>
     public string CoreClass
     {
         get => GetValue(CoreClassProperty);
@@ -127,7 +131,9 @@ public class DirectionRow : Grid
     public static readonly StyledProperty<Orientation> OrientationProperty =
         AvaloniaProperty.Register<DirectionRow, Orientation>(nameof(Orientation));
 
-    /// <summary>Vertical stacks the labels above and below, for block-axis utilities.</summary>
+    /// <summary>
+    /// Vertical stacks the labels above and below, for block-axis utilities.
+    /// </summary>
     public Orientation Orientation
     {
         get => GetValue(OrientationProperty);
@@ -284,21 +290,27 @@ public class MarginSpecimen : Border
         Classes.Add("docs-marginShell");
     }
 
-    /// <summary>Utilities on the inner box, for example "bg-sky-500 m-8".</summary>
+    /// <summary>
+    /// Utilities on the inner box, for example "bg-sky-500 m-8".
+    /// </summary>
     public string? Box
     {
         get => GetValue(BoxProperty);
         set => SetValue(BoxProperty, value);
     }
 
-    /// <summary>Utilities that size the space the box sits in, for example "h-20".</summary>
+    /// <summary>
+    /// Utilities that size the space the box sits in, for example "h-20".
+    /// </summary>
     public string? Frame
     {
         get => GetValue(FrameProperty);
         set => SetValue(FrameProperty, value);
     }
 
-    /// <summary>Chip text; defaults to the last class in <see cref="Box"/>.</summary>
+    /// <summary>
+    /// Chip text; defaults to the last class in <see cref="Box"/>.
+    /// </summary>
     public string? Label
     {
         get => GetValue(LabelProperty);
@@ -317,7 +329,9 @@ public class MarginSpecimen : Border
         set => SetValue(ShowCodeProperty, value);
     }
 
-    /// <summary>Plain properties of the box to print in generated code, as for <see cref="DocsCode"/>.</summary>
+    /// <summary>
+    /// Plain properties of the box to print in generated code, as for <see cref="DocsCode"/>.
+    /// </summary>
     public string? CodeAttributes
     {
         get => GetValue(CodeAttributesProperty);

@@ -1,6 +1,6 @@
 using Avalonia.Media;
 
-namespace Tailwind.Avalonia;
+namespace Tailwind.Avalonia.Effects;
 
 /// <summary>
 /// Tailwind v4 box-shadow scale (shadow-2xs ... shadow-2xl, shadow-none), expressed as Avalonia <see cref="BoxShadows"/>.

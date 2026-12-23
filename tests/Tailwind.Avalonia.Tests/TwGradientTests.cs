@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -33,7 +34,7 @@ public class TwGradientTests
         var brush = GradientOf(border);
         Assert.Equal(3, brush.GradientStops.Count);
         Assert.Equal(0.5, brush.GradientStops[1].Offset);
-        Assert.Equal(Colors.White, brush.GradientStops[1].Color);
+        Assert.Equal(AvaloniaColors.White, brush.GradientStops[1].Color);
     }
 
     [Theory]
@@ -45,7 +46,6 @@ public class TwGradientTests
     [InlineData("bg-linear-to-br", 0, 0, 1, 1)]
     [InlineData("bg-linear-to-bl", 1, 0, 0, 1)]
     [InlineData("bg-linear-to-tl", 1, 1, 0, 0)]
-    [InlineData("bg-linear-to-r", 0, 0.5, 1, 0.5)]
     public void SetClass_Applies_Direction(string direction, double x1, double y1, double x2, double y2)
     {
         var border = new Border();

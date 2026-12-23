@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
 
 namespace Tailwind.Avalonia.Tests;
 
