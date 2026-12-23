@@ -8,18 +8,20 @@
         Section="Sizing"
         Title="Size keywords"
         Intro="Keyword sizes for width and height: full, auto, size-* and none. They map to Width, Height, MaxWidth, MaxHeight and the alignment properties."
-        Supported="w-full and h-full let layout decide the size and set HorizontalAlignment or VerticalAlignment to Stretch, so the element fills its parent. w-auto and h-auto remove an explicit Width or Height. size-&lt;n&gt; sets Width and Height together using the spacing scale, and size-auto clears both. max-w-none and max-h-none lift a maximum. The last class on a property wins, so w-48 after w-full gives a fixed width and w-full after w-48 stretches. An explicit alignment class such as justify-self-center is kept over w-full. Fractions such as w-1/2, w-screen and w-fit are not mapped, since they depend on the parent&#x27;s size. All of these are ordinary layout properties available on every target.">
+        Supported="w-full and h-full let layout decide the size and set HorizontalAlignment or VerticalAlignment to Stretch, so the element fills its parent. w-auto and h-auto remove an explicit Width or Height. size-&lt;n&gt; sets Width and Height together using the spacing scale, and size-auto clears both. max-w-none and max-h-none lift a maximum. The last class on a property wins, so w-48 after w-full gives a fixed width and w-full after w-48 stretches. An explicit alignment class such as justify-self-center is kept over w-full. size-1/2 is half of the space the parent offers in each direction, and size-dvw and size-dvh make a square as wide or as high as the window. All of these are ordinary layout properties available on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="w-full / h-full" AxamlStyle="Stretch alignment, Width/Height auto" />
             <docs:UtilityReferenceRow ClassName="w-auto / h-auto" AxamlStyle="Width/Height: auto" />
             <docs:UtilityReferenceRow ClassName="size-&lt;n&gt;" AxamlStyle="Width and Height: n * 4px" />
             <docs:UtilityReferenceRow ClassName="size-auto" AxamlStyle="Width and Height: auto" />
             <docs:UtilityReferenceRow ClassName="max-w-none / max-h-none" AxamlStyle="MaxWidth/MaxHeight: unlimited" />
+            <docs:UtilityReferenceRow ClassName="size-&lt;fraction&gt;" AxamlStyle="Width and Height: part of the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="size-dvw" AxamlStyle="Width and Height: width of the window (also dvh, lvw, lvh, svw, svh)" />
             <docs:UtilityReferenceRow ClassName="size-full" AxamlStyle="Width and Height: stretch" />
             <docs:UtilityReferenceRow ClassName="max-w-full / max-h-full" AxamlStyle="MaxWidth/MaxHeight: unlimited (already held to the parent)" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="w-1/2 and other fractions · w-screen · w-fit / w-min / w-max · min-w-full" />
+            <docs:DocsGap Text="w-fit / w-min / w-max" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

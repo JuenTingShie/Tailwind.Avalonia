@@ -1,0 +1,185 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+using Avalonia.VisualTree;
+
+namespace Tailwind.Avalonia;
+
+public partial class Tw
+{
+    /// <summary>
+    /// Makes up for floating point errors before a size is rounded down, such as 0.07 * 100 = 7.000000000000001.
+    /// </summary>
+    private const double SizeTolerance = 1e-6;
+
+    /// <summary>
+    /// What a relative size is a part of.
+    /// </summary>
+    private enum RelativeTo
+    {
+        /// <summary>
+        /// The space inside the parent, in the direction of the property that is set.
+        /// </summary>
+        Parent,
+        ViewportWidth,
+        ViewportHeight,
+    }
+
+    /// <summary>
+    /// A size that is only known from the layout: w-1/2, w-[50%], w-screen.
+    /// </summary>
+    private readonly record struct RelativeLength(double Factor, RelativeTo Basis);
+
+    /// <summary>
+    /// A relative size with the pixels it stood for when it was last looked up.
+    /// </summary>
+    private readonly record struct RelativeSize(RelativeLength Length, double Pixels);
+
+    /// <summary>
+    /// Parses a fraction, a viewport size or a percentage or viewport unit in brackets.
+    /// </summary>
+    private static bool TryParseRelativeLength(string value, SizingTarget target, out RelativeLength length)
+    {
+        length = default;
+
+        if (TryParseFraction(value, out var fraction))
+        {
+            length = new RelativeLength(fraction, RelativeTo.Parent);
+            return true;
+        }
+
+        if (TryUnwrapArbitrary(value, out var content))
+        {
+            var unitStart = content.AsSpan().LastIndexOfAnyInRange('0', '9') + 1;
+
+            if (unitStart == 0 ||
+                BasisOfUnit(content[unitStart..]) is not { } unitBasis ||
+                !TryParseFactor(content[..unitStart], out var percent))
+            {
+                return false;
+            }
+
+            length = new RelativeLength(percent / 100, unitBasis);
+            return true;
+        }
+
+        // Tailwind has no size-screen, because "screen" is another length for a width than for a height.
+        var basis = (value, target) switch
+        {
+            ("screen", SizingTarget.Size) or ("vw" or "vh", _) => null,
+            ("screen", _) => IsHorizontal(target) ? RelativeTo.ViewportWidth : RelativeTo.ViewportHeight,
+            _ => BasisOfUnit(value),
+        };
+
+        length = new RelativeLength(1, basis ?? default);
+        return basis is not null;
+    }
+
+    // The large, small and dynamic viewports differ by the toolbars of a mobile browser. A window has no such thing.
+    private static RelativeTo? BasisOfUnit(string unit) => unit switch
+    {
+        "%" => RelativeTo.Parent,
+        "vw" or "dvw" or "lvw" or "svw" => RelativeTo.ViewportWidth,
+        "vh" or "dvh" or "lvh" or "svh" => RelativeTo.ViewportHeight,
+        _ => null,
+    };
+
+    private static bool IsHorizontal(SizingTarget target) =>
+        target is SizingTarget.Width or SizingTarget.MinWidth or SizingTarget.MaxWidth;
+
+    /// <summary>
+    /// Looks up how many pixels a relative size is right now. While that is unknown, the result is the value that stands
+    /// for "not set", as CSS does for a percentage of a size that depends on the content.
+    /// </summary>
+    private static double MeasureRelativeSize(AvaloniaObject element, string propertyName, RelativeLength length)
+    {
+        var isHorizontal = propertyName is "Width" or "MinWidth" or "MaxWidth";
+        var basis = element is not Layoutable layoutable
+            ? double.NaN
+            : length.Basis switch
+            {
+                RelativeTo.ViewportWidth => ViewportOf(layoutable)?.Width ?? double.NaN,
+                RelativeTo.ViewportHeight => ViewportOf(layoutable)?.Height ?? double.NaN,
+                _ => SpaceInParent(layoutable, isHorizontal),
+            };
+
+        if (!double.IsFinite(basis))
+        {
+            return propertyName switch
+            {
+                "MinWidth" or "MinHeight" => 0,
+                "MaxWidth" or "MaxHeight" => double.PositiveInfinity,
+                _ => double.NaN,
+            };
+        }
+
+        return RoundDown((Layoutable)element, basis * length.Factor);
+    }
+
+    // Avalonia rounds a size up to whole device pixels, so three times w-1/3 would not fit in a row.
+    private static double RoundDown(Layoutable element, double pixels)
+    {
+        if (!element.UseLayoutRounding)
+        {
+            return pixels;
+        }
+
+        var scale = LayoutHelper.GetLayoutScale(element);
+        return Math.Floor((pixels * scale) + SizeTolerance) / scale;
+    }
+
+    // A popup is a top level of its own that is as large as its content; the window it belongs to is the viewport.
+    private static Size? ViewportOf(Visual element)
+    {
+        var topLevel = TopLevel.GetTopLevel(element);
+
+        while (topLevel is PopupRoot popup)
+        {
+            topLevel = popup.ParentTopLevel;
+        }
+
+        return topLevel?.ClientSize;
+    }
+
+    /// <summary>
+    /// The space the parent offers its child, not counting its padding and border. NaN when it is not known.
+    /// </summary>
+    /// <remarks>
+    /// This comes from the measure constraints instead of the size of the parent. Constraints are handed down from the
+    /// window, whereas the size of a parent can follow from this very child, which would then shrink with every layout.
+    /// </remarks>
+    private static double SpaceInParent(Layoutable element, bool isHorizontal)
+    {
+        var offered = OfferedTo(element, isHorizontal);
+
+        // A stack, a canvas and a scroll viewer do not limit their children, but have a size themselves. So does a grid,
+        // but there an unlimited child is in a track that is sized by its content.
+        if (!double.IsPositiveInfinity(offered) || element.GetVisualParent() is not Layoutable parent || parent is Grid)
+        {
+            return offered;
+        }
+
+        var own = isHorizontal ? parent.Width : parent.Height;
+
+        if (double.IsNaN(own))
+        {
+            own = OfferedTo(parent, isHorizontal) - Along(parent.Margin, isHorizontal);
+        }
+
+        var inner = parent is ContentPresenter presenter
+            ? Along(presenter.Padding, isHorizontal) + Along(presenter.BorderThickness, isHorizontal)
+            : 0;
+        var (min, max) = isHorizontal ? (parent.MinWidth, parent.MaxWidth) : (parent.MinHeight, parent.MaxHeight);
+        return Math.Max(Math.Max(Math.Min(own, max), min) - inner, 0);
+    }
+
+    private static double OfferedTo(Layoutable element, bool isHorizontal) =>
+        LayoutInformation.GetPreviousMeasureConstraint(element) is { } constraint
+            ? isHorizontal ? constraint.Width : constraint.Height
+            : double.NaN;
+
+    private static double Along(Thickness thickness, bool isHorizontal) =>
+        isHorizontal ? thickness.Left + thickness.Right : thickness.Top + thickness.Bottom;
+}

@@ -106,9 +106,43 @@ public class TwSizingKeywordTests
         Assert.Equal(alignment, border.HorizontalAlignment);
     }
 
+    // Without a window there is nothing to measure against yet, so the sizes count as not set.
+    [Theory]
+    [InlineData("w-1/2 h-1/2 min-w-full max-h-[50%]")]
+    [InlineData("w-screen h-dvh min-w-svw max-h-lvh")]
+    public void SetClass_Relative_Sizes_Outside_A_Window_Leave_The_Size_Open(string classes)
+    {
+        var border = new Border { Width = 50, Height = 50, MinWidth = 50, MaxHeight = 50 };
+
+        Tw.SetClass(border, classes);
+
+        Assert.True(double.IsNaN(border.Width));
+        Assert.True(double.IsNaN(border.Height));
+        Assert.Equal(0, border.MinWidth);
+        Assert.True(double.IsPositiveInfinity(border.MaxHeight));
+    }
+
+    [Theory]
+    [InlineData("w-1/0")]
+    [InlineData("w-1.5/2")]
+    [InlineData("-w-1/2")]
+    [InlineData("w-[-50%]")]
+    [InlineData("w-[%]")]
+    [InlineData("w-[-1vw]")]
+    [InlineData("w-[10xvw]")]
+    [InlineData("w-vw")]
+    [InlineData("size-screen")]
+    public void SetClass_Ignores_Malformed_Relative_Sizes(string className)
+    {
+        var border = new Border { Width = 50 };
+
+        Tw.SetClass(border, className);
+
+        Assert.Equal(50, border.Width);
+    }
+
     [Theory]
     [InlineData("min-w-auto")]
-    [InlineData("min-w-full")]
     [InlineData("max-w-auto")]
     [InlineData("w-none")]
     [InlineData("size-full")]
