@@ -101,4 +101,54 @@ public class TwDecorationStyleTests
         var decoration = Assert.Single(text.TextDecorations!);
         Assert.True(decoration.StrokeDashArray is null or { Count: 0 });
     }
+
+    // One line at the usual place and one that leaves a gap as wide as a line: below an underline, above an overline
+    // and on both sides of the middle for line-through.
+    [Theory]
+    [InlineData("underline decoration-2", 0, 4)]
+    [InlineData("underline decoration-2 underline-offset-4", 4, 8)]
+    [InlineData("overline decoration-2", 0, -4)]
+    [InlineData("line-through decoration-2", -2, 2)]
+    public void SetClass_Double_Sets_Two_Lines(string classes, double firstOffset, double secondOffset)
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, classes + " decoration-double decoration-red-500");
+
+        Assert.Equal([firstOffset, secondOffset], text.TextDecorations!.Select(line => line.StrokeOffset));
+        Assert.All(text.TextDecorations!, line =>
+        {
+            Assert.Equal(2, line.StrokeThickness);
+            Assert.Equal(TextDecorationUnit.Pixel, line.StrokeThicknessUnit);
+            Assert.Equal(TextDecorationUnit.Pixel, line.StrokeOffsetUnit);
+            Assert.NotNull(line.Stroke);
+        });
+        Assert.False(text.ClipToBounds);
+    }
+
+    [Theory]
+    [InlineData("text-[14px]", 1)]
+    [InlineData("text-[48px]", 3)]
+    public void SetClass_Double_Without_A_Thickness_Follows_The_Font_Size(string classes, double thickness)
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, "underline decoration-double " + classes);
+
+        Assert.All(text.TextDecorations!, line => Assert.Equal(thickness, line.StrokeThickness));
+        Assert.Equal(thickness * 2, text.TextDecorations![1].StrokeOffset);
+    }
+
+    [Fact]
+    public void SetClass_Double_Applies_To_Every_Line_And_Can_Be_Replaced()
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, "underline overline decoration-double");
+        Assert.Equal(4, text.TextDecorations!.Count);
+
+        Tw.SetClass(text, "underline overline decoration-double decoration-solid");
+        Assert.Equal(2, text.TextDecorations!.Count);
+        Assert.True(text.ClipToBounds);
+    }
 }
