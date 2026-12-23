@@ -1,7 +1,12 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Themes.Fluent;
+using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -78,4 +83,32 @@ public class TwScrollSnapBehaviorTests
             Assert.Equal(150, viewer.Offset.X, 1);
         });
     }
+
+    [Theory]
+    [InlineData("snap-x", 576)]
+    [InlineData("snap-x snap-always", 192)]
+    public void SnapAlways_Stops_A_Fling_At_The_Next_Card(string classes, double expected)
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var (_, viewer) = Build(classes);
+            var presenter = viewer.GetVisualDescendants().OfType<ScrollContentPresenter>().First();
+            viewer.Offset = new Vector(150, 0);
+
+            presenter.RaiseEvent(CreateFling(1, new Vector(1600, 0)));
+            presenter.RaiseEvent(new ScrollGestureEventArgs(1, new Vector(400, 0)));
+            presenter.RaiseEvent(new ScrollGestureEndedEventArgs(1));
+
+            Assert.Equal(expected, viewer.Offset.X, 1);
+        });
+    }
+
+    // Only Avalonia's own gesture recognizer can create these, and driving it with touch input depends on real time.
+    private static RoutedEventArgs CreateFling(int id, Vector inertia) =>
+        (RoutedEventArgs)Activator.CreateInstance(
+            typeof(ScrollGestureInertiaStartingEventArgs),
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            null,
+            [id, inertia],
+            null)!;
 }
