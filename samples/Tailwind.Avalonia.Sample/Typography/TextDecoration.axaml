@@ -17,7 +17,10 @@
             <docs:UtilityReferenceRow ClassName="decoration-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeThickness (px)" />
             <docs:UtilityReferenceRow ClassName="decoration-[&lt;px&gt;]" AxamlStyle="TextDecoration.StrokeThickness (px)" />
             <docs:UtilityReferenceRow ClassName="decoration-&lt;color&gt;" AxamlStyle="TextDecoration.Stroke" />
+            <docs:UtilityReferenceRow ClassName="decoration-current" AxamlStyle="the text color (default)" />
+            <docs:UtilityReferenceRow ClassName="decoration-inherit" AxamlStyle="the decoration-* color of the text around a Run" />
             <docs:UtilityReferenceRow ClassName="underline-offset-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeOffset (px)" />
+            <docs:UtilityReferenceRow ClassName="-underline-offset-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeOffset (negative px)" />
             <docs:UtilityReferenceRow ClassName="decoration-solid / dotted / dashed" AxamlStyle="TextDecoration.StrokeDashArray" />
             <docs:UtilityReferenceRow ClassName="decoration-double" AxamlStyle="two TextDecorations" />
             <docs:UtilityReferenceRow ClassName="decoration-auto / underline-offset-auto" AxamlStyle="font recommended metrics" />
@@ -68,6 +71,7 @@
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-4 decoration-sky-400" Text="underline decoration-4 decoration-sky-400" />
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline underline-offset-4 decoration-rose-500" Text="underline underline-offset-4 decoration-rose-500" />
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="line-through decoration-2 decoration-amber-400" Text="line-through decoration-2 decoration-amber-400" />
+                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-4 decoration-current/30 -underline-offset-2" Text="decoration-4 decoration-current/30 -underline-offset-2" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

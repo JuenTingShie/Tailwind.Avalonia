@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Font stretch"
         Intro="Utilities for the width of the typeface. font-stretch-* map to the FontStretch property."
-        Supported="font-stretch-ultra-condensed through font-stretch-ultra-expanded set FontStretch. It is available on every platform, but only fonts that ship condensed or expanded faces change appearance; other fonts render at normal width.">
+        Supported="font-stretch-ultra-condensed through font-stretch-ultra-expanded set FontStretch, and so does the percentage of each of these widths. Avalonia has no widths in between. It is available on every platform, but only fonts that ship condensed or expanded faces change appearance; other fonts render at normal width.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="font-stretch-ultra-condensed" AxamlStyle="FontStretch: UltraCondensed" />
             <docs:UtilityReferenceRow ClassName="font-stretch-extra-condensed" AxamlStyle="FontStretch: ExtraCondensed" />
@@ -19,9 +19,18 @@
             <docs:UtilityReferenceRow ClassName="font-stretch-expanded" AxamlStyle="FontStretch: Expanded" />
             <docs:UtilityReferenceRow ClassName="font-stretch-extra-expanded" AxamlStyle="FontStretch: ExtraExpanded" />
             <docs:UtilityReferenceRow ClassName="font-stretch-ultra-expanded" AxamlStyle="FontStretch: UltraExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-50%" AxamlStyle="FontStretch: UltraCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-[62.5%]" AxamlStyle="FontStretch: ExtraCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-75%" AxamlStyle="FontStretch: Condensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-[87.5%]" AxamlStyle="FontStretch: SemiCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-100%" AxamlStyle="FontStretch: Normal" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-[112.5%]" AxamlStyle="FontStretch: SemiExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-125%" AxamlStyle="FontStretch: Expanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-150%" AxamlStyle="FontStretch: ExtraExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-200%" AxamlStyle="FontStretch: UltraExpanded" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="font-stretch-&lt;percentage&gt;" />
+            <docs:DocsGap Text="font-stretch-90% · font-stretch-[66.66%]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -32,6 +41,7 @@
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-condensed" Text="font-stretch-condensed" />
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-normal" Text="font-stretch-normal" />
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-expanded" Text="font-stretch-expanded" />
+                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-75%" Text="font-stretch-75%" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

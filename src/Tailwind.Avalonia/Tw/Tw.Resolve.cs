@@ -23,7 +23,9 @@ public partial class Tw
         TextRenderingMode? FontSmoothing,
         ObjectPosition? ObjectPosition,
         Divider? Divider,
-        Dictionary<string, RelativeSize> RelativeSizes);
+        Dictionary<string, RelativeSize> RelativeSizes,
+        ClassColors Colors,
+        IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> Sources);
 
     /// <summary>
     /// The line height and font size used for 0, which Avalonia rejects. Text this small is not visible. A much smaller
@@ -45,12 +47,10 @@ public partial class Tw
     private static ResolvedUtilities Resolve(AvaloniaObject element, IEnumerable<ClassToken> tokens, bool logUnrecognized)
     {
         var values = new Dictionary<string, object>(StringComparer.Ordinal);
+        var surroundings = new Surroundings(element);
         var hasMargin = false;
         var hasPadding = false;
         var hasBorderWidth = false;
-        var hasBackground = false;
-        var hasForeground = false;
-        var hasBorderBrush = false;
         var hasWidth = false;
         var hasMinWidth = false;
         var hasMaxWidth = false;
@@ -99,7 +99,7 @@ public partial class Tw
         var hasNumericVariants = false;
         var numericFeatures = new List<string>();
         double? decorationOffset = null;
-        IBrush? decorationBrush = null;
+        ColorUtility? decorationColor = null;
         var hasLetterSpacing = false;
         var hasLineHeight = false;
         var letterSpacing = default(TextMetricUtility);
@@ -112,9 +112,9 @@ public partial class Tw
         var paddingParts = default(Thickness);
         var autoMargins = default(Thickness);
         var borderWidth = element.GetValue(DividerProperty)?.Width ?? default;
-        IBrush? background = null;
-        IBrush? foreground = null;
-        IBrush? borderBrush = null;
+        ColorUtility? backgroundColor = null;
+        ColorUtility? foregroundColor = null;
+        ColorUtility? borderColor = null;
         var width = default(double);
         var minWidth = default(double);
         var maxWidth = default(double);
@@ -178,9 +178,9 @@ public partial class Tw
             // placeholder: and selection: target pseudo-elements, which Avalonia exposes as plain brush properties:
             // placeholder:text-* -> PlaceholderForeground, selection:bg-* -> SelectionBrush and
             // selection:text-* -> SelectionForegroundBrush.
-            if (TryParsePseudoElementBrush(token, out var pseudoProperty, out var pseudoBrush))
+            if (TryParsePseudoElementBrush(token, out var pseudoProperty, out var pseudoColor))
             {
-                values[pseudoProperty] = pseudoBrush;
+                values[pseudoProperty] = pseudoColor;
                 continue;
             }
 
@@ -304,7 +304,9 @@ public partial class Tw
 
             if (TryParseFontSizeUtility(token, out var fontSizeUtility))
             {
-                fontSize = fontSizeUtility.Pixels;
+                fontSize = fontSizeUtility.Size.IsRelative
+                    ? fontSizeUtility.Size.Resolve(surroundings.InheritedFontSize())
+                    : fontSizeUtility.Size.Value;
                 hasFontSize = true;
 
                 if (fontSizeUtility.LineHeight is { } pairedLineHeight)
@@ -648,47 +650,92 @@ public partial class Tw
             switch (brushUtility.Target)
             {
                 case BrushTarget.Background:
-                    background = brushUtility.Brush;
-                    hasBackground = true;
+                    backgroundColor = brushUtility.Color;
                     break;
 
                 case BrushTarget.Foreground:
-                    foreground = brushUtility.Brush;
-                    hasForeground = true;
+                    foregroundColor = brushUtility.Color;
                     break;
 
                 case BrushTarget.BorderBrush:
-                    borderBrush = brushUtility.Brush;
-                    hasBorderBrush = true;
+                    borderColor = brushUtility.Color;
                     break;
 
                 // Caret and selection colors are plain brush properties on text input controls (TextBox and
                 // SelectableTextBlock), applied through the keyword mechanism so removed classes are cleared.
                 case BrushTarget.CaretBrush:
-                    values["CaretBrush"] = brushUtility.Brush;
+                    values["CaretBrush"] = brushUtility.Color;
                     break;
 
                 case BrushTarget.PlaceholderForeground:
-                    values["PlaceholderForeground"] = brushUtility.Brush;
+                    values["PlaceholderForeground"] = brushUtility.Color;
                     break;
 
                 case BrushTarget.Fill:
-                    values["Fill"] = brushUtility.Brush;
+                    values["Fill"] = brushUtility.Color;
                     break;
 
                 case BrushTarget.Stroke:
-                    values["Stroke"] = brushUtility.Brush;
+                    values["Stroke"] = brushUtility.Color;
                     break;
 
                 case BrushTarget.DecorationBrush:
-                    decorationBrush = brushUtility.Brush;
+                    decorationColor = brushUtility.Color;
                     break;
 
                 case BrushTarget.SelectionBrush:
-                    values["SelectionBrush"] = brushUtility.Brush;
+                    values["SelectionBrush"] = brushUtility.Color;
                     break;
             }
         }
+
+        // The colors come after the loop, because current is the text color of the whole class list.
+        var foreground = foregroundColor switch
+        {
+            null => null,
+            { IsCurrent: true } or { IsInherit: true } => surroundings.InheritedForeground(foregroundColor.Value.Opacity),
+            { } color => new SolidColorBrush(color.Fixed),
+        };
+        var background = BrushOf(backgroundColor, "Background");
+        var borderBrush = BrushOf(borderColor, BorderBrushName);
+
+        foreach (var (propertyName, color) in values.Where(static entry => entry.Value is ColorUtility).ToArray())
+        {
+            values[propertyName] = BrushOf((ColorUtility)color, propertyName)!;
+        }
+
+        shadowState?.ResolveInherit(surroundings);
+        textShadowState?.ResolveInherit(surroundings, static colors => colors.TextShadow, EffectName);
+
+        if (outlineState is { Color.IsInherit: true })
+        {
+            outlineState.Color = surroundings.InheritedClassColor(static colors => colors.Outline, "FocusAdorner") ?? ColorUtility.Current;
+        }
+
+        // The rule of divide-inherit is about the children, so their parent is this element.
+        if (divideState is { Color.IsInherit: true })
+        {
+            divideState.Color = (borderBrush ?? surroundings.InheritedBrush(BorderBrushName, includesElement: true)) is ISolidColorBrush divider
+                ? new ColorUtility(SolidColorOf(divider), false, 1)
+                : ColorUtility.Current;
+        }
+
+        if (decorationColor is { IsInherit: true })
+        {
+            decorationColor = surroundings.InheritedClassColor(static colors => colors.Decoration, "TextDecorations");
+        }
+
+        // Without a brush, Avalonia draws the line in the text color.
+        var decorationBrush = decorationColor is { IsCurrent: true, Opacity: 1 } ? null : BrushOf(decorationColor, "TextDecorations");
+
+        var classColors = new ClassColors(
+            shadowState?.Shadow.InheritableColor,
+            shadowState?.InsetShadow.InheritableColor,
+            NotCurrent(shadowState?.Ring.Color),
+            NotCurrent(shadowState?.InsetRing.Color),
+            textShadowState?.InheritableColor,
+            NotCurrent(outlineState?.Color),
+            decorationColor);
 
         // A named text size supplies the theme line height unless a leading-* or text-<size>/<n> class sets one,
         // in any order (Tailwind reads it through --tw-leading, so leading-* always wins).
@@ -732,7 +779,7 @@ public partial class Tw
 
         if (shadowState is { HasValue: true } shadow)
         {
-            var currentColor = shadow.UsesCurrentColor ? ResolveCurrentColor(element, foreground) : default;
+            var currentColor = shadow.UsesCurrentColor ? CurrentColor() : default;
             values[BoxShadowName] = ScaleShadowOffsets(shadow.Compose(currentColor, borderWidth), RenderScalingOf(element));
         }
 
@@ -742,7 +789,7 @@ public partial class Tw
         }
 
         if (textShadowState is { Size: not null } &&
-            MergeTextShadow(textShadowState.Resolve(ResolveCurrentColor(element, foreground)).ToArray()) is { } textShadow)
+            MergeTextShadow(textShadowState.Resolve(textShadowState.UsesCurrentColor ? CurrentColor() : default).ToArray()) is { } textShadow)
         {
             if (element is TextBlock)
             {
@@ -755,7 +802,7 @@ public partial class Tw
             }
         }
 
-        object? backgroundValue = hasBackground ? background : null;
+        object? backgroundValue = background;
 
         // A gradient replaces the Background color, because Avalonia has one Background brush.
         if (gradientState is { IsUsable: true } gradient)
@@ -779,7 +826,7 @@ public partial class Tw
                 () => TryBuildImageBrush(element, backgroundImage) ?? (fallback is DeferredValue deferred ? deferred.Create() : fallback));
         }
 
-        object? foregroundValue = hasForeground ? foreground : null;
+        object? foregroundValue = foreground;
 
         // The background only shows inside the letters, where a text color covers it unless it is transparent.
         if (clipsBackgroundToText)
@@ -887,6 +934,39 @@ public partial class Tw
                     decorationBrush));
         }
 
+        Color CurrentColor() => surroundings.CurrentColor(foreground);
+
+        // The default of these colors, which a child has anyway when its parent hands down nothing.
+        static ColorUtility? NotCurrent(ColorUtility? color) => color == ColorUtility.Current ? null : color;
+
+        IBrush? BrushOf(ColorUtility? utility, string propertyName)
+        {
+            if (utility is not { } color)
+            {
+                return null;
+            }
+
+            if (color.IsInherit)
+            {
+                var inherited = surroundings.InheritedBrush(propertyName);
+
+                // A picture or gradient is not a background color, so CSS does not inherit it with one.
+                if (propertyName == "Background")
+                {
+                    return new SolidColorBrush(inherited is ISolidColorBrush solid ? SolidColorOf(solid) : default);
+                }
+
+                if (inherited is not null)
+                {
+                    return inherited;
+                }
+
+                color = ColorUtility.Current;
+            }
+
+            return new SolidColorBrush(color.Resolve(color.IsCurrent ? CurrentColor() : default));
+        }
+
         double LinesOf(string propertyName, double pixels)
         {
             if (!relativeSizes.TryGetValue(propertyName, out var size) || size.Length.Basis != RelativeTo.LineHeight)
@@ -951,7 +1031,7 @@ public partial class Tw
         Add("FontSize", hasFontSize, Math.Max(fontSize, SmallestTextMetric));
         Add("Background", true, backgroundValue);
         Add("Foreground", true, foregroundValue);
-        Add("BorderBrush", hasBorderBrush, borderBrush);
+        Add(BorderBrushName, true, borderBrush);
         Add("Opacity", hasOpacity, opacity);
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));
@@ -969,11 +1049,13 @@ public partial class Tw
             animationName,
             mask,
             TimingFrom(transitionState),
-            srOnly == true ? null : outlineState?.Resolve(element, foreground),
+            srOnly == true ? null : outlineState?.Resolve(CurrentColor),
             fontSmoothing,
             objectPosition,
             divideState?.Resolve(),
-            relativeSizes);
+            relativeSizes,
+            classColors,
+            surroundings.Sources);
     }
 
     private static TextDecorationCollection BuildTextDecorations(
