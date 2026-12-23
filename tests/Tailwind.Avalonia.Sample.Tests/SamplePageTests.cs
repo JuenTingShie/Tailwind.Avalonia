@@ -13,6 +13,9 @@ namespace Tailwind.Avalonia.Sample.Tests;
 /// </summary>
 public partial class SamplePageTests
 {
+    // Only touched inside SampleHeadless.Run, which lets one test in at a time.
+    private static readonly Dictionary<(string Section, string Page), OpenedPage> SharedPages = [];
+
     public static TheoryData<string, string> Pages()
     {
         var data = new TheoryData<string, string>();
@@ -38,18 +41,35 @@ public partial class SamplePageTests
         return view;
     }
 
+    /// <summary>
+    /// Opens a page once and hands the same one to every test that asks for it, because opening is the slow part.
+    /// Only for tests that read the page; use <see cref="Open"/> to change it or to depend on the current theme.
+    /// </summary>
+    internal static OpenedPage OpenShared(string section, string page)
+    {
+        if (!SharedPages.TryGetValue((section, page), out var opened))
+        {
+            SampleHeadless.Warnings.Clear();
+            var view = Open(section, page);
+            opened = new OpenedPage(view, SampleHeadless.Warnings.Messages.ToArray());
+            SharedPages.Add((section, page), opened);
+        }
+
+        return opened;
+    }
+
+    /// <summary>
+    /// A page in an open window, with the warnings Tailwind.Avalonia logged while it opened.
+    /// </summary>
+    internal sealed record OpenedPage(Control View, IReadOnlyList<string> Warnings);
+
     [Theory]
     [MemberData(nameof(Pages))]
     public void Page_Uses_Only_Recognized_Utilities(string section, string page)
     {
         IReadOnlyList<string> warnings = [];
 
-        SampleHeadless.Run(() =>
-        {
-            SampleHeadless.Warnings.Clear();
-            Open(section, page);
-            warnings = SampleHeadless.Warnings.Messages.ToArray();
-        });
+        SampleHeadless.Run(() => warnings = OpenShared(section, page).Warnings);
 
         Assert.True(warnings.Count == 0, string.Join(Environment.NewLine, warnings));
     }
@@ -62,7 +82,7 @@ public partial class SamplePageTests
 
         SampleHeadless.Run(() =>
         {
-            var view = Open(section, page);
+            var view = OpenShared(section, page).View;
             var index = 0;
 
             foreach (var example in view.GetLogicalDescendants().OfType<DocsExample>())
@@ -87,7 +107,7 @@ public partial class SamplePageTests
 
         SampleHeadless.Run(() =>
         {
-            var view = Open(section, page);
+            var view = OpenShared(section, page).View;
             var index = 0;
 
             foreach (var example in view.GetLogicalDescendants().OfType<DocsExample>())
@@ -149,7 +169,7 @@ public class SamplePageQualityTests
 
         SampleHeadless.Run(() =>
         {
-            var view = SamplePageTests.Open(section, page);
+            var view = SamplePageTests.OpenShared(section, page).View;
 
             foreach (var example in view.GetLogicalDescendants().OfType<DocsExample>())
             {
