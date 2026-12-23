@@ -1,6 +1,7 @@
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -52,7 +53,7 @@ public class TwTransitionTests
 
             Tw.SetClass(border, "transition-transform");
 
-            var transform = Assert.IsType<TransformOperationsTransition>(Assert.Single(border.Transitions!));
+            var transform = Assert.IsAssignableFrom<InterpolatingTransitionBase<ITransform>>(Assert.Single(border.Transitions!));
             Assert.Equal(Border.RenderTransformProperty, transform.Property);
         });
     }
@@ -82,7 +83,7 @@ public class TwTransitionTests
 
             Assert.NotEmpty(border.Transitions!.OfType<BrushTransition>());
             Single<DoubleTransition>(border);
-            Single<TransformOperationsTransition>(border);
+            Single<InterpolatingTransitionBase<ITransform>>(border);
             Single<BoxShadowsTransition>(border);
         });
     }
@@ -151,6 +152,80 @@ public class TwTransitionTests
 
             Assert.IsType(expected, Single<DoubleTransition>(border).Easing);
         });
+    }
+
+    private static Easing EasingOf(string className)
+    {
+        var border = new Border();
+        Tw.SetClass(border, $"transition-opacity {className}");
+        return Single<DoubleTransition>(border).Easing;
+    }
+
+    [Theory]
+    [InlineData("ease-[cubic-bezier(0.95,0.05,0.795,0.035)]", 0.95, 0.05, 0.795, 0.035)]
+    [InlineData("ease-[cubic-bezier(.17,_.67,_.83,_.67)]", 0.17, 0.67, 0.83, 0.67)]
+    [InlineData("ease-[cubic-bezier(0.68,-0.6,0.32,1.6)]", 0.68, -0.6, 0.32, 1.6)]
+    [InlineData("ease-[ease]", 0.25, 0.1, 0.25, 1)]
+    // The CSS keywords are other curves than Tailwind's classes with the same names.
+    [InlineData("ease-[ease-in]", 0.42, 0, 1, 1)]
+    [InlineData("ease-[ease-out]", 0, 0, 0.58, 1)]
+    [InlineData("ease-[ease-in-out]", 0.42, 0, 0.58, 1)]
+    public void SetClass_Applies_An_Arbitrary_Curve(string className, double x1, double y1, double x2, double y2)
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var spline = Assert.IsType<SplineEasing>(EasingOf(className));
+
+            Assert.Equal((x1, y1, x2, y2), (spline.X1, spline.Y1, spline.X2, spline.Y2));
+        });
+    }
+
+    // The values just before and at the end of the first of four quarters, and at the start and the end.
+    [Theory]
+    [InlineData("ease-[linear]", 0, 0.24, 0.25, 1)]
+    [InlineData("ease-[steps(4)]", 0, 0, 0.25, 1)]
+    [InlineData("ease-[steps(4,end)]", 0, 0, 0.25, 1)]
+    [InlineData("ease-[steps(4,_jump-end)]", 0, 0, 0.25, 1)]
+    [InlineData("ease-[steps(4,start)]", 0.25, 0.25, 0.5, 1)]
+    [InlineData("ease-[steps(4,jump-start)]", 0.25, 0.25, 0.5, 1)]
+    [InlineData("ease-[steps(4,jump-none)]", 0, 0, 1 / 3d, 1)]
+    [InlineData("ease-[steps(4,jump-both)]", 0.2, 0.2, 0.4, 1)]
+    [InlineData("ease-[step-start]", 1, 1, 1, 1)]
+    [InlineData("ease-[step-end]", 0, 0, 0, 1)]
+    public void SetClass_Applies_Arbitrary_Steps(string className, double start, double before, double at, double end)
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var easing = EasingOf(className);
+
+            Assert.Equal(start, easing.Ease(0), 6);
+            Assert.Equal(before, easing.Ease(0.24), 6);
+            Assert.Equal(at, easing.Ease(0.25), 6);
+            Assert.Equal(end, easing.Ease(1), 6);
+        });
+    }
+
+    [Theory]
+    [InlineData("ease-[]")]
+    [InlineData("ease-[bounce]")]
+    [InlineData("ease-[cubic-bezier(0.4,0,1)]")]
+    [InlineData("ease-[cubic-bezier(0.4,0,1,1,1)]")]
+    [InlineData("ease-[cubic-bezier(1.4,0,1,1)]")]
+    [InlineData("ease-[cubic-bezier(0.4,0,-1,1)]")]
+    [InlineData("ease-[cubic-bezier(0.4,0,1,x)]")]
+    [InlineData("ease-[cubic-bezier(0.4,0,1,1)")]
+    [InlineData("ease-[steps(0)]")]
+    [InlineData("ease-[steps(1,jump-none)]")]
+    [InlineData("ease-[steps(4,middle)]")]
+    [InlineData("ease-[steps(2.5)]")]
+    public void SetClass_Ignores_Other_Arbitrary_Easings(string className) => HeadlessPlatformFixture.Run(() => Assert.Same(EasingOf(string.Empty), EasingOf(className)));
+
+    [Fact]
+    public void SetClass_Arbitrary_Easing_Does_Not_Restart_The_Animation()
+    {
+        HeadlessPlatformFixture.Run(() => Assert.Same(
+            EasingOf("ease-[cubic-bezier(0.1,0.2,0.3,0.4)]"),
+            EasingOf("ease-[cubic-bezier(0.1,0.2,0.3,0.4)]")));
     }
 
     [Fact]

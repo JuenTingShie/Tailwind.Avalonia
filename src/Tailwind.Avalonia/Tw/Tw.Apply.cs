@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.Media.Transformation;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
@@ -21,6 +22,8 @@ public partial class Tw
     private const string TransitionsName = "Transitions";
 
     private const string BoxShadowName = "BoxShadow";
+
+    private const string RenderTransformName = "RenderTransform";
 
     private static void ApplyClasses(AvaloniaObject element)
     {
@@ -87,9 +90,10 @@ public partial class Tw
         private TemplateParts? _parts;
         private UpdateReason _pending;
         private bool _isUpdating;
-        private bool _isRescaling;
+        private string? _instantProperty;
         private TopLevel? _topLevel;
         private bool _isWatchingBounds;
+        private PerspectiveWatcher? _perspectiveWatcher;
 
         public bool HasVariants => _tracker is not null;
 
@@ -133,8 +137,59 @@ public partial class Tw
         {
             if (_values.Contains(BoxShadowName))
             {
-                _isRescaling = true;
-                Update(UpdateReason.StateChanged);
+                UpdateInstantly(BoxShadowName);
+            }
+        }
+
+        /// <summary>
+        /// Updates after a change of the surroundings instead of the style, so this property must not animate.
+        /// </summary>
+        private void UpdateInstantly(string propertyName)
+        {
+            _instantProperty = propertyName;
+            Update(UpdateReason.StateChanged);
+        }
+
+        /// <summary>
+        /// Keeps a 3D rotation in line with the perspective of the parent.
+        /// </summary>
+        private void WatchPerspective()
+        {
+            var isNeeded = Applied3DTransform is not null;
+
+            if (isNeeded && _perspectiveWatcher is null && element is StyledElement styled)
+            {
+                _perspectiveWatcher = new PerspectiveWatcher(styled, OnSurroundingsMoved);
+            }
+            else if (!isNeeded)
+            {
+                _perspectiveWatcher?.Dispose();
+                _perspectiveWatcher = null;
+            }
+
+            // Taking an origin-* class away is only seen once the property has its own value back.
+            Reproject();
+        }
+
+        private TransformState? Applied3DTransform =>
+            _values.ValueOf(RenderTransformName) is TransformOperations transform && SourceOf(transform) is { Is3D: true } source
+                ? source
+                : null;
+
+        private void OnSurroundingsMoved()
+        {
+            // While an update runs, the origin can be new and the transform still old. The update ends with this check.
+            if (!_isUpdating)
+            {
+                Reproject();
+            }
+        }
+
+        private void Reproject()
+        {
+            if (Applied3DTransform is { } source && ProjectionOf(element, null) != source.Projection)
+            {
+                UpdateInstantly(RenderTransformName);
             }
         }
 
@@ -236,11 +291,13 @@ public partial class Tw
             ApplyScrollOverrides(element);
             WatchTopLevel();
             WatchBounds();
+            WatchPerspective();
 
             SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
             SyncOutline(element, resolved.Outline);
             SyncFontSmoothing(element, resolved.FontSmoothing);
             SyncScrollSnap(element);
+            element.SetValue(PerspectiveProperty, resolved.Perspective);
 
             if (log || element is Image)
             {
@@ -346,13 +403,13 @@ public partial class Tw
 
         private void Write(Dictionary<string, object> resolved, bool reassert)
         {
-            if (_isRescaling)
+            if (_instantProperty is { } instantProperty)
             {
-                // Another pixel density is not a change of style, so the shadow must not animate. The transitions go
-                // back in after it.
+                // Another pixel density or layout is not a change of style, so the property must not animate. The
+                // transitions go back in after it.
                 _values.Release(TransitionsName);
-                WriteOne(BoxShadowName, resolved, reassert);
-                _isRescaling = false;
+                WriteOne(instantProperty, resolved, reassert);
+                _instantProperty = null;
             }
 
             // CSS animates a change with the transition of the state being entered.

@@ -18,7 +18,8 @@ public partial class Tw
         AnimationTiming AnimationTiming,
         Outline? Outline,
         TextRenderingMode? FontSmoothing,
-        ObjectPosition? ObjectPosition);
+        ObjectPosition? ObjectPosition,
+        Perspective? Perspective);
 
     /// <summary>
     /// The line height and font size used for 0, which Avalonia rejects. Text this small is not visible. A much smaller
@@ -63,6 +64,7 @@ public partial class Tw
         object? objectPositionHorizontal = null;
         object? objectPositionVertical = null;
         TransformState? transformState = null;
+        Perspective? perspective = null;
         LayoutState? layoutState = null;
         FlexItemState? flexItemState = null;
         GradientState? gradientState = null;
@@ -335,6 +337,16 @@ public partial class Tw
                 ? TryApplyTransformToken(token, transformState = new TransformState())
                 : TryApplyTransformToken(token, transformState))
             {
+                continue;
+            }
+
+            if (TryApplyPerspectiveToken(token, ref perspective))
+            {
+                if (element is not Visual)
+                {
+                    ReportUnsupported(token);
+                }
+
                 continue;
             }
 
@@ -637,15 +649,8 @@ public partial class Tw
         {
             if (transform.HasTransform)
             {
-                var signature = (
-                    transform.TranslateX,
-                    transform.TranslateY,
-                    transform.ScaleX,
-                    transform.ScaleY,
-                    transform.RotateDegrees,
-                    transform.SkewXDegrees,
-                    transform.SkewYDegrees);
-                values["RenderTransform"] = new DeferredValue(signature, () => BuildTransform(transform));
+                transform.Projection = transform.Is3D ? ProjectionOf(element, transform.Origin) : null;
+                values[RenderTransformName] = BuildTransform(transform with { Origin = null });
             }
 
             if (transform.Origin is { } origin)
@@ -743,7 +748,8 @@ public partial class Tw
             TimingFrom(transitionState),
             outlineState?.Resolve(element, foreground),
             fontSmoothing,
-            objectPosition);
+            objectPosition,
+            perspective);
     }
 
     private static TextDecorationCollection BuildTextDecorations(
