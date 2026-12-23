@@ -14,7 +14,7 @@
             <docs:UtilityReferenceRow ClassName="not-italic" AxamlStyle="&lt;TextBlock FontStyle=&quot;Normal&quot; /&gt;" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="oblique · hover:italic" />
+            <docs:DocsGap Text="oblique" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

@@ -14,7 +14,7 @@
             <docs:UtilityReferenceRow ClassName="pointer-events-auto" AxamlStyle="IsHitTestVisible: true" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="select-none · hover:pointer-events-none" />
+            <docs:DocsGap Text="select-none" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
