@@ -22,7 +22,7 @@ public partial class Tw
         "ease-in-out" => new SplineEasing(0.42, 0, 0.58, 1),
         "step-start" => new StepsEasing(1, "jump-start"),
         "step-end" => new StepsEasing(1, "jump-end"),
-        _ => ParseCubicBezier(text) ?? ParseSteps(text),
+        _ => ParseCubicBezier(text) ?? ParseSteps(text) ?? ParseLinear(text),
     });
 
     private static Easing? ParseCubicBezier(string text)
@@ -61,6 +61,86 @@ public partial class Tw
         };
     }
 
+    // Each argument is a value with up to two percentages, before or after it, that say when it is reached. As in browsers,
+    // there have to be two arguments.
+    private static Easing? ParseLinear(string text)
+    {
+        if (FunctionArguments(text, "linear") is not { Length: >= 2 } arguments)
+        {
+            return null;
+        }
+
+        var points = new List<(double? Input, double Output)>();
+
+        foreach (var argument in arguments)
+        {
+            var parts = argument.Split('_', StringSplitOptions.RemoveEmptyEntries);
+            var percentages = parts.Where(static part => part.EndsWith('%')).ToArray();
+
+            if (percentages.Length > 2 || parts.Length != percentages.Length + 1)
+            {
+                return null;
+            }
+
+            // The percentages stand together, so the value is the first or the last part.
+            var isValueLast = parts[0].EndsWith('%');
+
+            if (!TryParseSignedNumber(isValueLast ? parts[^1] : parts[0], out var output))
+            {
+                return null;
+            }
+
+            if (percentages.Length == 0)
+            {
+                points.Add((null, output));
+            }
+
+            foreach (var percentage in percentages)
+            {
+                if (!TryParseSignedNumber(percentage[..^1], out var percent))
+                {
+                    return null;
+                }
+
+                points.Add((percent / 100, output));
+            }
+        }
+
+        return new LinearPointsEasing(PlacePoints(points));
+    }
+
+    /// <summary>
+    /// Gives every point a place that is not before an earlier one, and spreads the points without a percentage evenly.
+    /// </summary>
+    private static (double Input, double Output)[] PlacePoints(List<(double? Input, double Output)> points)
+    {
+        var placed = new (double Input, double Output)[points.Count];
+        var last = points.Count - 1;
+        var previous = 0;
+
+        for (var i = 0; i <= last; i++)
+        {
+            if ((points[i].Input ?? (i == 0 ? 0 : i == last ? 1 : null)) is not { } input)
+            {
+                continue;
+            }
+
+            placed[i] = (i == 0 ? input : Math.Max(input, placed[previous].Input), points[i].Output);
+
+            for (var between = previous + 1; between < i; between++)
+            {
+                var part = (double)(between - previous) / (i - previous);
+                placed[between] = (
+                    placed[previous].Input + ((placed[i].Input - placed[previous].Input) * part),
+                    points[between].Output);
+            }
+
+            previous = i;
+        }
+
+        return placed;
+    }
+
     // Splits name(a,b), where `_` stands for a space. Null when the text is something else.
     private static string[]? FunctionArguments(string text, string name) =>
         TryStripPrefix(text, name, out var arguments) && arguments is ['(', .., ')']
@@ -71,6 +151,31 @@ public partial class Tw
         double.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out number) &&
         double.IsFinite(number) &&
         text[^1] != '.';
+
+    /// <summary>
+    /// CSS linear(): straight lines between points. Before the first and after the last one, the nearest line goes on.
+    /// </summary>
+    private sealed class LinearPointsEasing((double Input, double Output)[] points) : Easing
+    {
+        public override double Ease(double progress)
+        {
+            // Of several points at the same place, the last one counts.
+            var index = Array.FindLastIndex(points, point => point.Input <= progress);
+
+            if (index >= 0 && points[index].Input == progress)
+            {
+                return points[index].Output;
+            }
+
+            var (start, end) = index < 0 ? (points[0], points[1])
+                : index == points.Length - 1 ? (points[^2], points[^1])
+                : (points[index], points[index + 1]);
+
+            return start.Input == end.Input
+                ? (index < 0 ? start : end).Output
+                : start.Output + ((end.Output - start.Output) * (progress - start.Input) / (end.Input - start.Input));
+        }
+    }
 
     /// <summary>
     /// CSS steps(): the value jumps instead of moving. The position says whether it also jumps at the start, at the end, at
