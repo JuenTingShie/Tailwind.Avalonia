@@ -32,12 +32,12 @@
             <docs:UtilityReferenceRow ClassName="border-y" AxamlStyle="&lt;Border BorderThickness=&quot;0,1,0,1&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="border-y-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;number&gt;,0,&lt;number&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="border-y-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;parsed&gt;,0,&lt;parsed&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-s" AxamlStyle="LTR &lt;Border BorderThickness=&quot;1,0,0,0&quot; /&gt;; RTL &lt;Border BorderThickness=&quot;0,0,1,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-s-&lt;number&gt;" AxamlStyle="LTR &lt;Border BorderThickness=&quot;&lt;number&gt;,0,0,0&quot; /&gt;; RTL &lt;Border BorderThickness=&quot;0,0,&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-s-[&lt;value&gt;]" AxamlStyle="LTR &lt;Border BorderThickness=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;; RTL &lt;Border BorderThickness=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-e" AxamlStyle="LTR &lt;Border BorderThickness=&quot;0,0,1,0&quot; /&gt;; RTL &lt;Border BorderThickness=&quot;1,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-e-&lt;number&gt;" AxamlStyle="LTR &lt;Border BorderThickness=&quot;0,0,&lt;number&gt;,0&quot; /&gt;; RTL &lt;Border BorderThickness=&quot;&lt;number&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-e-[&lt;value&gt;]" AxamlStyle="LTR &lt;Border BorderThickness=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;; RTL &lt;Border BorderThickness=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="border-s" AxamlStyle="&lt;Border BorderThickness=&quot;1,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-s-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;number&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-s-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-e" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,1,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-e-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,&lt;number&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-e-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
             <docs:UtilityReferenceRow ClassName="border-bs" AxamlStyle="&lt;Border BorderThickness=&quot;0,1,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="border-bs-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;number&gt;,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="border-bs-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;parsed&gt;,0,0&quot; /&gt;" />
@@ -160,7 +160,7 @@
 
         <docs:DocsSection
             Heading="Using logical properties"
-            Summary="Use border-s-&lt;number&gt;, border-e-&lt;number&gt;, border-bs-&lt;number&gt;, and border-be-&lt;number&gt; utilities to set the inline and block border width based on text direction. In LTR, s maps to left and e maps to right; RTL swaps them.">
+            Summary="Use border-s-&lt;number&gt;, border-e-&lt;number&gt;, border-bs-&lt;number&gt;, and border-be-&lt;number&gt; utilities to set the inline and block border width based on text direction. In LTR, s is on the left and e on the right; RTL swaps them.">
             <docs:DocsExample>
                 <Border
                     Classes="docs-inset"

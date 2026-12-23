@@ -2,7 +2,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
-    xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base"
     xmlns:tw="using:Tailwind.Avalonia"
     x:Class="Tailwind.Avalonia.Sample.Spacing.Margin">
     <docs:DocsPage
@@ -26,10 +25,10 @@
             <docs:UtilityReferenceRow ClassName="mb-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,0,&lt;parsed&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="ml-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;&lt;number&gt;,0,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="ml-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="ms-&lt;number&gt;" AxamlStyle="LTR &lt;Border Margin=&quot;&lt;number&gt;,0,0,0&quot; /&gt;; RTL &lt;Border Margin=&quot;0,0,&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="ms-[&lt;value&gt;]" AxamlStyle="LTR &lt;Border Margin=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;; RTL &lt;Border Margin=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="me-&lt;number&gt;" AxamlStyle="LTR &lt;Border Margin=&quot;0,0,&lt;number&gt;,0&quot; /&gt;; RTL &lt;Border Margin=&quot;&lt;number&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="me-[&lt;value&gt;]" AxamlStyle="LTR &lt;Border Margin=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;; RTL &lt;Border Margin=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="ms-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;&lt;number&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="ms-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="me-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,&lt;number&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="me-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
             <docs:UtilityReferenceRow ClassName="mbs-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,&lt;number&gt;,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="mbs-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,&lt;parsed&gt;,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="mbe-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,0,&lt;number&gt;&quot; /&gt;" />
@@ -48,10 +47,10 @@
             <docs:UtilityReferenceRow ClassName="-mb-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,0,-&lt;parsed&gt;&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="-ml-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;-&lt;number&gt;,0,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="-ml-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;-&lt;parsed&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-ms-&lt;number&gt;" AxamlStyle="LTR &lt;Border Margin=&quot;-&lt;number&gt;,0,0,0&quot; /&gt;; RTL &lt;Border Margin=&quot;0,0,-&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-ms-[&lt;value&gt;]" AxamlStyle="LTR &lt;Border Margin=&quot;-&lt;parsed&gt;,0,0,0&quot; /&gt;; RTL &lt;Border Margin=&quot;0,0,-&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-me-&lt;number&gt;" AxamlStyle="LTR &lt;Border Margin=&quot;0,0,-&lt;number&gt;,0&quot; /&gt;; RTL &lt;Border Margin=&quot;-&lt;number&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-me-[&lt;value&gt;]" AxamlStyle="LTR &lt;Border Margin=&quot;0,0,-&lt;parsed&gt;,0&quot; /&gt;; RTL &lt;Border Margin=&quot;-&lt;parsed&gt;,0,0,0&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="-ms-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;-&lt;number&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="-ms-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;-&lt;parsed&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="-me-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,-&lt;number&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="-me-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,-&lt;parsed&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
             <docs:UtilityReferenceRow ClassName="-mbs-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,-&lt;number&gt;,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="-mbs-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,-&lt;parsed&gt;,0,0&quot; /&gt;" />
             <docs:UtilityReferenceRow ClassName="-mbe-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,0,-&lt;number&gt;&quot; /&gt;" />
@@ -216,13 +215,9 @@
 
         <docs:DocsSection
             Heading="Using logical properties"
-            Summary="Use ms-&lt;number&gt;, me-&lt;number&gt;, mbs-&lt;number&gt;, and mbe-&lt;number&gt; utilities when margin should follow the current text direction or writing mode. In Avalonia RTL, logical layout is resolved first from FlowDirection, then the final rendered result is mirrored, so the screen side can differ from the physical margin side.">
+            Summary="Use ms-&lt;number&gt;, me-&lt;number&gt;, mbs-&lt;number&gt;, and mbe-&lt;number&gt; utilities when margin should follow the current text direction or writing mode. With FlowDirection RightToLeft, ms-* is on the right of the screen and me-* on the left, as in CSS.">
             <StackPanel
                 Spacing="18">
-                <docs:DocsNote
-                    Classes="supported"
-                    Title="Teaching note"
-                    Body="The visualized side-mapping demo below adds ScaleTransform only to cancel Avalonia&apos;s automatic RTL mirror for teaching. In the real RTL demo, layout logic is applied first, then Avalonia&apos;s mirror changes the final rendered side. Real app usage is the unmodified RTL rendering demo and the code examples below." />
                 <docs:DocsExample
                     CodeLabel="Actual usage">
                     <StackPanel
@@ -234,7 +229,7 @@
                                 Text="Real RTL rendering" />
                             <TextBlock
                                 Classes="docs-noteBody"
-                                Text="This preview shows the actual Avalonia result when FlowDirection changes. It uses tw:Tw.Class and FlowDirection only, with no extra transforms. Under RTL, the logical margin is calculated first, then Avalonia mirrors the rendered output." />
+                                Text="This preview shows the actual Avalonia result when FlowDirection changes. The start side moves to the right under RTL." />
                             <docs:DirectionCompare>
                                 <docs:DirectionCompare.LeftToRight>
                                     <StackPanel
@@ -341,80 +336,6 @@
                                                 ShowCode="True"
                                                 CodeAttributes="FlowDirection" />
                                         </docs:DirectionRow>
-                                    </StackPanel>
-                                </docs:DirectionCompare.RightToLeft>
-                            </docs:DirectionCompare>
-                        </StackPanel>
-                        <StackPanel
-                            Spacing="16">
-                            <TextBlock
-                                Classes="docs-miniTitle"
-                                Text="Visualized side mapping" />
-                            <TextBlock
-                                Classes="docs-noteBody"
-                                Text="This teaching preview cancels Avalonia&apos;s RTL mirror so the physical start/end side is easier to inspect side-by-side." />
-                            <docs:DirectionCompare>
-                                <docs:DirectionCompare.LeftToRight>
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Spacing="12">
-                                        <docs:MarginSpecimen
-                                            FlowDirection="LeftToRight"
-                                            Frame="h-20"
-                                            OnColor="True"
-                                            Box="bg-lime-500 ms-8"
-                                            ShowCode="True"
-                                            CodeAttributes="FlowDirection" />
-                                        <docs:MarginSpecimen
-                                            FlowDirection="LeftToRight"
-                                            Frame="h-20"
-                                            Box="bg-cyan-500 me-8"
-                                            ShowCode="True"
-                                            CodeAttributes="FlowDirection" />
-                                    </StackPanel>
-                                </docs:DirectionCompare.LeftToRight>
-                                <docs:DirectionCompare.RightToLeft>
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Spacing="12">
-                                        <Border
-                                            Classes="docs-marginShell"
-                                            FlowDirection="RightToLeft">
-                                            <Grid
-                                                tw:Tw.Class="h-20">
-                                                <Border
-                                                    CornerRadius="12"
-                                                    HorizontalAlignment="Stretch"
-                                                    RenderTransformOrigin="50%, 50%"
-                                                    VerticalAlignment="Stretch"
-                                                    tw:Tw.Class="bg-lime-500 ms-8">
-                                                    <Border.RenderTransform>
-                                                        <media:ScaleTransform
-                                                            ScaleX="-1" />
-                                                    </Border.RenderTransform>
-                                                    <docs:DocsChip OnColor="True" Text="ms-8" />
-                                                </Border>
-                                            </Grid>
-                                        </Border>
-                                        <Border
-                                            Classes="docs-marginShell"
-                                            FlowDirection="RightToLeft">
-                                            <Grid
-                                                tw:Tw.Class="h-20">
-                                                <Border
-                                                    CornerRadius="12"
-                                                    HorizontalAlignment="Stretch"
-                                                    RenderTransformOrigin="50%, 50%"
-                                                    VerticalAlignment="Stretch"
-                                                    tw:Tw.Class="bg-cyan-500 me-8">
-                                                    <Border.RenderTransform>
-                                                        <media:ScaleTransform
-                                                            ScaleX="-1" />
-                                                    </Border.RenderTransform>
-                                                    <docs:DocsChip OnColor="True" Text="me-8" />
-                                                </Border>
-                                            </Grid>
-                                        </Border>
                                     </StackPanel>
                                 </docs:DirectionCompare.RightToLeft>
                             </docs:DirectionCompare>

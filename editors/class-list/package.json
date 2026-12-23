@@ -1,0 +1,11 @@
+{
+  "name": "tailwind-avalonia-class-list",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "candidates": "node candidates.mjs"
+  },
+  "devDependencies": {
+    "tailwindcss": "4.3.5"
+  }
+}

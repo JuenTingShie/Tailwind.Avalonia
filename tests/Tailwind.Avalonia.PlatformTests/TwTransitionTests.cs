@@ -206,6 +206,46 @@ public class TwTransitionTests
     }
 
     [Theory]
+    [InlineData("ease-[linear(0,1)]", 0.3, 0.3)]
+    [InlineData("ease-[linear(0,0.25,1)]", 0.25, 0.125)]
+    [InlineData("ease-[linear(0,0.25,1)]", 0.75, 0.625)]
+    [InlineData("ease-[linear(0,_0.25_75%,_1)]", 0.375, 0.125)]
+    [InlineData("ease-[linear(0,75%_0.25,1)]", 0.375, 0.125)]
+    // Two percentages hold the value between them.
+    [InlineData("ease-[linear(0,0.5_25%_75%,1)]", 0.125, 0.25)]
+    [InlineData("ease-[linear(0,0.5_25%_75%,1)]", 0.5, 0.5)]
+    [InlineData("ease-[linear(0,0.5_25%_75%,1)]", 0.875, 0.75)]
+    // Values without a percentage are spread evenly up to the next one that has it.
+    [InlineData("ease-[linear(0,0_40%,1,0.5,1)]", 0.6, 1)]
+    [InlineData("ease-[linear(0,0_40%,1,0.5,1)]", 0.7, 0.75)]
+    // The value can overshoot, and jumps where two points share a place.
+    [InlineData("ease-[linear(0,1.5,1)]", 0.5, 1.5)]
+    [InlineData("ease-[linear(0,0.2_50%,0.8_50%,1)]", 0.25, 0.1)]
+    [InlineData("ease-[linear(0,0.2_50%,0.8_50%,1)]", 0.5, 0.8)]
+    // A percentage below an earlier one counts as the earlier one.
+    [InlineData("ease-[linear(0_20%,0.5_10%,1)]", 0.2, 0.5)]
+    [InlineData("ease-[linear(0_20%,0.5_10%,1)]", 0.6, 0.75)]
+    // Outside the points, the nearest line goes on.
+    [InlineData("ease-[linear(0_25%,1_75%)]", 0, -0.5)]
+    [InlineData("ease-[linear(0_25%,1_75%)]", 1, 1.5)]
+    [InlineData("ease-[linear(-1_-100%,1_100%)]", 0, 0)]
+    [InlineData("ease-[linear(0.3_50%,0.6_50%)]", 0, 0.3)]
+    [InlineData("ease-[linear(0.3_50%,0.6_50%)]", 1, 0.6)]
+    public void SetClass_Applies_Arbitrary_Points(string className, double progress, double expected) =>
+        HeadlessPlatformFixture.Run(() => Assert.Equal(expected, EasingOf(className).Ease(progress), 6));
+
+    [Theory]
+    [InlineData("ease-[linear()]")]
+    [InlineData("ease-[linear(0)]")]
+    [InlineData("ease-[linear(0_0%_100%)]")]
+    [InlineData("ease-[linear(0,)]")]
+    [InlineData("ease-[linear(0,50%)]")]
+    [InlineData("ease-[linear(0,50%_1_60%)]")]
+    [InlineData("ease-[linear(0,1_2)]")]
+    [InlineData("ease-[linear(0,1_10%_20%_30%)]")]
+    [InlineData("ease-[linear(0,x)]")]
+    [InlineData("ease-[linear(0,1_50px)]")]
+    [InlineData("ease-[linear(0,1]")]
     [InlineData("ease-[]")]
     [InlineData("ease-[bounce]")]
     [InlineData("ease-[cubic-bezier(0.4,0,1)]")]

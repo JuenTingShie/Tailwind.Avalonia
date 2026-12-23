@@ -7,8 +7,8 @@
     <docs:DocsPage
         Section="Transforms"
         Title="Perspective"
-        Intro="Utilities for the depth of children that are rotated in 3D."
-        Supported="perspective-* goes on the parent and says how far away the viewer is: the closer, the stronger the effect. It changes the children that have rotate-x-* or rotate-y-*, not the element itself, and not their children. Without it, these rotations are drawn flat, as in CSS. perspective-origin-* moves the viewpoint, which is the center of the parent by default. The parent is the one in AXAML, so it can be a Panel, a Border or a control with content. The RenderTransform of a child follows when the parent or the child changes size or place.">
+        Intro="Utilities for the depth of children that are rotated or moved in 3D."
+        Supported="perspective-* goes on the parent and says how far away the viewer is: the closer, the stronger the effect. It changes the children that have rotate-x-*, rotate-y-*, rotate-[x_45deg] or translate-z-*, not the element itself, and not their children. Without it, they are drawn flat, as in CSS. A child that translate-z-* moves to or behind the viewer is not drawn. scale-z-* changes the depth of a rotation. perspective-origin-* moves the viewpoint, which is the center of the parent by default. The parent is the one in AXAML, so it can be a Panel, a Border or a control with content. The RenderTransform of a child follows when the parent or the child changes size or place.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="perspective-dramatic" AxamlStyle="100px" />
             <docs:UtilityReferenceRow ClassName="perspective-near" AxamlStyle="300px" />
@@ -22,7 +22,7 @@
             <docs:UtilityReferenceRow ClassName="perspective-origin-[25%_75%]" AxamlStyle="two percentages or two lengths" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="transform-3d · backface-hidden · translate-z-4 · scale-z-50" />
+            <docs:DocsGap Text="transform-3d · backface-hidden" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -85,6 +85,48 @@
                         <TextBlock FontSize="11" HorizontalAlignment="Center" Text="perspective-origin-[100%_0%]" />
                         <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-[100%_0%] w-36 h-36">
                             <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 w-24 h-24 rounded-md bg-sky-600" />
+                        </Border>
+                    </StackPanel>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Moving and scaling in depth"
+            Summary="translate-z-* moves a child towards the viewer or away. scale-z-* makes a rotated child deeper or flatter.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="24"
+                    LineSpacing="24"
+                    Margin="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="translate-z-16" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-z-16 w-24 h-24 rounded-md bg-sky-600" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="-translate-z-32" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="-translate-z-32 w-24 h-24 rounded-md bg-sky-600" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="scale-z-200" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-200 rotate-y-45 w-24 h-24 rounded-md bg-sky-600" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="scale-z-0" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-0 rotate-y-45 w-24 h-24 rounded-md bg-sky-600" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="rotate-[1_1_0_45deg]" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[1_1_0_45deg] w-24 h-24 rounded-md bg-sky-600" />
                         </Border>
                     </StackPanel>
                 </WrapPanel>
