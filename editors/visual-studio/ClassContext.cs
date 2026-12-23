@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -65,12 +66,12 @@ internal sealed class ClassContext
 
         var token = classList.Substring(tokenStart);
 
-        var parts = token.Split(':');
-        var variants = parts.Take(parts.Length - 1).ToArray();
-        var partial = parts[parts.Length - 1];
+        var parts = SplitVariants(token);
+        var variants = parts.Take(parts.Count - 1).ToArray();
+        var partial = parts[parts.Count - 1];
 
         // Arbitrary values (w-[120px]) are free text, but a class can follow a complete one in a variant (min-[600px]:).
-        if (partial.Contains("[") || variants.Any(static part => part.Contains("[") && !part.EndsWith("]", StringComparison.Ordinal)))
+        if (partial.Contains("["))
         {
             return null;
         }
@@ -79,5 +80,35 @@ internal sealed class ClassContext
         var end = after.TakeWhile(static character => !char.IsWhiteSpace(character) && "\"'<>!".IndexOf(character) < 0).Count();
 
         return new ClassContext(variants, partial, end);
+    }
+
+    /// <summary>
+    /// Splits at the colons, except those inside brackets ([&amp;:hover]:p-4).
+    /// </summary>
+    private static List<string> SplitVariants(string token)
+    {
+        var parts = new List<string>();
+        var start = 0;
+        var depth = 0;
+
+        for (var index = 0; index < token.Length; index++)
+        {
+            if (token[index] == '[')
+            {
+                depth++;
+            }
+            else if (token[index] == ']')
+            {
+                depth--;
+            }
+            else if (token[index] == ':' && depth == 0)
+            {
+                parts.Add(token.Substring(start, index - start));
+                start = index + 1;
+            }
+        }
+
+        parts.Add(token.Substring(start));
+        return parts;
     }
 }

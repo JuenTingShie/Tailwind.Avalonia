@@ -35,17 +35,23 @@ public partial class Tw
 
     private const string CornerRadiusName = "CornerRadius";
 
-    private static void ApplyClasses(AvaloniaObject element)
-    {
-        var state = element.GetValue(ElementStateProperty);
+    private static void ApplyClasses(AvaloniaObject element) => StateOf(element).Update(UpdateReason.ClassesChanged);
 
-        if (state is null)
+    private static ElementState StateOf(AvaloniaObject element)
+    {
+        if (element.GetValue(ElementStateProperty) is { } known)
         {
-            state = new ElementState(element);
-            element.SetValue(ElementStateProperty, state);
+            return known;
         }
 
-        state.Update(UpdateReason.ClassesChanged);
+        if (element is Visual visual)
+        {
+            EnsureAttachHandlerRegistered(visual);
+        }
+
+        var state = new ElementState(element);
+        element.SetValue(ElementStateProperty, state);
+        return state;
     }
 
     /// <summary>
@@ -95,7 +101,14 @@ public partial class Tw
         /// </summary>
         private readonly Dictionary<string, string[]> _propertiesByLayeredClass = new(StringComparer.Ordinal);
 
+        /// <summary>
+        /// The classes that elements around this one set on it with * or **.
+        /// </summary>
+        private readonly Dictionary<ChildStyler, ClassToken[]> _classesFromOthers = [];
+
         private ClassToken[] _tokens = [];
+        private ChildStyler? _childStyler;
+        private bool _isReset;
         private MaskState _mask;
         private ConditionTracker? _tracker;
         private TemplateParts? _parts;
@@ -111,6 +124,35 @@ public partial class Tw
             new HashSet<(AvaloniaObject Element, AvaloniaProperty Property)>();
 
         public bool HasVariants => _tracker is not null;
+
+        /// <summary>
+        /// The classes that this element looks at, sorted into layers.
+        /// </summary>
+        public ClassToken[] Tokens => _tokens;
+
+        /// <summary>
+        /// Replaces the classes that an element around this one sets on it.
+        /// </summary>
+        public void SetClassesFrom(ChildStyler source, ClassToken[] tokens)
+        {
+            var before = _classesFromOthers.GetValueOrDefault(source, []);
+
+            if (before.SequenceEqual(tokens))
+            {
+                return;
+            }
+
+            if (tokens.Length == 0)
+            {
+                _classesFromOthers.Remove(source);
+            }
+            else
+            {
+                _classesFromOthers[source] = tokens;
+            }
+
+            Update(UpdateReason.ClassesChanged);
+        }
 
         public bool HasApplied(string propertyName) => _values.Contains(propertyName);
 
@@ -405,7 +447,10 @@ public partial class Tw
             if (log)
             {
                 _values.Reset();
-                _tokens = ParseClassList(GetClass(element));
+                var written = ParseClassList(GetClass(element), element as StyledElement);
+                _tokens = SortIntoLayers(
+                    [.. _classesFromOthers.Values.SelectMany(static tokens => tokens), .. written.Where(static token => !token.Layer.IsForOthers)]);
+                StyleOthers(written.Where(static token => token.Layer.IsForOthers).ToArray());
                 TrackConditions();
             }
 
@@ -458,6 +503,23 @@ public partial class Tw
             UpdateParts(resolved.Values, active, reassert);
         }
 
+        private void StyleOthers(ClassToken[] tokens)
+        {
+            if (element is not StyledElement styled || (tokens.Length == 0 && _childStyler is null))
+            {
+                return;
+            }
+
+            foreach (var token in tokens)
+            {
+                // Whether a class fits the children is only known there, but a class that does not exist is a mistake here.
+                Resolve(element, [token], LogLevel.Unrecognized);
+            }
+
+            _childStyler ??= new ChildStyler(styled);
+            _childStyler.SetClasses(tokens);
+        }
+
         private void TrackConditions()
         {
             var needed = _tokens.SelectMany(static token => token.Layer.Conditions).ToHashSet();
@@ -467,12 +529,18 @@ public partial class Tw
                     styled,
                     needed,
                     _tokens.Any(static token => SetsTheme(token.Utility)),
-                    () => Update(UpdateReason.StateChanged))
+                    OnConditionsChanged)
                 : null;
         }
 
+        private void OnConditionsChanged(bool isReset)
+        {
+            _isReset |= isReset;
+            Update(UpdateReason.StateChanged);
+        }
+
         private ResolvedUtilities ResolveFor(IReadOnlySet<Condition> active, bool log = false) =>
-            Resolve(element, _tokens.Where(token => token.Layer.HoldsIn(active)), log);
+            Resolve(element, _tokens.Where(token => token.Layer.HoldsIn(active)), log ? LogLevel.All : LogLevel.None);
 
         private ResolvedUtilities ResolveCurrent(IReadOnlySet<Condition> active, bool log)
         {
@@ -514,7 +582,9 @@ public partial class Tw
                 }
 
                 var hasVariant = token.Layer.Conditions.Count > 0;
-                var resolved = Resolve(element, [token], log && hasVariant);
+                // The element that has a * class already reported it.
+                var isLogged = log && hasVariant && !token.Layer.IsForOthers;
+                var resolved = Resolve(element, [token], isLogged ? LogLevel.All : LogLevel.None);
                 _propertiesByLayeredClass[token.Raw] = resolved.Values.Keys.ToArray();
 
                 if (!hasVariant)
@@ -524,7 +594,13 @@ public partial class Tw
 
                 _variantProperties.UnionWith(resolved.Values.Keys);
 
-                if (!log)
+                // *:fill-sky-500 is for the children that have a Fill.
+                if (token.Layer.IsForOthers)
+                {
+                    _values.KeepQuietAbout(resolved.Values.Keys);
+                }
+
+                if (!isLogged)
                 {
                     continue;
                 }
@@ -561,6 +637,12 @@ public partial class Tw
 
         private void Write(Dictionary<string, object> resolved, bool reassert)
         {
+            if (_isReset)
+            {
+                _instantProperties = [.. resolved.Keys.Union(_values.Names).Where(static name => name != TransitionsName)];
+                _isReset = false;
+            }
+
             if (_instantProperties.Length > 0)
             {
                 // Another pixel density or layout is not a change of style, so the properties must not animate. The
@@ -614,15 +696,15 @@ public partial class Tw
 
             // dark: or md: alone is another set of base classes, so the theme keeps its own hover and pressed look as it
             // does for classes without a variant. An important class is stronger than anything the theme does.
-            var media = active.Where(static condition => condition.IsMedia).ToHashSet();
-            var baseValues = media.Count == active.Count ? current : ResolveFor(media).Values;
+            var settings = active.Where(static condition => !condition.IsState).ToHashSet();
+            var baseValues = settings.Count == active.Count ? current : ResolveFor(settings).Values;
             var changed = new Dictionary<string, object>(StringComparer.Ordinal);
 
             foreach (var propertyName in ThemedPartProperties)
             {
                 var isChanged =
                     _tokens.Any(token =>
-                        (token.Layer.IsImportant || token.Layer.Conditions.Any(static condition => !condition.IsMedia)) &&
+                        (token.Layer.IsImportant || token.Layer.Conditions.Any(static condition => condition.IsState)) &&
                         token.Layer.HoldsIn(active) &&
                         _propertiesByLayeredClass[token.Raw].Contains(propertyName)) ||
                     !IsSameValue(baseValues.GetValueOrDefault(propertyName), current.GetValueOrDefault(propertyName));

@@ -1,0 +1,105 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.ContainerQueries">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Container queries"
+        Intro="Apply a utility depending on the width of an element around it instead of the window, so that a part of the page fits wherever you put it."
+        Supported="Mark an element with @container. @3xs: to @7xl: then work on everything inside, and so do @max-md:, @[475px]:, @min-[475px]: and @max-[475px]:. They follow the nearest container, or the one with the same name: @container/main and @md/main:. The padding and border of the container do not count. @container takes the width it is offered, whatever is in it. Where that has no limit, such as in a horizontal StackPanel, no size applies.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="@container" AxamlStyle="Container.Sizing=&quot;Width&quot;" />
+            <docs:UtilityReferenceRow ClassName="@container/&lt;name&gt;" AxamlStyle="Container.Sizing=&quot;Width&quot; Container.Name=&quot;&lt;name&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="@container-size" AxamlStyle="Container.Sizing=&quot;WidthAndHeight&quot;" />
+            <docs:UtilityReferenceRow ClassName="@container-normal" AxamlStyle="Container.Sizing=&quot;Normal&quot;" />
+            <docs:UtilityReferenceRow ClassName="@md:&lt;utility&gt;" AxamlStyle="container width of 448 or more (also 3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="@max-md:&lt;utility&gt;" AxamlStyle="container width below 448 (also 3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="@[475px]:&lt;utility&gt;" AxamlStyle="container width of 475 or more (px, rem or em)" />
+            <docs:UtilityReferenceRow ClassName="@max-[475px]:&lt;utility&gt;" AxamlStyle="container width below 475 (px, rem or em)" />
+            <docs:UtilityReferenceRow ClassName="@md/&lt;name&gt;:&lt;utility&gt;" AxamlStyle="the container with this name" />
+            <docs:UtilityReferenceRow ClassName="w-[50cqw]" AxamlStyle="half the width of the container (also cqi, cqh, cqb)" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Following a container"
+            Summary="Drag the slider to change the width of the container. The boxes stand next to each other from 384 on. The window does not matter.">
+            <docs:DocsExample>
+                <StackPanel Spacing="12" HorizontalAlignment="Left">
+                    <Slider x:Name="CardWidth" Width="280" HorizontalAlignment="Left" Minimum="200" Maximum="560" Value="300" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Left"
+                        Width="{Binding #CardWidth.Value}"
+                        tw:Tw.Class="@container rounded-lg bg-slate-200">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="flex-col gap-3 @sm:flex-row">
+                            <Border tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="one" /></Border>
+                            <Border tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="two" /></Border>
+                            <Border tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="three" /></Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="The same classes in two places"
+            Summary="Both cards have the same classes, but the second one has less room.">
+            <docs:DocsExample>
+                <StackPanel Spacing="12" HorizontalAlignment="Left">
+                    <Border Width="320" HorizontalAlignment="Left" tw:Tw.Class="@container">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="p-2 rounded-lg bg-amber-200 @max-3xs:bg-rose-200 @xs:p-6">
+                            <TextBlock tw:Tw.Class="text-slate-900" Text="320 wide" />
+                        </Border>
+                    </Border>
+                    <Border Width="200" HorizontalAlignment="Left" tw:Tw.Class="@container">
+                        <Border tw:Tw.Class="p-2 rounded-lg bg-amber-200 @max-3xs:bg-rose-200 @xs:p-6">
+                            <TextBlock tw:Tw.Class="text-slate-900" Text="200 wide" />
+                        </Border>
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Named containers"
+            Summary="The text is in two containers. @xs/card: looks past the nearest one, which is too narrow.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    Width="360"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="@container/card p-4 rounded-lg bg-slate-200">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        Width="200"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="@container p-2 rounded-lg bg-white">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="text-slate-900 @xs:underline @xs/card:font-bold"
+                            Text="Bold, not underlined" />
+                    </Border>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Container units"
+            Summary="The bar is always half as wide as its container.">
+            <docs:DocsExample>
+                <Border Width="320" HorizontalAlignment="Left" tw:Tw.Class="@container rounded-lg bg-slate-200">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="h-6 w-[50cqw] rounded-lg bg-sky-500" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

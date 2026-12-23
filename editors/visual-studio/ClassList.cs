@@ -20,14 +20,23 @@ internal sealed class ClassList
     });
 
     /// <summary>
-    /// Breakpoints of any width, such as min-[600px]. They work with every class.
+    /// Variants that take any value, such as data-active, nth-3, [&amp;:hover], min-[600px] or @[475px]. They work with every class.
     /// </summary>
-    private static readonly Regex ArbitraryBreakpoint = new(@"\A(?:min|max)-\[[^\[\]]+\]\z", RegexOptions.CultureInvariant);
+    private static readonly Regex FreeVariant = new(
+        @"\A(?:\[.+\]|data-(?:[\w-]+|\[.+\])|nth-(?:last-)?(?:of-type-)?(?:[0-9]+|\[.+\])|(?:@|@?(?:min|max)-)\[[^\[\]]+\])\z",
+        RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// The name of a group or peer, such as /item in group-hover/item.
+    /// Variants that take another variant, such as has- in group-has-checked.
     /// </summary>
-    private static readonly Regex RelativeName = new(@"(?<=\A(?:group|peer)-[^/]+)/.+\z", RegexOptions.CultureInvariant);
+    private static readonly Regex CompoundPrefix = new(@"\A(?:not|in|has|group|peer)-", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The name of a group, peer or container, such as /item in group-hover/item or @md/item. A slash inside brackets
+    /// belongs to the value.
+    /// </summary>
+    private static readonly Regex RelativeName = new(
+        @"(?<=\A(?:(?:not|in|has)-)*(?:(?:group|peer)-|@).+)/[^/\]]+\z", RegexOptions.CultureInvariant);
 
     private readonly Suggestion[] _classes;
 
@@ -71,17 +80,16 @@ internal sealed class ClassList
 
         foreach (var name in usedVariants)
         {
-            var listed = RelativeName.Replace(name, string.Empty);
-            var isArbitrary = ArbitraryBreakpoint.IsMatch(name);
-            var index = isArbitrary ? -1 : Array.FindIndex(_variants, variant => variant.Key == listed);
+            var unnamed = RelativeName.Replace(name, string.Empty);
+            var index = IndexOfVariant(unnamed);
 
             // Nothing works after an unknown variant, and a variant like placeholder: comes last.
-            if ((index < 0 && !isArbitrary) || prefixes is not null)
+            if ((index < 0 && !IsUnlistedVariant(unnamed)) || prefixes is not null)
             {
                 return [];
             }
 
-            prefixes = isArbitrary ? null : _variants[index].Value;
+            prefixes = index < 0 ? null : _variants[index].Value;
         }
 
         // text-sm shares its prefix with text-red-500, but these variants only take colors.
@@ -97,6 +105,26 @@ internal sealed class ClassList
             .Select(static variant => new Suggestion(variant.Key + ":", DescribeVariant(variant.Value), color: null, isVariant: true))
             .Concat(_classes)
             .ToArray();
+    }
+
+    private int IndexOfVariant(string name) => Array.FindIndex(_variants, variant => variant.Key == name);
+
+    /// <summary>
+    /// Whether this is a variant with a free value (has-[Button]) or a longer combination of listed ones
+    /// (group-has-checked).
+    /// </summary>
+    private bool IsUnlistedVariant(string name)
+    {
+        if (FreeVariant.IsMatch(name))
+        {
+            return true;
+        }
+
+        var inner = CompoundPrefix.Replace(name, string.Empty);
+
+        // The list has every simple combination that works except those with aria-*, so in-md is not one.
+        var canCombine = CompoundPrefix.IsMatch(inner) || inner.StartsWith("aria-", StringComparison.Ordinal);
+        return inner != name && (IsUnlistedVariant(inner) || (canCombine && IndexOfVariant(inner) >= 0));
     }
 
     private static string DescribeVariant(string[]? prefixes) =>

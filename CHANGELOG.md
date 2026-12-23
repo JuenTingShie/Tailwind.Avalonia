@@ -22,6 +22,16 @@ All notable changes to this project are documented in this file.
 - Breakpoints on every utility: `sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-md:`, `min-[600px]:` and `max-[600px]:`. They follow the width of the window.
 - `focus-within:` and `enabled:` on every utility.
 - `group-*` and `peer-*` on every utility, for every state the element itself can use: `group-hover:text-white`, `peer-checked:block`. Mark the other element with `group` or `peer`, or with a name: `group/item` and `group-hover/item:underline`.
+- Container queries on every utility: `@container` on an element, and `@md:`, `@max-md:`, `@[475px]:` and the others on anything inside. `@container/main` with `@md/main:` picks a container by its name. `w-[50cqw]` is half the width of the container.
+- The other Tailwind variants on every utility:
+  - `not-*`, `in-*` and `has-*`: `not-last:border-b`, `in-data-active:font-bold`, `has-checked:bg-sky-100`. They also work inside `group-*` and `peer-*` (`group-has-checked:underline`).
+  - `*:` and `**:` set a class on the children or on everything inside: `*:p-4`.
+  - `only:`, `empty:`, `nth-3:`, `nth-[2n+1]:`, `nth-last-*` and the forms that end in `of-type`.
+  - `required:`, `optional:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:`, `placeholder-shown:`, `indeterminate:`, `default:`, `read-only:`, `open:` and `visited:`.
+  - `data-active:` and `data-[size=large]:`, which look for the style classes `data-active` and `data-size=large`, and `aria-selected:`, `aria-expanded:` and the other states.
+  - `portrait:`, `landscape:`, `ltr:`, `rtl:` and `contrast-more:`.
+  - `starting:` with `transition` animates how an element appears.
+  - Your own selector: `[&.is-dragging]:opacity-50`.
 - The important modifier: `p-4!` wins over every class without it, also over variants. `bg-sky-600!` on a button also hides the hover look of the theme.
 - Percentages for padding and margin: `p-[10%]`, `mt-[5%]`, `-mx-[10%]`. As in CSS, they are part of the width in the parent, also for the top and bottom.
 - Fractions, `full` and percentages for offsets in a `Canvas`: `left-1/2`, `top-full`, `inset-x-[10%]`, `-left-1/4`.

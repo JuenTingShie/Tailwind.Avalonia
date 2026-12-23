@@ -48,10 +48,25 @@ test('suggests classes after breakpoints, groups and other state variants', () =
 
   assert.ok(suggestAfter().some((item) => item.text === 'md:' && item.isVariant));
   assert.ok(suggestAfter().some((item) => item.text === 'group' && !item.isVariant));
+  assert.ok(suggestAfter().some((item) => item.text === '@container' && !item.isVariant));
+});
+
+test('suggests classes after variants with a free value and after longer combinations', () => {
+  for (const variant of [
+    'data-active', 'data-[size=large]', 'nth-3', 'nth-last-of-type-[2n+1]', '[&:hover]', 'has-[Button]', 'has-checked', 'not-hover',
+    'in-focus', 'not-min-[600px]', 'group-data-active/item', 'group-[.active]/item', 'group-has-checked', 'group-aria-selected', 'not-group-hover/item', '*',
+    '@md', '@max-md/item', '@[475px]', '@min-[475px]/item', 'not-@md', 'not-@max-[475px]',
+  ]) {
+    assert.ok(suggestAfter(variant, 'hover').some((item) => item.text === 'p-4'), variant);
+  }
 });
 
 test('suggests nothing after an unknown variant or after placeholder and another variant', () => {
   assert.deepEqual(suggestAfter('3xl'), []);
   assert.deepEqual(suggestAfter('hover/item'), []);
+  assert.deepEqual(suggestAfter('in-md'), []);
+  assert.deepEqual(suggestAfter('@foo'), []);
+  assert.deepEqual(suggestAfter('nth-odd'), []);
+  assert.deepEqual(suggestAfter('group-has-print'), []);
   assert.deepEqual(suggestAfter('placeholder', 'hover'), []);
 });

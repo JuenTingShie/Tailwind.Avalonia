@@ -333,6 +333,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
         var values = registry.GetRegistered(control)
             .Concat(registry.GetRegisteredAttached(control.GetType()))
             .Where(property => property.OwnerType.Namespace?.StartsWith("Tailwind.", StringComparison.Ordinal) != true)
+            // Avalonia keeps this for itself while Container.Sizing is set.
+            .Where(static property => property is not { Name: "QueryProvider", OwnerType.Name: "Container" })
             .Where(control.IsSet)
             .Select(property => (Property: property, Value: control.GetValue(property)))
             // A template has no readable value. The outline classes set one to replace the focus adorner of the theme.
