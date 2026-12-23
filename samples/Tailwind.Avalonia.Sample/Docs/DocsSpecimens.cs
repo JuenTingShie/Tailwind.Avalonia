@@ -54,7 +54,7 @@ public class DocsChip : TextBlock
 
 /// <summary>
 /// Padding diagram: a striped shell whose tw:Tw.Class sets the padding, around a violet core labelled
-/// with that class. <see cref="Mirrored"/> cancels Avalonia's RTL mirror so the physical side is visible.
+/// with that class.
 /// </summary>
 public class PaddingSpecimen : Border, IDocsSnippetElement
 {
@@ -63,9 +63,6 @@ public class PaddingSpecimen : Border, IDocsSnippetElement
 
     public static readonly StyledProperty<string> CoreClassProperty =
         AvaloniaProperty.Register<PaddingSpecimen, string>(nameof(CoreClass), "min-w-[88px] min-h-12");
-
-    public static readonly StyledProperty<bool> MirroredProperty =
-        AvaloniaProperty.Register<PaddingSpecimen, bool>(nameof(Mirrored));
 
     public PaddingSpecimen()
     {
@@ -90,12 +87,6 @@ public class PaddingSpecimen : Border, IDocsSnippetElement
         set => SetValue(CoreClassProperty, value);
     }
 
-    public bool Mirrored
-    {
-        get => GetValue(MirroredProperty);
-        set => SetValue(MirroredProperty, value);
-    }
-
     public string SnippetTypeName => "Border";
 
     protected override Type StyleKeyOverride => typeof(Border);
@@ -103,12 +94,6 @@ public class PaddingSpecimen : Border, IDocsSnippetElement
     protected override void OnInitialized()
     {
         base.OnInitialized();
-
-        if (Mirrored)
-        {
-            RenderTransformOrigin = RelativePoint.Center;
-            RenderTransform = new ScaleTransform(-1, 1);
-        }
 
         var core = new Grid { Children = { new DocsChip { Text = Label ?? Tw.GetClass(this) } } };
         Tw.SetClass(core, CoreClass);
