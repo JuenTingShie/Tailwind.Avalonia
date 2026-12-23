@@ -16,6 +16,7 @@ public partial class Tw
         Dictionary<string, object> Values,
         string? Animation,
         AnimationTiming AnimationTiming,
+        Outline? Outline,
         ObjectPosition? ObjectPosition);
 
     /// <summary>
@@ -59,6 +60,7 @@ public partial class Tw
         GradientState? gradientState = null;
         BackgroundImageState? backgroundImageState = null;
         ShadowState? shadowState = null;
+        OutlineState? outlineState = null;
         TransitionState? transitionState = null;
         var widthFill = false;
         var heightFill = false;
@@ -276,6 +278,11 @@ public partial class Tw
             }
 
             if (TryApplyShadowToken(token, shadowState ??= new ShadowState()))
+            {
+                continue;
+            }
+
+            if (TryApplyOutlineToken(token, outlineState ??= new OutlineState()))
             {
                 continue;
             }
@@ -517,6 +524,11 @@ public partial class Tw
             values[BoxShadowName] = ScaleShadowOffsets(shadow.Compose(currentColor, borderWidth), RenderScalingOf(element));
         }
 
+        if (outlineState is { HasValue: true } && element is Control)
+        {
+            values["FocusAdorner"] = NoFocusAdorner;
+        }
+
         object? backgroundValue = hasBackground ? background : null;
 
         // A gradient replaces the Background color, because Avalonia has one Background brush.
@@ -637,7 +649,12 @@ public partial class Tw
         Add("LineHeight", hasLineHeight, Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric));
         Add("CornerRadius", hasCornerRadius, cornerRadius);
 
-        return new ResolvedUtilities(values, animationName, TimingFrom(transitionState), objectPosition);
+        return new ResolvedUtilities(
+            values,
+            animationName,
+            TimingFrom(transitionState),
+            outlineState?.Resolve(element, foreground),
+            objectPosition);
     }
 
     private static TextDecorationCollection BuildTextDecorations(

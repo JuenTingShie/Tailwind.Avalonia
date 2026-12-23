@@ -1,0 +1,97 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Borders.Outline">
+    <docs:DocsPage
+        Section="Borders"
+        Title="Outline"
+        Intro="Utilities for drawing a line around an element without taking up space. Avalonia has no outline property, so the line is drawn in the AdornerLayer of the window."
+        Supported="outline and outline-&lt;number&gt; set the width, outline-&lt;color&gt; the color, outline-dashed and similar the style, and outline-offset-&lt;number&gt; the distance to the element. A color or an offset needs a width or style class to have an effect. The outline works on every control, follows its corner radius and opacity, and is clipped by the parents but not by the element itself. It is drawn above every neighbor, whatever their ZIndex, and transition-* does not animate it. A width or style class also replaces the focus adorner that the theme shows for keyboard focus."
+        GapsBody="These outline forms sit outside the current parser surface.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="outline" AxamlStyle="1px" />
+            <docs:UtilityReferenceRow ClassName="outline-&lt;number&gt;" AxamlStyle="number px" />
+            <docs:UtilityReferenceRow ClassName="outline-[&lt;px&gt;]" AxamlStyle="arbitrary width" />
+            <docs:UtilityReferenceRow ClassName="outline-&lt;color&gt;" AxamlStyle="outline color, default currentColor" />
+            <docs:UtilityReferenceRow ClassName="outline-current" AxamlStyle="the text color" />
+            <docs:UtilityReferenceRow ClassName="outline-solid" AxamlStyle="solid line, the default" />
+            <docs:UtilityReferenceRow ClassName="outline-dashed" AxamlStyle="dashed line" />
+            <docs:UtilityReferenceRow ClassName="outline-dotted" AxamlStyle="round dots" />
+            <docs:UtilityReferenceRow ClassName="outline-double" AxamlStyle="two lines, each a third of the width" />
+            <docs:UtilityReferenceRow ClassName="outline-none" AxamlStyle="no outline and no focus adorner" />
+            <docs:UtilityReferenceRow ClassName="outline-hidden" AxamlStyle="same as outline-none" />
+            <docs:UtilityReferenceRow ClassName="outline-offset-&lt;number&gt;" AxamlStyle="number px between element and outline" />
+            <docs:UtilityReferenceRow ClassName="-outline-offset-&lt;number&gt;" AxamlStyle="moves the outline inwards" />
+            <docs:UtilityReferenceRow ClassName="outline-offset-[&lt;px&gt;]" AxamlStyle="arbitrary offset" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="outline-inherit · outline-(length:--my-width) · outline-offset-(--my-offset)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Width and color"
+            Summary="Combine a width with a color. Without a color the outline uses the text color.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="28"
+                    LineSpacing="28"
+                    Margin="12"
+                    HorizontalAlignment="Left">
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-1 outline-sky-400 rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-rose-500/50 rounded-lg bg-slate-700" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Offset"
+            Summary="outline-offset-* leaves a gap between the element and the outline. A negative offset moves it inside.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="28"
+                    LineSpacing="28"
+                    Margin="12"
+                    HorizontalAlignment="Left">
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 outline-offset-2 rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 outline-offset-4 rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 -outline-offset-6 rounded-lg bg-slate-700" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Style"
+            Summary="The style classes change how the line is drawn.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="28"
+                    LineSpacing="28"
+                    Margin="12"
+                    HorizontalAlignment="Left">
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-amber-400 outline-solid rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-amber-400 outline-dashed rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-amber-400 outline-dotted rounded-lg bg-slate-700" />
+                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-amber-400 outline-double rounded-lg bg-slate-700" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Keyboard focus"
+            Summary="Press Tab to move between the buttons. focus-visible: replaces the focus adorner of the theme, and outline-none removes it.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="28"
+                    LineSpacing="28"
+                    Margin="12"
+                    HorizontalAlignment="Left">
+                    <Button docs:DocsCode.Show="True" Content="Save changes" tw:Tw.Class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500" />
+                    <Button docs:DocsCode.Show="True" Content="No outline" tw:Tw.Class="outline-none" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
