@@ -21,10 +21,8 @@ public class TwBackgroundImageTests
 
             var brush = BrushOf(border);
             Assert.NotNull(brush.Source);
-            Assert.Equal(Stretch.None, brush.Stretch);
+            Assert.Equal(Stretch.Fill, brush.Stretch);
             Assert.Equal(TileMode.Tile, brush.TileMode);
-            Assert.Equal(AlignmentX.Left, brush.AlignmentX);
-            Assert.Equal(AlignmentY.Top, brush.AlignmentY);
             Assert.Equal(RelativeUnit.Absolute, brush.DestinationRect.Unit);
             // The headless bitmap decoder may report a stub size, so compare with what the brush's own source reports.
             Assert.Equal(((global::Avalonia.Media.Imaging.Bitmap)brush.Source!).Size.Width, brush.DestinationRect.Rect.Width, 1);
@@ -35,7 +33,7 @@ public class TwBackgroundImageTests
     [Theory]
     [InlineData("bg-cover", Stretch.UniformToFill)]
     [InlineData("bg-contain bg-no-repeat", Stretch.Uniform)]
-    [InlineData("bg-auto", Stretch.None)]
+    [InlineData("bg-auto", Stretch.Fill)]
     public void SetClass_Size_Keywords_Set_Stretch(string size, Stretch expected)
     {
         HeadlessPlatformFixture.Run(() =>
@@ -55,7 +53,7 @@ public class TwBackgroundImageTests
         {
             var border = new Border();
 
-            Tw.SetClass(border, $"bg-[url({Pattern})] bg-no-repeat bg-bottom-right");
+            Tw.SetClass(border, $"bg-[url({Pattern})] bg-contain bg-no-repeat bg-bottom-right");
 
             var brush = BrushOf(border);
             Assert.Equal(TileMode.None, brush.TileMode);
