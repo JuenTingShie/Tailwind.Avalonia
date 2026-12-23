@@ -476,9 +476,9 @@ public partial class Tw
     {
         utility = default;
 
-        if (value.Length > 2 && value[0] == '[' && value[^1] == ']')
+        if (TryUnwrapArbitrary(value, out var content))
         {
-            var inner = value[1..^1].Trim();
+            var inner = content.Trim();
             var isEm = inner.EndsWith("em", StringComparison.Ordinal) && !inner.EndsWith("rem", StringComparison.Ordinal);
             var number = isEm ? inner[..^2] : inner;
 
@@ -564,6 +564,17 @@ public partial class Tw
         Predicate<double>? isValid,
         out double pixels) =>
         (scaleLookup(token, out pixels) || TryParseArbitraryDouble(token, out pixels)) && (isValid is null || isValid(pixels));
+
+    /// <summary>
+    /// Takes the brackets off an arbitrary value: [1.5] becomes 1.5. Fails when a bracket is missing or nothing is
+    /// between them.
+    /// </summary>
+    private static bool TryUnwrapArbitrary(string value, out string content)
+    {
+        var isArbitrary = value is ['[', _, .., ']'];
+        content = isArbitrary ? value[1..^1] : string.Empty;
+        return isArbitrary;
+    }
 
     private static bool TryParseArbitraryDouble(string token, out double value)
     {
