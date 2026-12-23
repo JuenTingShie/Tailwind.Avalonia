@@ -146,9 +146,8 @@ public partial class Tw
     {
         milliseconds = default;
 
-        if (value.Length > 2 && value[0] == '[' && value[^1] == ']')
+        if (TryUnwrapArbitrary(value, out var inner))
         {
-            var inner = value[1..^1];
             var factor = 1d;
 
             if (inner.EndsWith("ms", StringComparison.Ordinal))

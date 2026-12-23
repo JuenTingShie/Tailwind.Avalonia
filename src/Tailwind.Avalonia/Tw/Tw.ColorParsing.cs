@@ -74,9 +74,9 @@ public partial class Tw
         opacity = default;
 
         // Arbitrary opacity: a fraction (opacity-[.67], bg-sky-500/[0.5]) or a percentage (opacity-[35%]).
-        if (token.Length > 2 && token[0] == '[' && token[^1] == ']')
+        if (TryUnwrapArbitrary(token, out var content))
         {
-            var inner = token[1..^1].Trim();
+            var inner = content.Trim();
             var isPercent = inner.EndsWith('%');
 
             if (isPercent)

@@ -333,13 +333,6 @@ public partial class Tw
         return true;
     }
 
-    private static bool TryUnwrapArbitrary(string value, out string content)
-    {
-        var isArbitrary = value.Length > 2 && value[0] == '[' && value[^1] == ']';
-        content = isArbitrary ? value[1..^1] : string.Empty;
-        return isArbitrary;
-    }
-
     private static bool IsFlexItem(AvaloniaObject element) => element is Visual visual && visual.GetVisualParent() is FlexPanel;
 
     private static bool IsSelfAlignmentToken(string token) =>
