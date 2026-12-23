@@ -148,14 +148,14 @@ public partial class Tw
         AddBlur("2xl", 40);
         AddBlur("3xl", 64);
 
-        void AddDropShadow(string token, double offsetY, double blurRadius, double opacity) =>
+        void AddDropShadow(string token, double offsetY, double cssRadius, double opacity) =>
             table[token] =
             [
                 new KeywordAssignment("Effect", (Func<object>)(() => new DropShadowEffect
                 {
                     OffsetX = 0,
                     OffsetY = offsetY,
-                    BlurRadius = blurRadius,
+                    BlurRadius = ToAvaloniaBlurRadius(cssRadius),
                     Color = Colors.Black,
                     Opacity = opacity,
                 })),
@@ -254,8 +254,9 @@ public partial class Tw
         new(propertyName, new DeferredValue((propertyName, cssRadius), () => new BlurEffect { Radius = ToAvaloniaBlurRadius(cssRadius) }));
 
     /// <summary>
-    /// Converts a CSS blur radius to the Avalonia radius that looks the same. CSS uses the radius as the standard
-    /// deviation of the blur, while Avalonia's Skia renderer uses 0.288675 * radius + 0.5 (SkBlurRadiusToSigma).
+    /// Converts the radius of a CSS blur() or drop-shadow() to the Avalonia radius that looks the same. CSS uses the
+    /// radius as the standard deviation of the blur, while Avalonia's Skia renderer uses 0.288675 * radius + 0.5
+    /// (SkBlurRadiusToSigma).
     /// </summary>
     private static double ToAvaloniaBlurRadius(double cssRadius) => Math.Max(0, (cssRadius - 0.5) / 0.288675);
 
