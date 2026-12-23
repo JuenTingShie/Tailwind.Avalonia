@@ -23,11 +23,11 @@ public partial class Tw
     {
         if (sender is Visual visual)
         {
-            ReapplyIfLogicalUtilitiesPresent(visual);
+            ReapplyIfLogicalUtilitiesPresent(visual, isAttaching: true);
         }
     }
 
-    private static void ReapplyIfLogicalUtilitiesPresent(Visual visual)
+    private static void ReapplyIfLogicalUtilitiesPresent(Visual visual, bool isAttaching = false)
     {
         var classList = GetClass(visual);
 
@@ -38,7 +38,7 @@ public partial class Tw
 
         var tokens = classList.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
-        if (ContainsLogicalUtilities(tokens))
+        if (ContainsLogicalUtilities(tokens) || (isAttaching && NeedsSelfAlignmentUpdate(visual, tokens)))
         {
             ApplyUtilities(visual, tokens);
         }

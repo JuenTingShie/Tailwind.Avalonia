@@ -181,6 +181,41 @@ public partial class Tw
             ];
         }
 
+        // FlexPanel container utilities. Other panels have no matching property and log the usual warning.
+        Add("flex-nowrap", "Wrap", FlexWrap.NoWrap);
+        Add("flex-wrap", "Wrap", FlexWrap.Wrap);
+        Add("flex-wrap-reverse", "Wrap", FlexWrap.WrapReverse);
+
+        Add("items-start", "AlignItems", FlexAlignItems.FlexStart);
+        Add("items-end", "AlignItems", FlexAlignItems.FlexEnd);
+        Add("items-center", "AlignItems", FlexAlignItems.Center);
+        Add("items-stretch", "AlignItems", FlexAlignItems.Stretch);
+
+        // place-content-* sets align-content and justify-content together.
+        void AddContentAlignment(string suffix, FlexJustifyContent justify, FlexAlignContent align)
+        {
+            Add("justify-" + suffix, "JustifyContent", justify);
+            Add("content-" + suffix, "AlignContent", align);
+            table["place-content-" + suffix] =
+            [
+                new KeywordAssignment("JustifyContent", justify),
+                new KeywordAssignment("AlignContent", align),
+            ];
+        }
+
+        AddContentAlignment("start", FlexJustifyContent.FlexStart, FlexAlignContent.FlexStart);
+        AddContentAlignment("end", FlexJustifyContent.FlexEnd, FlexAlignContent.FlexEnd);
+        AddContentAlignment("center", FlexJustifyContent.Center, FlexAlignContent.Center);
+        AddContentAlignment("between", FlexJustifyContent.SpaceBetween, FlexAlignContent.SpaceBetween);
+        AddContentAlignment("around", FlexJustifyContent.SpaceAround, FlexAlignContent.SpaceAround);
+        AddContentAlignment("evenly", FlexJustifyContent.SpaceEvenly, FlexAlignContent.SpaceEvenly);
+
+        // In a flex container CSS treats justify-content: stretch and normal as flex-start, and align-content: normal
+        // as stretch.
+        AddContentAlignment("stretch", FlexJustifyContent.FlexStart, FlexAlignContent.Stretch);
+        Add("justify-normal", "JustifyContent", FlexJustifyContent.FlexStart);
+        Add("content-normal", "AlignContent", FlexAlignContent.Stretch);
+
         AddSelfAlignment("start", VerticalAlignment.Top, HorizontalAlignment.Left);
         AddSelfAlignment("center", VerticalAlignment.Center, HorizontalAlignment.Center);
         AddSelfAlignment("end", VerticalAlignment.Bottom, HorizontalAlignment.Right);
@@ -431,6 +466,11 @@ public partial class Tw
             "Canvas.Top" => Canvas.TopProperty,
             "Canvas.Right" => Canvas.RightProperty,
             "Canvas.Bottom" => Canvas.BottomProperty,
+            "Flex.Grow" => Flex.GrowProperty,
+            "Flex.Shrink" => Flex.ShrinkProperty,
+            "Flex.Basis" => Flex.BasisProperty,
+            "Flex.Order" => Flex.OrderProperty,
+            FlexAlignSelf => Flex.AlignSelfProperty,
             "Grid.Column" => Grid.ColumnProperty,
             "Grid.Row" => Grid.RowProperty,
             "Grid.ColumnSpan" => Grid.ColumnSpanProperty,

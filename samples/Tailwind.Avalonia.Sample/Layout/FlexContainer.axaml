@@ -1,0 +1,198 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Layout.FlexContainer">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Flex container"
+        Intro="Utilities for wrapping and aligning the children of a FlexPanel, Avalonia's CSS flexbox panel."
+        Supported="These classes set the matching FlexPanel property; on any other element they are ignored with a warning. flex-row, flex-col, their -reverse forms and gap-* work on FlexPanel too. justify-stretch and justify-normal behave like justify-start, and content-normal like content-stretch, as they do in a CSS flex container. FlexPanel starts a new line as soon as the children reach its full width, so two basis-1/2 children in a wrapping panel land on separate lines.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="flex-wrap / flex-nowrap / flex-wrap-reverse" AxamlStyle="FlexPanel.Wrap" />
+            <docs:UtilityReferenceRow ClassName="flex-row-reverse" AxamlStyle="FlexPanel.Direction: RowReverse" />
+            <docs:UtilityReferenceRow ClassName="flex-col-reverse" AxamlStyle="FlexPanel.Direction: ColumnReverse" />
+            <docs:UtilityReferenceRow ClassName="justify-start / end / center / between / around / evenly" AxamlStyle="FlexPanel.JustifyContent" />
+            <docs:UtilityReferenceRow ClassName="items-start / end / center / stretch" AxamlStyle="FlexPanel.AlignItems" />
+            <docs:UtilityReferenceRow ClassName="content-start / end / center / between / around / evenly / stretch" AxamlStyle="FlexPanel.AlignContent" />
+            <docs:UtilityReferenceRow ClassName="place-content-center" AxamlStyle="FlexPanel.JustifyContent + AlignContent" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="items-baseline · items-baseline-last · justify-baseline · content-baseline · justify-center-safe · justify-end-safe · items-center-safe · items-end-safe · justify-items-center · place-items-center" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Justify content"
+            Summary="The free space along the main axis: centered, between the children and evenly around them.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="20">
+                <FlexPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="w-72 justify-center gap-2 bg-slate-800">
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="2" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                </FlexPanel>
+                <FlexPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="w-72 justify-between gap-2 bg-slate-800">
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="2" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                </FlexPanel>
+                <FlexPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="w-72 justify-evenly gap-2 bg-slate-800">
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="2" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                </FlexPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Align items"
+            Summary="Children of different heights, centered on the cross axis and then aligned to its end.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="20">
+                <FlexPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="w-72 h-20 gap-2 items-center bg-slate-800">
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="2" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                </FlexPanel>
+                <FlexPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="w-72 h-20 gap-2 items-end bg-slate-800">
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="2" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                </FlexPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Wrap and reverse"
+            Summary="A wrapping panel with centered lines, and a row laid out from the end.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="20">
+                <FlexPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="w-48 h-32 flex-wrap content-center gap-2 bg-slate-800">
+                    <Border
+                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="2" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="4" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="5" />
+                    </Border>
+                </FlexPanel>
+                <FlexPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="w-72 flex-row-reverse gap-2 bg-slate-800">
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="1" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="2" />
+                    </Border>
+                    <Border
+                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                        <TextBlock
+                            Text="3" />
+                    </Border>
+                </FlexPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
