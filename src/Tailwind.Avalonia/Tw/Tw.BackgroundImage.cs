@@ -195,35 +195,35 @@ public partial class Tw
         var fit = layers.SizeOf(0).Fit;
         var isRepeated = (layers.RepeatX, layers.RepeatY) != (ImageRepeat.None, ImageRepeat.None);
         var position = layers.PositionOf(0);
+        var bitmap = bitmaps[0]!;
+
+        if (fit == ImageFit.Auto)
+        {
+            // With Stretch.None, Avalonia draws one image pixel per device pixel, which is too small on a high-density
+            // screen. Filling a box of the natural size gives one image pixel per unit, as in CSS.
+            return (position, layers.RepeatX, layers.RepeatY) == (default, ImageRepeat.Repeat, ImageRepeat.Repeat)
+                ? new ImageBrush(bitmap)
+                {
+                    Stretch = Stretch.Fill,
+                    TileMode = TileMode.Tile,
+                    DestinationRect = new RelativeRect(new Rect(bitmap.Size), RelativeUnit.Absolute),
+                }
+                : null;
+        }
 
         if (AlignmentOf(position.X) is not { } horizontal ||
             AlignmentOf(position.Y) is not { } vertical ||
-            (isRepeated && fit != ImageFit.Cover && (fit, position, layers.RepeatX, layers.RepeatY) !=
-                (ImageFit.Auto, default, ImageRepeat.Repeat, ImageRepeat.Repeat)))
+            (isRepeated && fit == ImageFit.Contain))
         {
             return null;
         }
 
-        var bitmap = bitmaps[0]!;
-        var brush = new ImageBrush(bitmap)
+        return new ImageBrush(bitmap)
         {
-            Stretch = fit switch
-            {
-                ImageFit.Cover => Stretch.UniformToFill,
-                ImageFit.Contain => Stretch.Uniform,
-                _ => Stretch.None,
-            },
+            Stretch = fit == ImageFit.Cover ? Stretch.UniformToFill : Stretch.Uniform,
             AlignmentX = (AlignmentX)horizontal,
             AlignmentY = (AlignmentY)vertical,
         };
-
-        if (isRepeated && fit == ImageFit.Auto)
-        {
-            brush.TileMode = TileMode.Tile;
-            brush.DestinationRect = new RelativeRect(new Rect(bitmap.Size), RelativeUnit.Absolute);
-        }
-
-        return brush;
 
         // Start, center and end have the same numbers for both axes.
         static int? AlignmentOf(CssLength length) => length switch
