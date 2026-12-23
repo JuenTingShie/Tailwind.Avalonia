@@ -185,7 +185,7 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 | filter (invert)              |             | No Avalonia equivalent (only blur and drop-shadow effects exist) |
 | filter (saturate)            |             | No Avalonia equivalent (only blur and drop-shadow effects exist) |
 | filter (sepia)               |             | No Avalonia equivalent (only blur and drop-shadow effects exist) |
-| backdrop-filter (blur)       |             | No Avalonia equivalent                                           |
+| backdrop-filter (blur)       |     ✅      | Visual.BackdropEffect; add overflow-hidden to clip to rounded-*  |
 | backdrop-filter (brightness) |             | No Avalonia equivalent                                           |
 | backdrop-filter (contrast)   |             | No Avalonia equivalent                                           |
 | backdrop-filter (grayscale)  |             | No Avalonia equivalent                                           |
