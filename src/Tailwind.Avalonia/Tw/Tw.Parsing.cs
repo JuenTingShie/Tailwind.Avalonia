@@ -312,6 +312,12 @@ public partial class Tw
                 utility = new CornerRadiusUtility(descriptor.Edge, pixels);
                 return true;
             }
+
+            if (TryParsePercentage(scaleToken, out var part) && part >= 0)
+            {
+                utility = new CornerRadiusUtility(descriptor.Edge, 0, part);
+                return true;
+            }
         }
 
         return false;
