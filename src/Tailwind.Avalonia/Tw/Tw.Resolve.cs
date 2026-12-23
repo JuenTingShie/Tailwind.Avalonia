@@ -14,12 +14,12 @@ public partial class Tw
     /// </summary>
     private sealed record ResolvedUtilities(
         Dictionary<string, object> Values,
+        Perspective? Perspective,
         string? Animation,
         AnimationTiming AnimationTiming,
         Outline? Outline,
         TextRenderingMode? FontSmoothing,
-        ObjectPosition? ObjectPosition,
-        Perspective? Perspective);
+        ObjectPosition? ObjectPosition);
 
     /// <summary>
     /// The line height and font size used for 0, which Avalonia rejects. Text this small is not visible. A much smaller
@@ -744,12 +744,12 @@ public partial class Tw
 
         return new ResolvedUtilities(
             values,
+            perspective,
             animationName,
             TimingFrom(transitionState),
             outlineState?.Resolve(element, foreground),
             fontSmoothing,
-            objectPosition,
-            perspective);
+            objectPosition);
     }
 
     private static TextDecorationCollection BuildTextDecorations(
