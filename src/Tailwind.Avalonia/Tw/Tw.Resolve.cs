@@ -43,6 +43,7 @@ public partial class Tw
         var hasOpacity = false;
         double? defaultLineHeight = null;
         bool? invisible = null;
+        TextWrapping? overflowWrap = null;
         var hasTextAlignment = false;
         ObjectPosition? objectPosition = null;
         object? objectPositionHorizontal = null;
@@ -425,6 +426,14 @@ public partial class Tw
                 continue;
             }
 
+            // CSS also counts the breaks of wrap-anywhere in the smallest width of the element, which Avalonia has no
+            // notion of, so it equals wrap-break-word here.
+            if (token is "wrap-break-word" or "wrap-anywhere" or "wrap-normal")
+            {
+                overflowWrap = token == "wrap-normal" ? TextWrapping.WrapWithOverflow : TextWrapping.Wrap;
+                continue;
+            }
+
             if (TryParseOpacityUtility(token, out var opacityUtility))
             {
                 opacity = opacityUtility;
@@ -507,6 +516,13 @@ public partial class Tw
             opacity = 0;
             hasOpacity = true;
             values["IsHitTestVisible"] = false;
+        }
+
+        // Avalonia has one property for CSS white-space and overflow-wrap. Text that does not wrap has no line to break,
+        // so whitespace-nowrap wins over wrap-* in any order.
+        if (overflowWrap is { } wrapping && values.GetValueOrDefault("TextWrapping") is not TextWrapping.NoWrap)
+        {
+            values["TextWrapping"] = wrapping;
         }
 
         if (transitionState is { HasTransition: true } transition)

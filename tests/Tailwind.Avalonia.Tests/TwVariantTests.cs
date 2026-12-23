@@ -78,6 +78,7 @@ public class TwVariantTests
         { "tabular-nums", typeof(TextBlock), "FontFeatures" },
         { "truncate", typeof(TextBlock), "TextTrimming" },
         { "text-wrap", typeof(TextBlock), "TextWrapping" },
+        { "wrap-normal", typeof(TextBlock), "TextWrapping" },
         { "line-clamp-2", typeof(TextBlock), "MaxLines" },
         { "shadow-lg", typeof(Border), "BoxShadow" },
         { "inset-shadow-sm", typeof(Border), "BoxShadow" },

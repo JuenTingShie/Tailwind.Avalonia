@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- `whitespace-pre` and `whitespace-pre-wrap`.
+- `wrap-break-word`, `wrap-anywhere` and `wrap-normal`.
+
 ## 12.0.0 — 2026-12-23
 
 ### Breaking
