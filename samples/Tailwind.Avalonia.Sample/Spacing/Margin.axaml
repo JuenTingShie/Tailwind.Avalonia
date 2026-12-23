@@ -244,6 +244,7 @@
                                             <docs:MarginSpecimen
                                                 FlowDirection="LeftToRight"
                                                 Frame="h-20"
+                                                OnColor="True"
                                                 Box="bg-lime-500 ms-8"
                                                 ShowCode="True"
                                                 CodeAttributes="FlowDirection" />
@@ -266,6 +267,7 @@
                                             <docs:MarginSpecimen
                                                 FlowDirection="RightToLeft"
                                                 Frame="h-20"
+                                                OnColor="True"
                                                 Box="bg-lime-500 ms-8"
                                                 ShowCode="True"
                                                 CodeAttributes="FlowDirection" />
@@ -359,6 +361,7 @@
                                         <docs:MarginSpecimen
                                             FlowDirection="LeftToRight"
                                             Frame="h-20"
+                                            OnColor="True"
                                             Box="bg-lime-500 ms-8"
                                             ShowCode="True"
                                             CodeAttributes="FlowDirection" />
@@ -389,7 +392,7 @@
                                                         <media:ScaleTransform
                                                             ScaleX="-1" />
                                                     </Border.RenderTransform>
-                                                    <docs:DocsChip Text="ms-8" />
+                                                    <docs:DocsChip OnColor="True" Text="ms-8" />
                                                 </Border>
                                             </Grid>
                                         </Border>
@@ -408,7 +411,7 @@
                                                         <media:ScaleTransform
                                                             ScaleX="-1" />
                                                     </Border.RenderTransform>
-                                                    <docs:DocsChip Text="me-8" />
+                                                    <docs:DocsChip OnColor="True" Text="me-8" />
                                                 </Border>
                                             </Grid>
                                         </Border>

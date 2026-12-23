@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Automation;
 using Avalonia.Layout;
+using Avalonia.Styling;
 using Avalonia.Threading;
 
 namespace Tailwind.Avalonia.Sample;
@@ -44,6 +45,9 @@ public partial class SampleShell : UserControl
         NavigationSearch.TextChanged += (_, _) => RefreshNavigationItems();
         NavigationSearch.KeyDown += NavigationSearchKeyDown;
         SizeChanged += SampleShellSizeChanged;
+        ConnectThemeOption(LightThemeOption, ThemeVariant.Light);
+        ConnectThemeOption(DarkThemeOption, ThemeVariant.Dark);
+        ConnectThemeOption(SystemThemeOption, ThemeVariant.Default);
 
         sections = CreateSections();
         RefreshNavigationItems();
@@ -54,6 +58,19 @@ public partial class SampleShell : UserControl
         }
 
         AttachedToVisualTree += SampleShellAttachedToVisualTree;
+    }
+
+    // The theme belongs to the application, so tooltips and other popups follow it too. Default is the system theme.
+    private static void ConnectThemeOption(RadioButton option, ThemeVariant theme)
+    {
+        option.IsChecked = (Application.Current?.RequestedThemeVariant ?? ThemeVariant.Default) == theme;
+        option.IsCheckedChanged += (_, _) =>
+        {
+            if (option.IsChecked == true && Application.Current is { } application)
+            {
+                application.RequestedThemeVariant = theme;
+            }
+        };
     }
 
     // Navigation comes from SampleCatalog; kept here so tests and callers have one entry point.

@@ -160,7 +160,7 @@
         Selector="TextBlock.docs-pageTitle">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-white" />
+            Value="text-slate-900 dark:text-white" />
         <Setter
             Property="TextWrapping"
             Value="Wrap" />
@@ -195,7 +195,7 @@
         Selector="TextBlock.docs-lede">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-slate-300 max-w-[680px]" />
+            Value="text-slate-600 dark:text-slate-300 max-w-[680px]" />
         <Setter
             Property="FontSize"
             Value="18" />
@@ -242,7 +242,7 @@
         Selector="TextBlock.docs-body">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-slate-400 max-w-[680px]" />
+            Value="text-slate-600 dark:text-slate-400 max-w-[680px]" />
         <Setter
             Property="FontSize"
             Value="16" />
@@ -273,7 +273,7 @@
         Selector="TextBlock.docs-sectionTitle">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-white" />
+            Value="text-slate-900 dark:text-white" />
         <Setter
             Property="FontSize"
             Value="26" />
@@ -301,7 +301,7 @@
         Selector="TextBlock.docs-noteTitle">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-slate-100" />
+            Value="text-slate-800 dark:text-slate-100" />
         <Setter
             Property="FontSize"
             Value="14" />
@@ -316,7 +316,7 @@
         Selector="TextBlock.docs-noteBody">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-slate-400" />
+            Value="text-slate-600 dark:text-slate-400" />
         <Setter
             Property="FontSize"
             Value="14" />
@@ -360,7 +360,7 @@
         Selector="TextBlock.docs-hint">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-slate-400" />
+            Value="text-slate-600 dark:text-slate-400" />
         <Setter
             Property="FontSize"
             Value="13" />
@@ -401,7 +401,7 @@
         Selector="sample|AxamlCodeBlock">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-slate-200" />
+            Value="text-slate-800 dark:text-slate-200" />
         <Setter
             Property="FontSize"
             Value="14" />
@@ -431,7 +431,7 @@
         Selector="Border.docs-surface">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900 border-slate-800" />
+            Value="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800" />
         <Setter
             Property="BorderThickness"
             Value="1" />
@@ -451,13 +451,13 @@
         Selector="Border.docs-stage">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-950 p-7" />
+            Value="bg-white dark:bg-slate-950 p-7" />
     </Style>
     <Style
         Selector=":is(UserControl).docs-mobile Border.docs-stage">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-950 p-3" />
+            Value="bg-white dark:bg-slate-950 p-3" />
     </Style>
 
     <!-- Code footer pinned under a preview. -->
@@ -465,7 +465,7 @@
         Selector="Border.docs-codeFooter">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900 border-slate-800 px-[22px] py-[18px]" />
+            Value="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 px-[22px] py-[18px]" />
         <Setter
             Property="BorderThickness"
             Value="0,1,0,0" />
@@ -474,14 +474,14 @@
         Selector=":is(UserControl).docs-mobile Border.docs-codeFooter">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900 border-slate-800 px-3 py-3" />
+            Value="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 px-3 py-3" />
     </Style>
 
     <Style
         Selector="Border.docs-note">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900/70 border-slate-800" />
+            Value="bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800" />
         <Setter
             Property="BorderThickness"
             Value="1" />
@@ -503,7 +503,7 @@
         Selector="Border.docs-inset">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-800 border-slate-700 p-4" />
+            Value="bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 p-4" />
         <Setter
             Property="BorderThickness"
             Value="1" />
@@ -544,7 +544,7 @@
             Value="{StaticResource SamplePaddingStripeBrush}" />
         <Setter
             Property="tw:Tw.Class"
-            Value="border-slate-700" />
+            Value="border-slate-300 dark:border-slate-700" />
         <Setter
             Property="BorderThickness"
             Value="1" />
@@ -566,7 +566,7 @@
         Selector="Border.docs-referenceHeader">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900 border-slate-800 px-5 py-3.5" />
+            Value="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 px-5 py-3.5" />
         <Setter
             Property="BorderThickness"
             Value="0,0,0,1" />
@@ -575,7 +575,7 @@
         Selector=":is(UserControl).docs-mobile Border.docs-referenceHeader">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900 border-slate-800 px-3.5 py-3" />
+            Value="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 px-3.5 py-3" />
     </Style>
     <Style
         Selector="ItemsControl.docs-referenceList">
@@ -587,7 +587,7 @@
         Selector="Border.docs-referenceRow">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-950 border-slate-800" />
+            Value="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800" />
         <Setter
             Property="BorderThickness"
             Value="0,0,0,1" />
@@ -607,7 +607,7 @@
         Selector="Border.docs-referenceRow:pointerover">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900 border-slate-700" />
+            Value="bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-700" />
     </Style>
     <Style
         Selector=":is(UserControl).docs-mobile Border.docs-referenceRow">
@@ -631,7 +631,7 @@
         Selector="TextBlock.docs-referenceHeading">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-slate-300" />
+            Value="text-slate-600 dark:text-slate-300" />
         <Setter
             Property="FontSize"
             Value="13" />
@@ -646,7 +646,7 @@
         Selector="TextBlock.docs-tableClass">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-sky-300" />
+            Value="text-sky-700 dark:text-sky-300" />
         <Setter
             Property="FontFamily"
             Value="{StaticResource DocsMonoFontFamily}" />
@@ -664,7 +664,7 @@
         Selector="TextBlock.docs-tableStyle">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-slate-400" />
+            Value="text-slate-600 dark:text-slate-400" />
         <Setter
             Property="FontFamily"
             Value="{StaticResource DocsMonoFontFamily}" />
@@ -680,7 +680,7 @@
         Selector="Border.docs-showMoreShell">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900 border-slate-800 px-0 py-3.5" />
+            Value="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 px-0 py-3.5" />
         <Setter
             Property="BorderThickness"
             Value="0,1,0,0" />
@@ -699,7 +699,7 @@
              its border would strip the background, text colour and padding. -->
         <Setter
             Property="tw:Tw.Class"
-            Value="border-slate-700 bg-slate-800 text-slate-200 px-[18px] py-[9px] min-w-40" />
+            Value="border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-[18px] py-[9px] min-w-40" />
         <Setter
             Property="BorderThickness"
             Value="1" />
@@ -737,13 +737,13 @@
         Selector="Button.docs-showMoreButton:pointerover">
         <Setter
             Property="tw:Tw.Class"
-            Value="border-slate-600 bg-slate-700 text-white px-[18px] py-[9px] min-w-40" />
+            Value="border-slate-400 dark:border-slate-600 bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white px-[18px] py-[9px] min-w-40" />
     </Style>
     <Style
         Selector="Button.docs-showMoreButton:pressed">
         <Setter
             Property="tw:Tw.Class"
-            Value="border-slate-600 bg-slate-700 text-white px-[18px] py-[9px] min-w-40" />
+            Value="border-slate-400 dark:border-slate-600 bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white px-[18px] py-[9px] min-w-40" />
         <Setter
             Property="RenderTransform"
             Value="scale(0.97)" />
@@ -752,7 +752,7 @@
         Selector="Button.docs-showMoreButton:focus-visible">
         <Setter
             Property="tw:Tw.Class"
-            Value="border-sky-400 bg-slate-800 text-slate-200 px-[18px] py-[9px] min-w-40" />
+            Value="border-sky-400 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-[18px] py-[9px] min-w-40" />
         <Setter
             Property="BorderThickness"
             Value="1.5" />
@@ -762,7 +762,7 @@
         Selector="Button.docs-pagerLink">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-slate-900 border-slate-800 px-5 py-4" />
+            Value="bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 px-5 py-4" />
         <Setter
             Property="BorderThickness"
             Value="1" />
@@ -783,7 +783,7 @@
         Selector="TextBlock.docs-pagerTitle">
         <Setter
             Property="tw:Tw.Class"
-            Value="text-sky-300 text-base" />
+            Value="text-sky-700 dark:text-sky-300 text-base" />
         <Setter
             Property="FontWeight"
             Value="SemiBold" />
