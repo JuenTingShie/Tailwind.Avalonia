@@ -146,17 +146,29 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Brings sizes such as w-1/2 and w-screen in line with the layout.
+        /// Brings values such as w-1/2, w-screen and translate-x-1/2 in line with the layout.
         /// </summary>
         public void RefreshRelativeSizes()
         {
+            var isChanged = false;
+            var isMoved = false;
+
             foreach (var (propertyName, size) in _relativeSizes)
             {
                 if (!MeasureRelativeSize(element, propertyName, size.Length).Equals(size.Pixels))
                 {
-                    Update(UpdateReason.StateChanged);
-                    return;
+                    isChanged = true;
+                    isMoved |= size.Length.Basis == RelativeTo.Element;
                 }
+            }
+
+            if (isMoved)
+            {
+                UpdateInstantly(RenderTransformName);
+            }
+            else if (isChanged)
+            {
+                Update(UpdateReason.StateChanged);
             }
         }
 

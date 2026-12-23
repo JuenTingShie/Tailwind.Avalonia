@@ -40,6 +40,18 @@ public partial class Tw
                 return false;
             }
 
+            // Tailwind has no fractions for padding and margin, only percentages in brackets (e.g. p-[10%]).
+            if (TryParsePercentage(scaleToken, out var part))
+            {
+                if (part < 0 && (negative || descriptor.Target == SpacingTarget.Padding))
+                {
+                    return false;
+                }
+
+                utility = new SpacingUtility(descriptor.Target, descriptor.Edge, 0, negative ? -part : part);
+                return true;
+            }
+
             // Try a scale-table token first (e.g. p-4), then an arbitrary value (e.g. p-[1.5rem]).
             // CSS padding cannot be negative, so reject arbitrary negatives for padding (margin may be negative).
             Predicate<double>? isValid = descriptor.Target == SpacingTarget.Padding ? static p => p >= 0 : null;
@@ -641,7 +653,7 @@ public partial class Tw
         {
             "px" or "" => numericValue,
             "rem" or "em" => numericValue * 16.0, // 1rem/1em = 16px
-            _ => null, // e.g. "%" - percentage values not supported for sizing/spacing
+            _ => null, // e.g. "%" - utilities that take a percentage look for it before
         };
 
         if (converted is not { } convertedValue || !double.IsFinite(convertedValue))

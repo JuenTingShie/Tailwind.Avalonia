@@ -8,17 +8,20 @@
         Section="Transforms"
         Title="Translate"
         Intro="Utilities for moving an element. They map to Avalonia&#x27;s RenderTransform."
-        Supported="rotate-*, scale-*, translate-*, skew-* and origin-* build one RenderTransform (and RenderTransformOrigin) for the element. Several transform classes on one element combine, with the translation applied outermost as in CSS, so it is not rotated or scaled. rotate and skew take degrees (rotate-45, rotate-[30deg]), scale takes percentages (scale-150 is 1.5x), translate uses the spacing scale (translate-x-4 is 16px) and a leading minus reverses the sign. Like CSS transforms, RenderTransform does not change layout. It is available on every visual on every target.">
+        Supported="rotate-*, scale-*, translate-*, skew-* and origin-* build one RenderTransform (and RenderTransformOrigin) for the element. Several transform classes on one element combine, with the translation applied outermost as in CSS, so it is not rotated or scaled. rotate and skew take degrees (rotate-45, rotate-[30deg]), scale takes percentages (scale-150 is 1.5x), translate uses the spacing scale (translate-x-4 is 16px) or a part of the element&#x27;s own size (translate-x-1/2, translate-y-full, translate-x-[10%]) and a leading minus reverses the sign. Like CSS transforms, RenderTransform does not change layout. It is available on every visual on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="translate-x-&lt;n&gt;" AxamlStyle="move horizontally by n * 4px" />
             <docs:UtilityReferenceRow ClassName="translate-y-&lt;n&gt;" AxamlStyle="move vertically by n * 4px" />
             <docs:UtilityReferenceRow ClassName="-translate-x-&lt;n&gt;" AxamlStyle="move left" />
             <docs:UtilityReferenceRow ClassName="translate-&lt;n&gt;" AxamlStyle="move on both axes" />
             <docs:UtilityReferenceRow ClassName="translate-x-[&lt;px&gt;]" AxamlStyle="arbitrary pixels" />
+            <docs:UtilityReferenceRow ClassName="translate-x-&lt;fraction&gt;" AxamlStyle="move by a part of its own width (also translate-, translate-y-)" />
+            <docs:UtilityReferenceRow ClassName="translate-y-full" AxamlStyle="move by its own height" />
+            <docs:UtilityReferenceRow ClassName="translate-x-[10%]" AxamlStyle="move by a part of its own width" />
             <docs:UtilityReferenceRow ClassName="translate-z-&lt;n&gt;" AxamlStyle="move towards the viewer, seen in a perspective" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="translate-x-full · translate-x-1/2" />
+            <docs:DocsGap Text="translate-none" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -51,6 +54,34 @@
                         <TextBlock
                             FontSize="11"
                             Text="-translate-x-2 translate-y-2" />
+                    </Border>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Moving by a part of its own size"
+            Summary="Fractions, full and percentages are a part of the element itself, not of its parent. They follow the element when its size changes.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="72"
+                    LineSpacing="48"
+                    Margin="24"
+                    Width="460"
+                    HorizontalAlignment="Left">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="translate-x-1/2 w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="translate-x-1/2" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="translate-y-[25%] w-28 h-16 rounded-md bg-sky-600 p-1">
+                        <TextBlock
+                            FontSize="11"
+                            Text="translate-y-[25%]" />
                     </Border>
                 </WrapPanel>
             </docs:DocsExample>

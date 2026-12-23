@@ -81,27 +81,27 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 
 ### Layout
 
-| Utility                     | Implemented | Notes                                                                                                                                                                                  |
-| --------------------------- | :---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| aspect-ratio                |             | **No equivalent:** no intrinsic-ratio layout property                                                                                                                                  |
-| columns                     |             | **No equivalent:** no CSS multi-column layout                                                                                                                                          |
-| break-after                 |             | **No equivalent:** no fragmentation                                                                                                                                                    |
-| break-before                |             | **No equivalent:** no fragmentation                                                                                                                                                    |
-| break-inside                |             | **No equivalent:** no fragmentation                                                                                                                                                    |
-| box-decoration-break        |             | **No equivalent:** no fragmentation                                                                                                                                                    |
-| box-sizing                  |             | Not applicable: Avalonia's layout model has no box-sizing switch                                                                                                                       |
-| display                     |     ✅      | `block` and `hidden` only (IsVisible). **No equivalent:** `flex`, `grid`, `inline` and other layout modes; choose a panel instead                                                      |
-| float                       |             | **No equivalent**                                                                                                                                                                      |
-| clear                       |             | **No equivalent**                                                                                                                                                                      |
-| isolation                   |             | Not applicable: no stacking contexts beyond ZIndex                                                                                                                                     |
-| object-fit                  |     ✅      | Image.Stretch                                                                                                                                                                          |
-| object-position             |     ➖      | Image only; the crop window moves, a fitted bitmap uses H/V alignment (% snaps to 0/50/100%). **Not yet:** lengths (`object-[10px_20px]`)                                              |
-| overflow                    |     ✅      | ClipToBounds and ScrollViewer scroll bars (`overflow-auto`, `overflow-x-auto`); `overflow-hidden` only clips. **No equivalent:** `overflow-x-visible`, `overflow-y-visible`            |
-| overscroll-behavior         |     ✅      | ScrollViewer.IsScrollChainingEnabled. **No equivalent:** a single axis (`overscroll-x-*`, `overscroll-y-*`)                                                                            |
-| position                    |     ➖      | `top` / `right` / `bottom` / `left` position Canvas children. **No equivalent:** `static`, `relative`, `absolute`, `fixed`, `sticky`                                                   |
-| top / right / bottom / left |     ✅      | Canvas children only; also `inset-*`, `inset-x-*`, `inset-y-*`. **Not yet:** `auto`, logical sides (`inset-s-*`, `inset-bs-*`), and fractions and `full`, which need size tracking     |
-| visibility                  |     ✅      | `invisible` = Opacity 0 + IsHitTestVisible false (keeps layout); `visible` undoes it. **Not yet:** `collapse`                                                                          |
-| z-index                     |     ✅      | `z-<n>`, `-z-<n>`, `z-[<n>]`, `z-auto`                                                                                                                                                 |
+| Utility                     | Implemented | Notes                                                                                                                                                                                                                                               |
+| --------------------------- | :---------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| aspect-ratio                |             | **No equivalent:** no intrinsic-ratio layout property                                                                                                                                                                                               |
+| columns                     |             | **No equivalent:** no CSS multi-column layout                                                                                                                                                                                                       |
+| break-after                 |             | **No equivalent:** no fragmentation                                                                                                                                                                                                                 |
+| break-before                |             | **No equivalent:** no fragmentation                                                                                                                                                                                                                 |
+| break-inside                |             | **No equivalent:** no fragmentation                                                                                                                                                                                                                 |
+| box-decoration-break        |             | **No equivalent:** no fragmentation                                                                                                                                                                                                                 |
+| box-sizing                  |             | Not applicable: Avalonia's layout model has no box-sizing switch                                                                                                                                                                                    |
+| display                     |     ✅      | `block` and `hidden` only (IsVisible). **No equivalent:** `flex`, `grid`, `inline` and other layout modes; choose a panel instead                                                                                                                   |
+| float                       |             | **No equivalent**                                                                                                                                                                                                                                   |
+| clear                       |             | **No equivalent**                                                                                                                                                                                                                                   |
+| isolation                   |             | Not applicable: no stacking contexts beyond ZIndex                                                                                                                                                                                                  |
+| object-fit                  |     ✅      | Image.Stretch                                                                                                                                                                                                                                       |
+| object-position             |     ➖      | Image only; the crop window moves, a fitted bitmap uses H/V alignment (% snaps to 0/50/100%). **Not yet:** lengths (`object-[10px_20px]`)                                                                                                           |
+| overflow                    |     ✅      | ClipToBounds and ScrollViewer scroll bars (`overflow-auto`, `overflow-x-auto`); `overflow-hidden` only clips. **No equivalent:** `overflow-x-visible`, `overflow-y-visible`                                                                         |
+| overscroll-behavior         |     ✅      | ScrollViewer.IsScrollChainingEnabled. **No equivalent:** a single axis (`overscroll-x-*`, `overscroll-y-*`)                                                                                                                                         |
+| position                    |     ➖      | `top` / `right` / `bottom` / `left` position Canvas children. **No equivalent:** `static`, `relative`, `absolute`, `fixed`, `sticky`                                                                                                                |
+| top / right / bottom / left |     ✅      | Canvas children only; also `inset-*`, `inset-x-*`, `inset-y-*`. Fractions, `full` and percentages (`left-1/2`, `top-[10%]`) are [part of the Canvas](#fractions-and-viewport-sizes). **Not yet:** `auto`, logical sides (`inset-s-*`, `inset-bs-*`) |
+| visibility                  |     ✅      | `invisible` = Opacity 0 + IsHitTestVisible false (keeps layout); `visible` undoes it. **Not yet:** `collapse`                                                                                                                                       |
+| z-index                     |     ✅      | `z-<n>`, `-z-<n>`, `z-[<n>]`, `z-auto`                                                                                                                                                                                                              |
 
 ### Flexbox & Grid
 
@@ -134,11 +134,11 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 
 ### Spacing
 
-| Utility       | Implemented | Notes                                                                                                                                                          |
-| ------------- | :---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| padding       |     ✅      | Any multiple of 0.25 on the 4px spacing scale and arbitrary lengths. **Not yet:** percentages, which need size tracking                                        |
-| margin        |     ✅      | Same values as padding, also negative. **Not yet:** `m-auto`, `mx-auto` (use HorizontalAlignment); percentages, which need size tracking                       |
-| space-between |     ✅      | `space-x-*` / `space-y-*` set panel spacing like `gap-*`. **Not yet:** negative values (`-space-x-*`). **No equivalent:** `space-x-reverse`, `space-y-reverse` |
+| Utility       | Implemented | Notes                                                                                                                                                                                                     |
+| ------------- | :---------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| padding       |     ✅      | Any multiple of 0.25 on the 4px spacing scale and arbitrary lengths; percentages (`p-[10%]`) are [part of the width in the parent](#fractions-and-viewport-sizes), also for the top and bottom, as in CSS |
+| margin        |     ✅      | Same values as padding, also negative. **Not yet:** `m-auto`, `mx-auto` (use HorizontalAlignment)                                                                                                         |
+| space-between |     ✅      | `space-x-*` / `space-y-*` set panel spacing like `gap-*`. **Not yet:** negative values (`-space-x-*`). **No equivalent:** `space-x-reverse`, `space-y-reverse`                                            |
 
 ### Sizing
 
@@ -160,10 +160,12 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 
 #### Fractions and viewport sizes
 
-Both follow the layout: they are looked up again after every change of the window or the parent.
+Both follow the layout: they are looked up again after every change of the window, the parent or the element.
 
 - A fraction is part of the space that the parent offers the element, without padding and border. In a `Grid` that is the cell, in a `DockPanel` what earlier children left over. A parent that is only as large as its content, such as one with `HorizontalAlignment="Left"`, counts with the space it could take up.
 - When that space is unlimited, such as the height inside a vertical `StackPanel` in a `ScrollViewer`, or an `Auto` track of a `Grid`, the class has no effect until there is a limit, like a percentage of an automatic height in CSS.
+- A percentage of a padding or margin is part of the same space. Without a limit it is 0.
+- For `left-1/2` and the other offsets it is the size of the `Canvas`, for `translate-x-1/2` the size of the element. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.
 - Sizes are rounded down to whole device pixels, so that three times `w-1/3` fits in a row.
 - The viewport is the window, also inside a popup. The large, small and dynamic viewports (`lvw`, `svw`, `dvw`) are the same in Avalonia.
 
@@ -300,19 +302,19 @@ Both follow the layout: they are looked up again after every change of the windo
 
 ### Transforms
 
-| Utility             | Implemented | Notes                                                                                                                                                                                                  |
-| ------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| backface-visibility |             | **No equivalent**                                                                                                                                                                                      |
-| perspective         |     ✅      | `perspective-dramatic` / `near` / `normal` / `midrange` / `distant` / `none`, `perspective-[<px>]`. Applies to the children in AXAML that are rotated or moved in 3D                                   |
-| perspective-origin  |     ✅      | Named positions, and two percentages, keywords or lengths in brackets                                                                                                                                  |
-| rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn. `rotate-x-*`, `rotate-y-*` and an axis (`rotate-[x_45deg]`) are flat unless the parent has `perspective-*`, as in CSS                        |
-| scale               |     ✅      | `scale-*`, `scale-x-*`, `scale-y-*`, also negative. `scale-z-*` and `scale-3d` scale the depth of a 3D rotation. **Not yet:** `scale-none`, percentages in brackets                                    |
-| skew                |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn                                                                                                                                               |
-| transform           |     ✅      | `transform-none` only; transforms come from rotate/scale/skew/translate. **Not yet:** `transform-[<value>]`. **No equivalent:** `transform-gpu`, `transform-cpu`                                       |
-| transform-origin    |     ✅      | Named positions, and two percentages, keywords or lengths in brackets (`origin-[33%_75%]`). **No equivalent:** a length with a percentage or keyword (RelativePoint has one unit)                      |
-| transform-style     |             | **No equivalent:** elements do not share a 3D space                                                                                                                                                    |
-| translate           |     ✅      | Spacing scale and arbitrary lengths, also negative. `translate-z-*` needs a perspective. **Not yet:** `translate-none`; fractions (`translate-x-1/2`), `full` and percentages, which need size tracking |
-| zoom                |             | **No equivalent:** use Viewbox or LayoutTransformControl                                                                                                                                               |
+| Utility             | Implemented | Notes                                                                                                                                                                                                                             |
+| ------------------- | :---------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| backface-visibility |             | **No equivalent**                                                                                                                                                                                                                 |
+| perspective         |     ✅      | `perspective-dramatic` / `near` / `normal` / `midrange` / `distant` / `none`, `perspective-[<px>]`. Applies to the children in AXAML that are rotated or moved in 3D                                                              |
+| perspective-origin  |     ✅      | Named positions, and two percentages, keywords or lengths in brackets                                                                                                                                                             |
+| rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn. `rotate-x-*`, `rotate-y-*` and an axis (`rotate-[x_45deg]`) are flat unless the parent has `perspective-*`, as in CSS                                                   |
+| scale               |     ✅      | `scale-*`, `scale-x-*`, `scale-y-*`, also negative. `scale-z-*` and `scale-3d` scale the depth of a 3D rotation. **Not yet:** `scale-none`, percentages in brackets                                                               |
+| skew                |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn                                                                                                                                                                          |
+| transform           |     ✅      | `transform-none` only; transforms come from rotate/scale/skew/translate. **Not yet:** `transform-[<value>]`. **No equivalent:** `transform-gpu`, `transform-cpu`                                                                  |
+| transform-origin    |     ✅      | Named positions, and two percentages, keywords or lengths in brackets (`origin-[33%_75%]`). **No equivalent:** a length with a percentage or keyword (RelativePoint has one unit)                                                 |
+| transform-style     |             | **No equivalent:** elements do not share a 3D space                                                                                                                                                                               |
+| translate           |     ✅      | Spacing scale and arbitrary lengths, also negative. Fractions, `full` and percentages (`translate-x-1/2`, `translate-y-[10%]`) are part of the element itself. `translate-z-*` needs a perspective. **Not yet:** `translate-none` |
+| zoom                |             | **No equivalent:** use Viewbox or LayoutTransformControl                                                                                                                                                                          |
 
 ### Interactivity
 

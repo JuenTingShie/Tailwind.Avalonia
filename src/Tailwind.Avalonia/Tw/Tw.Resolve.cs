@@ -102,6 +102,8 @@ public partial class Tw
         var opacity = default(double);
         var margin = default(Thickness);
         var padding = default(Thickness);
+        var marginParts = default(Thickness);
+        var paddingParts = default(Thickness);
         var borderWidth = element.GetValue(DividerProperty)?.Width ?? default;
         IBrush? background = null;
         IBrush? foreground = null;
@@ -122,15 +124,34 @@ public partial class Tw
 
         double PixelsOf(string propertyName, SizingUtility utility)
         {
-            if (utility.Relative is not { } length)
+            if (utility.Relative is { } length)
             {
-                relativeSizes.Remove(propertyName);
-                return utility.Pixels;
+                return Measure(propertyName, length);
             }
 
+            relativeSizes.Remove(propertyName);
+            return utility.Pixels;
+        }
+
+        double Measure(string propertyName, RelativeLength length)
+        {
             var pixels = MeasureRelativeSize(element, propertyName, length);
             relativeSizes[propertyName] = new RelativeSize(length, pixels);
             return pixels;
+        }
+
+        // Every side that is a part has 0 pixels and the other way around, so the two can be added.
+        Thickness AddParts(string propertyName, Thickness pixels, Thickness parts)
+        {
+            if (parts == default || element is not Layoutable layoutable)
+            {
+                return pixels;
+            }
+
+            var parentWidth = Measure(propertyName, new RelativeLength(1, RelativeTo.Parent));
+            return pixels + new Thickness(Rounded(parts.Left), Rounded(parts.Top), Rounded(parts.Right), Rounded(parts.Bottom));
+
+            double Rounded(double part) => RoundDown(layoutable, part * parentWidth);
         }
 
         foreach (var (rawToken, token, conditions) in tokens)
@@ -165,6 +186,7 @@ public partial class Tw
                         }
 
                         margin = ApplyEdge(margin, spacingUtility.Edge, spacingUtility.Pixels, element, isOutside: true);
+                        marginParts = ApplyEdge(marginParts, spacingUtility.Edge, spacingUtility.Part, element, isOutside: true);
                         break;
 
                     case SpacingTarget.Padding:
@@ -175,6 +197,7 @@ public partial class Tw
                         }
 
                         padding = ApplyEdge(padding, spacingUtility.Edge, spacingUtility.Pixels, element);
+                        paddingParts = ApplyEdge(paddingParts, spacingUtility.Edge, spacingUtility.Part, element);
                         break;
 
                     case SpacingTarget.BorderWidth:
@@ -483,7 +506,15 @@ public partial class Tw
 
                 foreach (var assignment in keywordAssignments)
                 {
-                    values[assignment.PropertyName] = assignment.Value;
+                    if (assignment.Value is RelativeLength relative)
+                    {
+                        values[assignment.PropertyName] = Measure(assignment.PropertyName, relative);
+                    }
+                    else
+                    {
+                        values[assignment.PropertyName] = assignment.Value;
+                        relativeSizes.Remove(assignment.PropertyName);
+                    }
 
                     // An element has one Effect, so a later filter replaces the text shadow.
                     if (assignment.PropertyName == EffectName)
@@ -521,6 +552,8 @@ public partial class Tw
                 {
                     margin = default;
                     padding = default;
+                    marginParts = default;
+                    paddingParts = default;
                     width = height = double.NaN;
                     hasMargin = hasWidth = hasHeight = true;
                     hasPadding = FindKeywordProperty(element.GetType(), "Padding") is not null;
@@ -741,7 +774,14 @@ public partial class Tw
             if (transform.HasTransform)
             {
                 transform.Projection = transform.Is3D ? ProjectionOf(element, transform.Origin) : null;
-                values[RenderTransformName] = BuildTransform(transform with { Origin = null });
+                values[RenderTransformName] = BuildTransform(transform with
+                {
+                    Origin = null,
+                    TranslateX = TranslationOf(TranslateXName, transform.TranslateX, transform.PartX),
+                    TranslateY = TranslationOf(TranslateYName, transform.TranslateY, transform.PartY),
+                    PartX = 0,
+                    PartY = 0,
+                });
             }
 
             if (transform.Origin is { } origin)
@@ -785,6 +825,9 @@ public partial class Tw
                     decorationBrush));
         }
 
+        double TranslationOf(string name, double pixels, double part) =>
+            part == 0 ? pixels : Measure(name, new RelativeLength(part, RelativeTo.Element));
+
         void ReportUnsupported(string utility)
         {
             if (logUnrecognized)
@@ -814,8 +857,8 @@ public partial class Tw
             }
         }
 
-        Add("Margin", hasMargin, margin);
-        Add("Padding", hasPadding, padding);
+        Add("Margin", hasMargin, AddParts("Margin", margin, marginParts));
+        Add("Padding", hasPadding, AddParts("Padding", padding, paddingParts));
         Add("BorderThickness", hasBorderWidth, borderWidth);
         Add("Width", hasWidth, width);
         Add("MinWidth", hasMinWidth, minWidth);
