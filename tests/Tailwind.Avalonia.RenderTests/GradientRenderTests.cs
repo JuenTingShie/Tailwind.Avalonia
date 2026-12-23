@@ -79,7 +79,7 @@ public class GradientRenderTests
     [Fact]
     public void Radial_Reaches_The_Last_Color_In_The_Corners() => RenderPlatformFixture.Run(() =>
     {
-        var frame = RenderGradient("bg-radial from-[#ff0000] to-[#0000ff]");
+        var frame = RenderGradient("bg-radial/srgb from-[#ff0000] to-[#0000ff]");
 
         ColorAssert.Near("#ff0000", frame[100, 50]);
         ColorAssert.Near("#0000ff", frame[0, 0]);
@@ -92,7 +92,7 @@ public class GradientRenderTests
     [Fact]
     public void Conic_Starts_At_The_Top_And_Runs_Clockwise() => RenderPlatformFixture.Run(() =>
     {
-        var frame = RenderGradient("bg-conic from-[#ff0000] to-[#0000ff]");
+        var frame = RenderGradient("bg-conic/srgb from-[#ff0000] to-[#0000ff]");
 
         ColorAssert.Near("#ff0000", frame[101, 5]);
         ColorAssert.Near("#bf0040", frame[199, 50]);
@@ -103,7 +103,7 @@ public class GradientRenderTests
     [Fact]
     public void Conic_Angle_Turns_The_Start() => RenderPlatformFixture.Run(() =>
     {
-        var frame = RenderGradient("bg-conic-90 from-[#ff0000] to-[#0000ff]");
+        var frame = RenderGradient("bg-conic-90/srgb from-[#ff0000] to-[#0000ff]");
 
         ColorAssert.Near("#ff0000", frame[199, 51]);
         ColorAssert.Near("#bf0040", frame[100, 95]);
@@ -112,7 +112,7 @@ public class GradientRenderTests
     [Fact]
     public void Colors_Are_Solid_Outside_The_Stop_Positions() => RenderPlatformFixture.Run(() =>
     {
-        var frame = RenderGradient("bg-linear-to-r from-[#ff0000] from-25% to-[#0000ff] to-75%");
+        var frame = RenderGradient("bg-linear-to-r/srgb from-[#ff0000] from-25% to-[#0000ff] to-75%");
 
         ColorAssert.Near("#ff0000", frame[45, 50]);
         ColorAssert.Near("#800080", frame[100, 50]);

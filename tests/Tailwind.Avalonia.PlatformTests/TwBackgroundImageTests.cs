@@ -34,7 +34,7 @@ public class TwBackgroundImageTests
 
     [Theory]
     [InlineData("bg-cover", Stretch.UniformToFill)]
-    [InlineData("bg-contain", Stretch.Uniform)]
+    [InlineData("bg-contain bg-no-repeat", Stretch.Uniform)]
     [InlineData("bg-auto", Stretch.None)]
     public void SetClass_Size_Keywords_Set_Stretch(string size, Stretch expected)
     {

@@ -72,8 +72,7 @@ public partial class Tw
         Perspective? perspective = null;
         LayoutState? layoutState = null;
         FlexItemState? flexItemState = null;
-        GradientState? gradientState = null;
-        BackgroundImageState? backgroundImageState = null;
+        BackgroundState? backgroundState = null;
         var clipsBackgroundToText = false;
         var mask = new MaskState();
         ShadowState? shadowState = null;
@@ -373,7 +372,7 @@ public partial class Tw
 
                 if (backgroundSizing is { } sizing)
                 {
-                    values["BackgroundSizing"] = sizing;
+                    values[BackgroundSizingName] = sizing;
                 }
 
                 continue;
@@ -384,16 +383,7 @@ public partial class Tw
                 continue;
             }
 
-            if (backgroundImageState is null
-                ? TryApplyBackgroundImageToken(token, backgroundImageState = new BackgroundImageState())
-                : TryApplyBackgroundImageToken(token, backgroundImageState))
-            {
-                continue;
-            }
-
-            if (gradientState is null
-                ? TryApplyGradientToken(token, gradientState = new GradientState())
-                : TryApplyGradientToken(token, gradientState))
+            if (TryApplyBackgroundToken(token, backgroundState ??= new BackgroundState()))
             {
                 continue;
             }
@@ -777,26 +767,10 @@ public partial class Tw
 
         object? backgroundValue = hasBackground ? background : null;
 
-        // A gradient replaces the Background color, because Avalonia has one Background brush.
-        if (gradientState is { IsUsable: true } gradient)
+        // A gradient or image replaces the Background color, because Avalonia has one Background brush.
+        if (backgroundState is not null && CreateBackgroundValue(element, backgroundState, hasBackground ? background : null) is { } image)
         {
-            backgroundValue = new DeferredValue(gradient.Signature, () => BuildGradientBrush(gradient));
-        }
-
-        // A background image replaces the Background as well and wins over a gradient, unless it cannot be loaded.
-        if (backgroundImageState is { IsUsable: true } backgroundImage)
-        {
-            var fallback = backgroundValue;
-            var signature = (
-                backgroundImage.Url,
-                backgroundImage.Stretch,
-                backgroundImage.Repeat,
-                backgroundImage.AlignmentX,
-                backgroundImage.AlignmentY,
-                SignatureOf(fallback));
-            backgroundValue = new DeferredValue(
-                signature,
-                () => TryBuildImageBrush(element, backgroundImage) ?? (fallback is DeferredValue deferred ? deferred.Create() : fallback));
+            backgroundValue = image;
         }
 
         object? foregroundValue = hasForeground ? foreground : null;

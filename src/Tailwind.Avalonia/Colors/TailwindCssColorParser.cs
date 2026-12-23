@@ -62,6 +62,14 @@ internal static class TailwindCssColorParser
         var saturation = ParseRequiredPercent(components[1]);
         var lightness = ParseRequiredPercent(components[2]);
 
+        return FromHsl(alpha, hue, saturation, lightness);
+    }
+
+    /// <summary>
+    /// Converts a hue in degrees and the other components from 0 to 1.
+    /// </summary>
+    internal static Color FromHsl(double alpha, double hue, double saturation, double lightness)
+    {
         var (red, green, blue) = HslToRgb(hue, saturation, lightness);
 
         return Color.FromArgb(ToByte(alpha), ToByte(red), ToByte(green), ToByte(blue));
@@ -193,15 +201,18 @@ internal static class TailwindCssColorParser
         var chroma = ParseChroma(components[1]);
         var hue = ParseHue(components[2]);
 
-        return ToSrgb(alpha, lightness, chroma, hue);
+        return FromOklch(alpha, lightness, chroma, hue);
     }
 
-    private static Color ToSrgb(double alpha, double lightness, double chroma, double hue)
+    internal static Color FromOklch(double alpha, double lightness, double chroma, double hue)
     {
         var hueRadians = hue * Math.PI / 180.0;
-        var a = chroma * Math.Cos(hueRadians);
-        var b = chroma * Math.Sin(hueRadians);
 
+        return FromOklab(alpha, lightness, chroma * Math.Cos(hueRadians), chroma * Math.Sin(hueRadians));
+    }
+
+    internal static Color FromOklab(double alpha, double lightness, double a, double b)
+    {
         // Oklab to linear sRGB conversion from Bjorn Ottosson's reference implementation.
         var lPrime = lightness + (0.3963377774 * a) + (0.2158037573 * b);
         var mPrime = lightness - (0.1055613458 * a) - (0.0638541728 * b);

@@ -284,11 +284,11 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Fits a gradient at an angle and a mask to the size of the element, now and whenever that changes.
+        /// Fits the background and the mask to the size of the element, now and whenever that changes.
         /// </summary>
         private void WatchBounds()
         {
-            var isNeeded = element is Visual && (FitGradient() | _mask.Source != MaskSource.None);
+            var isNeeded = element is Visual && (FitBackground() | _mask.Source != MaskSource.None);
 
             if (isNeeded == _isWatchingBounds)
             {
@@ -311,21 +311,35 @@ public partial class Tw
         {
             if (e.Property == Visual.BoundsProperty)
             {
-                FitGradient();
+                FitBackground();
                 FitMask();
+            }
+            else if (e.Property.Name is "BorderThickness" or "Padding" or BackgroundSizingName)
+            {
+                FitBackground();
             }
         }
 
-        private bool FitGradient()
+        // With bg-clip-text the background is in the Foreground.
+        private bool FitBackground() => Fit(BackgroundName) | Fit("Foreground");
+
+        private bool Fit(string propertyName)
         {
-            if (_values.ValueOf("Background") is not LinearGradientBrush brush ||
-                brush.GetValue(GradientAngleProperty) is not { } degrees)
+            var value = _values.ValueOf(propertyName);
+
+            if (value is GradientBrush brush && brush.GetValue(GradientProperty) is { } gradient)
             {
-                return false;
+                FitGradient(brush, gradient, SizeOf(element));
+                return true;
             }
 
-            FitGradientAngle(brush, degrees, element.GetValue(Visual.BoundsProperty).Size);
-            return true;
+            if (value is DrawingBrush drawing && drawing.GetValue(BackgroundPainterProperty) is { } painter)
+            {
+                painter.Paint(drawing);
+                return true;
+            }
+
+            return false;
         }
 
         // The new mask replaces the old one, because Avalonia does not notice changes inside an OpacityMask.
