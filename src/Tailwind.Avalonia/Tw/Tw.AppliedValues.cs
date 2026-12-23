@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Logging;
 using Avalonia.Media;
+using Avalonia.Media.Transformation;
 
 namespace Tailwind.Avalonia;
 
@@ -29,8 +30,14 @@ public partial class Tw
 
     /// <summary>
     /// Something to compare a raw value by. Parsing a color creates a new brush each time, so brushes compare by color.
+    /// Likewise, transforms compare by the classes they were built from.
     /// </summary>
-    private static object? SignatureOf(object? raw) => raw is ISolidColorBrush brush ? (brush.Color, brush.Opacity) : raw;
+    private static object? SignatureOf(object? raw) => raw switch
+    {
+        ISolidColorBrush brush => (brush.Color, brush.Opacity),
+        TransformOperations transform => SourceOf(transform) ?? raw,
+        _ => raw,
+    };
 
     private static bool IsSameValue(object? first, object? second) => Equals(SignatureOf(first), SignatureOf(second));
 

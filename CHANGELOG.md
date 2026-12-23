@@ -18,6 +18,10 @@ All notable changes to this project are documented in this file.
 - Gradient angles: `bg-linear-45`, `-bg-linear-45`, `bg-linear-[25deg]`.
 - Radial and conic gradients: `bg-radial`, `bg-radial-[at_25%_25%]`, `bg-conic`, `bg-conic-180`, `-bg-conic-45`, `bg-conic-[from_45deg_at_25%_25%]`.
 - Gradient stop positions: `from-10%`, `via-30%`, `to-90%`, `from-[12.5%]`.
+- 3D rotation: `rotate-x-*` and `rotate-y-*`, and `rotate-z-*` in the plane. As in CSS, they are drawn flat unless the parent has a perspective: `perspective-near`, `perspective-[750px]`, `perspective-origin-top`, `perspective-origin-[25%_75%]`. `transition-transform` turns the element through the angles in between.
+- `rotate-none`.
+- Transform origins in brackets: `origin-[33%_75%]`, `origin-[10px_20px]`.
+- Easings in brackets: `ease-[cubic-bezier(0.95,0.05,0.795,0.035)]`, `ease-[steps(4)]` and the CSS keywords.
 - Outlines: `outline`, `outline-<number>`, `outline-[<px>]`, `outline-<color>`, `outline-offset-<number>` and the styles `outline-solid`, `outline-dashed`, `outline-dotted`, `outline-double`, `outline-none` and `outline-hidden`. An outline width or style also replaces the focus adorner of the theme.
 - Dividers between the children of a panel or the items of an `ItemsControl`: `divide-x`, `divide-y`, `divide-x-<number>`, `divide-x-[<px>]`, `divide-x-reverse`, `divide-y-reverse`, `divide-<color>` and `divide-current`. They set the border of every child but the last, so a child needs a border: put a `TextBlock` or a panel in a `Border`.
 - `sr-only` hides an element but keeps it available to screen readers. `not-sr-only` undoes it, also in a variant (`focus:not-sr-only`).
@@ -28,6 +32,10 @@ All notable changes to this project are documented in this file.
 - `scrollbar-none` hides the scroll bars of a `ScrollViewer` and keeps it scrollable. `scrollbar-auto` undoes it.
 - `snap-always` keeps a touch fling from skipping snap points, for the whole `ScrollViewer`. `snap-normal` undoes it.
 - More cursors: `cursor-alias`, `cursor-copy`, `cursor-no-drop`, `cursor-all-scroll`, `cursor-col-resize`, `cursor-row-resize` and the edge and corner cursors, such as `cursor-n-resize`, `cursor-se-resize` and `cursor-nwse-resize`.
+
+### Changed
+
+- `transition-transform` changes each transform class from its old to its new value, as in CSS, also when the two states have different kinds of transforms. Avalonia's own transition mixed the matrices then.
 
 ### Fixed
 

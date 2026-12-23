@@ -53,6 +53,7 @@ internal static class SampleCatalog
         Page("Layout",        "Object position",           static () => new Layout.ObjectPosition()),
         Page("Layout",        "Z-index",                   static () => new Layout.ZIndex()),
         Page("Transforms",    "Rotate",                    static () => new Transforms.Rotate()),
+        Page("Transforms",    "Perspective",               static () => new Transforms.Perspective()),
         Page("Transforms",    "Scale",                     static () => new Transforms.Scale()),
         Page("Transforms",    "Translate",                 static () => new Transforms.Translate()),
         Page("Transforms",    "Skew",                      static () => new Transforms.Skew()),

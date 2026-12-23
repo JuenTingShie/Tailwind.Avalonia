@@ -14,6 +14,7 @@ public partial class Tw
     /// </summary>
     private sealed record ResolvedUtilities(
         Dictionary<string, object> Values,
+        Perspective? Perspective,
         string? Animation,
         AnimationTiming AnimationTiming,
         Outline? Outline,
@@ -65,6 +66,7 @@ public partial class Tw
         object? objectPositionHorizontal = null;
         object? objectPositionVertical = null;
         TransformState? transformState = null;
+        Perspective? perspective = null;
         LayoutState? layoutState = null;
         FlexItemState? flexItemState = null;
         GradientState? gradientState = null;
@@ -343,6 +345,16 @@ public partial class Tw
                 ? TryApplyTransformToken(token, transformState = new TransformState())
                 : TryApplyTransformToken(token, transformState))
             {
+                continue;
+            }
+
+            if (TryApplyPerspectiveToken(token, ref perspective))
+            {
+                if (element is not Visual)
+                {
+                    ReportUnsupported(token);
+                }
+
                 continue;
             }
 
@@ -672,15 +684,8 @@ public partial class Tw
         {
             if (transform.HasTransform)
             {
-                var signature = (
-                    transform.TranslateX,
-                    transform.TranslateY,
-                    transform.ScaleX,
-                    transform.ScaleY,
-                    transform.RotateDegrees,
-                    transform.SkewXDegrees,
-                    transform.SkewYDegrees);
-                values["RenderTransform"] = new DeferredValue(signature, () => BuildTransform(transform));
+                transform.Projection = transform.Is3D ? ProjectionOf(element, transform.Origin) : null;
+                values[RenderTransformName] = BuildTransform(transform with { Origin = null });
             }
 
             if (transform.Origin is { } origin)
@@ -779,6 +784,7 @@ public partial class Tw
 
         return new ResolvedUtilities(
             values,
+            perspective,
             animationName,
             TimingFrom(transitionState),
             srOnly == true ? null : outlineState?.Resolve(element, foreground),
