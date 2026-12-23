@@ -115,6 +115,7 @@ public partial class Tw
                 values[pseudoProperty] = pseudoBrush;
                 continue;
             }
+
             if (TryParseSpacingUtility(token, out var spacingUtility) || TryParseBorderWidthUtility(token, out spacingUtility))
             {
                 switch (spacingUtility.Target)
@@ -375,7 +376,6 @@ public partial class Tw
 
             if (TryParseKeywordUtility(token, out var keywordAssignments))
             {
-
                 if (IsSelfAlignmentToken(token) && IsFlexItem(element))
                 {
                     AddFlexSelfAlignment(token, values);
@@ -573,7 +573,6 @@ public partial class Tw
 
         if (transformState is { } transform)
         {
-
             if (transform.HasTransform)
             {
                 var signature = (transform.TranslateX, transform.TranslateY, transform.ScaleX, transform.ScaleY, transform.RotateDegrees, transform.SkewXDegrees, transform.SkewYDegrees);
@@ -599,6 +598,7 @@ public partial class Tw
                 signature,
                 () => BuildTextDecorations(textDecorationLocations, decorationThickness, decorationOffset, decorationStyle, decorationBrush));
         }
+
         // Relative metrics (em / line-height multipliers) resolve against the class-list font size,
         // falling back to the element's current FontSize.
         var effectiveFontSize = hasFontSize ? fontSize : GetCurrentFontSize(element);

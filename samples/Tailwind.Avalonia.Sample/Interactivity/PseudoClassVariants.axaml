@@ -96,7 +96,7 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="28"
-                    Margin="8">
+                    Margin="20,12">
                     <Border
                         docs:DocsCode.Show="True"
                         HorizontalAlignment="Left"
@@ -129,6 +129,9 @@
                 <docs:DocsNote
                     Title="Theme template parts"
                     Body="Themes draw some states on parts inside the control. Variants reach PART_ContentPresenter and PART_BorderElement, which covers buttons, list items and text boxes, but not parts with other names, such as the box of a CheckBox." />
+                <docs:DocsNote
+                    Title="Styles added later"
+                    Body="A style added while the app is running can hide a variant's value until the element's state changes or it is attached again." />
             </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>
