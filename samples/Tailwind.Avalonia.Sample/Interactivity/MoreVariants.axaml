@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="More variants"
         Intro="State variants that apply a utility only while the control is in that state. They select on Avalonia&#x27;s :disabled, :checked, :focus-visible and :focus-within pseudo-classes."
-        Supported="disabled:, enabled:, checked:, focus-visible: and focus-within: work like hover:, active: and focus: and accept every utility. disabled: and enabled: follow IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. focus-within: applies while the control or anything inside it has the focus. When several states hold at once and set the same thing, the later one in Tailwind&#x27;s order wins: first, last, odd, even, checked, focus-within, hover, focus, focus-visible, active, enabled, disabled. More states in one class win over fewer. They work on every target.">
+        Supported="disabled:, enabled:, checked:, focus-visible: and focus-within: work like hover:, active: and focus: and accept every utility. disabled: and enabled: follow IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. focus-within: applies while the control or anything inside it has the focus. When several states hold at once and set the same thing, the later one in Tailwind&#x27;s order wins, such as first, last, odd, even, checked, focus-within, hover, focus, focus-visible, active, enabled, disabled. More states in one class win over fewer. They work on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="disabled:&lt;utility&gt;" AxamlStyle=":disabled" />
             <docs:UtilityReferenceRow ClassName="enabled:&lt;utility&gt;" AxamlStyle=":not(:disabled)" />
@@ -17,9 +17,6 @@
             <docs:UtilityReferenceRow ClassName="focus-within:&lt;utility&gt;" AxamlStyle=":focus-within" />
             <docs:UtilityReferenceRow ClassName="&lt;utility&gt;!" AxamlStyle="wins over every class without !" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="only: · empty: · aria-* · data-*" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Disabled, checked and focus-visible"

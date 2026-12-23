@@ -389,11 +389,20 @@ Both follow the layout: they are looked up again after every change of the windo
 
 ### Variants
 
-Every utility above accepts these variants: `group-*`, `peer-*`, `first:`, `last:`, `odd:`, `even:`, `checked:`, `focus-within:`, `hover:`, `focus:`, `focus-visible:`, `active:`, `enabled:`, `disabled:`, breakpoints (`md:`) and `dark:`. Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
+Every utility above accepts these variants, from low to high priority:
+
+- Other elements: `*:`, `**:`, `not-*`, `group-*`, `peer-*`
+- Position: `first:`, `last:`, `only:`, `odd:`, `even:`, `first-of-type:`, `last-of-type:`, `only-of-type:`
+- State: `visited:`, `open:`, `default:`, `checked:`, `indeterminate:`, `placeholder-shown:`, `optional:`, `required:`, `valid:`, `invalid:`, `in-range:`, `out-of-range:`, `read-only:`, `empty:`, `focus-within:`, `hover:`, `focus:`, `focus-visible:`, `active:`, `enabled:`, `disabled:`
+- `in-*`, `has-*`, `aria-*`, `data-*`, `nth-*`, `nth-last-*`, `nth-of-type-*`, `nth-last-of-type-*`
+- Window and theme: `contrast-more:`, breakpoints (`md:`), `portrait:`, `landscape:`, `ltr:`, `rtl:`, `dark:`, `starting:`
+- Your own selector: `[&.is-dragging]:`
+
+Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
 
 When several apply and set the same thing, the same one wins as in Tailwind, wherever it is written:
 
-- More states win over fewer: `checked:hover:` over `active:`. Breakpoints and `dark:` do not count, so `hover:` wins over `md:` and `dark:`. Add `dark:hover:bg-red-500` for a dark hover color.
+- More states win over fewer: `checked:hover:` over `active:`. The window and theme variants, `in-*`, `*:` and `**:` do not count, so `hover:` wins over `md:` and `dark:`. Add `dark:hover:bg-red-500` for a dark hover color.
 - With the same number of states, the later one in the list above wins.
 - The important modifier (`p-4!`) wins over all classes without it.
 
@@ -405,9 +414,36 @@ Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `s
 
 `sm:`, `md:`, `lg:`, `xl:` and `2xl:` apply from a window width of 640, 768, 1024, 1280 and 1536 up. `max-md:` applies below 768, and the others likewise. `min-[600px]:` and `max-[600px]:` take any width in `px`, `rem` or `em`. The content of a popup follows the window that the popup belongs to. Outside a window no breakpoint applies.
 
-`group-hover:` applies while an element around this one that has the class `group` is hovered, and `peer-hover:` looks at an earlier sibling with the class `peer`. Both take every state from `first` to `disabled` in the list above (`group-focus-within:`, `peer-checked:`). A name tells several apart: `group/item` with `group-hover/item:`. The content of a popup or flyout belongs to the groups around the control that opens it.
+`group-hover:` applies while an element around this one that has the class `group` is hovered, and `peer-hover:` looks at an earlier sibling with the class `peer`. Both take every variant that is about an element (`group-focus-within:`, `peer-checked:`, `group-data-active:`, `group-has-checked:`). A name tells several apart: `group/item` with `group-hover/item:`. The content of a popup or flyout belongs to the groups around the control that opens it.
 
-**Not yet:** the other Tailwind variants, such as `in-*`, `has-*`, `not-*`, `only:`, `nth-*`, `data-*` and container queries (`@md:`). **No equivalent:** `before:` and `after:`.
+`in-hover:` looks at every element around this one, without a `group` class. `has-checked:` looks at everything inside, and `has-[Button]:` asks for a type of control. `not-*` is the opposite of another variant: `not-last:`, `not-dark:`, `not-md:`.
+
+`*:p-4` sets a class on every child, and `**:p-4` on everything inside. As in Tailwind, `*:p-4` wins over `p-2` on the child itself. Use a variant or `p-2!` there to override it.
+
+These variants look at something else than in a browser:
+
+| Variant | Applies when |
+| ------- | ------------ |
+| `data-active:`, `data-[size=large]:` | the element has the style class `data-active` or `data-size=large` (`Classes="data-active"`), because Avalonia has no data attributes |
+| `aria-checked:`, `aria-pressed:`, `aria-disabled:`, `aria-expanded:`, `aria-readonly:`, `aria-selected:` | the control is in that state |
+| `aria-required:`, `required:` | `AutomationProperties.IsRequiredForForm` is set |
+| `aria-hidden:` | `AutomationProperties.AccessibilityView` is `Raw` |
+| `invalid:`, `valid:` | data validation reports an error, or a control to fill in has none |
+| `open:` | an `Expander`, a drop-down or a flyout is open |
+| `starting:` | the element is not loaded yet or hidden. Use it with `transition` to animate how it appears |
+| `contrast-more:` | the system asks for high contrast |
+| `[&...]:` | the element matches one selector of style classes, a control type, a name and pseudo-classes, also those of Avalonia (`[&:pointerover]:`). `group-[.active]:`, `in-[ListBox]:` and the like take one too |
+
+**Not yet:** container queries (`@md:`).
+
+**No equivalent:**
+
+- `before:`, `after:`, `marker:`, `file:`, `backdrop:`, `first-letter:`, `first-line:` and `details-content:`, because controls have no such parts.
+- `target:`, `autofill:`, `inert:`, `user-valid:`, `user-invalid:`, `aria-busy:`, other `aria-*` names and `aria-[...]:`, because Avalonia has no such state.
+- `motion-safe:`, `motion-reduce:`, `contrast-less:`, `forced-colors:`, `inverted-colors:`, `pointer-*:`, `any-pointer-*:`, because Avalonia does not report these settings.
+- `supports-*:`, `print:` and `noscript:`, because they are about browsers.
+
+Not supported: selectors about other elements (`[&_p]:`), `nth-[2n+1_of_li]:`, comparisons such as `data-[size^=l]:`, `*:` inside `*:`, and `group-*` or `peer-*` inside `group-*`, `peer-*`, `in-*` or `has-*` (`has-group-hover:`).
 
 Limits:
 

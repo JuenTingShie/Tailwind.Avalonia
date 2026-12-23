@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.WindowVariants">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Window and direction"
+        Intro="Apply a utility depending on the shape of the window, the contrast setting of the system or the reading direction, and animate how an element appears."
+        Supported="portrait: and landscape: compare the width and height of the window. contrast-more: applies while the system asks for high contrast. ltr: and rtl: follow the FlowDirection of the element. starting: sets the look from which a transition begins when the element is loaded or shown again. All of them work on every utility, and not-* turns them around, except starting:.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="portrait:&lt;utility&gt;" AxamlStyle="the window is at least as high as it is wide" />
+            <docs:UtilityReferenceRow ClassName="landscape:&lt;utility&gt;" AxamlStyle="the window is wider than it is high" />
+            <docs:UtilityReferenceRow ClassName="contrast-more:&lt;utility&gt;" AxamlStyle="PlatformSettings: ContrastPreference is High" />
+            <docs:UtilityReferenceRow ClassName="ltr:&lt;utility&gt;" AxamlStyle="FlowDirection=&quot;LeftToRight&quot;" />
+            <docs:UtilityReferenceRow ClassName="rtl:&lt;utility&gt;" AxamlStyle="FlowDirection=&quot;RightToLeft&quot;" />
+            <docs:UtilityReferenceRow ClassName="starting:&lt;utility&gt;" AxamlStyle="not loaded yet, or hidden" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="motion-safe: · motion-reduce: · contrast-less: · forced-colors: · inverted-colors: · pointer-coarse: · print: · noscript:" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Portrait and landscape"
+            Summary="Make the window higher than it is wide to switch the message.">
+            <docs:DocsExample>
+                <StackPanel>
+                    <Border docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="p-4 rounded-lg bg-sky-100 portrait:hidden">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="The window is in landscape." />
+                    </Border>
+                    <Border docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="p-4 rounded-lg bg-amber-100 landscape:hidden">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="The window is in portrait." />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Right to left"
+            Summary="Both boxes have the same classes.">
+            <docs:DocsExample>
+                <StackPanel Spacing="12" Width="260">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="p-4 rounded-lg ltr:bg-sky-100 rtl:bg-emerald-100">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="Hello" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        FlowDirection="RightToLeft"
+                        tw:Tw.Class="p-4 rounded-lg ltr:bg-sky-100 rtl:bg-emerald-100">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="&#x645;&#x631;&#x62D;&#x628;&#x627;" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Starting"
+            Summary="Check the box. The message fades and slides in every time it appears.">
+            <docs:DocsExample>
+                <StackPanel Spacing="12">
+                    <CheckBox
+                        docs:DocsCode.Show="True"
+                        Content="Show the message"
+                        tw:Tw.Class="peer" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="hidden p-4 rounded-lg bg-emerald-100 transition duration-500 peer-checked:block starting:opacity-0 starting:-translate-x-8">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="Saved." />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="More contrast"
+            Summary="Turn on a contrast theme in the system to give the button a border.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    Content="Continue"
+                    tw:Tw.Class="bg-sky-600 text-white contrast-more:border-2 contrast-more:border-black" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

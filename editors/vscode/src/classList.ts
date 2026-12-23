@@ -21,15 +21,32 @@ export interface Suggestion {
   isVariant: boolean;
 }
 
-/** Breakpoints of any width, such as min-[600px]. They work with every class. */
-const arbitraryBreakpoint = /^(?:min|max)-\[[^[\]]+\]$/;
+/** Variants that take any value, such as data-active, nth-3, [&:hover] or min-[600px]. They work with every class. */
+const freeVariant = /^(?:\[.+\]|data-(?:[\w-]+|\[.+\])|nth-(?:last-)?(?:of-type-)?(?:\d+|\[.+\])|(?:min|max)-\[[^[\]]+\])$/;
 
-/** The name of a group or peer, such as /item in group-hover/item. */
-const relativeName = /(?<=^(?:group|peer)-[^/]+)\/.+$/;
+/** Variants that take another variant, such as has- in group-has-checked. */
+const compoundPrefix = /^(?:not|in|has|group|peer)-/;
+
+/** The name of a group or peer, such as /item in group-hover/item. A slash inside brackets belongs to the value. */
+const relativeName = /(?<=^(?:(?:not|in|has)-)*(?:group|peer)-.+)\/[^/\]]+$/;
 
 function findVariant(list: ClassList, name: string): VariantEntry | undefined {
-  const listed = name.replace(relativeName, '');
-  return arbitraryBreakpoint.test(name) ? [name] : list.variants.find(([known]) => known === listed);
+  const unnamed = name.replace(relativeName, '');
+  const listed = list.variants.find(([known]) => known === unnamed);
+  return listed ?? (isUnlistedVariant(list, unnamed) ? [name] : undefined);
+}
+
+/** Whether this is a variant with a free value (has-[Button]) or a longer combination of listed ones (group-has-checked). */
+function isUnlistedVariant(list: ClassList, name: string): boolean {
+  if (freeVariant.test(name)) {
+    return true;
+  }
+
+  const inner = name.replace(compoundPrefix, '');
+
+  // The list has every simple combination that works except those with aria-*, so in-md is not one.
+  return inner !== name &&
+    (isUnlistedVariant(list, inner) || ((compoundPrefix.test(inner) || inner.startsWith('aria-')) && list.variants.some(([known]) => known === inner)));
 }
 
 /** The classes and variants that can stand at the caret, in the order of Tailwind. */

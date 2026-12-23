@@ -1,0 +1,95 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.FormVariants">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Form states"
+        Intro="Style a form control depending on what it holds: whether it is required, valid, empty, read-only or open."
+        Supported="default:, indeterminate:, placeholder-shown:, optional:, required:, valid:, invalid:, in-range:, out-of-range:, read-only:, open: and visited: work on every utility. required: follows AutomationProperties.IsRequiredForForm, and invalid: the errors that data validation reports. optional: and valid: are for controls to fill in, such as a TextBox or a CheckBox. As in CSS, read-only: applies to everything that cannot be edited, so also to a Border.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="required:&lt;utility&gt;" AxamlStyle="AutomationProperties.IsRequiredForForm is set" />
+            <docs:UtilityReferenceRow ClassName="optional:&lt;utility&gt;" AxamlStyle="a control to fill in that is not required" />
+            <docs:UtilityReferenceRow ClassName="invalid:&lt;utility&gt;" AxamlStyle="DataValidationErrors.HasErrors" />
+            <docs:UtilityReferenceRow ClassName="valid:&lt;utility&gt;" AxamlStyle="a control to fill in without errors" />
+            <docs:UtilityReferenceRow ClassName="placeholder-shown:&lt;utility&gt;" AxamlStyle="no text yet, so PlaceholderText shows" />
+            <docs:UtilityReferenceRow ClassName="indeterminate:&lt;utility&gt;" AxamlStyle=":indeterminate" />
+            <docs:UtilityReferenceRow ClassName="read-only:&lt;utility&gt;" AxamlStyle="cannot be edited: IsReadOnly, disabled or not a text box" />
+            <docs:UtilityReferenceRow ClassName="in-range:&lt;utility&gt;" AxamlStyle="NumericUpDown.Value is inside Minimum and Maximum" />
+            <docs:UtilityReferenceRow ClassName="out-of-range:&lt;utility&gt;" AxamlStyle="NumericUpDown.Value is outside Minimum and Maximum" />
+            <docs:UtilityReferenceRow ClassName="default:&lt;utility&gt;" AxamlStyle="Button.IsDefault" />
+            <docs:UtilityReferenceRow ClassName="open:&lt;utility&gt;" AxamlStyle=":expanded, :open, :dropdownopen or :flyout-open" />
+            <docs:UtilityReferenceRow ClassName="visited:&lt;utility&gt;" AxamlStyle=":visited (HyperlinkButton)" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="user-valid: · user-invalid: · autofill: · inert: · target:" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Placeholder and required"
+            Summary="Type something in a box. The border turns green once the placeholder is gone, and the required box starts out red.">
+            <docs:DocsExample>
+                <StackPanel Spacing="12" Width="260">
+                    <TextBox
+                        docs:DocsCode.Show="True"
+                        AutomationProperties.IsRequiredForForm="True"
+                        PlaceholderText="Name (required)"
+                        tw:Tw.Class="border-2 border-emerald-500 placeholder-shown:border-slate-400 required:placeholder-shown:border-red-500" />
+                    <TextBox
+                        docs:DocsCode.Show="True"
+                        PlaceholderText="Phone (optional)"
+                        tw:Tw.Class="border-2 border-emerald-500 placeholder-shown:border-slate-400 required:placeholder-shown:border-red-500" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Out of range"
+            Summary="The box accepts any number, but turns red above 10.">
+            <docs:DocsExample>
+                <NumericUpDown
+                    docs:DocsCode.Show="True"
+                    ClipValueToMinMax="False"
+                    HorizontalAlignment="Left"
+                    Maximum="10"
+                    Minimum="0"
+                    Value="12"
+                    tw:Tw.Class="w-40 border-2 in-range:border-emerald-500 out-of-range:border-red-500" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Indeterminate and read-only"
+            Summary="Click the check box to go through its three states. The second text box cannot be edited.">
+            <docs:DocsExample>
+                <StackPanel Spacing="12" Width="260">
+                    <CheckBox
+                        docs:DocsCode.Show="True"
+                        Content="Select all"
+                        IsChecked="{x:Null}"
+                        IsThreeState="True"
+                        tw:Tw.Class="indeterminate:italic checked:font-bold" />
+                    <TextBox Text="Can be edited" tw:Tw.Class="read-only:opacity-60 read-only:italic" />
+                    <TextBox
+                        docs:DocsCode.Show="True"
+                        IsReadOnly="True"
+                        Text="Read-only"
+                        tw:Tw.Class="read-only:opacity-60 read-only:italic" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="Open"
+            Summary="Expand the panel. It is faded while closed.">
+            <docs:DocsExample>
+                <Expander
+                    docs:DocsCode.Show="True"
+                    Header="Details"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="w-72 opacity-60 open:opacity-100">
+                    <TextBlock Text="open: also works on a ComboBox." />
+                </Expander>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
