@@ -10,14 +10,14 @@
         Intro="Utilities for blurring what is behind an element. They map to a BlurEffect on Avalonia&apos;s Visual.BackdropEffect."
         Supported="backdrop-blur-xs to backdrop-blur-3xl and backdrop-blur-[&lt;px&gt;] use the same radii as blur-*. The backdrop is separate from Visual.Effect, so it combines with blur-* and drop-shadow-*. Give the element a translucent background, such as bg-black/30, so the backdrop shows through. Unlike CSS, Avalonia blurs the whole rectangle of the element: add overflow-hidden to a Border with rounded-* to clip the blur to its corners. The other backdrop filters have no Avalonia equivalent.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="backdrop-blur-xs" AxamlStyle="BlurEffect radius 4" />
-            <docs:UtilityReferenceRow ClassName="backdrop-blur-sm" AxamlStyle="radius 8" />
-            <docs:UtilityReferenceRow ClassName="backdrop-blur-md" AxamlStyle="radius 12" />
-            <docs:UtilityReferenceRow ClassName="backdrop-blur-lg" AxamlStyle="radius 16" />
-            <docs:UtilityReferenceRow ClassName="backdrop-blur-xl" AxamlStyle="radius 24" />
-            <docs:UtilityReferenceRow ClassName="backdrop-blur-2xl" AxamlStyle="radius 40" />
-            <docs:UtilityReferenceRow ClassName="backdrop-blur-3xl" AxamlStyle="radius 64" />
-            <docs:UtilityReferenceRow ClassName="backdrop-blur-none" AxamlStyle="radius 0" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-xs" AxamlStyle="BlurEffect, as strong as blur(4px)" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-sm" AxamlStyle="blur(8px)" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-md" AxamlStyle="blur(12px)" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-lg" AxamlStyle="blur(16px)" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-xl" AxamlStyle="blur(24px)" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-2xl" AxamlStyle="blur(40px)" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-3xl" AxamlStyle="blur(64px)" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-none" AxamlStyle="blur(0px)" />
             <docs:UtilityReferenceRow ClassName="backdrop-blur-[&lt;px&gt;]" AxamlStyle="arbitrary radius" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
