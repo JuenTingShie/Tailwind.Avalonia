@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file.
 
 - Breakpoints on every utility: `sm:`, `md:`, `lg:`, `xl:`, `2xl:`, `max-md:`, `min-[600px]:` and `max-[600px]:`. They follow the width of the window.
 - `focus-within:` and `enabled:` on every utility.
+- `group-*` and `peer-*` on every utility, for every state the element itself can use: `group-hover:text-white`, `peer-checked:block`. Mark the other element with `group` or `peer`, or with a name: `group/item` and `group-hover/item:underline`.
 - The important modifier: `p-4!` wins over every class without it, also over variants. `bg-sky-600!` on a button also hides the hover look of the theme.
 - Percentages for padding and margin: `p-[10%]`, `mt-[5%]`, `-mx-[10%]`. As in CSS, they are part of the width in the parent, also for the top and bottom.
 - Fractions, `full` and percentages for offsets in a `Canvas`: `left-1/2`, `top-full`, `inset-x-[10%]`, `-left-1/4`.

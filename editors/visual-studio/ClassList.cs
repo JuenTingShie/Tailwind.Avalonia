@@ -24,6 +24,11 @@ internal sealed class ClassList
     /// </summary>
     private static readonly Regex ArbitraryBreakpoint = new(@"\A(?:min|max)-\[[^\[\]]+\]\z", RegexOptions.CultureInvariant);
 
+    /// <summary>
+    /// The name of a group or peer, such as /item in group-hover/item.
+    /// </summary>
+    private static readonly Regex RelativeName = new(@"(?<=\A(?:group|peer)-[^/]+)/.+\z", RegexOptions.CultureInvariant);
+
     private readonly Suggestion[] _classes;
 
     /// <summary>
@@ -66,8 +71,9 @@ internal sealed class ClassList
 
         foreach (var name in usedVariants)
         {
+            var listed = RelativeName.Replace(name, string.Empty);
             var isArbitrary = ArbitraryBreakpoint.IsMatch(name);
-            var index = isArbitrary ? -1 : Array.FindIndex(_variants, variant => variant.Key == name);
+            var index = isArbitrary ? -1 : Array.FindIndex(_variants, variant => variant.Key == listed);
 
             // Nothing works after an unknown variant, and a variant like placeholder: comes last.
             if ((index < 0 && !isArbitrary) || prefixes is not null)

@@ -1,6 +1,30 @@
 {
 "tailwind": "4.3.5",
 "variants": [
+["group-first"],
+["group-last"],
+["group-odd"],
+["group-even"],
+["group-checked"],
+["group-focus-within"],
+["group-hover"],
+["group-focus"],
+["group-focus-visible"],
+["group-active"],
+["group-enabled"],
+["group-disabled"],
+["peer-first"],
+["peer-last"],
+["peer-odd"],
+["peer-even"],
+["peer-checked"],
+["peer-focus-within"],
+["peer-hover"],
+["peer-focus"],
+["peer-focus-visible"],
+["peer-active"],
+["peer-enabled"],
+["peer-disabled"],
 ["selection", ["bg-", "text-"]],
 ["placeholder", ["text-"]],
 ["first"],
@@ -16599,6 +16623,8 @@
 ["z-30", "ZIndex=30"],
 ["z-40", "ZIndex=40"],
 ["z-50", "ZIndex=50"],
-["z-auto", "ZIndex=0"]
+["z-auto", "ZIndex=0"],
+["group", ""],
+["peer", ""]
 ]
 }

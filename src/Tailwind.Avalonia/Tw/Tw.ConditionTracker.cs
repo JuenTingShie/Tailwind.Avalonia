@@ -28,6 +28,13 @@ public partial class Tw
         private readonly bool _watchesTheme;
         private readonly bool _watchesWidth;
         private readonly ElementWatcher? _own;
+
+        /// <summary>
+        /// The variants that look at another element, by what they look for.
+        /// </summary>
+        private readonly ILookup<(ConditionKind Kind, string Marker), ElementCondition> _relations;
+        private readonly List<Relative> _relatives = [];
+        private IChildIndexProvider? _siblings;
         private StyledElement? _themeSource;
         private Application? _application;
         private TopLevel? _viewport;
@@ -58,6 +65,9 @@ public partial class Tw
             _changed = changed;
             _watchesTheme = needed.Any(static condition => condition.Kind == ConditionKind.Dark);
             _watchesWidth = needed.Any(static condition => condition.Kind is ConditionKind.MinWidth or ConditionKind.MaxWidth);
+            _relations = needed
+                .Where(static condition => condition.Kind is ConditionKind.Group or ConditionKind.Peer)
+                .ToLookup(static condition => (condition.Kind, condition.Marker), static condition => condition.State);
             var ownStates = needed
                 .Where(static condition => condition.Kind == ConditionKind.Element)
                 .Select(static condition => condition.State)
@@ -68,27 +78,45 @@ public partial class Tw
                 _own = new ElementWatcher(element, ownStates, Refresh);
             }
 
+            if ((_watchesTheme && setsTheme) || _relations.Count > 0)
+            {
+                element.PropertyChanged += OnPropertyChanged;
+            }
+
+            if (_watchesWidth || _relations.Count > 0)
+            {
+                element.AttachedToLogicalTree += OnAttachedToLogicalTree;
+                element.DetachedFromLogicalTree += OnDetachedFromLogicalTree;
+            }
+
             if (_watchesTheme)
             {
-                if (setsTheme)
-                {
-                    element.PropertyChanged += OnPropertyChanged;
-                }
-
                 WatchTheme();
             }
 
             if (_watchesWidth)
             {
-                element.AttachedToLogicalTree += OnAttachedToLogicalTree;
-                element.DetachedFromLogicalTree += OnDetachedFromLogicalTree;
                 WatchViewport();
             }
+
+            WatchSiblings();
+            FindRelatives();
 
             Active = Evaluate();
         }
 
+        /// <summary>
+        /// A group or peer of the element. The marker is the class that makes it one.
+        /// </summary>
+        private readonly record struct Relative(ConditionKind Kind, string Marker, StyledElement Element, ElementWatcher Watcher);
+
         public IReadOnlySet<Condition> Active { get; private set; }
+
+        public void RefreshRelatives()
+        {
+            FindRelatives();
+            Refresh();
+        }
 
         public void Dispose()
         {
@@ -96,6 +124,9 @@ public partial class Tw
             _element.PropertyChanged -= OnPropertyChanged;
             _element.AttachedToLogicalTree -= OnAttachedToLogicalTree;
             _element.DetachedFromLogicalTree -= OnDetachedFromLogicalTree;
+            _siblings?.ChildIndexChanged -= OnChildIndexChanged;
+            _relatives.ForEach(static relative => relative.Watcher.Dispose());
+            _relatives.Clear();
             ForgetTheme();
             ForgetViewport();
         }
@@ -108,21 +139,92 @@ public partial class Tw
         {
             if (e.Property == StyledElement.ParentProperty)
             {
-                WatchTheme();
-                Refresh();
+                if (_watchesTheme)
+                {
+                    WatchTheme();
+                }
+
+                WatchSiblings();
+                RefreshRelatives();
             }
+        }
+
+        private void OnChildIndexChanged(object? sender, ChildIndexChangedEventArgs e) => RefreshRelatives();
+
+        private void WatchSiblings()
+        {
+            _siblings?.ChildIndexChanged -= OnChildIndexChanged;
+
+            _siblings = _relations.Any(static relation => relation.Key.Kind == ConditionKind.Peer)
+                ? _element.Parent as IChildIndexProvider
+                : null;
+
+            _siblings?.ChildIndexChanged += OnChildIndexChanged;
+        }
+
+        private void FindRelatives()
+        {
+            if (_relations.Count == 0)
+            {
+                return;
+            }
+
+            var found = _relations
+                .SelectMany(relation => (relation.Key.Kind == ConditionKind.Group ? Ancestors() : EarlierSiblings(relation.Key.Marker))
+                    .Where(other => HasMarker(other, relation.Key.Marker))
+                    .Select(other => (relation.Key.Kind, relation.Key.Marker, Element: other)))
+                .ToArray();
+
+            if (found.SequenceEqual(_relatives.Select(static relative => (relative.Kind, relative.Marker, relative.Element))))
+            {
+                return;
+            }
+
+            _relatives.ForEach(static relative => relative.Watcher.Dispose());
+            _relatives.Clear();
+            _relatives.AddRange(found.Select(other => new Relative(
+                other.Kind, other.Marker, other.Element, new ElementWatcher(other.Element, _relations[(other.Kind, other.Marker)], Refresh))));
+        }
+
+        private IEnumerable<StyledElement> Ancestors()
+        {
+            for (var ancestor = _element.Parent; ancestor is not null; ancestor = ancestor.Parent)
+            {
+                yield return ancestor;
+            }
+        }
+
+        private IEnumerable<StyledElement> EarlierSiblings(string marker)
+        {
+            var ownIndex = _siblings?.GetChildIndex(_element) ?? -1;
+
+            // The logical children of a virtualizing list are not in the order of its items.
+            return ownIndex <= 0
+                ? []
+                : ((ILogical)_element.Parent!).LogicalChildren
+                    .OfType<StyledElement>()
+                    .Where(sibling => HasMarker(sibling, marker) && sibling is ILogical logical &&
+                        _siblings!.GetChildIndex(logical) is >= 0 and var index && index < ownIndex);
         }
 
         // This comes before the element is in the visual tree, where transitions start to run. An element that enters a
         // wide window must not animate there from its narrow look.
         private void OnAttachedToLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e)
         {
-            WatchViewport();
-            Refresh();
+            if (_watchesWidth)
+            {
+                WatchViewport();
+            }
+
+            RefreshRelatives();
         }
 
-        // The window can outlive the element.
-        private void OnDetachedFromLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e) => ForgetViewport();
+        // The window and the groups can outlive the element, which has left them by now.
+        private void OnDetachedFromLogicalTree(object? sender, LogicalTreeAttachmentEventArgs e)
+        {
+            ForgetViewport();
+            RefreshRelatives();
+        }
 
         // A popup is a top level of its own that is as large as its content; the window it belongs to is the viewport.
         private void WatchViewport()
@@ -214,6 +316,8 @@ public partial class Tw
 
         private bool Holds(Condition condition) => condition.Kind switch
         {
+            ConditionKind.Group or ConditionKind.Peer => _relatives.Exists(relative =>
+                relative.Kind == condition.Kind && relative.Marker == condition.Marker && relative.Watcher.Holds(condition.State)),
             ConditionKind.MaxWidth => _viewportWidth < condition.Width,
             ConditionKind.MinWidth => _viewportWidth >= condition.Width,
             ConditionKind.Dark => IsDark(),

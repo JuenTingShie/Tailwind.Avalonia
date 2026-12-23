@@ -24,8 +24,12 @@ export interface Suggestion {
 /** Breakpoints of any width, such as min-[600px]. They work with every class. */
 const arbitraryBreakpoint = /^(?:min|max)-\[[^[\]]+\]$/;
 
+/** The name of a group or peer, such as /item in group-hover/item. */
+const relativeName = /(?<=^(?:group|peer)-[^/]+)\/.+$/;
+
 function findVariant(list: ClassList, name: string): VariantEntry | undefined {
-  return arbitraryBreakpoint.test(name) ? [name] : list.variants.find(([known]) => known === name);
+  const listed = name.replace(relativeName, '');
+  return arbitraryBreakpoint.test(name) ? [name] : list.variants.find(([known]) => known === listed);
 }
 
 /** The classes and variants that can stand at the caret, in the order of Tailwind. */
