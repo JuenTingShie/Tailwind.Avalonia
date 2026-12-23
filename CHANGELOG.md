@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Breaking
+
+- Variants now apply in Tailwind v4.3's order: first, last, odd, even, checked, hover, focus, focus-visible, active, disabled. When both states hold, `active:` now wins over `focus:` and `focus-visible:`, and `hover:` wins over `checked:`.
+
+### Added
+
+- Every utility accepts the state and structural variants, not only colors and opacity: `hover:shadow-lg`, `hover:underline`, `focus:ring-2`, `hover:scale-105`, `disabled:hidden`, `hover:grid-cols-3`, `hover:animate-spin`. See Variants in the README for the limits.
+- A variant adds to the base classes (`p-4 hover:pt-8`, `shadow-md hover:ring-2`, `rotate-45 hover:scale-105`), and variants whose states hold together all apply.
+- Stacked variants: `hover:focus:bg-sky-500`, `checked:hover:font-bold`, `hover:placeholder:text-red-500`.
+- `focus:border-<number>`, `focus:rounded-*` and similar reach the template parts that FluentTheme styles itself, such as the border of a focused `TextBox`.
+
+### Changed
+
+- Variants no longer add Avalonia Styles to the element.
+- Removing `grid-cols-*` / `grid-rows-*` restores the definitions the `Grid` had before instead of leaving it empty.
+- Numeric classes of the same kind replace each other (`tabular-nums proportional-nums`), as in Tailwind; the last one wins.
+
 ## 12.0.0-preview.1 — 2026-12-23
 
 The first public release. From this version on, the major version follows Avalonia: 12.x supports Avalonia 12. The versions listed below it were never published.

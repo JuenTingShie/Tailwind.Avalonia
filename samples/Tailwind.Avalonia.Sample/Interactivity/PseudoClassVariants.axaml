@@ -7,8 +7,8 @@
     <docs:DocsPage
         Section="Interactivity"
         Title="Pseudo-class variants"
-        Intro="Prefix a color or opacity utility with hover:, active:, or focus: to apply it only while the control is in that state. Variants compile down to real Avalonia :pointerover, :pressed, and :focus styles, not manual event handlers."
-        Supported="hover:, active:, and focus: work on the bg-*, text-*, and border-* color utilities and on opacity-*. They map to Avalonia's :pointerover, :pressed, and :focus pseudo-classes. No other utility family accepts a variant prefix yet; a variant on an unsupported utility such as hover:p-4 logs the usual unrecognized-token warning.">
+        Intro="Prefix any utility with hover:, active:, or focus: to apply it only while the control is in that state."
+        Supported="hover:, active:, and focus: work on every utility and follow Avalonia's :pointerover, :pressed, and :focus pseudo-classes. A variant adds to the base classes: p-4 hover:pt-8 changes only the top edge, and shadow-md hover:ring-2 shows both shadows.">
 
         <docs:DocsSection
             Heading="hover:"
@@ -71,8 +71,8 @@
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Stacking multiple variants"
-            Summary="A control can take more than one variant token at once. Hover the button, then also press it: active:bg-green-500 wins over hover:bg-red-500 while both states are active, because Pressed is declared after Hover and its style is added later.">
+            Heading="Several variants at once"
+            Summary="A control can take more than one variant token at once. Hover the button, then also press it: active:bg-green-500 wins over hover:bg-red-500 while both states are active, because Tailwind orders active: after hover:.">
             <docs:DocsExample>
                 <StackPanel
                     Spacing="14">
@@ -91,16 +91,45 @@
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Unsupported utilities"
-            Summary="Variant prefixes only recognize bg-*, text-*, border-*, and opacity-* remainders. A token like hover:p-4 is not silently dropped - it logs the same unrecognized-utility warning as any other unknown token, citing the full variant-prefixed token.">
-            <docs:DocsNote
-                Classes="gap muted"
-                Title="Not implemented"
-                Body="Spacing, sizing, and font-size utilities do not accept hover:, active:, or focus: prefixes yet.">
-                <TextBlock
-                    Classes="docs-tableClass"
-                    Text="hover:p-4 · hover:w-24 · focus:text-sm" />
-            </docs:DocsNote>
+            Heading="Any utility"
+            Summary="Layout, typography, effects and transforms take variants too, and combine with the base classes and with transition.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="28"
+                    Margin="8">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="transition duration-300 bg-white rounded-lg shadow-md p-4 hover:shadow-xl hover:ring-2 hover:ring-sky-500 hover:scale-105 hover:rounded-3xl">
+                        <TextBlock
+                            tw:Tw.Class="text-slate-700"
+                            Text="hover:shadow-xl hover:ring-2 hover:scale-105" />
+                    </Border>
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="text-sky-400 hover:underline hover:font-bold hover:italic"
+                        Text="hover:underline hover:font-bold hover:italic" />
+                    <TextBox
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="w-80 border border-slate-600 focus:border-4 focus:border-sky-400 focus:rounded-xl"
+                        Text="focus:border-4 focus:rounded-xl" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Limits"
+            Summary="Where a variant cannot change what you see.">
+            <StackPanel Spacing="12">
+                <docs:DocsNote
+                    Title="A value set in XAML wins"
+                    Body="A variant does not override a value or binding set on the element itself. With Width=&quot;100&quot;, hover:w-40 has no effect; use w-25 hover:w-40 instead." />
+                <docs:DocsNote
+                    Title="Theme template parts"
+                    Body="Themes draw some states on parts inside the control. Variants reach PART_ContentPresenter and PART_BorderElement, which covers buttons, list items and text boxes, but not parts with other names, such as the box of a CheckBox." />
+            </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

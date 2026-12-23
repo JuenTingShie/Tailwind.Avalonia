@@ -22,7 +22,7 @@
             <docs:UtilityReferenceRow ClassName="font-[&lt;weight&gt;]" AxamlStyle="&lt;TextBlock FontWeight=&quot;&lt;1-1000&gt;&quot; /&gt;" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="font-(weight:&lt;custom-property&gt;) · hover:font-bold (font families: see Typography > Font family)" />
+            <docs:DocsGap Text="font-(weight:&lt;custom-property&gt;) (font families: see Typography > Font family)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

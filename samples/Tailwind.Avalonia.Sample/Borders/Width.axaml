@@ -8,7 +8,7 @@
         Section="Borders"
         Title="Width"
         Intro="Utilities for controlling the width of an element's border. border-* folds a bare 1px default, non-negative integer values, physical sides, axis, logical inline/block edges, and bracket arbitrary values into Avalonia's BorderThickness."
-        Supported="border and border-&lt;number&gt; set BorderThickness on all sides; physical sides (border-t/r/b/l-*), axes (border-x/y-*), and logical inline/block edges (border-s/e-*, border-bs/be-*) target one or two sides, and bracket arbitrary values like border-[3px] take a direct value. divide-*, custom properties, and responsive or hover/focus border-width variants are still out of scope; border-color variants like focus:border-sky-400 remain supported."
+        Supported="border and border-&lt;number&gt; set BorderThickness on all sides; physical sides (border-t/r/b/l-*), axes (border-x/y-*), and logical inline/block edges (border-s/e-*, border-bs/be-*) target one or two sides, and bracket arbitrary values like border-[3px] take a direct value. divide-*, custom properties, and responsive variants are still out of scope."
         GapsBody="These Tailwind border-width rows remain outside the current parser surface.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="border" AxamlStyle="&lt;Border BorderThickness=&quot;1&quot; /&gt;" />
@@ -47,7 +47,7 @@
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="divide-x-* · divide-y-* · divide-x-reverse · divide-y-reverse (between children)" />
-            <docs:DocsGap Text="border-(length:&lt;custom-property&gt;) · md:border-t-4 (responsive) · hover:border-&lt;number&gt; · focus:border-&lt;number&gt; (width variants only; color variants work)" />
+            <docs:DocsGap Text="border-(length:&lt;custom-property&gt;) · md:border-t-4 (responsive)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

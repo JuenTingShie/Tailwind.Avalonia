@@ -22,7 +22,7 @@
             <docs:UtilityReferenceRow ClassName="decoration-auto / underline-offset-auto" AxamlStyle="font recommended metrics" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="decoration-double / wavy · hover:underline" />
+            <docs:DocsGap Text="decoration-double / wavy" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
