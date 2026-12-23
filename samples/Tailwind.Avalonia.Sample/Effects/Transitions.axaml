@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Transitions"
         Intro="Utilities for animating a property change instead of applying it instantly. They create Avalonia Transitions for the element."
-        Supported="transition, transition-all, transition-colors, transition-opacity, transition-transform and transition-shadow choose what is animated. Colors covers Background, Foreground and BorderBrush, opacity covers Opacity, transform covers RenderTransform and shadow covers BoxShadow. duration-&lt;ms&gt; (or duration-[0.5s]) sets the length, 150ms by default, delay-&lt;ms&gt; delays the start, and ease-linear, ease-in, ease-out and ease-in-out set the easing, with ease-in-out as the default. transition-none removes them. Timing classes only matter together with a transition-* class. A transition animates whatever changes the value, for example a hover: variant or code that sets the property later, and it uses the property of the element&#x27;s own type, so the utilities apply to elements that have those properties. Removing the classes clears the transitions. Avalonia&#x27;s animation system is the same on every target. Hover over each button to see the difference.">
+        Supported="transition, transition-all, transition-colors, transition-opacity, transition-transform and transition-shadow choose what is animated. Colors covers Background, Foreground and BorderBrush, opacity covers Opacity, transform covers RenderTransform and shadow covers BoxShadow. duration-&lt;ms&gt; (or duration-[0.5s]) sets the length, 150ms by default, delay-&lt;ms&gt; delays the start, and ease-linear, ease-in, ease-out and ease-in-out set the easing, with ease-in-out as the default. ease-[&lt;value&gt;] takes cubic-bezier(), steps() and the CSS keywords, whose curves differ a little from the Tailwind classes with the same names. transition-none removes them. Timing classes only matter together with a transition-* class. A transition animates whatever changes the value, for example a hover: variant or code that sets the property later, and it uses the property of the element&#x27;s own type, so the utilities apply to elements that have those properties. Removing the classes clears the transitions. Avalonia&#x27;s animation system is the same on every target. Hover over each button to see the difference.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="transition / transition-all" AxamlStyle="colors, opacity, transform and shadow" />
             <docs:UtilityReferenceRow ClassName="transition-colors" AxamlStyle="Background, Foreground, BorderBrush" />
@@ -19,9 +19,11 @@
             <docs:UtilityReferenceRow ClassName="duration-&lt;ms&gt;" AxamlStyle="length, default 150ms" />
             <docs:UtilityReferenceRow ClassName="delay-&lt;ms&gt;" AxamlStyle="start delay" />
             <docs:UtilityReferenceRow ClassName="ease-linear / in / out / in-out" AxamlStyle="easing" />
+            <docs:UtilityReferenceRow ClassName="ease-[cubic-bezier(0.95,0.05,0.795,0.035)]" AxamlStyle="SplineEasing" />
+            <docs:UtilityReferenceRow ClassName="ease-[steps(4)]" AxamlStyle="easing in steps; also start, end and jump-*" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="transition-[&lt;property&gt;] · transition-behavior · ease-[cubic-bezier(...)] · duration-initial · motion-safe: / motion-reduce:" />
+            <docs:DocsGap Text="transition-[&lt;property&gt;] · transition-behavior · ease-[linear(0,0.5,1)] · duration-initial · motion-safe: / motion-reduce:" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -51,6 +53,14 @@
                         docs:DocsCode.Show="True"
                         Content="transition delay-200 duration-500"
                         tw:Tw.Class="transition delay-200 duration-500 bg-amber-600 text-white hover:bg-amber-800" />
+                    <Button
+                        docs:DocsCode.Show="True"
+                        Content="ease-[cubic-bezier(0.68,-0.6,0.32,1.6)]"
+                        tw:Tw.Class="transition-transform duration-500 ease-[cubic-bezier(0.68,-0.6,0.32,1.6)] bg-sky-600 text-white hover:translate-x-10" />
+                    <Button
+                        docs:DocsCode.Show="True"
+                        Content="ease-[steps(4)]"
+                        tw:Tw.Class="transition-transform duration-500 ease-[steps(4)] bg-sky-600 text-white hover:translate-x-10" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
