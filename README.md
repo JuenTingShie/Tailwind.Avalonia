@@ -67,196 +67,202 @@ Classes that are not recognized, or that the control has no matching property fo
 
 ## Utility coverage
 
-Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's utility sections. Checked = implemented in this library. The Notes column says how a utility maps to Avalonia and which platforms it works on (every implemented utility is built on core Avalonia properties, so desktop, Browser and mobile targets are all supported), or why a utility is not implemented: *No Avalonia equivalent* means the concept does not exist in Avalonia, *Not applicable* means it belongs to web-only layout, and *Not implemented* marks utilities that could be added later, at least in part. No utility accepts the custom-property form (`bg-(--my-color)`).
+Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's utility sections. ✅ = implemented, ➖ = only a small part is implemented, blank = not implemented. Every implemented utility is built on core Avalonia properties, so desktop, Browser and mobile targets are all supported. The Notes column says how a utility maps to Avalonia and what is missing:
+
+- **Not yet:** Avalonia can do this, at least in part, but the library does not implement it. These can be added later.
+- **No equivalent:** Avalonia has nothing that matches, so a class has nothing to map to.
+- Not applicable: it belongs to web-only layout.
+
+The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 
 ### Layout
 
-| Utility                     | Implemented | Notes                                                                                                                                     |
-| --------------------------- | :---------: | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| aspect-ratio                |             | No Avalonia equivalent (no intrinsic-ratio layout property)                                                                               |
-| columns                     |             | No Avalonia equivalent (no CSS multi-column layout)                                                                                       |
-| break-after                 |             | No Avalonia equivalent (no fragmentation)                                                                                                 |
-| break-before                |             | No Avalonia equivalent (no fragmentation)                                                                                                 |
-| break-inside                |             | No Avalonia equivalent (no fragmentation)                                                                                                 |
-| box-decoration-break        |             | No Avalonia equivalent (no fragmentation)                                                                                                 |
-| box-sizing                  |             | Not applicable: Avalonia's layout model has no box-sizing switch                                                                          |
-| display                     |     ✅      | `block` and `hidden` only (IsVisible); for flex, grid or inline layouts choose a panel                                                    |
-| float                       |             | No Avalonia equivalent                                                                                                                    |
-| clear                       |             | No Avalonia equivalent                                                                                                                    |
-| isolation                   |             | Not applicable: no stacking contexts beyond ZIndex                                                                                        |
-| object-fit                  |     ✅      | Image.Stretch                                                                                                                             |
-| object-position             |     ➖      | Partial: Image only; crop window moves, fitted bitmap uses H/V alignment (% snaps to 0/50/100%); no lengths                               |
-| overflow                    |     ✅      | ClipToBounds and ScrollViewer scroll bars; `overflow-auto` / `overflow-scroll` only per axis (`overflow-x-auto`); no `overflow-x-visible` |
-| overscroll-behavior         |     ✅      | ScrollViewer.IsScrollChainingEnabled; both axes together (no `overscroll-x-*` / `overscroll-y-*`)                                         |
-| position                    |     ➖      | Partial: top/right/bottom/left position Canvas children; relative/absolute/fixed/sticky have no equivalent                                |
-| top / right / bottom / left |     ✅      | Canvas children only; also `inset-*`, `inset-x-*`, `inset-y-*`; no fractions, `full`, `auto` or logical sides (`inset-s-*`, `inset-bs-*`) |
-| visibility                  |     ✅      | invisible = Opacity 0 + IsHitTestVisible false (keeps layout); visible undoes it; no collapse                                             |
-| z-index                     |     ✅      | `z-<n>`, `-z-<n>`, `z-[<n>]`, `z-auto`                                                                                                    |
+| Utility                     | Implemented | Notes                                                                                                                                                                                  |
+| --------------------------- | :---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| aspect-ratio                |             | **No equivalent:** no intrinsic-ratio layout property                                                                                                                                  |
+| columns                     |             | **No equivalent:** no CSS multi-column layout                                                                                                                                          |
+| break-after                 |             | **No equivalent:** no fragmentation                                                                                                                                                    |
+| break-before                |             | **No equivalent:** no fragmentation                                                                                                                                                    |
+| break-inside                |             | **No equivalent:** no fragmentation                                                                                                                                                    |
+| box-decoration-break        |             | **No equivalent:** no fragmentation                                                                                                                                                    |
+| box-sizing                  |             | Not applicable: Avalonia's layout model has no box-sizing switch                                                                                                                       |
+| display                     |     ✅      | `block` and `hidden` only (IsVisible). **No equivalent:** `flex`, `grid`, `inline` and other layout modes; choose a panel instead                                                      |
+| float                       |             | **No equivalent**                                                                                                                                                                      |
+| clear                       |             | **No equivalent**                                                                                                                                                                      |
+| isolation                   |             | Not applicable: no stacking contexts beyond ZIndex                                                                                                                                     |
+| object-fit                  |     ✅      | Image.Stretch                                                                                                                                                                          |
+| object-position             |     ➖      | Image only; the crop window moves, a fitted bitmap uses H/V alignment (% snaps to 0/50/100%). **Not yet:** lengths (`object-[10px_20px]`)                                              |
+| overflow                    |     ✅      | ClipToBounds and ScrollViewer scroll bars per axis (`overflow-x-auto`). **Not yet:** `overflow-auto`, `overflow-scroll`. **No equivalent:** `overflow-x-visible`, `overflow-y-visible` |
+| overscroll-behavior         |     ✅      | ScrollViewer.IsScrollChainingEnabled. **No equivalent:** a single axis (`overscroll-x-*`, `overscroll-y-*`)                                                                            |
+| position                    |     ➖      | `top` / `right` / `bottom` / `left` position Canvas children. **No equivalent:** `static`, `relative`, `absolute`, `fixed`, `sticky`                                                   |
+| top / right / bottom / left |     ✅      | Canvas children only; also `inset-*`, `inset-x-*`, `inset-y-*`. **Not yet:** `auto`, logical sides (`inset-s-*`, `inset-bs-*`), and fractions and `full`, which need size tracking     |
+| visibility                  |     ✅      | `invisible` = Opacity 0 + IsHitTestVisible false (keeps layout); `visible` undoes it. **Not yet:** `collapse`                                                                          |
+| z-index                     |     ✅      | `z-<n>`, `-z-<n>`, `z-[<n>]`, `z-auto`                                                                                                                                                 |
 
 ### Flexbox & Grid
 
-| Utility               | Implemented | Notes                                                                                                                 |
-| --------------------- | :---------: | --------------------------------------------------------------------------------------------------------------------- |
-| flex-basis            |     ✅      | FlexPanel children (Flex.Basis); a percentage needs a bounded main axis                                               |
-| flex-direction        |     ✅      | StackPanel / WrapPanel orientation; FlexPanel also supports the -reverse forms                                        |
-| flex-wrap             |     ✅      | FlexPanel only (WrapPanel always wraps); an exactly full line also wraps                                              |
-| flex                  |     ✅      | FlexPanel children; `flex-<n>` needs a bounded main axis                                                              |
-| flex-grow             |     ✅      | FlexPanel children (Flex.Grow)                                                                                        |
-| flex-shrink           |     ✅      | FlexPanel children (Flex.Shrink)                                                                                      |
-| order                 |     ✅      | FlexPanel children (Flex.Order)                                                                                       |
-| grid-template-columns |     ✅      | `grid-cols-<n>` equal tracks only; no `grid-cols-none`, `grid-cols-subgrid` or `grid-cols-[<value>]`                  |
-| grid-column           |     ✅      | `col-span-<n>`, `col-span-full`, `col-start-<n>`; no `col-end-*`, `col-auto`, `col-<n>`, negative or arbitrary values |
-| grid-template-rows    |     ✅      | `grid-rows-<n>` equal tracks only; no `grid-rows-none`, `grid-rows-subgrid` or `grid-rows-[<value>]`                  |
-| grid-row              |     ✅      | `row-span-<n>`, `row-span-full`, `row-start-<n>`; no `row-end-*`, `row-auto`, `row-<n>`, negative or arbitrary values |
-| grid-auto-flow        |             | No Avalonia equivalent (Grid has no implicit tracks)                                                                  |
-| grid-auto-columns     |             | No Avalonia equivalent (Grid has no implicit tracks)                                                                  |
-| grid-auto-rows        |             | No Avalonia equivalent (Grid has no implicit tracks)                                                                  |
-| gap                   |     ✅      | StackPanel, WrapPanel, Grid and FlexPanel spacing                                                                     |
-| justify-content       |     ➖      | Partial: FlexPanel only; no baseline or -safe values                                                                  |
-| justify-items         |             | No Avalonia equivalent; use justify-self-* on the children                                                            |
-| justify-self          |     ✅      | HorizontalAlignment; no effect inside a FlexPanel, as in CSS; no `auto` or `-safe` values                             |
-| align-content         |     ➖      | Partial: FlexPanel only; no baseline                                                                                  |
-| align-items           |     ➖      | Partial: FlexPanel only; no baseline or -safe values                                                                  |
-| align-self            |     ✅      | VerticalAlignment; Flex.AlignSelf inside a FlexPanel; no `auto`, `baseline` or `-safe` values                         |
-| place-content         |     ➖      | Partial: FlexPanel only; no baseline or -safe values                                                                  |
-| place-items           |             | No Avalonia equivalent; use place-self-* on the children                                                              |
-| place-self            |     ✅      | Both alignment properties; Flex.AlignSelf inside a FlexPanel; no `auto` or `-safe` values                             |
+| Utility               | Implemented | Notes                                                                                                                                                                                        |
+| --------------------- | :---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| flex-basis            |     ✅      | FlexPanel children (Flex.Basis); a percentage needs a bounded main axis                                                                                                                      |
+| flex-direction        |     ✅      | StackPanel / WrapPanel orientation; FlexPanel also supports the -reverse forms                                                                                                               |
+| flex-wrap             |     ✅      | FlexPanel only (WrapPanel always wraps); an exactly full line also wraps                                                                                                                     |
+| flex                  |     ✅      | FlexPanel children; `flex-<n>` needs a bounded main axis                                                                                                                                     |
+| flex-grow             |     ✅      | FlexPanel children (Flex.Grow)                                                                                                                                                               |
+| flex-shrink           |     ✅      | FlexPanel children (Flex.Shrink)                                                                                                                                                             |
+| order                 |     ✅      | FlexPanel children (Flex.Order)                                                                                                                                                              |
+| grid-template-columns |     ✅      | `grid-cols-<n>` equal tracks. **Not yet:** `grid-cols-none`, `grid-cols-[<value>]`. **No equivalent:** `grid-cols-subgrid`                                                                   |
+| grid-column           |     ✅      | `col-span-<n>`, `col-span-full`, `col-start-<n>`. **Not yet:** `col-end-*`, `col-<n>`, negative and arbitrary values. **No equivalent:** `col-auto` (Grid does not place children by itself) |
+| grid-template-rows    |     ✅      | `grid-rows-<n>` equal tracks. **Not yet:** `grid-rows-none`, `grid-rows-[<value>]`. **No equivalent:** `grid-rows-subgrid`                                                                   |
+| grid-row              |     ✅      | `row-span-<n>`, `row-span-full`, `row-start-<n>`. **Not yet:** `row-end-*`, `row-<n>`, negative and arbitrary values. **No equivalent:** `row-auto` (Grid does not place children by itself) |
+| grid-auto-flow        |             | **No equivalent:** Grid has no implicit tracks                                                                                                                                               |
+| grid-auto-columns     |             | **No equivalent:** Grid has no implicit tracks                                                                                                                                               |
+| grid-auto-rows        |             | **No equivalent:** Grid has no implicit tracks                                                                                                                                               |
+| gap                   |     ✅      | StackPanel, WrapPanel, Grid and FlexPanel spacing                                                                                                                                            |
+| justify-content       |     ➖      | FlexPanel only. **Not yet:** `justify-start` / `center` / `end` on WrapPanel (ItemsAlignment). **No equivalent:** `justify-baseline`, `-safe` values                                         |
+| justify-items         |             | **No equivalent:** use `justify-self-*` on the children                                                                                                                                      |
+| justify-self          |     ✅      | HorizontalAlignment; no effect inside a FlexPanel, as in CSS. **Not yet:** `justify-self-auto`. **No equivalent:** `-safe` values                                                            |
+| align-content         |     ➖      | FlexPanel only. **No equivalent:** `content-baseline`                                                                                                                                        |
+| align-items           |     ➖      | FlexPanel only. **No equivalent:** `items-baseline`, `-safe` values                                                                                                                          |
+| align-self            |     ✅      | VerticalAlignment; Flex.AlignSelf inside a FlexPanel. **Not yet:** `self-auto`. **No equivalent:** `self-baseline`, `-safe` values                                                           |
+| place-content         |     ➖      | FlexPanel only. **No equivalent:** `place-content-baseline`, `-safe` values                                                                                                                  |
+| place-items           |             | **No equivalent:** use `place-self-*` on the children                                                                                                                                        |
+| place-self            |     ✅      | Both alignment properties; Flex.AlignSelf inside a FlexPanel. **Not yet:** `place-self-auto`. **No equivalent:** `-safe` values                                                              |
 
 ### Spacing
 
-| Utility       | Implemented | Notes                                                                                              |
-| ------------- | :---------: | -------------------------------------------------------------------------------------------------- |
-| padding       |     ✅      | Any multiple of 0.25 on the 4px spacing scale and arbitrary lengths; no percentages                |
-| margin        |     ✅      | Same values as padding, also negative; no `m-auto` / `mx-auto` (use HorizontalAlignment)           |
-| space-between |     ✅      | space-x-* / space-y-* set panel spacing like gap-*; -space-* and space-*-reverse are not supported |
+| Utility       | Implemented | Notes                                                                                                                                                          |
+| ------------- | :---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| padding       |     ✅      | Any multiple of 0.25 on the 4px spacing scale and arbitrary lengths. **Not yet:** percentages, which need size tracking                                        |
+| margin        |     ✅      | Same values as padding, also negative. **Not yet:** `m-auto`, `mx-auto` (use HorizontalAlignment); percentages, which need size tracking                       |
+| space-between |     ✅      | `space-x-*` / `space-y-*` set panel spacing like `gap-*`. **Not yet:** negative values (`-space-x-*`). **No equivalent:** `space-x-reverse`, `space-y-reverse` |
 
 ### Sizing
 
-| Utility         | Implemented | Notes                                                                                                                                                                                        |
-| --------------- | :---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| width           |     ✅      | Numeric scale, arbitrary lengths, `auto` and `full`; no fractions, percentages, viewport sizes (`w-screen`, `w-dvw`), `min` / `max` / `fit` or named sizes (`w-md`)                          |
-| min-width       |     ✅      | Numeric scale and arbitrary lengths; no `auto`, `full`, fractions, percentages, viewport sizes (`min-w-screen`, `min-w-dvw`), `min` / `max` / `fit` or named sizes (`min-w-md`)              |
-| max-width       |     ✅      | Numeric scale, arbitrary lengths, `none` and `full`; no fractions, percentages, viewport sizes (`max-w-screen`, `max-w-dvw`), `min` / `max` / `fit`, named sizes (`max-w-md`) or `container` |
-| height          |     ✅      | Numeric scale, arbitrary lengths, `auto` and `full`; no fractions, percentages, viewport sizes (`h-screen`, `h-dvh`), `min` / `max` / `fit` or `lh`                                          |
-| min-height      |     ✅      | Numeric scale and arbitrary lengths; no `auto`, `full`, fractions, percentages, viewport sizes (`min-h-screen`, `min-h-dvh`), `min` / `max` / `fit` or `lh`                                  |
-| max-height      |     ✅      | Numeric scale, arbitrary lengths, `none` and `full`; no fractions, percentages, viewport sizes (`max-h-screen`, `max-h-dvh`), `min` / `max` / `fit` or `lh`                                  |
-| size            |     ✅      | Numeric scale, arbitrary lengths, `auto` and `full`; no fractions, percentages, viewport sizes (`size-dvw`) or `min` / `max` / `fit`                                                         |
-| inline-size     |     ✅      | Same values as width                                                                                                                                                                         |
-| min-inline-size |     ✅      | Same values as min-width                                                                                                                                                                     |
-| max-inline-size |     ✅      | Same values as max-width                                                                                                                                                                     |
-| block-size      |     ✅      | Same values as height                                                                                                                                                                        |
-| min-block-size  |     ✅      | Same values as min-height                                                                                                                                                                    |
-| max-block-size  |     ✅      | Same values as max-height                                                                                                                                                                    |
+| Utility         | Implemented | Notes                                                                                                                                                                                                                                                   |
+| --------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| width           |     ✅      | Numeric scale, arbitrary lengths, `auto` and `full`. **Not yet:** fractions, percentages and viewport sizes (`w-screen`), which need size tracking; `w-fit`; named sizes (`w-md`). **No equivalent:** `w-min`, `w-max`                                  |
+| min-width       |     ✅      | Numeric scale and arbitrary lengths. **Not yet:** `min-w-auto`, `min-w-full`; fractions, percentages and viewport sizes (`min-w-screen`), which need size tracking; named sizes (`min-w-md`). **No equivalent:** `min-w-min`, `min-w-max`, `min-w-fit`  |
+| max-width       |     ✅      | Numeric scale, arbitrary lengths, `none` and `full`. **Not yet:** fractions, percentages and viewport sizes (`max-w-screen`), which need size tracking; named sizes (`max-w-md`); `container`. **No equivalent:** `max-w-min`, `max-w-max`, `max-w-fit` |
+| height          |     ✅      | Numeric scale, arbitrary lengths, `auto` and `full`. **Not yet:** fractions, percentages and viewport sizes (`h-screen`), which need size tracking; `h-min`, `h-max`, `h-fit`; `h-lh`                                                                   |
+| min-height      |     ✅      | Numeric scale and arbitrary lengths. **Not yet:** `min-h-auto`, `min-h-full`; fractions, percentages and viewport sizes (`min-h-screen`), which need size tracking; `min-h-lh`. **No equivalent:** `min-h-min`, `min-h-max`, `min-h-fit`                |
+| max-height      |     ✅      | Numeric scale, arbitrary lengths, `none` and `full`. **Not yet:** fractions, percentages and viewport sizes (`max-h-screen`), which need size tracking; `max-h-lh`. **No equivalent:** `max-h-min`, `max-h-max`, `max-h-fit`                            |
+| size            |     ✅      | Numeric scale, arbitrary lengths, `auto` and `full`. **Not yet:** fractions, percentages and viewport sizes (`size-dvw`), which need size tracking; `size-fit`. **No equivalent:** `size-min`, `size-max`                                               |
+| inline-size     |     ✅      | Same values as width                                                                                                                                                                                                                                    |
+| min-inline-size |     ✅      | Same values as min-width                                                                                                                                                                                                                                |
+| max-inline-size |     ✅      | Same values as max-width                                                                                                                                                                                                                                |
+| block-size      |     ✅      | Same values as height                                                                                                                                                                                                                                   |
+| min-block-size  |     ✅      | Same values as min-height                                                                                                                                                                                                                               |
+| max-block-size  |     ✅      | Same values as max-height                                                                                                                                                                                                                               |
 
 ### Typography
 
-| Utility                   | Implemented | Notes                                                                                                                                           |
-| ------------------------- | :---------: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| font-family               |     ✅      | `font-sans` / `font-serif` / `font-mono` fallback stacks; no `font-[<value>]`                                                                   |
-| font-size                 |     ✅      | Scale (with each size's v4 line height) and arbitrary lengths; `text-<size>/<line-height>` sets both; no percentages                            |
-| font-smoothing            |             | Not implemented: the text rendering mode is not a public AvaloniaProperty in Avalonia 12                                                        |
-| font-style                |     ✅      | All platforms                                                                                                                                   |
-| font-weight               |     ✅      | Named weights and `font-[<1-1000>]`                                                                                                             |
-| font-stretch              |     ✅      | Named widths, no percentages (`font-stretch-50%`); visible only if the font provides the width variant                                          |
-| font-variant-numeric      |     ✅      | All platforms; visible only if the font provides the OpenType feature                                                                           |
-| font-feature-settings     |     ✅      | font-features-[tag,tag=0]; visible only if the font provides the feature                                                                        |
-| letter-spacing            |     ✅      | `tracking-<name>` and `tracking-[<value>]`; no negative form (`-tracking-[2px]`)                                                                |
-| line-clamp                |     ✅      | `line-clamp-<n>`, `line-clamp-[<n>]`, `line-clamp-none`                                                                                         |
-| line-height               |     ✅      | `leading-<n>` (spacing scale), `leading-none`, `leading-[<value>]` with a length (`[18px]`) or a multiple of the font size (`[1.5]`, `[1.2em]`) |
-| list-style-image          |             | No Avalonia equivalent (no list markers)                                                                                                        |
-| list-style-position       |             | No Avalonia equivalent (no list markers)                                                                                                        |
-| list-style-type           |             | No Avalonia equivalent (no list markers)                                                                                                        |
-| text-align                |     ✅      | All platforms                                                                                                                                   |
-| color                     |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`; no `text-current` or `text-inherit`                                                 |
-| text-decoration-line      |     ✅      | All platforms                                                                                                                                   |
-| text-decoration-color     |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`; no `decoration-current` or `decoration-inherit`                                     |
-| text-decoration-style     |     ✅      | `decoration-solid` / `dotted` / `dashed` only; `decoration-double` is not implemented yet; `decoration-wavy` has no Avalonia equivalent         |
-| text-decoration-thickness |     ✅      | `decoration-<number>`, `decoration-[<px>]`, `decoration-auto`, `decoration-from-font`                                                           |
-| text-underline-offset     |     ✅      | `underline-offset-<number>`, `underline-offset-[<px>]`, `underline-offset-auto`; no negative form (`-underline-offset-2`)                       |
-| text-transform            |             | No Avalonia equivalent                                                                                                                          |
-| text-overflow             |     ✅      | All platforms                                                                                                                                   |
-| text-wrap                 |     ✅      | text-wrap / text-nowrap / text-ellipsis / text-clip; text-balance and text-pretty are not supported                                             |
-| text-indent               |             | No Avalonia equivalent                                                                                                                          |
-| tab-size                  |             | No Avalonia equivalent                                                                                                                          |
-| vertical-align            |             | Not implemented: Inline.BaselineAlignment could cover it for inline text                                                                        |
-| white-space               |     ➖      | Partial: whitespace-nowrap / whitespace-normal only (see also text-wrap); pre-* are not supported                                               |
-| word-break                |             | No Avalonia equivalent (only TextWrapping)                                                                                                      |
-| overflow-wrap             |             | Not implemented: the TextWrapping modes could cover it                                                                                          |
-| hyphens                   |             | No Avalonia equivalent                                                                                                                          |
-| content                   |             | Not applicable: no generated content                                                                                                            |
+| Utility                   | Implemented | Notes                                                                                                                                                                                       |
+| ------------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| font-family               |     ✅      | `font-sans` / `font-serif` / `font-mono` fallback stacks. **Not yet:** `font-[<value>]`                                                                                                     |
+| font-size                 |     ✅      | Scale (with each size's v4 line height) and arbitrary lengths; `text-<size>/<line-height>` sets both. **Not yet:** percentages (`text-[120%]`)                                              |
+| font-smoothing            |             | **Not yet:** TextOptions.SetTextRenderingMode could set `antialiased` and `subpixel-antialiased`                                                                                            |
+| font-style                |     ✅      | All platforms                                                                                                                                                                               |
+| font-weight               |     ✅      | Named weights and `font-[<1-1000>]`                                                                                                                                                         |
+| font-stretch              |     ✅      | Named widths; visible only if the font provides the width variant. **Not yet:** percentages that match a named width (`font-stretch-50%`). **No equivalent:** other percentages             |
+| font-variant-numeric      |     ✅      | All platforms; visible only if the font provides the OpenType feature                                                                                                                       |
+| font-feature-settings     |     ✅      | font-features-[tag,tag=0]; visible only if the font provides the feature                                                                                                                    |
+| letter-spacing            |     ✅      | `tracking-<name>` and `tracking-[<value>]`. **Not yet:** the negative form (`-tracking-[2px]`)                                                                                              |
+| line-clamp                |     ✅      | `line-clamp-<n>`, `line-clamp-[<n>]`, `line-clamp-none`                                                                                                                                     |
+| line-height               |     ✅      | `leading-<n>` (spacing scale), `leading-none`, `leading-[<value>]` with a length (`[18px]`) or a multiple of the font size (`[1.5]`, `[1.2em]`)                                             |
+| list-style-image          |             | **No equivalent:** no list markers                                                                                                                                                          |
+| list-style-position       |             | **No equivalent:** no list markers                                                                                                                                                          |
+| list-style-type           |             | **No equivalent:** no list markers                                                                                                                                                          |
+| text-align                |     ✅      | All platforms                                                                                                                                                                               |
+| color                     |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`. **Not yet:** `text-current`, `text-inherit`                                                                                     |
+| text-decoration-line      |     ✅      | All platforms                                                                                                                                                                               |
+| text-decoration-color     |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`. **Not yet:** `decoration-current`, `decoration-inherit`                                                                         |
+| text-decoration-style     |     ✅      | `decoration-solid` / `dotted` / `dashed`. **Not yet:** `decoration-double` (two underlines). **No equivalent:** `decoration-wavy`                                                           |
+| text-decoration-thickness |     ✅      | `decoration-<number>`, `decoration-[<px>]`, `decoration-auto`, `decoration-from-font`                                                                                                       |
+| text-underline-offset     |     ✅      | `underline-offset-<number>`, `underline-offset-[<px>]`, `underline-offset-auto`. **Not yet:** the negative form (`-underline-offset-2`)                                                     |
+| text-transform            |             | **No equivalent**                                                                                                                                                                           |
+| text-overflow             |     ✅      | All platforms                                                                                                                                                                               |
+| text-wrap                 |     ✅      | `text-wrap` / `text-nowrap`. **No equivalent:** `text-balance`, `text-pretty`                                                                                                               |
+| text-indent               |             | **No equivalent:** TextBlock does not expose it                                                                                                                                             |
+| tab-size                  |             | **No equivalent:** TextBlock does not expose it                                                                                                                                             |
+| vertical-align            |             | **Not yet:** Inline.BaselineAlignment could cover it for inlines such as Run, but not for a TextBlock                                                                                       |
+| white-space               |     ➖      | `whitespace-nowrap` and `whitespace-normal` (see also text-wrap). **Not yet:** `whitespace-pre`, `whitespace-pre-wrap`. **No equivalent:** `whitespace-pre-line`, `whitespace-break-spaces` |
+| word-break                |             | **No equivalent:** TextWrapping cannot break all words or keep them whole                                                                                                                   |
+| overflow-wrap             |             | **Not yet:** TextWrapping.Wrap breaks long words and WrapWithOverflow lets them overflow                                                                                                    |
+| hyphens                   |             | **No equivalent**                                                                                                                                                                           |
+| content                   |             | Not applicable: no generated content                                                                                                                                                        |
 
 ### Backgrounds
 
-| Utility               | Implemented | Notes                                                                                                                                                                                                                 |
-| --------------------- | :---------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| background-attachment |             | No Avalonia equivalent                                                                                                                                                                                                |
-| background-clip       |             | Not implemented: BackgroundSizing could cover border and padding, and a gradient Foreground could approximate `bg-clip-text`; `bg-clip-content` has no equivalent                                                     |
-| background-color      |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`; no `bg-current` or `bg-inherit`                                                                                                                           |
-| background-image      |     ✅      | Gradients (`bg-linear-to-*` with `from-` / `via-` / `to-<color>`) and images (`bg-[url(avares://...)]`); no `bg-none`, angles, `bg-radial`, `bg-conic` or stop positions (`from-10%`); remote URLs are not downloaded |
-| background-origin     |             | Not implemented: BackgroundSizing could cover border and padding; `bg-origin-content` has no equivalent                                                                                                               |
-| background-position   |     ✅      | `bg-center` / `top` / `bottom` / `left` / `right` and corners via ImageBrush alignment; no `bg-position-[<value>]`                                                                                                    |
-| background-repeat     |     ✅      | bg-repeat / bg-no-repeat only (no repeat-x / -y / -round / -space)                                                                                                                                                    |
-| background-size       |     ✅      | `bg-cover` / `bg-contain` / `bg-auto` via ImageBrush.Stretch; no `bg-size-[<value>]`                                                                                                                                  |
+| Utility               | Implemented | Notes                                                                                                                                                                                                                                                                                                                     |
+| --------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| background-attachment |             | **No equivalent**                                                                                                                                                                                                                                                                                                         |
+| background-clip       |             | **Not yet:** BackgroundSizing could cover border and padding, and a gradient Foreground could approximate `bg-clip-text`. **No equivalent:** `bg-clip-content`                                                                                                                                                            |
+| background-color      |     ✅      | Palette and arbitrary colors with an optional `/<opacity>`. **Not yet:** `bg-current`, `bg-inherit`                                                                                                                                                                                                                       |
+| background-image      |     ✅      | Gradients (`bg-linear-to-*` with `from-` / `via-` / `to-<color>`) and images (`bg-[url(avares://...)]`); remote URLs are not downloaded. **Not yet:** `bg-none`, gradient angles, `bg-radial`, `bg-conic`, stop positions (`from-10%`), interpolation modes (`bg-linear-to-r/oklch`, which extra stops could approximate) |
+| background-origin     |             | **Not yet:** BackgroundSizing could cover border and padding. **No equivalent:** `bg-origin-content`                                                                                                                                                                                                                      |
+| background-position   |     ✅      | `bg-center` / `top` / `bottom` / `left` / `right` and corners via ImageBrush alignment. **Not yet:** `bg-position-[<value>]`                                                                                                                                                                                              |
+| background-repeat     |     ✅      | `bg-repeat` and `bg-no-repeat`. **No equivalent:** `bg-repeat-x`, `bg-repeat-y`, `bg-repeat-round`, `bg-repeat-space`                                                                                                                                                                                                     |
+| background-size       |     ✅      | `bg-cover` / `bg-contain` / `bg-auto` via ImageBrush.Stretch. **Not yet:** `bg-size-[<value>]`                                                                                                                                                                                                                            |
 
 ### Borders
 
-| Utility        | Implemented | Notes                                                                                                                   |
-| -------------- | :---------: | ----------------------------------------------------------------------------------------------------------------------- |
-| border-radius  |     ✅      | All, sides and corners; no logical sides or corners (`rounded-s-*`, `rounded-ss-*`) or percentages                      |
-| border-width   |     ✅      | All platforms                                                                                                           |
-| border-color   |     ✅      | Whole border only: no per-side colors (`border-t-<color>`, `border-x-<color>`); no `border-current` or `border-inherit` |
-| border-style   |             | Wontfix (#58): Avalonia borders are always solid                                                                        |
-| outline-width  |             | Not implemented: no outline primitive; ring-* covers the common use                                                     |
-| outline-color  |             | Not implemented: no outline primitive; ring-* covers the common use                                                     |
-| outline-style  |             | Not implemented: no outline primitive; ring-* covers the common use                                                     |
-| outline-offset |             | Not implemented: no outline primitive; ring-* covers the common use                                                     |
-| divide-width   |             | Not implemented: no between-children borders (add borders to the children instead)                                      |
-| divide-color   |             | Not implemented: no between-children borders (add borders to the children instead)                                      |
-| divide-style   |             | Not implemented: no between-children borders; borders are always solid                                                  |
+| Utility        | Implemented | Notes                                                                                                                                                        |
+| -------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| border-radius  |     ✅      | All, sides and corners. **Not yet:** logical sides and corners (`rounded-s-*`, `rounded-ss-*`); percentages, which need size tracking                        |
+| border-width   |     ✅      | All platforms                                                                                                                                                |
+| border-color   |     ✅      | Whole border. **Not yet:** `border-current`, `border-inherit`. **No equivalent:** per-side colors (`border-t-<color>`, `border-x-<color>`)                   |
+| border-style   |             | **No equivalent:** Avalonia borders are always solid (#58)                                                                                                   |
+| outline-width  |             | **Not yet:** a border in the AdornerLayer could cover it; `ring-*` covers the common use                                                                     |
+| outline-color  |             | **Not yet:** a border in the AdornerLayer could cover it; `ring-*` covers the common use                                                                     |
+| outline-style  |             | **Not yet:** a border in the AdornerLayer could cover `outline-solid` and `outline-none`. **No equivalent:** other styles; Avalonia borders are always solid |
+| outline-offset |             | **Not yet:** a border in the AdornerLayer could cover it; `ring-*` covers the common use                                                                     |
+| divide-width   |             | **Not yet:** could set borders on the children                                                                                                               |
+| divide-color   |             | **Not yet:** could set borders on the children                                                                                                               |
+| divide-style   |             | **No equivalent:** Avalonia borders are always solid                                                                                                         |
 
 ### Effects
 
-| Utility               | Implemented | Notes                                                                                                                                                                         |
-| --------------------- | :---------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| box-shadow            |     ✅      | `shadow-2xs` to `shadow-2xl` and `shadow-none`, as soft and as far offset as in CSS on every screen density; no `shadow-<color>`, `shadow-[<value>]` or `shadow-lg/<opacity>` |
-| inset-shadow          |     ✅      | `inset-shadow-2xs` to `inset-shadow-sm` and `inset-shadow-none`; no colors, `inset-shadow-[<value>]` or `/<opacity>`                                                          |
-| ring                  |     ✅      | `ring-<number>`, `ring-[<px>]`, `ring-<color>`; default color currentColor (v4); no `inset-ring-*`, `ring-current` or `ring-inherit`                                          |
-| text-shadow           |             | Not implemented: DropShadowEffect could approximate one shadow, but shares the Effect property with `blur-*` and `drop-shadow-*`                                              |
-| opacity               |     ✅      | `opacity-<0-100>` and `opacity-[<fraction or %>]`                                                                                                                             |
-| mix-blend-mode        |             | Not implemented: only Image has a BlendMode; other controls have no equivalent                                                                                                |
-| background-blend-mode |             | No Avalonia equivalent                                                                                                                                                        |
-| mask-clip             |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
-| mask-composite        |             | No Avalonia equivalent (an element has a single OpacityMask)                                                                                                                  |
-| mask-image            |             | Not implemented: Visual.OpacityMask could cover gradients; combining several masks has no equivalent                                                                          |
-| mask-mode             |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
-| mask-origin           |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
-| mask-position         |             | Not implemented: depends on mask-image                                                                                                                                        |
-| mask-repeat           |             | Not implemented: depends on mask-image                                                                                                                                        |
-| mask-size             |             | Not implemented: depends on mask-image                                                                                                                                        |
-| mask-type             |             | No Avalonia equivalent for CSS masks                                                                                                                                          |
+| Utility               | Implemented | Notes                                                                                                                                                                                 |
+| --------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| box-shadow            |     ✅      | `shadow-2xs` to `shadow-2xl` and `shadow-none`, as soft and as far offset as in CSS on every screen density. **Not yet:** `shadow-<color>`, `shadow-[<value>]`, `shadow-lg/<opacity>` |
+| inset-shadow          |     ✅      | `inset-shadow-2xs` to `inset-shadow-sm` and `inset-shadow-none`. **Not yet:** colors, `inset-shadow-[<value>]`, `/<opacity>`                                                          |
+| ring                  |     ✅      | `ring-<number>`, `ring-[<px>]`, `ring-<color>`; default color currentColor (v4). **Not yet:** `inset-ring-*`, `ring-current`, `ring-inherit`                                          |
+| text-shadow           |             | **Not yet:** DropShadowEffect could approximate one shadow, but shares the Effect property with `blur-*` and `drop-shadow-*`                                                          |
+| opacity               |     ✅      | `opacity-<0-100>` and `opacity-[<fraction or %>]`                                                                                                                                     |
+| mix-blend-mode        |             | **Not yet:** Image.BlendMode could cover images. **No equivalent:** other controls                                                                                                    |
+| background-blend-mode |             | **No equivalent**                                                                                                                                                                     |
+| mask-clip             |             | **No equivalent**                                                                                                                                                                     |
+| mask-composite        |             | **No equivalent:** an element has a single OpacityMask                                                                                                                                |
+| mask-image            |             | **Not yet:** Visual.OpacityMask accepts gradients and images. **No equivalent:** several masks on one element                                                                         |
+| mask-mode             |             | **No equivalent**                                                                                                                                                                     |
+| mask-origin           |             | **No equivalent**                                                                                                                                                                     |
+| mask-position         |             | **Not yet:** the DestinationRect of an ImageBrush mask could cover it                                                                                                                 |
+| mask-repeat           |             | **Not yet:** the TileMode of an ImageBrush mask could cover `mask-repeat` and `mask-no-repeat`. **No equivalent:** one axis, round and space                                          |
+| mask-size             |             | **Not yet:** the DestinationRect of an ImageBrush mask could cover it                                                                                                                 |
+| mask-type             |             | **No equivalent**                                                                                                                                                                     |
 
 ### Filters
 
-| Utility                      | Implemented | Notes                                                                                                                              |
-| ---------------------------- | :---------: | ---------------------------------------------------------------------------------------------------------------------------------- |
-| filter (blur)                |     ✅      | BlurEffect; verified in the Browser build                                                                                          |
-| filter (brightness)          |             | No Avalonia equivalent (only blur and drop-shadow effects exist)                                                                   |
-| filter (contrast)            |             | No Avalonia equivalent (only blur and drop-shadow effects exist)                                                                   |
-| filter (drop-shadow)         |     ✅      | DropShadowEffect; `drop-shadow-xs` to `drop-shadow-2xl` and `drop-shadow-none`; no colors, `drop-shadow-[<value>]` or `/<opacity>` |
-| filter (grayscale)           |             | No Avalonia equivalent (only blur and drop-shadow effects exist)                                                                   |
-| filter (hue-rotate)          |             | No Avalonia equivalent (only blur and drop-shadow effects exist)                                                                   |
-| filter (invert)              |             | No Avalonia equivalent (only blur and drop-shadow effects exist)                                                                   |
-| filter (saturate)            |             | No Avalonia equivalent (only blur and drop-shadow effects exist)                                                                   |
-| filter (sepia)               |             | No Avalonia equivalent (only blur and drop-shadow effects exist)                                                                   |
-| backdrop-filter (blur)       |     ✅      | Visual.BackdropEffect; add overflow-hidden to clip to rounded-*                                                                    |
-| backdrop-filter (brightness) |             | No Avalonia equivalent                                                                                                             |
-| backdrop-filter (contrast)   |             | No Avalonia equivalent                                                                                                             |
-| backdrop-filter (grayscale)  |             | No Avalonia equivalent                                                                                                             |
-| backdrop-filter (hue-rotate) |             | No Avalonia equivalent                                                                                                             |
-| backdrop-filter (invert)     |             | No Avalonia equivalent                                                                                                             |
-| backdrop-filter (opacity)    |             | No Avalonia equivalent                                                                                                             |
-| backdrop-filter (saturate)   |             | No Avalonia equivalent                                                                                                             |
-| backdrop-filter (sepia)      |             | No Avalonia equivalent                                                                                                             |
+| Utility                      | Implemented | Notes                                                                                                                                      |
+| ---------------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| filter (blur)                |     ✅      | BlurEffect; verified in the Browser build                                                                                                  |
+| filter (brightness)          |             | **No equivalent:** only blur and drop-shadow effects exist                                                                                 |
+| filter (contrast)            |             | **No equivalent:** only blur and drop-shadow effects exist                                                                                 |
+| filter (drop-shadow)         |     ✅      | DropShadowEffect; `drop-shadow-xs` to `drop-shadow-2xl` and `drop-shadow-none`. **Not yet:** colors, `drop-shadow-[<value>]`, `/<opacity>` |
+| filter (grayscale)           |             | **No equivalent:** only blur and drop-shadow effects exist                                                                                 |
+| filter (hue-rotate)          |             | **No equivalent:** only blur and drop-shadow effects exist                                                                                 |
+| filter (invert)              |             | **No equivalent:** only blur and drop-shadow effects exist                                                                                 |
+| filter (saturate)            |             | **No equivalent:** only blur and drop-shadow effects exist                                                                                 |
+| filter (sepia)               |             | **No equivalent:** only blur and drop-shadow effects exist                                                                                 |
+| backdrop-filter (blur)       |     ✅      | Visual.BackdropEffect; add overflow-hidden to clip to rounded-*                                                                            |
+| backdrop-filter (brightness) |             | **No equivalent**                                                                                                                          |
+| backdrop-filter (contrast)   |             | **No equivalent**                                                                                                                          |
+| backdrop-filter (grayscale)  |             | **No equivalent**                                                                                                                          |
+| backdrop-filter (hue-rotate) |             | **No equivalent**                                                                                                                          |
+| backdrop-filter (invert)     |             | **No equivalent**                                                                                                                          |
+| backdrop-filter (opacity)    |             | **No equivalent**                                                                                                                          |
+| backdrop-filter (saturate)   |             | **No equivalent**                                                                                                                          |
+| backdrop-filter (sepia)      |             | **No equivalent**                                                                                                                          |
 
 ### Tables
 
@@ -269,70 +275,70 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 ### Transitions & Animation
 
-| Utility                    | Implemented | Notes                                                                                                                       |
-| -------------------------- | :---------: | --------------------------------------------------------------------------------------------------------------------------- |
-| transition-property        |     ✅      | `transition`, `transition-all` / `colors` / `opacity` / `shadow` / `transform` / `none`; no `transition-[<value>]`          |
-| transition-behavior        |             | Not applicable: Avalonia transitions have no discrete-behavior mode                                                         |
-| transition-duration        |     ✅      | `duration-<ms>` and `duration-[<time>]`; no `duration-initial`                                                              |
-| transition-timing-function |     ✅      | `ease-linear` / `in` / `out` / `in-out`; no `ease-initial` or `ease-[<value>]`                                              |
-| transition-delay           |     ✅      | `delay-<ms>` and `delay-[<time>]`                                                                                           |
-| animation                  |     ✅      | `animate-spin` / `ping` / `pulse` / `bounce` / `none`, tuned with `duration-*`, `delay-*`, `ease-*`; no `animate-[<value>]` |
+| Utility                    | Implemented | Notes                                                                                                                                                          |
+| -------------------------- | :---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| transition-property        |     ✅      | `transition`, `transition-all` / `colors` / `opacity` / `shadow` / `transform` / `none`. **Not yet:** `transition-[<value>]`                                   |
+| transition-behavior        |             | Not applicable: Avalonia transitions have no discrete-behavior mode                                                                                            |
+| transition-duration        |     ✅      | `duration-<ms>` and `duration-[<time>]`. **Not yet:** `duration-initial`                                                                                       |
+| transition-timing-function |     ✅      | `ease-linear` / `in` / `out` / `in-out`. **Not yet:** `ease-initial`, `ease-[<value>]`                                                                         |
+| transition-delay           |     ✅      | `delay-<ms>` and `delay-[<time>]`                                                                                                                              |
+| animation                  |     ✅      | `animate-spin` / `ping` / `pulse` / `bounce` / `none`, tuned with `duration-*`, `delay-*`, `ease-*`. **No equivalent:** `animate-[<value>]` (no CSS keyframes) |
 
 ### Transforms
 
-| Utility             | Implemented | Notes                                                                                                                                            |
-| ------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| backface-visibility |             | No Avalonia equivalent                                                                                                                           |
-| perspective         |             | Not implemented: Rotate3DTransform has a depth, but it applies to the element itself rather than to its children                                 |
-| perspective-origin  |             | Not implemented: depends on perspective                                                                                                          |
-| rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn; no `rotate-none`; 3D (`rotate-x-*`, `rotate-y-*`, `rotate-z-*`) is not implemented yet |
-| scale               |     ✅      | `scale-*`, `scale-x-*`, `scale-y-*`, also negative; no `scale-none`, 3D or percentages in brackets                                               |
-| skew                |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn                                                                                         |
-| transform           |     ✅      | transform-none only; transforms come from rotate/scale/skew/translate                                                                            |
-| transform-origin    |     ✅      | Named positions only; no `origin-[<value>]`                                                                                                      |
-| transform-style     |             | No Avalonia equivalent (elements do not share a 3D space)                                                                                        |
-| translate           |     ✅      | Spacing scale and arbitrary lengths, also negative; no fractions (`translate-x-1/2`), `full`, percentages, `translate-none` or `translate-z-*`   |
-| zoom                |             | No Avalonia equivalent (use Viewbox or LayoutTransformControl)                                                                                   |
+| Utility             | Implemented | Notes                                                                                                                                                                                                  |
+| ------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| backface-visibility |             | **No equivalent**                                                                                                                                                                                      |
+| perspective         |             | **Not yet:** Rotate3DTransform.Depth could cover it, but on the element itself rather than its children                                                                                                |
+| perspective-origin  |             | **No equivalent:** Rotate3DTransform can move its rotation center, not the viewpoint                                                                                                                   |
+| rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn. **Not yet:** `rotate-none`, 3D (`rotate-x-*`, `rotate-y-*`, `rotate-z-*`)                                                                    |
+| scale               |     ✅      | `scale-*`, `scale-x-*`, `scale-y-*`, also negative. **Not yet:** `scale-none`, percentages in brackets. **No equivalent:** `scale-z-*`, `scale-3d`                                                     |
+| skew                |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn                                                                                                                                               |
+| transform           |     ✅      | `transform-none` only; transforms come from rotate/scale/skew/translate. **Not yet:** `transform-[<value>]`. **No equivalent:** `transform-gpu`, `transform-cpu`                                       |
+| transform-origin    |     ✅      | Named positions. **Not yet:** `origin-[<value>]`                                                                                                                                                       |
+| transform-style     |             | **No equivalent:** elements do not share a 3D space                                                                                                                                                    |
+| translate           |     ✅      | Spacing scale and arbitrary lengths, also negative. **Not yet:** `translate-none`; fractions (`translate-x-1/2`), `full` and percentages, which need size tracking. **No equivalent:** `translate-z-*` |
+| zoom                |             | **No equivalent:** use Viewbox or LayoutTransformControl                                                                                                                                               |
 
 ### Interactivity
 
-| Utility           | Implemented | Notes                                                                                                                                                  |
-| ----------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| accent-color      |             | No Avalonia equivalent (colors come from theme resources)                                                                                              |
-| appearance        |             | No Avalonia equivalent                                                                                                                                 |
-| caret-color       |     ✅      | TextBox only; no `caret-current` or `caret-inherit`                                                                                                    |
-| color-scheme      |     ✅      | RequestedThemeVariant; effective on ThemeVariantScope or Window; no `scheme-light-dark` or `scheme-only-*`                                             |
-| cursor            |     ✅      | `auto`, `default`, `pointer`, `text`, `wait`, `progress`, `crosshair`, `move`, `help`, `not-allowed`, `none`, `ew-resize` and `ns-resize` only         |
-| field-sizing      |             | No Avalonia equivalent                                                                                                                                 |
-| pointer-events    |     ✅      | All platforms                                                                                                                                          |
-| resize            |             | No Avalonia equivalent                                                                                                                                 |
-| scroll-behavior   |             | Not implemented: a transition on ScrollViewer.Offset could cover `scroll-smooth`                                                                       |
-| scrollbar-color   |             | No Avalonia equivalent (theme-controlled)                                                                                                              |
-| scrollbar-width   |             | Not implemented: hidden scroll bars could cover `scrollbar-none`; `scrollbar-thin` depends on the theme                                                |
-| scrollbar-gutter  |             | No Avalonia equivalent (theme-controlled)                                                                                                              |
-| scroll-margin     |             | No Avalonia equivalent                                                                                                                                 |
-| scroll-padding    |             | No Avalonia equivalent                                                                                                                                 |
-| scroll-snap-align |     ✅      | `snap-start` / `center` / `end` apply to the whole ScrollViewer, not each child; no `snap-align-none`                                                  |
-| scroll-snap-stop  |             | Not implemented: Avalonia sets snap points on the ScrollViewer, not per child, so CSS semantics differ                                                 |
-| scroll-snap-type  |     ✅      | `snap-x` / `snap-y` / `snap-both` / `snap-none`; always mandatory (no `snap-mandatory` / `snap-proximity`); also snaps after wheel/scrollbar scrolling |
-| touch-action      |             | No Avalonia equivalent                                                                                                                                 |
-| user-select       |             | No Avalonia equivalent (selection depends on the control type)                                                                                         |
-| will-change       |             | Not applicable                                                                                                                                         |
+| Utility           | Implemented | Notes                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------- | :---------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| accent-color      |             | **No equivalent:** colors come from theme resources                                                                                                                                                                                                                                                                                                                                          |
+| appearance        |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                            |
+| caret-color       |     ✅      | TextBox only. **Not yet:** `caret-current`, `caret-inherit`                                                                                                                                                                                                                                                                                                                                  |
+| color-scheme      |     ✅      | RequestedThemeVariant; effective on ThemeVariantScope or Window. **Not yet:** `scheme-light-dark`, `scheme-only-light`, `scheme-only-dark`                                                                                                                                                                                                                                                   |
+| cursor            |     ✅      | `auto`, `default`, `pointer`, `text`, `wait`, `progress`, `crosshair`, `move`, `help`, `not-allowed`, `none`, `ew-resize`, `ns-resize`. **Not yet:** `copy`, `alias`, `no-drop`, `all-scroll`, `col-resize`, `row-resize` and the edge and corner resize cursors. **No equivalent:** `grab`, `grabbing`, `zoom-in`, `zoom-out`, `context-menu`, `cell`, `vertical-text` (no standard cursor) |
+| field-sizing      |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                            |
+| pointer-events    |     ✅      | All platforms                                                                                                                                                                                                                                                                                                                                                                                |
+| resize            |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                            |
+| scroll-behavior   |             | **Not yet:** a transition on ScrollViewer.Offset could cover `scroll-smooth`                                                                                                                                                                                                                                                                                                                 |
+| scrollbar-color   |             | **No equivalent:** theme-controlled                                                                                                                                                                                                                                                                                                                                                          |
+| scrollbar-width   |             | **Not yet:** hidden scroll bars could cover `scrollbar-none`. **No equivalent:** `scrollbar-thin` (theme-controlled)                                                                                                                                                                                                                                                                         |
+| scrollbar-gutter  |             | **No equivalent:** theme-controlled                                                                                                                                                                                                                                                                                                                                                          |
+| scroll-margin     |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                            |
+| scroll-padding    |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                            |
+| scroll-snap-align |     ✅      | `snap-start` / `center` / `end` apply to the whole ScrollViewer, not each child. **No equivalent:** `snap-align-none`                                                                                                                                                                                                                                                                        |
+| scroll-snap-stop  |             | **Not yet:** SnapPointsType.MandatorySingle could cover `snap-always`, for the whole ScrollViewer rather than per child                                                                                                                                                                                                                                                                      |
+| scroll-snap-type  |     ✅      | `snap-x` / `snap-y` / `snap-both` / `snap-none`; always mandatory; also snaps after wheel/scrollbar scrolling. **Not yet:** `snap-mandatory`. **No equivalent:** `snap-proximity`                                                                                                                                                                                                            |
+| touch-action      |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                            |
+| user-select       |             | **No equivalent:** selection depends on the control type                                                                                                                                                                                                                                                                                                                                     |
+| will-change       |             | Not applicable                                                                                                                                                                                                                                                                                                                                                                               |
 
 ### SVG
 
-| Utility      | Implemented | Notes                                                        |
-| ------------ | :---------: | ------------------------------------------------------------ |
-| fill         |     ✅      | Shape controls only; no `fill-current` or `fill-inherit`     |
-| stroke       |     ✅      | Shape controls only; no `stroke-current` or `stroke-inherit` |
-| stroke-width |     ✅      | `stroke-<number>` and `stroke-[<px>]`; Shape controls only   |
+| Utility      | Implemented | Notes                                                                |
+| ------------ | :---------: | -------------------------------------------------------------------- |
+| fill         |     ✅      | Shape controls only. **Not yet:** `fill-current`, `fill-inherit`     |
+| stroke       |     ✅      | Shape controls only. **Not yet:** `stroke-current`, `stroke-inherit` |
+| stroke-width |     ✅      | `stroke-<number>` and `stroke-[<px>]`; Shape controls only           |
 
 ### Accessibility
 
-| Utility                  | Implemented | Notes                                                 |
-| ------------------------ | :---------: | ----------------------------------------------------- |
-| forced-color-adjust      |             | Not applicable                                        |
-| screen readers (sr-only) |             | Not implemented: a clipped 1px element could cover it |
+| Utility                  | Implemented | Notes                                             |
+| ------------------------ | :---------: | ------------------------------------------------- |
+| forced-color-adjust      |             | Not applicable                                    |
+| screen readers (sr-only) |             | **Not yet:** a clipped 1px element could cover it |
 
 ### Variants
 
@@ -344,6 +350,8 @@ Every utility above accepts these variants: `first:`, `last:`, `odd:`, `even:`, 
 
 - `dark:` comes last in the order: `hover:bg-red-500 dark:bg-black` stays black on hover in dark mode. Add `dark:hover:bg-red-500` for a dark hover color.
 - Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `scheme-light dark:scheme-dark` works. Its children see the theme that `scheme-*` selects.
+
+**Not yet:** the other Tailwind variants, such as `group-*`, `peer-*`, `focus-within:`, `enabled:` and breakpoints (`md:`), and the important modifier (`p-4!`). **No equivalent:** `before:` and `after:`.
 
 Limits:
 
