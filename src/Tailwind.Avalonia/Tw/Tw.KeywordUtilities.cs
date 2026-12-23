@@ -127,6 +127,18 @@ public partial class Tw
         Add("whitespace-nowrap", "TextWrapping", TextWrapping.NoWrap);
         Add("whitespace-normal", "TextWrapping", TextWrapping.Wrap);
 
+        // vertical-align maps to Inline.BaselineAlignment, so it works on inlines such as Run and not on controls.
+        // Avalonia draws Superscript at the top of the line, but Top and TextTop lower down, below where Baseline text of
+        // the same size starts. The top classes therefore use Superscript.
+        Add("align-baseline", "BaselineAlignment", BaselineAlignment.Baseline);
+        Add("align-top", "BaselineAlignment", BaselineAlignment.Superscript);
+        Add("align-text-top", "BaselineAlignment", BaselineAlignment.Superscript);
+        Add("align-middle", "BaselineAlignment", BaselineAlignment.Center);
+        Add("align-bottom", "BaselineAlignment", BaselineAlignment.Bottom);
+        Add("align-text-bottom", "BaselineAlignment", BaselineAlignment.TextBottom);
+        Add("align-sub", "BaselineAlignment", BaselineAlignment.Subscript);
+        Add("align-super", "BaselineAlignment", BaselineAlignment.Superscript);
+
         Add("overflow-hidden", "ClipToBounds", true);
         Add("overflow-clip", "ClipToBounds", true);
         Add("overflow-visible", "ClipToBounds", false);

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- `align-baseline`, `align-top`, `align-middle`, `align-bottom`, `align-text-top`, `align-text-bottom`, `align-sub` and `align-super`, for inlines such as `Run`.
+
 ## 12.0.0 — 2026-12-23
 
 ### Breaking

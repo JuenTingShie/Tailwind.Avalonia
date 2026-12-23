@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Shapes;
 
 namespace Tailwind.Avalonia.Sample.Tests;
@@ -14,7 +15,7 @@ internal static class ParserProbe
         () => new Border(), () => new TextBlock(), () => new SelectableTextBlock(), () => new TextBox(), () => new Button(),
         () => new ContentControl(), () => new StackPanel(), () => new WrapPanel(), () => new Grid(), () => new Canvas(),
         () => new ScrollViewer(), () => new Image(), () => new global::Avalonia.Controls.Shapes.Path(), () => new Rectangle(),
-        () => new ThemeVariantScope(), () => new FlexPanel(),
+        () => new ThemeVariantScope(), () => new FlexPanel(), () => new Run(),
     ];
 
     /// <summary>
