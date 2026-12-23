@@ -45,14 +45,35 @@ public partial class Tw
                 return true;
         }
 
-        if (TryStripGapPrefix(token, "gap-x-", out var value) || TryStripGapPrefix(token, "space-x-", out value))
+        // Unlike a gap, the space between children can be negative, which makes them overlap.
+        var isNegated = token.StartsWith('-');
+        var name = isNegated ? token[1..] : token;
+        var isSpaceX = TryStripGapPrefix(name, "space-x-", out var space);
+
+        if (isSpaceX || TryStripGapPrefix(name, "space-y-", out space))
+        {
+            if (!TryParseSpaceBetween(space, isNegated, out var between)) { return false; }
+
+            if (isSpaceX)
+            {
+                state.GapX = between;
+            }
+            else
+            {
+                state.GapY = between;
+            }
+
+            return true;
+        }
+
+        if (TryStripGapPrefix(token, "gap-x-", out var value))
         {
             if (!TryParseGap(value, out var x)) { return false; }
             state.GapX = x;
             return true;
         }
 
-        if (TryStripGapPrefix(token, "gap-y-", out value) || TryStripGapPrefix(token, "space-y-", out value))
+        if (TryStripGapPrefix(token, "gap-y-", out value))
         {
             if (!TryParseGap(value, out var y)) { return false; }
             state.GapY = y;
@@ -87,6 +108,21 @@ public partial class Tw
         pixels = default;
         return value is not null &&
             TryParseScaleOrArbitraryPixels(value, SpacingScale.TryGetPixels, static p => p >= 0 && double.IsFinite(p), out pixels);
+    }
+
+    private static bool TryParseSpaceBetween(string? value, bool isNegated, out double pixels)
+    {
+        pixels = default;
+
+        if (value is null ||
+            !TryParseScaleOrArbitraryPixels(value, SpacingScale.TryGetPixels, double.IsFinite, out pixels) ||
+            (isNegated && pixels < 0))
+        {
+            return false;
+        }
+
+        pixels = isNegated ? -pixels : pixels;
+        return true;
     }
 
     private static void AddLayoutValues(AvaloniaObject element, LayoutState state, Dictionary<string, object> values)

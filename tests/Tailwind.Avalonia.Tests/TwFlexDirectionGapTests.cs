@@ -45,6 +45,12 @@ public class TwFlexDirectionGapTests
     [InlineData("space-x-2", Orientation.Horizontal, 8)]
     [InlineData("space-y-2", Orientation.Vertical, 8)]
     [InlineData("space-y-2", Orientation.Horizontal, 0)]
+    [InlineData("-space-x-2", Orientation.Horizontal, -8)]
+    [InlineData("-space-y-[3px]", Orientation.Vertical, -3)]
+    [InlineData("space-x-[-4px]", Orientation.Horizontal, -4)]
+    [InlineData("-space-x-[-4px]", Orientation.Horizontal, 0)]
+    [InlineData("-gap-x-2", Orientation.Horizontal, 0)]
+    [InlineData("gap-x-[-4px]", Orientation.Horizontal, 0)]
     public void SetClass_Axis_Gap_Applies_Only_Along_The_Stack_Axis(string className, Orientation orientation, double expected)
     {
         var panel = new StackPanel { Orientation = orientation };
@@ -52,6 +58,50 @@ public class TwFlexDirectionGapTests
         Tw.SetClass(panel, className);
 
         Assert.Equal(expected, panel.Spacing);
+    }
+
+    [Fact]
+    public void Negative_Space_Makes_Children_Overlap()
+    {
+        Panel[] panels =
+        [
+            new StackPanel { Orientation = Orientation.Horizontal }, new WrapPanel(), new FlexPanel(),
+            new Grid { ColumnDefinitions = new ColumnDefinitions("40,40,40") },
+        ];
+
+        foreach (var panel in panels)
+        {
+            for (var index = 0; index < 3; index++)
+            {
+                var child = new Border { Width = 40, Height = 40 };
+                Grid.SetColumn(child, index);
+                panel.Children.Add(child);
+            }
+
+            Tw.SetClass(panel, "-space-x-2");
+            panel.Measure(new global::Avalonia.Size(400, 100));
+            panel.Arrange(new global::Avalonia.Rect(panel.DesiredSize));
+
+            Assert.Equal(104, panel.DesiredSize.Width);
+            Assert.Equal([0d, 32d, 64d], panel.Children.Select(static child => child.Bounds.X));
+        }
+    }
+
+    [Theory]
+    [InlineData("justify-start", WrapPanelItemsAlignment.Start)]
+    [InlineData("justify-center", WrapPanelItemsAlignment.Center)]
+    [InlineData("justify-end", WrapPanelItemsAlignment.End)]
+    [InlineData("justify-between", WrapPanelItemsAlignment.Justify)]
+    [InlineData("justify-end justify-normal", WrapPanelItemsAlignment.Start)]
+    [InlineData("justify-end justify-around", WrapPanelItemsAlignment.End)]
+    [InlineData("place-content-center", WrapPanelItemsAlignment.Start)]
+    public void Justify_Aligns_The_Lines_Of_A_WrapPanel(string classes, WrapPanelItemsAlignment expected)
+    {
+        var panel = new WrapPanel();
+
+        Tw.SetClass(panel, classes);
+
+        Assert.Equal(expected, panel.ItemsAlignment);
     }
 
     [Fact]

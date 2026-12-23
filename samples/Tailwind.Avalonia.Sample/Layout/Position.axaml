@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Position"
         Intro="Utilities for placing an element at an offset from its container&#x27;s edges. They map to the attached properties of Avalonia&#x27;s Canvas."
-        Supported="top-&lt;n&gt;, right-&lt;n&gt;, bottom-&lt;n&gt;, left-&lt;n&gt;, inset-&lt;n&gt;, inset-x-&lt;n&gt; and inset-y-&lt;n&gt; set Canvas.Top, Canvas.Right, Canvas.Bottom and Canvas.Left on the element, using the spacing scale or an arbitrary value such as left-[10px]. Fractions, full and percentages (left-1/2, top-full, left-[10%]) are a part of the size of the Canvas and follow it when it changes. A leading minus gives a negative offset. Canvas is Avalonia&#x27;s absolute-positioning panel, so the element must sit directly inside a Canvas for the offsets to matter, and unlike CSS there is no absolute or relative keyword to add. Canvas does not stretch an element between two opposite offsets, so inset-x and inset-y anchor the element to both sides only in the sense of Canvas.Left plus Canvas.Right. Removing the classes clears the offsets. The attached properties are the same on every target.">
+        Supported="top-&lt;n&gt;, right-&lt;n&gt;, bottom-&lt;n&gt;, left-&lt;n&gt;, inset-&lt;n&gt;, inset-x-&lt;n&gt; and inset-y-&lt;n&gt; set Canvas.Top, Canvas.Right, Canvas.Bottom and Canvas.Left on the element, using the spacing scale or an arbitrary value such as left-[10px]. Fractions, full and percentages (left-1/2, top-full, left-[10%]) are a part of the size of the Canvas and follow it when it changes. inset-s-*, inset-e-*, inset-bs-* and inset-be-* name the start and end sides, which follow the flow direction. auto takes an offset back. A leading minus gives a negative offset. Canvas is Avalonia&#x27;s absolute-positioning panel, so the element must sit directly inside a Canvas for the offsets to matter, and unlike CSS there is no absolute or relative keyword to add. Canvas does not stretch an element between two opposite offsets, so inset-x and inset-y anchor the element to both sides only in the sense of Canvas.Left plus Canvas.Right. Removing the classes clears the offsets. The attached properties are the same on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="top-&lt;n&gt; / right-&lt;n&gt; / bottom-&lt;n&gt; / left-&lt;n&gt;" AxamlStyle="Canvas.Top / Right / Bottom / Left = n * 4px" />
             <docs:UtilityReferenceRow ClassName="-top-&lt;n&gt;" AxamlStyle="negative offset" />
@@ -18,9 +18,12 @@
             <docs:UtilityReferenceRow ClassName="left-&lt;fraction&gt;" AxamlStyle="Canvas.Left: part of the width of the Canvas (also top-, right-, bottom-, inset-)" />
             <docs:UtilityReferenceRow ClassName="left-full" AxamlStyle="Canvas.Left: the width of the Canvas" />
             <docs:UtilityReferenceRow ClassName="left-[10%]" AxamlStyle="Canvas.Left: part of the width of the Canvas" />
+            <docs:UtilityReferenceRow ClassName="inset-s-&lt;n&gt; / inset-e-&lt;n&gt;" AxamlStyle="Canvas.Left / Canvas.Right; the other way round in RTL" />
+            <docs:UtilityReferenceRow ClassName="inset-bs-&lt;n&gt; / inset-be-&lt;n&gt;" AxamlStyle="Canvas.Top / Canvas.Bottom" />
+            <docs:UtilityReferenceRow ClassName="top-auto" AxamlStyle="Canvas.Top: not set (also the other sides and inset-)" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="absolute / relative / fixed / sticky · top-auto · inset-s-* / inset-e-*" />
+            <docs:DocsGap Text="absolute / relative / fixed / sticky" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -92,6 +95,26 @@
                             Text="left-[5%] top-[5%]" />
                     </Border>
                 </Canvas>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using logical sides"
+            Summary="inset-s-2 is the left side here. The second Canvas has a child with FlowDirection RightToLeft, whose start is on the right.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="10">
+                    <Canvas
+                        tw:Tw.Class="w-72 h-14 bg-slate-700"
+                        HorizontalAlignment="Left">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-sky-600 p-1"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
+                    </Canvas>
+                    <Canvas
+                        tw:Tw.Class="w-72 h-14 bg-slate-700"
+                        HorizontalAlignment="Left">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-emerald-600 p-1" FlowDirection="RightToLeft"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
+                    </Canvas>
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

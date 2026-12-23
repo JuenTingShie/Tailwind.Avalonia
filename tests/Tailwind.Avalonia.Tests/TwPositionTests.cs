@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -13,6 +14,15 @@ public class TwPositionTests
     [InlineData("inset-0", 0, 0, 0, 0)]
     [InlineData("inset-x-2", 8, double.NaN, 8, double.NaN)]
     [InlineData("inset-y-3", double.NaN, 12, double.NaN, 12)]
+    [InlineData("inset-s-4", 16, double.NaN, double.NaN, double.NaN)]
+    [InlineData("-inset-e-4", double.NaN, double.NaN, -16, double.NaN)]
+    [InlineData("inset-bs-[10px]", double.NaN, 10, double.NaN, double.NaN)]
+    [InlineData("inset-be-px", double.NaN, double.NaN, double.NaN, 1)]
+    [InlineData("inset-2 top-auto", 8, double.NaN, 8, 8)]
+    [InlineData("inset-2 inset-x-auto", double.NaN, 8, double.NaN, 8)]
+    [InlineData("inset-2 inset-e-auto inset-bs-auto", 8, double.NaN, double.NaN, 8)]
+    [InlineData("inset-2 inset-auto", double.NaN, double.NaN, double.NaN, double.NaN)]
+    [InlineData("inset-2 -top-auto", 8, 8, 8, 8)]
     public void SetClass_Positions_Element_In_Canvas(string className, double left, double top, double right, double bottom)
     {
         var border = new Border();
@@ -23,6 +33,18 @@ public class TwPositionTests
         Assert.Equal(top, Canvas.GetTop(border));
         Assert.Equal(right, Canvas.GetRight(border));
         Assert.Equal(bottom, Canvas.GetBottom(border));
+    }
+
+    [Fact]
+    public void Logical_Sides_Follow_The_Flow_Direction_Of_The_Element()
+    {
+        var border = new Border { FlowDirection = FlowDirection.RightToLeft };
+
+        Tw.SetClass(border, "inset-s-4 inset-e-2");
+        Assert.Equal((8d, 16d), (Canvas.GetLeft(border), Canvas.GetRight(border)));
+
+        border.FlowDirection = FlowDirection.LeftToRight;
+        Assert.Equal((16d, 8d), (Canvas.GetLeft(border), Canvas.GetRight(border)));
     }
 
     [Fact]

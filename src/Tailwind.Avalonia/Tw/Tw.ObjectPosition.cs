@@ -22,8 +22,10 @@ public partial class Tw
     //     exact. The wrapper is installed with SetCurrentValue so a Source binding keeps working, and it is removed
     //     again with the class.
     //
+    // A length starts from the left or top (0%). The wrapper then draws the bitmap that far away from there.
+    //
     // object-center is Avalonia's own behavior, so it assigns and installs nothing.
-    private readonly record struct ObjectPosition(double FractionX, double FractionY)
+    private readonly record struct ObjectPosition(double FractionX, double FractionY, double PixelsX = 0, double PixelsY = 0)
     {
         public static ObjectPosition Center { get; } = new(0.5, 0.5);
 
@@ -52,8 +54,8 @@ public partial class Tw
             return true;
         }
 
-        // object-[<x>_<y>] takes CSS object-position values with `_` standing for a space. This library accepts the
-        // keywords and percentages; lengths (object-[10px_20px]) and object-(<custom-property>) are not supported.
+        // object-[<x>_<y>] takes CSS object-position values with `_` standing for a space. This library accepts
+        // keywords, percentages and lengths, but not object-(<custom-property>).
         const string Prefix = "object-[";
 
         if (token.StartsWith(Prefix, StringComparison.Ordinal) && token.EndsWith(']'))
@@ -78,13 +80,12 @@ public partial class Tw
     {
         position = default;
 
-        // An alignment has no place for a length.
-        if (!TryParsePositionPair(value, out var horizontal, out var vertical) || horizontal.Pixels != 0 || vertical.Pixels != 0)
+        if (!TryParsePositionPair(value, out var horizontal, out var vertical))
         {
             return false;
         }
 
-        position = new ObjectPosition(horizontal.Fraction, vertical.Fraction);
+        position = new ObjectPosition(horizontal.Fraction, vertical.Fraction, horizontal.Pixels, vertical.Pixels);
         return true;
     }
 
@@ -288,13 +289,49 @@ public partial class Tw
         // the way through the hidden part. Fractions outside 0..1 would push the bitmap off the box, so they clamp.
         var hidden = sourceLength - sourceRectLength;
 
-        if (hidden > 1e-6)
+        if (hidden > HiddenTolerance)
         {
             sourceStart = Math.Clamp(fraction, 0, 1) * hidden;
         }
 
         return true;
     }
+
+    /// <summary>
+    /// Moves a bitmap along one axis by a length. <paramref name="source"/> and <paramref name="dest"/> are the start and
+    /// length of the rectangles Image passes to Draw. A bitmap that fits in its box moves as a whole. One that overflows is
+    /// cut off at the box. Returns false when nothing of it is left to see.
+    /// </summary>
+    internal static bool TryShiftImage(
+        double pixels,
+        double sourceLength,
+        double viewportLength,
+        ref (double Start, double Length) source,
+        ref (double Start, double Length) dest)
+    {
+        if (pixels == 0 || !(source.Length > 0) || !(dest.Length > 0))
+        {
+            return true;
+        }
+
+        if (sourceLength - source.Length <= HiddenTolerance)
+        {
+            dest.Start += pixels;
+            return true;
+        }
+
+        var scale = dest.Length / source.Length;
+        var start = Math.Max(0, pixels);
+        var end = Math.Min(viewportLength, pixels + (sourceLength * scale));
+        source = ((start - pixels) / scale, (end - start) / scale);
+        dest = (start, end - start);
+        return end > start;
+    }
+
+    /// <summary>
+    /// The part of a bitmap that has to be hidden before it counts as larger than its box, to allow for rounding.
+    /// </summary>
+    private const double HiddenTolerance = 1e-6;
 
     private sealed class PositionedImageSource : IImage
     {
@@ -323,11 +360,22 @@ public partial class Tw
                 _position.FractionY,
                 out var placedSource))
             {
-                Inner.Draw(context, placedSource, destRect);
-                return;
+                sourceRect = placedSource;
             }
 
-            Inner.Draw(context, sourceRect, destRect);
+            var sourceX = (sourceRect.X, sourceRect.Width);
+            var sourceY = (sourceRect.Y, sourceRect.Height);
+            var destX = (destRect.X, destRect.Width);
+            var destY = (destRect.Y, destRect.Height);
+
+            if (TryShiftImage(_position.PixelsX, Size.Width, _owner.Bounds.Width, ref sourceX, ref destX) &&
+                TryShiftImage(_position.PixelsY, Size.Height, _owner.Bounds.Height, ref sourceY, ref destY))
+            {
+                Inner.Draw(
+                    context,
+                    new Rect(sourceX.X, sourceY.Y, sourceX.Width, sourceY.Height),
+                    new Rect(destX.X, destY.Y, destX.Width, destY.Height));
+            }
         }
     }
 
