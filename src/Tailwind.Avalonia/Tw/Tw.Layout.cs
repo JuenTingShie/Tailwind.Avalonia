@@ -45,7 +45,6 @@ public partial class Tw
                 return true;
         }
 
-
         if (TryStripGapPrefix(token, "gap-x-", out var value) || TryStripGapPrefix(token, "space-x-", out value))
         {
             if (!TryParseGap(value, out var x)) { return false; }
@@ -86,7 +85,8 @@ public partial class Tw
     private static bool TryParseGap(string? value, out double pixels)
     {
         pixels = default;
-        return value is not null && TryParseScaleOrArbitraryPixels(value, SpacingScale.TryGetPixels, static p => p >= 0 && double.IsFinite(p), out pixels);
+        return value is not null &&
+            TryParseScaleOrArbitraryPixels(value, SpacingScale.TryGetPixels, static p => p >= 0 && double.IsFinite(p), out pixels);
     }
 
     private static void AddLayoutValues(AvaloniaObject element, LayoutState state, Dictionary<string, object> values)

@@ -143,7 +143,11 @@ public partial class Tw
     // The alignment half of a position: the control's alignment on the axes where the bitmap is smaller than the box.
     // Center is Avalonia's default (a Stretch-aligned Image that shrinks to its bitmap is centered), so it assigns
     // nothing and leaves any explicit alignment alone. Values between the anchors snap to the nearest one.
-    private static void AssignObjectPositionAlignment(Dictionary<string, object> keywordValues, ObjectPosition position, ref object? horizontalAssigned, ref object? verticalAssigned)
+    private static void AssignObjectPositionAlignment(
+        Dictionary<string, object> keywordValues,
+        ObjectPosition position,
+        ref object? horizontalAssigned,
+        ref object? verticalAssigned)
     {
         // The last object-position class replaces the whole position, so withdraw what an earlier one assigned,
         // unless a later utility (self-*, justify-self-*) has since taken the property over.
@@ -229,7 +233,14 @@ public partial class Tw
     /// because layout already placed the control there. Returns false for degenerate input, in which case the caller
     /// draws the original rectangles.
     /// </summary>
-    internal static bool TryPlaceCroppedImage(Size sourceSize, Size viewport, Rect sourceRect, Rect destRect, double fractionX, double fractionY, out Rect placedSource)
+    internal static bool TryPlaceCroppedImage(
+        Size sourceSize,
+        Size viewport,
+        Rect sourceRect,
+        Rect destRect,
+        double fractionX,
+        double fractionY,
+        out Rect placedSource)
     {
         placedSource = sourceRect;
 
@@ -243,7 +254,13 @@ public partial class Tw
         return true;
     }
 
-    private static bool SlideAxis(double fraction, double sourceLength, double viewportLength, double sourceRectLength, double destLength, out double? sourceStart)
+    private static bool SlideAxis(
+        double fraction,
+        double sourceLength,
+        double viewportLength,
+        double sourceRectLength,
+        double destLength,
+        out double? sourceStart)
     {
         sourceStart = null;
 
@@ -284,7 +301,14 @@ public partial class Tw
 
         public void Draw(DrawingContext context, Rect sourceRect, Rect destRect)
         {
-            if (TryPlaceCroppedImage(Size, _owner.Bounds.Size, sourceRect, destRect, _position.FractionX, _position.FractionY, out var placedSource))
+            if (TryPlaceCroppedImage(
+                Size,
+                _owner.Bounds.Size,
+                sourceRect,
+                destRect,
+                _position.FractionX,
+                _position.FractionY,
+                out var placedSource))
             {
                 Inner.Draw(context, placedSource, destRect);
                 return;

@@ -51,7 +51,8 @@ public class TailwindCssColorParserTests
     [InlineData("oklch(NaN% 0.1 20deg)")]
     [InlineData("oklch(50% NaN 20deg)")]
     [InlineData("oklch(50% 0.1 20deg / NaN%)")]
-    public void Parse_Throws_For_NonFinite_Oklch_Components(string cssValue) => Assert.Throws<FormatException>(() => TailwindCssColorParser.Parse(cssValue));
+    public void Parse_Throws_For_NonFinite_Oklch_Components(string cssValue) =>
+        Assert.Throws<FormatException>(() => TailwindCssColorParser.Parse(cssValue));
 
     [Fact]
     public void Parse_Converts_Comma_Separated_Oklch_To_Same_Color_As_Space_Separated()
@@ -147,15 +148,18 @@ public class TailwindCssColorParserTests
     [InlineData("rgb(255, 0)")]
     [InlineData("rgb(255, 0, 0, 0.5 / 0.5)")]
     [InlineData("hsl(0, 100% 50%)")]
-    public void Parse_Throws_For_Mixed_Or_Malformed_Separators(string cssValue) => Assert.Throws<FormatException>(() => TailwindCssColorParser.Parse(cssValue));
+    public void Parse_Throws_For_Mixed_Or_Malformed_Separators(string cssValue) =>
+        Assert.Throws<FormatException>(() => TailwindCssColorParser.Parse(cssValue));
 
     [Theory]
     [InlineData("hsl(50%, 50%, 50%)")]
     [InlineData("hsl(0, 50, 50%)")]
-    public void Parse_Throws_When_Hsl_Saturation_Or_Lightness_Missing_Percent(string cssValue) => Assert.Throws<FormatException>(() => TailwindCssColorParser.Parse(cssValue));
+    public void Parse_Throws_When_Hsl_Saturation_Or_Lightness_Missing_Percent(string cssValue) =>
+        Assert.Throws<FormatException>(() => TailwindCssColorParser.Parse(cssValue));
 
     [Theory]
     [InlineData("rgb(NaN, 0, 0)")]
     [InlineData("hsl(0, NaN%, 50%)")]
-    public void Parse_Throws_For_NonFinite_Rgb_Or_Hsl_Components(string cssValue) => Assert.Throws<FormatException>(() => TailwindCssColorParser.Parse(cssValue));
+    public void Parse_Throws_For_NonFinite_Rgb_Or_Hsl_Components(string cssValue) =>
+        Assert.Throws<FormatException>(() => TailwindCssColorParser.Parse(cssValue));
 }

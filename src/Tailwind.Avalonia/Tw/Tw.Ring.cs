@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaColors = Avalonia.Media.Colors;
@@ -37,7 +38,7 @@ public partial class Tw
         var value = token["ring-".Length..];
 
         // ring-<number> is that many pixels (ring-3, ring-6, ...).
-        if (int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var ringWidth))
+        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var ringWidth))
         {
             state.Width = ringWidth;
             return true;

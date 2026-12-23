@@ -41,7 +41,11 @@ public partial class Tw
                 if (TryParseBrushUtility("bg-" + token[prefix.Length..], out var utility) &&
                     utility.Brush is ISolidColorBrush solid)
                 {
-                    var color = Color.FromArgb((byte)Math.Round(solid.Color.A * solid.Opacity), solid.Color.R, solid.Color.G, solid.Color.B);
+                    var color = Color.FromArgb(
+                        (byte)Math.Round(solid.Color.A * solid.Opacity),
+                        solid.Color.R,
+                        solid.Color.G,
+                        solid.Color.B);
                     assign(state, color);
                     return true;
                 }

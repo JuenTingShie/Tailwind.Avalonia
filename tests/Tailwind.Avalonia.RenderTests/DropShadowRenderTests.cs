@@ -21,7 +21,11 @@ public class DropShadowRenderTests
     [InlineData("drop-shadow-lg", 4, 4, 0.15)]
     [InlineData("drop-shadow-xl", 9, 7, 0.1)]
     [InlineData("drop-shadow-2xl", 25, 25, 0.15)]
-    public void Is_As_Strong_As_The_Css_Drop_Shadow(string classes, int offsetY, int cssRadius, double opacity) => RenderPlatformFixture.Run(() =>
+    public void Is_As_Strong_As_The_Css_Drop_Shadow(
+        string classes,
+        int offsetY,
+        int cssRadius,
+        double opacity) => RenderPlatformFixture.Run(() =>
     {
         var frame = RenderBox(classes);
 

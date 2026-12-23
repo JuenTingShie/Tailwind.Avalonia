@@ -170,7 +170,9 @@ public partial class Tw
             return false;
         }
 
-        if (value.Length > 0 && value.All(char.IsAsciiDigit) && double.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out milliseconds))
+        if (value.Length > 0 &&
+            value.All(char.IsAsciiDigit) &&
+            double.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out milliseconds))
         {
             return true;
         }

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Tailwind.Avalonia.Spacing;
 
 internal static class SpacingScale
@@ -57,7 +59,7 @@ internal static class SpacingScale
         pixels = default;
 
         if (token.Length == 0 || token[^1] == '.' || token[0] == '.' ||
-            !double.TryParse(token, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out var steps) ||
+            !double.TryParse(token, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var steps) ||
             !double.IsFinite(steps) || steps * 4 != Math.Floor(steps * 4))
         {
             return false;

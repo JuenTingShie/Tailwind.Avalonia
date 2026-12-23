@@ -1,4 +1,3 @@
-using Avalonia.Media;
 using Tailwind.Avalonia.Colors;
 using AvaloniaColors = Avalonia.Media.Colors;
 

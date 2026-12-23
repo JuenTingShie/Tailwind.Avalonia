@@ -23,7 +23,9 @@ public sealed class HeadlessPlatformFixture : IDisposable
         Run(static () => { });
     }
 
-    /// <summary>Runs an action on the headless UI thread and rethrows any failure.</summary>
+    /// <summary>
+    /// Runs an action on the headless UI thread and rethrows any failure.
+    /// </summary>
     public static void Run(Action action)
     {
         // Tests run in parallel; the session hands work to one UI thread, so callers take turns.

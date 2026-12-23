@@ -416,7 +416,17 @@ public class TwVariantTests
         panel.Children.Add(border);
         Assert.Equal(12, border.Width);
 
-        foreach (var (pseudoClass, width) in new[] { (Checked, 16), (Hover, 20), (Focus, 24), (FocusVisible, 28), (Active, 32), (Disabled, 36) })
+        var expectedWidths = new[]
+        {
+            (Checked, 16),
+            (Hover, 20),
+            (Focus, 24),
+            (FocusVisible, 28),
+            (Active, 32),
+            (Disabled, 36),
+        };
+
+        foreach (var (pseudoClass, width) in expectedWidths)
         {
             Set(border, pseudoClass);
             Assert.Equal(width, border.Width);

@@ -158,7 +158,11 @@ public class SamplePageQualityTests
                     continue;
                 }
 
-                var shown = content.GetSelfAndLogicalDescendants().OfType<global::Avalonia.AvaloniaObject>().Where(DocsCode.GetShow).ToList();
+                var shown = content
+                    .GetSelfAndLogicalDescendants()
+                    .OfType<global::Avalonia.AvaloniaObject>()
+                    .Where(DocsCode.GetShow)
+                    .ToList();
 
                 foreach (var parent in shown.Select(e => ((ILogical)e).LogicalParent).Distinct())
                 {
@@ -173,7 +177,8 @@ public class SamplePageQualityTests
                     {
                         if (sibling.GetType() == type && !DocsCode.GetShow(sibling) && Tw.GetClass(sibling) is { Length: > 0 } classes
                             && !shown.Any(e => Tw.GetClass(e) == classes)
-                            && !(sibling is StyledElement styled && styled.Classes.Any(c => c.StartsWith("docs-", StringComparison.Ordinal))))
+                            && !(sibling is StyledElement styled
+                                && styled.Classes.Any(c => c.StartsWith("docs-", StringComparison.Ordinal))))
                         {
                             problems.Add($"{type.Name} [{classes}] sits next to shown demos but has no code");
                         }

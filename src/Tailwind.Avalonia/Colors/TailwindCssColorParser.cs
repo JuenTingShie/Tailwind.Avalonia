@@ -111,7 +111,7 @@ internal static class TailwindCssColorParser
 
         var colorPart = inner.ToString();
 
-        string[] components = colorPart.Contains(',')
+        var components = colorPart.Contains(',')
             ? colorPart.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             : colorPart.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 

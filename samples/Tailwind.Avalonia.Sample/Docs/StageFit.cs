@@ -82,7 +82,9 @@ public class StageFit : Decorator
 
             var fixedWidth = false;
 
-            for (var current = visual; current is not null && !ReferenceEquals(current, root.GetVisualParent()); current = current.GetVisualParent())
+            for (var current = visual;
+                current is not null && !ReferenceEquals(current, root.GetVisualParent());
+                current = current.GetVisualParent())
             {
                 if (current is Layoutable { Width: > 0 } || current is ScrollViewer)
                 {
