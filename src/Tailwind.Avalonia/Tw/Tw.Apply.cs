@@ -67,27 +67,27 @@ public partial class Tw
     /// </remarks>
     private sealed class ElementState(AvaloniaObject element)
     {
-        private readonly AppliedValues values = new(element);
+        private readonly AppliedValues _values = new(element);
 
         /// <summary>
         /// Properties that a variant can change. They stay off the local value in every state.
         /// </summary>
-        private readonly HashSet<string> variantProperties = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _variantProperties = new(StringComparer.Ordinal);
 
         /// <summary>
         /// The properties each variant class sets on its own, by class as written.
         /// </summary>
-        private readonly Dictionary<string, string[]> propertiesByVariantClass = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string[]> _propertiesByVariantClass = new(StringComparer.Ordinal);
 
-        private ClassToken[] tokens = [];
-        private ConditionTracker? tracker;
-        private TemplateParts? parts;
-        private UpdateReason pending;
-        private bool isUpdating;
+        private ClassToken[] _tokens = [];
+        private ConditionTracker? _tracker;
+        private TemplateParts? _parts;
+        private UpdateReason _pending;
+        private bool _isUpdating;
 
-        public bool HasVariants => tracker is not null;
+        public bool HasVariants => _tracker is not null;
 
-        public bool HasApplied(string propertyName) => values.Contains(propertyName);
+        public bool HasApplied(string propertyName) => _values.Contains(propertyName);
 
         /// <summary>
         /// Brings the element up to date. Writing a value can itself change a state (disabled:hidden moves focus), so
@@ -95,28 +95,28 @@ public partial class Tw
         /// </summary>
         public void Update(UpdateReason reason)
         {
-            pending = (UpdateReason)Math.Max((int)pending, (int)reason);
+            _pending = (UpdateReason)Math.Max((int)_pending, (int)reason);
 
-            if (isUpdating)
+            if (_isUpdating)
             {
                 return;
             }
 
-            isUpdating = true;
+            _isUpdating = true;
 
             try
             {
-                while (pending != UpdateReason.None)
+                while (_pending != UpdateReason.None)
                 {
-                    var current = pending;
-                    pending = UpdateReason.None;
+                    var current = _pending;
+                    _pending = UpdateReason.None;
                     UpdateCore(current);
                 }
             }
             finally
             {
-                isUpdating = false;
-                pending = UpdateReason.None;
+                _isUpdating = false;
+                _pending = UpdateReason.None;
             }
         }
 
@@ -127,8 +127,8 @@ public partial class Tw
 
             if (log)
             {
-                values.Reset();
-                tokens = ParseClassList(GetClass(element));
+                _values.Reset();
+                _tokens = ParseClassList(GetClass(element));
                 TrackConditions();
             }
 
@@ -137,11 +137,11 @@ public partial class Tw
                 FindVariantProperties(log);
             }
 
-            var active = tracker?.Active ?? Conditions.None;
+            var active = _tracker?.Active ?? Conditions.None;
             var resolved = ResolveCurrent(active, log);
             var baseValues = active == Conditions.None ? resolved.Values : ResolveFor(Conditions.None).Values;
 
-            if (tracker is not null)
+            if (_tracker is not null)
             {
                 AddDifferences(baseValues, resolved.Values);
             }
@@ -161,15 +161,15 @@ public partial class Tw
 
         private void TrackConditions()
         {
-            var needed = tokens.Aggregate(Conditions.None, static (all, token) => all | token.Conditions);
-            tracker?.Dispose();
-            tracker = needed != Conditions.None && element is StyledElement styled
-                ? new ConditionTracker(styled, needed, tokens.Any(static token => SetsTheme(token.Utility)), () => Update(UpdateReason.StateChanged))
+            var needed = _tokens.Aggregate(Conditions.None, static (all, token) => all | token.Conditions);
+            _tracker?.Dispose();
+            _tracker = needed != Conditions.None && element is StyledElement styled
+                ? new ConditionTracker(styled, needed, _tokens.Any(static token => SetsTheme(token.Utility)), () => Update(UpdateReason.StateChanged))
                 : null;
         }
 
         private ResolvedUtilities ResolveFor(Conditions active, bool log = false) =>
-            Resolve(element, tokens.Where(token => (token.Conditions & ~active) == 0), log);
+            Resolve(element, _tokens.Where(token => (token.Conditions & ~active) == 0), log);
 
         private ResolvedUtilities ResolveCurrent(Conditions active, bool log)
         {
@@ -186,9 +186,9 @@ public partial class Tw
             foreach (var propertyName in ReadBackProperties)
             {
                 // The value of the previous state must not be read as if it were the element's own.
-                if (values.Contains(propertyName) && !resolved.Values.ContainsKey(propertyName))
+                if (_values.Contains(propertyName) && !resolved.Values.ContainsKey(propertyName))
                 {
-                    values.Release(propertyName);
+                    _values.Release(propertyName);
                     isStale = true;
                 }
             }
@@ -200,19 +200,19 @@ public partial class Tw
         // priority from the start and mistakes are reported before the pointer happens to reach the element.
         private void FindVariantProperties(bool log)
         {
-            variantProperties.Clear();
-            propertiesByVariantClass.Clear();
+            _variantProperties.Clear();
+            _propertiesByVariantClass.Clear();
 
-            foreach (var token in tokens)
+            foreach (var token in _tokens)
             {
-                if (token.Conditions == Conditions.None || propertiesByVariantClass.ContainsKey(token.Raw))
+                if (token.Conditions == Conditions.None || _propertiesByVariantClass.ContainsKey(token.Raw))
                 {
                     continue;
                 }
 
                 var resolved = Resolve(element, [token], log);
-                propertiesByVariantClass[token.Raw] = resolved.Values.Keys.ToArray();
-                variantProperties.UnionWith(resolved.Values.Keys);
+                _propertiesByVariantClass[token.Raw] = resolved.Values.Keys.ToArray();
+                _variantProperties.UnionWith(resolved.Values.Keys);
 
                 if (!log)
                 {
@@ -221,7 +221,7 @@ public partial class Tw
 
                 foreach (var (propertyName, raw) in resolved.Values)
                 {
-                    values.TryFindProperty(propertyName, raw, out _);
+                    _values.TryFindProperty(propertyName, raw, out _);
                 }
 
                 if (resolved.ObjectPosition is { } position && element is not Image)
@@ -244,7 +244,7 @@ public partial class Tw
             {
                 if (!IsSameValue(baseValues.GetValueOrDefault(propertyName), current.GetValueOrDefault(propertyName)))
                 {
-                    variantProperties.Add(propertyName);
+                    _variantProperties.Add(propertyName);
                 }
             }
         }
@@ -262,31 +262,31 @@ public partial class Tw
                 }
             }
 
-            foreach (var propertyName in values.Names.Where(name => !resolved.ContainsKey(name)).ToArray())
+            foreach (var propertyName in _values.Names.Where(name => !resolved.ContainsKey(name)).ToArray())
             {
-                values.Release(propertyName);
+                _values.Release(propertyName);
             }
         }
 
         private void WriteOne(string propertyName, Dictionary<string, object> resolved, bool reassert)
         {
             if (!resolved.TryGetValue(propertyName, out var raw) ||
-                !values.Set(propertyName, raw, tracker is not null && variantProperties.Contains(propertyName), reassert))
+                !_values.Set(propertyName, raw, _tracker is not null && _variantProperties.Contains(propertyName), reassert))
             {
-                values.Release(propertyName);
+                _values.Release(propertyName);
             }
         }
 
         private void UpdateParts(Dictionary<string, object> current, Conditions active, bool reassert)
         {
-            if (tracker is null || element is not TemplatedControl control)
+            if (_tracker is null || element is not TemplatedControl control)
             {
-                parts?.Dispose();
-                parts = null;
+                _parts?.Dispose();
+                _parts = null;
                 return;
             }
 
-            parts ??= new TemplateParts(control, () => Update(UpdateReason.SurroundingsChanged));
+            _parts ??= new TemplateParts(control, () => Update(UpdateReason.SurroundingsChanged));
 
             // dark: alone is another set of base classes, so the theme keeps its own hover and pressed look as it does
             // for classes without a variant.
@@ -297,19 +297,19 @@ public partial class Tw
             foreach (var propertyName in ThemedPartProperties)
             {
                 var isChanged =
-                    tokens.Any(token =>
+                    _tokens.Any(token =>
                         (token.Conditions & states) != 0 &&
                         (token.Conditions & ~active) == 0 &&
-                        propertiesByVariantClass[token.Raw].Contains(propertyName)) ||
+                        _propertiesByVariantClass[token.Raw].Contains(propertyName)) ||
                     !IsSameValue(baseValues.GetValueOrDefault(propertyName), current.GetValueOrDefault(propertyName));
 
-                if (isChanged && values.ValueOf(propertyName) is { } value)
+                if (isChanged && _values.ValueOf(propertyName) is { } value)
                 {
                     changedByVariant[propertyName] = value;
                 }
             }
 
-            parts.Apply(changedByVariant, reassert);
+            _parts.Apply(changedByVariant, reassert);
         }
     }
 
@@ -332,30 +332,30 @@ public partial class Tw
             ("PART_BorderElement", typeof(Border)),
         ];
 
-        private readonly TemplatedControl control;
-        private readonly Action templateChanged;
-        private List<(Control Part, AppliedValues Values)>? found;
+        private readonly TemplatedControl _control;
+        private readonly Action _templateChanged;
+        private List<(Control Part, AppliedValues Values)>? _found;
 
         public TemplateParts(TemplatedControl control, Action templateChanged)
         {
-            this.control = control;
-            this.templateChanged = templateChanged;
+            _control = control;
+            _templateChanged = templateChanged;
             control.TemplateApplied += OnTemplateApplied;
         }
 
         public void Apply(Dictionary<string, object> changed, bool reassert)
         {
-            if (found is null)
+            if (_found is null)
             {
                 if (changed.Count == 0)
                 {
                     return;
                 }
 
-                found = FindParts();
+                _found = FindParts();
             }
 
-            foreach (var (part, values) in found)
+            foreach (var (part, values) in _found)
             {
                 foreach (var (propertyName, value) in changed)
                 {
@@ -374,27 +374,27 @@ public partial class Tw
 
         public void Dispose()
         {
-            control.TemplateApplied -= OnTemplateApplied;
+            _control.TemplateApplied -= OnTemplateApplied;
             Forget();
         }
 
         private void OnTemplateApplied(object? sender, TemplateAppliedEventArgs e)
         {
             Forget();
-            templateChanged();
+            _templateChanged();
         }
 
         private void Forget()
         {
-            found?.ForEach(static part => part.Values.ReleaseAll());
-            found = null;
+            _found?.ForEach(static part => part.Values.ReleaseAll());
+            _found = null;
         }
 
         // The exact type matters: a ScrollContentPresenter has the same name but is not what draws the control.
-        private List<(Control, AppliedValues)> FindParts() => control
+        private List<(Control, AppliedValues)> FindParts() => _control
             .GetVisualDescendants()
             .OfType<Control>()
-            .Where(part => part.TemplatedParent == control && Array.Exists(KnownParts, known => known.Name == part.Name && known.Type == part.GetType()))
+            .Where(part => part.TemplatedParent == _control && Array.Exists(KnownParts, known => known.Name == part.Name && known.Type == part.GetType()))
             .Select(part => (part, new AppliedValues(part)))
             .ToList();
     }

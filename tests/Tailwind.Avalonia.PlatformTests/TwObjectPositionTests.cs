@@ -27,15 +27,15 @@ public class TwObjectPositionTests
     // Minimal observable standing in for a view-model property pushed through a binding.
     private sealed class PushedSource : IObservable<IImage?>
     {
-        private IObserver<IImage?>? observer;
+        private IObserver<IImage?>? _observer;
 
         public IDisposable Subscribe(IObserver<IImage?> observer)
         {
-            this.observer = observer;
+            _observer = observer;
             return new Unsubscriber();
         }
 
-        public void Push(IImage? value) => observer?.OnNext(value);
+        public void Push(IImage? value) => _observer?.OnNext(value);
 
         private sealed class Unsubscriber : IDisposable
         {

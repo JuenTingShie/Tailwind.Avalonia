@@ -13,20 +13,20 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// </summary>
 public class StageFit : Decorator
 {
-    private ScrollViewer? scroller;
+    private ScrollViewer? _scroller;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        scroller = this.FindAncestorOfType<ScrollViewer>();
+        _scroller = this.FindAncestorOfType<ScrollViewer>();
 
-        scroller?.PropertyChanged += OnScrollerPropertyChanged;
+        _scroller?.PropertyChanged += OnScrollerPropertyChanged;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        scroller?.PropertyChanged -= OnScrollerPropertyChanged;
-        scroller = null;
+        _scroller?.PropertyChanged -= OnScrollerPropertyChanged;
+        _scroller = null;
 
         base.OnDetachedFromVisualTree(e);
     }
@@ -46,7 +46,7 @@ public class StageFit : Decorator
             return default;
         }
 
-        var width = scroller is { Viewport.Width: > 0 } ? scroller.Viewport.Width : (scroller?.Bounds.Width ?? 0);
+        var width = _scroller is { Viewport.Width: > 0 } ? _scroller.Viewport.Width : (_scroller?.Bounds.Width ?? 0);
 
         if (width <= 0 || double.IsInfinity(width))
         {

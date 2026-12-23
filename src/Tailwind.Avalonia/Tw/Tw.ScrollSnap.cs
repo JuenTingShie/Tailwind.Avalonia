@@ -101,33 +101,33 @@ public partial class Tw
 
     private sealed class ScrollSnapHelper : IDisposable
     {
-        private readonly ScrollViewer viewer;
-        private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(120) };
+        private readonly ScrollViewer _viewer;
+        private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(120) };
 
         public ScrollSnapHelper(ScrollViewer viewer)
         {
-            this.viewer = viewer;
-            timer.Tick += OnTick;
+            _viewer = viewer;
+            _timer.Tick += OnTick;
             viewer.ScrollChanged += OnScrollChanged;
         }
 
         private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
         {
-            timer.Stop();
-            timer.Start();
+            _timer.Stop();
+            _timer.Start();
         }
 
         private void OnTick(object? sender, EventArgs e)
         {
-            timer.Stop();
-            SnapScrollViewer(viewer);
+            _timer.Stop();
+            SnapScrollViewer(_viewer);
         }
 
         public void Dispose()
         {
-            timer.Stop();
-            timer.Tick -= OnTick;
-            viewer.ScrollChanged -= OnScrollChanged;
+            _timer.Stop();
+            _timer.Tick -= OnTick;
+            _viewer.ScrollChanged -= OnScrollChanged;
         }
     }
 }
