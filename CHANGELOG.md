@@ -17,6 +17,8 @@ All notable changes to this project are documented in this file.
 - A gradient and a background image replace each other, so the last class wins. The image always won before.
 - `bg-contain` repeats the image unless `bg-no-repeat` is there too, and `bg-center` and the other positions also apply to a repeated image, both as in CSS.
 - `drop-shadow-*` on a `TextBlock` is no longer cut off at its bounds, unless `overflow-hidden` is there too.
+- `underline`, `overline` and `line-through` are no longer cut off at the bounds of a `TextBlock` either. Lines with `underline-offset-4` were often not visible at all.
+- `underline-offset-*` is the distance from the baseline of the text, as in CSS, so most lines move up a little. It was added to the place that the font recommends. It no longer moves an `overline` or `line-through`.
 
 ### Added
 

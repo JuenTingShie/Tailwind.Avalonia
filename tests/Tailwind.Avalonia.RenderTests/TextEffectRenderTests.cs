@@ -83,6 +83,42 @@ public class TextEffectRenderTests
         Assert.InRange(rows.Length, 6, 8);
     });
 
+    // The font asks for less room below the baseline and above the letters than these lines need.
+    [Theory]
+    [InlineData("underline underline-offset-8")]
+    [InlineData("underline underline-offset-8 decoration-dashed")]
+    [InlineData("underline underline-offset-8 decoration-dotted")]
+    [InlineData("overline")]
+    public void A_Line_Is_Not_Cut_Off_At_The_Bounds(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        const string Classes = "antialiased text-black text-[20px] decoration-[#ff0000] decoration-4 ";
+        var rows = RowsWith(Render("HHH", Classes + classes).Frame, FrameSize, IsReddish);
+        var clippedRows = RowsWith(Render("HHH", Classes + classes + " overflow-hidden").Frame, FrameSize, IsReddish);
+
+        Assert.InRange(rows.Length, 4, 5);
+        Assert.True(clippedRows.Length < rows.Length);
+    });
+
+    // As in CSS, the distance goes from the baseline, where an H ends, to the top of the line.
+    [Theory]
+    [InlineData("underline-offset-0", 0)]
+    [InlineData("underline-offset-8", 8)]
+    [InlineData("underline-offset-8 decoration-double", 8)]
+    [InlineData("-underline-offset-4", -4)]
+    public void An_Underline_Offset_Starts_At_The_Baseline(string classes, int expected) => RenderPlatformFixture.Run(() =>
+    {
+        const int Scaling = 4;
+        const int Size = FrameSize * Scaling;
+        const string Classes = "antialiased text-black text-[20px] ";
+        var letters = RowsWith(Render("H H", Classes, Scaling).Frame, Size, static color => color.R < 128);
+        var line = RowsWith(
+            Render("H H", Classes + "underline decoration-2 decoration-[#ff0000] " + classes, Scaling).Frame,
+            Size,
+            IsReddish);
+
+        Assert.InRange(line[0] - (letters[^1] + 1), (expected * Scaling) - 2, (expected * Scaling) + 2);
+    });
+
     [Fact]
     public void Antialiased_Has_No_Colored_Edges() => RenderPlatformFixture.Run(() =>
     {

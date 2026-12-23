@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Animation;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 
@@ -73,13 +75,21 @@ internal static partial class ValueText
 
     private static string FormatDecoration(TextDecoration decoration)
     {
+        // underline-offset-* starts at the baseline. The class names the top of the line, Avalonia gets the middle.
+        var isFromBaseline = decoration.Location == TextDecorationLocation.Baseline;
+        var hasOwnThickness = decoration.StrokeThicknessUnit == TextDecorationUnit.Pixel;
+        var thickness = hasOwnThickness
+            ? decoration.StrokeThickness
+            : decoration.StrokeThickness * TextElement.FontSizeProperty.GetDefaultValue(typeof(TextBlock));
+        var offset = isFromBaseline ? decoration.StrokeOffset - (thickness / 2) : decoration.StrokeOffset;
+
         string?[] parts =
         [
-            decoration.Location.ToString(),
+            (isFromBaseline ? TextDecorationLocation.Underline : decoration.Location).ToString(),
             decoration.Stroke is { } stroke ? Format(stroke) : null,
             decoration.StrokeDashArray is { Count: > 0 } dashes ? $"dashes {string.Join(" ", dashes)}" : null,
-            decoration.IsSet(TextDecoration.StrokeThicknessProperty) ? $"thickness {Number(decoration.StrokeThickness)}" : null,
-            decoration.IsSet(TextDecoration.StrokeOffsetProperty) ? $"offset {Number(decoration.StrokeOffset)}" : null,
+            hasOwnThickness ? $"thickness {Number(thickness)}" : null,
+            decoration.IsSet(TextDecoration.StrokeOffsetProperty) ? $"offset {Number(offset)}{(isFromBaseline ? " from the baseline" : null)}" : null,
         ];
 
         return string.Join(" ", parts.OfType<string>());
