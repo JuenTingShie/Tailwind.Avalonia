@@ -94,9 +94,15 @@ public partial class Tw
             position += current.Bounds.Position;
         }
 
-        var offset = position +
-            (origin ?? visual.RenderTransformOrigin).ToPixels(visual.Bounds.Size) -
-            perspective.Origin.ToPixels(parent.Bounds.Size);
+        // The classes say where the viewpoint is on the screen, but the positions are in the coordinates of the parent.
+        var viewpoint = perspective.Origin.ToPixels(parent.Bounds.Size);
+
+        if (IsDrawnMirrored(parent))
+        {
+            viewpoint = viewpoint.WithX(parent.Bounds.Width - viewpoint.X);
+        }
+
+        var offset = position + (origin ?? visual.RenderTransformOrigin).ToPixels(visual.Bounds.Size) - viewpoint;
         return new Projection(distance, offset.X, offset.Y);
     }
 

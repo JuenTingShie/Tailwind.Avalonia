@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file.
   - A state wins over `dark:`. `hover:bg-red-500 dark:bg-black` is now red on hover in dark mode; it stayed black before. Add `dark:hover:bg-black` to keep it black.
   - Stacked states win over a single one. With `checked:hover:bg-red-500 active:bg-black`, a checked button that is pressed is now red; it was black before.
 - The classes for the left and right side stay on that side of the screen in right-to-left layouts, as in CSS: `pl-*`, `pr-*`, `ml-*`, `mr-*`, `border-l-*`, `border-r-*`, `rounded-l-*`, `rounded-r-*`, `rounded-tl-*` and the other corners, and `left-*` and `right-*` in a `Canvas`. They were on the opposite side, because Avalonia draws right-to-left elements mirrored. Use `ps-*`, `ms-*`, `border-s-*`, `rounded-s-*` and `inset-s-*` for a side that follows the direction. Code that swapped left and right to work around this must swap them back.
+- Classes that move, turn or paint something look the same in right-to-left layouts, as in CSS: `translate-x-*`, `rotate-*`, `skew-*`, `origin-*`, `transform-[...]`, `perspective-origin-*`, `animate-spin`, gradients, `bg-[url(...)]`, `bg-left` and the other positions, `mask-*`, `drop-shadow-[...]` and `object-left`. They were mirrored. Code that reversed them to work around this must change them back; use `rtl:` for a look that depends on the direction (`rtl:-translate-x-4`).
 
 ### Changed
 

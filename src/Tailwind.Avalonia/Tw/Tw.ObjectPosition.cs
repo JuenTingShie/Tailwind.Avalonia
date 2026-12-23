@@ -211,6 +211,7 @@ public partial class Tw
     // Center is Avalonia's default (a Stretch-aligned Image that shrinks to its bitmap is centered), so it assigns
     // nothing and leaves any explicit alignment alone. Values between the anchors snap to the nearest one.
     private static void AssignObjectPositionAlignment(
+        AvaloniaObject element,
         Dictionary<string, object> keywordValues,
         ObjectPosition position,
         ref object? horizontalAssigned,
@@ -221,7 +222,10 @@ public partial class Tw
         Withdraw(keywordValues, "HorizontalAlignment", ref horizontalAssigned);
         Withdraw(keywordValues, "VerticalAlignment", ref verticalAssigned);
 
-        horizontalAssigned = SnapToAnchor(position.FractionX) switch
+        // An alignment is in the coordinates of the parent. The image itself is never mirrored.
+        var isMirrored = element is Visual visual && SidesOf(visual, isOutside: true).IsLeftOnRight;
+
+        horizontalAssigned = SnapToAnchor(isMirrored ? 1 - position.FractionX : position.FractionX) switch
         {
             0 => HorizontalAlignment.Left,
             2 => HorizontalAlignment.Right,

@@ -569,7 +569,7 @@ public partial class Tw
 
                 if (element is Image)
                 {
-                    AssignObjectPositionAlignment(values, objectPositionUtility, ref objectPositionHorizontal, ref objectPositionVertical);
+                    AssignObjectPositionAlignment(element, values, objectPositionUtility, ref objectPositionHorizontal, ref objectPositionVertical);
                 }
 
                 continue;
@@ -842,6 +842,7 @@ public partial class Tw
 
         if (MergeEffect(dropShadowState, deviationPerBlur: 1) is { } dropShadow)
         {
+            dropShadow = IsMirrored() ? dropShadow with { OffsetX = -dropShadow.OffsetX } : dropShadow;
             values[EffectName] = new DeferredValue(dropShadow, () => dropShadow.ToEffect());
             ShowOutsideBounds();
         }
@@ -862,7 +863,7 @@ public partial class Tw
         object? backgroundValue = background;
 
         // A gradient or image replaces the Background color, because Avalonia has one Background brush.
-        if (backgroundState is not null && CreateBackgroundValue(element, backgroundState, background, CurrentColor) is { } image)
+        if (backgroundState is not null && CreateBackgroundValue(element, backgroundState, background, CurrentColor, !clipsBackgroundToText && IsMirrored()) is { } image)
         {
             backgroundValue = image;
         }
@@ -916,6 +917,12 @@ public partial class Tw
 
         if (transformState is { } transform)
         {
+            // The transform is applied in the coordinates of the parent.
+            if (element is Visual transformed && SidesOf(transformed, isOutside: true).IsLeftOnRight)
+            {
+                transform = transform.Mirror() with { Origin = transform.Origin is { } own ? MirrorOrigin(own) : null };
+            }
+
             if (transform.HasTransform)
             {
                 transform.Projection = transform.Is3D ? ProjectionOf(element, transform.Origin) : null;
@@ -1044,6 +1051,17 @@ public partial class Tw
 
         double TranslationOf(string name, double pixels, double part) =>
             part == 0 ? pixels : Measure(name, new RelativeLength(part, RelativeTo.Element));
+
+        // Effects and backgrounds are drawn in the coordinates of the element itself. The offset of a BoxShadow is not
+        // mirrored, and neither is text.
+        bool IsMirrored() => element is Visual drawn && IsDrawnMirrored(drawn);
+
+        RelativePoint MirrorOrigin(RelativePoint origin) => origin.Unit == RelativeUnit.Relative
+            ? new RelativePoint(1 - origin.Point.X, origin.Point.Y, RelativeUnit.Relative)
+            : new RelativePoint(
+                Measure(TranslateXName, new RelativeLength(1, RelativeTo.Element)) - origin.Point.X,
+                origin.Point.Y,
+                RelativeUnit.Absolute);
 
         TransformFunction ResolvePercentages(TransformFunction function) => function is TranslateFunction { IsRelative: true } translation
             ? translation.Resolve(new Size(
