@@ -29,6 +29,7 @@ public class TwMoreVariantTests
     [InlineData("disabled:bg-red-500", ":disabled")]
     [InlineData("checked:bg-red-500", ":checked")]
     [InlineData("focus-visible:bg-red-500", ":focus-visible")]
+    [InlineData("focus-within:bg-red-500", ":focus-within")]
     public void SetClass_Applies_Variant_While_Pseudo_Class_Is_Active(string variantClass, string pseudoClass)
     {
         Assert.True(TailwindColorPalette.TryGetColor("blue-500", out var blue500));
@@ -104,5 +105,34 @@ public class TwMoreVariantTests
         button.ApplyStyling();
 
         Assert.Equal(gray400, Assert.IsType<SolidColorBrush>(button.Background).Color);
+    }
+
+    [Fact]
+    public void SetClass_Enabled_Variant_Is_The_Opposite_Of_Disabled()
+    {
+        var border = new Border();
+        Tw.SetClass(border, "opacity-50 enabled:opacity-100");
+        Assert.Equal(1, border.Opacity);
+
+        border.IsEnabled = false;
+        Assert.Equal(0.5, border.Opacity);
+    }
+
+    [Theory]
+    [InlineData("focus-within:opacity-10 hover:opacity-20", 0.2)]
+    [InlineData("checked:opacity-10 focus-within:opacity-20", 0.2)]
+    [InlineData("enabled:opacity-20 active:opacity-10", 0.2)]
+    [InlineData("enabled:hover:opacity-20 enabled:opacity-10", 0.2)]
+    public void SetClass_Orders_Focus_Within_And_Enabled_As_Tailwind_Does(string classes, double expected)
+    {
+        var border = new Border();
+        Tw.SetClass(border, classes);
+
+        foreach (var pseudoClass in new[] { ":checked", ":focus-within", ":pointerover", ":pressed" })
+        {
+            SetPseudoClass(border, pseudoClass, true);
+        }
+
+        Assert.Equal(expected, border.Opacity, 3);
     }
 }
