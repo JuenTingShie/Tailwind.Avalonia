@@ -106,7 +106,17 @@ public partial class Tw
 
         public GradientStopState To { get; } = new(1);
 
-        public CssGradient? ToGradient()
+        /// <summary>
+        /// Looks up the colors of the parent for from-inherit, via-inherit and to-inherit.
+        /// </summary>
+        public void ResolveInherit(Surroundings surroundings)
+        {
+            From.ResolveInherit(surroundings, static colors => colors.GradientFrom);
+            Via.ResolveInherit(surroundings, static colors => colors.GradientVia);
+            To.ResolveInherit(surroundings, static colors => colors.GradientTo);
+        }
+
+        public CssGradient? ToGradient(Func<Color> getCurrentColor)
         {
             if (Shape is null)
             {
@@ -126,21 +136,38 @@ public partial class Tw
             return new CssGradient(
                 Shape,
                 Via.Color is null
-                    ? new ValueList<GradientColor>(From.ToColor(), To.ToColor())
-                    : new ValueList<GradientColor>(From.ToColor(), Via.ToColor(), To.ToColor()),
+                    ? new ValueList<GradientColor>(From.ToColor(getCurrentColor), To.ToColor(getCurrentColor))
+                    : new ValueList<GradientColor>(
+                        From.ToColor(getCurrentColor),
+                        Via.ToColor(getCurrentColor),
+                        To.ToColor(getCurrentColor)),
                 Blend);
         }
     }
 
     private sealed class GradientStopState(double defaultPosition)
     {
-        public Color? Color { get; set; }
+        public ColorUtility? Color { get; set; }
 
         public bool IsLegacy { get; set; } = true;
 
         public double Position { get; set; } = defaultPosition;
 
-        public GradientColor ToColor() => new(Color ?? global::Avalonia.Media.Colors.Transparent, new CssLength(Position, 0), IsLegacy);
+        public void ResolveInherit(Surroundings surroundings, ClassColorPicker pick)
+        {
+            if (Color is { IsInherit: true })
+            {
+                Color = surroundings.InheritedClassColor(pick, BackgroundName);
+            }
+        }
+
+        public GradientColor ToColor(Func<Color> getCurrentColor)
+        {
+            var color = Color is { } utility
+                ? utility.Resolve(utility.IsCurrent ? getCurrentColor() : default)
+                : global::Avalonia.Media.Colors.Transparent;
+            return new GradientColor(color, new CssLength(Position, 0), IsLegacy);
+        }
     }
 
     private static bool TryApplyGradientStopToken(string token, GradientState state)
@@ -163,7 +190,7 @@ public partial class Tw
             return true;
         }
 
-        if (!TryParseGradientColor(value, out var color))
+        if (!TryParseColorUtility(value, out var color))
         {
             return false;
         }
@@ -175,7 +202,7 @@ public partial class Tw
 
     // The colors of the theme are written as oklch(), except for these three. A color with an opacity is a color-mix().
     private static bool IsLegacyColor(string value) =>
-        value is "black" or "white" or "transparent" ||
+        value is "black" or "white" or "transparent" or CurrentColorName or InheritColorName ||
         (TryUnwrapArbitrary(value, out var content) && IsLegacyCssColor(content));
 
     private static bool IsLegacyCssColor(string css) => !css.StartsWith("oklch(", StringComparison.OrdinalIgnoreCase);

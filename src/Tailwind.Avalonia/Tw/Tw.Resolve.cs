@@ -79,6 +79,7 @@ public partial class Tw
         OutlineState? outlineState = null;
         DivideState? divideState = null;
         ShadowLayers? textShadowState = null;
+        ShadowLayers? dropShadowState = null;
         TextRenderingMode? fontSmoothing = null;
         TransitionState? transitionState = null;
         var widthFill = false;
@@ -380,6 +381,16 @@ public partial class Tw
                 continue;
             }
 
+            if (TryApplyDropShadowToken(token, dropShadowState ??= new ShadowLayers()))
+            {
+                if (dropShadowState.Size is not null)
+                {
+                    textShadowState?.Size = null;
+                }
+
+                continue;
+            }
+
             if (TryApplyMaskToken(token, ref mask))
             {
                 continue;
@@ -410,8 +421,14 @@ public partial class Tw
                 continue;
             }
 
+            // An element has one Effect, so a later shadow or filter replaces an earlier one.
             if (TryApplyTextShadowToken(token, textShadowState ??= new ShadowLayers()))
             {
+                if (textShadowState.Size is { Count: > 0 } && element is TextBlock)
+                {
+                    dropShadowState?.Size = null;
+                }
+
                 continue;
             }
 
@@ -572,10 +589,10 @@ public partial class Tw
                         relativeSizes.Remove(assignment.PropertyName);
                     }
 
-                    // An element has one Effect, so a later filter replaces the text shadow.
                     if (assignment.PropertyName == EffectName)
                     {
                         textShadowState?.Size = null;
+                        dropShadowState?.Size = null;
                     }
                 }
 
@@ -716,6 +733,8 @@ public partial class Tw
 
         shadowState?.ResolveInherit(surroundings);
         textShadowState?.ResolveInherit(surroundings, static colors => colors.TextShadow, EffectName);
+        dropShadowState?.ResolveInherit(surroundings, static colors => colors.DropShadow, EffectName);
+        backgroundState?.Gradient.ResolveInherit(surroundings);
 
         if (outlineState is { Color.IsInherit: true })
         {
@@ -745,7 +764,11 @@ public partial class Tw
             NotCurrent(shadowState?.InsetRing.Color),
             textShadowState?.InheritableColor,
             NotCurrent(outlineState?.Color),
-            decorationColor);
+            decorationColor,
+            dropShadowState?.InheritableColor,
+            backgroundState?.Gradient.From.Color,
+            backgroundState?.Gradient.Via.Color,
+            backgroundState?.Gradient.To.Color);
 
         // A named text size supplies the theme line height unless a leading-* or text-<size>/<n> class sets one,
         // in any order (Tailwind reads it through --tw-leading, so leading-* always wins).
@@ -798,8 +821,13 @@ public partial class Tw
             values["FocusAdorner"] = NoFocusAdorner;
         }
 
-        if (textShadowState is { Size: not null } &&
-            MergeTextShadow(textShadowState.Resolve(textShadowState.UsesCurrentColor ? CurrentColor() : default).ToArray()) is { } textShadow)
+        if (MergeEffect(dropShadowState, deviationPerBlur: 1) is { } dropShadow)
+        {
+            values[EffectName] = new DeferredValue(dropShadow, () => dropShadow.ToEffect());
+            ShowOutsideBounds();
+        }
+
+        if (MergeEffect(textShadowState, deviationPerBlur: 0.5) is { } textShadow)
         {
             if (element is TextBlock)
             {
@@ -815,7 +843,7 @@ public partial class Tw
         object? backgroundValue = background;
 
         // A gradient or image replaces the Background color, because Avalonia has one Background brush.
-        if (backgroundState is not null && CreateBackgroundValue(element, backgroundState, background) is { } image)
+        if (backgroundState is not null && CreateBackgroundValue(element, backgroundState, background, CurrentColor) is { } image)
         {
             backgroundValue = image;
         }
@@ -929,6 +957,10 @@ public partial class Tw
         }
 
         Color CurrentColor() => surroundings.CurrentColor(foreground);
+
+        EffectShadow? MergeEffect(ShadowLayers? layers, double deviationPerBlur) => layers is null
+            ? null
+            : MergeShadows(layers.Resolve(layers.UsesCurrentColor ? CurrentColor() : default).ToArray(), deviationPerBlur);
 
         // The default of these colors, which a child has anyway when its parent hands down nothing.
         static ColorUtility? NotCurrent(ColorUtility? color) => color == ColorUtility.Current ? null : color;
