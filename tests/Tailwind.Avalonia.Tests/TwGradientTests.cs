@@ -45,7 +45,6 @@ public class TwGradientTests
     [InlineData("bg-linear-to-br", 0, 0, 1, 1)]
     [InlineData("bg-linear-to-bl", 1, 0, 0, 1)]
     [InlineData("bg-linear-to-tl", 1, 1, 0, 0)]
-    [InlineData("bg-linear-to-r", 0, 0.5, 1, 0.5)]
     public void SetClass_Applies_Direction(string direction, double x1, double y1, double x2, double y2)
     {
         var border = new Border();

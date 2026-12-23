@@ -226,7 +226,7 @@ public partial class Tw
                 {
                     IterationCount = LongRunning,
                     Duration = TimeSpan.FromSeconds(1),
-                    
+
                     Easing = new LinearEasing(),
                     Children = { Frame(0, Rotate(0)), Frame(1, Rotate(360)) },
                 };
@@ -236,7 +236,7 @@ public partial class Tw
                 {
                     IterationCount = LongRunning,
                     Duration = TimeSpan.FromSeconds(1),
-                    
+
                     Easing = new SplineEasing(0, 0, 0.2, 1),
                     Children =
                     {
@@ -251,7 +251,7 @@ public partial class Tw
                 {
                     IterationCount = LongRunning,
                     Duration = TimeSpan.FromSeconds(2),
-                    
+
                     Easing = new SplineEasing(0.4, 0, 0.6, 1),
                     Children = { Frame(0, Opacity(1)), Frame(0.5, Opacity(0.5)), Frame(1, Opacity(1)) },
                 };
@@ -263,7 +263,7 @@ public partial class Tw
                 {
                     IterationCount = LongRunning,
                     Duration = TimeSpan.FromSeconds(1),
-                    
+
                     Easing = new SplineEasing(0.4, 0, 0.6, 1),
                     Children = { Frame(0, TranslateY(-lift)), Frame(0.5, TranslateY(0)), Frame(1, TranslateY(-lift)) },
                 };
