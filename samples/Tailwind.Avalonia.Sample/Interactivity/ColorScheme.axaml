@@ -8,15 +8,15 @@
         Section="Interactivity"
         Title="Color scheme"
         Intro="Utilities for choosing the light or dark theme of a subtree. scheme-* sets RequestedThemeVariant."
-        Supported="scheme-light, scheme-dark and scheme-normal set RequestedThemeVariant on the element that carries them, which is meaningful on ThemeVariantScope (and Window). Everything inside renders with that theme variant, and dark: classes inside follow it. On the element itself, dark: looks at the surrounding theme, so scheme-light dark:scheme-dark works. Core Avalonia theming, available on every platform.">
+        Supported="scheme-light, scheme-dark and scheme-normal set RequestedThemeVariant on the element that carries them, which is meaningful on ThemeVariantScope (and Window). Everything inside renders with that theme variant, and dark: classes inside follow it. On the element itself, dark: looks at the surrounding theme, so scheme-light dark:scheme-dark works. scheme-light-dark takes the theme of the application, which is the one of the system unless the application chose another, and follows it when it changes. scheme-normal takes the theme around the element instead. scheme-only-light and scheme-only-dark keep a browser from changing the colors by itself, which Avalonia never does, so they equal scheme-light and scheme-dark. Core Avalonia theming, available on every platform.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="scheme-light" AxamlStyle="RequestedThemeVariant: Light" />
             <docs:UtilityReferenceRow ClassName="scheme-dark" AxamlStyle="RequestedThemeVariant: Dark" />
             <docs:UtilityReferenceRow ClassName="scheme-normal" AxamlStyle="RequestedThemeVariant: Default" />
+            <docs:UtilityReferenceRow ClassName="scheme-light-dark" AxamlStyle="RequestedThemeVariant: the theme of the application" />
+            <docs:UtilityReferenceRow ClassName="scheme-only-light" AxamlStyle="same as scheme-light" />
+            <docs:UtilityReferenceRow ClassName="scheme-only-dark" AxamlStyle="same as scheme-dark" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="scheme-light-dark" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Light and dark scopes"
@@ -31,6 +31,51 @@
                     <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-dark">
                         <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
                             <StackPanel Spacing="8"><TextBlock Text="scheme-dark" /><Button Content="Button" /></StackPanel>
+                        </Border>
+                    </ThemeVariantScope>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Back to the theme of the application"
+            Summary="Both inner scopes sit in a dark one. scheme-normal stays dark; scheme-light-dark follows the theme switch of this app.">
+            <docs:DocsExample>
+                <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-dark" HorizontalAlignment="Left">
+                    <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="scheme-dark" />
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-normal">
+                                    <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
+                                        <StackPanel Spacing="8"><TextBlock Text="scheme-normal" /><Button Content="Button" /></StackPanel>
+                                    </Border>
+                                </ThemeVariantScope>
+                                <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-light-dark">
+                                    <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
+                                        <StackPanel Spacing="8"><TextBlock Text="scheme-light-dark" /><Button Content="Button" /></StackPanel>
+                                    </Border>
+                                </ThemeVariantScope>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </ThemeVariantScope>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Only one scheme"
+            Summary="scheme-only-light and scheme-only-dark look the same as scheme-light and scheme-dark.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-only-light">
+                        <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
+                            <StackPanel Spacing="8"><TextBlock Text="scheme-only-light" /><Button Content="Button" /></StackPanel>
+                        </Border>
+                    </ThemeVariantScope>
+                    <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-only-dark">
+                        <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
+                            <StackPanel Spacing="8"><TextBlock Text="scheme-only-dark" /><Button Content="Button" /></StackPanel>
                         </Border>
                     </ThemeVariantScope>
                 </StackPanel>

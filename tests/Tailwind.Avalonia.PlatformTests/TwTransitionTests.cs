@@ -1,7 +1,10 @@
+using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -342,4 +345,150 @@ public class TwTransitionTests
             Assert.Contains(TextBlock.BackgroundProperty, properties);
         });
     }
+
+    private static string[] AnimatedBy<T>(string classes)
+        where T : Control, new()
+    {
+        var control = new T();
+        Tw.SetClass(control, classes);
+        return control.Transitions?.OfType<TransitionBase>().Select(static transition => transition.Property!.Name).ToArray() ?? [];
+    }
+
+    [Theory]
+    [InlineData("transition-[opacity]", "Opacity")]
+    [InlineData("transition-[width,height]", "Width,Height")]
+    [InlineData("transition-[width,_height]", "Width,Height")]
+    [InlineData("transition-[min-width,max-height]", "MinWidth,MaxHeight")]
+    [InlineData("transition-[background-color,border-color]", "Background,BorderBrush")]
+    [InlineData("transition-[margin,padding,border-width]", "Margin,Padding,BorderThickness")]
+    [InlineData("transition-[border-radius]", "CornerRadius")]
+    [InlineData("transition-[translate,scale]", "RenderTransform")]
+    [InlineData("transition-[transform-origin]", "RenderTransformOrigin")]
+    [InlineData("transition-[filter,backdrop-filter]", "Effect,BackdropEffect")]
+    [InlineData("transition-[left,top]", "Left,Top")]
+    // What a Border does not have, or nothing in Avalonia has, is left out.
+    [InlineData("transition-[color,opacity]", "Opacity")]
+    [InlineData("transition-[visibility,opacity]", "Opacity")]
+    [InlineData("transition-[none]", "")]
+    [InlineData("transition-[visibility]", "")]
+    [InlineData("transition-[]", "")]
+    public void SetClass_Arbitrary_Transition_Animates_The_Listed_Properties(string classes, string expected) =>
+        HeadlessPlatformFixture.Run(() => Assert.Equal(expected, string.Join(',', AnimatedBy<Border>(classes))));
+
+    [Fact]
+    public void SetClass_Arbitrary_Transition_Uses_The_Properties_Of_The_Control() => HeadlessPlatformFixture.Run(() =>
+    {
+        Assert.Equal(["Foreground", "FontSize", "LetterSpacing", "LineHeight"], AnimatedBy<TextBlock>("transition-[color,font-size,letter-spacing,line-height]"));
+        Assert.Equal(["Fill", "Stroke", "StrokeThickness"], AnimatedBy<Rectangle>("transition-[fill,stroke,stroke-width]"));
+        Assert.Equal(["CaretBrush"], AnimatedBy<TextBox>("transition-[caret-color]"));
+        Assert.Equal(["Spacing"], AnimatedBy<StackPanel>("transition-[gap]"));
+        Assert.Equal(["ColumnSpacing", "RowSpacing"], AnimatedBy<Grid>("transition-[gap]"));
+        Assert.Equal(AnimatedBy<Border>("transition-all"), AnimatedBy<Border>("transition-[all]"));
+    });
+
+    [Fact]
+    public void SetClass_Initial_Goes_Back_To_The_Default() => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border();
+        Tw.SetClass(border, "transition-opacity duration-500 ease-linear duration-initial ease-initial");
+
+        var transition = Single<DoubleTransition>(border);
+        Assert.Equal(TimeSpan.FromMilliseconds(150), transition.Duration);
+        Assert.Same(EasingOf(string.Empty), transition.Easing);
+    });
+
+    [Fact]
+    public void SetClass_Initial_Gives_An_Animation_Its_Own_Timing_Back() => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border();
+        Tw.SetClass(border, "animate-pulse duration-500 ease-linear duration-initial ease-initial");
+
+        var animation = Tw.GetAnimationDefinition(border)!;
+        Assert.Equal(TimeSpan.FromSeconds(2), animation.Duration);
+        Assert.IsType<SplineEasing>(animation.Easing);
+    });
+
+    /// <summary>
+    /// Changes the class list and looks at the element while the transition runs. It takes far longer than the test.
+    /// </summary>
+    private static void During(Border border, string before, string after, Action test)
+    {
+        const string timing = "duration-[1000s] ease-linear";
+        Tw.SetClass(border, $"{timing} {before}");
+        var window = LayoutWindow.Show(new Canvas { Children = { border } });
+
+        try
+        {
+            Tw.SetClass(border, $"{timing} {after}");
+            Dispatcher.UIThread.RunJobs();
+            test();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [Fact]
+    public void Width_Moves_From_One_Length_To_Another() => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border();
+        During(border, "transition-[width] w-10", "transition-[width] w-40", () => Assert.InRange(border.Width, 40, 41));
+    });
+
+    // As in CSS, there is nothing between auto and a length.
+    [Theory]
+    [InlineData("w-auto", "w-40", 160)]
+    [InlineData("w-40", "w-auto", double.NaN)]
+    public void Width_Jumps_From_And_To_Auto(string before, string after, double expected) => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border();
+        During(border, $"transition-[width] {before}", $"transition-[width] {after}", () => Assert.Equal(expected, border.Width));
+    });
+
+    [Fact]
+    public void A_Size_Does_Not_Become_Negative() => HeadlessPlatformFixture.Run(() =>
+    {
+        // This easing starts at -1.
+        const string easing = "transition-[width,left] ease-[linear(-1,1)]";
+        var border = new Border();
+
+        During(border, $"{easing} w-1 left-1", $"{easing} w-40 left-40", () =>
+        {
+            Assert.InRange(border.Width, 0, 1);
+            Assert.InRange(Canvas.GetLeft(border), -160, -150);
+        });
+    });
+
+    [Fact]
+    public void A_Relative_Width_Does_Not_Animate_With_The_Window() => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border();
+        Tw.SetClass(border, "w-1/2 transition-[width] duration-[1000s]");
+        var parent = new Border { Width = 400, Child = border };
+        var window = LayoutWindow.Show(parent);
+        Assert.Equal(200, border.Width);
+
+        parent.Width = 300;
+        LayoutWindow.Settle(window);
+
+        Assert.Equal(150, border.Width);
+        Assert.Single(border.Transitions!);
+        window.Close();
+    });
+
+    [Fact]
+    public void Percentages_In_A_Transform_Follow_The_Size_Of_The_Element() => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border { Width = 100, Height = 40 };
+        Tw.SetClass(border, "transform-[translate(-50%,25%)_translateX(4px)]");
+        var window = LayoutWindow.Show(new Canvas { Children = { border } });
+        Assert.Equal(new Point(-46, 10), border.RenderTransform!.Value.Transform(default));
+
+        border.Width = 200;
+        LayoutWindow.Settle(window);
+
+        Assert.Equal(new Point(-96, 10), border.RenderTransform!.Value.Transform(default));
+        window.Close();
+    });
 }
