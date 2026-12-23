@@ -13,10 +13,12 @@ public class TwDecorationDetailAndInlineSizeTests
         Tw.SetClass(text, "underline decoration-4 underline-offset-2 decoration-red-500");
 
         var decoration = Assert.Single(text.TextDecorations!);
-        Assert.Equal(TextDecorationLocation.Underline, decoration.Location);
+        Assert.Equal(TextDecorationLocation.Baseline, decoration.Location);
         Assert.Equal(4, decoration.StrokeThickness);
         Assert.Equal(TextDecorationUnit.Pixel, decoration.StrokeThicknessUnit);
-        Assert.Equal(2, decoration.StrokeOffset);
+
+        // Avalonia places the middle of the line, CSS the top.
+        Assert.Equal(2 + (4 / 2), decoration.StrokeOffset);
         Assert.Equal(TextDecorationUnit.Pixel, decoration.StrokeOffsetUnit);
         Assert.IsAssignableFrom<ISolidColorBrush>(decoration.Stroke);
     }
@@ -39,6 +41,53 @@ public class TwDecorationDetailAndInlineSizeTests
         Tw.SetClass(text, "underline decoration-4 decoration-auto");
 
         Assert.Equal(TextDecorationUnit.FontRecommended, Assert.Single(text.TextDecorations!).StrokeThicknessUnit);
+    }
+
+    // The size of the text can still change, so the thickness is a part of it.
+    [Fact]
+    public void An_Offset_Without_A_Thickness_Follows_The_Font_Size()
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, "text-[32px] underline underline-offset-4");
+
+        var decoration = Assert.Single(text.TextDecorations!);
+        Assert.Equal(TextDecorationUnit.FontRenderingEmSize, decoration.StrokeThicknessUnit);
+        Assert.Equal(1.0 / 16, decoration.StrokeThickness);
+        Assert.Equal(4 + 1, decoration.StrokeOffset);
+    }
+
+    [Theory]
+    [InlineData("underline underline-offset-4 underline-offset-auto", TextDecorationLocation.Underline)]
+    [InlineData("overline underline-offset-4", TextDecorationLocation.Overline)]
+    [InlineData("line-through underline-offset-4", TextDecorationLocation.Strikethrough)]
+    public void An_Offset_Only_Moves_An_Underline(string classes, TextDecorationLocation location)
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, classes);
+
+        var decoration = Assert.Single(text.TextDecorations!);
+        Assert.Equal(location, decoration.Location);
+        Assert.Equal(0, decoration.StrokeOffset);
+        Assert.Equal(TextDecorationUnit.FontRecommended, decoration.StrokeThicknessUnit);
+    }
+
+    [Theory]
+    [InlineData("underline", false)]
+    [InlineData("overline decoration-4", false)]
+    [InlineData("underline underline-offset-4 overflow-hidden", true)]
+    [InlineData("underline no-underline", true)]
+    [InlineData("decoration-4", true)]
+    public void Text_With_A_Line_Is_Not_Clipped(string classes, bool isClipped)
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, classes);
+        Assert.Equal(isClipped, text.ClipToBounds);
+
+        Tw.SetClass(text, string.Empty);
+        Assert.True(text.ClipToBounds);
     }
 
     [Fact]
@@ -106,7 +155,7 @@ public class TwDecorationStyleTests
     // and on both sides of the middle for line-through.
     [Theory]
     [InlineData("underline decoration-2", 0, 4)]
-    [InlineData("underline decoration-2 underline-offset-4", 4, 8)]
+    [InlineData("underline decoration-2 underline-offset-4", 5, 9)]
     [InlineData("overline decoration-2", 0, -4)]
     [InlineData("line-through decoration-2", -2, 2)]
     public void SetClass_Double_Sets_Two_Lines(string classes, double firstOffset, double secondOffset)
@@ -149,6 +198,5 @@ public class TwDecorationStyleTests
 
         Tw.SetClass(text, "underline overline decoration-double decoration-solid");
         Assert.Equal(2, text.TextDecorations!.Count);
-        Assert.True(text.ClipToBounds);
     }
 }
