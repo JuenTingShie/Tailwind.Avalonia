@@ -8,14 +8,14 @@
         Section="Interactivity"
         Title="More variants"
         Intro="State variants that apply a utility only while the control is in that state. They select on Avalonia&#x27;s :disabled, :checked and :focus-visible pseudo-classes."
-        Supported="disabled:, checked: and focus-visible: work like hover:, active: and focus: and accept every utility. disabled: follows IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. When several states hold at once and set the same thing, the later one in Tailwind&#x27;s order wins: first, last, odd, even, checked, hover, focus, focus-visible, active, disabled. They work on every target.">
+        Supported="disabled:, checked: and focus-visible: work like hover:, active: and focus: and accept every utility. disabled: follows IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. When several states hold at once and set the same thing, the later one in Tailwind&#x27;s order wins: first, last, odd, even, checked, hover, focus, focus-visible, active, disabled, dark. They work on every target.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="disabled:&lt;utility&gt;" AxamlStyle=":disabled" />
             <docs:UtilityReferenceRow ClassName="checked:&lt;utility&gt;" AxamlStyle=":checked" />
             <docs:UtilityReferenceRow ClassName="focus-visible:&lt;utility&gt;" AxamlStyle=":focus-visible" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="dark: · group-hover: · aria-*" />
+            <docs:DocsGap Text="group-hover: · aria-*" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

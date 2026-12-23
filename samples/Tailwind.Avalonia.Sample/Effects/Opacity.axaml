@@ -101,7 +101,7 @@
                     Spacing="16">
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500 rounded-lg opacity-[.67] w-20 h-20"><docs:DocsChip Text="[.67]" /></Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500 rounded-lg opacity-[35%] w-20 h-20"><docs:DocsChip Text="[35%]" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500/[.5] rounded-lg w-20 h-20"><docs:DocsChip Text="bg /[.5]" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500/[.5] rounded-lg w-20 h-20"><docs:DocsChip OnColor="True" Text="bg /[.5]" /></Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

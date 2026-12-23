@@ -40,54 +40,63 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-default w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-default" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-pointer w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-pointer" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-text w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-text" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-wait w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-wait" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-crosshair w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-crosshair" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-move w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-move" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-help w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-help" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-not-allowed w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-not-allowed" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-none w-44 h-12 rounded-md bg-slate-700 p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             Text="cursor-none" />
                     </Border>
                 </WrapPanel>

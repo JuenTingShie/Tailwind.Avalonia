@@ -336,9 +336,14 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 ### Variants
 
-Every utility above accepts these variants: `first:`, `last:`, `odd:`, `even:`, `checked:`, `hover:`, `focus:`, `focus-visible:`, `active:` and `disabled:`. When several apply and set the same thing, the later one in this list wins, as in Tailwind. Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
+Every utility above accepts these variants: `first:`, `last:`, `odd:`, `even:`, `checked:`, `hover:`, `focus:`, `focus-visible:`, `active:`, `disabled:` and `dark:`. When several apply and set the same thing, the later one in this list wins, as in Tailwind. Variants can be stacked (`checked:hover:bg-emerald-800`), and they add to the base classes: `p-4 hover:pt-8` changes only the top edge, `shadow-md hover:ring-2` shows both shadows.
 
 `placeholder:text-<color>` sets PlaceholderForeground, and `selection:bg-<color>` / `selection:text-<color>` set SelectionBrush / SelectionForegroundBrush. In a stack they come last (`hover:placeholder:text-red-500`). They do not accept other utilities.
+
+`dark:` follows the element's `ActualThemeVariant`, so it reacts to `RequestedThemeVariant` on the application, a window or a `ThemeVariantScope`, and to the system theme when the application uses `Default`. Custom theme variants that inherit from `Dark` count as dark.
+
+- `dark:` comes last in the order: `hover:bg-red-500 dark:bg-black` stays black on hover in dark mode. Add `dark:hover:bg-red-500` for a dark hover color.
+- Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `scheme-light dark:scheme-dark` works. Its children see the theme that `scheme-*` selects.
 
 Limits:
 

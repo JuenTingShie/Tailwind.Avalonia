@@ -42,22 +42,22 @@
                     Spacing="12">
                     <TextBlock
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-slate-100 text-xs"
+                        tw:Tw.Class="text-xs"
                         Text="The quick brown fox jumps over the lazy dog." />
                     <TextBlock
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-slate-100 text-base"
+                        tw:Tw.Class="text-base"
                         Text="The quick brown fox jumps over the lazy dog." />
                     <TextBlock
                         docs:DocsCode.Show="True"
                         FontWeight="SemiBold"
-                        tw:Tw.Class="text-slate-100 text-2xl"
+                        tw:Tw.Class="text-2xl"
                         Text="The quick brown fox." />
                     <TextBlock
                         docs:DocsCode.Show="True"
                         FontWeight="Bold"
                         LetterSpacing="-1"
-                        tw:Tw.Class="text-slate-50 text-5xl"
+                        tw:Tw.Class="text-5xl"
                         Text="Quick fox" />
                 </StackPanel>
             </docs:DocsExample>
@@ -69,10 +69,10 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="16">
-                    <TextBlock docs:DocsCode.Show="True" Width="320" HorizontalAlignment="Left" tw:Tw.Class="text-slate-100 text-sm/6 text-wrap" Text="text-sm/6: So I started to walk into the water. I won&#x27;t lie to you boys, I was terrified." />
-                    <TextBlock docs:DocsCode.Show="True" Width="320" HorizontalAlignment="Left" tw:Tw.Class="text-slate-100 text-sm/7 text-wrap" Text="text-sm/7: So I started to walk into the water. I won&#x27;t lie to you boys, I was terrified." />
-                    <TextBlock docs:DocsCode.Show="True" Width="320" HorizontalAlignment="Left" tw:Tw.Class="text-slate-100 text-sm/8 text-wrap" Text="text-sm/8: So I started to walk into the water. I won&#x27;t lie to you boys, I was terrified." />
-                    <TextBlock docs:DocsCode.Show="True" Width="320" HorizontalAlignment="Left" tw:Tw.Class="text-slate-100 text-lg/[1.5] text-wrap" Text="text-lg/[1.5]: So I started to walk into the water. I won&#x27;t lie to you boys, I was terrified." />
+                    <TextBlock docs:DocsCode.Show="True" Width="320" HorizontalAlignment="Left" tw:Tw.Class="text-sm/6 text-wrap" Text="text-sm/6: So I started to walk into the water. I won&#x27;t lie to you boys, I was terrified." />
+                    <TextBlock docs:DocsCode.Show="True" Width="320" HorizontalAlignment="Left" tw:Tw.Class="text-sm/7 text-wrap" Text="text-sm/7: So I started to walk into the water. I won&#x27;t lie to you boys, I was terrified." />
+                    <TextBlock docs:DocsCode.Show="True" Width="320" HorizontalAlignment="Left" tw:Tw.Class="text-sm/8 text-wrap" Text="text-sm/8: So I started to walk into the water. I won&#x27;t lie to you boys, I was terrified." />
+                    <TextBlock docs:DocsCode.Show="True" Width="320" HorizontalAlignment="Left" tw:Tw.Class="text-lg/[1.5] text-wrap" Text="text-lg/[1.5]: So I started to walk into the water. I won&#x27;t lie to you boys, I was terrified." />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -105,17 +105,17 @@
                         Spacing="12">
                         <TextBlock
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="text-slate-100 text-[14px]"
+                            tw:Tw.Class="text-[14px]"
                             Text="text-[14px]" />
                         <TextBlock
                             docs:DocsCode.Show="True"
                             FontWeight="SemiBold"
-                            tw:Tw.Class="text-slate-100 text-[1.5rem]"
+                            tw:Tw.Class="text-[1.5rem]"
                             Text="text-[1.5rem]" />
                         <TextBlock
                             docs:DocsCode.Show="True"
                             FontWeight="Bold"
-                            tw:Tw.Class="text-slate-50 text-[2em]"
+                            tw:Tw.Class="text-[2em]"
                             Text="text-[2em]" />
                     </StackPanel>
                 </docs:DocsExample>

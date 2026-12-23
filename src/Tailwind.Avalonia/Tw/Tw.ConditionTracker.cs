@@ -1,6 +1,9 @@
 using System.Collections.Specialized;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using Avalonia.Styling;
+using Avalonia.Utilities;
 
 namespace Tailwind.Avalonia;
 
@@ -9,31 +12,58 @@ public partial class Tw
     /// <summary>
     /// Watches the states that an element's variants need and reports when the set that holds changes.
     /// </summary>
-    private sealed class ConditionTracker : IDisposable
+    private sealed class ConditionTracker : IDisposable, IWeakEventSubscriber<EventArgs>
     {
+        /// <summary>
+        /// Weak, because the application outlives its windows.
+        /// </summary>
+        private static readonly WeakEvent<Application, EventArgs> ApplicationThemeChanged = WeakEvent.Register<Application>(
+            static (application, handler) => application.ActualThemeVariantChanged += handler,
+            static (application, handler) => application.ActualThemeVariantChanged -= handler);
+
         private readonly StyledElement element;
         private readonly Action changed;
         private readonly Conditions needed;
+        private readonly bool setsTheme;
         private IChildIndexProvider? siblings;
         private int childIndex = -1;
+        private StyledElement? themeSource;
+        private Application? application;
 
-        public ConditionTracker(StyledElement element, Conditions needed, Action changed)
+        /// <param name="element">
+        /// The element whose states to watch.
+        /// </param>
+        /// <param name="needed">
+        /// The states that its variants ask for.
+        /// </param>
+        /// <param name="setsTheme">
+        /// Whether the element's own classes change its theme. dark: then looks at the theme around the element, as
+        /// scheme-light dark:scheme-dark needs. With its own theme, dark:scheme-light would switch itself on and off forever.
+        /// </param>
+        /// <param name="changed">
+        /// Called when another set of states holds.
+        /// </param>
+        public ConditionTracker(StyledElement element, Conditions needed, bool setsTheme, Action changed)
         {
             this.element = element;
             this.needed = needed;
+            this.setsTheme = setsTheme;
             this.changed = changed;
             element.Classes.CollectionChanged += OnClassesChanged;
 
-            if ((needed & StructuralConditions) != 0)
+            if ((needed & StructuralConditions) != 0 || (WatchesTheme && setsTheme))
             {
                 element.PropertyChanged += OnPropertyChanged;
-                WatchSiblings();
             }
+
+            WatchParent();
 
             Active = Evaluate();
         }
 
         public Conditions Active { get; private set; }
+
+        private bool WatchesTheme => (needed & Conditions.Dark) != 0;
 
         public void Dispose()
         {
@@ -44,7 +74,13 @@ public partial class Tw
             {
                 siblings.ChildIndexChanged -= OnChildIndexChanged;
             }
+
+            ForgetTheme();
         }
+
+        void IWeakEventSubscriber<EventArgs>.OnEvent(object? sender, WeakEvent ev, EventArgs e) => Refresh();
+
+        private void OnThemeChanged(object? sender, EventArgs e) => Refresh();
 
         private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e) => Refresh();
 
@@ -52,9 +88,66 @@ public partial class Tw
         {
             if (e.Property == StyledElement.ParentProperty)
             {
-                WatchSiblings();
+                WatchParent();
                 Refresh();
             }
+        }
+
+        private void WatchParent()
+        {
+            if ((needed & StructuralConditions) != 0)
+            {
+                WatchSiblings();
+            }
+
+            if (WatchesTheme)
+            {
+                WatchTheme();
+            }
+        }
+
+        private void WatchTheme()
+        {
+            ForgetTheme();
+            themeSource = setsTheme ? element.Parent : element;
+
+            if (themeSource is not null)
+            {
+                themeSource.ActualThemeVariantChanged += OnThemeChanged;
+            }
+            else if (element is TopLevel && Application.Current is { } current)
+            {
+                application = current;
+                ApplicationThemeChanged.Subscribe(current, this);
+            }
+        }
+
+        private void ForgetTheme()
+        {
+            if (themeSource is not null)
+            {
+                themeSource.ActualThemeVariantChanged -= OnThemeChanged;
+                themeSource = null;
+            }
+
+            if (application is not null)
+            {
+                ApplicationThemeChanged.Unsubscribe(application, this);
+                application = null;
+            }
+        }
+
+        // A custom theme variant is dark when it falls back to Dark. An element outside a window has no theme yet.
+        private bool IsDark()
+        {
+            var theme = themeSource?.ActualThemeVariant ?? application?.ActualThemeVariant;
+
+            while (theme is not null && theme != ThemeVariant.Dark)
+            {
+                theme = theme.InheritVariant;
+            }
+
+            return theme is not null;
         }
 
         private void WatchSiblings()
@@ -130,6 +223,11 @@ public partial class Tw
                 {
                     active |= Conditions.Last;
                 }
+            }
+
+            if (WatchesTheme && IsDark())
+            {
+                active |= Conditions.Dark;
             }
 
             return active & needed;

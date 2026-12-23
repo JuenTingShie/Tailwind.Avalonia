@@ -38,6 +38,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="bg-slate-600 w-28 h-16 rounded-lg p-2">
                         <TextBlock
+                            tw:Tw.Class="text-white"
                             FontWeight="Bold"
                             Text="none" />
                     </Border>

@@ -1,5 +1,6 @@
 using System;
 using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
 using TextMateSharp.Grammars;
 using TextMateSharp.Registry;
 using TextMateSharp.Themes;
@@ -22,18 +23,24 @@ internal static class AxamlHighlighting
 
     private static readonly Registry SharedRegistry = new(RegistryOptions);
     private static readonly Lazy<IGrammar> SharedGrammar = new(() => SharedRegistry.LoadGrammar(XmlScope));
-    private static readonly Lazy<Theme> SharedTheme = new(() =>
-    {
-        SharedRegistry.SetTheme(RegistryOptions.GetDefaultTheme());
-        return SharedRegistry.GetTheme();
-    });
+    private static readonly Lazy<AxamlSyntaxColors> DarkColors = new(() => LoadColors(ThemeName.DarkPlus));
+
+    // LightPlus paints attribute names pure red, which is hard to read at this size.
+    private static readonly Lazy<AxamlSyntaxColors> LightColors = new(() => LoadColors(ThemeName.HighContrastLight));
 
     public static void Install(TextEditor editor)
     {
-        var textMateColorizer = new AxamlTextMateColorizer(SharedTheme.Value);
+        var textMateColorizer = new AxamlTextMateColorizer(LightColors, DarkColors);
         textMateColorizer.Tokenize(SharedGrammar.Value, editor.Document);
 
-        editor.TextArea.TextView.LineTransformers.Add(textMateColorizer);
-        editor.TextArea.TextView.LineTransformers.Add(Colorizer);
+        var textView = editor.TextArea.TextView;
+        textView.LineTransformers.Add(textMateColorizer);
+        textView.LineTransformers.Add(Colorizer);
+
+        // Both colorizers look at the theme while they color a line.
+        textView.ActualThemeVariantChanged += static (sender, _) => ((TextView)sender!).Redraw();
     }
+
+    private static AxamlSyntaxColors LoadColors(ThemeName name) =>
+        new(Theme.CreateFromRawTheme(RegistryOptions.LoadTheme(name), RegistryOptions));
 }
