@@ -30,13 +30,19 @@ public partial class Tw
         private StyledElement? themeSource;
         private Application? application;
 
-        /// <param name="element">The element whose states to watch.</param>
-        /// <param name="needed">The states that its variants ask for.</param>
+        /// <param name="element">
+        /// The element whose states to watch.
+        /// </param>
+        /// <param name="needed">
+        /// The states that its variants ask for.
+        /// </param>
         /// <param name="setsTheme">
         /// Whether the element's own classes change its theme. dark: then looks at the theme around the element, as
         /// scheme-light dark:scheme-dark needs. With its own theme, dark:scheme-light would switch itself on and off forever.
         /// </param>
-        /// <param name="changed">Called when another set of states holds.</param>
+        /// <param name="changed">
+        /// Called when another set of states holds.
+        /// </param>
         public ConditionTracker(StyledElement element, Conditions needed, bool setsTheme, Action changed)
         {
             this.element = element;

@@ -85,21 +85,27 @@ public class SampleThemeTests
         var window = new Window { Width = 800, Height = 200, Content = footer };
         window.Show();
 
-        // The first pass and the switches back and forth, because the highlighting is installed once.
-        var light = CodeColors(footer);
-        Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
-        var dark = CodeColors(footer);
-        Application.Current.RequestedThemeVariant = ThemeVariant.Light;
+        try
+        {
+            // The first pass and the switches back and forth, because the highlighting is installed once.
+            var light = CodeColors(footer);
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+            var dark = CodeColors(footer);
+            Application.Current.RequestedThemeVariant = ThemeVariant.Light;
 
-        Assert.True(light.Text.Count >= 4, "The code should be highlighted.");
-        Assert.Empty(light.Text.Intersect(dark.Text));
-        Assert.NotEqual(light.Background, dark.Background);
-        Assert.Equal(light.Text, CodeColors(footer).Text);
+            Assert.True(light.Text.Count >= 4, "The code should be highlighted.");
+            Assert.Empty(light.Text.Intersect(dark.Text));
+            Assert.NotEqual(light.Background, dark.Background);
+            Assert.Equal(light.Text, CodeColors(footer).Text);
 
-        // Small text, so the WCAG AA minimum applies here.
-        Assert.All(light.Text, color => Assert.True(Contrast(color, light.Background) >= 4.5, $"{color} on {light.Background}"));
-        Assert.All(dark.Text, color => Assert.True(Contrast(color, dark.Background) >= 4.5, $"{color} on {dark.Background}"));
-        window.Close();
+            // Small text, so the WCAG AA minimum applies here.
+            Assert.All(light.Text, color => Assert.True(Contrast(color, light.Background) >= 4.5, $"{color} on {light.Background}"));
+            Assert.All(dark.Text, color => Assert.True(Contrast(color, dark.Background) >= 4.5, $"{color} on {dark.Background}"));
+        }
+        finally
+        {
+            window.Close();
+        }
     });
 
     private static (Color Background, HashSet<Color> Text) CodeColors(Border footer)
@@ -123,19 +129,26 @@ public class SampleThemeTests
         var shell = new SampleShell();
         var window = new Window { Width = 1280, Height = 900, Content = shell };
         window.Show();
-        var options = shell.GetVisualDescendants().OfType<RadioButton>().Where(option => option.GroupName == "Theme").ToDictionary(option => ToolTip.GetTip(option)!);
-        Assert.True(options["System theme"].IsChecked);
 
-        options["Dark theme"].IsChecked = true;
-        Assert.Equal(ThemeVariant.Dark, app.RequestedThemeVariant);
-        Assert.False(options["System theme"].IsChecked);
+        try
+        {
+            var options = shell.GetVisualDescendants().OfType<RadioButton>().Where(option => option.GroupName == "Theme").ToDictionary(option => ToolTip.GetTip(option)!);
+            Assert.True(options["System theme"].IsChecked);
 
-        options["Light theme"].IsChecked = true;
-        Assert.Equal(ThemeVariant.Light, app.RequestedThemeVariant);
+            options["Dark theme"].IsChecked = true;
+            Assert.Equal(ThemeVariant.Dark, app.RequestedThemeVariant);
+            Assert.False(options["System theme"].IsChecked);
 
-        options["System theme"].IsChecked = true;
-        Assert.Equal(ThemeVariant.Default, app.RequestedThemeVariant);
-        window.Close();
+            options["Light theme"].IsChecked = true;
+            Assert.Equal(ThemeVariant.Light, app.RequestedThemeVariant);
+
+            options["System theme"].IsChecked = true;
+            Assert.Equal(ThemeVariant.Default, app.RequestedThemeVariant);
+        }
+        finally
+        {
+            window.Close();
+        }
     });
 
     // Null when something other than a plain color is behind the text.
