@@ -21,6 +21,10 @@ All notable changes to this project are documented in this file.
 - Removing `grid-cols-*` / `grid-rows-*` restores the definitions the `Grid` had before instead of leaving it empty.
 - Numeric classes of the same kind replace each other (`tabular-nums proportional-nums`), as in Tailwind; the last one wins.
 
+### Fixed
+
+- Gradients that fade to transparent (a missing `from-*` / `to-*`, or `from-transparent`, `via-transparent`, `to-transparent`) keep their color instead of turning whitish on the way.
+
 ## 12.0.0-preview.1 — 2026-12-23
 
 The first public release. From this version on, the major version follows Avalonia: 12.x supports Avalonia 12. The versions listed below it were never published.
