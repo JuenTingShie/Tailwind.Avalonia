@@ -254,6 +254,9 @@ public partial class Tw
         {
             _followed.ForEach(followed => followed.PropertyChanged -= OnPropertyChanged);
             _followed.Clear();
+
+            // The former parent would keep the adorner alive. The layer only lets go of it while the adorner is still inside.
+            AdornerLayer.SetAdornedElement(_adorner, null);
             _layer?.Children.Remove(_adorner);
             _layer = null;
         }
