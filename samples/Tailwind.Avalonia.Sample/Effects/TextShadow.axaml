@@ -70,25 +70,29 @@
             Summary="An opacity after the size replaces the default one. A color on its own draws nothing, so combine it with a size.">
             <docs:DocsExample>
                 <Border
-                    tw:Tw.Class="bg-sky-200 rounded-lg p-8">
+                    tw:Tw.Class="bg-sky-200 rounded-lg p-6">
                     <StackPanel
                         Spacing="16">
                         <TextBlock
+                            TextWrapping="Wrap"
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="text-shadow-lg/30 text-3xl font-bold text-sky-900"
                             Text="text-shadow-lg/30" />
                         <TextBlock
+                            TextWrapping="Wrap"
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="text-shadow-2xs text-shadow-sky-50 text-3xl font-bold text-sky-900"
                             Text="text-shadow-sky-50" />
                         <TextBlock
+                            TextWrapping="Wrap"
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="text-shadow-md text-shadow-rose-500/50 text-3xl font-bold text-sky-900"
                             Text="text-shadow-rose-500/50" />
                         <TextBlock
+                            TextWrapping="Wrap"
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="text-shadow-[3px_3px_2px_#f43f5e] text-3xl font-bold text-sky-900"

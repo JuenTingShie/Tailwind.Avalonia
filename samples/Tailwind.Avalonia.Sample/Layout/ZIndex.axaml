@@ -39,6 +39,8 @@
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top">
                             <TextBlock
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
                                 Text="z-30" />
                         </Border>
                         <Border
@@ -48,6 +50,8 @@
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top">
                             <TextBlock
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
                                 Text="z-20" />
                         </Border>
                         <Border
@@ -57,6 +61,8 @@
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top">
                             <TextBlock
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
                                 Text="z-10" />
                         </Border>
                 </Grid>
@@ -71,8 +77,8 @@
                     Height="100"
                     Width="200"
                     HorizontalAlignment="Left">
-                    <Border Background="#059669" Width="96" Height="64" Padding="8" CornerRadius="8" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock Text="default" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="-z-10 bg-sky-600 w-24 h-16 p-2 rounded-lg" Margin="40,24,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock Text="-z-10" /></Border>
+                    <Border Background="#059669" Width="96" Height="64" Padding="8" CornerRadius="8" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom" Text="default" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="-z-10 bg-sky-600 w-24 h-16 p-2 rounded-lg" Margin="40,24,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom" Text="-z-10" /></Border>
                 </Grid>
             </docs:DocsExample>
         </docs:DocsSection>

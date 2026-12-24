@@ -22,16 +22,24 @@
                     Classes="docs-inset">
                     <StackPanel
                         Spacing="16">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="antialiased text-lg"
-                            Text="The quick brown fox jumps over the lazy dog." />
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="subpixel-antialiased text-lg"
-                            Text="The quick brown fox jumps over the lazy dog." />
+                        <docs:DocsCaptioned
+                            Caption="antialiased">
+                            <TextBlock
+                                TextWrapping="Wrap"
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                tw:Tw.Class="antialiased text-lg"
+                                Text="The quick brown fox jumps over the lazy dog." />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            Caption="subpixel-antialiased">
+                            <TextBlock
+                                TextWrapping="Wrap"
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                tw:Tw.Class="subpixel-antialiased text-lg"
+                                Text="The quick brown fox jumps over the lazy dog." />
+                        </docs:DocsCaptioned>
                     </StackPanel>
                 </Border>
             </docs:DocsExample>

@@ -29,63 +29,72 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="20">
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 justify-center gap-2 bg-slate-800">
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="2" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="3" />
-                    </Border>
-                </FlexPanel>
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 justify-between gap-2 bg-slate-800">
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="2" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="3" />
-                    </Border>
-                </FlexPanel>
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 justify-evenly gap-2 bg-slate-800">
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="2" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="3" />
-                    </Border>
-                </FlexPanel>
+                <docs:DocsCaptioned
+                    Caption="justify-center">
+                    <FlexPanel
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-72 justify-center gap-2 bg-slate-800">
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="1" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="2" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="3" />
+                        </Border>
+                    </FlexPanel>
+                </docs:DocsCaptioned>
+                <docs:DocsCaptioned
+                    Caption="justify-between">
+                    <FlexPanel
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-72 justify-between gap-2 bg-slate-800">
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="1" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="2" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="3" />
+                        </Border>
+                    </FlexPanel>
+                </docs:DocsCaptioned>
+                <docs:DocsCaptioned
+                    Caption="justify-evenly">
+                    <FlexPanel
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-72 justify-evenly gap-2 bg-slate-800">
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="1" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="2" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="3" />
+                        </Border>
+                    </FlexPanel>
+                </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -96,44 +105,50 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="20">
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 h-20 gap-2 items-center bg-slate-800">
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="2" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="3" />
-                    </Border>
-                </FlexPanel>
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 h-20 gap-2 items-end bg-slate-800">
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="2" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="3" />
-                    </Border>
-                </FlexPanel>
+                <docs:DocsCaptioned
+                    Caption="items-center">
+                    <FlexPanel
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-72 h-20 gap-2 items-center bg-slate-800">
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="1" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="2" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="3" />
+                        </Border>
+                    </FlexPanel>
+                </docs:DocsCaptioned>
+                <docs:DocsCaptioned
+                    Caption="items-end">
+                    <FlexPanel
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-72 h-20 gap-2 items-end bg-slate-800">
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="1" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="2" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="3" />
+                        </Border>
+                    </FlexPanel>
+                </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -144,54 +159,60 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="20">
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-48 h-32 flex-wrap content-center gap-2 bg-slate-800">
-                    <Border
-                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="2" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="3" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="4" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="5" />
-                    </Border>
-                </FlexPanel>
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 flex-row-reverse gap-2 bg-slate-800">
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="2" />
-                    </Border>
-                    <Border
-                        tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="3" />
-                    </Border>
-                </FlexPanel>
+                <docs:DocsCaptioned
+                    Caption="flex-wrap content-center">
+                    <FlexPanel
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-48 h-32 flex-wrap content-center gap-2 bg-slate-800">
+                        <Border
+                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="1" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="2" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="3" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="4" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="5" />
+                        </Border>
+                    </FlexPanel>
+                </docs:DocsCaptioned>
+                <docs:DocsCaptioned
+                    Caption="flex-row-reverse">
+                    <FlexPanel
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-72 flex-row-reverse gap-2 bg-slate-800">
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="1" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="2" />
+                        </Border>
+                        <Border
+                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
+                            <TextBlock
+                                Text="3" />
+                        </Border>
+                    </FlexPanel>
+                </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

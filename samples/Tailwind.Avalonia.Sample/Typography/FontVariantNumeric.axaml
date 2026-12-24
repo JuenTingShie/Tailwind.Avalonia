@@ -26,13 +26,14 @@
 
         <docs:DocsSection
             Heading="Numeric variants"
-            Summary="Effect depends on the font: fonts without the feature render the default digits.">
+            Summary="Effect depends on the font: fonts without the feature render the default digits. The font of this page has no old-style digits, so the last two lines use Calibri; on a system without it they look the same.">
             <docs:DocsExample>
                 <StackPanel Spacing="8">
-                    <TextBlock FontSize="22" Text="1111 8888 (default)" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="tabular-nums" Text="1111 8888 (tabular-nums)" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="tabular-nums slashed-zero" Text="0000 1234 (tabular-nums slashed-zero)" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="oldstyle-nums" Text="0123456789 (oldstyle-nums)" />
+                    <TextBlock TextWrapping="Wrap" FontSize="22" Text="1111 8888 (default)" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="tabular-nums" Text="1111 8888 (tabular-nums)" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="tabular-nums slashed-zero" Text="0000 1234 (tabular-nums slashed-zero)" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="font-[Calibri]" Text="0123456789 (default, Calibri)" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="font-[Calibri] oldstyle-nums" Text="0123456789 (oldstyle-nums)" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

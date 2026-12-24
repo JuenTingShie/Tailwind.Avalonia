@@ -28,17 +28,23 @@
                     Spacing="10">
                     <Border
                         Classes="docs-inset">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-64 whitespace-pre"
-                            Text="Roses are red,&#10;    violets are blue, and this line is longer than the box." />
+                        <docs:DocsCaptioned
+                            Caption="whitespace-pre">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="w-64 whitespace-pre"
+                                Text="Roses are red,&#10;    violets are blue, and this line is longer than the box." />
+                        </docs:DocsCaptioned>
                     </Border>
                     <Border
                         Classes="docs-inset">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-64 whitespace-pre-wrap"
-                            Text="Roses are red,&#10;    violets are blue, and this line is longer than the box." />
+                        <docs:DocsCaptioned
+                            Caption="whitespace-pre-wrap">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="w-64 whitespace-pre-wrap"
+                                Text="Roses are red,&#10;    violets are blue, and this line is longer than the box." />
+                        </docs:DocsCaptioned>
                     </Border>
                 </StackPanel>
             </docs:DocsExample>

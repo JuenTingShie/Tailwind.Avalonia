@@ -31,21 +31,27 @@
             Summary="Both containers are 8rem wide and hold a wider child. The first clips it, the second lets it spill over.">
             <docs:DocsExample>
                 <StackPanel
-                    Spacing="10">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-32 h-12 bg-slate-700 overflow-hidden">
+                    Spacing="20">
+                    <docs:DocsCaptioned
+                        Caption="overflow-hidden">
                         <Border
-                            tw:Tw.Class="w-48 h-8 bg-sky-500"
-                            HorizontalAlignment="Left" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-32 h-12 bg-slate-700 overflow-visible">
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-32 h-12 bg-slate-700 overflow-hidden">
+                            <Border
+                                tw:Tw.Class="w-48 h-8 bg-sky-500"
+                                HorizontalAlignment="Left" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="overflow-visible">
                         <Border
-                            tw:Tw.Class="w-48 h-8 bg-sky-500"
-                            HorizontalAlignment="Left" />
-                    </Border>
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-32 h-12 bg-slate-700 overflow-visible">
+                            <Border
+                                tw:Tw.Class="w-48 h-8 bg-sky-500"
+                                HorizontalAlignment="Left" />
+                        </Border>
+                    </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -54,26 +60,30 @@
             Heading="Scrolling both ways"
             Summary="overflow-auto shows a scroll bar where the content does not fit. overflow-scroll always shows both.">
             <docs:DocsExample>
-                <StackPanel
-                    Orientation="Horizontal"
-                    Spacing="20">
-                    <ScrollViewer
-                        docs:DocsCode.Show="True"
-                        Width="160"
-                        Height="120"
-                        tw:Tw.Class="overflow-auto">
-                        <Border
-                            tw:Tw.Class="w-72 h-60 bg-linear-to-br from-sky-100 to-violet-300" />
-                    </ScrollViewer>
-                    <ScrollViewer
-                        docs:DocsCode.Show="True"
-                        Width="160"
-                        Height="120"
-                        tw:Tw.Class="overflow-scroll">
-                        <Border
-                            tw:Tw.Class="w-72 h-60 bg-linear-to-br from-sky-100 to-violet-300" />
-                    </ScrollViewer>
-                </StackPanel>
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="20">
+                    <docs:DocsCaptioned
+                        Caption="overflow-auto">
+                        <ScrollViewer
+                            docs:DocsCode.Show="True"
+                            Width="160"
+                            Height="120"
+                            tw:Tw.Class="overflow-auto">
+                            <docs:NumberedTiles tw:Tw.Class="w-72 h-60" />
+                        </ScrollViewer>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="overflow-scroll">
+                        <ScrollViewer
+                            docs:DocsCode.Show="True"
+                            Width="160"
+                            Height="120"
+                            tw:Tw.Class="overflow-scroll">
+                            <docs:NumberedTiles tw:Tw.Class="w-72 h-60" />
+                        </ScrollViewer>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -81,26 +91,30 @@
             Heading="Hiding the scroll bars"
             Summary="scrollbar-none hides the bars, and the content still scrolls with the wheel or a touch drag. The second box only scrolls vertically.">
             <docs:DocsExample>
-                <StackPanel
-                    Orientation="Horizontal"
-                    Spacing="20">
-                    <ScrollViewer
-                        docs:DocsCode.Show="True"
-                        Width="160"
-                        Height="120"
-                        tw:Tw.Class="overflow-auto scrollbar-none">
-                        <Border
-                            tw:Tw.Class="w-72 h-60 bg-linear-to-br from-sky-100 to-violet-300" />
-                    </ScrollViewer>
-                    <ScrollViewer
-                        docs:DocsCode.Show="True"
-                        Width="160"
-                        Height="120"
-                        tw:Tw.Class="overflow-y-auto scrollbar-none">
-                        <Border
-                            tw:Tw.Class="w-72 h-60 bg-linear-to-br from-sky-100 to-violet-300" />
-                    </ScrollViewer>
-                </StackPanel>
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="20">
+                    <docs:DocsCaptioned
+                        Caption="overflow-auto scrollbar-none">
+                        <ScrollViewer
+                            docs:DocsCode.Show="True"
+                            Width="160"
+                            Height="120"
+                            tw:Tw.Class="overflow-auto scrollbar-none">
+                            <docs:NumberedTiles tw:Tw.Class="w-72 h-60" />
+                        </ScrollViewer>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="overflow-y-auto scrollbar-none">
+                        <ScrollViewer
+                            docs:DocsCode.Show="True"
+                            Width="160"
+                            Height="120"
+                            tw:Tw.Class="overflow-y-auto scrollbar-none">
+                            <docs:NumberedTiles tw:Tw.Class="h-60" />
+                        </ScrollViewer>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

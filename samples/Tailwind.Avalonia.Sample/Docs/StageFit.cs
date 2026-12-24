@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -55,7 +56,7 @@ public class StageFit : Decorator
 
         // Layout clamps a child's desired size to the space it was offered, so a fixed-width example only reveals
         // its natural width when measured without a limit. Content that can wrap (WrapPanel, wrapping text)
-        // would report an absurdly wide natural width, so it keeps the viewport width and simply wraps.
+        // or scrolls on its own would report an absurdly wide natural width, so it keeps the viewport width and simply wraps.
         Child.Measure(new Size(double.PositiveInfinity, availableSize.Height));
         var natural = Child.DesiredSize;
 
@@ -73,7 +74,8 @@ public class StageFit : Decorator
     {
         foreach (var visual in root.GetVisualDescendants())
         {
-            var wraps = visual is WrapPanel || visual is TextBlock { TextWrapping: TextWrapping.Wrap or TextWrapping.WrapWithOverflow };
+            var scrolls = visual is ScrollViewer { HorizontalScrollBarVisibility: not ScrollBarVisibility.Disabled, Width: double.NaN };
+            var wraps = scrolls || visual is WrapPanel || visual is TextBlock { TextWrapping: TextWrapping.Wrap or TextWrapping.WrapWithOverflow };
 
             if (!wraps)
             {
@@ -82,7 +84,7 @@ public class StageFit : Decorator
 
             var fixedWidth = false;
 
-            for (var current = visual;
+            for (var current = scrolls ? visual.GetVisualParent() : visual;
                 current is not null && !ReferenceEquals(current, root.GetVisualParent());
                 current = current.GetVisualParent())
             {

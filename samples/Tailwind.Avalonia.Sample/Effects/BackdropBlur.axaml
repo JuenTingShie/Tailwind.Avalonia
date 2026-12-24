@@ -31,7 +31,6 @@
                 <WrapPanel
                     ItemSpacing="20"
                     LineSpacing="20"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         Width="128"

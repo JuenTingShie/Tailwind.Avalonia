@@ -44,11 +44,11 @@
             Summary="Use w-&lt;number&gt; utilities like w-24 and w-64 to set a fixed width from the shared spacing scale.">
             <docs:DocsExample>
                 <StackPanel
-                    HorizontalAlignment="Left"
                     Spacing="14">
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Height"
@@ -61,7 +61,8 @@
                     </Border>
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Height"
@@ -74,7 +75,8 @@
                     </Border>
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Height"
@@ -146,14 +148,14 @@
 
         <docs:DocsSection
             Heading="Using the container scale"
-            Summary="The named sizes 3xs to 7xl set a width from 256px to 1280px. They also work with min-w-* and max-w-*: the last bar sets Width=&quot;440&quot; and max-w-xs holds it to 320px.">
+            Summary="The named sizes 3xs to 7xl set a width from 256px to 1280px. They also work with min-w-* and max-w-*: the last bar sets Width=&quot;440&quot; and max-w-3xs holds it to 256px.">
             <docs:DocsExample>
                 <StackPanel
-                    HorizontalAlignment="Left"
                     Spacing="14">
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Height"
@@ -166,29 +168,31 @@
                     </Border>
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Height"
-                            tw:Tw.Class="bg-violet-500 w-sm"
+                            tw:Tw.Class="bg-violet-500 w-2xs"
                             CornerRadius="10"
                             Height="56"
                             HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="w-sm" />
+                            <docs:DocsChip OnColor="True" Text="w-2xs" />
                         </Border>
                     </Border>
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Width,Height"
-                            tw:Tw.Class="bg-rose-500 max-w-xs"
+                            tw:Tw.Class="bg-rose-500 max-w-3xs"
                             CornerRadius="10"
                             Width="440"
                             Height="56"
                             HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="max-w-xs" />
+                            <docs:DocsChip OnColor="True" Text="max-w-3xs" />
                         </Border>
                     </Border>
                 </StackPanel>
@@ -200,11 +204,11 @@
             Summary="Use min-w-&lt;number&gt; when an element should never shrink below a spacing-scale width, even if a local Width value is smaller. Both bars below set Width=&quot;80&quot;.">
             <docs:DocsExample>
                 <StackPanel
-                    HorizontalAlignment="Left"
                     Spacing="14">
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Width,Height"
@@ -218,7 +222,8 @@
                     </Border>
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Width,Height"
@@ -239,11 +244,11 @@
             Summary="Use max-w-&lt;number&gt; when content should cap out at a spacing-scale width, even if a local Width value is larger. Both bars below set Width=&quot;320&quot;.">
             <docs:DocsExample>
                 <StackPanel
-                    HorizontalAlignment="Left"
                     Spacing="14">
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Width,Height"
@@ -257,7 +262,8 @@
                     </Border>
                     <Border
                         Classes="docs-inset"
-                        tw:Tw.Class="w-[460px]">
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Width,Height"
@@ -301,11 +307,11 @@
                 </docs:DocsNote>
                 <docs:DocsExample>
                     <StackPanel
-                        HorizontalAlignment="Left"
-                        Spacing="14">
+                    Spacing="14">
                         <Border
                             Classes="docs-inset"
-                            tw:Tw.Class="w-[460px]">
+                            HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                             <Border
                                 docs:DocsCode.Show="True"
                                 tw:Tw.Class="bg-sky-500 w-[100px] h-14"
@@ -316,7 +322,8 @@
                         </Border>
                         <Border
                             Classes="docs-inset"
-                            tw:Tw.Class="w-[460px]">
+                            HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                             <Border
                                 docs:DocsCode.Show="True"
                                 docs:DocsCode.Attributes="Width"
@@ -329,15 +336,16 @@
                         </Border>
                         <Border
                             Classes="docs-inset"
-                            tw:Tw.Class="w-[460px]">
+                            HorizontalAlignment="Left"
+                        tw:Tw.Class="max-w-[460px]">
                             <Border
                                 docs:DocsCode.Show="True"
                                 docs:DocsCode.Attributes="Width"
-                                tw:Tw.Class="bg-emerald-500 max-w-[5em] h-14"
+                                tw:Tw.Class="bg-emerald-500 max-w-[8em] h-14"
                                 CornerRadius="10"
                                 HorizontalAlignment="Left"
                                 Width="320">
-                                <docs:DocsChip OnColor="True" Text="max-w-[5em]" />
+                                <docs:DocsChip OnColor="True" Text="max-w-[8em]" />
                             </Border>
                         </Border>
                     </StackPanel>

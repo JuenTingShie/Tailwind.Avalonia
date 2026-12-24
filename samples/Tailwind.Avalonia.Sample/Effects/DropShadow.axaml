@@ -37,8 +37,7 @@
                     HorizontalAlignment="Left">
                     <WrapPanel
                         ItemSpacing="32"
-                        LineSpacing="32"
-                        Width="480">
+                        LineSpacing="32">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="drop-shadow-sm w-28 h-16 rounded-lg bg-white p-2">
@@ -81,18 +80,34 @@
                     <WrapPanel
                         ItemSpacing="32"
                         LineSpacing="32">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="drop-shadow-xl/50 w-28 h-16 rounded-lg bg-white" />
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="drop-shadow-xl drop-shadow-indigo-500 w-28 h-16 rounded-lg bg-white" />
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="drop-shadow-lg drop-shadow-cyan-500/50 w-28 h-16 rounded-lg bg-white" />
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="drop-shadow-[8px_8px_4px_rgba(220,38,38,0.6)] w-28 h-16 rounded-lg bg-white" />
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="drop-shadow-xl/50">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="drop-shadow-xl/50 w-28 h-16 rounded-lg bg-white" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="drop-shadow-xl drop-shadow-indigo-500">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="drop-shadow-xl drop-shadow-indigo-500 w-28 h-16 rounded-lg bg-white" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="drop-shadow-lg drop-shadow-cyan-500/50">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="drop-shadow-lg drop-shadow-cyan-500/50 w-28 h-16 rounded-lg bg-white" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="drop-shadow-[8px_8px_4px_rgba(220,38,38,0.6)]">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="drop-shadow-[8px_8px_4px_rgba(220,38,38,0.6)] w-28 h-16 rounded-lg bg-white" />
+                        </docs:DocsCaptioned>
                     </WrapPanel>
                 </Border>
             </docs:DocsExample>

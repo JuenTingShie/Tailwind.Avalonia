@@ -102,10 +102,12 @@
                         HorizontalAlignment="Left"
                         tw:Tw.Class="transition duration-300 bg-white rounded-lg shadow-md p-4 hover:shadow-xl hover:ring-2 hover:ring-sky-500 hover:scale-105 hover:rounded-3xl">
                         <TextBlock
+                            TextWrapping="Wrap"
                             tw:Tw.Class="text-slate-700"
                             Text="hover:shadow-xl hover:ring-2 hover:scale-105" />
                     </Border>
                     <TextBlock
+                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
                         HorizontalAlignment="Left"
                         tw:Tw.Class="text-sky-500 hover:underline hover:font-bold hover:italic"

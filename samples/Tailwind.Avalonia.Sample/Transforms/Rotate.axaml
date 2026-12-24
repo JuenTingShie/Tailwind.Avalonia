@@ -33,15 +33,15 @@
             Summary="The default origin is the center. origin-top-left rotates around the top-left corner instead.">
             <docs:DocsExample>
                 <WrapPanel
-                    ItemSpacing="36"
-                    LineSpacing="36"
-                    Margin="24"
-                    Width="460"
+                    ItemSpacing="56"
+                    LineSpacing="56"
+                    Margin="40,36,24,48"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="rotate-12 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="rotate-12" />
                     </Border>
@@ -49,6 +49,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="-rotate-45 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="-rotate-45" />
                     </Border>
@@ -56,6 +57,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="rotate-45 origin-top-left w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="rotate-45 origin-top-left" />
                     </Border>
@@ -68,12 +70,12 @@
             Summary="Bracket values accept the CSS angle units: deg, rad, grad and turn. skew-x-[…] and skew-y-[…] take them too.">
             <docs:DocsExample>
                 <WrapPanel
-                    ItemSpacing="40"
-                    LineSpacing="24"
-                    Margin="16">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[0.125turn] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="[0.125turn]" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[1rad] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="[1rad]" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-[50grad] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="-[50grad]" /></Border>
+                    ItemSpacing="56"
+                    LineSpacing="72"
+                    Margin="24,36">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[0.125turn] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="[0.125turn]" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[1rad] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="[1rad]" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-[50grad] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="-[50grad]" /></Border>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -86,16 +88,16 @@
                     ItemSpacing="8"
                     LineSpacing="8">
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-50 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="rotate-x-50" /></Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-50 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="rotate-x-50" /></Border>
                     </Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-y-30 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="-rotate-y-30" /></Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-y-30 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="-rotate-y-30" /></Border>
                     </Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-50 rotate-z-45 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="rotate-y-50 rotate-z-45" /></Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-50 rotate-z-45 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="rotate-y-50 rotate-z-45" /></Border>
                     </Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="transition-transform duration-700 hover:rotate-y-180 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="hover:rotate-y-180" /></Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="transition-transform duration-700 hover:rotate-y-180 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="hover:rotate-y-180" /></Border>
                     </Border>
                 </WrapPanel>
             </docs:DocsExample>
@@ -109,8 +111,8 @@
                     ItemSpacing="40"
                     LineSpacing="24"
                     Margin="24">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-12 origin-[33%_75%] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="[33%_75%]" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-12 origin-[10px_20px] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock FontSize="11" Text="[10px_20px]" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-12 origin-[33%_75%] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="[33%_75%]" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-12 origin-[10px_20px] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="[10px_20px]" /></Border>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

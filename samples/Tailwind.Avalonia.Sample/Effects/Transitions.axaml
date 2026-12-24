@@ -63,8 +63,7 @@
                         tw:Tw.Class="transition-transform duration-500 ease-[cubic-bezier(0.68,-0.6,0.32,1.6)] bg-sky-600 text-white hover:translate-x-10" />
                     <Button
                         docs:DocsCode.Show="True"
-                        Content="ease-[linear(0,1.2_40%,0.9_70%,1)]"
-                        tw:Tw.Class="transition-transform duration-500 ease-[linear(0,1.2_40%,0.9_70%,1)] bg-sky-600 text-white hover:translate-x-10" />
+                        tw:Tw.Class="transition-transform duration-500 ease-[linear(0,1.2_40%,0.9_70%,1)] bg-sky-600 text-white hover:translate-x-10"><TextBlock Text="ease-[linear(0,1.2_40%,0.9_70%,1)]" /></Button>
                     <Button
                         docs:DocsCode.Show="True"
                         Content="ease-[steps(4)]"
@@ -79,26 +78,29 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10"
-                    Width="420"
+                    MaxWidth="420"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="transition-[width] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-64 hover:w-96">
+                        tw:Tw.Class="transition-[width] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-48 hover:w-72">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="transition-[width]" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="transition-[border-radius,background-color] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-64 rounded-none hover:rounded-3xl hover:bg-rose-600">
+                        tw:Tw.Class="transition-[border-radius,background-color] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-48 rounded-none hover:rounded-3xl hover:bg-rose-600">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="transition-[border-radius, background-color]" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="transition-[padding] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-64 hover:pl-10">
+                        tw:Tw.Class="transition-[padding] duration-500 h-12 bg-sky-600 p-2 justify-self-start w-48 hover:pl-10">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="transition-[padding]" />
                     </Border>
@@ -112,19 +114,21 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10"
-                    Width="420"
+                    MaxWidth="420"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="transition-[width] duration-1000 ease-linear h-12 bg-sky-600 p-2 justify-self-start w-64 hover:w-96">
+                        tw:Tw.Class="transition-[width] duration-1000 ease-linear h-12 bg-sky-600 p-2 justify-self-start w-48 hover:w-72">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="duration-1000 ease-linear" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="transition-[width] duration-1000 ease-linear hover:duration-initial hover:ease-initial h-12 bg-sky-600 p-2 justify-self-start w-64 hover:w-96">
+                        tw:Tw.Class="transition-[width] duration-1000 ease-linear hover:duration-initial hover:ease-initial h-12 bg-sky-600 p-2 justify-self-start w-48 hover:w-72">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="hover:duration-initial hover:ease-initial" />
                     </Border>
