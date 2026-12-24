@@ -516,6 +516,7 @@ public partial class Tw
             "ScrollViewer.VerticalScrollBarVisibility" => ScrollViewer.VerticalScrollBarVisibilityProperty,
             HidesScrollBars => HidesScrollBarsProperty,
             StopsAtEverySnapPoint => StopsAtEverySnapPointProperty,
+            BoxShadowName when HasShadowOnPart(type) => Border.BoxShadowProperty,
             _ => KeywordPropertyCache.GetOrAdd(new PropertyLookupKey(type, propertyName), static key => FindPropertyField(key)),
         };
     }
