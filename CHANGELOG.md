@@ -24,6 +24,10 @@ All notable changes to this project are documented in this file.
 - A `bg-<color>` shows through the transparent parts of a gradient or background image on the same element, as in CSS. It was not drawn before, so an element with both can look different.
 - `mask-size-*`, `mask-repeat-*` and `mask-position-*` also apply to gradient classes such as `mask-b-from-50%`.
 
+### Fixed
+
+- An element with a `peer-*` class can be removed from its panel. It threw a `NullReferenceException`, also with `Children.Clear()`. The same happened with `first-of-type:`, `last-of-type:` and the other forms that end in `of-type` next to a `group-*` class.
+
 ## 12.0.0-preview.3 — 2026-12-24
 
 When you upgrade from preview.2, check Breaking and Changed first: they list what can look or behave differently without a change to your classes.
