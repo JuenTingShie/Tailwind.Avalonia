@@ -233,13 +233,13 @@ public class TwBreakpointTests
     [InlineData("md:bg-red-500!", true)]
     [InlineData("md:bg-red-500", false)]
     [InlineData("bg-red-500", false)]
-    public void Important_Class_Hides_The_Hover_Look_Of_The_Theme(string classes, bool isHidden) => RunThemed(() =>
+    public void Important_Class_Hides_The_Disabled_Look_Of_The_Theme(string classes, bool isHidden) => RunThemed(() =>
     {
         var button = With<Button>(classes);
         var window = new Window { Width = 1000, Height = 300, Content = button };
         window.Show();
         Dispatcher.UIThread.RunJobs();
-        ((IPseudoClasses)button.Classes).Set(":pointerover", true);
+        ((IPseudoClasses)button.Classes).Set(":disabled", true);
         var part = button.GetVisualDescendants().OfType<ContentPresenter>().First(presenter => presenter.TemplatedParent == button);
         var red = Assert.IsAssignableFrom<ISolidColorBrush>(With<Border>("bg-red-500").Background).Color;
         Assert.Equal(isHidden, (part.Background as ISolidColorBrush)?.Color == red);

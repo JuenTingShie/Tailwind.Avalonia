@@ -40,6 +40,28 @@ public class MaskRenderTests
     private static int[] VisibleRows(RenderedFrame frame, int x) =>
         Enumerable.Range(0, Height).Where(y => IsVisible(frame, x, y)).ToArray();
 
+    // The image is opaque, so the box is hidden only where two tiles do not meet.
+    [Theory]
+    [InlineData("mask-repeat")]
+    [InlineData("mask-size-[60px_45px] mask-repeat-round")]
+    public void Tiles_Have_No_Gaps_On_Any_Screen(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        foreach (var scaling in new[] { 1, 1.25, 1.5, 1.75, 2, 2.5, 2.625, 3 })
+        {
+            var box = new Border { Background = Brushes.Red };
+            Tw.SetClass(box, "mask-[url(avares://Tailwind.Avalonia.RenderTests/Assets/opaque.png)] " + classes);
+            var frame = RenderPlatformFixture.Render(box, Width, Height, scaling);
+
+            for (var y = 0; y < (int)(Height * scaling); y++)
+            {
+                for (var x = 0; x < (int)(Width * scaling); x++)
+                {
+                    AssertAlpha(1, frame, x, y);
+                }
+            }
+        }
+    });
+
     [Fact]
     public void Edge_Fades_Out_Towards_Its_Side() => RenderPlatformFixture.Run(() =>
     {

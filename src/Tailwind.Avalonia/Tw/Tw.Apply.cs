@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
@@ -114,6 +115,7 @@ public partial class Tw
         private MaskState _mask;
         private ConditionTracker? _tracker;
         private TemplateParts? _parts;
+        private bool _hasPlaceholderOpacity;
         private UpdateReason _pending;
         private bool _isUpdating;
         private string[] _instantProperties = [];
@@ -518,6 +520,33 @@ public partial class Tw
             }
 
             UpdateParts(resolved.Values, active, reassert);
+            SyncPlaceholderOpacity();
+        }
+
+        /// <summary>
+        /// Shows the color of placeholder:text-* as it is. FluentTheme draws placeholders at half strength, which it looks
+        /// up as a resource, so one on the control reaches every part that shows a placeholder.
+        /// </summary>
+        private void SyncPlaceholderOpacity()
+        {
+            const string Key = "TextControlPlaceholderOpacity";
+            var isNeeded = _values.Contains("PlaceholderForeground");
+
+            if (isNeeded == _hasPlaceholderOpacity || element is not StyledElement styled)
+            {
+                return;
+            }
+
+            if (!isNeeded)
+            {
+                styled.Resources.Remove(Key);
+                _hasPlaceholderOpacity = false;
+            }
+            else if (!styled.Resources.ContainsKey(Key))
+            {
+                styled.Resources.Add(Key, 1.0);
+                _hasPlaceholderOpacity = true;
+            }
         }
 
         private void StyleOthers(ClassToken[] tokens)
@@ -702,17 +731,21 @@ public partial class Tw
 
         private void UpdateParts(Dictionary<string, object> current, IReadOnlySet<Condition> active, bool reassert)
         {
-            if ((_tracker is null && !Array.Exists(_tokens, static token => token.Layer.IsImportant)) || element is not TemplatedControl control)
+            if (element is not TemplatedControl control ||
+                (_tracker is null && !Array.Exists(ThemedPartProperties, _values.Contains)))
             {
                 _parts?.Dispose();
                 _parts = null;
                 return;
             }
 
-            _parts ??= new TemplateParts(control, () => Update(UpdateReason.SurroundingsChanged));
+            _parts ??= new TemplateParts(
+                control,
+                () => Update(UpdateReason.SurroundingsChanged),
+                () => Update(UpdateReason.StateChanged));
 
-            // dark: or md: alone is another set of base classes, so the theme keeps its own hover and pressed look as it
-            // does for classes without a variant. An important class is stronger than anything the theme does.
+            // While the theme shows that the control is disabled or selected, only a class for a state or an important one
+            // is stronger. dark: or md: alone is another set of base classes.
             var settings = active.Where(static condition => !condition.IsState).ToHashSet();
             var baseValues = settings.Count == active.Count ? current : ResolveFor(settings).Values;
             var changed = new Dictionary<string, object>(StringComparer.Ordinal);
@@ -720,6 +753,7 @@ public partial class Tw
             foreach (var propertyName in ThemedPartProperties)
             {
                 var isChanged =
+                    !_parts.ShowsLastingState ||
                     _tokens.Any(token =>
                         (token.Layer.IsImportant || token.Layer.Conditions.Any(static condition => condition.IsState)) &&
                         token.Layer.HoldsIn(active) &&
@@ -743,7 +777,7 @@ public partial class Tw
         ["Background", "Foreground", "BorderBrush", "BorderThickness", "CornerRadius", "BoxShadow"];
 
     /// <summary>
-    /// Repeats what a variant or an important class sets on the parts that draw a control. Built-in themes set these properties on the part
+    /// Repeats what the classes set on the parts that draw a control. Built-in themes set these properties on the part
     /// itself for :pointerover, :pressed or :focus (FluentTheme gives a focused TextBox a 2px PART_BorderElement), which
     /// hides the value of the control.
     /// </summary>
@@ -759,8 +793,21 @@ public partial class Tw
             ("PART_BorderElement", typeof(Border)),
         ];
 
+        /// <summary>
+        /// States that say what a control is, and not only where the pointer or the focus is. Without the look of the theme
+        /// for them, a button that cannot be used or the selected item of a list would look like any other.
+        /// </summary>
+        private static readonly string[] LastingStates = [":disabled", ":checked", ":indeterminate", ":selected", ":error"];
+
         private readonly TemplatedControl _control;
         private readonly Action _templateChanged;
+        private readonly Action _lastingStateChanged;
+
+        /// <summary>
+        /// The names in the template. Parts inside another control of the template are not in the visual tree yet when the
+        /// template is applied, such as the border of a TextBox, which is inside DataValidationErrors.
+        /// </summary>
+        private INameScope? _names;
         private List<(Control Part, Dictionary<string, FollowedValue> Followed)>? _found;
 
         /// <summary>
@@ -768,12 +815,17 @@ public partial class Tw
         /// </summary>
         private readonly record struct FollowedValue(object Value, IDisposable Binding);
 
-        public TemplateParts(TemplatedControl control, Action templateChanged)
+        public TemplateParts(TemplatedControl control, Action templateChanged, Action lastingStateChanged)
         {
             _control = control;
             _templateChanged = templateChanged;
+            _lastingStateChanged = lastingStateChanged;
+            ShowsLastingState = IsInLastingState();
             control.TemplateApplied += OnTemplateApplied;
+            control.Classes.CollectionChanged += OnClassesChanged;
         }
+
+        public bool ShowsLastingState { get; private set; }
 
         public void Apply(Dictionary<string, object> changed, bool reassert)
         {
@@ -823,13 +875,26 @@ public partial class Tw
         public void Dispose()
         {
             _control.TemplateApplied -= OnTemplateApplied;
+            _control.Classes.CollectionChanged -= OnClassesChanged;
             Forget();
         }
 
         private void OnTemplateApplied(object? sender, TemplateAppliedEventArgs e)
         {
             Forget();
+            _names = e.NameScope;
             _templateChanged();
+        }
+
+        private bool IsInLastingState() => Array.Exists(LastingStates, _control.Classes.Contains);
+
+        private void OnClassesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (IsInLastingState() != ShowsLastingState)
+            {
+                ShowsLastingState = !ShowsLastingState;
+                _lastingStateChanged();
+            }
         }
 
         private void Forget()
@@ -843,12 +908,22 @@ public partial class Tw
         }
 
         // The exact type matters: a ScrollContentPresenter has the same name but is not what draws the control.
-        private List<(Control, Dictionary<string, FollowedValue>)> FindParts() => _control
-            .GetVisualDescendants()
+        private List<(Control, Dictionary<string, FollowedValue>)> FindParts() => KnownParts
+            .Select(known => FindPart(known.Name) is { } part && part.GetType() == known.Type ? part : null)
             .OfType<Control>()
-            .Where(part => part.TemplatedParent == _control &&
-                Array.Exists(KnownParts, known => known.Name == part.Name && known.Type == part.GetType()))
             .Select(static part => (part, new Dictionary<string, FollowedValue>(StringComparer.Ordinal)))
             .ToList();
+
+        // The template can be older than the classes, and then nobody has seen its names.
+        private Control? FindPart(string name) => _names is not null
+            ? _names.Find(name) as Control
+            : FindTemplateChildren(_control).FirstOrDefault(part => part.Name == name && part.TemplatedParent == _control);
+
+        // What is inside the control but not from a template is its content, which can be a whole window.
+        private static IEnumerable<Control> FindTemplateChildren(Visual parent) => parent
+            .GetVisualChildren()
+            .OfType<Control>()
+            .Where(static child => child.TemplatedParent is not null)
+            .SelectMany(static child => FindTemplateChildren(child).Prepend(child));
     }
 }

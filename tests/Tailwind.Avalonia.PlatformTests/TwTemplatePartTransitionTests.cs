@@ -145,13 +145,13 @@ public class TwTemplatePartTransitionTests
     });
 
     [Fact]
-    public void The_Hover_Look_Of_The_Theme_Is_Not_Animated() => HeadlessPlatformFixture.Run(() =>
+    public void The_Disabled_Look_Of_The_Theme_Is_Not_Animated() => HeadlessPlatformFixture.Run(() =>
     {
         var button = new Button();
         Show(button, $"transition-colors {Slow} bg-slate-600", part =>
         {
-            Set(button, Hover);
-            Assert.True(button.TryFindResource("ButtonBackgroundPointerOver", button.ActualThemeVariant, out var themed));
+            Set(button, ":disabled");
+            Assert.True(button.TryFindResource("ButtonBackgroundDisabled", button.ActualThemeVariant, out var themed));
             Assert.Equal(ColorOf(themed), ColorOf(part, "Background"));
         });
     });
