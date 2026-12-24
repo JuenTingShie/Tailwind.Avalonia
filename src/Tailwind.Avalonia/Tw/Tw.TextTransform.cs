@@ -167,8 +167,10 @@ public partial class Tw
     /// Shows the text of a TextBlock in another case. Its Text and that of its runs stay as they are.
     /// </summary>
     /// <remarks>
-    /// A TextBlock keeps the glyphs of its text until the text or the font changes. This puts the glyphs of the changed text
-    /// there first, every time the TextBlock has dropped them, and the TextBlock then measures and draws those.
+    /// A TextBlock keeps the glyphs of its text in a private TextRunCache (_textRunCache) until the text or the font changes.
+    /// InvalidateTextLayout empties that cache, and CreateTextLayout fills it when it is empty. This calls both with the
+    /// changed text, every time the TextBlock has dropped the glyphs, and the TextBlock then measures and draws those
+    /// without looking at its Text.
     /// </remarks>
     private sealed class CasedTextBlock
     {
@@ -239,6 +241,7 @@ public partial class Tw
             {
                 if (_text.Inlines is { Count: > 0 } inlines)
                 {
+                    // The TextBlock lists the runs of its inlines for a layout. The changed ones then take their place.
                     TextBlockMembers.CreateTextLayout(_text, null).Dispose();
                     var runs = ChangeCaseOf(TextBlockMembers.TextRuns(_text) ?? [], inlines);
                     TextBlockMembers.InvalidateTextLayout(_text);
@@ -251,6 +254,9 @@ public partial class Tw
                 }
 
                 var content = _text.Text is { } text ? ChangeCase(text, _text.GetValue(TextCaseProperty)) : null;
+
+                // Only the glyphs that this leaves in the cache of the TextBlock matter. The TextBlock makes its own layout
+                // from them, for the space that it really has.
                 TextBlockMembers.CreateTextLayout(_text, content).Dispose();
             }
             finally
