@@ -1,0 +1,45 @@
+---
+import type { Page } from '../data/pages'
+
+interface Props {
+    page: Page
+}
+
+const { utilities, collapsedRowCount } = Astro.props.page
+const collapsible = utilities.length > collapsedRowCount
+---
+
+<div class="utilities overflow-clip rounded-[20px] border border-slate-200 text-sm dark:border-slate-800" data-collapsed={collapsible}>
+    <table class="block w-full text-left wide:table wide:table-fixed">
+        <thead class="bg-slate-50 max-wide:sr-only dark:bg-slate-900">
+            <tr>
+                <th scope="col" class="w-[35%] px-5 py-3.5 font-medium">Class</th>
+                <th scope="col" class="px-5 py-3.5 font-medium">AXAML</th>
+            </tr>
+        </thead>
+        <tbody class="block divide-y divide-slate-200 wide:table-row-group dark:divide-slate-800">
+            {
+                utilities.map(({ className, axamlStyle }, index) => (
+                    <tr class:list={['block px-3.5 py-3 font-mono wide:table-row', index >= collapsedRowCount && 'in-data-[collapsed=true]:hidden!']}>
+                        <td class="block align-top font-medium wrap-anywhere text-sky-700 wide:table-cell wide:px-5 wide:py-3 dark:text-sky-300">{className}</td>
+                        <td class="block align-top text-[13px] wrap-anywhere max-wide:mt-1 wide:table-cell wide:px-5 wide:py-3">{axamlStyle}</td>
+                    </tr>
+                ))
+            }
+        </tbody>
+    </table>
+    {
+        collapsible && (
+            <div class="border-t border-slate-200 bg-slate-50 py-3.5 text-center dark:border-slate-800 dark:bg-slate-900">
+                <button
+                    type="button"
+                    class="show-all cursor-pointer rounded-lg border border-slate-300 bg-white px-4.5 py-2 text-[13px] font-medium text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    data-label={`Show all ${utilities.length} classes`}
+                    aria-expanded="false"
+                >
+                    {`Show all ${utilities.length} classes`}
+                </button>
+            </div>
+        )
+    }
+</div>

@@ -8,11 +8,6 @@ namespace Tailwind.Avalonia.Sample;
 
 public partial class App : Application
 {
-    /// <summary>
-    /// Address of the page to start with, for hosts that have links to pages.
-    /// </summary>
-    public string? StartAddress { get; init; }
-
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -37,7 +32,7 @@ public partial class App : Application
     {
         try
         {
-            return new SampleShell { StartAddress = StartAddress };
+            return new SampleShell();
         }
         catch (Exception exception)
         {

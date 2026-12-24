@@ -1,0 +1,38 @@
+---
+import type { Example } from '../data/pages'
+
+interface Props {
+    example: Example
+}
+
+const { example } = Astro.props
+---
+
+<div class="overflow-clip rounded-[20px] border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+    <div
+        class="stage bg-white dark:bg-slate-950"
+        data-example={example.number}
+        data-uses-window={example.usesWindow || undefined}
+        style={`--wide-height:${example.wideHeight}px;--compact-height:${example.compactHeight}px`}
+    >
+        <p class="stage-status p-6 text-sm text-slate-500 tabular-nums dark:text-slate-400">Loading the live example…</p>
+    </div>
+    {
+        example.snippets.length > 0 && (
+            <div class="border-t border-slate-200 p-3 wide:px-5.5 wide:py-4 dark:border-slate-800">
+                <p class="mb-1 font-mono text-[11px] tracking-wide text-slate-500 dark:text-slate-400">{example.codeLabel}</p>
+                {example.snippets.map(tokens => (
+                    <div class="snippet relative pr-18">
+                        <pre class="py-1.5 font-mono text-xs/5 wrap-anywhere whitespace-pre-wrap text-slate-800 wide:text-sm/6 dark:text-slate-200"><code>{tokens.map(({ kind, text }) => (kind === 'Text' ? text : <span class={`token-${kind}`}>{text}</span>))}</code></pre>
+                        <button
+                            type="button"
+                            class="copy absolute top-1 right-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white"
+                        >
+                            Copy
+                        </button>
+                    </div>
+                ))}
+            </div>
+        )
+    }
+</div>

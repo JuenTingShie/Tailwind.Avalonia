@@ -4,7 +4,7 @@ namespace Tailwind.Avalonia.Sample.Tests;
 
 public class SampleCatalogTests
 {
-    private static readonly string[] ShellTypes = ["SampleShell", "MainWindow", "AxamlCodeBlock"];
+    private static readonly string[] ShellTypes = ["SampleShell", "MainWindow", "AxamlCodeBlock", "DocsStage"];
 
     [Fact]
     public void Every_Page_Control_Is_Registered_Exactly_Once()

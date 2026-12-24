@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", Menlo, "DejaVu Sans Mono", Consolas, monospace;
+    /* Same limit as SampleLayout.NarrowWidth. */
+    --breakpoint-wide: 60rem;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        scroll-padding-top: 4.5rem;
+    }
+
+    html[data-theme="dark"] {
+        color-scheme: dark;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-sky-400);
+        outline-offset: 2px;
+    }
+}
+
+/* The colors of AxamlHighlighting. */
+@layer components {
+    .token-Punctuation { @apply text-slate-500 dark:text-slate-400; }
+    .token-Element { @apply text-blue-800 dark:text-blue-400; }
+    .token-Attribute { @apply text-slate-700 dark:text-sky-200; }
+    .token-Value { @apply text-orange-800 dark:text-orange-300; }
+    .token-MarkupExtension { @apply text-violet-700 dark:text-violet-300; }
+    .token-UtilityClass { @apply text-sky-700 dark:text-sky-400; }
+
+    .stage {
+        position: relative;
+        overflow: clip;
+        height: var(--compact-height);
+    }
+
+    @variant wide {
+        .stage { height: var(--wide-height); }
+    }
+
+    /* Avalonia turns off touch scrolling on the element of a view. Up and down goes to the page, sideways to the example. */
+    .view {
+        position: absolute !important;
+        inset: 0;
+        outline-offset: -2px;
+        touch-action: pan-y !important;
+        visibility: hidden;
+    }
+
+    .view-ready { visibility: visible; }
+
+    /* A view as large as the window makes md: and vh in an example follow the window. The stage cuts off the rest. */
+    .view-window {
+        inset: 0 auto auto 0;
+        width: 100vw;
+        height: 100vh;
+        min-height: 100%;
+    }
+}
