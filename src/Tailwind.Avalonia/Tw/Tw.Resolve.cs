@@ -846,6 +846,12 @@ public partial class Tw
         {
             var currentColor = shadow.UsesCurrentColor ? CurrentColor() : default;
             values[BoxShadowName] = ScaleShadowOffsets(shadow.Compose(currentColor, borderWidth), RenderScalingOf(element));
+
+            // Unlike a Border, these clip to their bounds, where nothing of a shadow or ring would be left.
+            if (HasShadowOnPart(element.GetType()))
+            {
+                values.TryAdd("ClipToBounds", false);
+            }
         }
 
         if (outlineState is { HasValue: true } && element is Control)

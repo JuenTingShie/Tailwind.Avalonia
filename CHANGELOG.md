@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file.
 
 - `aspect-square`, `aspect-video`, `aspect-3/2`, `aspect-[4/3]` and `aspect-auto`: the height follows the width of the element, or the width a height that is set.
 
+### Changed
+
+- `shadow-*`, `ring-*`, `inset-shadow-*` and `inset-ring-*` show on a `Button`, `TextBox`, `ListBoxItem` and other controls that the theme draws with a `PART_ContentPresenter` or `PART_BorderElement`. They were ignored there, so a control that already has such a class now gets its shadow. The control no longer clips to its bounds then, unless `overflow-hidden` is there too.
+
 ## 12.0.0-preview.3 — 2026-12-24
 
 When you upgrade from preview.2, check Breaking and Changed first: they list what can look or behave differently without a change to your classes.
