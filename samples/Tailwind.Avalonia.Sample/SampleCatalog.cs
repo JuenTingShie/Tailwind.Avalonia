@@ -41,6 +41,7 @@ internal static class SampleCatalog
         Page("Typography",    "Text align",                static () => new Typography.TextAlign()),
         Page("Typography",    "Vertical align",            static () => new Typography.VerticalAlign()),
         Page("Typography",    "Colors",                    static () => new Typography.ColorUtilities()),
+        Page("Layout",        "Aspect ratio",              static () => new Layout.AspectRatio()),
         Page("Layout",        "Display",                   static () => new Layout.Display()),
         Page("Layout",        "Overflow",                  static () => new Layout.Overflow()),
         Page("Layout",        "Scroll snap",               static () => new Layout.ScrollSnap()),
