@@ -168,6 +168,10 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
         return (utility, value) switch
         {
+            ("items", _) => $"FlexPanel: AlignItems={value}; other panels: alignment of the children across the panel={value}",
+            ("justify-items", "normal") => "takes back an earlier justify-items class",
+            ("justify-items", _) => $"Grid: HorizontalAlignment of the children={value}",
+            ("place-items", _) => $"Grid: both alignments of the children={value}; other panels: as items-{value}",
             ("border", "dashed" or "dotted" or "double") => $"BorderBrush={value} line",
             ("border", "solid") => "takes back the line style of an earlier class",
             ("divide", "dashed" or "dotted" or "double") => $"BorderBrush={value} line on every child but the last",

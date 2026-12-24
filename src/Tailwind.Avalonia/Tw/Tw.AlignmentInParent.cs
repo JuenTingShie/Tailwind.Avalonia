@@ -44,6 +44,7 @@ public partial class Tw
 
         var parent = (element as Visual)?.GetVisualParent();
         var isFlexItem = parent is FlexPanel;
+        var fromPanel = element.GetValue(AlignmentFromPanelProperty);
         var isInColumn = isFlexItem && measure(FlexAlignSelf, new RelativeLength(1, RelativeTo.FlexDirection)) == 1;
 
         // Between two auto margins, a block in CSS still fills its parent up to its largest width. A button does not, nor
@@ -61,7 +62,7 @@ public partial class Tw
                 : HorizontalAlignment.Center;
             UseWholeLine(isCrossAxis: isInColumn);
         }
-        else if (fitsWidth && (!isFlexItem || isInColumn) &&
+        else if (fitsWidth && fromPanel?.Horizontal is null or HorizontalAlignment.Stretch && (!isFlexItem || isInColumn) &&
             values.GetValueOrDefault(HorizontalAlignmentName) is null or HorizontalAlignment.Stretch)
         {
             values[HorizontalAlignmentName] = HorizontalAlignment.Left;
@@ -76,7 +77,7 @@ public partial class Tw
                 : VerticalAlignment.Center;
             UseWholeLine(isCrossAxis: !isInColumn);
         }
-        else if (fitsHeight && (!isFlexItem || !isInColumn) &&
+        else if (fitsHeight && fromPanel?.Vertical is null or VerticalAlignment.Stretch && (!isFlexItem || !isInColumn) &&
             values.GetValueOrDefault(VerticalAlignmentName) is null or VerticalAlignment.Stretch)
         {
             values[VerticalAlignmentName] = VerticalAlignment.Top;

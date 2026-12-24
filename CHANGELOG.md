@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file.
 - `uppercase`, `lowercase`, `capitalize` and `normal-case`, on a TextBlock or on an element around it. Reading `Text` gives the changed text.
 - Colors for single sides of a border, such as `border-t-red-500`, `border-x-transparent` and `border-s-current`.
 - `border-dashed`, `border-dotted`, `border-double`, `border-solid`, `border-none` and `border-hidden`, and `divide-dashed` and its relatives.
+- `items-*` on a Grid, StackPanel and WrapPanel, `justify-items-*` on a Grid, and `place-items-*` on all of these and FlexPanel. They align every child that does not align itself.
 
 ### Changed
 
