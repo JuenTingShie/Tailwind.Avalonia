@@ -12,5 +12,6 @@ internal static class Program
 
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
-            .WithInterFont();
+            .WithInterFont()
+            .WithSampleSerifFont();
 }

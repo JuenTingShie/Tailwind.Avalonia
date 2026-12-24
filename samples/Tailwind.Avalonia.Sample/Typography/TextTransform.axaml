@@ -7,13 +7,13 @@
     <docs:DocsPage
         Section="Typography"
         Title="Text transform"
-        Intro="Utilities for the capitalization of text. Avalonia has no such property, so the class changes the Text of the TextBlock and puts yours back when it goes away."
-        Supported="The class works on a TextBlock and on any element around it, so it also reaches the text of a Button that carries it. As in a browser, a Button, TextBox or ComboBox does not take it over from an element around it. Bindings keep working. Reading Text gives the changed text. Text typed into a TextBox stays as it is, and so does a Run whose Text has a binding, because Run binds in both directions and your data would change.">
+        Intro="Utilities for the capitalization of text. They change what a TextBlock shows, and its Text stays as it is."
+        Supported="The class works on a TextBlock and on any element around it, so it also reaches the text of a Button that carries it. As in a browser, a Button, TextBox or ComboBox does not take it over from an element around it. A Run can have a class of its own. Text typed into a TextBox is shown as it is, and so is the Text of a SelectableTextBlock; put that into a Run to change its case.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="uppercase" AxamlStyle="Text: all letters in upper case" />
-            <docs:UtilityReferenceRow ClassName="lowercase" AxamlStyle="Text: all letters in lower case" />
-            <docs:UtilityReferenceRow ClassName="capitalize" AxamlStyle="Text: the first letter of every word in upper case" />
-            <docs:UtilityReferenceRow ClassName="normal-case" AxamlStyle="Text: as it was written" />
+            <docs:UtilityReferenceRow ClassName="uppercase" AxamlStyle="all letters shown in upper case" />
+            <docs:UtilityReferenceRow ClassName="lowercase" AxamlStyle="all letters shown in lower case" />
+            <docs:UtilityReferenceRow ClassName="capitalize" AxamlStyle="first letter of every word shown in upper case" />
+            <docs:UtilityReferenceRow ClassName="normal-case" AxamlStyle="shown as it was written" />
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection

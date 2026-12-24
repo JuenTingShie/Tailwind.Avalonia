@@ -8,11 +8,11 @@
         Section="Typography"
         Title="Font family"
         Intro="Utilities for choosing the typeface. font-sans, font-serif and font-mono map to FontFamily fallback stacks."
-        Supported="font-sans, font-serif and font-mono set FontFamily to a fallback stack modelled on Tailwind defaults. Families that are not installed fall back to the next entry and finally the platform default, so the tokens are safe on desktop, Browser and mobile. font-[&lt;name&gt;] takes any installed font, or one of the application by its avares:// address. An underscore stands for a space, and commas separate fallbacks. Later font family classes win and removing the class restores the default.">
+        Supported="font-sans, font-serif and font-mono set FontFamily to a fallback stack modelled on Tailwind defaults. Families that are not installed fall back to the next entry and finally the default font of the platform. font-sans also finds the Inter font that WithInterFont() adds to the application. In the browser Avalonia cannot use the installed fonts, so an application there has to bring its own. font-[&lt;name&gt;] takes any installed font, or one of the application by its avares:// address. An underscore stands for a space, and commas separate fallbacks. Later font family classes win and removing the class restores the default.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="font-sans" AxamlStyle="FontFamily: Inter, Segoe UI, Helvetica Neue, Arial, sans-serif" />
-            <docs:UtilityReferenceRow ClassName="font-serif" AxamlStyle="FontFamily: Georgia, Cambria, Times New Roman, serif" />
-            <docs:UtilityReferenceRow ClassName="font-mono" AxamlStyle="FontFamily: Cascadia Mono, Consolas, Menlo, monospace" />
+            <docs:UtilityReferenceRow ClassName="font-sans" AxamlStyle="FontFamily: Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif" />
+            <docs:UtilityReferenceRow ClassName="font-serif" AxamlStyle="FontFamily: Georgia, Cambria, Times New Roman, Times, serif" />
+            <docs:UtilityReferenceRow ClassName="font-mono" AxamlStyle="FontFamily: Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, monospace" />
             <docs:UtilityReferenceRow ClassName="font-[Open_Sans]" AxamlStyle="FontFamily: Open Sans" />
             <docs:UtilityReferenceRow ClassName="font-[Open_Sans,serif]" AxamlStyle="FontFamily: Open Sans, then the font-serif stack" />
             <docs:UtilityReferenceRow ClassName="font-[avares://MyApp/Assets/Fonts#Nunito]" AxamlStyle="FontFamily: Nunito from the assets of the application" />
@@ -23,7 +23,7 @@
 
         <docs:DocsSection
             Heading="Sans, serif and mono"
-            Summary="Each TextBlock below carries the real token; the rendered face depends on which fonts the platform provides.">
+            Summary="Each TextBlock below carries the real token. It needs a suitable font: one of its stack that is installed, or one that the application brings along. The website cannot use installed fonts, so this sample brings Inter for font-sans, with WithInterFont(), and Gelasio for font-serif, as the font for the name serif in FontFamilyMappings. font-mono is the default font there.">
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10">
@@ -36,11 +36,11 @@
 
         <docs:DocsSection
             Heading="Using a custom value"
-            Summary="A font that the platform does not have falls back to the next one in the list.">
+            Summary="Put a font file in the assets of the application and use its address to get the same font everywhere, also on the website. A font that does not exist falls back to the next one in the list.">
             <docs:DocsExample>
                 <StackPanel Spacing="10">
-                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[Courier_New,monospace]" Text="font-[Courier_New,monospace]" />
-                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[Palatino_Linotype,Palatino,serif]" Text="font-[Palatino_Linotype,Palatino,serif]" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[avares://Tailwind.Avalonia.Sample/Assets/Fonts#Gelasio]" Text="Gelasio, a serif font in the assets" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[Courier_New,monospace]" Text="Courier New, or else font-mono" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
