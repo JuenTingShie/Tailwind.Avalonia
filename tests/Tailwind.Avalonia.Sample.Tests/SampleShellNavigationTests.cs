@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -90,5 +92,59 @@ public class SampleShellNavigationTests
             Assert.Equal(SampleCatalog.Pages[1].Title, shell.CurrentPageText.Text);
             window.Close();
         });
+    }
+
+    [Fact]
+    public void Old_Pages_Are_Released_And_Come_Back_Where_The_Reader_Was()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var (window, shell) = Open();
+            var pages = SampleCatalog.Pages.Take(SampleShell.KeptPages + 1).ToList();
+            var first = ShowAndScroll(shell, window, pages[0], 300);
+
+            foreach (var page in pages.Skip(1))
+            {
+                shell.Navigate(page.Section, page.Title);
+                Settle(window);
+            }
+
+            Assert.Equal(SampleShell.KeptPages, shell.PageHost.Children.Count(child => child is UserControl));
+
+            // The dispatcher and the renderer can hold on to a page for a moment.
+            for (var i = 0; i < 10 && first.IsAlive; i++)
+            {
+                Settle(window);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+
+            Assert.False(first.IsAlive, "A page that is no longer shown should not stay in memory.");
+
+            shell.Open(pages[0].Address);
+            Settle(window);
+            Assert.Equal(300, Scroller(shell.Navigate(pages[0].Section, pages[0].Title)).Offset.Y);
+            window.Close();
+        });
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndScroll(SampleShell shell, Window window, SamplePage page, double offset)
+    {
+        var view = shell.Navigate(page.Section, page.Title);
+        Settle(window);
+        Scroller(view).Offset = new Vector(0, offset);
+        Settle(window);
+        return new WeakReference(view);
+    }
+
+    private static ScrollViewer Scroller(Control view) =>
+        view.GetVisualDescendants().OfType<ScrollViewer>().First(scroller => scroller.Name == "PART_Scroller");
+
+    private static void Settle(Window window)
+    {
+        window.UpdateLayout();
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
     }
 }
