@@ -422,7 +422,7 @@
                             Grid.Row="1"
                             Classes="shell-search"
                             tw:Tw.Class="mt-3 mb-2"
-                            PlaceholderText="Search pages  (Ctrl+K)"
+                            PlaceholderText="Search pages or classes  (Ctrl+K)"
                             AutomationProperties.Name="Search pages" />
                         <ListBox
                             x:Name="NavigationList"
