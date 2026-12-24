@@ -335,4 +335,50 @@ public class BackgroundImageRenderTests
 
         Assert.Equal(Enumerable.Range(0, 10), PaintedColumns(frame, 5));
     });
+
+    // The image is opaque in the left 10 columns of each 20, and the color fills the rest.
+    [Theory]
+    [InlineData("bg-repeat")]
+    [InlineData("bg-no-repeat")]
+    [InlineData("bg-contain bg-no-repeat")]
+    [InlineData("bg-cover")]
+    public void Color_Is_Behind_The_Image(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        var plain = Render(Image + classes);
+        var frame = Render("bg-[#0000ff] " + Image + classes);
+
+        for (var x = 1; x < Width; x += 3)
+        {
+            // Where the edge of the image is blurred, the colors mix.
+            if (plain[x, 2].G is < 10 or > 245)
+            {
+                Assert.Equal(!IsPainted(plain, x, 2), frame[x, 2] is { R: < 10, G: < 10, B: > 245 });
+            }
+        }
+    });
+
+    [Theory]
+    [InlineData("bg-linear-to-r from-[#ff0000] to-transparent")]
+    [InlineData("bg-linear-[90deg,#ff0000,transparent]")]
+    [InlineData("bg-[linear-gradient(90deg,#ff0000,transparent)]")]
+    [InlineData("bg-[linear-gradient(90deg,#ff0000,transparent)] bg-origin-border")]
+    public void Color_Is_Behind_A_Translucent_Gradient(string gradient) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = Render("bg-[#0000ff] " + gradient);
+
+        Assert.InRange(frame[1, 50].R, 245, 255);
+        Assert.InRange(frame[100, 50].R, 120, 136);
+        Assert.InRange(frame[100, 50].B, 120, 136);
+        Assert.InRange(frame[198, 50].B, 245, 255);
+        Assert.InRange(frame[198, 50].G, 0, 2);
+    });
+
+    // Such a brush spans each line of text, as without the color. Any other spans the whole element.
+    [Fact]
+    public void Gradient_On_A_Color_Stays_A_Gradient_Brush() => RenderPlatformFixture.Run(() =>
+    {
+        var text = new TextBlock();
+        Tw.SetClass(text, "bg-red-500 bg-linear-to-r from-sky-500 to-transparent bg-clip-text text-transparent");
+        Assert.IsType<LinearGradientBrush>(text.Foreground);
+    });
 }

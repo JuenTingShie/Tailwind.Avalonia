@@ -8,7 +8,7 @@
         Section="Backgrounds"
         Title="Background image"
         Intro="Utilities for image backgrounds. bg-[url(...)] sets the image and the size, repeat and position keywords shape it. They build a brush for the Background."
-        Supported="bg-[url(avares://Assembly/Assets/file.png)] loads an Avalonia resource (only avares:// URIs are supported, remote URLs are not downloaded). bg-cover, bg-contain, bg-auto and bg-size-[...] set its size; bg-repeat, bg-repeat-x, bg-repeat-y, bg-repeat-round, bg-repeat-space and bg-no-repeat say how it is tiled; bg-center, the other eight keywords and bg-position-[...] place it. bg-origin-border, bg-origin-padding and bg-origin-content choose the box that size and position refer to; without one it is the area that has a background. Unset parts follow the CSS defaults: natural size, repeating, top-left. These classes apply to gradients too, and several images or gradients can go in one pair of brackets with commas between them. An image and a gradient replace each other, so the last class wins; bg-none removes both and keeps the color. The color does not show through the transparent parts of an image, because Avalonia has a single Background for both. Core Avalonia imaging, available on every platform.">
+        Supported="bg-[url(avares://Assembly/Assets/file.png)] loads an Avalonia resource (only avares:// URIs are supported, remote URLs are not downloaded). bg-cover, bg-contain, bg-auto and bg-size-[...] set its size; bg-repeat, bg-repeat-x, bg-repeat-y, bg-repeat-round, bg-repeat-space and bg-no-repeat say how it is tiled; bg-center, the other eight keywords and bg-position-[...] place it. bg-origin-border, bg-origin-padding and bg-origin-content choose the box that size and position refer to; without one it is the area that has a background. Unset parts follow the CSS defaults: natural size, repeating, top-left. These classes apply to gradients too, and several images or gradients can go in one pair of brackets with commas between them. An image and a gradient replace each other, so the last class wins; bg-none removes both and keeps the color. A bg-&lt;color&gt; shows through the transparent parts of an image and where there is none. Core Avalonia imaging, available on every platform.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="bg-[url(avares://...)]" AxamlStyle="ImageBrush.Source (avares:// resources only)" />
             <docs:UtilityReferenceRow ClassName="bg-cover" AxamlStyle="Stretch: UniformToFill" />
@@ -153,6 +153,23 @@
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-size-[80px] bg-no-repeat bg-clip-border bg-origin-content border-8 border-sky-500/40 p-4 w-48 h-28" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Behind the image"
+            Summary="A color fills what the image leaves free.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="16"
+                    LineSpacing="16">
+                    <docs:DocsCaptioned
+                        Caption="bg-sky-200 bg-no-repeat">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-sky-200 bg-size-[80px] bg-no-repeat bg-center w-48 h-28 rounded-lg" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>

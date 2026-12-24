@@ -176,6 +176,9 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
         return (utility, value) switch
         {
+            ("bg-clip", "content") => "Background=only behind the content, not under the border and padding",
+            ("mask-clip", _) => $"OpacityMask=nothing visible outside the {value} box",
+            ("mask-origin", _) => $"OpacityMask=placed in the {value} box",
             ("decoration", "wavy") => "TextBlock: TextDecorations=wavy line",
             ("items", _) => $"FlexPanel: AlignItems={value}; other panels: alignment of the children across the panel={value}",
             ("justify-items", "normal") => "takes back an earlier justify-items class",

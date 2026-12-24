@@ -386,6 +386,12 @@ public partial class Tw
         {
             var isNeeded = element is Visual && (FitBrushes() | _mask.Source != MaskSource.None);
 
+            // The mask was made before the border and padding of the same classes were set.
+            if (isNeeded && _mask.UsesInnerBoxes)
+            {
+                FitMask();
+            }
+
             if (isNeeded == _isWatchingBounds)
             {
                 return;
@@ -413,6 +419,11 @@ public partial class Tw
             else if (e.Property.Name is "BorderThickness" or "Padding" or BackgroundSizingName or CornerRadiusName)
             {
                 FitBrushes();
+
+                if (_mask.UsesInnerBoxes)
+                {
+                    FitMask();
+                }
             }
         }
 
