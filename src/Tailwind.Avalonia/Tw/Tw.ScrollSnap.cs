@@ -66,6 +66,7 @@ public partial class Tw
         var alignment = horizontal ? viewer.HorizontalSnapPointsAlignment : viewer.VerticalSnapPointsAlignment;
         var viewport = horizontal ? viewer.Viewport.Width : viewer.Viewport.Height;
         var max = Math.Max(0, (horizontal ? viewer.Extent.Width : viewer.Extent.Height) - viewport);
+        var padding = ScrollPaddingOf(viewer);
         var best = current;
         var bestDistance = double.MaxValue;
 
@@ -77,13 +78,15 @@ public partial class Tw
             }
 
             var origin = child.TranslatePoint(default, panel) ?? default;
-            var start = horizontal ? origin.X : origin.Y;
-            var size = horizontal ? child.Bounds.Width : child.Bounds.Height;
+            var margin = ScrollMarginOf(child);
+            var start = horizontal ? origin.X - margin.Left : origin.Y - margin.Top;
+            var end = horizontal ? origin.X + child.Bounds.Width + margin.Right : origin.Y + child.Bounds.Height + margin.Bottom;
+            var (paddingStart, paddingEnd) = horizontal ? (padding.Left, padding.Right) : (padding.Top, padding.Bottom);
             var target = alignment switch
             {
-                SnapPointsAlignment.Center => start + (size / 2) - (viewport / 2),
-                SnapPointsAlignment.Far => start + size - viewport,
-                _ => start,
+                SnapPointsAlignment.Center => ((start + end) / 2) - ((viewport + paddingStart - paddingEnd) / 2),
+                SnapPointsAlignment.Far => end + paddingEnd - viewport,
+                _ => start - paddingStart,
             };
 
             target = Math.Clamp(target, 0, max);

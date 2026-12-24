@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Font stretch"
         Intro="Utilities for the width of the typeface. font-stretch-* map to the FontStretch property."
-        Supported="font-stretch-ultra-condensed through font-stretch-ultra-expanded set FontStretch, and so does the percentage of each of these widths. Avalonia has no widths in between. It is available on every platform, but only fonts that ship condensed or expanded faces change appearance; other fonts render at normal width.">
+        Supported="font-stretch-ultra-condensed through font-stretch-ultra-expanded set FontStretch, and so does the percentage of each of these widths. Any other percentage takes the next named width. A variable font with a width axis, such as Bahnschrift on Windows, shows the exact percentage; FontVariations in AXAML win over it. Fonts without condensed or expanded faces render at normal width.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="font-stretch-ultra-condensed" AxamlStyle="FontStretch: UltraCondensed" />
             <docs:UtilityReferenceRow ClassName="font-stretch-extra-condensed" AxamlStyle="FontStretch: ExtraCondensed" />
@@ -28,9 +28,11 @@
             <docs:UtilityReferenceRow ClassName="font-stretch-125%" AxamlStyle="FontStretch: Expanded" />
             <docs:UtilityReferenceRow ClassName="font-stretch-150%" AxamlStyle="FontStretch: ExtraExpanded" />
             <docs:UtilityReferenceRow ClassName="font-stretch-200%" AxamlStyle="FontStretch: UltraExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-90%" AxamlStyle="FontStretch: SemiCondensed; 90% in a variable font" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-[66.66%]" AxamlStyle="FontStretch: ExtraCondensed; 66.66% in a variable font" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="font-stretch-90% · font-stretch-[66.66%]" />
+            <docs:DocsGap Text="font-stretch-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

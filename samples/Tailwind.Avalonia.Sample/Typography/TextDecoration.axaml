@@ -23,10 +23,11 @@
             <docs:UtilityReferenceRow ClassName="-underline-offset-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeOffset (negative px)" />
             <docs:UtilityReferenceRow ClassName="decoration-solid / dotted / dashed" AxamlStyle="TextDecoration.StrokeDashArray" />
             <docs:UtilityReferenceRow ClassName="decoration-double" AxamlStyle="two TextDecorations" />
+            <docs:UtilityReferenceRow ClassName="decoration-wavy" AxamlStyle="TextDecorations: dots that form waves" />
             <docs:UtilityReferenceRow ClassName="decoration-auto / underline-offset-auto" AxamlStyle="font recommended metrics" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="decoration-wavy" />
+            <docs:DocsGap Text="decoration-(&lt;custom-property&gt;) · underline-offset-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -78,13 +79,14 @@
 
         <docs:DocsSection
             Heading="Line style"
-            Summary="decoration-solid, decoration-double, decoration-dotted and decoration-dashed change the line pattern. wavy has no Avalonia equivalent. Combine with decoration-2 so the pattern is easy to see.">
+            Summary="decoration-solid, decoration-double, decoration-dotted, decoration-dashed and decoration-wavy change the line pattern. Combine with decoration-2 so the pattern is easy to see.">
             <docs:DocsExample>
                 <StackPanel Spacing="10">
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-2 decoration-sky-400 underline-offset-4" Text="decoration-solid (default)" />
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-double decoration-2 decoration-sky-400 underline-offset-4" Text="decoration-double" />
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-dotted decoration-2 decoration-sky-400 underline-offset-4" Text="decoration-dotted" />
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-dashed decoration-2 decoration-sky-400 underline-offset-4" Text="decoration-dashed" />
+                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-wavy decoration-2 decoration-sky-400 underline-offset-4" Text="decoration-wavy" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

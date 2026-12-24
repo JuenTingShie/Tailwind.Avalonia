@@ -83,6 +83,27 @@ public class TextEffectRenderTests
         Assert.InRange(rows.Length, 6, 8);
     });
 
+    [Theory]
+    [InlineData("underline", 4)]
+    [InlineData("overline", 4)]
+    [InlineData("line-through", 4)]
+    [InlineData("underline underline-offset-8", 2)]
+    public void Wavy_Goes_Up_And_Down(string classes, int thickness) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = Render("......", $"text-black text-[40px] decoration-[#ff0000] decoration-wavy decoration-{thickness} {classes}").Frame;
+        var rows = RowsWith(frame, FrameSize, IsRed);
+        var columns = Enumerable.Range(0, FrameSize).Select(x => rows.Where(y => IsRed(frame[x, y])).ToArray()).Where(static column => column.Length > 0).ToArray();
+
+        // The waves are about four lines high, and no column is filled from top to bottom.
+        Assert.InRange(rows.Length, (3 * thickness) - 1, (4 * thickness) + 2);
+        Assert.InRange(columns.Max(static column => column[^1] - column[0] + 1), thickness, (2.5 * thickness) + 1);
+        Assert.InRange(columns.Length, 50, FrameSize);
+    });
+
+    [Fact]
+    public void Wavy_Takes_The_Color_Of_The_Text() => RenderPlatformFixture.Run(() =>
+        Assert.NotEmpty(RowsWith(Render("...", "text-[#ff0000] text-[40px] leading-[10px] underline underline-offset-8 decoration-wavy decoration-4").Frame, FrameSize, IsRed)));
+
     // The lines lie outside the low bounds. Avalonia interrupts an overline at tall letters, so the text has none.
     [Theory]
     [InlineData("underline underline-offset-8")]
@@ -104,6 +125,7 @@ public class TextEffectRenderTests
     [InlineData("underline-offset-0", 0)]
     [InlineData("underline-offset-8", 8)]
     [InlineData("underline-offset-8 decoration-double", 8)]
+    [InlineData("underline-offset-8 decoration-wavy", 8)]
     [InlineData("-underline-offset-4", -4)]
     public void An_Underline_Offset_Starts_At_The_Baseline(string classes, int expected) => RenderPlatformFixture.Run(() =>
     {

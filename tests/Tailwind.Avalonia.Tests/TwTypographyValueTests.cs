@@ -116,16 +116,20 @@ public class TwTypographyValueTests
     [InlineData("font-stretch-[62.5%]", FontStretch.ExtraCondensed)]
     [InlineData("font-stretch-[87.5%]", FontStretch.SemiCondensed)]
     [InlineData("font-stretch-[112.5%]", FontStretch.SemiExpanded)]
+    [InlineData("font-stretch-90%", FontStretch.SemiCondensed)]
+    [InlineData("font-stretch-[66.66%]", FontStretch.ExtraCondensed)]
+    [InlineData("font-stretch-105%", FontStretch.SemiExpanded)]
+    [InlineData("font-stretch-[30%]", FontStretch.UltraCondensed)]
+    [InlineData("font-stretch-[300%]", FontStretch.UltraExpanded)]
     public void Font_Stretch_In_Percent(string classes, FontStretch expected) =>
         Assert.Equal(expected, TextWith(classes).FontStretch);
 
     [Theory]
-    [InlineData("font-stretch-90%")]
     [InlineData("font-stretch-62.5%")]
     [InlineData("font-stretch-050%")]
     [InlineData("font-stretch-50")]
     [InlineData("font-stretch-[50]")]
-    [InlineData("font-stretch-[66.66%]")]
+    [InlineData("font-stretch-[-50%]")]
     public void A_Width_Without_A_Name_Is_Ignored(string classes) =>
         Assert.Equal(FontStretch.Normal, TextWith(classes).FontStretch);
 

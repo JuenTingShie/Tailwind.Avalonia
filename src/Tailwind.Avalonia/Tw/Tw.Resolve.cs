@@ -224,6 +224,13 @@ public partial class Tw
                 continue;
             }
 
+            if (TryParseScrollSpacingUtility(token, out var scrollSpacing))
+            {
+                var spacingName = scrollSpacing.Target == SpacingTarget.Margin ? ScrollMarginName : ScrollPaddingName;
+                values[spacingName] = AddScrollSpacing(values.GetValueOrDefault(spacingName) as ScrollSpacing, scrollSpacing, element);
+                continue;
+            }
+
             if (TryParseSpacingUtility(token, out var spacingUtility) || TryParseBorderWidthUtility(token, out spacingUtility))
             {
                 switch (spacingUtility.Target)
@@ -534,7 +541,7 @@ public partial class Tw
                 continue;
             }
 
-            if (token is "decoration-solid" or "decoration-double" or "decoration-dotted" or "decoration-dashed")
+            if (token is "decoration-solid" or "decoration-double" or "decoration-dotted" or "decoration-dashed" or "decoration-wavy")
             {
                 decorationStyle = token["decoration-".Length..];
                 continue;
@@ -1024,9 +1031,9 @@ public partial class Tw
             {
                 ShowOutsideBounds();
 
-                if (decorationStyle == "double")
+                if (decorationStyle is "double" or "wavy")
                 {
-                    // The second line is placed by the thickness, so it cannot be left to the font.
+                    // The second line and the size of the waves follow from the thickness, so it cannot be left to the font.
                     decorationThickness ??= Math.Max(1, Math.Round(effectiveFontSize / FontSizePerLineThickness));
                 }
             }
@@ -1034,15 +1041,20 @@ public partial class Tw
             // In CSS the offset goes from the baseline to the top of the line, in Avalonia to its middle.
             var underlineOffset = decorationOffset + ((decorationThickness ?? (effectiveFontSize / FontSizePerLineThickness)) / 2);
 
+            var waves = decorationStyle == "wavy" && textDecorationLocations.Count > 0
+                ? PlaceWaves(element, textDecorationLocations, decorationThickness!.Value, underlineOffset, effectiveFontSize)
+                : null;
+
             var signature = (
                 string.Join(',', textDecorationLocations),
                 decorationThickness,
                 underlineOffset,
                 decorationStyle,
-                SignatureOf(decorationBrush));
+                SignatureOf(decorationBrush),
+                waves is null ? null : string.Join(',', waves));
             values["TextDecorations"] = new DeferredValue(
                 signature,
-                () => BuildTextDecorations(
+                () => waves is not null ? BuildWaves(waves, decorationThickness!.Value, decorationBrush) : BuildTextDecorations(
                     textDecorationLocations,
                     decorationThickness,
                     underlineOffset,
