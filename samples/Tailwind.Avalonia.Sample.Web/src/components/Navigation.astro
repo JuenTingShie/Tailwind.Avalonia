@@ -1,0 +1,82 @@
+---
+import { pages, urlOf } from '../data/pages'
+
+const sections = [...Map.groupBy(pages, page => page.section)]
+const themes = [
+    ['light', 'Light', 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'],
+    ['dark', 'Dark', 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z'],
+    ['system', 'System', 'M4 5h16v11H4zM9 20h6m-3-4v4'],
+]
+---
+
+{/* No box of its own, so that the header stays at the top along the whole page. */}
+<div id="chrome" class="contents" transition:persist>
+    <header
+        class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 wide:fixed wide:w-75 wide:border-r dark:border-slate-800 dark:bg-slate-950"
+    >
+        <button
+            type="button"
+            id="menu"
+            class="-ml-2 rounded-lg p-2 hover:bg-slate-100 wide:hidden dark:hover:bg-slate-800"
+            aria-label="Menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
+        >
+            <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <a href={urlOf(pages[0]!)} class="mr-auto font-semibold text-slate-900 dark:text-white">Tailwind.Avalonia</a>
+        <fieldset id="theme" class="flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-800">
+            <legend class="sr-only">Theme</legend>
+            {
+                themes.map(([value, label, path]) => (
+                    <label
+                        title={`${label} theme`}
+                        class="cursor-pointer rounded-md p-1.5 text-slate-500 hover:text-slate-900 has-checked:bg-slate-100 has-checked:text-slate-900 has-focus-visible:outline-2 has-focus-visible:outline-sky-400 dark:text-slate-400 dark:hover:text-white dark:has-checked:bg-slate-800 dark:has-checked:text-white"
+                    >
+                        <input type="radio" name="theme" value={value} class="sr-only" aria-label={`${label} theme`} />
+                        <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d={path} />
+                        </svg>
+                    </label>
+                ))
+            }
+        </fieldset>
+    </header>
+    <div id="backdrop" class="fixed inset-0 z-10 hidden bg-slate-950/50 in-[.menu-open]:max-wide:block"></div>
+    <aside
+        id="sidebar"
+        class="fixed top-14 bottom-0 left-0 z-20 w-75 overflow-y-auto overscroll-contain border-r border-slate-200 bg-white p-4 max-wide:not-in-[.menu-open]:invisible dark:border-slate-800 dark:bg-slate-950"
+    >
+        <input
+            type="search"
+            id="search"
+            placeholder="Search (Ctrl+K)"
+            aria-label="Search pages or classes"
+            autocomplete="off"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-500 max-wide:text-base dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400"
+        />
+        <nav aria-label="Samples">
+            {
+                sections.map(([section, items]) => (
+                    <div data-section={section}>
+                        <h2 class="mt-5 mb-1 px-3 text-[13px] font-medium text-slate-500 dark:text-slate-400">{section}</h2>
+                        <ul>
+                            {items.map(page => (
+                                <li>
+                                    <a
+                                        href={urlOf(page)}
+                                        data-address={page.address}
+                                        class="block rounded-lg px-3 py-1 text-sm hover:bg-slate-100 aria-[current=page]:bg-sky-100 aria-[current=page]:font-medium aria-[current=page]:text-sky-900 max-wide:py-2 dark:hover:bg-slate-900 dark:aria-[current=page]:bg-sky-950 dark:aria-[current=page]:text-sky-100"
+                                    >
+                                        {page.title}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))
+            }
+            <p id="no-match" role="status" class="mt-5 px-3 text-sm" hidden>No matching pages</p>
+        </nav>
+    </aside>
+</div>

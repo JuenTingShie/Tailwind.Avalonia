@@ -1,0 +1,39 @@
+---
+import '@fontsource-variable/inter/wght.css'
+import '../styles.css'
+import { ClientRouter } from 'astro:transitions'
+import Navigation from '../components/Navigation.astro'
+
+interface Props {
+    title: string
+    description: string | null
+}
+
+const { title, description } = Astro.props
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+---
+
+<!doctype html>
+<html lang="en" transition:animate="none">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{`${title} · Tailwind.Avalonia`}</title>
+        {description && <meta name="description" content={description} />}
+        {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+        <link rel="icon" type="image/svg+xml" href={`${base}/icon.svg`} />
+        <script is:inline>
+            // Before the first paint, so that the page does not flash in the other theme. theme.ts takes over later.
+            document.documentElement.dataset.theme =
+                localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        </script>
+        <ClientRouter />
+    </head>
+    <body class="bg-white font-sans text-slate-600 antialiased dark:bg-slate-950 dark:text-slate-400">
+        <Navigation />
+        <slot />
+        <script>
+            import '../scripts/site'
+        </script>
+    </body>
+</html>

@@ -1,0 +1,43 @@
+import { expect, test as base, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const classes = JSON.parse(readFileSync(join(import.meta.dirname, '../dist/search.json'), 'utf8')) as Record<string, string[]>
+
+/** The addresses of all pages. */
+export const addresses = Object.keys(classes)
+
+/** A test that also fails when a script on the page fails. */
+export const test = base.extend<{ noErrors: void }>({
+    noErrors: [async ({ page }, use) => {
+        const errors: string[] = []
+        page.on('pageerror', error => errors.push(error.message))
+        page.on('console', message => message.type() === 'error' && errors.push(message.text()))
+        await use()
+        expect(errors).toEqual([])
+    }, { auto: true }],
+})
+
+/** Scrolls to an example and waits until Avalonia has drawn it. */
+export async function showExample(page: Page, number = 0) {
+    const stage = page.locator('.stage').nth(number)
+    // More than once, because the browser can restore the scroll position of a page at any moment.
+    await expect(async () => {
+        await stage.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        await expect(stage.locator('.view-ready')).toBeVisible({ timeout: 2_000 })
+    }).toPass({ timeout: 60_000 })
+    return stage
+}
+
+/** The color of one point of an element, as red, green and blue. */
+export async function colorAt(page: Page, x: number, y: number) {
+    const image = (await page.screenshot({ clip: { x, y, width: 1, height: 1 } })).toString('base64')
+    return page.evaluate(async source => {
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${source}`)).blob())
+        const context = new OffscreenCanvas(1, 1).getContext('2d')!
+        context.drawImage(bitmap, 0, 0)
+        return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+    }, image)
+}
+
+export const scrollTop = (page: Page) => page.evaluate(() => Math.round(scrollY))

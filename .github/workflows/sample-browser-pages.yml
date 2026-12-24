@@ -1,4 +1,4 @@
-name: Deploy Browser Sample to Pages
+name: Deploy Sample Site to Pages
 
 on:
   push:
@@ -8,7 +8,9 @@ on:
       - 'global.json'
       - 'src/Tailwind.Avalonia/**'
       - 'samples/Tailwind.Avalonia.Sample.Browser/**'
+      - 'samples/Tailwind.Avalonia.Sample.Web/**'
       - 'samples/Tailwind.Avalonia.Sample/**'
+      - 'tools/Tailwind.Avalonia.SampleExport/**'
   workflow_dispatch:
 
 permissions:
@@ -34,16 +36,29 @@ jobs:
           dotnet-version: 10.0.202
           workloads: wasm-tools
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v6.0.0
 
-      - name: Publish browser sample
-        run: dotnet publish samples/Tailwind.Avalonia.Sample.Browser/Tailwind.Avalonia.Sample.Browser.csproj -c Release
+      - name: Build the site
+        working-directory: samples/Tailwind.Avalonia.Sample.Web
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          npm ci
+          npm run avalonia
+          npm run build -- --site "$ORIGIN" --base "${BASE_PATH:-/}"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.0
         with:
-          path: samples/Tailwind.Avalonia.Sample.Browser/bin/Release/net10.0-browser/publish/wwwroot
+          path: samples/Tailwind.Avalonia.Sample.Web/dist
 
   deploy:
     needs: build

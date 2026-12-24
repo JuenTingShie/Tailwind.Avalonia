@@ -1,0 +1,19 @@
+---
+import { pages, urlOf } from '../data/pages'
+
+const start = urlOf(pages[0]!)
+const urls = Object.fromEntries(pages.map(page => [page.address, urlOf(page)]))
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Tailwind.Avalonia</title>
+        <script is:inline define:vars={{ start, urls }}>
+            // The site used to have links such as #layout/flex-items.
+            location.replace(urls[location.hash.slice(1).toLowerCase()] ?? start)
+        </script>
+    </head>
+    <body><a href={start}>Open the samples</a></body>
+</html>

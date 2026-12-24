@@ -30,5 +30,7 @@
      Name="/tools/">
     <Project
        Path="tools/Tailwind.Avalonia.ClassList/Tailwind.Avalonia.ClassList.csproj"/>
+    <Project
+       Path="tools/Tailwind.Avalonia.SampleExport/Tailwind.Avalonia.SampleExport.csproj"/>
   </Folder>
 </Solution>

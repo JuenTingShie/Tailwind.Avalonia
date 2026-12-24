@@ -1,13 +1,14 @@
 # Tailwind.Avalonia sample
 
 The sample is a docs site: one page per utility family, grouped into sections. It runs on desktop
-(`Tailwind.Avalonia.Sample.Desktop`) and in the browser (`Tailwind.Avalonia.Sample.Browser`).
+(`Tailwind.Avalonia.Sample.Desktop`) and is the source of the [sample site](../Tailwind.Avalonia.Sample.Web/README.md),
+which shows the same text and code as HTML and only the examples with Avalonia.
 
 The side pane lists every page under its section heading. Type in the search box (or press
 Ctrl+K / Cmd+K) to filter by page name, section name or class (`p-4`, `hover:bg-sky-700`); Enter opens the first match and Esc clears the
-search. Each page ends with previous / next links in catalog order. The browser build bundles the
-Inter font so text looks the same as on desktop, and every page has a link of its own there, made of the
-section and the title: `#layout/flex-items`. Renaming a page breaks its link.
+search. Each page ends with previous / next links in catalog order. The site bundles the Inter font so text looks the
+same as on desktop. The address of a page there is made of the section and the title: `/layout/flex-items/`. Renaming a
+page breaks its link.
 
 ## Adding a page
 
@@ -65,6 +66,11 @@ works on both, or none at all.
 which `Docs/DocsStyles.axaml` uses for compact spacing. Example previews scroll sideways when they are wider
 than the column.
 
+## On the site
+
+`Docs/DocsBlocks.cs` splits a page into text and examples, and `Docs/DocsStage.cs` shows one example without the page
+around it. An example must not depend on another one on the same page, because the site draws each of them on its own.
+
 ## Tests
 
 `tests/Tailwind.Avalonia.Sample.Tests` opens every page headlessly and fails when:
@@ -75,6 +81,7 @@ than the column.
 - a snippet is not valid AXAML, or shows an `Image` without a picture;
 - text on a page uses a character that the Inter font, the only one of the browser build, does not have;
 - a `Gaps` entry is actually supported, or a utility-table class is rejected;
+- an example cannot be shown on its own, as the site does;
 - a page is missing from `SampleCatalog` or registered twice;
 - at 420 px wide, content overflows the column without a horizontal scroller.
 
