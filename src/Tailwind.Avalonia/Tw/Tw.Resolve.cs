@@ -23,6 +23,7 @@ public partial class Tw
         TextRenderingMode? FontSmoothing,
         ObjectPosition? ObjectPosition,
         Divider? Divider,
+        ItemsAlignment? ItemsAlignment,
         Dictionary<string, RelativeSize> RelativeSizes,
         ClassColors Colors,
         IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> Sources);
@@ -96,6 +97,7 @@ public partial class Tw
         ShadowState? shadowState = null;
         OutlineState? outlineState = null;
         DivideState? divideState = null;
+        ItemsAlignment? itemsAlignment = null;
         ShadowLayers? textShadowState = null;
         ShadowLayers? dropShadowState = null;
         TextRenderingMode? fontSmoothing = null;
@@ -590,6 +592,11 @@ public partial class Tw
             }
 
             if (TryApplyGridPlacementToken(token, columns, rows) || TryApplySelfAuto(token, element, values))
+            {
+                continue;
+            }
+
+            if (TryApplyItemsAlignmentToken(token, element, ref itemsAlignment))
             {
                 continue;
             }
@@ -1224,6 +1231,7 @@ public partial class Tw
             fontSmoothing,
             objectPosition,
             divideState?.Resolve(),
+            itemsAlignment,
             relativeSizes,
             classColors,
             surroundings.Sources);

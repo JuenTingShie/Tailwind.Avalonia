@@ -246,6 +246,12 @@ public partial class Tw
         Add("items-center", "AlignItems", FlexAlignItems.Center);
         Add("items-stretch", "AlignItems", FlexAlignItems.Stretch);
 
+        // The other half of place-items-*, justify-items, has no effect in a flex container.
+        Add("place-items-start", "AlignItems", FlexAlignItems.FlexStart);
+        Add("place-items-end", "AlignItems", FlexAlignItems.FlexEnd);
+        Add("place-items-center", "AlignItems", FlexAlignItems.Center);
+        Add("place-items-stretch", "AlignItems", FlexAlignItems.Stretch);
+
         // place-content-* sets align-content and justify-content together.
         void AddContentAlignment(string suffix, FlexJustifyContent justify, FlexAlignContent align)
         {
