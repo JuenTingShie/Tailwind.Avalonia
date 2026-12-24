@@ -120,4 +120,10 @@ internal static class SampleCatalog
 /// <param name="Create">
 /// Builds the page; called only when the page is first visited.
 /// </param>
-internal sealed record SamplePage(string Section, string Title, string TypeName, Func<Control> Create);
+internal sealed record SamplePage(string Section, string Title, string TypeName, Func<Control> Create)
+{
+    /// <summary>
+    /// The part of a link that names this page, such as <c>layout/flex-items</c>.
+    /// </summary>
+    public string Address { get; } = $"{Section}/{Title}".ToLowerInvariant().Replace(' ', '-');
+}

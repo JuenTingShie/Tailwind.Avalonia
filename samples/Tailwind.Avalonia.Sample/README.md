@@ -6,7 +6,8 @@ The sample is a docs site: one page per utility family, grouped into sections. I
 The side pane lists every page under its section heading. Type in the search box (or press
 Ctrl+K / Cmd+K) to filter by page name, section name or class (`p-4`, `hover:bg-sky-700`); Enter opens the first match and Esc clears the
 search. Each page ends with previous / next links in catalog order. The browser build bundles the
-Inter font so text looks the same as on desktop.
+Inter font so text looks the same as on desktop, and every page has a link of its own there, made of the
+section and the title: `#layout/flex-items`. Renaming a page breaks its link.
 
 ## Adding a page
 
