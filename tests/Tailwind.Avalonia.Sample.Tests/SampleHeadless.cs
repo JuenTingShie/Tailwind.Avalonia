@@ -40,6 +40,7 @@ public static class SampleAppEntry
             // The real renderer measures text with the real fonts, which decides what fits on a phone.
             .UseSkia()
             .WithInterFont()
+            .WithSampleSerifFont()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 
