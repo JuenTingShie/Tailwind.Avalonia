@@ -30,6 +30,7 @@ All notable changes to this project are documented in this file.
 - An element with an `outline` no longer stays in memory after it is removed from its parent.
 - `gap-x-*`, `gap-y-*`, `space-x-*` and `space-y-*` on a StackPanel or WrapPanel follow its `Orientation`, also when that is written after the class or changes later. `gap-x-4` next to `Orientation="Horizontal"` could have no effect.
 - `tracking-wide`, `leading-[1.5]` and the other classes that are relative to the font size follow a `FontSize` that is written after the class, set on a parent or changed later. They kept the size from when the class was applied.
+- Underscores in an arbitrary color stand for spaces, as in Tailwind: `bg-[oklch(0.6_0.2_30)]`, `text-[rgb(255_0_0/50%)]`. Such a class was ignored.
 
 ## 12.0.0-preview.3 — 2026-12-24
 
