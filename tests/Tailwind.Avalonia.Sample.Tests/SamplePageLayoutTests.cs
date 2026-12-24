@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Media.TextFormatting;
 using Avalonia.VisualTree;
 using Tailwind.Avalonia.Sample.Docs;
 
@@ -26,6 +28,37 @@ public class SamplePageLayoutTests
 
             Assert.All(reference, top => Assert.True(top > lastExample));
             Assert.True(firstExample < 900, $"the first example starts at {firstExample:0}");
+        });
+    }
+
+    [Theory]
+    [InlineData(1280, 900, 1)]
+    [InlineData(390, 844, 3)]
+    public void Page_Title_Has_Room_For_Letters_Below_The_Baseline(double width, double height, double scaling)
+    {
+        SampleHeadless.Run(() =>
+        {
+            var shell = new SampleShell();
+            var window = new Window { Width = width, Height = height, Content = shell };
+            window.Show();
+            window.SetRenderScaling(scaling);
+            var view = shell.Navigate("Spacing", "Padding");
+            var docsPage = view.GetVisualDescendants().OfType<DocsPage>().First();
+
+            foreach (var text in new[] { "Padding", "Padding, typography and grouping of every page in a long title that wraps to a second line" })
+            {
+                docsPage.Title = text;
+                window.UpdateLayout();
+                var title = view.GetVisualDescendants().OfType<TextBlock>().First(t => t.Classes.Contains("docs-pageTitle"));
+
+                foreach (var line in title.TextLayout.TextLines)
+                {
+                    var metrics = line.TextRuns.OfType<ShapedTextRun>().First().TextMetrics;
+                    Assert.True(line.Height >= metrics.Descent - metrics.Ascent, $"\"{text}\": a line is {line.Height:0.0} high but the font needs {metrics.Descent - metrics.Ascent:0.0}");
+                }
+            }
+
+            window.Close();
         });
     }
 

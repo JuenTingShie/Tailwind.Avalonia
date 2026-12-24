@@ -156,6 +156,7 @@
             Property="LetterSpacing"
             Value="2" />
     </Style>
+    <!-- No LineHeight: one below the height of the font cuts off g, p and y. -->
     <Style
         Selector="TextBlock.docs-pageTitle">
         <Setter
@@ -173,9 +174,6 @@
         <Setter
             Property="LetterSpacing"
             Value="-1.4" />
-        <Setter
-            Property="LineHeight"
-            Value="48" />
     </Style>
     <Style
         Selector=":is(UserControl).docs-mobile TextBlock.docs-pageTitle">
@@ -185,9 +183,6 @@
         <Setter
             Property="LetterSpacing"
             Value="-0.9" />
-        <Setter
-            Property="LineHeight"
-            Value="34" />
     </Style>
 
     <!-- Opening paragraph: one step up from body so the page has a real lede. -->
