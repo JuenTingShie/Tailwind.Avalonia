@@ -214,12 +214,7 @@ public partial class Tw
             // With Stretch.None, Avalonia draws one image pixel per device pixel, which is too small on a high-density
             // screen. Filling a box of the natural size gives one image pixel per unit, as in CSS.
             return (position, layers.RepeatX, layers.RepeatY) == (default, ImageRepeat.Repeat, ImageRepeat.Repeat)
-                ? new ImageBrush(bitmap)
-                {
-                    Stretch = Stretch.Fill,
-                    TileMode = TileMode.Tile,
-                    DestinationRect = new RelativeRect(new Rect(bitmap.Size), RelativeUnit.Absolute),
-                }
+                ? Tile(DrawBitmap(bitmap, bitmap.Size), bitmap.Size)
                 : null;
         }
 
