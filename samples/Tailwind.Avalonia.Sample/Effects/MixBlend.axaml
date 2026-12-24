@@ -39,8 +39,8 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="mix-blend-normal">
                         <Border
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
@@ -48,12 +48,9 @@
                                 Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-normal object-cover" />
                         </Border>
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mix-blend-normal" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mix-blend-multiply">
                         <Border
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
@@ -61,12 +58,9 @@
                                 Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-multiply object-cover" />
                         </Border>
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mix-blend-multiply" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mix-blend-screen">
                         <Border
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
@@ -74,12 +68,9 @@
                                 Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-screen object-cover" />
                         </Border>
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mix-blend-screen" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mix-blend-overlay">
                         <Border
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
@@ -87,12 +78,9 @@
                                 Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-overlay object-cover" />
                         </Border>
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mix-blend-overlay" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mix-blend-difference">
                         <Border
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
@@ -100,12 +88,9 @@
                                 Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-difference object-cover" />
                         </Border>
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mix-blend-difference" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mix-blend-luminosity">
                         <Border
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
@@ -113,10 +98,7 @@
                                 Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-luminosity object-cover" />
                         </Border>
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mix-blend-luminosity" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

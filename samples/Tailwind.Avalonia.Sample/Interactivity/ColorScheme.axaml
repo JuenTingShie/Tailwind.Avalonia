@@ -45,7 +45,7 @@
                     <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
                         <StackPanel Spacing="12">
                             <TextBlock Text="scheme-dark" />
-                            <StackPanel Orientation="Horizontal" Spacing="16">
+                            <WrapPanel ItemSpacing="16" LineSpacing="16">
                                 <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-normal">
                                     <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
                                         <StackPanel Spacing="8"><TextBlock Text="scheme-normal" /><Button Content="Button" /></StackPanel>
@@ -56,7 +56,7 @@
                                         <StackPanel Spacing="8"><TextBlock Text="scheme-light-dark" /><Button Content="Button" /></StackPanel>
                                     </Border>
                                 </ThemeVariantScope>
-                            </StackPanel>
+                            </WrapPanel>
                         </StackPanel>
                     </Border>
                 </ThemeVariantScope>

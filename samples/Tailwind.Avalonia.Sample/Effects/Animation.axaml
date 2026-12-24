@@ -27,7 +27,7 @@
             Heading="Spin, ping, pulse and bounce"
             Summary="Each shape carries the real animate-* token.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="48" Margin="16">
+                <WrapPanel ItemSpacing="48" LineSpacing="48" Margin="16">
                     <StackPanel Spacing="12" HorizontalAlignment="Center">
                         <Border docs:DocsCode.Show="True" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-sky-500 animate-spin" />
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="animate-spin" />
@@ -47,7 +47,7 @@
                         <Border docs:DocsCode.Show="True" Width="40" Height="40" CornerRadius="20" tw:Tw.Class="bg-amber-500 animate-bounce" />
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="animate-bounce" />
                     </StackPanel>
-                </StackPanel>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -55,7 +55,7 @@
             Heading="Tuning the timing"
             Summary="duration-*, delay-* and ease-* change how fast an animation runs, when it starts and its easing. The three spinners differ only in their timing classes.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="48" Margin="16">
+                <WrapPanel ItemSpacing="48" LineSpacing="48" Margin="16">
                     <StackPanel Spacing="12" HorizontalAlignment="Center">
                         <Border docs:DocsCode.Show="True" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-sky-500 animate-spin" />
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="1s (default)" />
@@ -72,7 +72,7 @@
                         <Border docs:DocsCode.Show="True" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-emerald-500 animate-pulse duration-500 delay-300" />
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="duration-500 delay-300" />
                     </StackPanel>
-                </StackPanel>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -80,7 +80,7 @@
             Heading="Spinning the other way"
             Summary="animate-spin always turns clockwise. To spin counter-clockwise, mirror a wrapper with -scale-x-100, the same idiom used with Tailwind CSS. The dot marks one edge so the direction is visible.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="48" Margin="16">
+                <WrapPanel ItemSpacing="48" LineSpacing="48" Margin="16">
                     <StackPanel Spacing="12" HorizontalAlignment="Center">
                         <Grid docs:DocsCode.Show="True" Width="48" Height="48" tw:Tw.Class="animate-spin">
                             <Ellipse tw:Tw.Class="fill-sky-500" />
@@ -97,7 +97,7 @@
                         </Border>
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="-scale-x-100 wrapper (counter-clockwise)" />
                     </StackPanel>
-                </StackPanel>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

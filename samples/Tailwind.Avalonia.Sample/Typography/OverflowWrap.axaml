@@ -24,17 +24,23 @@
                     Spacing="10">
                     <Border
                         Classes="docs-inset">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-48 wrap-break-word"
-                            Text="The longest word is pneumonoultramicroscopicsilicovolcanoconiosis in most dictionaries." />
+                        <docs:DocsCaptioned
+                            Caption="wrap-break-word">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="w-48 wrap-break-word"
+                                Text="The longest word is pneumonoultramicroscopicsilicovolcanoconiosis in most dictionaries." />
+                        </docs:DocsCaptioned>
                     </Border>
                     <Border
                         Classes="docs-inset">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-48 wrap-normal"
-                            Text="The longest word is pneumonoultramicroscopicsilicovolcanoconiosis in most dictionaries." />
+                        <docs:DocsCaptioned
+                            Caption="wrap-normal">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="w-48 wrap-normal"
+                                Text="The longest word is pneumonoultramicroscopicsilicovolcanoconiosis in most dictionaries." />
+                        </docs:DocsCaptioned>
                     </Border>
                 </StackPanel>
             </docs:DocsExample>

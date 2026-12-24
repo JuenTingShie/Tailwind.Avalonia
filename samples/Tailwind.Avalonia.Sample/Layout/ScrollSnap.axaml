@@ -29,7 +29,7 @@
             Heading="Horizontal snapping"
             Summary="snap-x turns on snapping for the horizontal axis. In a browser it needs snap-mandatory to always settle on a card. Scroll the strip with the wheel (Shift+wheel), the scrollbar or a touch drag; when scrolling stops it settles with a card at the start edge.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" Width="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-mandatory snap-start">
+                <ScrollViewer docs:DocsCode.Show="True" MaxWidth="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-mandatory snap-start">
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 1" /></Border>
                         <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 2" /></Border>
@@ -63,7 +63,7 @@
             Heading="Snap alignment"
             Summary="snap-start, snap-center and snap-end choose which edge of a child lines up with the viewport. In Avalonia the alignment applies to the whole scroller, not to each child.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="20">
+                <WrapPanel ItemSpacing="20" LineSpacing="20">
                     <StackPanel Spacing="8">
                         <TextBlock Classes="docs-miniTitle" Text="snap-start" />
                         <ScrollViewer docs:DocsCode.Show="True" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
@@ -103,7 +103,7 @@
                             </StackPanel>
                         </ScrollViewer>
                     </StackPanel>
-                </StackPanel>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -131,7 +131,7 @@
             Heading="Stopping at every card"
             Summary="With snap-always a touch fling cannot skip cards: it settles on the one nearest to where the finger let go.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" Width="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-start snap-always">
+                <ScrollViewer docs:DocsCode.Show="True" MaxWidth="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-start snap-always">
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 1" /></Border>
                         <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 2" /></Border>

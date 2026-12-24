@@ -104,16 +104,22 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10">
-                    <Canvas
-                        tw:Tw.Class="w-72 h-14 bg-slate-700"
-                        HorizontalAlignment="Left">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-sky-600 p-1"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
-                    </Canvas>
-                    <Canvas
-                        tw:Tw.Class="w-72 h-14 bg-slate-700"
-                        HorizontalAlignment="Left">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-emerald-600 p-1" FlowDirection="RightToLeft"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
-                    </Canvas>
+                    <docs:DocsCaptioned
+                        Caption="Left-to-right">
+                        <Canvas
+                            tw:Tw.Class="w-72 h-14 bg-slate-700"
+                            HorizontalAlignment="Left">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-sky-600 p-1"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
+                        </Canvas>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="Right-to-left">
+                        <Canvas
+                            tw:Tw.Class="w-72 h-14 bg-slate-700"
+                            HorizontalAlignment="Left">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-emerald-600 p-1" FlowDirection="RightToLeft"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
+                        </Canvas>
+                    </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

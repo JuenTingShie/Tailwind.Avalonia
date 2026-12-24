@@ -45,21 +45,36 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-linear-to-r from-sky-500 to-indigo-600 w-72 h-14 rounded-lg" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-linear-to-b from-rose-500 via-amber-300 to-emerald-500 w-72 h-14 rounded-lg" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-linear-to-br from-fuchsia-500 to-cyan-400 w-72 h-14 rounded-lg" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-linear-to-t from-slate-900 to-slate-500 w-72 h-14 rounded-lg" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-linear-to-r from-[#ff0080] to-blue-500/50 w-72 h-14 rounded-lg" />
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r from-sky-500 to-indigo-600">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r from-sky-500 to-indigo-600 w-72 h-14 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-b from-rose-500 via-amber-300 to-emerald-500">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-b from-rose-500 via-amber-300 to-emerald-500 w-72 h-14 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-br from-fuchsia-500 to-cyan-400">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-br from-fuchsia-500 to-cyan-400 w-72 h-14 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-t from-slate-900 to-slate-500">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-t from-slate-900 to-slate-500 w-72 h-14 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r from-[#ff0080] to-blue-500/50">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r from-[#ff0080] to-blue-500/50 w-72 h-14 rounded-lg" />
+                    </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -70,15 +85,24 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-linear-65 from-purple-500 to-pink-500 w-72 h-14 rounded-lg" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="-bg-linear-45 from-sky-500 to-emerald-400 w-72 h-14 rounded-lg" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-linear-to-r from-indigo-500 from-10% via-sky-500 via-30% to-emerald-500 to-90% w-72 h-14 rounded-lg" />
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-65 from-purple-500 to-pink-500">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-65 from-purple-500 to-pink-500 w-72 h-14 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="-bg-linear-45 from-sky-500 to-emerald-400">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="-bg-linear-45 from-sky-500 to-emerald-400 w-72 h-14 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r from-indigo-500 from-10% via-sky-500 via-30% to-emerald-500 to-90%">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-linear-to-r from-indigo-500 from-10% via-sky-500 via-30% to-emerald-500 to-90% w-72 h-14 rounded-lg" />
+                    </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -90,15 +114,24 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-radial from-pink-400 from-40% to-fuchsia-700 size-24 rounded-full" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-radial-[at_50%_75%] from-sky-200 via-blue-400 to-indigo-900 to-90% size-24 rounded-full" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-radial-[at_25%_25%] from-white to-zinc-900 to-75% size-24 rounded-full" />
+                    <docs:DocsCaptioned
+                        Caption="bg-radial from-pink-400 from-40% to-fuchsia-700">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-radial from-pink-400 from-40% to-fuchsia-700 size-24 rounded-full" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-radial-[at_50%_75%] from-sky-200 via-blue-400 to-indigo-900 to-90%">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-radial-[at_50%_75%] from-sky-200 via-blue-400 to-indigo-900 to-90% size-24 rounded-full" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-radial-[at_25%_25%] from-white to-zinc-900 to-75%">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-radial-[at_25%_25%] from-white to-zinc-900 to-75% size-24 rounded-full" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -110,12 +143,18 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-conic from-blue-600 to-sky-400 to-50% size-24 rounded-full" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-conic-180 from-indigo-600 via-indigo-50 to-indigo-600 size-24 rounded-full" />
+                    <docs:DocsCaptioned
+                        Caption="bg-conic from-blue-600 to-sky-400 to-50%">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-conic from-blue-600 to-sky-400 to-50% size-24 rounded-full" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-conic-180 from-indigo-600 via-indigo-50 to-indigo-600">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-conic-180 from-indigo-600 via-indigo-50 to-indigo-600 size-24 rounded-full" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -127,78 +166,54 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r/srgb">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r/srgb from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-to-r/srgb" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r/hsl">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r/hsl from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-to-r/hsl" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r/oklab">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r/oklab from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-to-r/oklab" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r/oklch">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r/oklch from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-to-r/oklch" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r/longer">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r/longer from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-to-r/longer" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r/shorter">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r/shorter from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-to-r/shorter" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r/increasing">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r/increasing from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-to-r/increasing" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-to-r/decreasing">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r/decreasing from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-to-r/decreasing" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -210,42 +225,30 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="bg-linear-[25deg,red_5%,yellow_60%,lime_90%,teal]">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-[25deg,red_5%,yellow_60%,lime_90%,teal] w-48 h-24 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-linear-[25deg,red_5%,yellow_60%,lime_90%,teal]" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-radial-[circle_at_top_left,#fde68a,#ea580c_60%,#431407]">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-radial-[circle_at_top_left,#fde68a,#ea580c_60%,#431407] w-48 h-24 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-radial-[circle_at_top_left,#fde68a,#ea580c_60%,#431407]" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-conic-[from_45deg,#0ea5e9,#a855f7,#0ea5e9]">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-conic-[from_45deg,#0ea5e9,#a855f7,#0ea5e9] w-48 h-24 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-conic-[from_45deg,#0ea5e9,#a855f7,#0ea5e9]" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-[linear-gradient(90deg,#4f46e5_50%,#0ea5e9_50%)]">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[linear-gradient(90deg,#4f46e5_50%,#0ea5e9_50%)] w-48 h-24 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-[linear-gradient(90deg,#4f46e5_50%,#0ea5e9_50%)]" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

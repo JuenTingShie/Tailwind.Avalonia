@@ -35,26 +35,26 @@
             Summary="Every box uses the same two bundled images with different keywords.">
             <docs:DocsExample>
                 <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="16">
-                    <StackPanel Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="default: tiles at natural size">
                         <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="default: tiles at natural size" />
-                    </StackPanel>
-                    <StackPanel Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-no-repeat bg-center">
                         <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-no-repeat bg-center" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="bg-no-repeat bg-center" />
-                    </StackPanel>
-                    <StackPanel Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-cover bg-center">
                         <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="bg-cover bg-center" />
-                    </StackPanel>
-                    <StackPanel Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-contain bg-no-repeat bg-center">
                         <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-contain bg-no-repeat bg-center" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="bg-contain bg-no-repeat bg-center" />
-                    </StackPanel>
-                    <StackPanel Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-auto bg-bottom-right">
                         <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-auto bg-no-repeat bg-bottom-right" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="bg-auto bg-bottom-right" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -66,42 +66,30 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="bg-repeat-x">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-repeat-x w-48 h-28 rounded-lg border border-slate-600" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-repeat-x" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-repeat-y">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-repeat-y w-48 h-28 rounded-lg border border-slate-600" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-repeat-y" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-repeat-round">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-repeat-round w-48 h-28 rounded-lg border border-slate-600" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-repeat-round" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-repeat-space">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-repeat-space w-48 h-28 rounded-lg border border-slate-600" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-repeat-space" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -113,42 +101,30 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="bg-size-[auto_60px] bg-center">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-no-repeat bg-size-[auto_60px] bg-center w-48 h-28 rounded-lg border border-slate-600" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-size-[auto_60px] bg-center" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-size-[50%] bg-position-[center_top_1rem]">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-no-repeat bg-size-[50%] bg-position-[center_top_1rem] w-48 h-28 rounded-lg border border-slate-600" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-size-[50%] bg-position-[center_top_1rem]" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-size-[80px] bg-position-[right_10px_bottom_10px]">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-no-repeat bg-size-[80px] bg-position-[right_10px_bottom_10px] w-48 h-28 rounded-lg border border-slate-600" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-size-[80px] bg-position-[right_10px_bottom_10px]" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="two gradients as a grid">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[linear-gradient(90deg,#334155_1px,transparent_1px),linear-gradient(#334155_1px,#0f172a_1px)] bg-size-[16px_16px] w-48 h-28 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="two gradients as a grid" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -160,33 +136,24 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="bg-origin-border">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-size-[80px] bg-no-repeat bg-clip-border bg-origin-border border-8 border-sky-500/40 p-4 w-48 h-28" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-origin-border" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-origin-padding">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-size-[80px] bg-no-repeat bg-clip-border bg-origin-padding border-8 border-sky-500/40 p-4 w-48 h-28" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-origin-padding" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-origin-content">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-size-[80px] bg-no-repeat bg-clip-border bg-origin-content border-8 border-sky-500/40 p-4 w-48 h-28" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-origin-content" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

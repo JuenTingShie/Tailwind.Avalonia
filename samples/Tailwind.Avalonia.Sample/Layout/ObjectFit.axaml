@@ -29,12 +29,24 @@
             Heading="Fit modes"
             Summary="The same wide image is shown in a 120x80 box with each mode.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="16">
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain" Width="120" Height="80" Source="{StaticResource SampleShapeImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-contain" /></StackPanel>
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover" Width="120" Height="80" Source="{StaticResource SampleShapeImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-cover" /></StackPanel>
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-fill" Width="120" Height="80" Source="{StaticResource SampleShapeImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-fill" /></StackPanel>
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-none" Width="120" Height="80" Source="{StaticResource SampleShapeImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-none" /></StackPanel>
-                </StackPanel>
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsCaptioned
+                        Caption="object-contain">
+                        <Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain" Width="120" Height="80" Source="{StaticResource SampleShapeImage}" /></Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="object-cover">
+                        <Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover" Width="120" Height="80" Source="{StaticResource SampleShapeImage}" /></Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="object-fill">
+                        <Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-fill" Width="120" Height="80" Source="{StaticResource SampleShapeImage}" /></Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="object-none">
+                        <Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-none" Width="120" Height="80" Source="{StaticResource SampleShapeImage}" /></Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

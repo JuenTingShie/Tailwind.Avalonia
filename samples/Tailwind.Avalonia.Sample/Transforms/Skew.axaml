@@ -24,12 +24,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="skew-x-12 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="skew-x-12" />
                     </Border>
@@ -37,6 +37,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="-skew-y-6 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="-skew-y-6" />
                     </Border>

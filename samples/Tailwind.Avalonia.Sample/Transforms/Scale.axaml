@@ -30,12 +30,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="scale-50 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="scale-50" />
                     </Border>
@@ -43,6 +43,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="scale-125 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="scale-125" />
                     </Border>
@@ -50,6 +51,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="-scale-x-100 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="-scale-x-100" />
                     </Border>
@@ -65,12 +67,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="scale-[80%] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="scale-[80%]" />
                     </Border>
@@ -78,6 +80,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="scale-x-[60%] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="scale-x-[60%]" />
                     </Border>
@@ -85,6 +88,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="scale-[1.2_80%] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="scale-[1.2_80%]" />
                     </Border>
@@ -100,12 +104,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="scale-75 rotate-6 hover:scale-none w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="hover:scale-none" />
                     </Border>

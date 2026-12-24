@@ -195,7 +195,8 @@ public class DirectionRow : Grid
 }
 
 /// <summary>
-/// Left-to-right and right-to-left versions of the same diagram side by side, each in an inset panel.
+/// Left-to-right and right-to-left versions of the same diagram, each in an inset panel: side by side where the
+/// window has room, one above the other on a phone.
 /// </summary>
 public class DirectionCompare : Grid
 {
@@ -223,13 +224,16 @@ public class DirectionCompare : Grid
     {
         base.OnInitialized();
 
-        ColumnDefinitions = new ColumnDefinitions("*,*");
-        ColumnSpacing = 20;
-        Children.Add(Panel("Left-to-right", LeftToRight, 0));
-        Children.Add(Panel("Right-to-left", RightToLeft, 1));
+        Tw.SetClass(this, "grid-cols-1 grid-rows-[auto_auto] sm:grid-cols-2 sm:grid-rows-1 gap-5");
+        Children.Add(Panel("Left-to-right", LeftToRight));
+
+        // The panel gets its look from a style that sets tw:Tw.Class, so the placement goes on a wrapper.
+        var second = new Decorator { Child = Panel("Right-to-left", RightToLeft) };
+        Tw.SetClass(second, "row-2 sm:row-1 sm:col-2");
+        Children.Add(second);
     }
 
-    private static Border Panel(string title, Control? content, int column)
+    private static Border Panel(string title, Control? content)
     {
         var stack = new StackPanel { Spacing = 12, Children = { new TextBlock { Classes = { "docs-miniTitle" }, Text = title } } };
 
@@ -238,9 +242,7 @@ public class DirectionCompare : Grid
             stack.Children.Add(content);
         }
 
-        var panel = new Border { Classes = { "docs-inset" }, Child = stack };
-        SetColumn(panel, column);
-        return panel;
+        return new Border { Classes = { "docs-inset" }, Child = stack };
     }
 }
 

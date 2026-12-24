@@ -30,12 +30,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="translate-x-4 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="translate-x-4" />
                     </Border>
@@ -43,6 +43,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="translate-y-4 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="translate-y-4" />
                     </Border>
@@ -50,6 +51,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="-translate-x-2 translate-y-2 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="-translate-x-2 translate-y-2" />
                     </Border>
@@ -65,12 +67,12 @@
                     ItemSpacing="72"
                     LineSpacing="48"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="translate-x-1/2 w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="translate-x-1/2" />
                     </Border>
@@ -78,6 +80,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="translate-y-[25%] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="translate-y-[25%]" />
                     </Border>
@@ -93,12 +96,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="translate-x-6 translate-y-2 rotate-6 hover:translate-none w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="translate-x-6" />
                     </Border>

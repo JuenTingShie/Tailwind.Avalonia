@@ -57,10 +57,10 @@
             Heading="Adding padding to one side"
             Summary="Use pt-&lt;number&gt;, pr-&lt;number&gt;, pb-&lt;number&gt;, and pl-&lt;number&gt; utilities like pt-6 and pr-4 to control padding on one side of an element.">
             <docs:DocsExample>
-                <StackPanel
-                    Orientation="Horizontal"
+                <WrapPanel
                     HorizontalAlignment="Center"
-                    Spacing="18">
+                    ItemSpacing="18"
+                    LineSpacing="18">
                     <docs:PaddingSpecimen
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="pt-6"
@@ -77,7 +77,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="pl-2"
                         CoreClass="min-w-[84px] min-h-[52px]" />
-                </StackPanel>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 

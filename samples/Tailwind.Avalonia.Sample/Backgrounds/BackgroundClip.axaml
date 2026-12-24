@@ -25,24 +25,18 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="bg-clip-border">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-clip-border bg-indigo-500 border-8 border-amber-400/50 w-48 h-24 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-clip-border" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-clip-padding">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-clip-padding bg-indigo-500 border-8 border-amber-400/50 w-48 h-24 rounded-lg" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="bg-clip-padding" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
