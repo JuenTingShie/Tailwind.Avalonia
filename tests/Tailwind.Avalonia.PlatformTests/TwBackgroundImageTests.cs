@@ -11,7 +11,7 @@ public class TwBackgroundImageTests
     private static ImageBrush BrushOf(Border border) => Assert.IsType<ImageBrush>(border.Background);
 
     [Fact]
-    public void SetClass_Url_Loads_An_ImageBrush_With_Css_Defaults()
+    public void SetClass_Url_Repeats_The_Image_At_Its_Natural_Size()
     {
         HeadlessPlatformFixture.Run(() =>
         {
@@ -19,21 +19,19 @@ public class TwBackgroundImageTests
 
             Tw.SetClass(border, $"bg-[url({Pattern})]");
 
-            var brush = BrushOf(border);
-            Assert.NotNull(brush.Source);
-            Assert.Equal(Stretch.Fill, brush.Stretch);
+            var brush = Assert.IsType<DrawingBrush>(border.Background);
+            var image = Assert.IsType<ImageDrawing>(brush.Drawing);
+            // The headless bitmap decoder may report a stub size, so compare with what the image itself reports.
+            var tile = new RelativeRect(new Rect(image.ImageSource!.Size), RelativeUnit.Absolute);
             Assert.Equal(TileMode.Tile, brush.TileMode);
-            Assert.Equal(RelativeUnit.Absolute, brush.DestinationRect.Unit);
-            // The headless bitmap decoder may report a stub size, so compare with what the brush's own source reports.
-            Assert.Equal(((global::Avalonia.Media.Imaging.Bitmap)brush.Source!).Size.Width, brush.DestinationRect.Rect.Width, 1);
-            Assert.Equal(((global::Avalonia.Media.Imaging.Bitmap)brush.Source!).Size.Height, brush.DestinationRect.Rect.Height, 1);
+            Assert.Equal(tile, brush.SourceRect);
+            Assert.Equal(tile, brush.DestinationRect);
         });
     }
 
     [Theory]
     [InlineData("bg-cover", Stretch.UniformToFill)]
     [InlineData("bg-contain bg-no-repeat", Stretch.Uniform)]
-    [InlineData("bg-auto", Stretch.Fill)]
     public void SetClass_Size_Keywords_Set_Stretch(string size, Stretch expected)
     {
         HeadlessPlatformFixture.Run(() =>

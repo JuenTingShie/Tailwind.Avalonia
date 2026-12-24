@@ -366,12 +366,109 @@ public class TwVariantPlatformTests
         {
             Set(border, Hover);
             Assert.NotNull(border.Cursor);
-            Assert.IsType<ImageBrush>(border.Background);
+            Assert.IsType<DrawingBrush>(border.Background);
             Set(border, Hover, false);
             Assert.Null(border.Cursor);
             Assert.Equal(Named("sky-500"), ColorOf(border.Background));
         });
     });
+
+    [Theory]
+    [InlineData(typeof(Button), Hover, "bg", "Background")]
+    [InlineData(typeof(Button), Hover, "text", "Foreground")]
+    [InlineData(typeof(Button), Hover, "border", "BorderBrush")]
+    [InlineData(typeof(Button), ":pressed", "bg", "Background")]
+    [InlineData(typeof(ToggleButton), Hover, "bg", "Background")]
+    [InlineData(typeof(ListBoxItem), Hover, "bg", "Background")]
+    [InlineData(typeof(TextBox), Hover, "bg", "Background")]
+    [InlineData(typeof(TextBox), ":focus", "bg", "Background")]
+    [InlineData(typeof(TextBox), ":focus", "border", "BorderBrush")]
+    public void A_Class_Without_A_Variant_Stays_While_The_Pointer_Or_The_Focus_Is_There(
+        Type type, string state, string utility, string property) => HeadlessPlatformFixture.Run(() =>
+    {
+        foreach (var other in new[] { "", " hover:underline", " dark:p-4" })
+        {
+            var control = (Control)Activator.CreateInstance(type)!;
+            Tw.SetClass(control, $"{utility}-sky-500{other}");
+            Show(control, _ =>
+            {
+                Set(control, state);
+                Assert.Equal(Named("sky-500"), ColorOf(PartValue(control, property) as IBrush));
+
+                // Without the class the theme has its own look back.
+                Tw.SetClass(control, other);
+                Assert.NotEqual(Named("sky-500"), ColorOf(PartValue(control, property) as IBrush));
+            });
+        }
+    });
+
+    [Fact]
+    public void A_Focused_TextBox_Keeps_The_Border_Width_And_Corners_Of_Its_Classes() => HeadlessPlatformFixture.Run(() =>
+    {
+        var box = With<TextBox>("border-4 rounded-lg");
+        Show(box, _ =>
+        {
+            Set(box, ":focus");
+            Assert.Equal(new Thickness(4), PartValue(box, "BorderThickness"));
+            Assert.Equal(new CornerRadius(8), PartValue(box, "CornerRadius"));
+        });
+    });
+
+    // Otherwise a button that cannot be used, or the selected item of a list, would look like any other.
+    [Theory]
+    [InlineData(typeof(Button), ":disabled", "Background")]
+    [InlineData(typeof(ToggleButton), ":checked", "Background")]
+    [InlineData(typeof(ToggleButton), ":indeterminate", "Background")]
+    [InlineData(typeof(ListBoxItem), ":selected", "Background")]
+    [InlineData(typeof(TextBox), ":error", "BorderBrush")]
+    public void The_Theme_Still_Shows_What_A_Control_Is(Type type, string state, string property) => HeadlessPlatformFixture.Run(() =>
+    {
+        var plain = (Control)Activator.CreateInstance(type)!;
+        var styled = (Control)Activator.CreateInstance(type)!;
+        Tw.SetClass(styled, "bg-sky-500 border-sky-500");
+        Show(new StackPanel { Children = { plain, styled } }, _ =>
+        {
+            foreach (var states in new[] { new[] { state }, [state, Hover] })
+            {
+                Array.ForEach(states, name => { Set(plain, name); Set(styled, name); });
+                Assert.Equal(ColorOf(PartValue(plain, property) as IBrush), ColorOf(PartValue(styled, property) as IBrush));
+
+                Array.ForEach(states, name => { Set(plain, name, false); Set(styled, name, false); });
+                Assert.Equal(Named("sky-500"), ColorOf(PartValue(styled, property) as IBrush));
+            }
+        });
+    });
+
+    [Theory]
+    [InlineData(typeof(TextBox))]
+    [InlineData(typeof(ComboBox))]
+    [InlineData(typeof(AutoCompleteBox))]
+    public void Placeholder_Color_Has_Its_Full_Strength(Type type) => HeadlessPlatformFixture.Run(() =>
+    {
+        const string Text = "Search";
+        var control = (Control)Activator.CreateInstance(type)!;
+        control.SetValue(AvaloniaPropertyRegistry.Instance.FindRegistered(control, "PlaceholderText")!, Text);
+        Show(control, _ =>
+        {
+            var placeholder = control.GetVisualDescendants().OfType<TextBlock>().First(block => block.Text == Text && block.IsVisible);
+            var themed = placeholder.Opacity;
+            Assert.True(themed < 1);
+
+            Tw.SetClass(control, "placeholder:text-rose-400");
+            Assert.Equal(1, placeholder.Opacity);
+            Assert.Equal(Named("rose-400"), ColorOf(placeholder.Foreground));
+
+            Tw.SetClass(control, "");
+            Assert.Equal(themed, placeholder.Opacity);
+        });
+    });
+
+    private static object? PartValue(Control control, string property)
+    {
+        var part = control.GetVisualDescendants().OfType<Control>().First(
+            part => part.Name is "PART_ContentPresenter" or "PART_BorderElement" && part.TemplatedParent == control);
+        return part.GetValue(AvaloniaPropertyRegistry.Instance.FindRegistered(part, property)!);
+    }
 
     [Fact]
     public void Application_Style_On_A_Template_Part_Does_Not_Win() => HeadlessPlatformFixture.Run(() =>

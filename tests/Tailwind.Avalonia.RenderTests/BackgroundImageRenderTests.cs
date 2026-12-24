@@ -14,6 +14,11 @@ public class BackgroundImageRenderTests
     private const int Height = 100;
 
     /// <summary>
+    /// How much of a color may show through, to absorb rounding.
+    /// </summary>
+    private const int Tolerance = 6;
+
+    /// <summary>
     /// A 20 x 20 image that is opaque in its left 10 columns and top 15 rows.
     /// </summary>
     private const string Url = "url(avares://Tailwind.Avalonia.RenderTests/Assets/mask.png)";
@@ -108,6 +113,30 @@ public class BackgroundImageRenderTests
         Assert.True(IsPainted(frame, 5, 35));
         Assert.False(IsPainted(frame, 5, 40));
         Assert.True(IsPainted(frame, 5, 53));
+    });
+
+    // The image is opaque, so red from behind it only shows where two tiles do not meet.
+    [Theory]
+    [InlineData("bg-repeat")]
+    [InlineData("bg-repeat bg-center")]
+    [InlineData("bg-size-[47.6px_18.5px]")]
+    [InlineData("bg-size-[60px_45px] bg-repeat-round")]
+    public void Tiles_Have_No_Gaps_On_Any_Screen(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        foreach (var scaling in new[] { 1, 1.25, 1.5, 1.75, 2, 2.5, 2.625, 3 })
+        {
+            var box = new Border();
+            Tw.SetClass(box, "bg-[url(avares://Tailwind.Avalonia.RenderTests/Assets/opaque.png)] " + classes);
+            var frame = RenderPlatformFixture.Render(new Border { Background = Brushes.Red, Child = box }, Width, Height, scaling);
+
+            for (var y = 0; y < (int)(Height * scaling); y++)
+            {
+                for (var x = 0; x < (int)(Width * scaling); x++)
+                {
+                    Assert.True(frame[x, y].R <= Tolerance, $"The background shows at {x}, {y} with a scaling of {scaling}: {frame[x, y]}.");
+                }
+            }
+        }
     });
 
     [Fact]

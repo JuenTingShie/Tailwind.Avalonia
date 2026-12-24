@@ -137,7 +137,7 @@ public class TwDarkVariantPlatformTests
     });
 
     [Fact]
-    public void Dark_Alone_Leaves_The_Theme_Hover_Visible_Like_A_Base_Class() => RunInLightApp(app =>
+    public void Dark_Alone_Stays_On_Hover_Like_A_Base_Class() => RunInLightApp(app =>
     {
         var plain = With<Button>("bg-black");
         var dark = With<Button>("bg-white dark:bg-black");
@@ -152,8 +152,8 @@ public class TwDarkVariantPlatformTests
                 Set(button, Hover);
             }
 
-            Assert.NotEqual(AvaloniaColors.Black, ColorOf(PartBackground(plain)));
-            Assert.Equal(ColorOf(PartBackground(plain)), ColorOf(PartBackground(dark)));
+            Assert.Equal(AvaloniaColors.Black, ColorOf(PartBackground(plain)));
+            Assert.Equal(AvaloniaColors.Black, ColorOf(PartBackground(dark)));
             Assert.Equal(ColorOf(With<Border>("bg-red-500").Background), ColorOf(PartBackground(hover)));
         });
     });
