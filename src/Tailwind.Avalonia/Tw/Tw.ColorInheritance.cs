@@ -37,7 +37,7 @@ public partial class Tw
     private delegate ColorUtility? ClassColorPicker(ClassColors colors);
 
     /// <summary>
-    /// Looks up what a class list takes from outside itself: the text color and orientation of the element, the
+    /// Looks up what a class list takes from outside itself: the text color, font size and orientation of the element, the
     /// colors and font size of its parents, and the theme of the application. Everything it reads is noted, so that the
     /// element can be updated when that changes.
     /// </summary>
@@ -70,6 +70,11 @@ public partial class Tw
 
             return opacity == 1 ? brush : new SolidColorBrush(MultiplyOpacity(SolidColorOf(brush), opacity));
         }
+
+        /// <summary>
+        /// The font size of the element, for classes that are relative to it when no class sets one.
+        /// </summary>
+        public double CurrentFontSize() => ReadOwn("FontSize", 12d);
 
         public Orientation CurrentOrientation() => ReadOwn("Orientation", Orientation.Vertical);
 
