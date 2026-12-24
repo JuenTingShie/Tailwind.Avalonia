@@ -98,12 +98,14 @@ public partial class Tw
         // The address of a font file: avares://App/Assets/Fonts#Family.
         const string schemeEnd = "://";
         var scheme = name.IndexOf(schemeEnd, StringComparison.Ordinal);
+        var hash = name.IndexOf('#');
+
+        // A class list has no base address for a relative one (/Assets/Fonts#Family), which Avalonia would throw at layout for.
         if (scheme < 0)
         {
-            return true;
+            return hash < 0 || !name[..hash].Contains('/');
         }
 
-        var hash = name.IndexOf('#');
         return hash > scheme + schemeEnd.Length && hash < name.Length - 1;
     }
 
