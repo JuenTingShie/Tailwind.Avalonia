@@ -36,7 +36,11 @@ public sealed class SampleHeadless : IDisposable
 public static class SampleAppEntry
 {
     public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+        AppBuilder.Configure<App>()
+            // The real renderer measures text with the real fonts, which decides what fits on a phone.
+            .UseSkia()
+            .WithInterFont()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 
 internal sealed class TwWarningSink : ILogSink

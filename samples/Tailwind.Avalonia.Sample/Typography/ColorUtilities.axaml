@@ -45,6 +45,7 @@
                 <StackPanel
                     Spacing="12">
                     <TextBlock
+                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
                         FontSize="28"
                         FontWeight="Bold"
@@ -52,12 +53,14 @@
                         tw:Tw.Class="text-sky-500"
                         Text="text-sky-500" />
                     <TextBlock
+                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
                         FontSize="20"
                         FontWeight="SemiBold"
                         tw:Tw.Class="text-rose-500/80"
                         Text="text-rose-500/80" />
                     <TextBlock
+                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
                         FontSize="16"
                         tw:Tw.Class="text-slate-500"
@@ -70,52 +73,38 @@
             Heading="Background and border color"
             Summary="Apply bg-* and border-* to controls that expose Background and BorderBrush. The utilities sit on the live target control rather than on a painted stand-in.">
             <docs:DocsExample>
-                <Grid
-                    ColumnDefinitions="*,*"
-                    ColumnSpacing="20"
-                    RowDefinitions="Auto,Auto"
-                    RowSpacing="16">
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="16">
                     <Button
                         docs:DocsCode.Show="True"
-                        Grid.Column="0"
-                        Grid.Row="0"
                         CornerRadius="10"
                         BorderThickness="2"
-                        HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         tw:Tw.Class="bg-emerald-500 text-slate-950 border-emerald-300 px-[18px] py-3.5"
                         Content="bg-emerald-500" />
                     <Button
                         docs:DocsCode.Show="True"
-                        Grid.Column="1"
-                        Grid.Row="0"
                         CornerRadius="10"
                         BorderThickness="2"
-                        HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         tw:Tw.Class="bg-amber-400/20 text-amber-900 dark:text-amber-100 border-amber-300/45 px-[18px] py-3.5"
                         Content="bg-amber-400/20 border-amber-300/45" />
                     <Button
                         docs:DocsCode.Show="True"
-                        Grid.Column="0"
-                        Grid.Row="1"
                         CornerRadius="10"
                         BorderThickness="2"
-                        HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         tw:Tw.Class="bg-transparent text-sky-800 dark:text-sky-200 border-sky-400 px-[18px] py-3.5"
                         Content="bg-transparent" />
                     <Button
                         docs:DocsCode.Show="True"
-                        Grid.Column="1"
-                        Grid.Row="1"
                         CornerRadius="10"
                         BorderThickness="2"
-                        HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center"
                         tw:Tw.Class="bg-violet-500/20 text-violet-900 dark:text-violet-100 border-violet-300/55 px-[18px] py-3.5"
                         Content="border-violet-300/55" />
-                </Grid>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -299,7 +288,7 @@
                         <Border docs:DocsCode.Show="True" tw:Tw.Class="ring-4 ring-inherit rounded-lg px-4 py-2">
                             <TextBlock Text="ring-4 ring-inherit" />
                         </Border>
-                        <Button docs:DocsCode.Show="True" tw:Tw.Class="text-inherit bg-transparent px-0" Content="text-inherit instead of the button color of the theme" />
+                        <Button docs:DocsCode.Show="True" tw:Tw.Class="text-inherit bg-transparent px-0" Content="text-inherit" />
                     </StackPanel>
                 </Border>
             </docs:DocsExample>

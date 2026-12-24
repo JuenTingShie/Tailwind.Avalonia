@@ -29,12 +29,12 @@
                     ItemSpacing="72"
                     LineSpacing="72"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="transform-[rotate(20deg)_translateX(24px)] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="rotate, translateX" />
                     </Border>
@@ -42,6 +42,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="transform-[translateX(24px)_rotate(20deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="translateX, rotate" />
                     </Border>
@@ -57,12 +58,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="transform-[perspective(300px)_rotateY(45deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="rotateY(45deg)" />
                     </Border>
@@ -70,6 +71,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="transform-[perspective(300px)_rotateX(45deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="rotateX(45deg)" />
                     </Border>
@@ -85,12 +87,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="transform-[matrix(1,0.2,-0.2,1,0,0)] w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="matrix(...)" />
                     </Border>
@@ -106,12 +108,12 @@
                     ItemSpacing="36"
                     LineSpacing="36"
                     Margin="24"
-                    Width="460"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="skew-x-12 hover:transform-none w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="skew-x-12" />
                     </Border>
@@ -119,6 +121,7 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="skew-x-12 rotate-6 hover:transform-none w-28 h-16 rounded-md bg-sky-600 p-1">
                         <TextBlock
+                            TextWrapping="Wrap"
                             FontSize="11"
                             Text="rotate-6" />
                     </Border>

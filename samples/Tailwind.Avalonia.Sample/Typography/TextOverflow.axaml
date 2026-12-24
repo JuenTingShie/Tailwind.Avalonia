@@ -26,22 +26,34 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10">
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-64 truncate"
-                        Text="The quick brown fox jumps over the lazy dog and keeps running across the field." />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-64 text-ellipsis"
-                        Text="The quick brown fox jumps over the lazy dog and keeps running across the field." />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-64 text-clip text-nowrap"
-                        Text="The quick brown fox jumps over the lazy dog and keeps running across the field." />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-64 text-wrap"
-                        Text="The quick brown fox jumps over the lazy dog and keeps running across the field." />
+                    <docs:DocsCaptioned
+                        Caption="truncate">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-64 truncate"
+                            Text="The quick brown fox jumps over the lazy dog and keeps running across the field." />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="text-ellipsis">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-64 text-ellipsis"
+                            Text="The quick brown fox jumps over the lazy dog and keeps running across the field." />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="text-clip text-nowrap">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-64 text-clip text-nowrap"
+                            Text="The quick brown fox jumps over the lazy dog and keeps running across the field." />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="text-wrap">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-64 text-wrap"
+                            Text="The quick brown fox jumps over the lazy dog and keeps running across the field." />
+                    </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

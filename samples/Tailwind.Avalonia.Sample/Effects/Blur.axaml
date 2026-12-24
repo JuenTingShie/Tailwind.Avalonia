@@ -32,44 +32,58 @@
                     ItemSpacing="28"
                     LineSpacing="28"
                     Margin="12"
-                    Width="520"
                     HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-slate-600 w-28 h-16 rounded-lg p-2">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            FontWeight="Bold"
-                            Text="none" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="blur-xs bg-sky-600 w-28 h-16 rounded-lg p-2">
-                        <TextBlock
-                            FontWeight="Bold"
-                            Text="blur-xs" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="blur-sm bg-sky-600 w-28 h-16 rounded-lg p-2">
-                        <TextBlock
-                            FontWeight="Bold"
-                            Text="blur-sm" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="blur-md bg-sky-600 w-28 h-16 rounded-lg p-2">
-                        <TextBlock
-                            FontWeight="Bold"
-                            Text="blur-md" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="blur-[3px] bg-sky-600 w-28 h-16 rounded-lg p-2">
-                        <TextBlock
-                            FontWeight="Bold"
-                            Text="blur-[3px]" />
-                    </Border>
+                    <docs:DocsCaptioned
+                        Caption="no blur">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-slate-600 w-28 h-16 rounded-lg p-2">
+                            <TextBlock
+                                tw:Tw.Class="text-white"
+                                FontWeight="Bold"
+                                Text="Aa" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="blur-xs">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="blur-xs bg-sky-600 w-28 h-16 rounded-lg p-2">
+                            <TextBlock
+                                FontWeight="Bold"
+                                Text="Aa" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="blur-sm">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="blur-sm bg-sky-600 w-28 h-16 rounded-lg p-2">
+                            <TextBlock
+                                FontWeight="Bold"
+                                Text="Aa" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="blur-md">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="blur-md bg-sky-600 w-28 h-16 rounded-lg p-2">
+                            <TextBlock
+                                FontWeight="Bold"
+                                Text="Aa" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="blur-[3px]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="blur-[3px] bg-sky-600 w-28 h-16 rounded-lg p-2">
+                            <TextBlock
+                                FontWeight="Bold"
+                                Text="Aa" />
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

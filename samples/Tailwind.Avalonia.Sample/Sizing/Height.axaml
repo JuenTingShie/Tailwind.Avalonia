@@ -43,7 +43,7 @@
                 <Border
                     Classes="docs-inset"
                     HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5 w-[460px]">
+                    tw:Tw.Class="p-5 max-w-[460px]">
                     <Grid
                         tw:Tw.Class="h-60"
                         ColumnDefinitions="*,*,*"
@@ -55,7 +55,7 @@
                             Grid.Column="0"
                             tw:Tw.Class="bg-sky-500 h-24"
                             CornerRadius="10"
-                            Width="96"
+                            Width="80"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Bottom">
                             <docs:DocsChip OnColor="True" Text="h-24" />
@@ -66,7 +66,7 @@
                             Grid.Column="1"
                             tw:Tw.Class="bg-violet-500 h-40"
                             CornerRadius="10"
-                            Width="96"
+                            Width="80"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Bottom">
                             <docs:DocsChip OnColor="True" Text="h-40" />
@@ -77,7 +77,7 @@
                             Grid.Column="2"
                             tw:Tw.Class="bg-emerald-500 h-64"
                             CornerRadius="10"
-                            Width="96"
+                            Width="80"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Bottom">
                             <docs:DocsChip OnColor="True" Text="h-64" />
@@ -94,7 +94,7 @@
                 <Border
                     Classes="docs-inset"
                     HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5 w-[460px]">
+                    tw:Tw.Class="p-5 max-w-[460px]">
                     <Grid
                         tw:Tw.Class="h-[220px]"
                         ColumnDefinitions="*,*"
@@ -136,7 +136,7 @@
                 <Border
                     Classes="docs-inset"
                     HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5 w-[460px]">
+                    tw:Tw.Class="p-5 max-w-[460px]">
                     <Grid
                         tw:Tw.Class="h-[220px]"
                         ColumnDefinitions="*,*"
@@ -201,11 +201,11 @@
                     <Border
                         Classes="docs-inset"
                         HorizontalAlignment="Left"
-                        tw:Tw.Class="p-5 w-[460px]">
+                        tw:Tw.Class="p-3 max-w-[460px]">
                         <Grid
                             tw:Tw.Class="h-60"
                             ColumnDefinitions="*,*,*"
-                            ColumnSpacing="20"
+                            ColumnSpacing="4"
                             VerticalAlignment="Bottom">
                             <Border
                                 docs:DocsCode.Show="True"

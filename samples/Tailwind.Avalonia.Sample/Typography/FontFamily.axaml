@@ -27,9 +27,9 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="10">
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-sans" Text="font-sans: The quick brown fox" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-serif" Text="font-serif: The quick brown fox" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-mono" Text="font-mono: The quick brown fox" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-sans" Text="font-sans: The quick brown fox" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-serif" Text="font-serif: The quick brown fox" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-mono" Text="font-mono: The quick brown fox" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -39,8 +39,8 @@
             Summary="A font that the platform does not have falls back to the next one in the list.">
             <docs:DocsExample>
                 <StackPanel Spacing="10">
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[Courier_New,monospace]" Text="font-[Courier_New,monospace]" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[Palatino_Linotype,Palatino,serif]" Text="font-[Palatino_Linotype,Palatino,serif]" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[Courier_New,monospace]" Text="font-[Courier_New,monospace]" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[Palatino_Linotype,Palatino,serif]" Text="font-[Palatino_Linotype,Palatino,serif]" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

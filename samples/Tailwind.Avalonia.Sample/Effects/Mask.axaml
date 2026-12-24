@@ -56,60 +56,42 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="mask-t-from-50%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-t-from-50% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-t-from-50%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-r-from-30%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-r-from-30% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-r-from-30%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-l-from-50% mask-l-to-90%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-l-from-50% mask-l-to-90% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-l-from-50% mask-l-to-90%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-b-from-20% mask-b-to-80%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-b-from-20% mask-b-to-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-b-from-20% mask-b-to-80%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-x-from-70% mask-x-to-90%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-x-from-70% mask-x-to-90% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-x-from-70% mask-x-to-90%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-y-from-70% mask-y-to-90%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-y-from-70% mask-y-to-90% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-y-from-70% mask-y-to-90%" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -121,24 +103,18 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="mask-linear-50 mask-linear-from-60% mask-linear-to-80%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-linear-50 mask-linear-from-60% mask-linear-to-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-linear-50 mask-linear-from-60% mask-linear-to-80%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="-mask-linear-50 mask-linear-from-60% mask-linear-to-80%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="-mask-linear-50 mask-linear-from-60% mask-linear-to-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="-mask-linear-50 mask-linear-from-60% mask-linear-to-80%" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -150,42 +126,30 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="mask-radial-from-40% mask-radial-to-70%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-radial-from-40% mask-radial-to-70% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-radial-from-40% mask-radial-to-70%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-circle mask-radial-closest-side mask-radial-from-90%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-circle mask-radial-closest-side mask-radial-from-90% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-circle mask-radial-closest-side mask-radial-from-90%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-radial-[100%_100%] mask-radial-from-75% mask-radial-at-left">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-radial-[100%_100%] mask-radial-from-75% mask-radial-at-left bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-radial-[100%_100%] mask-radial-from-75% mask-radial-at-left" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-conic-from-75% mask-conic-to-75%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-conic-from-75% mask-conic-to-75% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-conic-from-75% mask-conic-to-75%" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -197,24 +161,18 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="mask-r-from-80% mask-b-from-80%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-r-from-80% mask-b-from-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-r-from-80% mask-b-from-80%" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-b-from-50% mask-radial-[50%_90%] mask-radial-from-80%">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-b-from-50% mask-radial-[50%_90%] mask-radial-from-80% bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-b-from-50% mask-radial-[50%_90%] mask-radial-from-80%" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -226,42 +184,30 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="repeats at its natural size">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="repeats at its natural size" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-no-repeat mask-center">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-no-repeat mask-center bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-no-repeat mask-center" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-contain mask-no-repeat mask-right">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-contain mask-no-repeat mask-right bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-contain mask-no-repeat mask-right" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-size-[32px] mask-repeat-x mask-center">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-size-[32px] mask-repeat-x mask-center bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-size-[32px] mask-repeat-x mask-center" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -273,42 +219,30 @@
                 <WrapPanel
                     ItemSpacing="16"
                     LineSpacing="16">
-                    <StackPanel
-                        Spacing="6">
+                    <docs:DocsCaptioned
+                        Caption="mask-linear-[70deg,transparent_10%,black,transparent_80%]">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-linear-[70deg,transparent_10%,black,transparent_80%] bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-linear-[70deg,transparent_10%,black,transparent_80%]" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="a radial and a linear gradient">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-[radial-gradient(circle_30px,black_90%,transparent),linear-gradient(90deg,transparent_60%,black)] bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="a radial and a linear gradient" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-size-[40px] mask-repeat-space">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-size-[40px] mask-repeat-space bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-size-[40px] mask-repeat-space" />
-                    </StackPanel>
-                    <StackPanel
-                        Spacing="6">
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="mask-size-[40px] mask-repeat-round">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="mask-[url(avares://Tailwind.Avalonia.Sample/Assets/star.png)] mask-size-[40px] mask-repeat-round bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center w-48 h-32" />
-                        <TextBlock
-                            tw:Tw.Class="text-slate-500 text-xs"
-                            Text="mask-size-[40px] mask-repeat-round" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

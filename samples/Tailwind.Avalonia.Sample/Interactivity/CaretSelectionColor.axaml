@@ -25,7 +25,7 @@
             <docs:DocsExample>
                 <StackPanel
                     Spacing="12"
-                    Width="420"
+                    MaxWidth="420"
                     HorizontalAlignment="Left">
                     <TextBox
                         docs:DocsCode.Show="True"
@@ -40,6 +40,7 @@
                         tw:Tw.Class="text-violet-600 caret-current selection:bg-current/30"
                         Text="text-violet-600 caret-current" />
                     <SelectableTextBlock
+                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="selection:bg-amber-400 selection:text-slate-950"
                         Text="selection:bg-amber-400 selection:text-slate-950: select this text with the mouse" />
