@@ -65,7 +65,7 @@ public partial class Tw
             return false;
         }
 
-        color = ApplyOpacity(color, opacity);
+        color = MultiplyOpacity(color, opacity);
         return true;
     }
 

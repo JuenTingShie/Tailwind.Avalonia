@@ -424,7 +424,7 @@ When several apply and set the same thing, the same one wins as in Tailwind, whe
 
 Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `scheme-light dark:scheme-dark` works. Its children see the theme that `scheme-*` selects.
 
-`sm:`, `md:`, `lg:`, `xl:` and `2xl:` apply from a window width of 640, 768, 1024, 1280 and 1536 up. `max-md:` applies below 768, and the others likewise. `min-[600px]:` and `max-[600px]:` take any width in `px`, `rem` or `em`. The content of a popup follows the window that the popup belongs to. Outside a window no breakpoint applies.
+`sm:`, `md:`, `lg:`, `xl:` and `2xl:` apply from a window width of 640, 768, 1024, 1280 and 1536 up. `max-md:` applies below 768, and the others likewise. `min-[600px]:` and `max-[600px]:` take any width in `px`, `rem` or `em`, where 1rem and 1em are 16px as in CSS. In every other class, 1em is the font size of the element. The content of a popup follows the window that the popup belongs to. Outside a window no breakpoint applies.
 
 `@container` makes an element a container: `@3xs:` to `@7xl:` on anything inside then apply from a container width of 256 to 1280 up. `@max-md:` applies below 448, and `@[475px]:`, `@min-[475px]:` and `@max-[475px]:` take any width.
 
@@ -450,7 +450,7 @@ These variants look at something else than in a browser:
 | `aria-hidden:` | `AutomationProperties.AccessibilityView` is `Raw` |
 | `invalid:`, `valid:` | data validation reports an error, or a control to fill in has none |
 | `open:` | an `Expander`, a drop-down or a flyout is open |
-| `starting:` | the element is not loaded yet or hidden. Use it with `transition` to animate how it appears |
+| `starting:` | the element is not loaded yet or hidden. Use it with `transition` to animate how it appears. `starting:hidden` and `starting:block` have no effect, because whether an element is shown does not animate |
 | `contrast-more:` | the system asks for high contrast |
 | `[&...]:` | the element matches one selector of style classes, a control type, a name and pseudo-classes, also those of Avalonia (`[&:pointerover]:`). `group-[.active]:`, `in-[ListBox]:` and the like take one too |
 

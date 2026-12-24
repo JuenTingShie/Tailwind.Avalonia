@@ -313,8 +313,9 @@ public partial class Tw
             return !isDoubleNegative;
         }
 
-        var isValid = (SpacingScale.TryGetPixels(value, out pixels) || TryParseArbitraryDouble(value, out pixels)) &&
-            double.IsFinite(pixels) && pixels >= 0;
+        // Only a value in brackets can be negative itself, and not after another minus sign.
+        var isValid = (SpacingScale.TryGetPixels(value, out pixels) && pixels >= 0) ||
+            (TryParseArbitraryDouble(value, out pixels) && (pixels >= 0 || sign > 0));
         pixels *= sign;
         return isValid;
     }
