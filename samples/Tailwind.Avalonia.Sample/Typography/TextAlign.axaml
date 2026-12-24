@@ -64,10 +64,8 @@
             Summary="text-justify stretches the spaces in wrapped lines so both edges line up. It needs TextWrapping so the text spans more than one line.">
             <docs:DocsExample>
                 <Grid
-                    ColumnDefinitions="*,*"
-                    ColumnSpacing="20">
+                    tw:Tw.Class="grid-cols-1 grid-rows-[auto_auto] sm:grid-cols-2 sm:grid-rows-1 gap-5">
                     <Border
-                        Grid.Column="0"
                         Classes="docs-inset"
                         tw:Tw.Class="p-4">
                         <StackPanel
@@ -85,9 +83,8 @@
                         </StackPanel>
                     </Border>
                     <Border
-                        Grid.Column="1"
                         Classes="docs-inset"
-                        tw:Tw.Class="p-4">
+                        tw:Tw.Class="p-4 row-2 sm:row-1 sm:col-2">
                         <StackPanel
                             Spacing="8">
                             <TextBlock
@@ -115,7 +112,7 @@
                 </docs:DocsExample.Snippets>
                 <Grid
                     ColumnDefinitions="*,*"
-                    ColumnSpacing="20">
+                    ColumnSpacing="8">
                     <Border
                         Grid.Column="0"
                         Classes="docs-inset"
@@ -149,6 +146,7 @@
                     Classes="docs-inset"
                     tw:Tw.Class="p-4">
                     <TextBlock
+                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="text-center text-2xl text-sky-500"
                         Text="text-center text-2xl text-sky-500" />

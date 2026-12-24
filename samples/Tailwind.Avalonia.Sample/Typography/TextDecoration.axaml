@@ -68,10 +68,10 @@
             Summary="decoration-N sets the line thickness, underline-offset-N moves it away from the text and decoration-color changes its color. They only take effect together with underline, overline or line-through.">
             <docs:DocsExample>
                 <StackPanel Spacing="10">
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-4 decoration-sky-400" Text="underline decoration-4 decoration-sky-400" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline underline-offset-4 decoration-rose-500" Text="underline underline-offset-4 decoration-rose-500" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="line-through decoration-2 decoration-amber-400" Text="line-through decoration-2 decoration-amber-400" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-4 decoration-current/30 -underline-offset-2" Text="decoration-4 decoration-current/30 -underline-offset-2" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-4 decoration-sky-400" Text="underline decoration-4 decoration-sky-400" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline underline-offset-4 decoration-rose-500" Text="underline underline-offset-4 decoration-rose-500" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="line-through decoration-2 decoration-amber-400" Text="line-through decoration-2 decoration-amber-400" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="underline decoration-4 decoration-current/30 -underline-offset-2" Text="decoration-4 decoration-current/30 -underline-offset-2" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

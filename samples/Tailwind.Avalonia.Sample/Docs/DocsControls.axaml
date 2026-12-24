@@ -117,6 +117,7 @@
                                         <docs:StageFit>
                                             <ContentPresenter
                                                 Name="PART_ContentPresenter"
+                                                Classes="docs-stageContent"
                                                 Content="{TemplateBinding Content}"
                                                 ContentTemplate="{TemplateBinding ContentTemplate}" />
                                         </docs:StageFit>

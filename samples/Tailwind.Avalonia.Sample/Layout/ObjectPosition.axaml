@@ -54,7 +54,7 @@
             Heading="Basic example"
             Summary="Hover over a box to see the full 200x100 image behind it. The box crops it with object-none; the position picks which part stays visible.">
             <docs:DocsExample>
-                <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="48" RowSpacing="20">
+                <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="20">
                     <StackPanel Classes="cell" Grid.Row="0" Grid.Column="0" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-top-left" />
                         <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
@@ -126,11 +126,20 @@
             Heading="Fitted images (object-contain)"
             Summary="The wide image is smaller than the 120x120 box, so the vertical position decides where the picture sits.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="16">
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-top" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-top" /></StackPanel>
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-center" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-center" /></StackPanel>
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-bottom" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-bottom" /></StackPanel>
-                </StackPanel>
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsCaptioned
+                        Caption="object-top">
+                        <Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-top" Source="{StaticResource SamplePositionImage}" /></Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="object-center">
+                        <Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-center" Source="{StaticResource SamplePositionImage}" /></Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="object-bottom">
+                        <Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-bottom" Source="{StaticResource SamplePositionImage}" /></Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -138,12 +147,24 @@
             Heading="Cropped images (object-cover)"
             Summary="In a narrow 80x120 box the same image is cropped on both sides; the position chooses which strip stays visible.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="16">
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-left" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-left" /></StackPanel>
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-center" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-center" /></StackPanel>
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-right" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-right" /></StackPanel>
-                    <StackPanel Spacing="4"><Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-[25%_0%]" Source="{StaticResource SamplePositionImage}" /></Border><TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="object-[25%_0%]" /></StackPanel>
-                </StackPanel>
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsCaptioned
+                        Caption="object-left">
+                        <Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-left" Source="{StaticResource SamplePositionImage}" /></Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="object-center">
+                        <Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-center" Source="{StaticResource SamplePositionImage}" /></Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="object-right">
+                        <Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-right" Source="{StaticResource SamplePositionImage}" /></Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="object-[25%_0%]">
+                        <Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-[25%_0%]" Source="{StaticResource SamplePositionImage}" /></Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -151,9 +172,12 @@
             Heading="Lengths"
             Summary="The picture is drawn at its own size, 60px to the left of the box and 10px below its top.">
             <docs:DocsExample>
-                <Border Width="120" Height="80" Background="#334155" HorizontalAlignment="Left">
-                    <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-[-60px_10px]" Source="{StaticResource SamplePositionImage}" />
-                </Border>
+                <docs:DocsCaptioned
+                    Caption="object-none object-[-60px_10px]">
+                    <Border Width="120" Height="80" Background="#334155">
+                        <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-[-60px_10px]" Source="{StaticResource SamplePositionImage}" />
+                    </Border>
+                </docs:DocsCaptioned>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

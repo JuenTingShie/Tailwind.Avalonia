@@ -32,7 +32,6 @@
                     ItemSpacing="20"
                     LineSpacing="20"
                     Margin="8"
-                    Width="560"
                     HorizontalAlignment="Left">
                     <Border
                         docs:DocsCode.Show="True"
@@ -87,9 +86,18 @@
                     LineSpacing="20"
                     Margin="8"
                     HorizontalAlignment="Left">
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="inset-ring-2 inset-ring-sky-400 rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="inset-ring-4 inset-ring-rose-500/50 rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="ring-2 ring-amber-400 inset-ring-2 inset-ring-emerald-400 rounded-lg bg-slate-700" />
+                    <docs:DocsCaptioned
+                        Caption="inset-ring-2 inset-ring-sky-400">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="inset-ring-2 inset-ring-sky-400 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="inset-ring-4 inset-ring-rose-500/50">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="inset-ring-4 inset-ring-rose-500/50 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="ring-2 ring-amber-400 inset-ring-2 inset-ring-emerald-400">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="ring-2 ring-amber-400 inset-ring-2 inset-ring-emerald-400 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

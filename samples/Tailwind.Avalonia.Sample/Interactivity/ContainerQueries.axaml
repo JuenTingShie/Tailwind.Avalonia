@@ -72,7 +72,7 @@
             <docs:DocsExample>
                 <Border
                     docs:DocsCode.Show="True"
-                    Width="360"
+                    Width="330"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="@container/card p-4 rounded-lg bg-slate-200">
                     <Border
@@ -97,7 +97,7 @@
                     <Border
                         docs:DocsCode.Show="True"
                         HorizontalAlignment="Left"
-                        tw:Tw.Class="h-6 w-[50cqw] rounded-lg bg-sky-500" />
+                        tw:Tw.Class="h-6 w-[50cqw] rounded-lg bg-sky-500"><docs:DocsChip OnColor="True" Text="w-[50cqw]" /></Border>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>

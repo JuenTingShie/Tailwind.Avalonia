@@ -26,12 +26,24 @@
             Heading="Fill and stroke"
             Summary="Each shape carries the real tokens.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="24">
-                    <Ellipse docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-sky-500 stroke-sky-900 stroke-2" />
-                    <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" RadiusX="12" RadiusY="12" tw:Tw.Class="fill-none stroke-rose-500 stroke-[4px]" />
-                    <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-amber-400 stroke-none" />
-                    <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-emerald-500 stroke-slate-700 stroke-1" />
-                </StackPanel>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned
+                        Caption="fill-sky-500 stroke-sky-900 stroke-2">
+                        <Ellipse docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-sky-500 stroke-sky-900 stroke-2" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="fill-none stroke-rose-500 stroke-[4px]">
+                        <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" RadiusX="12" RadiusY="12" tw:Tw.Class="fill-none stroke-rose-500 stroke-[4px]" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="fill-amber-400 stroke-none">
+                        <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-amber-400 stroke-none" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="fill-emerald-500 stroke-slate-700 stroke-1">
+                        <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-emerald-500 stroke-slate-700 stroke-1" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 

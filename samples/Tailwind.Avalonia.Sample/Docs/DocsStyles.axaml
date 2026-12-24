@@ -388,6 +388,27 @@
             Value="SemiBold" />
     </Style>
 
+    <!-- The classes an unlabelled preview box demonstrates, written above it. -->
+    <Style
+        Selector="TextBlock.docs-caption">
+        <Setter
+            Property="tw:Tw.Class"
+            Value="text-slate-600 dark:text-slate-400" />
+        <Setter
+            Property="FontFamily"
+            Value="{StaticResource DocsMonoFontFamily}" />
+        <Setter
+            Property="FontSize"
+            Value="12" />
+    </Style>
+
+    <Style
+        Selector="TextBlock.docs-caption.on-light">
+        <Setter
+            Property="tw:Tw.Class"
+            Value="text-slate-600" />
+    </Style>
+
     <!-- A chip sitting on a saturated 500-level swatch. White on sky-500 is
          roughly 2.9:1; the near-black reads cleanly on every demo colour. -->
     <Style
@@ -461,13 +482,22 @@
         Selector="Border.docs-stage">
         <Setter
             Property="tw:Tw.Class"
-            Value="bg-white dark:bg-slate-950 p-7" />
+            Value="bg-white dark:bg-slate-950" />
+    </Style>
+
+    <!-- The padding is inside the scroller, so rings and shadows at the edge of
+         an example are not cut off and a scroll bar does not cover it. -->
+    <Style
+        Selector="ContentPresenter.docs-stageContent">
+        <Setter
+            Property="Padding"
+            Value="28" />
     </Style>
     <Style
-        Selector=":is(UserControl).docs-mobile Border.docs-stage">
+        Selector=":is(UserControl).docs-mobile ContentPresenter.docs-stageContent">
         <Setter
-            Property="tw:Tw.Class"
-            Value="bg-white dark:bg-slate-950 p-3" />
+            Property="Padding"
+            Value="12" />
     </Style>
 
     <!-- Code footer pinned under a preview. -->

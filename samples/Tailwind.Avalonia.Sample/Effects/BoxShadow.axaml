@@ -132,10 +132,26 @@
                     <WrapPanel
                         ItemSpacing="28"
                         LineSpacing="28">
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-cyan-500 rounded-xl shadow-lg shadow-cyan-500/50" />
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-indigo-500 rounded-xl shadow-lg shadow-indigo-500/50" />
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-white rounded-xl shadow-lg/30" />
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-slate-100 rounded-xl inset-shadow-sm inset-shadow-indigo-500/50" />
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="shadow-lg shadow-cyan-500/50">
+                            <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-cyan-500 rounded-xl shadow-lg shadow-cyan-500/50" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="shadow-lg shadow-indigo-500/50">
+                            <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-indigo-500 rounded-xl shadow-lg shadow-indigo-500/50" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="shadow-lg/30">
+                            <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-white rounded-xl shadow-lg/30" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="inset-shadow-sm inset-shadow-indigo-500/50">
+                            <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="bg-slate-100 rounded-xl inset-shadow-sm inset-shadow-indigo-500/50" />
+                        </docs:DocsCaptioned>
                     </WrapPanel>
                 </Border>
             </docs:DocsExample>
@@ -183,11 +199,11 @@
             <docs:DocsExample>
                 <Border
                     CornerRadius="14"
-                    tw:Tw.Class="bg-slate-200 p-8">
+                    tw:Tw.Class="bg-slate-200 p-6">
                     <Border
                         docs:DocsCode.Show="True"
                         HorizontalAlignment="Left"
-                        tw:Tw.Class="bg-white rounded-2xl shadow-xl p-6 w-72">
+                        tw:Tw.Class="bg-white rounded-2xl shadow-xl p-6 max-w-72">
                         <StackPanel
                             Spacing="6">
                             <TextBlock
@@ -302,18 +318,34 @@
                     <WrapPanel
                         ItemSpacing="28"
                         LineSpacing="28">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-white rounded-lg w-36 h-20 shadow-[0_20px_20px_rgba(0,0,0,0.25)]" />
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-white rounded-lg w-36 h-20 shadow-[4px_4px_0_#0ea5e9,8px_8px_0_#a855f7]" />
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-white rounded-lg w-36 h-20 shadow-[0_0_16px_4px_black] shadow-rose-500/50" />
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-white rounded-lg w-36 h-20 inset-shadow-[0_4px_8px_rgb(0_0_0_/_30%)]" />
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="shadow-[0_20px_20px_rgba(0,0,0,0.25)]">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="bg-white rounded-lg w-36 h-20 shadow-[0_20px_20px_rgba(0,0,0,0.25)]" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="shadow-[4px_4px_0_#0ea5e9,8px_8px_0_#a855f7]">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="bg-white rounded-lg w-36 h-20 shadow-[4px_4px_0_#0ea5e9,8px_8px_0_#a855f7]" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="shadow-[0_0_16px_4px_black] shadow-rose-500/50">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="bg-white rounded-lg w-36 h-20 shadow-[0_0_16px_4px_black] shadow-rose-500/50" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned
+                            OnLight="True"
+                            Caption="inset-shadow-[0_4px_8px_rgb(0_0_0_/_30%)]">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="bg-white rounded-lg w-36 h-20 inset-shadow-[0_4px_8px_rgb(0_0_0_/_30%)]" />
+                        </docs:DocsCaptioned>
                     </WrapPanel>
                 </Border>
             </docs:DocsExample>

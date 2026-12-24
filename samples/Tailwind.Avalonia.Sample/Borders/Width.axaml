@@ -69,9 +69,9 @@
                     Classes="docs-inset"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="p-5">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="18">
+                    <WrapPanel
+                        ItemSpacing="18"
+                        LineSpacing="18">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border w-20 h-20">
@@ -92,7 +92,7 @@
                             tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-8 w-20 h-20">
                             <docs:DocsChip Text="border-8" />
                         </Border>
-                    </StackPanel>
+                    </WrapPanel>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -105,9 +105,9 @@
                     Classes="docs-inset"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="p-5">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="18">
+                    <WrapPanel
+                        ItemSpacing="18"
+                        LineSpacing="18">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-t-4 w-20 h-20">
@@ -128,7 +128,7 @@
                             tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-l-4 w-20 h-20">
                             <docs:DocsChip Text="l" />
                         </Border>
-                    </StackPanel>
+                    </WrapPanel>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -167,9 +167,9 @@
                     Classes="docs-inset"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="p-5">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="18">
+                    <WrapPanel
+                        ItemSpacing="18"
+                        LineSpacing="18">
                         <Border
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="FlowDirection"
@@ -194,7 +194,7 @@
                             tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-be-4 w-20 h-20">
                             <docs:DocsChip Text="be" />
                         </Border>
-                    </StackPanel>
+                    </WrapPanel>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>

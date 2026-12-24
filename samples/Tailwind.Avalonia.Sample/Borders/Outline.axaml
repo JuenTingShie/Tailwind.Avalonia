@@ -40,9 +40,18 @@
                     LineSpacing="28"
                     Margin="12"
                     HorizontalAlignment="Left">
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-1 outline-sky-400 rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-rose-500/50 rounded-lg bg-slate-700" />
+                    <docs:DocsCaptioned
+                        Caption="outline-1 outline-sky-400">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-1 outline-sky-400 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="outline-2 outline-sky-400">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="outline-4 outline-rose-500/50">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-rose-500/50 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -56,9 +65,18 @@
                     LineSpacing="28"
                     Margin="12"
                     HorizontalAlignment="Left">
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 outline-offset-2 rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 outline-offset-4 rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 -outline-offset-6 rounded-lg bg-slate-700" />
+                    <docs:DocsCaptioned
+                        Caption="outline-2 outline-sky-400 outline-offset-2">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 outline-offset-2 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="outline-2 outline-sky-400 outline-offset-4">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 outline-offset-4 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="outline-2 outline-sky-400 -outline-offset-6">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-sky-400 -outline-offset-6 rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -72,10 +90,22 @@
                     LineSpacing="28"
                     Margin="12"
                     HorizontalAlignment="Left">
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-amber-400 outline-solid rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-amber-400 outline-dashed rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-amber-400 outline-dotted rounded-lg bg-slate-700" />
-                    <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-amber-400 outline-double rounded-lg bg-slate-700" />
+                    <docs:DocsCaptioned
+                        Caption="outline-2 outline-amber-400 outline-solid">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-amber-400 outline-solid rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="outline-2 outline-amber-400 outline-dashed">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-2 outline-amber-400 outline-dashed rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="outline-4 outline-amber-400 outline-dotted">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-amber-400 outline-dotted rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="outline-4 outline-amber-400 outline-double">
+                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="outline-4 outline-amber-400 outline-double rounded-lg bg-slate-700" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

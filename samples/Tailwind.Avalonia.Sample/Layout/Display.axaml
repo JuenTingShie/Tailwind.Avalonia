@@ -57,9 +57,9 @@
                 <StackPanel
                     Orientation="Horizontal"
                     Spacing="10">
-                    <Border Background="#0284C7" Width="80" Height="56" CornerRadius="6" />
+                    <Border Background="#0284C7" Width="80" Height="56" CornerRadius="6"><docs:DocsChip Text="01" /></Border>
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="invisible bg-rose-600 w-20 h-14 rounded-md" />
-                    <Border Background="#0284C7" Width="80" Height="56" CornerRadius="6" />
+                    <Border Background="#0284C7" Width="80" Height="56" CornerRadius="6"><docs:DocsChip Text="03" /></Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
