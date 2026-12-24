@@ -1,13 +1,17 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
 /// <summary>
-/// uppercase, lowercase, capitalize and normal-case.
+/// uppercase, lowercase, capitalize and normal-case. They change what a TextBlock shows and not its Text.
 /// </summary>
 public class TwTextTransformTests
 {
@@ -18,10 +22,20 @@ public class TwTextTransformTests
         return control;
     }
 
-    private static string? TextIn(Control control) => control.GetVisualDescendants().OfType<TextBlock>().First().Text;
+    private static TextBlock TextIn(Control control) => control.GetVisualDescendants().OfType<TextBlock>().First();
+
+    private static string Shown(TextBlock text)
+    {
+        if (!text.IsMeasureValid)
+        {
+            text.Measure(Size.Infinity);
+        }
+
+        return string.Concat(text.TextLayout.TextLines.SelectMany(static line => line.TextRuns).Select(static run => run.Text.ToString()));
+    }
 
     [Theory]
-    [InlineData("uppercase", "HELLO big-World, DON'T 3D")]
+    [InlineData("uppercase", "HELLO BIG-WORLD, DON'T 3D")]
     [InlineData("lowercase", "hello big-world, don't 3d")]
     [InlineData("capitalize", "Hello Big-World, Don't 3d")]
     [InlineData("normal-case", "hello big-World, don't 3d")]
@@ -30,7 +44,8 @@ public class TwTextTransformTests
     {
         var text = With(new TextBlock { Text = "hello big-World, don't 3d" }, classes);
 
-        Assert.Equal(classes == "uppercase" ? expected.ToUpperInvariant() : expected, text.Text);
+        Assert.Equal(expected, Shown(text));
+        Assert.Equal("hello big-World, don't 3d", text.Text);
     });
 
     [Fact]
@@ -38,16 +53,16 @@ public class TwTextTransformTests
     {
         var text = With(new TextBlock { Text = "Hello" }, "uppercase");
         Tw.SetClass(text, "lowercase");
-        Assert.Equal("hello", text.Text);
+        Assert.Equal("hello", Shown(text));
 
         text.Text = "World";
-        Assert.Equal("world", text.Text);
+        Assert.Equal("world", Shown(text));
 
         Tw.SetClass(text, null);
-        Assert.Equal("World", text.Text);
+        Assert.Equal("World", Shown(text));
 
         text.Text = "Again";
-        Assert.Equal("Again", text.Text);
+        Assert.Equal("Again", Shown(text));
     });
 
     [Fact]
@@ -60,20 +75,21 @@ public class TwTextTransformTests
         styled.Styles.Add(new Style(x => x.OfType<TextBlock>()) { Setters = { new Setter(TextBlock.TextProperty, "plain") } });
         styled.Styles.Add(new Style(x => x.OfType<TextBlock>().Class("on")) { Setters = { new Setter(TextBlock.TextProperty, "on") } });
         var window = LayoutWindow.Show(new StackPanel { Children = { bound, styled } });
-        Assert.Equal("ONE", bound.Text);
-        Assert.Equal("PLAIN", styled.Text);
+        Assert.Equal("ONE", Shown(bound));
+        Assert.Equal("PLAIN", Shown(styled));
 
         source.Text = "two";
         styled.Classes.Add("on");
-        Assert.Equal("TWO", bound.Text);
+        Assert.Equal("TWO", Shown(bound));
+        Assert.Equal("two", bound.Text);
         Assert.Equal("two", source.Text);
-        Assert.Equal("ON", styled.Text);
+        Assert.Equal("ON", Shown(styled));
 
         Tw.SetClass(bound, null);
         Tw.SetClass(styled, null);
         source.Text = "three";
-        Assert.Equal("three", bound.Text);
-        Assert.Equal("on", styled.Text);
+        Assert.Equal("three", Shown(bound));
+        Assert.Equal("on", Shown(styled));
         window.Close();
     });
 
@@ -82,16 +98,24 @@ public class TwTextTransformTests
     {
         var button = With(new Button { Content = "_save" }, "capitalize");
         var window = LayoutWindow.Show(button);
-        Assert.Equal("_Save", TextIn(button));
+        Assert.Equal("_Save", Shown(TextIn(button)));
+        Assert.Equal("_save", TextIn(button).Text);
 
         button.Content = "send all";
         LayoutWindow.Settle(window);
-        Assert.Equal("Send All", TextIn(button));
+        Assert.Equal("Send All", Shown(TextIn(button)));
         Assert.Equal("send all", button.Content);
 
         Tw.SetClass(button, null);
-        Assert.Equal("send all", TextIn(button));
+        Assert.Equal("send all", Shown(TextIn(button)));
         window.Close();
+    });
+
+    [Fact]
+    public void An_Access_Key_Stays() => HeadlessPlatformFixture.Run(() =>
+    {
+        var text = With(new AccessText { Text = "_save as" }, "uppercase");
+        Assert.Equal(("SAVE AS", "s"), (Shown(text), text.AccessKey?.ToLowerInvariant()));
     });
 
     // As in a browser, where button, input and select have text-transform: none.
@@ -110,23 +134,23 @@ public class TwTextTransformTests
         Tw.SetClass(panel, "uppercase");
         LayoutWindow.Settle(window);
 
-        Assert.Equal("TEXT", text.Text);
-        Assert.Equal("kept", kept.Text);
-        Assert.Equal("CHECK", TextIn(box));
-        Assert.Equal("plain", TextIn(plain));
-        Assert.Equal("TOGGLED", TextIn(toggled));
+        Assert.Equal("TEXT", Shown(text));
+        Assert.Equal("kept", Shown(kept));
+        Assert.Equal("CHECK", Shown(TextIn(box)));
+        Assert.Equal("plain", Shown(TextIn(plain)));
+        Assert.Equal("TOGGLED", Shown(TextIn(toggled)));
         Assert.Equal("typed", input.Text);
 
         Tw.SetClass(toggled, null);
-        Assert.Equal("toggled", TextIn(toggled));
+        Assert.Equal("toggled", Shown(TextIn(toggled)));
 
         var added = new Button { Content = "added" };
         panel.Children.Add(added);
         LayoutWindow.Settle(window);
-        Assert.Equal("added", TextIn(added));
+        Assert.Equal("added", Shown(TextIn(added)));
 
         panel.Children.Remove(text);
-        Assert.Equal("text", text.Text);
+        Assert.Equal("text", Shown(text));
         window.Close();
     });
 
@@ -135,38 +159,118 @@ public class TwTextTransformTests
     {
         var first = new Run("one ");
         var second = new Run("two");
-        var text = new TextBlock { Inlines = [first, new Bold { Inlines = [second] }] };
+        var bold = new Bold { Inlines = [second] };
+        var text = new TextBlock { Inlines = [first, new LineBreak(), new Run(), bold] };
+        var window = LayoutWindow.Show(text);
         Tw.SetClass(text, "uppercase");
-        Assert.Equal(("ONE ", "TWO"), (first.Text, second.Text));
+        Assert.Equal($"ONE {Environment.NewLine}TWO", Shown(text));
+        Assert.Equal(("one ", "two"), (first.Text, second.Text));
 
         second.Text = "three";
-        Assert.Equal("THREE", second.Text);
+        Assert.Equal($"ONE {Environment.NewLine}THREE", Shown(text));
+        second.FontSize = 40;
+        bold.Inlines.Add(new Run(" four"));
+        LayoutWindow.Settle(window);
+        Assert.Equal($"ONE {Environment.NewLine}THREE FOUR", Shown(text));
+
+        text.Inlines.Remove(first);
+        LayoutWindow.Settle(window);
+        Assert.Equal($"{Environment.NewLine}THREE FOUR", Shown(text));
 
         Tw.SetClass(text, null);
-        Assert.Equal(("one ", "three"), (first.Text, second.Text));
+        Assert.Equal($"{Environment.NewLine}three four", Shown(text));
+        window.Close();
     });
 
-    // Run.Text binds in both directions by default, so changing it would change the data.
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void A_Run_With_A_Binding_Keeps_The_Data(bool isBoundFirst) => HeadlessPlatformFixture.Run(() =>
+    [Fact]
+    public void A_Run_Can_Have_A_Class_Of_Its_Own() => HeadlessPlatformFixture.Run(() =>
+    {
+        var run = new Run("one");
+        Tw.SetClass(run, "uppercase");
+        var span = new Span { Inlines = [run, new Run(" two")] };
+        var text = new TextBlock { Inlines = [span] };
+        Assert.Equal("ONE two", Shown(text));
+
+        Tw.SetClass(text, "uppercase");
+        Tw.SetClass(run, "normal-case");
+        Assert.Equal("one TWO", Shown(text));
+
+        Tw.SetClass(text, null);
+        Tw.SetClass(run, null);
+        Assert.Equal("one two", Shown(text));
+    });
+
+    // Run.Text binds in both directions by default.
+    [Fact]
+    public void A_Run_With_A_Binding_Keeps_The_Data() => HeadlessPlatformFixture.Run(() =>
     {
         var source = new TextBox { Text = "one" };
         var run = new Run();
         var text = new TextBlock { Inlines = [run] };
-
-        if (!isBoundFirst)
-        {
-            Tw.SetClass(text, "uppercase");
-        }
-
-        run.Bind(Run.TextProperty, new Binding(nameof(TextBox.Text)) { Source = source });
         Tw.SetClass(text, "uppercase");
-        Assert.Equal(("one", "one"), (source.Text, run.Text));
+        run.Bind(Run.TextProperty, new Binding(nameof(TextBox.Text)) { Source = source });
+        Assert.Equal(("one", "one", "ONE"), (source.Text, run.Text, Shown(text)));
 
         source.Text = "two";
-        Assert.Equal(("two", "two"), (source.Text, run.Text));
+        Assert.Equal(("two", "two", "TWO"), (source.Text, run.Text, Shown(text)));
+    });
+
+    [Fact]
+    public void Text_Is_Measured_As_It_Is_Shown() => HeadlessPlatformFixture.Run(() =>
+    {
+        var text = With(new TextBlock { Text = "iiii llll", HorizontalAlignment = HorizontalAlignment.Left }, "uppercase");
+        var expected = new TextBlock { Text = "IIII LLLL", HorizontalAlignment = HorizontalAlignment.Left };
+        var window = LayoutWindow.Show(new StackPanel { Children = { text, expected } });
+
+        foreach (var size in new[] { 12, 30, 17 })
+        {
+            text.FontSize = expected.FontSize = size;
+            text.Foreground = expected.Foreground = Brushes.Red;
+            text.LetterSpacing = expected.LetterSpacing = size / 10d;
+            LayoutWindow.Settle(window);
+            Assert.Equal(expected.Bounds.Size, text.Bounds.Size);
+            Assert.Equal("IIII LLLL", Shown(text));
+        }
+
+        window.Close();
+    });
+
+    [Fact]
+    public void Lines_That_Did_Not_Fit_Follow_When_There_Is_Room() => HeadlessPlatformFixture.Run(() =>
+    {
+        var text = With(new TextBlock { Text = "one two\nthree\nfour", TextWrapping = TextWrapping.Wrap, MaxLines = 2 }, "uppercase");
+        var box = new Border { Child = text, Width = 30, Height = 20 };
+        var window = LayoutWindow.Show(box);
+
+        box.Width = box.Height = 300;
+        LayoutWindow.Settle(window);
+        Assert.Equal("ONE TWO\nTHREE\n", Shown(text));
+
+        text.MaxLines = 0;
+        LayoutWindow.Settle(window);
+        Assert.Equal("ONE TWO\nTHREE\nFOUR", Shown(text));
+
+        box.Child = null;
+        box.Child = text;
+        LayoutWindow.Settle(window);
+        Assert.Equal("ONE TWO\nTHREE\nFOUR", Shown(text));
+        window.Close();
+    });
+
+    // It lays its text out again for every selection, straight from the Text.
+    [Fact]
+    public void Selectable_Text_Follows_In_Runs_Only() => HeadlessPlatformFixture.Run(() =>
+    {
+        var plain = With(new SelectableTextBlock { Text = "plain" }, "uppercase");
+        var run = With(new SelectableTextBlock { Inlines = [new Run("in a run")] }, "uppercase");
+        var window = LayoutWindow.Show(new StackPanel { Children = { plain, run } });
+
+        Assert.Equal(("plain", "plain"), (plain.Text, Shown(plain)));
+        run.SelectAll();
+        LayoutWindow.Settle(window);
+        Assert.Equal("IN A RUN", Shown(run));
+        Assert.Equal("in a run", run.SelectedText);
+        window.Close();
     });
 
     [Fact]
@@ -174,11 +278,11 @@ public class TwTextTransformTests
     {
         var text = With(new TextBlock { Text = "wide" }, "md:uppercase");
         var window = LayoutWindow.Show(text);
-        Assert.Equal("WIDE", text.Text);
+        Assert.Equal("WIDE", Shown(text));
 
         window.Width = 400;
         LayoutWindow.Settle(window);
-        Assert.Equal("wide", text.Text);
+        Assert.Equal("wide", Shown(text));
         window.Close();
     });
 }
