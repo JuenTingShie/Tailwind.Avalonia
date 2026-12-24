@@ -58,8 +58,8 @@ public class TwArbitraryValuesTests
 
         Tw.SetClass(border, "px-[1em] py-[2em]");
 
-        // 1em = 16px, 2em = 32px
-        Assert.Equal(new Thickness(16, 32, 16, 32), border.Padding);
+        // 1em is the font size, which is 12px here.
+        Assert.Equal(new Thickness(12, 24, 12, 24), border.Padding);
     }
 
     [Fact]
@@ -148,9 +148,9 @@ public class TwArbitraryValuesTests
 
         Tw.SetClass(border, "w-[5em] h-[2.5em]");
 
-        // 5em = 5 * 16 = 80px, 2.5em = 2.5 * 16 = 40px
-        Assert.Equal(80d, border.Width);
-        Assert.Equal(40d, border.Height);
+        // 1em is the font size, which is 12px here.
+        Assert.Equal(60d, border.Width);
+        Assert.Equal(30d, border.Height);
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public class TwArbitraryValuesTests
     [Theory]
     [InlineData("text-[14px]", 14d)]
     [InlineData("text-[1.5rem]", 24d)]
-    [InlineData("text-[2em]", 32d)]
+    [InlineData("text-[2em]", 24d)]
     [InlineData("text-[18]", 18d)]
     public void SetClass_Applies_Arbitrary_Font_Size_With_Supported_Units(string className, double expectedFontSize)
     {
