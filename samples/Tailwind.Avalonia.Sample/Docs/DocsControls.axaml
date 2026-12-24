@@ -283,19 +283,7 @@
             <!-- Class and styles sit side by side; below 560px (see DocsUtilityTable)
                  the styles drop under the class and the header row goes away. -->
             <Style
-                Selector="^ /template/ DockPanel.docs-referenceRowColumns > TextBlock.docs-tableClass, ^ /template/ DockPanel.docs-referenceRowColumns > TextBlock.docs-referenceClassHeading">
-                <Setter
-                    Property="Width"
-                    Value="240" />
-            </Style>
-            <Style
                 Selector="^:stacked">
-                <Style
-                    Selector="^ /template/ DockPanel.docs-referenceRowColumns > TextBlock.docs-tableClass">
-                    <Setter
-                        Property="Width"
-                        Value="NaN" />
-                </Style>
                 <Style
                     Selector="^ /template/ Border.docs-referenceHeader">
                     <Setter

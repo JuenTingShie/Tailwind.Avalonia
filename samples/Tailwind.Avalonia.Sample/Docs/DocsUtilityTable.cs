@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -97,26 +98,32 @@ public class DocsUtilityTable : TemplatedControl
     /// </summary>
     public const double StackBelowWidth = 560;
 
+    /// <summary>
+    /// Part of the table's width that the class column takes when the two sit side by side.
+    /// </summary>
+    private const double ClassColumnShare = 0.35;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var stacked = availableSize.Width < StackBelowWidth;
         PseudoClasses.Set(":stacked", stacked);
         var size = base.MeasureOverride(availableSize);
 
-        // DockPanel.Dock does not take a style setter reliably inside the template, so the
-        // class cell is docked here: left beside its styles, or on top of them when stacked.
+        // Template styles do not reach the rows, which come from a DataTemplate, so the class cell is
+        // docked here: left beside its styles in one shared column, or on top of them when stacked.
         var dock = stacked ? Dock.Top : Dock.Left;
+        var width = stacked ? double.NaN : Math.Round(availableSize.Width * ClassColumnShare);
+        var margin = stacked ? new Thickness(0, 0, 0, 4) : new Thickness(0, 0, 24, 0);
         var changed = false;
 
         foreach (var cell in this.GetVisualDescendants().OfType<TextBlock>())
         {
-            var margin = stacked ? new Thickness(0, 0, 0, 4) : new Thickness(0, 0, 24, 0);
-
             if ((cell.Classes.Contains("docs-tableClass") || cell.Classes.Contains("docs-referenceClassHeading")) &&
-                (DockPanel.GetDock(cell) != dock || cell.Margin != margin))
+                (DockPanel.GetDock(cell) != dock || cell.Margin != margin || !cell.Width.Equals(width)))
             {
                 DockPanel.SetDock(cell, dock);
                 cell.Margin = margin;
+                cell.Width = width;
                 changed = true;
             }
         }
