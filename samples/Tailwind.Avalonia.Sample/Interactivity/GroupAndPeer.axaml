@@ -34,13 +34,15 @@
                     docs:DocsCode.Show="True"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="group max-w-80 p-6 rounded-lg bg-white ring-1 ring-slate-200 hover:bg-sky-700">
-                    <StackPanel Spacing="8">
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="8">
                         <TextBlock
                             docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="font-semibold text-slate-900 group-hover:text-white"
                             Text="New project" />
                         <TextBlock
                             docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="text-sm text-wrap text-slate-600 group-hover:text-white"
                             Text="Create a new project from a variety of starting templates." />
                     </StackPanel>
@@ -56,8 +58,10 @@
                     docs:DocsCode.Show="True"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="group/item p-4 rounded-lg bg-slate-100 hover:bg-slate-200">
-                    <StackPanel Orientation="Horizontal" Spacing="24">
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="24">
                         <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
                             VerticalAlignment="Center"
                             tw:Tw.Class="text-slate-900"
                             Text="Leslie Abbott" />
@@ -66,6 +70,7 @@
                             tw:Tw.Class="group/edit px-3 py-1 rounded-full opacity-50 bg-white group-hover/item:opacity-100">
                             <TextBlock
                                 docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
                                 tw:Tw.Class="text-slate-900 group-hover/edit:underline"
                                 Text="Call" />
                         </Border>
@@ -78,16 +83,17 @@
             Heading="Styling based on a sibling"
             Summary="Check the box to show the text below it.">
             <docs:DocsExample>
-                <StackPanel Spacing="8">
+                <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="8">
                     <CheckBox
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content"
                         tw:Tw.Class="peer"
                         Content="Send me updates" />
                     <Border
                         docs:DocsCode.Show="True"
                         HorizontalAlignment="Left"
                         tw:Tw.Class="hidden p-4 rounded-lg bg-emerald-100 peer-checked:block">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="You get one message a week." />
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-slate-900" Text="You get one message a week." />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>
@@ -100,10 +106,10 @@
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="px-4 py-2 rounded-lg border-2 border-slate-300 has-checked:bg-sky-100 has-checked:border-sky-500">
-                        <RadioButton Content="Card" GroupName="pay" IsChecked="True" tw:Tw.Class="checked:text-slate-900" />
+                        <RadioButton docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content,GroupName,IsChecked" Content="Card" GroupName="pay" IsChecked="True" tw:Tw.Class="checked:text-slate-900" />
                     </Border>
-                    <Border tw:Tw.Class="px-4 py-2 rounded-lg border-2 border-slate-300 has-checked:bg-sky-100 has-checked:border-sky-500">
-                        <RadioButton Content="Bank transfer" GroupName="pay" tw:Tw.Class="checked:text-slate-900" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2 rounded-lg border-2 border-slate-300 has-checked:bg-sky-100 has-checked:border-sky-500">
+                        <RadioButton docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content,GroupName" Content="Bank transfer" GroupName="pay" tw:Tw.Class="checked:text-slate-900" />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>
@@ -114,11 +120,13 @@
             <docs:DocsExample>
                 <Border
                     docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Classes"
                     Classes="data-active"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="p-4 rounded-lg bg-slate-100">
                     <TextBlock
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
                         tw:Tw.Class="text-slate-900 in-data-active:font-bold"
                         Text="Inside an active card" />
                 </Border>

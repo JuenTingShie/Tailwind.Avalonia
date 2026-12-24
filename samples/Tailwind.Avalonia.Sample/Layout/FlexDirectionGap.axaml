@@ -32,24 +32,24 @@
                     Caption="flex-row gap-2">
                     <StackPanel
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-row gap-2">
+                        tw:Tw.Class="flex-row gap-2 *:w-14 *:h-10 *:rounded-md *:bg-sky-600 *:p-2">
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="3" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="4" />
                         </Border>
@@ -59,24 +59,24 @@
                     Caption="flex-col gap-4">
                     <StackPanel
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-col gap-4">
+                        tw:Tw.Class="flex-col gap-4 *:w-14 *:h-10 *:rounded-md *:bg-sky-600 *:p-2">
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="3" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="4" />
                         </Border>
@@ -86,34 +86,34 @@
                     Caption="gap-x-2 gap-y-4">
                     <WrapPanel
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-48 gap-x-2 gap-y-4">
+                        tw:Tw.Class="w-48 gap-x-2 gap-y-4 *:w-14 *:h-10 *:rounded-md *:bg-sky-600 *:p-2">
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="3" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="4" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="5" />
                         </Border>
                         <Border
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="6" />
                         </Border>
@@ -123,34 +123,27 @@
                     Caption="gap-2">
                     <Grid
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-40 gap-2"
-                        ColumnDefinitions="*,*"
-                        RowDefinitions="Auto,Auto">
+                        tw:Tw.Class="w-40 grid-cols-2 grid-rows-[auto_auto] gap-2 *:h-10 *:rounded-md *:bg-sky-600 *:p-2">
                         <Border
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            tw:Tw.Class="h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            tw:Tw.Class="h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="col-2">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
-                            Grid.Row="1"
-                            Grid.Column="0"
-                            tw:Tw.Class="h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-2">
                             <TextBlock
                                 Text="3" />
                         </Border>
                         <Border
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            tw:Tw.Class="h-10 rounded-md bg-sky-600 p-2">
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-2 col-2">
                             <TextBlock
                                 Text="4" />
                         </Border>
@@ -167,10 +160,10 @@
                 <docs:DocsCaptioned
                     Caption="flex-row -space-x-3">
                     <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-row -space-x-3">
-                        <Border tw:Tw.Class="size-10 rounded-full border-2 border-white bg-sky-500" />
-                        <Border tw:Tw.Class="size-10 rounded-full border-2 border-white bg-emerald-500" />
-                        <Border tw:Tw.Class="size-10 rounded-full border-2 border-white bg-amber-500" />
-                        <Border tw:Tw.Class="size-10 rounded-full border-2 border-white bg-rose-500" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 rounded-full border-2 border-white bg-sky-500" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 rounded-full border-2 border-white bg-emerald-500" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 rounded-full border-2 border-white bg-amber-500" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 rounded-full border-2 border-white bg-rose-500" />
                     </StackPanel>
                 </docs:DocsCaptioned>
             </docs:DocsExample>

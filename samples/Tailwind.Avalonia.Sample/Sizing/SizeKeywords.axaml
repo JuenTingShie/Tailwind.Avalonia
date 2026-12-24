@@ -86,6 +86,8 @@
             Summary="size-full stretches both axes. max-w-full removes a maximum: an Avalonia child is always held to the space its parent gives it, so it matches max-w-none.">
             <docs:DocsExample>
                 <Border
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Width,Height"
                     Width="240"
                     Height="80"
                     HorizontalAlignment="Left"

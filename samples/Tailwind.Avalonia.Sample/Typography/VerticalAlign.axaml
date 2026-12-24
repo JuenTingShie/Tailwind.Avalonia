@@ -30,8 +30,10 @@
                 <Border
                     Classes="docs-inset">
                     <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="FontSize"
                         FontSize="48">
-                        <Run Text="Ag" />
+                        <Run docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ag" />
                         <Run
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"

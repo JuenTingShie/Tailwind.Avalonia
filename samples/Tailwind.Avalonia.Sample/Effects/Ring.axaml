@@ -87,7 +87,7 @@
                     Margin="8"
                     HorizontalAlignment="Left">
                     <Button docs:DocsCode.Show="True" Content="Save" tw:Tw.Class="rounded-lg bg-sky-600 text-white shadow-lg ring-2 ring-sky-300" />
-                    <TextBox docs:DocsCode.Show="True" Width="160" PlaceholderText="Name" tw:Tw.Class="rounded-lg focus:ring-4 focus:ring-sky-400" />
+                    <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="160" PlaceholderText="Name" tw:Tw.Class="rounded-lg focus:ring-4 focus:ring-sky-400" />
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -103,15 +103,15 @@
                     HorizontalAlignment="Left">
                     <docs:DocsCaptioned
                         Caption="inset-ring-2 inset-ring-sky-400">
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="inset-ring-2 inset-ring-sky-400 rounded-lg bg-slate-700" />
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="110" Height="70" tw:Tw.Class="inset-ring-2 inset-ring-sky-400 rounded-lg bg-slate-700" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="inset-ring-4 inset-ring-rose-500/50">
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="inset-ring-4 inset-ring-rose-500/50 rounded-lg bg-slate-700" />
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="110" Height="70" tw:Tw.Class="inset-ring-4 inset-ring-rose-500/50 rounded-lg bg-slate-700" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="ring-2 ring-amber-400 inset-ring-2 inset-ring-emerald-400">
-                        <Border docs:DocsCode.Show="True" Width="110" Height="70" tw:Tw.Class="ring-2 ring-amber-400 inset-ring-2 inset-ring-emerald-400 rounded-lg bg-slate-700" />
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="110" Height="70" tw:Tw.Class="ring-2 ring-amber-400 inset-ring-2 inset-ring-emerald-400 rounded-lg bg-slate-700" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>

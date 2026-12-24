@@ -15,18 +15,6 @@
             <Setter Property="Opacity" Value="0.45" />
         </Style>
     </UserControl.Styles>
-    <UserControl.Resources>
-        <!-- A wide 200x100 picture with a red strip on its left edge and a green one on its right edge, so the part of
-             it that stays visible when it is cropped is easy to see. -->
-        <DrawingImage x:Key="SamplePositionImage">
-            <DrawingGroup>
-                <GeometryDrawing Brush="#0ea5e9" Geometry="M0,0 L200,0 L200,100 L0,100 Z" />
-                <GeometryDrawing Brush="#f43f5e" Geometry="M0,0 L30,0 L30,100 L0,100 Z" />
-                <GeometryDrawing Brush="#22c55e" Geometry="M170,0 L200,0 L200,100 L170,100 Z" />
-                <GeometryDrawing Brush="#fbbf24" Geometry="M100,50 m-30,0 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0" />
-            </DrawingGroup>
-        </DrawingImage>
-    </UserControl.Resources>
     <docs:DocsPage
         Section="Layout"
         Title="Object position"
@@ -57,65 +45,65 @@
                 <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="20">
                     <StackPanel Classes="cell" Grid.Row="0" Grid.Column="0" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-top-left" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-top-left" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-top-left" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                     <StackPanel Classes="cell" Grid.Row="0" Grid.Column="1" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-top" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-top" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-top" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                     <StackPanel Classes="cell" Grid.Row="0" Grid.Column="2" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-top-right" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-top-right" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-top-right" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                     <StackPanel Classes="cell" Grid.Row="1" Grid.Column="0" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-left" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-left" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-left" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                     <StackPanel Classes="cell" Grid.Row="1" Grid.Column="1" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-center" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-center" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-center" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                     <StackPanel Classes="cell" Grid.Row="1" Grid.Column="2" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-right" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-right" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-right" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                     <StackPanel Classes="cell" Grid.Row="2" Grid.Column="0" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-bottom-left" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-bottom-left" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-bottom-left" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                     <StackPanel Classes="cell" Grid.Row="2" Grid.Column="1" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-bottom" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-bottom" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-bottom" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Bottom" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                     <StackPanel Classes="cell" Grid.Row="2" Grid.Column="2" Spacing="6" HorizontalAlignment="Center">
                         <TextBlock tw:Tw.Class="text-slate-500 text-xs" HorizontalAlignment="Center" Text="object-bottom-right" />
-                        <Panel Classes="pos" Width="80" Height="80" Background="Transparent">
-                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-bottom-right" Source="{StaticResource SamplePositionImage}" />
-                            <Image Classes="ghost" Width="200" Height="100" Source="{StaticResource SamplePositionImage}" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+                        <Panel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Classes="pos" Width="80" Height="80" Background="Transparent">
+                            <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-bottom-right" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
+                            <Image Classes="ghost" Width="200" Height="100" Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" Stretch="None" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" />
                         </Panel>
                     </StackPanel>
                 </Grid>
@@ -129,15 +117,15 @@
                 <WrapPanel ItemSpacing="16" LineSpacing="16">
                     <docs:DocsCaptioned
                         Caption="object-top">
-                        <Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-top" Source="{StaticResource SamplePositionImage}" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-top" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="object-center">
-                        <Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-center" Source="{StaticResource SamplePositionImage}" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-center" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="object-bottom">
-                        <Border Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-bottom" Source="{StaticResource SamplePositionImage}" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Background="#e2e8f0" Width="120" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-contain object-bottom" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
@@ -150,19 +138,19 @@
                 <WrapPanel ItemSpacing="16" LineSpacing="16">
                     <docs:DocsCaptioned
                         Caption="object-left">
-                        <Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-left" Source="{StaticResource SamplePositionImage}" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-left" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="object-center">
-                        <Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-center" Source="{StaticResource SamplePositionImage}" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-center" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="object-right">
-                        <Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-right" Source="{StaticResource SamplePositionImage}" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-right" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="object-[25%_0%]">
-                        <Border Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-[25%_0%]" Source="{StaticResource SamplePositionImage}" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Background="#e2e8f0" Width="80" Height="120"><Image docs:DocsCode.Show="True" tw:Tw.Class="object-cover object-[25%_0%]" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
@@ -174,8 +162,8 @@
             <docs:DocsExample>
                 <docs:DocsCaptioned
                     Caption="object-none object-[-60px_10px]">
-                    <Border Width="120" Height="80" Background="#334155">
-                        <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-[-60px_10px]" Source="{StaticResource SamplePositionImage}" />
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="120" Height="80" Background="#334155">
+                        <Image docs:DocsCode.Show="True" tw:Tw.Class="object-none object-[-60px_10px]" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" />
                     </Border>
                 </docs:DocsCaptioned>
             </docs:DocsExample>

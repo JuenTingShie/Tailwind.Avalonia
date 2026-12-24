@@ -29,19 +29,19 @@
                 <WrapPanel ItemSpacing="24" LineSpacing="24">
                     <docs:DocsCaptioned
                         Caption="fill-sky-500 stroke-sky-900 stroke-2">
-                        <Ellipse docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-sky-500 stroke-sky-900 stroke-2" />
+                        <Ellipse docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="80" Height="80" tw:Tw.Class="fill-sky-500 stroke-sky-900 stroke-2" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="fill-none stroke-rose-500 stroke-[4px]">
-                        <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" RadiusX="12" RadiusY="12" tw:Tw.Class="fill-none stroke-rose-500 stroke-[4px]" />
+                        <Rectangle docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height,RadiusX,RadiusY" Width="80" Height="80" RadiusX="12" RadiusY="12" tw:Tw.Class="fill-none stroke-rose-500 stroke-[4px]" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="fill-amber-400 stroke-none">
-                        <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-amber-400 stroke-none" />
+                        <Rectangle docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="80" Height="80" tw:Tw.Class="fill-amber-400 stroke-none" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="fill-emerald-500 stroke-slate-700 stroke-1">
-                        <Rectangle docs:DocsCode.Show="True" Width="80" Height="80" tw:Tw.Class="fill-emerald-500 stroke-slate-700 stroke-1" />
+                        <Rectangle docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="80" Height="80" tw:Tw.Class="fill-emerald-500 stroke-slate-700 stroke-1" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
@@ -53,8 +53,10 @@
             <docs:DocsExample>
                 <Button docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="bg-white text-indigo-600 hover:bg-indigo-600 hover:text-white border border-indigo-600 rounded-full px-4 py-2">
                     <StackPanel tw:Tw.Class="flex-row gap-2">
-                        <Path docs:DocsCode.Show="True" Data="M8,0 L10,6 L16,6 L11,10 L13,16 L8,12 L3,16 L5,10 L0,6 L6,6 Z" VerticalAlignment="Center" tw:Tw.Class="fill-current" />
-                        <TextBlock Text="Bookmark" />
+                        <Path docs:DocsCode.Show="True" docs:DocsCode.Attributes="Data" VerticalAlignment="Center" tw:Tw.Class="fill-current">
+                            <Path.Data><PathGeometry Figures="M8,0 L10,6 L16,6 L11,10 L13,16 L8,12 L3,16 L5,10 L0,6 L6,6 Z" /></Path.Data>
+                        </Path>
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Bookmark" />
                     </StackPanel>
                 </Button>
             </docs:DocsExample>

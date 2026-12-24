@@ -37,23 +37,23 @@
                 <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="16">
                     <docs:DocsCaptioned
                         Caption="default: tiles at natural size">
-                        <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]" />
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="bg-no-repeat bg-center">
-                        <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-no-repeat bg-center" />
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)] bg-no-repeat bg-center" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="bg-cover bg-center">
-                        <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center" />
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="bg-contain bg-no-repeat bg-center">
-                        <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-contain bg-no-repeat bg-center" />
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-contain bg-no-repeat bg-center" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="bg-auto bg-bottom-right">
-                        <Border docs:DocsCode.Show="True" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-auto bg-no-repeat bg-bottom-right" />
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="110" CornerRadius="10" BorderThickness="1" BorderBrush="#334155" tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-auto bg-no-repeat bg-bottom-right" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
