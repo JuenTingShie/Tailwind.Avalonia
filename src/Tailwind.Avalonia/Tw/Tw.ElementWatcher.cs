@@ -276,15 +276,16 @@ public partial class Tw
         /// </summary>
         private (int Index, int Count)? FindPlaceInType()
         {
-            if (_childIndex < 0)
+            // An element that is being removed has no parent anymore while its index is still the old one.
+            if (_childIndex < 0 || _element.Parent is not { } parent)
             {
                 return null;
             }
 
             // A list that is not completely on screen has no containers for the rest. Those are taken to be like this one.
-            var siblings = _element.Parent is ItemsControl list
+            var siblings = parent is ItemsControl list
                 ? Enumerable.Range(0, list.ItemCount).Select(StyledElement? (index) => list.ContainerFromIndex(index))
-                : ((ILogical)_element.Parent!).LogicalChildren.Select(static child => child as StyledElement);
+                : ((ILogical)parent).LogicalChildren.Select(static child => child as StyledElement);
             var types = siblings.Select(sibling => sibling is null || sibling.StyleKey == _element.StyleKey).ToArray();
             return (types.Take(_childIndex).Count(static isSame => isSame), types.Count(static isSame => isSame));
         }
@@ -436,9 +437,10 @@ public partial class Tw
         }
 
         // The logical children of a virtualizing list are not in the order of its items.
-        private IEnumerable<StyledElement> EarlierSiblings(string marker) => _childIndex <= 0
+        // An element that is being removed has no parent anymore while its index is still the old one.
+        private IEnumerable<StyledElement> EarlierSiblings(string marker) => _childIndex <= 0 || _element.Parent is not { } parent
             ? []
-            : ((ILogical)_element.Parent!).LogicalChildren
+            : ((ILogical)parent).LogicalChildren
                 .OfType<StyledElement>()
                 .Where(sibling => HasMarker(sibling, marker) && sibling is ILogical logical &&
                     _siblings!.GetChildIndex(logical) is >= 0 and var index && index < _childIndex);
