@@ -100,15 +100,15 @@ public partial class Tw
         Add("fill-none", "Fill", Brushes.Transparent);
         Add("stroke-none", "Stroke", Brushes.Transparent);
         // font-stretch-* maps to FontStretch; the rendered width depends on the font providing that face.
-        Add("font-stretch-ultra-condensed", "FontStretch", FontStretch.UltraCondensed);
-        Add("font-stretch-extra-condensed", "FontStretch", FontStretch.ExtraCondensed);
-        Add("font-stretch-condensed", "FontStretch", FontStretch.Condensed);
-        Add("font-stretch-semi-condensed", "FontStretch", FontStretch.SemiCondensed);
-        Add("font-stretch-normal", "FontStretch", FontStretch.Normal);
-        Add("font-stretch-semi-expanded", "FontStretch", FontStretch.SemiExpanded);
-        Add("font-stretch-expanded", "FontStretch", FontStretch.Expanded);
-        Add("font-stretch-extra-expanded", "FontStretch", FontStretch.ExtraExpanded);
-        Add("font-stretch-ultra-expanded", "FontStretch", FontStretch.UltraExpanded);
+        table["font-stretch-ultra-condensed"] = FontWidthAssignments(50);
+        table["font-stretch-extra-condensed"] = FontWidthAssignments(62.5);
+        table["font-stretch-condensed"] = FontWidthAssignments(75);
+        table["font-stretch-semi-condensed"] = FontWidthAssignments(87.5);
+        table["font-stretch-normal"] = FontWidthAssignments(100);
+        table["font-stretch-semi-expanded"] = FontWidthAssignments(112.5);
+        table["font-stretch-expanded"] = FontWidthAssignments(125);
+        table["font-stretch-extra-expanded"] = FontWidthAssignments(150);
+        table["font-stretch-ultra-expanded"] = FontWidthAssignments(200);
         // overscroll-behavior maps to scroll chaining; contain and none both stop chaining to the parent.
         Add("overscroll-auto", "ScrollViewer.IsScrollChainingEnabled", true);
         Add("overscroll-contain", "ScrollViewer.IsScrollChainingEnabled", false);
@@ -406,9 +406,8 @@ public partial class Tw
             return true;
         }
 
-        if (TryStripPrefix(token, "font-", out var font) && TryParseFontUtility(font, out var fontAssignment))
+        if (TryStripPrefix(token, "font-", out var font) && TryParseFontUtility(font, out assignments))
         {
-            assignments = [fontAssignment];
             return true;
         }
 
@@ -526,6 +525,9 @@ public partial class Tw
             "ScrollViewer.HorizontalScrollBarVisibility" => ScrollViewer.HorizontalScrollBarVisibilityProperty,
             "ScrollViewer.VerticalScrollBarVisibility" => ScrollViewer.VerticalScrollBarVisibilityProperty,
             TextCaseName => TextCaseProperty,
+            FontWidthName when FindKeywordProperty(type, "FontStretch") is not null => FontWidthProperty,
+            ScrollMarginName when type.IsAssignableTo(typeof(Control)) => ScrollMarginProperty,
+            ScrollPaddingName when type.IsAssignableTo(typeof(ScrollViewer)) || type.IsAssignableTo(typeof(ItemsControl)) => ScrollPaddingProperty,
             HidesScrollBars => HidesScrollBarsProperty,
             StopsAtEverySnapPoint => StopsAtEverySnapPointProperty,
             BoxShadowName when HasShadowOnPart(type) => Border.BoxShadowProperty,

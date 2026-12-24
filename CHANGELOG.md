@@ -11,6 +11,9 @@ All notable changes to this project are documented in this file.
 - Colors for single sides of a border, such as `border-t-red-500`, `border-x-transparent` and `border-s-current`.
 - `border-dashed`, `border-dotted`, `border-double`, `border-solid`, `border-none` and `border-hidden`, and `divide-dashed` and its relatives.
 - `items-*` on a Grid, StackPanel and WrapPanel, `justify-items-*` on a Grid, and `place-items-*` on all of these and FlexPanel. They align every child that does not align itself.
+- `scroll-m-*` and `scroll-p-*` with all their sides. They keep space free around an element that is scrolled into view or snapped to.
+- `decoration-wavy`.
+- Every percentage for `font-stretch-*`, such as `font-stretch-90%`. A variable font shows exactly that width.
 
 ### Changed
 
