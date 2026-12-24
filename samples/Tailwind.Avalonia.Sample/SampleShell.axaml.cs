@@ -71,6 +71,27 @@ public partial class SampleShell : UserControl
         };
     }
 
+    /// <summary>
+    /// The page to start with, as in <see cref="Open"/>.
+    /// </summary>
+    public string? StartAddress { get; init; }
+
+    /// <summary>
+    /// Raised with the address of a page that the reader picked, but not for one shown by <see cref="Open"/>.
+    /// </summary>
+    public event Action<string>? PageOpened;
+
+    /// <summary>
+    /// Shows the page with an address such as <c>layout/flex-items</c>, or the first page when there is none.
+    /// </summary>
+    public void Open(string? address)
+    {
+        var pages = AllPages().ToList();
+        var index = pages.FindIndex(entry => string.Equals(entry.Page.Address, address, StringComparison.OrdinalIgnoreCase));
+        var (section, page) = pages[Math.Max(index, 0)];
+        ShowPage(section, page);
+    }
+
     // Navigation comes from SampleCatalog; kept here so tests and callers have one entry point.
     internal static SampleShellSectionDescriptor[] CreateSections() => SampleCatalog.CreateSections();
 
@@ -139,6 +160,7 @@ public partial class SampleShell : UserControl
 
         var section = _sections.First(s => s.Pages.Contains(page));
         ShowPage(section, page);
+        PageOpened?.Invoke(page.Address);
     }
 
     // Enter in the search box opens the first match; Escape clears the search.
@@ -393,6 +415,7 @@ public partial class SampleShell : UserControl
         button.Click += (_, _) =>
         {
             ShowPage(target.Section, target.Page);
+            PageOpened?.Invoke(target.Page.Address);
 
             if (_pageCache[target.Page] is ContentControl { Content: Docs.DocsPage nextPage })
             {
@@ -411,17 +434,7 @@ public partial class SampleShell : UserControl
         AttachedToVisualTree -= SampleShellAttachedToVisualTree;
         UpdateResponsiveLayout(Bounds.Width, Bounds.Height);
 
-        if (_sections.Length == 0)
-        {
-            return;
-        }
-
-        var initialSection = _sections[0];
-
-        if (initialSection.Pages.Count > 0)
-        {
-            ShowPage(initialSection, initialSection.Pages[0]);
-        }
+        Open(StartAddress);
     }
 }
 
@@ -439,6 +452,8 @@ internal sealed class SampleShellSectionDescriptor(string header, params SampleS
 internal sealed class SampleShellPageDescriptor(SamplePage page)
 {
     public string Header { get; } = page.Title;
+
+    public string Address { get; } = page.Address;
 
     public string TypeName { get; } = page.TypeName;
 
