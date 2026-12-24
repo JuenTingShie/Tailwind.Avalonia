@@ -182,7 +182,7 @@
                             Text="A space ends a class, so write an underscore for every space inside the brackets, as in Tailwind: bg-[rgb(255_0_0)] and bg-[oklch(70%_0.15_200)] work, but bg-[rgb(255, 0, 0)] silently does nothing." />
                         <TextBlock
                             Classes="docs-noteBody"
-                            Text="The alpha can be inside the function, e.g. bg-[rgb(255_0_0/50%)], or behind the bracket, e.g. bg-[rgb(255,0,0)]/50. The one behind the bracket replaces the one inside." />
+                            Text="The alpha can be inside the function, e.g. bg-[rgb(255_0_0/50%)], or behind the bracket, e.g. bg-[rgb(255,0,0)]/50. With both, they are multiplied." />
                     </StackPanel>
                 </docs:DocsNote>
                 <docs:DocsExample>

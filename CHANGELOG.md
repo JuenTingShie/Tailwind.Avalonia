@@ -24,6 +24,7 @@ All notable changes to this project are documented in this file.
 - A `bg-<color>` shows through the transparent parts of a gradient or background image on the same element, as in CSS. It was not drawn before, so an element with both can look different.
 - `mask-size-*`, `mask-repeat-*` and `mask-position-*` also apply to gradient classes such as `mask-b-from-50%`.
 - `em` in brackets is the font size of the element, as in CSS, and follows it when it changes: `text-5xl tracking-[-0.02em]` sets -0.96. In `text-[1.5em]` it is the font size of the parent. It was always 16px before, so such a class can give another size now. In `min-[40em]:` and the other breakpoints and container queries it stays 16px, as in CSS.
+- The opacity after a color multiplies the alpha the color already has, as in Tailwind: `bg-transparent/50` stays transparent, and `bg-[#ff000080]/50` is a quarter opaque. It replaced the alpha before.
 
 ### Fixed
 
