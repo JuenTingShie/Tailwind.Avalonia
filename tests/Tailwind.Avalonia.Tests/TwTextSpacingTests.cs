@@ -179,4 +179,74 @@ public class TwTextSpacingTests
 
         public int MaxLines => GetValue(MaxLinesProperty);
     }
+
+    [Theory]
+    [InlineData("leading-[1.5]", 72)]
+    [InlineData("leading-[1.5em]", 72)]
+    [InlineData("leading-none", 48)]
+    [InlineData("leading-6", 24)]
+    [InlineData("text-base leading-[1.5]", 24)]
+    public void Leading_Follows_A_Font_Size_Set_Later(string classes, double expected)
+    {
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(textBlock, classes);
+        textBlock.FontSize = 48;
+
+        Assert.Equal(expected, textBlock.LineHeight, 3);
+    }
+
+    [Theory]
+    [InlineData("tracking-wide", 1.2)]
+    [InlineData("tracking-[3px]", 3)]
+    public void Tracking_Follows_A_Font_Size_Set_Later(string classes, double expected)
+    {
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(textBlock, classes);
+        textBlock.FontSize = 48;
+
+        Assert.Equal(expected, textBlock.LetterSpacing, 3);
+    }
+
+    [Fact]
+    public void Leading_And_Tracking_Follow_The_Font_Size_Of_The_Parent()
+    {
+        var textBlock = new TextBlock();
+        var parent = new ContentControl { Content = textBlock };
+        Tw.SetClass(textBlock, "leading-[1.5] tracking-wide");
+
+        parent.FontSize = 48;
+        Assert.Equal((72, 1.2), (textBlock.LineHeight, Math.Round(textBlock.LetterSpacing, 3)));
+
+        parent.FontSize = 20;
+        Assert.Equal((30, 0.5), (textBlock.LineHeight, Math.Round(textBlock.LetterSpacing, 3)));
+    }
+
+    [Fact]
+    public void Leading_Returns_To_The_Own_Font_Size_After_A_Variant()
+    {
+        var textBlock = new TextBlock();
+        var parent = new ContentControl { Content = textBlock, FontSize = 20 };
+        Tw.SetClass(textBlock, "leading-[1.5] hover:text-[40px]");
+        ((IPseudoClasses)textBlock.Classes).Set(":pointerover", true);
+        Assert.Equal(60, textBlock.LineHeight);
+
+        ((IPseudoClasses)textBlock.Classes).Set(":pointerover", false);
+        Assert.Equal(30, textBlock.LineHeight);
+
+        parent.FontSize = 10;
+        Assert.Equal(15, textBlock.LineHeight);
+    }
+
+    [Fact]
+    public void Decoration_Follows_A_Font_Size_Set_Later()
+    {
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(textBlock, "underline decoration-double");
+        textBlock.FontSize = 48;
+
+        Assert.All(textBlock.TextDecorations!, static line => Assert.Equal(3, line.StrokeThickness));
+    }
 }

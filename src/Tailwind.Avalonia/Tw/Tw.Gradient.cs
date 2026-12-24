@@ -530,7 +530,7 @@ public partial class Tw
                 continue;
             }
 
-            if (words.Length is < 1 or > 3 || !TryParseArbitraryColor($"[{words[0].Replace('_', ' ')}]", out var color))
+            if (words.Length is < 1 or > 3 || !TryParseArbitraryColor($"[{words[0]}]", out var color))
             {
                 return false;
             }

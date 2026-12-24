@@ -334,7 +334,7 @@ public partial class Tw
         {
             var word = words[index];
 
-            if (TryParseArbitraryColor($"[{word.Replace('_', ' ')}]", out var parsed))
+            if (TryParseArbitraryColor($"[{word}]", out var parsed))
             {
                 color = new ColorUtility(parsed, false, 1);
             }

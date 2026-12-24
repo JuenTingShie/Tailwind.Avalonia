@@ -977,7 +977,7 @@ public partial class Tw
 
         if (layoutState is { HasValues: true } layout)
         {
-            AddLayoutValues(element, layout, values);
+            AddLayoutValues(element, layout, surroundings, values);
         }
 
         flexItemState?.AddValues(values);
@@ -1019,8 +1019,10 @@ public partial class Tw
         }
 
         // Relative metrics (em / line-height multipliers) resolve against the class-list font size,
-        // falling back to the element's current FontSize.
-        var effectiveFontSize = hasFontSize ? fontSize : GetCurrentFontSize(element);
+        // falling back to the element's current FontSize. Only read when needed, because the element then follows it.
+        double EffectiveFontSize() => hasFontSize ? fontSize : surroundings.CurrentFontSize();
+
+        double PixelsOfMetric(TextMetricUtility metric) => metric.IsRelative ? metric.Resolve(EffectiveFontSize()) : metric.Value;
 
         // The line height of these classes is not on the element yet.
         height = LinesOf("Height", height);
@@ -1036,15 +1038,17 @@ public partial class Tw
                 if (decorationStyle is "double" or "wavy")
                 {
                     // The second line and the size of the waves follow from the thickness, so it cannot be left to the font.
-                    decorationThickness ??= Math.Max(1, Math.Round(effectiveFontSize / FontSizePerLineThickness));
+                    decorationThickness ??= Math.Max(1, Math.Round(EffectiveFontSize() / FontSizePerLineThickness));
                 }
             }
 
             // In CSS the offset goes from the baseline to the top of the line, in Avalonia to its middle.
-            var underlineOffset = decorationOffset + ((decorationThickness ?? (effectiveFontSize / FontSizePerLineThickness)) / 2);
+            var underlineOffset = decorationOffset is { } distance
+                ? distance + ((decorationThickness ?? (EffectiveFontSize() / FontSizePerLineThickness)) / 2)
+                : (double?)null;
 
             var waves = decorationStyle == "wavy" && textDecorationLocations.Count > 0
-                ? PlaceWaves(element, textDecorationLocations, decorationThickness!.Value, underlineOffset, effectiveFontSize)
+                ? PlaceWaves(element, textDecorationLocations, decorationThickness!.Value, underlineOffset, EffectiveFontSize())
                 : null;
 
             var signature = (
@@ -1151,7 +1155,7 @@ public partial class Tw
 
             if (hasLineHeight && FindKeywordProperty(element.GetType(), "LineHeight") is not null)
             {
-                pixels = Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric);
+                pixels = Math.Max(PixelsOfMetric(lineHeight), SmallestTextMetric);
             }
             else if (hasFontSize && FindKeywordProperty(element.GetType(), "FontSize") is not null)
             {
@@ -1226,8 +1230,8 @@ public partial class Tw
         Add(BorderBrushName, true, borderValue);
         Add("Opacity", hasOpacity, opacity);
         Add("TextAlignment", hasTextAlignment, textAlignment);
-        Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));
-        Add("LineHeight", hasLineHeight, Math.Max(lineHeight.Resolve(effectiveFontSize), SmallestTextMetric));
+        Add("LetterSpacing", hasLetterSpacing, PixelsOfMetric(letterSpacing));
+        Add("LineHeight", hasLineHeight, Math.Max(PixelsOfMetric(lineHeight), SmallestTextMetric));
         Add(CornerRadiusName, hasCornerRadius, AddCornerParts(cornerRadius, cornerRadiusParts));
 
         if (srOnly == true && element is Control control)
@@ -1345,11 +1349,6 @@ public partial class Tw
         {
             features.Add(feature);
         }
-    }
-    private static double GetCurrentFontSize(AvaloniaObject element)
-    {
-        var property = FindKeywordProperty(element.GetType(), "FontSize");
-        return property is not null && element.GetValue(property) is double size ? size : 12;
     }
 
     /// <summary>

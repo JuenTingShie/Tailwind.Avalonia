@@ -21,7 +21,7 @@
             <docs:UtilityReferenceRow ClassName="text-[#&lt;hex&gt;]/&lt;opacity&gt;" AxamlStyle="Foreground: the bracketed color with opacity" />
             <docs:UtilityReferenceRow ClassName="bg-[rgb(r,g,b)]" AxamlStyle="Background: the bracketed color" />
             <docs:UtilityReferenceRow ClassName="bg-[hsl(h,s%,l%)]" AxamlStyle="Background: the bracketed color" />
-            <docs:UtilityReferenceRow ClassName="bg-[oklch(l%,c,h)]" AxamlStyle="Background: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="bg-[oklch(l%_c_h)]" AxamlStyle="Background: the bracketed color" />
             <docs:UtilityReferenceRow ClassName="bg-[rgb(r,g,b)]/&lt;opacity&gt;" AxamlStyle="Background: the bracketed color with opacity" />
             <docs:UtilityReferenceRow ClassName="bg-[&lt;name&gt;]" AxamlStyle="Background: the bracketed color" />
             <docs:UtilityReferenceRow ClassName="text-[&lt;name&gt;]" AxamlStyle="Foreground: the bracketed color" />
@@ -167,7 +167,7 @@
                             Text="#rrggbb · #rrggbbaa · #rgb · #rgba · [#hex]/opacity" />
                         <TextBlock
                             Classes="docs-tableClass"
-                            Text="rgb(r,g,b) · rgba(r,g,b,a) · hsl(h,s%,l%) · hsla(h,s%,l%,a) · oklch(l%,c,h)" />
+                            Text="rgb(r,g,b) · rgba(r,g,b,a) · hsl(h,s%,l%) · hsla(h,s%,l%,a) · oklch(l%_c_h) · rgb(r_g_b/a%)" />
                         <TextBlock
                             Classes="docs-tableClass"
                             Text="[red] · [rebeccapurple] · [transparent] · [name]/opacity" />
@@ -179,10 +179,10 @@
                             Text="Only bracket syntax is parsed, and the bracket may hold a hex literal, a CSS named color, or an rgb(), rgba(), hsl(), hsla(), or oklch() function. Named colors are case-insensitive and unknown names, such as bg-[notacolor], are ignored. bg-(&lt;custom-property&gt;), text-(&lt;custom-property&gt;), and border-(&lt;custom-property&gt;) stay unsupported." />
                         <TextBlock
                             Classes="docs-noteBody"
-                            Text="The class list is split on whitespace before parsing, so only space-free function syntax survives: bg-[rgb(255,0,0)] works but bg-[rgb(255, 0, 0)] silently does nothing. oklch() must use commas here too, e.g. bg-[oklch(70%,0.15,200)], because the CSS-standard space-separated form cannot survive that split." />
+                            Text="A space ends a class, so write an underscore for every space inside the brackets, as in Tailwind: bg-[rgb(255_0_0)] and bg-[oklch(70%_0.15_200)] work, but bg-[rgb(255, 0, 0)] silently does nothing." />
                         <TextBlock
                             Classes="docs-noteBody"
-                            Text="CSS-native inner alpha, e.g. rgb(255,0,0/0.5), is not supported. Set alpha with the post-bracket modifier instead, e.g. bg-[rgb(255,0,0)]/50." />
+                            Text="The alpha can be inside the function, e.g. bg-[rgb(255_0_0/50%)], or behind the bracket, e.g. bg-[rgb(255,0,0)]/50. The one behind the bracket replaces the one inside." />
                     </StackPanel>
                 </docs:DocsNote>
                 <docs:DocsExample>
@@ -231,7 +231,7 @@
                             CornerRadius="10"
                             BorderThickness="2"
                             HorizontalAlignment="Left"
-                            tw:Tw.Class="bg-[oklch(70%,0.15,200)] text-[#04252b] border-[rgb(0,140,148)] px-3.5 py-[9px]"
+                            tw:Tw.Class="bg-[oklch(70%_0.15_200)] text-[#04252b] border-[rgb(0,140,148)] px-3.5 py-[9px]"
                             Content="bg / text / border via CSS functions" />
                     </StackPanel>
                 </docs:DocsExample>
