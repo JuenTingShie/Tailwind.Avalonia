@@ -5,7 +5,6 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using AvaloniaEdit.Rendering;
 
 namespace Tailwind.Avalonia.Sample.Tests;
 
@@ -92,7 +91,7 @@ public class SampleThemeTests
 
         try
         {
-            // The first pass and the switches back and forth, because the highlighting is installed once.
+            // The first pass and the switches back and forth, because the colors are set for one theme at a time.
             var (lightBackground, lightText) = CodeColors(footer);
             Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
             var (darkBackground, darkText) = CodeColors(footer);
@@ -116,11 +115,8 @@ public class SampleThemeTests
     private static (Color Background, HashSet<Color> Text) CodeColors(Border footer)
     {
         Dispatcher.UIThread.RunJobs();
-        var view = footer.GetVisualDescendants().OfType<TextView>().Single();
-        view.EnsureVisualLines();
-        var text = view.VisualLines
-            .SelectMany(line => line.Elements)
-            .Select(element => element.TextRunProperties.ForegroundBrush)
+        var text = footer.GetVisualDescendants().OfType<SelectableTextBlock>().Single().Inlines!
+            .Select(inline => inline.Foreground)
             .OfType<ISolidColorBrush>()
             .Select(brush => brush.Color)
             .ToHashSet();

@@ -1,7 +1,6 @@
 <Styles
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ae="using:AvaloniaEdit"
     xmlns:sample="using:Tailwind.Avalonia.Sample"
     xmlns:tw="using:Tailwind.Avalonia">
     <Styles.Resources>
@@ -430,13 +429,6 @@
         <Setter
             Property="FontSize"
             Value="12" />
-    </Style>
-    <!-- Every snippet is a line or two, so line numbers would only cost width. -->
-    <Style
-        Selector="sample|AxamlCodeBlock ae|TextEditor">
-        <Setter
-            Property="ShowLineNumbers"
-            Value="False" />
     </Style>
 
     <!-- ===================================================================
