@@ -46,111 +46,97 @@
             Summary="Hover over each box to see its pointer. The screenshots and touch targets do not show a pointer, so this example is best tried with a mouse.">
             <docs:DocsExample>
                 <WrapPanel
-                    ItemSpacing="8"
-                    LineSpacing="8"
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.ShowChildren="True"
                     MaxWidth="420"
-                    HorizontalAlignment="Left">
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="gap-2 *:w-44 *:h-12 *:rounded-md *:bg-slate-700 *:p-2">
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-default w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-default">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-default" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-pointer w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-pointer">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-pointer" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-text w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-text">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-text" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-wait w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-wait">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-wait" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-crosshair w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-crosshair">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-crosshair" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-move w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-move">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-move" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-help w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-help">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-help" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-not-allowed w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-not-allowed">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-not-allowed" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-none w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-none">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-none" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-copy w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-copy">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-copy" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-alias w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-alias">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-alias" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-col-resize w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-col-resize">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-col-resize" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-row-resize w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-row-resize">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-row-resize" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-nwse-resize w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-nwse-resize">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-nwse-resize" />
                     </Border>
                     <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="cursor-nesw-resize w-44 h-12 rounded-md bg-slate-700 p-2">
+                        tw:Tw.Class="cursor-nesw-resize">
                         <TextBlock
                             tw:Tw.Class="text-white"
                             Text="cursor-nesw-resize" />
