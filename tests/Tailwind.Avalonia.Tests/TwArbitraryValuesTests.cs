@@ -762,4 +762,29 @@ public class TwArbitraryValuesTests
 
         Assert.Null(border.Background);
     }
+
+    [Theory]
+    [InlineData("[rgb(255_0_0)]", "#ffff0000")]
+    [InlineData("[rgb(255_0_0_/_0.5)]", "#80ff0000")]
+    [InlineData("[rgb(255_0_0/50%)]", "#80ff0000")]
+    [InlineData("[rgb(255_0_0)]/50", "#80ff0000")]
+    [InlineData("[rgb(255_0_0_/_0.2)]/50", "#80ff0000")]
+    [InlineData("[rgb(255,_0,_0)]", "#ffff0000")]
+    [InlineData("[hsl(0_100%_50%)]", "#ffff0000")]
+    [InlineData("[oklch(0%_0_0)]", "#ff000000")]
+    [InlineData("[oklch(0.6_0.2_30)]", "#ffde3e2d")]
+    [InlineData("[oklch(0%_0_0/50%)]/[0.2]", "#33000000")]
+    public void Underscores_Are_Spaces_In_A_Color(string color, string expected)
+    {
+        var border = new Border();
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(border, $"bg-{color} border-{color}");
+        Tw.SetClass(textBlock, $"text-{color}");
+
+        foreach (var brush in new[] { border.Background, border.BorderBrush, textBlock.Foreground })
+        {
+            Assert.Equal(Color.Parse(expected), Assert.IsType<SolidColorBrush>(brush).Color);
+        }
+    }
 }

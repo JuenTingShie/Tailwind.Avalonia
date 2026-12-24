@@ -12,18 +12,18 @@ public partial class Tw
 
         // Handle opacity modifiers correctly by detecting bracket-enclosed arbitrary values first.
         // For arbitrary colors like bg-[#ff0000]/50, we must extract the full [...] section
-        // before checking for the slash, otherwise we split incorrectly at the / inside potential expressions.
-        var bracketCloseIndex = token.IndexOf(']');
-        var slashIndex = token.IndexOf('/');
+        // before checking for the slash, otherwise we split incorrectly at the / inside, as in bg-[rgb(255_0_0/50%)].
+        var bracketCloseIndex = token.StartsWith('[') ? token.IndexOf(']') : -1;
+        var slashIndex = token.IndexOf('/', Math.Max(bracketCloseIndex, 0));
 
         string colorToken;
         string? opacityToken = null;
 
-        if (bracketCloseIndex >= 0 && (slashIndex < 0 || slashIndex > bracketCloseIndex))
+        if (bracketCloseIndex >= 0)
         {
             // Arbitrary value in brackets, possibly with opacity after it
             colorToken = token[..(bracketCloseIndex + 1)];
-            if (slashIndex > bracketCloseIndex)
+            if (slashIndex >= 0)
             {
                 opacityToken = token[(slashIndex + 1)..];
             }
@@ -134,7 +134,8 @@ public partial class Tw
             return false;
         }
 
-        var colorValue = token[1..^1].Trim();
+        // As in Tailwind, an underscore stands for a space, which would end the class.
+        var colorValue = token[1..^1].Replace('_', ' ').Trim();
 
         if (colorValue.Length == 0)
         {
