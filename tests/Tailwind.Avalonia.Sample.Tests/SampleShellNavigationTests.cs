@@ -121,9 +121,9 @@ public class SampleShellNavigationTests
 
             Assert.False(first.IsAlive, "A page that is no longer shown should not stay in memory.");
 
-            shell.Open(pages[0].Address);
+            var firstAgain = shell.Navigate(pages[0].Section, pages[0].Title);
             Settle(window);
-            Assert.Equal(300, Scroller(shell.Navigate(pages[0].Section, pages[0].Title)).Offset.Y);
+            Assert.Equal(300, Scroller(firstAgain).Offset.Y);
             window.Close();
         });
     }
