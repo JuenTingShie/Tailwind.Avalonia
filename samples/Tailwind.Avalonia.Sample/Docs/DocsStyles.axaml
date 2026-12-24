@@ -116,9 +116,9 @@
             Value="30" />
     </Style>
 
-    <!-- Overview block: support notes and the class reference, kept tight. -->
+    <!-- Support notes and the class reference, kept tight. -->
     <Style
-        Selector="StackPanel.docs-overviewStack">
+        Selector="StackPanel.docs-referenceStack">
         <Setter
             Property="Spacing"
             Value="18" />
