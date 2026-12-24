@@ -158,6 +158,9 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
         return (utility, value) switch
         {
+            ("aspect", "auto") => "takes back the ratio of an earlier class",
+            ("aspect", "square") => "Height=100% of width",
+            ("aspect", "video") => "Height=56.25% of width",
             ("container", _) => "Width=100% of parent; MaxWidth=largest breakpoint that fits in the window",
             ("self", "auto") => "takes back the VerticalAlignment of an earlier class",
             ("justify-self", "auto") => "takes back the HorizontalAlignment of an earlier class",

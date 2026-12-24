@@ -104,6 +104,7 @@ public partial class Tw
         var heightFill = false;
         var widthFit = false;
         var heightFit = false;
+        var aspectRatio = default(double);
         var layerSetsWidth = false;
         var layerSetsMaxWidth = false;
         var columns = new GridPlacement();
@@ -321,6 +322,18 @@ public partial class Tw
                         maxHeight = PixelsOf("MaxHeight", sizingUtility);
                         hasMaxHeight = true;
                         break;
+                }
+
+                continue;
+            }
+
+            if (TryParseAspectRatio(token, out var ratio))
+            {
+                aspectRatio = ratio;
+
+                if (element is not Layoutable)
+                {
+                    ReportUnsupported(token);
                 }
 
                 continue;
@@ -884,6 +897,28 @@ public partial class Tw
         if (CreateMaskValue(element, mask) is { } opacityMask)
         {
             values[OpacityMaskName] = opacityMask;
+        }
+
+        if (aspectRatio > 0 && element is Layoutable shaped)
+        {
+            var isWidthKnown = IsKnown(hasWidth, width, widthFill, "Width", Layoutable.WidthProperty);
+            var isHeightKnown = IsKnown(hasHeight, height, heightFill, "Height", Layoutable.HeightProperty);
+
+            // One side follows the other. When both are set, the ratio has no effect, as in CSS.
+            if (!isHeightKnown)
+            {
+                height = Measure("Height", new RelativeLength(1 / aspectRatio, RelativeTo.OtherSide));
+                hasHeight = true;
+            }
+            else if (!isWidthKnown)
+            {
+                width = Measure("Width", new RelativeLength(aspectRatio, RelativeTo.OtherSide));
+                hasWidth = true;
+            }
+
+            bool IsKnown(bool hasClass, double pixels, bool fills, string propertyName, StyledProperty<double> property) => hasClass
+                ? fills || !double.IsNaN(pixels) || relativeSizes.ContainsKey(propertyName)
+                : HasOwnSize(shaped, property);
         }
 
         // w-full and h-full leave the size to layout and stretch the element inside its parent.
