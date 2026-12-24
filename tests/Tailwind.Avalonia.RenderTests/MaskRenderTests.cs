@@ -335,4 +335,78 @@ public class MaskRenderTests
             window.Close();
         }
     });
+
+    private static RenderedFrame RenderInset(string classes)
+    {
+        var box = new Border { Background = Brushes.Red, BorderBrush = Brushes.Red };
+        Tw.SetClass(box, "border-10 p-5 " + classes);
+        return RenderPlatformFixture.Render(box, Width, Height);
+    }
+
+    [Theory]
+    [InlineData("mask-clip-border", 0)]
+    [InlineData("mask-clip-padding", 10)]
+    [InlineData("mask-clip-content", 30)]
+    [InlineData("mask-clip-content mask-clip-padding", 10)]
+    [InlineData("mask-clip-content mask-origin-content", 30)]
+    public void Clip_Hides_What_Is_Outside_The_Box(string clip, int inset) => RenderPlatformFixture.Run(() =>
+    {
+        foreach (var mask in new[] { "mask-[linear-gradient(black,black)] ", "mask-t-from-100% ", "mask-r-from-100% mask-radial-from-100% mask-radial-[400px_400px] " })
+        {
+            var frame = RenderInset(mask + clip);
+
+            Assert.True(VisibleColumns(frame, 50).SequenceEqual(Enumerable.Range(inset, Width - (2 * inset))), mask + string.Join(",", VisibleColumns(frame, 50)));
+            Assert.Equal(Enumerable.Range(inset, Height - (2 * inset)), VisibleRows(frame, 100));
+        }
+    });
+
+    [Theory]
+    [InlineData("mask-origin-border", 0)]
+    [InlineData("mask-origin-padding", 10)]
+    [InlineData("mask-origin-content", 30)]
+    public void Origin_Places_The_Image(string origin, int inset) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderInset(Image + "mask-no-repeat " + origin);
+
+        Assert.Equal(Enumerable.Range(inset, 10), VisibleColumns(frame, inset + 5));
+        Assert.Equal(Enumerable.Range(inset, 15), VisibleRows(frame, inset + 5));
+    });
+
+    [Fact]
+    public void Origin_Shortens_A_Gradient() => RenderPlatformFixture.Run(() =>
+    {
+        // The gradient goes from 30 to 170, and starts again outside.
+        var frame = RenderInset("mask-r-from-0% mask-origin-content");
+
+        AssertAlpha(1, frame, 30, 50);
+        AssertAlpha(0.5, frame, 100, 50);
+        AssertAlpha(0, frame, 169, 50);
+        AssertAlpha(1, frame, 170, 50);
+
+        AssertAlpha(0, RenderInset("mask-r-from-0% mask-origin-content mask-no-repeat"), 175, 50);
+    });
+
+    [Fact]
+    public void Clip_Follows_The_Padding() => RenderPlatformFixture.Run(() =>
+    {
+        const string Classes = "mask-[linear-gradient(black,black)] mask-clip-content";
+
+        Assert.Equal(20, FirstColumnAfter(static box => box.Padding = new global::Avalonia.Thickness(20)));
+        Assert.Equal(40, FirstColumnAfter(static box => Tw.SetClass(box, Classes + " p-10")));
+
+        static int FirstColumnAfter(Action<Border> change)
+        {
+            var box = new Border { Background = Brushes.Red };
+            Tw.SetClass(box, Classes);
+            return VisibleColumns(RenderPlatformFixture.Render(box, Width, Height, change: () => change(box)), 50)[0];
+        }
+    });
+
+    [Fact]
+    public void Size_Applies_To_Gradient_Classes() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderMask("mask-r-from-50% mask-r-to-50% mask-size-[40px]");
+
+        Assert.Equal(Enumerable.Range(0, Width).Where(static x => x % 40 < 20), VisibleColumns(frame, 50));
+    });
 }

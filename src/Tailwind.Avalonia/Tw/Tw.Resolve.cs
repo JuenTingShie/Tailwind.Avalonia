@@ -410,13 +410,15 @@ public partial class Tw
                 continue;
             }
 
-            if (TryParseBackgroundClipUtility(token, out var backgroundSizing))
+            if (TryParseBackgroundClipUtility(token, out var backgroundClip))
             {
-                clipsBackgroundToText = backgroundSizing is null;
+                clipsBackgroundToText = backgroundClip == BackgroundClip.Text;
+                (backgroundState ??= new BackgroundState()).IsClippedToContent = backgroundClip == BackgroundClip.Content;
 
-                if (backgroundSizing is { } sizing)
+                if (backgroundClip is BackgroundClip.Border or BackgroundClip.Padding)
                 {
-                    values[BackgroundSizingName] = sizing;
+                    values[BackgroundSizingName] =
+                        backgroundClip == BackgroundClip.Border ? BackgroundSizing.OuterBorderEdge : BackgroundSizing.InnerBorderEdge;
                 }
 
                 continue;
@@ -905,7 +907,7 @@ public partial class Tw
 
         object? backgroundValue = background;
 
-        // A gradient or image replaces the Background color, because Avalonia has one Background brush.
+        // The color and what is in front of it share one brush, because Avalonia has a single Background.
         if (backgroundState is not null && CreateBackgroundValue(element, backgroundState, background, CurrentColor, !clipsBackgroundToText && IsMirrored()) is { } image)
         {
             backgroundValue = image;

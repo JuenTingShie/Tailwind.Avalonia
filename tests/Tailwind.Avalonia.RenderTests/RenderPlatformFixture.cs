@@ -37,9 +37,10 @@ public sealed class RenderPlatformFixture : IDisposable
 
     /// <summary>
     /// Shows the content in a white window of the given size and returns the pixels Skia drew. The scaling is
-    /// the number of device pixels per unit, as on a high-density screen.
+    /// the number of device pixels per unit, as on a high-density screen. With a change, the pixels are those after a
+    /// content that is already on screen has changed.
     /// </summary>
-    internal static RenderedFrame Render(Control content, int width, int height, double scaling = 1)
+    internal static RenderedFrame Render(Control content, int width, int height, double scaling = 1, Action? change = null)
     {
         var window = new Window
         {
@@ -52,6 +53,13 @@ public sealed class RenderPlatformFixture : IDisposable
         try
         {
             window.SetRenderScaling(scaling);
+
+            if (change is not null)
+            {
+                window.CaptureRenderedFrame()?.Dispose();
+                change();
+            }
+
             using var bitmap = window.CaptureRenderedFrame()
                 ?? throw new InvalidOperationException("The headless window rendered no frame.");
             return new RenderedFrame(bitmap);
