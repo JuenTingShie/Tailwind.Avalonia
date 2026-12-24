@@ -233,6 +233,13 @@ public partial class Tw
                 layerSetsWidth = layerSetsMaxWidth = false;
             }
 
+            // CSS only takes the start of a transition from starting:, so whether the element is shown does not depend on it.
+            // Here, starting: waits until the element is shown.
+            if (token is "hidden" or "block" && layer.Conditions.Any(static condition => condition.Kind == ConditionKind.Starting))
+            {
+                continue;
+            }
+
             // placeholder: and selection: target pseudo-elements, which Avalonia exposes as plain brush properties:
             // placeholder:text-* -> PlaceholderForeground, selection:bg-* -> SelectionBrush and
             // selection:text-* -> SelectionForegroundBrush.
