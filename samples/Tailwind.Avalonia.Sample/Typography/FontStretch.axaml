@@ -35,7 +35,7 @@
 
         <docs:DocsSection
             Heading="Font stretch"
-            Summary="These lines use Archivo, which this sample ships in a condensed, a normal and an expanded width. The font of the other pages, Inter, has one width only.">
+            Summary="These lines use Archivo, which this sample ships in a condensed, a normal and an expanded width at the normal weight. The font of the other pages, Inter, has one width only.">
             <docs:DocsExample>
                 <StackPanel Spacing="8" TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
                     <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-condensed" Text="font-stretch-condensed" />
