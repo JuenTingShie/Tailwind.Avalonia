@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>Tailwind.Avalonia</PackageId>
-    <Version>12.0.0-preview.2</Version>
+    <Version>12.0.0-preview.3</Version>
     <Authors>JuenTingShie</Authors>
     <Description>Tailwind CSS v4.3 utility classes for Avalonia 12, applied with tw:Tw.Class.</Description>
     <PackageTags>avalonia;tailwind;tailwindcss;styles;utility-classes;xaml</PackageTags>
