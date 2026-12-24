@@ -8,10 +8,12 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// <summary>
 /// Scrollable filler made of numbered tiles, so a reader sees where the content is cut off and that it moves.
 /// </summary>
-public class NumberedTiles : UniformGrid
+public class NumberedTiles : UniformGrid, IDocsSnippetElement
 {
     private const int TileColumns = 4;
     private const int TileRows = 4;
+
+    public string SnippetTypeName => "UniformGrid";
 
     public NumberedTiles()
     {

@@ -43,13 +43,14 @@
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="p-4 rounded-lg ltr:bg-sky-100 rtl:bg-emerald-100">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="Hello" />
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="Left to right" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="FlowDirection"
                         FlowDirection="RightToLeft"
                         tw:Tw.Class="p-4 rounded-lg ltr:bg-sky-100 rtl:bg-emerald-100">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="&#x645;&#x631;&#x62D;&#x628;&#x627;" />
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="Right to left" />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>
@@ -58,16 +59,17 @@
             Heading="Starting"
             Summary="Check the box. The message fades and slides in every time it appears.">
             <docs:DocsExample>
-                <StackPanel Spacing="12">
+                <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="12">
                     <CheckBox
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content"
                         Content="Show the message"
                         tw:Tw.Class="peer" />
                     <Border
                         docs:DocsCode.Show="True"
                         HorizontalAlignment="Left"
                         tw:Tw.Class="hidden p-4 rounded-lg bg-emerald-100 transition duration-500 peer-checked:block starting:opacity-0 starting:-translate-x-8">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="Saved." />
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-slate-900" Text="Saved." />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>

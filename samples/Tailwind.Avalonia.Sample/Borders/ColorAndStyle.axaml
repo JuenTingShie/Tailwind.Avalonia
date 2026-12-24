@@ -76,9 +76,9 @@
                 <StackPanel
                     docs:DocsCode.Show="True"
                     tw:Tw.Class="divide-y-2 divide-dashed divide-sky-500">
-                    <Border Padding="8"><TextBlock Text="First" /></Border>
-                    <Border Padding="8"><TextBlock Text="Second" /></Border>
-                    <Border Padding="8"><TextBlock Text="Third" /></Border>
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" Padding="8"><TextBlock Text="First" /></Border>
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" Padding="8"><TextBlock Text="Second" /></Border>
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" Padding="8"><TextBlock Text="Third" /></Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

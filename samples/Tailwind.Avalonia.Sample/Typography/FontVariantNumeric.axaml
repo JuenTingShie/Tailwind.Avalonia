@@ -26,14 +26,14 @@
 
         <docs:DocsSection
             Heading="Numeric variants"
-            Summary="Effect depends on the font: fonts without the feature render the default digits. The font of this page has no old-style digits, so the last two lines use Calibri; on a system without it they look the same.">
+            Summary="The effect depends on the font: a font without the feature shows its normal digits. oldstyle-nums is not shown here, because the font of this page has no old-style digits. Try it with a font that has them, such as Calibri.">
             <docs:DocsExample>
                 <StackPanel Spacing="8">
                     <TextBlock TextWrapping="Wrap" FontSize="22" Text="1111 8888 (default)" />
                     <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="tabular-nums" Text="1111 8888 (tabular-nums)" />
                     <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="tabular-nums slashed-zero" Text="0000 1234 (tabular-nums slashed-zero)" />
-                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="font-[Calibri]" Text="0123456789 (default, Calibri)" />
-                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="font-[Calibri] oldstyle-nums" Text="0123456789 (oldstyle-nums)" />
+                    <TextBlock TextWrapping="Wrap" FontSize="22" Text="1/2 3/4 (default)" />
+                    <TextBlock TextWrapping="Wrap" docs:DocsCode.Show="True" FontSize="22" tw:Tw.Class="diagonal-fractions" Text="1/2 3/4 (diagonal-fractions)" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

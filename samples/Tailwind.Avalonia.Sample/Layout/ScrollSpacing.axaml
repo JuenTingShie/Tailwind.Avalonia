@@ -28,14 +28,14 @@
             Heading="Scroll padding"
             Summary="Scroll the list and let go. It stops with 1.5rem free above a row, so a part of the row before stays visible.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start scroll-pt-6">
-                    <StackPanel Spacing="12">
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
+                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start scroll-pt-6">
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="12">
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
                     </StackPanel>
                 </ScrollViewer>
             </docs:DocsExample>
@@ -45,14 +45,14 @@
             Heading="Scroll margin"
             Summary="The same distance, but asked for by each row.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
-                    <StackPanel Spacing="12">
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
+                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="12">
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
                     </StackPanel>
                 </ScrollViewer>
             </docs:DocsExample>

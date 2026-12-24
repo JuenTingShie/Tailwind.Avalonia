@@ -212,26 +212,26 @@
                         <StackPanel
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="flex-row divide-x-4 divide-sky-500">
-                            <Border tw:Tw.Class="px-4 py-2">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
                                 <TextBlock Text="01" />
                             </Border>
-                            <Border tw:Tw.Class="px-4 py-2">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
                                 <TextBlock Text="02" />
                             </Border>
-                            <Border tw:Tw.Class="px-4 py-2">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
                                 <TextBlock Text="03" />
                             </Border>
                         </StackPanel>
                         <StackPanel
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="flex-col divide-y divide-rose-500">
-                            <Border tw:Tw.Class="px-4 py-2">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
                                 <TextBlock Text="01" />
                             </Border>
-                            <Border tw:Tw.Class="px-4 py-2">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
                                 <TextBlock Text="02" />
                             </Border>
-                            <Border tw:Tw.Class="px-4 py-2">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
                                 <TextBlock Text="03" />
                             </Border>
                         </StackPanel>
@@ -251,14 +251,14 @@
                     <FlexPanel
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="flex-col-reverse divide-y-4 divide-y-reverse divide-sky-500">
-                        <Border tw:Tw.Class="px-4 py-2">
-                            <TextBlock Text="01" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="01" />
                         </Border>
-                        <Border tw:Tw.Class="px-4 py-2">
-                            <TextBlock Text="02" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="02" />
                         </Border>
-                        <Border tw:Tw.Class="px-4 py-2">
-                            <TextBlock Text="03" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="03" />
                         </Border>
                     </FlexPanel>
                 </Border>

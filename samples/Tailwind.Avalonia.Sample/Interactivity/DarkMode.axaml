@@ -27,13 +27,15 @@
                             docs:DocsCode.Show="True"
                             HorizontalAlignment="Left"
                             tw:Tw.Class="transition duration-300 max-w-80 p-6 rounded-lg ring-1 ring-gray-300 bg-white dark:bg-gray-800 dark:ring-gray-600">
-                            <StackPanel Spacing="8">
+                            <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="8">
                                 <TextBlock
                                     docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
                                     tw:Tw.Class="font-medium text-gray-900 dark:text-white"
                                     Text="Writes upside-down" />
                                 <TextBlock
                                     docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
                                     tw:Tw.Class="text-sm text-wrap text-gray-500 dark:text-gray-400"
                                     Text="The pen can be used in any orientation, including upside-down." />
                             </StackPanel>

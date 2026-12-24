@@ -38,10 +38,10 @@
                     docs:DocsCode.Show="True"
                     Spacing="10"
                     tw:Tw.Class="uppercase">
-                    <TextBlock Text="Section title" />
-                    <TextBlock Text="A line of its own" tw:Tw.Class="normal-case" />
-                    <Button Content="Cancel" />
-                    <Button Content="Save all" tw:Tw.Class="uppercase tracking-wide" />
+                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Section title" />
+                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="A line of its own" tw:Tw.Class="normal-case" />
+                    <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Cancel" />
+                    <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Save all" tw:Tw.Class="uppercase tracking-wide" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

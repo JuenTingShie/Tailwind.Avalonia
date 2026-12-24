@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
@@ -119,7 +120,7 @@ public partial class SamplePageTests
                 {
                     foreach (Match match in ClassAttribute().Matches(snippet))
                     {
-                        foreach (var token in match.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                        foreach (var token in WebUtility.HtmlDecode(match.Groups[1].Value).Split(' ', StringSplitOptions.RemoveEmptyEntries))
                         {
                             if (!used.Contains(token))
                             {

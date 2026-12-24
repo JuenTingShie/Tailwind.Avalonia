@@ -190,6 +190,7 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                     <StackPanel
+                        docs:DocsCode.Show="True"
                         Spacing="0">
                         <Border
                             docs:DocsCode.Show="True"

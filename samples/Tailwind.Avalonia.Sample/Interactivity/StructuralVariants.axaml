@@ -34,12 +34,12 @@
             Heading="First, last, odd and even"
             Summary="Every row carries the same classes; only its position differs. Hover a row to indent it.">
             <docs:DocsExample>
-                <StackPanel Spacing="4" Width="260">
+                <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing,Width" Spacing="4" Width="260">
                     <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 1" /></ContentControl>
-                    <ContentControl CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 2" /></ContentControl>
-                    <ContentControl CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 3" /></ContentControl>
-                    <ContentControl CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 4" /></ContentControl>
-                    <ContentControl CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 5" /></ContentControl>
+                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 2" /></ContentControl>
+                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 3" /></ContentControl>
+                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 4" /></ContentControl>
+                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 5" /></ContentControl>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -47,13 +47,13 @@
             Heading="Any position"
             Summary="The third box is blue, every second one is round and the last one is amber.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="8">
+                <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="8">
                     <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="1" /></Border>
-                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="2" /></Border>
-                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="3" /></Border>
-                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="4" /></Border>
-                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="5" /></Border>
-                    <Border tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="6" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="2" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="3" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="4" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="5" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="6" /></Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -62,11 +62,11 @@
             Summary="The first row has one box and the second has two. A box without content is hidden.">
             <docs:DocsExample>
                 <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden"><TextBlock tw:Tw.Class="text-slate-900" Text="alone" /></Border>
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="8">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-slate-900" Text="alone" /></Border>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Border tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden"><TextBlock tw:Tw.Class="text-slate-900" Text="with an empty one" /></Border>
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="8">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-slate-900" Text="with an empty one" /></Border>
                         <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden" />
                     </StackPanel>
                 </StackPanel>

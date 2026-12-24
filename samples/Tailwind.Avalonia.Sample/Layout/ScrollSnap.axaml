@@ -29,14 +29,14 @@
             Heading="Horizontal snapping"
             Summary="snap-x turns on snapping for the horizontal axis. In a browser it needs snap-mandatory to always settle on a card. Scroll the strip with the wheel (Shift+wheel), the scrollbar or a touch drag; when scrolling stops it settles with a card at the start edge.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" MaxWidth="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-mandatory snap-start">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 1" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 2" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 3" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 4" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 5" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 6" /></Border>
+                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="MaxWidth,HorizontalScrollBarVisibility" MaxWidth="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-mandatory snap-start">
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="12">
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 1" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 2" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 3" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 4" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 5" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 6" /></Border>
                     </StackPanel>
                 </ScrollViewer>
             </docs:DocsExample>
@@ -46,14 +46,14 @@
             Heading="Vertical snapping"
             Summary="snap-y does the same for the vertical axis.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
-                    <StackPanel Spacing="12">
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
+                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="12">
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
                     </StackPanel>
                 </ScrollViewer>
             </docs:DocsExample>
@@ -66,7 +66,7 @@
                 <WrapPanel ItemSpacing="20" LineSpacing="20">
                     <StackPanel Spacing="8">
                         <TextBlock Classes="docs-miniTitle" Text="snap-start" />
-                        <ScrollViewer docs:DocsCode.Show="True" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
+                        <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
                             <StackPanel Spacing="12">
                                 <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
                                 <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
@@ -79,7 +79,7 @@
                     </StackPanel>
                     <StackPanel Spacing="8">
                         <TextBlock Classes="docs-miniTitle" Text="snap-center" />
-                        <ScrollViewer docs:DocsCode.Show="True" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-center">
+                        <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-center">
                             <StackPanel Spacing="12">
                                 <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
                                 <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
@@ -92,7 +92,7 @@
                     </StackPanel>
                     <StackPanel Spacing="8">
                         <TextBlock Classes="docs-miniTitle" Text="snap-end" />
-                        <ScrollViewer docs:DocsCode.Show="True" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-end">
+                        <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-end">
                             <StackPanel Spacing="12">
                                 <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
                                 <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
@@ -111,7 +111,7 @@
             Heading="Snapping on both axes"
             Summary="snap-both snaps horizontally and vertically; here each cell settles in the middle of the viewport.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" Width="300" Height="220" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-both snap-center">
+                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height,HorizontalScrollBarVisibility" Width="300" Height="220" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-both snap-center">
                     <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
                         <Border Grid.Row="0" Grid.Column="0" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="1,1" /></Border>
                         <Border Grid.Row="0" Grid.Column="1" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="1,2" /></Border>
@@ -131,7 +131,7 @@
             Heading="Stopping at every card"
             Summary="With snap-always a touch fling cannot skip cards: it settles on the one nearest to where the finger let go.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" MaxWidth="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-start snap-always">
+                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="MaxWidth,HorizontalScrollBarVisibility" MaxWidth="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-start snap-always">
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 1" /></Border>
                         <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 2" /></Border>
@@ -148,7 +148,7 @@
             Heading="Turning snapping off"
             Summary="snap-none removes snapping, for example to override a snap class set by a style. The list stops wherever scrolling stops.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-none">
+                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-none">
                     <StackPanel Spacing="12">
                         <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
                         <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
