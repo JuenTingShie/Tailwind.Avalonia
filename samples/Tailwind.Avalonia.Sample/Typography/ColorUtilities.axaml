@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Colors"
         Intro="Use bg-*, text-*, and border-* to apply whole-property Tailwind palette colors to Avalonia controls. This page covers the families tw:Tw.Class already implements, including transparent, /opacity, arbitrary hex bracket values, bracketed CSS named colors like [red] and [rebeccapurple], and bracketed CSS colour functions like rgb(), rgba(), hsl(), hsla(), and oklch()."
-        Supported="bg-*, text-*, and border-* accept Tailwind palette tokens, transparent, /opacity, arbitrary hex bracket values, bracketed CSS named colors like [red], and bracketed CSS colour functions like rgb(), rgba(), hsl(), hsla(), and oklch(). Border utilities set the whole BorderBrush property; per-side border colors stay outside the current no-custom-component scope."
+        Supported="bg-*, text-*, and border-* accept Tailwind palette tokens, transparent, /opacity, arbitrary hex bracket values, bracketed CSS named colors like [red], and bracketed CSS colour functions like rgb(), rgba(), hsl(), hsla(), and oklch(). Colors for single sides of a border, such as border-t-red-500, are on the Color and style page."
         CollapsedRowCount="4">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="bg-&lt;color&gt;" AxamlStyle="Background: palette color" />
@@ -35,7 +35,7 @@
             <docs:UtilityReferenceRow ClassName="text-inherit" AxamlStyle="Foreground: the text color of the parent" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-(&lt;custom-property&gt;) · border-t-current" />
+            <docs:DocsGap Text="bg-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

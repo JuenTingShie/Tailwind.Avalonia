@@ -156,8 +156,23 @@ internal sealed class ClassListBuilder(Candidates candidates)
     {
         var (utility, value) = name.LastIndexOf('-') is > 0 and var dash ? (name[..dash], name[(dash + 1)..]) : (name, string.Empty);
 
+        if (BorderSideOf(name) is var (side, color))
+        {
+            return color switch
+            {
+                "current" => $"BorderBrush=text color on the {side}",
+                "inherit" => $"BorderBrush=same color as parent on the {side}",
+                _ => $"BorderBrush={GetBackground("bg-" + color)} on the {side}",
+            };
+        }
+
         return (utility, value) switch
         {
+            ("border", "dashed" or "dotted" or "double") => $"BorderBrush={value} line",
+            ("border", "solid") => "takes back the line style of an earlier class",
+            ("divide", "dashed" or "dotted" or "double") => $"BorderBrush={value} line on every child but the last",
+            ("divide", "solid") => "takes back the line style of an earlier class",
+            ("divide", "none") => "no line on any child",
             ("aspect", "auto") => "takes back the ratio of an earlier class",
             ("aspect", "square") => "Height=100% of width",
             ("aspect", "video") => "Height=56.25% of width",
@@ -193,6 +208,32 @@ internal sealed class ClassListBuilder(Candidates candidates)
             (_, "inherit") when ColorTargetOf(utility) is { } target => $"{target}=same color as parent",
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// The sides and the color of a class such as border-t-red-500, or null for every other class, such as border-t-2.
+    /// </summary>
+    private static (string Side, string Color)? BorderSideOf(string name)
+    {
+        if (name.Split('-', 3) is not ["border", var edge, [>= 'a' and <= 'z', ..] color])
+        {
+            return null;
+        }
+
+        var side = edge switch
+        {
+            "t" or "bs" => "top side",
+            "b" or "be" => "bottom side",
+            "l" => "left side",
+            "r" => "right side",
+            "s" => "inline start side",
+            "e" => "inline end side",
+            "x" => "left and right side",
+            "y" => "top and bottom side",
+            _ => null,
+        };
+
+        return side is null ? null : (side, color);
     }
 
     private static string? ColorTargetOf(string utility) => utility switch
