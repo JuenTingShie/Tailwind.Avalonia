@@ -54,7 +54,6 @@ public partial class Tw
     {
         Background,
         Foreground,
-        BorderBrush,
         CaretBrush,
         SelectionBrush,
         DecorationBrush,
@@ -143,7 +142,6 @@ public partial class Tw
         [
             new("bg-", BrushTarget.Background),
             new("text-", BrushTarget.Foreground),
-            new("border-", BrushTarget.BorderBrush),
             new("caret-", BrushTarget.CaretBrush),
             new("decoration-", BrushTarget.DecorationBrush),
             new("fill-", BrushTarget.Fill),

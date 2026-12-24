@@ -7,6 +7,8 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - `aspect-square`, `aspect-video`, `aspect-3/2`, `aspect-[4/3]` and `aspect-auto`: the height follows the width of the element, or the width a height that is set.
+- Colors for single sides of a border, such as `border-t-red-500`, `border-x-transparent` and `border-s-current`.
+- `border-dashed`, `border-dotted`, `border-double`, `border-solid`, `border-none` and `border-hidden`, and `divide-dashed` and its relatives.
 - `uppercase`, `lowercase`, `capitalize` and `normal-case`, on a TextBlock, a `Run` or an element around it. They change what is shown and leave `Text` as it is.
 
 ### Changed
