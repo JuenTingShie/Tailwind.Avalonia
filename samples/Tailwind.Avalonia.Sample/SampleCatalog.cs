@@ -14,83 +14,83 @@ internal static class SampleCatalog
 {
     public static readonly IReadOnlyList<SamplePage> Pages =
     [
-        Page("Spacing",       "Padding",                   static () => new Spacing.Padding()),
-        Page("Spacing",       "Margin",                    static () => new Spacing.Margin()),
-        Page("Sizing",        "Width",                     static () => new Sizing.Width()),
-        Page("Sizing",        "Height",                    static () => new Sizing.Height()),
-        Page("Sizing",        "Size keywords",             static () => new Sizing.SizeKeywords()),
-        Page("Backgrounds",   "Gradients",                 static () => new Backgrounds.Gradients()),
-        Page("Backgrounds",   "Background image",          static () => new Backgrounds.BackgroundImage()),
-        Page("Backgrounds",   "Background clip",           static () => new Backgrounds.BackgroundClip()),
-        Page("Borders",       "Radius",                    static () => new Borders.Radius()),
-        Page("Borders",       "Width",                     static () => new Borders.Width()),
-        Page("Borders",       "Color and style",           static () => new Borders.ColorAndStyle()),
-        Page("Borders",       "Outline",                   static () => new Borders.Outline()),
-        Page("Typography",    "Font size",                 static () => new Typography.FontSize()),
-        Page("Typography",    "Font weight",               static () => new Typography.FontWeight()),
-        Page("Typography",    "Font style",                static () => new Typography.FontStyle()),
-        Page("Typography",    "Font family",               static () => new Typography.FontFamily()),
-        Page("Typography",    "Font variant numeric",      static () => new Typography.FontVariantNumeric()),
-        Page("Typography",    "Font stretch",              static () => new Typography.FontStretch()),
-        Page("Typography",    "Font smoothing",            static () => new Typography.FontSmoothing()),
-        Page("Typography",    "Text decoration",           static () => new Typography.TextDecoration()),
-        Page("Typography",    "Line clamp",                static () => new Typography.LineClamp()),
-        Page("Typography",    "Text transform",            static () => new Typography.TextTransform()),
-        Page("Typography",    "Text overflow",             static () => new Typography.TextOverflow()),
-        Page("Typography",    "White space",               static () => new Typography.WhiteSpace()),
-        Page("Typography",    "Overflow wrap",             static () => new Typography.OverflowWrap()),
-        Page("Typography",    "Tracking and leading",      static () => new Typography.LetterSpacingLineHeight()),
-        Page("Typography",    "Text align",                static () => new Typography.TextAlign()),
-        Page("Typography",    "Vertical align",            static () => new Typography.VerticalAlign()),
-        Page("Typography",    "Colors",                    static () => new Typography.ColorUtilities()),
-        Page("Layout",        "Aspect ratio",              static () => new Layout.AspectRatio()),
-        Page("Layout",        "Display",                   static () => new Layout.Display()),
-        Page("Layout",        "Overflow",                  static () => new Layout.Overflow()),
-        Page("Layout",        "Scroll snap",               static () => new Layout.ScrollSnap()),
-        Page("Layout",        "Scroll margin and padding", static () => new Layout.ScrollSpacing()),
-        Page("Layout",        "Self alignment",            static () => new Layout.SelfAlignment()),
-        Page("Layout",        "Items alignment",           static () => new Layout.ItemsAlignment()),
-        Page("Layout",        "Direction and gap",         static () => new Layout.FlexDirectionGap()),
-        Page("Layout",        "Flex container",            static () => new Layout.FlexContainer()),
-        Page("Layout",        "Flex items",                static () => new Layout.FlexItems()),
-        Page("Layout",        "Position",                  static () => new Layout.Position()),
-        Page("Layout",        "Grid",                      static () => new Layout.Grid()),
-        Page("Layout",        "Object fit",                static () => new Layout.ObjectFit()),
-        Page("Layout",        "Object position",           static () => new Layout.ObjectPosition()),
-        Page("Layout",        "Z-index",                   static () => new Layout.ZIndex()),
-        Page("Transforms",    "Rotate",                    static () => new Transforms.Rotate()),
-        Page("Transforms",    "Perspective",               static () => new Transforms.Perspective()),
-        Page("Transforms",    "Scale",                     static () => new Transforms.Scale()),
-        Page("Transforms",    "Translate",                 static () => new Transforms.Translate()),
-        Page("Transforms",    "Skew",                      static () => new Transforms.Skew()),
-        Page("Transforms",    "Transform",                 static () => new Transforms.Transform()),
-        Page("Interactivity", "Pseudo-class variants",     static () => new Interactivity.PseudoClassVariants()),
-        Page("Interactivity", "More variants",             static () => new Interactivity.MoreVariants()),
-        Page("Interactivity", "Structural variants",       static () => new Interactivity.StructuralVariants()),
-        Page("Interactivity", "Group and peer",            static () => new Interactivity.GroupAndPeer()),
-        Page("Interactivity", "Form states",               static () => new Interactivity.FormVariants()),
-        Page("Interactivity", "Attributes and children",   static () => new Interactivity.AttributeVariants()),
-        Page("Interactivity", "Window and direction",      static () => new Interactivity.WindowVariants()),
-        Page("Interactivity", "Responsive design",         static () => new Interactivity.ResponsiveDesign()),
-        Page("Interactivity", "Container queries",         static () => new Interactivity.ContainerQueries()),
-        Page("Interactivity", "Dark mode",                 static () => new Interactivity.DarkMode()),
-        Page("Interactivity", "Cursor",                    static () => new Interactivity.Cursor()),
-        Page("Interactivity", "Pointer events",            static () => new Interactivity.PointerEvents()),
-        Page("Interactivity", "Caret and selection color", static () => new Interactivity.CaretSelectionColor()),
-        Page("Interactivity", "Placeholder color",         static () => new Interactivity.PlaceholderColor()),
-        Page("Interactivity", "Color scheme",              static () => new Interactivity.ColorScheme()),
-        Page("Effects",       "Opacity",                   static () => new Effects.Opacity()),
-        Page("Effects",       "Box shadow",                static () => new Effects.BoxShadow()),
-        Page("Effects",       "Ring",                      static () => new Effects.Ring()),
-        Page("Effects",       "Text shadow",               static () => new Effects.TextShadow()),
-        Page("Effects",       "Mix blend mode",            static () => new Effects.MixBlend()),
-        Page("Effects",       "Mask",                      static () => new Effects.Mask()),
-        Page("Effects",       "Blur",                      static () => new Effects.Blur()),
-        Page("Effects",       "Backdrop blur",             static () => new Effects.BackdropBlur()),
-        Page("Effects",       "Drop shadow",               static () => new Effects.DropShadow()),
-        Page("Effects",       "Transitions",               static () => new Effects.Transitions()),
-        Page("Effects",       "Animation",                 static () => new Effects.Animation()),
-        Page("SVG",           "Fill and stroke",           static () => new Svg.FillStroke()),
+        Page<Spacing.Padding>("Spacing", "Padding"),
+        Page<Spacing.Margin>("Spacing", "Margin"),
+        Page<Sizing.Width>("Sizing", "Width"),
+        Page<Sizing.Height>("Sizing", "Height"),
+        Page<Sizing.SizeKeywords>("Sizing", "Size keywords"),
+        Page<Backgrounds.Gradients>("Backgrounds", "Gradients"),
+        Page<Backgrounds.BackgroundImage>("Backgrounds", "Background image"),
+        Page<Backgrounds.BackgroundClip>("Backgrounds", "Background clip"),
+        Page<Borders.Radius>("Borders", "Radius"),
+        Page<Borders.Width>("Borders", "Width"),
+        Page<Borders.ColorAndStyle>("Borders", "Color and style"),
+        Page<Borders.Outline>("Borders", "Outline"),
+        Page<Typography.FontSize>("Typography", "Font size"),
+        Page<Typography.FontWeight>("Typography", "Font weight"),
+        Page<Typography.FontStyle>("Typography", "Font style"),
+        Page<Typography.FontFamily>("Typography", "Font family"),
+        Page<Typography.FontVariantNumeric>("Typography", "Font variant numeric"),
+        Page<Typography.FontStretch>("Typography", "Font stretch"),
+        Page<Typography.FontSmoothing>("Typography", "Font smoothing"),
+        Page<Typography.TextDecoration>("Typography", "Text decoration"),
+        Page<Typography.LineClamp>("Typography", "Line clamp"),
+        Page<Typography.TextTransform>("Typography", "Text transform"),
+        Page<Typography.TextOverflow>("Typography", "Text overflow"),
+        Page<Typography.WhiteSpace>("Typography", "White space"),
+        Page<Typography.OverflowWrap>("Typography", "Overflow wrap"),
+        Page<Typography.LetterSpacingLineHeight>("Typography", "Tracking and leading"),
+        Page<Typography.TextAlign>("Typography", "Text align"),
+        Page<Typography.VerticalAlign>("Typography", "Vertical align"),
+        Page<Typography.ColorUtilities>("Typography", "Colors"),
+        Page<Layout.AspectRatio>("Layout", "Aspect ratio"),
+        Page<Layout.Display>("Layout", "Display"),
+        Page<Layout.Overflow>("Layout", "Overflow"),
+        Page<Layout.ScrollSnap>("Layout", "Scroll snap"),
+        Page<Layout.ScrollSpacing>("Layout", "Scroll margin and padding"),
+        Page<Layout.SelfAlignment>("Layout", "Self alignment"),
+        Page<Layout.ItemsAlignment>("Layout", "Items alignment"),
+        Page<Layout.FlexDirectionGap>("Layout", "Direction and gap"),
+        Page<Layout.FlexContainer>("Layout", "Flex container"),
+        Page<Layout.FlexItems>("Layout", "Flex items"),
+        Page<Layout.Position>("Layout", "Position"),
+        Page<Layout.Grid>("Layout", "Grid"),
+        Page<Layout.ObjectFit>("Layout", "Object fit"),
+        Page<Layout.ObjectPosition>("Layout", "Object position"),
+        Page<Layout.ZIndex>("Layout", "Z-index"),
+        Page<Transforms.Rotate>("Transforms", "Rotate"),
+        Page<Transforms.Perspective>("Transforms", "Perspective"),
+        Page<Transforms.Scale>("Transforms", "Scale"),
+        Page<Transforms.Translate>("Transforms", "Translate"),
+        Page<Transforms.Skew>("Transforms", "Skew"),
+        Page<Transforms.Transform>("Transforms", "Transform"),
+        Page<Interactivity.PseudoClassVariants>("Interactivity", "Pseudo-class variants"),
+        Page<Interactivity.MoreVariants>("Interactivity", "More variants"),
+        Page<Interactivity.StructuralVariants>("Interactivity", "Structural variants"),
+        Page<Interactivity.GroupAndPeer>("Interactivity", "Group and peer"),
+        Page<Interactivity.FormVariants>("Interactivity", "Form states"),
+        Page<Interactivity.AttributeVariants>("Interactivity", "Attributes and children"),
+        Page<Interactivity.WindowVariants>("Interactivity", "Window and direction"),
+        Page<Interactivity.ResponsiveDesign>("Interactivity", "Responsive design"),
+        Page<Interactivity.ContainerQueries>("Interactivity", "Container queries"),
+        Page<Interactivity.DarkMode>("Interactivity", "Dark mode"),
+        Page<Interactivity.Cursor>("Interactivity", "Cursor"),
+        Page<Interactivity.PointerEvents>("Interactivity", "Pointer events"),
+        Page<Interactivity.CaretSelectionColor>("Interactivity", "Caret and selection color"),
+        Page<Interactivity.PlaceholderColor>("Interactivity", "Placeholder color"),
+        Page<Interactivity.ColorScheme>("Interactivity", "Color scheme"),
+        Page<Effects.Opacity>("Effects", "Opacity"),
+        Page<Effects.BoxShadow>("Effects", "Box shadow"),
+        Page<Effects.Ring>("Effects", "Ring"),
+        Page<Effects.TextShadow>("Effects", "Text shadow"),
+        Page<Effects.MixBlend>("Effects", "Mix blend mode"),
+        Page<Effects.Mask>("Effects", "Mask"),
+        Page<Effects.Blur>("Effects", "Blur"),
+        Page<Effects.BackdropBlur>("Effects", "Backdrop blur"),
+        Page<Effects.DropShadow>("Effects", "Drop shadow"),
+        Page<Effects.Transitions>("Effects", "Transitions"),
+        Page<Effects.Animation>("Effects", "Animation"),
+        Page<Svg.FillStroke>("SVG", "Fill and stroke"),
     ];
 
     /// <summary>
@@ -101,10 +101,11 @@ internal static class SampleCatalog
             .GroupBy(page => page.Section)
             .Select(group => new SampleShellSectionDescriptor(
                 group.Key,
-                group.Select(page => new SampleShellPageDescriptor(page.Title, page.Create)).ToArray()))
+                group.Select(page => new SampleShellPageDescriptor(page)).ToArray()))
             .ToArray();
 
-    private static SamplePage Page(string section, string title, Func<Control> create) => new(section, title, create);
+    private static SamplePage Page<T>(string section, string title)
+        where T : Control, new() => new(section, title, typeof(T).FullName!, static () => new T());
 }
 
 /// <param name="Section">
@@ -113,7 +114,16 @@ internal static class SampleCatalog
 /// <param name="Title">
 /// Page title shown in the navigation list.
 /// </param>
+/// <param name="TypeName">
+/// Full name of the page control, which is also its <c>x:Class</c>.
+/// </param>
 /// <param name="Create">
 /// Builds the page; called only when the page is first visited.
 /// </param>
-internal sealed record SamplePage(string Section, string Title, Func<Control> Create);
+internal sealed record SamplePage(string Section, string Title, string TypeName, Func<Control> Create)
+{
+    /// <summary>
+    /// The part of a link that names this page, such as <c>layout/flex-items</c>.
+    /// </summary>
+    public string Address { get; } = $"{Section}/{Title}".ToLowerInvariant().Replace(' ', '-');
+}

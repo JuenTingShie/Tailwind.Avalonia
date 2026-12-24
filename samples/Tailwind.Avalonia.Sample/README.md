@@ -4,14 +4,15 @@ The sample is a docs site: one page per utility family, grouped into sections. I
 (`Tailwind.Avalonia.Sample.Desktop`) and in the browser (`Tailwind.Avalonia.Sample.Browser`).
 
 The side pane lists every page under its section heading. Type in the search box (or press
-Ctrl+K / Cmd+K) to filter by page or section name; Enter opens the first match and Esc clears the
+Ctrl+K / Cmd+K) to filter by page name, section name or class (`p-4`, `hover:bg-sky-700`); Enter opens the first match and Esc clears the
 search. Each page ends with previous / next links in catalog order. The browser build bundles the
-Inter font so text looks the same as on desktop.
+Inter font so text looks the same as on desktop, and every page has a link of its own there, made of the
+section and the title: `#layout/flex-items`. Renaming a page breaks its link.
 
 ## Adding a page
 
 1. Create `<Section>/<Name>.axaml` (+ a code-behind that only calls `InitializeComponent()`).
-2. Add one line to `SampleCatalog.cs`: `Page("Section", "Title", static () => new Section.Name()),`
+2. Add one line to `SampleCatalog.cs`: `Page<Section.Name>("Section", "Title"),`
    Keep a section's pages together; the list order is the navigation order.
 
 A page declares data and examples; `DocsPage` builds the shared layout around them:

@@ -21,6 +21,9 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <!-- The search reads the class names of a page from its source. The logical name leaves out the extension,
+         because Avalonia would compile an embedded file that has it a second time. -->
+    <EmbeddedResource Include="*\*.axaml" Exclude="Docs\*;bin\*;obj\*" LogicalName="page:%(RelativeDir)%(Filename)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Tailwind.Avalonia\Tailwind.Avalonia.csproj" />
