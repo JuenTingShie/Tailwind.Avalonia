@@ -8,7 +8,7 @@
         Section="Transforms"
         Title="Skew"
         Intro="Utilities for skewing an element. They map to Avalonia&#x27;s RenderTransform."
-        Supported="rotate-*, scale-*, translate-*, skew-* and origin-* build one RenderTransform (and RenderTransformOrigin) for the element. Several transform classes on one element combine, with the translation applied outermost as in CSS, so it is not rotated or scaled. rotate and skew take degrees (rotate-45, rotate-[30deg]), scale takes percentages (scale-150 is 1.5x), translate uses the spacing scale (translate-x-4 is 16px) and a leading minus reverses the sign. Like CSS transforms, RenderTransform does not change layout. It is available on every visual on every target.">
+        Supported="A number is an angle in degrees, and a minus in front slants the other way.&#10;skew-* can be combined with rotate-*, scale-* and translate-*. The space that the element takes up does not change.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="skew-x-&lt;deg&gt;" AxamlStyle="skew along x by n degrees" />
             <docs:UtilityReferenceRow ClassName="skew-y-&lt;deg&gt;" AxamlStyle="skew along y" />
@@ -17,30 +17,217 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Skewing"
-            Summary="Skew angles are degrees. Negative values slant the other way.">
+            Heading="Basic example"
+            Summary="skew-&lt;number&gt; slants an element on both axes by that many degrees.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="36"
-                    LineSpacing="36"
-                    Margin="24"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="skew-x-12 w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="skew-x-12" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="-skew-y-6 w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="-skew-y-6" />
-                    </Border>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="skew-3">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="skew-3 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="skew-6">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="skew-6 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="skew-12">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="skew-12 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using negative values"
+            Summary="A minus sign slants it the other way.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="-skew-3">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-skew-3 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="-skew-6">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-skew-6 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="-skew-12">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-skew-12 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Skewing on the x-axis"
+            Summary="skew-x-&lt;number&gt; slants the sides.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="-skew-x-12">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-skew-x-12 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="skew-x-6">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="skew-x-6 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="skew-x-12">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="skew-x-12 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Skewing on the y-axis"
+            Summary="skew-y-&lt;number&gt; slants the top and the bottom.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="-skew-y-12">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-skew-y-12 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="skew-y-6">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="skew-y-6 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="skew-y-12">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="skew-y-12 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

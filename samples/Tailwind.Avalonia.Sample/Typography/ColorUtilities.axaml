@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Colors"
         Intro="Use bg-*, text-*, and border-* to apply whole-property Tailwind palette colors to Avalonia controls. This page covers the families tw:Tw.Class already implements, including transparent, /opacity, arbitrary hex bracket values, bracketed CSS named colors like [red] and [rebeccapurple], and bracketed CSS colour functions like rgb(), rgba(), hsl(), hsla(), and oklch()."
-        Supported="bg-*, text-*, and border-* accept Tailwind palette tokens, transparent, /opacity, arbitrary hex bracket values, bracketed CSS named colors like [red], and bracketed CSS colour functions like rgb(), rgba(), hsl(), hsla(), and oklch(). Colors for single sides of a border, such as border-t-red-500, are on the Color and style page."
+        Supported="bg-*, text-* and border-* take the Tailwind palette, and /50 makes a color half transparent.&#10;Brackets take a hex value, a CSS name or a CSS color function such as rgb(), hsl() or oklch().&#10;Colors for one side of a border are on the Color and style page."
         CollapsedRowCount="4">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="bg-&lt;color&gt;" AxamlStyle="Background: palette color" />
@@ -40,259 +40,160 @@
 
         <docs:DocsSection
             Heading="Text color"
-            Summary="Apply text-* directly to controls that expose Foreground. Every line below carries the real tw:Tw.Class token on the text element itself.">
+            Summary="Use text-&lt;color&gt; utilities like text-blue-600 to set the color of the text.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="12">
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="text-blue-600 dark:text-sky-400 text-lg font-medium"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A number behind the color makes it transparent, as in text-blue-600/75.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
                     <TextBlock
-                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
-                        FontSize="28"
-                        FontWeight="Bold"
-                        LetterSpacing="-0.5"
-                        tw:Tw.Class="text-sky-500"
-                        Text="text-sky-500" />
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-blue-600/100 dark:text-sky-400/100 text-lg font-medium"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap" />
                     <TextBlock
-                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
-                        FontSize="20"
-                        FontWeight="SemiBold"
-                        tw:Tw.Class="text-rose-500/80"
-                        Text="text-rose-500/80" />
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-blue-600/75 dark:text-sky-400/75 text-lg font-medium"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap" />
                     <TextBlock
-                        TextWrapping="Wrap"
                         docs:DocsCode.Show="True"
-                        FontSize="16"
-                        tw:Tw.Class="text-slate-500"
-                        Text="text-slate-500 is readable on light and dark surfaces." />
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-blue-600/50 dark:text-sky-400/50 text-lg font-medium"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-blue-600/25 dark:text-sky-400/25 text-lg font-medium"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Background and border color"
-            Summary="Apply bg-* and border-* to controls that expose Background and BorderBrush. The utilities sit on the live target control rather than on a painted stand-in.">
+            Heading="Background color"
+            Summary="Use bg-&lt;color&gt; utilities like bg-blue-500 to set the background.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="20"
-                    LineSpacing="16">
-                    <Button
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        BorderThickness="2"
-                        HorizontalContentAlignment="Center"
-                        tw:Tw.Class="bg-emerald-500 text-slate-950 border-emerald-300 px-[18px] py-3.5"
-                        Content="bg-emerald-500" />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        BorderThickness="2"
-                        HorizontalContentAlignment="Center"
-                        tw:Tw.Class="bg-amber-400/20 text-amber-900 dark:text-amber-100 border-amber-300/45 px-[18px] py-3.5"
-                        Content="bg-amber-400/20 border-amber-300/45" />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        BorderThickness="2"
-                        HorizontalContentAlignment="Center"
-                        tw:Tw.Class="bg-transparent text-sky-800 dark:text-sky-200 border-sky-400 px-[18px] py-3.5"
-                        Content="bg-transparent" />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        BorderThickness="2"
-                        HorizontalContentAlignment="Center"
-                        tw:Tw.Class="bg-violet-500/20 text-violet-900 dark:text-violet-100 border-violet-300/55 px-[18px] py-3.5"
-                        Content="border-violet-300/55" />
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-blue-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="bg-blue-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-cyan-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="bg-cyan-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-pink-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="bg-pink-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Border color"
-            Summary="border-&lt;color&gt; sets the color of all four sides. For one side, use a class such as border-t-rose-500; the Color and style page shows how.">
+            Heading="Background opacity"
+            Summary="A background can be transparent in the same way, as in bg-sky-500/75.">
             <docs:DocsExample>
-                <Grid
-                    ColumnDefinitions="*,*"
-                    ColumnSpacing="20">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="BorderThickness"
-                        Grid.Column="0"
-                        CornerRadius="14"
-                        BorderThickness="3"
-                        tw:Tw.Class="border-cyan-400 bg-slate-50 dark:bg-slate-900 p-[18px]">
-                        <StackPanel
-                            Spacing="8">
-                            <TextBlock
-                                Classes="docs-noteTitle"
-                                Text="border-cyan-400" />
-                            <TextBlock
-                                Classes="docs-noteBody"
-                                Text="All four sides get the color." />
-                        </StackPanel>
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="BorderThickness"
-                        Grid.Column="1"
-                        CornerRadius="14"
-                        BorderThickness="3"
-                        tw:Tw.Class="border-rose-400/65 bg-slate-50 dark:bg-slate-900 p-[18px]">
-                        <StackPanel
-                            Spacing="8">
-                            <TextBlock
-                                Classes="docs-noteTitle"
-                                Text="border-rose-400/65" />
-                            <TextBlock
-                                Classes="docs-noteBody"
-                                Text="The color can have an opacity." />
-                        </StackPanel>
-                    </Border>
-                </Grid>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-sky-500/100">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="bg-sky-500/100 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-500/75">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="bg-sky-500/75 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-500/50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="bg-sky-500/50 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Arbitrary color values"
-            Summary="Bracket syntax like text-[#ff6b6b] takes a direct color value.">
-            <StackPanel
-                Spacing="18">
-                <docs:DocsNote
-                    Title="How arbitrary colors resolve">
-                    <StackPanel
-                        Spacing="8">
-                        <TextBlock
-                            Classes="docs-tableClass"
-                            Text="#rrggbb · #rrggbbaa · #rgb · #rgba · [#hex]/opacity" />
-                        <TextBlock
-                            Classes="docs-tableClass"
-                            Text="rgb(r,g,b) · rgba(r,g,b,a) · hsl(h,s%,l%) · hsla(h,s%,l%,a) · oklch(l%_c_h) · rgb(r_g_b/a%)" />
-                        <TextBlock
-                            Classes="docs-tableClass"
-                            Text="[red] · [rebeccapurple] · [transparent] · [name]/opacity" />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Hex is case-insensitive. Arbitrary colors are parser-only and generate no dedicated package keys." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Only bracket syntax is parsed, and the bracket may hold a hex literal, a CSS named color, or an rgb(), rgba(), hsl(), hsla(), or oklch() function. Named colors are case-insensitive and unknown names, such as bg-[notacolor], are ignored. bg-(&lt;custom-property&gt;), text-(&lt;custom-property&gt;), and border-(&lt;custom-property&gt;) stay unsupported." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="A space ends a class, so write an underscore for every space inside the brackets, as in Tailwind: bg-[rgb(255_0_0)] and bg-[oklch(70%_0.15_200)] work, but bg-[rgb(255, 0, 0)] silently does nothing." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="The alpha can be inside the function, e.g. bg-[rgb(255_0_0/50%)], or behind the bracket, e.g. bg-[rgb(255,0,0)]/50. With both, they are multiplied." />
-                    </StackPanel>
-                </docs:DocsNote>
-                <docs:DocsExample>
-                    <StackPanel
-                        Spacing="12">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            FontSize="24"
-                            FontWeight="Bold"
-                            LetterSpacing="-0.4"
-                            tw:Tw.Class="text-[#ff6b6b]"
-                            Text="text-[#ff6b6b]" />
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            FontSize="20"
-                            FontWeight="SemiBold"
-                            tw:Tw.Class="text-[#0d9488]/70"
-                            Text="text-[#0d9488]/70" />
-                        <Button
-                            docs:DocsCode.Show="True"
-                            CornerRadius="10"
-                            BorderThickness="2"
-                            HorizontalAlignment="Left"
-                            tw:Tw.Class="bg-[#95e1d3] text-[#0b5351] border-[#1abc9c] px-3.5 py-[9px]"
-                            Content="bg / text / border arbitrary" />
-                    </StackPanel>
-                </docs:DocsExample>
-                <docs:DocsExample>
-                    <StackPanel
-                        Spacing="12">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            FontSize="24"
-                            FontWeight="Bold"
-                            LetterSpacing="-0.4"
-                            tw:Tw.Class="text-[rgb(56,173,169)]"
-                            Text="text-[rgb(56,173,169)]" />
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            FontSize="20"
-                            FontWeight="SemiBold"
-                            tw:Tw.Class="text-[hsl(175,50%,35%)]/70"
-                            Text="text-[hsl(175,50%,35%)]/70" />
-                        <Button
-                            docs:DocsCode.Show="True"
-                            CornerRadius="10"
-                            BorderThickness="2"
-                            HorizontalAlignment="Left"
-                            tw:Tw.Class="bg-[oklch(70%_0.15_200)] text-[#04252b] border-[rgb(0,140,148)] px-3.5 py-[9px]"
-                            Content="bg / text / border via CSS functions" />
-                    </StackPanel>
-                </docs:DocsExample>
-                <docs:DocsExample>
-                    <StackPanel
-                        Spacing="12">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            FontSize="24"
-                            FontWeight="Bold"
-                            LetterSpacing="-0.4"
-                            tw:Tw.Class="text-[tomato]"
-                            Text="text-[tomato]" />
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            FontSize="20"
-                            FontWeight="SemiBold"
-                            tw:Tw.Class="text-[mediumorchid]/70"
-                            Text="text-[mediumorchid]/70" />
-                        <Button
-                            docs:DocsCode.Show="True"
-                            CornerRadius="10"
-                            BorderThickness="2"
-                            HorizontalAlignment="Left"
-                            tw:Tw.Class="bg-[gold] text-[black] border-[darkorange] px-3.5 py-[9px]"
-                            Content="bg / text / border via named colors" />
-                    </StackPanel>
-                </docs:DocsExample>
-            </StackPanel>
+            Heading="Applying on hover"
+            Summary="Hover over or tap the button: hover: gives it another color.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    Content="Save changes"
+                    tw:Tw.Class="rounded-md bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-500" />
+            </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="The current text color"
-            Summary="current stands for the text color of the element, also when it comes from a parent, a variant or the theme, and takes an opacity. It follows the text color when that changes: move the pointer over the button.">
+            Heading="Using a custom value"
+            Summary="Brackets take a hex value, a name or a color function.">
             <docs:DocsExample>
-                <WrapPanel ItemSpacing="20" LineSpacing="20" Margin="8">
-                    <Button docs:DocsCode.Show="True" tw:Tw.Class="text-sky-600 hover:text-rose-600 bg-current/10 border-2 border-current rounded-lg px-4 py-2" Content="bg-current/10 border-current" />
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="ring-2 ring-current/50 rounded-lg px-4 py-2">
-                        <TextBlock Text="ring-current/50" />
-                    </Border>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="bg-[#50d71e]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[#50d71e] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[tomato]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[tomato] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[rgb(99,102,241)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[rgb(99,102,241)] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[oklch(70%_0.2_330)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[oklch(70%_0.2_330)] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the current color"
+            Summary="current is the text color, also when it comes from a parent or a variant. Hover over or tap the button: the border and the background follow.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    Content="Follow the text"
+                    tw:Tw.Class="rounded-md border-2 border-current bg-current/10 px-4 py-2 text-sm font-semibold text-indigo-600 hover:text-pink-600 dark:text-indigo-400 dark:hover:text-pink-400" />
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Inheriting a color"
-            Summary="inherit takes the color of the parent. Parents without such a property, like the StackPanel for a border color, are passed over. Only a plain background color is inherited, not a gradient or image.">
+            Summary="inherit takes the color of the parent. Parents without such a color, like the StackPanel for a border, are passed over.">
             <docs:DocsExample>
-                <ContentControl docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="text-[seagreen]">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-emerald-500/20 border-2 border-emerald-500 ring-emerald-500/40 rounded-xl p-4">
-                        <StackPanel tw:Tw.Class="gap-4">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-inherit border-2 border-inherit rounded-lg px-4 py-2">
-                                <TextBlock Text="bg-inherit border-inherit" />
-                            </Border>
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="ring-4 ring-inherit rounded-lg px-4 py-2">
-                                <TextBlock Text="ring-4 ring-inherit" />
-                            </Border>
-                            <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" tw:Tw.Class="text-inherit bg-transparent px-0" Content="text-inherit" />
-                        </StackPanel>
-                    </Border>
-                </ContentControl>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="rounded-lg border-2 border-violet-500 p-4">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-2">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-md border-2 border-inherit px-4 py-2">
+                            <TextBlock Classes="docs-caption" Text="border-inherit" />
+                        </Border>
+                    </StackPanel>
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

@@ -8,7 +8,7 @@
         Section="Backgrounds"
         Title="Background clip"
         Intro="Utilities for how far the background of an element reaches. They map to Avalonia&#x27;s BackgroundSizing, and bg-clip-text to the Foreground."
-        Supported="bg-clip-border draws the background under the border as well, and bg-clip-padding stops it at the inner edge of the border. The difference shows when the border is translucent. bg-clip-content only draws it behind the content, so the border and the padding stay free. Without a class, Avalonia stops in the middle of the border, while CSS draws under all of it. bg-clip-text gives the letters the background as their color. Put it on a control with text, such as a TextBlock, and add text-transparent, because any other text color covers the background as in CSS. Unlike CSS, a gradient spans each line of text and not the whole element.">
+        Supported="bg-clip-border draws the background under the border as well, bg-clip-padding stops at the inner edge, and bg-clip-content fills only the content. Without a class it stops in the middle of the border.&#10;bg-clip-text colors the letters with the background. Use it on a TextBlock together with text-transparent.&#10;Unlike in CSS, a gradient spans each line of text, not the whole element.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="bg-clip-border" AxamlStyle="BackgroundSizing: OuterBorderEdge" />
             <docs:UtilityReferenceRow ClassName="bg-clip-padding" AxamlStyle="BackgroundSizing: InnerBorderEdge" />
@@ -17,53 +17,38 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Border, padding and content"
-            Summary="The border is half transparent, so the background under it shows through. All boxes have a padding of 12.">
+            Heading="Basic example"
+            Summary="bg-clip-border, bg-clip-padding and bg-clip-content say how far the background reaches.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="16"
-                    LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="bg-clip-border">
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-clip-border">
                         <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-clip-border bg-indigo-500 border-8 border-amber-400/50 p-3 w-48 h-24 rounded-lg" />
+                            tw:Tw.Class="bg-clip-border size-28 border-4 border-dashed border-indigo-300 bg-indigo-500 p-4" />
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-clip-padding">
+                    <docs:DocsCaptioned Caption="bg-clip-padding">
                         <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-clip-padding bg-indigo-500 border-8 border-amber-400/50 p-3 w-48 h-24 rounded-lg" />
+                            tw:Tw.Class="bg-clip-padding size-28 border-4 border-dashed border-indigo-300 bg-indigo-500 p-4" />
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-clip-content">
+                    <docs:DocsCaptioned Caption="bg-clip-content">
                         <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-clip-content bg-indigo-500 border-8 border-amber-400/50 p-3 w-48 h-24 rounded-lg" />
+                            tw:Tw.Class="bg-clip-content size-28 border-4 border-dashed border-indigo-300 bg-indigo-500 p-4" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Text"
-            Summary="The gradient is visible in the letters only.">
+            Heading="Cropping to text"
+            Summary="bg-clip-text shows the background in the letters only.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="16">
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Text"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text text-transparent text-5xl/16 font-extrabold"
-                        Text="Hello world" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Text"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="bg-linear-45 from-sky-500 to-emerald-400 bg-clip-text text-transparent text-3xl/10 font-bold"
-                        Text="At an angle" />
-                </StackPanel>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    Text="Hello world"
+                    tw:Tw.Class="bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text text-5xl font-extrabold text-transparent" />
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

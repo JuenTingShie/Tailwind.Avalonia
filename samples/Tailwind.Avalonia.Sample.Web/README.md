@@ -3,7 +3,8 @@
 The [sample site](http://tailwind-avalonia.sating.cc/). Its text, code and navigation are plain HTML, made with
 [Astro](https://astro.build), TypeScript and Tailwind CSS. Only the example boxes are Avalonia with `tw:Tw.Class`.
 
-Nothing on the pages is written here. The AXAML pages in [`Tailwind.Avalonia.Sample`](../Tailwind.Avalonia.Sample/README.md)
+The text on the pages is not written here. The installation steps on the first page come from the README of the repository.
+The AXAML pages in [`Tailwind.Avalonia.Sample`](../Tailwind.Avalonia.Sample/README.md)
 stay the single source, for the desktop app and for this site.
 
 ## Requirements
@@ -43,6 +44,7 @@ desktop window and as a phone that is 390 px wide with 3 pixels per point. It sh
 - An example gets one of a few Avalonia views while it is near the visible part of the page, and gives it back afterwards.
 - The page keeps the space of each example free from the start, so nothing moves when Avalonia is ready.
 - The wheel and a swipe over an example scroll the page, unless something in the example can scroll.
+- A tap on an example leaves the mouse there, so that `hover:` can be seen on a phone.
 - An example with a class that looks at the window, such as `md:` or `h-[20vh]`, gets a view as large as the window.
 
 A popup, such as the context menu of a `TextBox`, cannot leave its example box.

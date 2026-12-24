@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Flex items"
         Intro="Utilities for how a child of a FlexPanel grows, shrinks, takes its initial size and is ordered."
-        Supported="These classes set the attached Flex properties and only have an effect on direct children of a FlexPanel. As in Tailwind, grow, shrink and basis-* win over flex-* in any class order. basis-* takes the spacing scale, a fraction, the container sizes 3xs to 7xl, or an arbitrary length or percentage. self-* sets Flex.AlignSelf inside a FlexPanel. The panel needs a bounded size on its main axis: inside a ScrollViewer or StackPanel that measures it without a limit, flex-&lt;number&gt; children collapse and a percentage basis makes Avalonia throw.">
+        Supported="The classes are for the direct children of a FlexPanel.&#10;grow, shrink and basis-* win over flex-*, whatever the order.&#10;The panel needs a limited size in its direction. In a ScrollViewer or StackPanel without one, flex-1 children collapse, and a percentage in basis-* throws an exception.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="flex-&lt;number&gt;" AxamlStyle="Flex.Grow: &lt;number&gt;, Flex.Shrink: 1, Flex.Basis: 0" />
             <docs:UtilityReferenceRow ClassName="flex-1/2" AxamlStyle="Flex.Grow: 1, Flex.Shrink: 1, Flex.Basis: 50%" />
@@ -36,159 +36,201 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Flex and grow"
-            Summary="Equal shares with flex-1, a double share with flex-2, and one growing child between fixed ones.">
+            Heading="Basic example"
+            Summary="flex-&lt;number&gt; shares out the space: a child with flex-1 grows and shrinks from nothing. Leave out w-*, because a fixed width wins.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="20">
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 gap-2 bg-slate-800">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-1 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="flex-1" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-1 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="flex-1" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-2 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="flex-2" />
-                    </Border>
-                </FlexPanel>
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 gap-2 bg-slate-800">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-none w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="grow h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="grow" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-none w-10 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="3" />
-                    </Border>
-                </FlexPanel>
-                </StackPanel>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-14 flex-none h-14 rounded-lg bg-pink-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-14 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-14 rounded-lg bg-pink-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Basis"
-            Summary="A quarter next to a child that takes the rest.">
+            Heading="Initial"
+            Summary="flex-initial lets a child shrink but not grow.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="20">
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 gap-2 bg-slate-800">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="basis-1/4 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="1/4" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-1 h-10 rounded-md bg-sky-600 p-2">
-                        <TextBlock
-                            Text="flex-1" />
-                    </Border>
-                </FlexPanel>
-                </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Order"
-            Summary="The numbers follow the order in the markup, and order-* changes the order on screen.">
-            <docs:DocsExample>
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 justify-between">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="order-3 size-14 rounded-lg bg-sky-500">
-                        <TextBlock
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-14 flex-none h-14 rounded-lg bg-blue-300" Text="01" />
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="place-self-center text-white"
-                            Text="01" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="order-1 size-14 rounded-lg bg-sky-500">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="place-self-center text-white"
+                            tw:Tw.Class="basis-64 flex-initial h-14 rounded-lg bg-blue-500"
                             Text="02" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="order-2 size-14 rounded-lg bg-sky-500">
-                        <TextBlock
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="place-self-center text-white"
+                            tw:Tw.Class="basis-32 flex-initial h-14 rounded-lg bg-blue-500"
                             Text="03" />
-                    </Border>
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Auto"
+            Summary="flex-auto lets a child grow and shrink and starts from its basis.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-14 flex-none h-14 rounded-lg bg-violet-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-64 flex-auto h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-32 flex-auto h-14 rounded-lg bg-violet-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="None"
+            Summary="flex-none keeps the width of a child.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-14 flex-none h-14 rounded-lg bg-indigo-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-32 flex-none h-14 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-14 rounded-lg bg-indigo-300" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Allowing items to grow"
+            Summary="grow lets a child fill the space that is left.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 flex-none h-14 rounded-lg bg-sky-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="grow h-14 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 flex-none h-14 rounded-lg bg-sky-300" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Growing in proportion"
+            Summary="grow-&lt;number&gt; says how large the share of a child is.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="grow-3 h-14 rounded-lg bg-indigo-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="grow-7 h-14 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="grow-3 h-14 rounded-lg bg-indigo-300" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Preventing items from shrinking"
+            Summary="shrink-0 keeps a child from getting smaller than its width.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-14 rounded-lg bg-blue-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-64 shrink-0 h-14 rounded-lg bg-blue-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-14 rounded-lg bg-blue-300" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the basis"
+            Summary="basis-&lt;number&gt; is the width a child starts from.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-32 h-14 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-32 h-14 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-64 h-14 rounded-lg bg-purple-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a fraction"
+            Summary="basis-1/3 and basis-2/3 are parts of the panel.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-1/3 h-14 rounded-lg bg-indigo-400" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-2/3 h-14 rounded-lg bg-indigo-600" Text="02" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Ordering items"
+            Summary="order-&lt;number&gt; changes the order on the screen. The numbers follow the order in the code.">
+            <docs:DocsExample>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="justify-between">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-3 size-14 rounded-lg bg-sky-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-1 size-14 rounded-lg bg-sky-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-2 size-14 rounded-lg bg-sky-500" Text="03" />
                 </FlexPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Self alignment"
-            Summary="The panel stretches its children, and self-end moves only the bright one to the end.">
+            Heading="Placing an item first or last"
+            Summary="order-first and order-last move a child to one of the ends.">
             <docs:DocsExample>
-                <FlexPanel
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 h-24 gap-4 items-stretch">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-1 p-4 rounded-lg bg-sky-300 dark:bg-sky-800">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="place-self-center text-sky-900 dark:text-sky-500"
-                            Text="01" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="self-end flex-1 p-4 rounded-lg bg-sky-500">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="place-self-center text-white"
-                            Text="02" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-1 p-4 rounded-lg bg-sky-300 dark:bg-sky-800">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="place-self-center text-sky-900 dark:text-sky-500"
-                            Text="03" />
-                    </Border>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="justify-between">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-last size-14 rounded-lg bg-fuchsia-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-first size-14 rounded-lg bg-fuchsia-500" Text="03" />
                 </FlexPanel>
             </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Aligning one item"
+            Summary="self-start, self-center, self-end and self-stretch place one child in another way than the rest.">
+            <StackPanel>
+                <docs:DocsExample>
+                    <docs:DocsHatch>
+                        <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="items-stretch gap-4">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-24 rounded-lg bg-pink-300" Text="01" />
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="self-start flex-1 py-4 rounded-lg bg-pink-500"
+                                Text="02" />
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 rounded-lg bg-pink-300" Text="03" />
+                        </FlexPanel>
+                    </docs:DocsHatch>
+                </docs:DocsExample>
+                <docs:DocsExample>
+                    <docs:DocsHatch>
+                        <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="items-stretch gap-4">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-24 rounded-lg bg-purple-300" Text="01" />
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="self-center flex-1 py-4 rounded-lg bg-purple-500"
+                                Text="02" />
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 rounded-lg bg-purple-300" Text="03" />
+                        </FlexPanel>
+                    </docs:DocsHatch>
+                </docs:DocsExample>
+                <docs:DocsExample>
+                    <docs:DocsHatch>
+                        <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="items-stretch gap-4">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-24 rounded-lg bg-indigo-300" Text="01" />
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="self-end flex-1 py-4 rounded-lg bg-indigo-500"
+                                Text="02" />
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 rounded-lg bg-indigo-300" Text="03" />
+                        </FlexPanel>
+                    </docs:DocsHatch>
+                </docs:DocsExample>
+            </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

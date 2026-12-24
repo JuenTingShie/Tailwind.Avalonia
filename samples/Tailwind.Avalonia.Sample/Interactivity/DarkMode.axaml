@@ -8,37 +8,108 @@
         Section="Interactivity"
         Title="Dark mode"
         Intro="Prefix any utility with dark: to apply it only while the element is in a dark theme."
-        Supported="dark: works on every utility and follows the element&#x27;s ActualThemeVariant. That covers RequestedThemeVariant on the Application, a Window or a ThemeVariantScope, and the system theme when the application uses Default. Custom theme variants that inherit from Dark count as dark.">
+        Supported="dark: works in front of every class and follows the theme of the element.&#10;That is RequestedThemeVariant of the application, the window or a ThemeVariantScope, or the theme of the system.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="dark:&lt;utility&gt;" AxamlStyle="ActualThemeVariant: Dark" />
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Switching the theme"
-            Summary="The button changes RequestedThemeVariant of the scope around the card. With transition, the colors fade.">
+            Heading="Basic example"
+            Summary="A class with dark: in front only applies in the dark theme. Both cards have the same classes.">
             <docs:DocsExample>
-                <StackPanel Spacing="16">
-                    <ToggleButton
-                        x:Name="ThemeToggle"
-                        Content="Dark theme"
-                        IsCheckedChanged="OnThemeToggled" />
-                    <ThemeVariantScope x:Name="PreviewScope" RequestedThemeVariant="Light">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            HorizontalAlignment="Left"
-                            tw:Tw.Class="transition duration-300 max-w-80 p-6 rounded-lg ring-1 ring-gray-300 bg-white dark:bg-gray-800 dark:ring-gray-600">
-                            <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="8">
-                                <TextBlock
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <ThemeVariantScope RequestedThemeVariant="Light">
+                        <Border tw:Tw.Class="w-72 rounded-xl bg-white p-6 ring-1 ring-gray-900/5 dark:bg-gray-900">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Light mode" tw:Tw.Class="text-sm font-medium text-gray-500 dark:text-gray-400" />
+                                <Border
                                     docs:DocsCode.Show="True"
-                                    docs:DocsCode.Attributes="Text"
-                                    tw:Tw.Class="font-medium text-gray-900 dark:text-white"
-                                    Text="Writes upside-down" />
-                                <TextBlock
-                                    docs:DocsCode.Show="True"
-                                    docs:DocsCode.Attributes="Text"
-                                    tw:Tw.Class="text-sm text-wrap text-gray-500 dark:text-gray-400"
-                                    Text="The pen can be used in any orientation, including upside-down." />
+                                    tw:Tw.Class="rounded-lg bg-white px-6 py-8 shadow-xl ring-1 ring-gray-900/5 transition duration-300 dark:bg-gray-800">
+                                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-2">
+                                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-9 rounded-md bg-indigo-500 justify-self-start">
+                                            <Path
+                                                docs:DocsCode.Attributes="Data"
+                                                Data="M2,13 L12,3 L15,6 L5,16 L1.5,16.5 Z"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                tw:Tw.Class="stroke-white stroke-2" />
+                                        </Border>
+                                        <TextBlock
+                                            docs:DocsCode.Show="True"
+                                            docs:DocsCode.Attributes="Text"
+                                            Text="Works in any weather"
+                                            tw:Tw.Class="mt-3 font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock
+                                            docs:DocsCode.Show="True"
+                                            docs:DocsCode.Attributes="Text"
+                                            Text="This pencil writes on wet paper, in the cold and even below the water."
+                                            tw:Tw.Class="text-sm text-wrap text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
+                        </Border>
+                    </ThemeVariantScope>
+                    <ThemeVariantScope RequestedThemeVariant="Dark">
+                        <Border tw:Tw.Class="w-72 rounded-xl bg-white p-6 ring-1 ring-gray-900/5 dark:bg-gray-900">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Dark mode" tw:Tw.Class="text-sm font-medium text-gray-500 dark:text-gray-400" />
+                                <Border
+                                    tw:Tw.Class="rounded-lg bg-white px-6 py-8 shadow-xl ring-1 ring-gray-900/5 transition duration-300 dark:bg-gray-800">
+                                    <StackPanel tw:Tw.Class="gap-2">
+                                        <Border tw:Tw.Class="size-9 rounded-md bg-indigo-500 justify-self-start">
+                                            <Path
+                                                Data="M2,13 L12,3 L15,6 L5,16 L1.5,16.5 Z"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                tw:Tw.Class="stroke-white stroke-2" />
+                                        </Border>
+                                        <TextBlock
+                                            Text="Works in any weather"
+                                            tw:Tw.Class="mt-3 font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock
+                                            Text="This pencil writes on wet paper, in the cold and even below the water."
+                                            tw:Tw.Class="text-sm text-wrap text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </ThemeVariantScope>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Toggling dark mode"
+            Summary="The button changes RequestedThemeVariant of the ThemeVariantScope around the card.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+                    <ToggleButton x:Name="ThemeToggle" Content="Dark theme" IsCheckedChanged="OnThemeToggled" />
+                    <ThemeVariantScope x:Name="PreviewScope" RequestedThemeVariant="Light">
+                        <Border tw:Tw.Class="w-72">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg bg-white px-6 py-8 shadow-xl ring-1 ring-gray-900/5 transition duration-300 dark:bg-gray-800">
+                                <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-2">
+                                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-9 rounded-md bg-indigo-500 justify-self-start">
+                                        <Path
+                                            docs:DocsCode.Attributes="Data"
+                                            Data="M2,13 L12,3 L15,6 L5,16 L1.5,16.5 Z"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            tw:Tw.Class="stroke-white stroke-2" />
+                                    </Border>
+                                    <TextBlock
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Attributes="Text"
+                                        Text="Works in any weather"
+                                        tw:Tw.Class="mt-3 font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Attributes="Text"
+                                        Text="This pencil writes on wet paper, in the cold and even below the water."
+                                        tw:Tw.Class="text-sm text-wrap text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </Border>
                         </Border>
                     </ThemeVariantScope>
                 </StackPanel>
@@ -47,22 +118,27 @@
 
         <docs:DocsSection
             Heading="With other variants"
-            Summary="Both cards carry the same classes. A state such as hover: wins over dark:, so hover:bg-sky-100 alone would also show in the dark theme. Stack dark:hover: to give the dark theme its own hover color.">
+            Summary="A state such as hover: wins over dark:, so hover:bg-sky-100 alone would also show in the dark theme. Add dark:hover: for a color of its own.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="16">
-                    <ThemeVariantScope RequestedThemeVariant="Light">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="p-6 rounded-lg bg-white hover:bg-sky-100 dark:bg-slate-800 dark:hover:bg-sky-900">
-                            <TextBlock tw:Tw.Class="text-slate-900 dark:text-white" Text="Light, hover me" />
-                        </Border>
-                    </ThemeVariantScope>
-                    <ThemeVariantScope RequestedThemeVariant="Dark">
-                        <Border tw:Tw.Class="p-6 rounded-lg bg-white hover:bg-sky-100 dark:bg-slate-800 dark:hover:bg-sky-900">
-                            <TextBlock tw:Tw.Class="text-slate-900 dark:text-white" Text="Dark, hover me" />
-                        </Border>
-                    </ThemeVariantScope>
-                </StackPanel>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="Light theme">
+                        <ThemeVariantScope RequestedThemeVariant="Light">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-6 hover:bg-sky-100 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-sky-900">
+                                <TextBlock Text="Hover here" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="Dark theme">
+                        <ThemeVariantScope RequestedThemeVariant="Dark">
+                            <Border
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-6 hover:bg-sky-100 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-sky-900">
+                                <TextBlock Text="Hover here" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 

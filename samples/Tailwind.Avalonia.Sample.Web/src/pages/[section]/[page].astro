@@ -1,8 +1,10 @@
 ---
 import type { GetStaticPaths } from 'astro'
+import Contents from '../../components/Contents.astro'
 import Example from '../../components/Example.astro'
 import Note from '../../components/Note.astro'
 import Pager from '../../components/Pager.astro'
+import Prose from '../../components/Prose.astro'
 import UtilityTable from '../../components/UtilityTable.astro'
 import { pages, type Page } from '../../data/pages'
 import Layout from '../../layouts/Layout.astro'
@@ -23,43 +25,72 @@ const idOf = (heading: string) =>
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
+const notes = page.supported?.split('\n') ?? []
+const contents = [
+    ...(page.utilities.length > 0 ? [{ id: 'quick-reference', text: 'Quick reference', level: 2 }] : []),
+    { id: 'examples', text: 'Examples', level: 2 },
+    ...page.sections.flatMap(({ heading }) => (heading ? [{ id: idOf(heading), text: heading, level: 3 }] : [])),
+    ...(notes.length > 0 ? [{ id: 'notes', text: page.supportedTitle, level: 2 }] : []),
+    ...(page.gaps.length > 0 ? [{ id: 'gaps', text: page.gapsTitle, level: 2 }] : []),
+]
+const heading2 = 'mt-16 mono-label text-gray-700 dark:text-gray-300'
 ---
 
 <Layout title={page.title} description={page.intro}>
-    <main data-address={page.address} class="px-4 pt-4 pb-8 wide:ml-75 wide:max-w-245 wide:px-10 wide:pt-10 wide:pb-14">
-        <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">{page.section}</p>
-        <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900 wide:text-[44px]/tight wide:tracking-[-1.4px] dark:text-white">{page.title}</h1>
-        {page.intro && <p class="mt-4 max-w-170 text-[15px]/6.5 wide:text-lg/7.5 dark:text-slate-300">{page.intro}</p>}
-        {
-            page.sections.map(({ heading, summary, blocks }) => (
-                <section class="mt-10 wide:mt-13" id={heading ? idOf(heading) : undefined}>
-                    {heading && <h2 class="text-xl font-semibold tracking-tight text-slate-900 wide:text-[26px]/8 dark:text-white">{heading}</h2>}
-                    {summary && <p class="mt-3 max-w-170 text-sm/6 wide:text-base/7">{summary}</p>}
-                    <div class="mt-5 space-y-5">
-                        {blocks.map(({ title, text, example }) => (example ? <Example example={example} /> : <Note title={title} text={text} />))}
-                    </div>
-                </section>
-            ))
-        }
-        <section class="mt-10 wide:mt-13" id="reference">
-            <h2 class="text-xl font-semibold tracking-tight text-slate-900 wide:text-[26px]/8 dark:text-white">Reference</h2>
-            <div class="mt-5 space-y-4.5">
-                {page.supported && <Note tone="supported" title={page.supportedTitle} text={[page.supported]} />}
-                {page.utilities.length > 0 && <UtilityTable page={page} />}
-                {
-                    page.gaps.length > 0 && (
-                        <Note tone="gap" title={page.gapsTitle} text={page.gapsBody ? [page.gapsBody] : []}>
-                            {page.gaps.map(({ title, text }) => (
-                                <>
-                                    {title && <h4 class="mt-3 font-mono text-[11px]">{title}</h4>}
-                                    <p class="font-mono font-medium">{text}</p>
-                                </>
+    <div class="toc:grid toc:grid-cols-[minmax(0,1fr)_18rem]">
+        <main data-address={page.address} class="max-w-3xl min-w-0 px-4 pt-8 pb-24 text-sm/7 wide:px-12 wide:pt-10">
+            <p class="mono-label text-gray-500 dark:text-gray-400">{page.section}</p>
+            <h1 class="mt-2 text-3xl font-medium tracking-tight text-gray-950 dark:text-white">{page.title}</h1>
+            {page.intro && <p class="mt-6 text-base/7"><Prose text={page.intro} /></p>}
+            {
+                page.utilities.length > 0 && (
+                    <section class="mt-10" id="quick-reference" aria-label="Quick reference">
+                        <UtilityTable page={page} />
+                    </section>
+                )
+            }
+            <h2 class={heading2} id="examples">Examples</h2>
+            {
+                page.sections.map(({ heading, summary, blocks }, index) => (
+                    <section class={index === 0 ? 'mt-6' : 'mt-16'} id={heading ? idOf(heading) : undefined}>
+                        {heading && <h3 class="text-base/7 font-semibold text-gray-950 dark:text-white">{heading}</h3>}
+                        {summary && <p class="mt-4"><Prose text={summary} /></p>}
+                        <div class="mt-6 space-y-6">
+                            {blocks.map(({ title, text, example }) => (example ? <Example example={example} page={page} /> : <Note title={title} text={text} />))}
+                        </div>
+                    </section>
+                ))
+            }
+            {
+                notes.length > 0 && (
+                    <section id="notes">
+                        <h2 class={heading2}>{page.supportedTitle}</h2>
+                        <ul class="mt-6 list-disc space-y-2 pl-5 wrap-anywhere marker:text-gray-400">
+                            {notes.map(note => (
+                                <li class="pl-1.5"><Prose text={note} /></li>
                             ))}
-                        </Note>
-                    )
-                }
-            </div>
-        </section>
-        <Pager page={page} />
-    </main>
+                        </ul>
+                    </section>
+                )
+            }
+            {
+                page.gaps.length > 0 && (
+                    <section id="gaps">
+                        <h2 class={heading2}>{page.gapsTitle}</h2>
+                        {page.gapsBody && <p class="mt-6">{page.gapsBody}</p>}
+                        <div class="mt-4 space-y-2 font-mono text-xs/6 wrap-anywhere">
+                            {page.gaps.map(({ title, text }) => (
+                                <p>
+                                    {title && <span class="font-sans text-sm font-medium text-gray-950 dark:text-white">{title}: </span>}
+                                    {text}
+                                </p>
+                            ))}
+                        </div>
+                    </section>
+                )
+            }
+            <Pager page={page} />
+        </main>
+        <Contents entries={contents} />
+    </div>
 </Layout>

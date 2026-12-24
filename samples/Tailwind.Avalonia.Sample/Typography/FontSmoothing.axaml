@@ -8,40 +8,35 @@
         Section="Typography"
         Title="Font smoothing"
         Intro="Utilities for choosing how the edges of letters are smoothed. They map to the text rendering mode of Avalonia&#x27;s TextOptions."
-        Supported="The class works on any control and also applies to the text inside it. Removing it brings back the mode the control had before. Subpixel smoothing colors the left and right edges of the letters to match the stripes of an LCD screen. Avalonia uses grayscale instead where that is not possible, for example inside an effect or an opacity.">
+        Supported="The class works on any control and on the text inside it.&#10;subpixel-antialiased colors the edges of the letters to match an LCD screen. Where that is not possible, such as inside an effect, the edges stay gray.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="antialiased" AxamlStyle="TextRenderingMode: Antialias" />
             <docs:UtilityReferenceRow ClassName="subpixel-antialiased" AxamlStyle="TextRenderingMode: SubpixelAntialias" />
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Grayscale and subpixel"
-            Summary="The difference is small. It is easiest to see on a low-density screen with a magnifier.">
+            Heading="Grayscale antialiasing"
+            Summary="antialiased draws the edges of the letters in shades of gray.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset">
-                    <StackPanel
-                        Spacing="16">
-                        <docs:DocsCaptioned
-                            Caption="antialiased">
-                            <TextBlock
-                                TextWrapping="Wrap"
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Text"
-                                tw:Tw.Class="antialiased text-lg"
-                                Text="The quick brown fox jumps over the lazy dog." />
-                        </docs:DocsCaptioned>
-                        <docs:DocsCaptioned
-                            Caption="subpixel-antialiased">
-                            <TextBlock
-                                TextWrapping="Wrap"
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Text"
-                                tw:Tw.Class="subpixel-antialiased text-lg"
-                                Text="The quick brown fox jumps over the lazy dog." />
-                        </docs:DocsCaptioned>
-                    </StackPanel>
-                </Border>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="antialiased text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Subpixel antialiasing"
+            Summary="subpixel-antialiased uses the colored parts of a pixel. The difference is small, and easiest to see on a low-density screen with a magnifier.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="subpixel-antialiased text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

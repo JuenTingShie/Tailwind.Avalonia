@@ -1,19 +1,74 @@
 ---
+import Example from '../components/Example.astro'
 import { pages, urlOf } from '../data/pages'
+import Layout from '../layouts/Layout.astro'
+// The steps are those of the README, so that both always say the same.
+import { compiledContent } from '../../../../README.md'
 
-const start = urlOf(pages[0]!)
 const urls = Object.fromEntries(pages.map(page => [page.address, urlOf(page)]))
+const card = pages.find(page => page.address === 'examples/card')!
+const sections = [...Map.groupBy(pages, page => page.section)]
+const readme = await compiledContent()
+
+/** The HTML below a heading of the README, up to the next heading of the same level. */
+function readmeSection(heading: string) {
+    const [, content] = new RegExp(`<h2[^>]*>${heading}</h2>(.*?)(?=<h2|$)`, 's').exec(readme) ?? []
+
+    if (!content) {
+        throw new Error(`README.md has no section "${heading}".`)
+    }
+
+    return content
+}
+
+const heading2 = 'mono-label text-gray-700 dark:text-gray-300'
 ---
 
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <title>Tailwind.Avalonia</title>
-        <script is:inline define:vars={{ start, urls }}>
-            // The site used to have links such as #layout/flex-items.
-            location.replace(urls[location.hash.slice(1).toLowerCase()] ?? start)
-        </script>
-    </head>
-    <body><a href={start}>Open the samples</a></body>
-</html>
+<Layout title="Getting started" description="Tailwind CSS classes for Avalonia, applied with tw:Tw.Class on any control.">
+    <script is:inline slot="head" define:vars={{ urls }}>
+        // The site used to have links such as #layout/flex-items.
+        const page = urls[location.hash.slice(1).toLowerCase()]
+        if (page) location.replace(page)
+    </script>
+    <main data-address={card.address} class="max-w-3xl px-4 pt-8 pb-24 text-sm/7 wide:px-12 wide:pt-10">
+        <h1 class="text-3xl font-medium tracking-tight text-gray-900 dark:text-white">Tailwind CSS classes for Avalonia</h1>
+        <p class="mt-6 text-base/7">
+            Write <code class="inline-code">tw:Tw.Class="p-4 rounded-lg bg-sky-600"</code> on any control and it gets the
+            matching Avalonia properties. The class names are those of Tailwind CSS v4.3.
+        </p>
+        <p class="mt-6 flex flex-wrap gap-3 text-sm font-medium">
+            <a href="#installation" class="rounded-full bg-gray-950 px-4 py-2 text-white hover:bg-gray-800 dark:bg-sky-600 dark:hover:bg-sky-500">Install</a>
+            <a
+                href="https://github.com/JuenTingShie/Tailwind.Avalonia"
+                class="rounded-full border border-gray-300 px-4 py-2 text-gray-900 hover:border-gray-500 dark:border-gray-700 dark:text-white dark:hover:border-gray-500"
+            >
+                GitHub
+            </a>
+        </p>
+        <div class="mt-10">
+            <Example example={card.sections[0]!.blocks[0]!.example!} />
+        </div>
+        <h2 class:list={['mt-16', heading2]} id="installation">Installation</h2>
+        <div class="readme mt-6" set:html={readmeSection('Installation')} />
+        <h2 class:list={['mt-16', heading2]} id="usage">Usage</h2>
+        <div class="readme mt-6" set:html={readmeSection('Usage')} />
+        <h2 class:list={['mt-16', heading2]} id="classes">Find a class</h2>
+        <ul class="mt-6 grid gap-x-8 gap-y-5 wide:grid-cols-2">
+            {
+                sections.map(([section, items]) => (
+                    <li>
+                        <h3 class="font-medium text-gray-900 dark:text-white">{section}</h3>
+                        <p class="text-sm/6">
+                            {items.map((page, index) => (
+                                <>
+                                    {index > 0 && ' · '}
+                                    <a href={urlOf(page)} class="hover:text-gray-950 hover:underline hover:decoration-sky-400 hover:underline-offset-4 dark:hover:text-white">{page.title}</a>
+                                </>
+                            ))}
+                        </p>
+                    </li>
+                ))
+            }
+        </ul>
+    </main>
+</Layout>

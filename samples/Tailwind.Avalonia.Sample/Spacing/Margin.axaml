@@ -8,54 +8,53 @@
         Section="Spacing"
         Title="Margin"
         Intro="Utilities for controlling an element&apos;s margin. Margin currently maps the numeric spacing scale, bracket arbitrary values, and negative variants onto Avalonia&apos;s Margin thickness, together with the logical side utilities."
-        Supported="m-&lt;number&gt; sets margin on all sides; mx-*/my-* target an axis, mt/mr/mb/ml-* target one physical side, and the logical ms/me-* (inline start/end) and mbs/mbe-* (block start/end) follow the flow direction. A leading minus sign, as in -mt-8, negates any of these, and bracket arbitrary values like m-[8px] take a direct value. Auto margins set the alignment: mx-auto centers an element that has a width, and ml-auto pushes it to the right. Custom properties are still out of scope. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
-        GapsBody="These Tailwind margin rows remain outside the current parser surface.">
+        Supported="A number is a step of 4px, in quarters: m-4 is 16px. A minus in front makes it negative, as in -mt-8.&#10;mx-auto centers an element that has a width, and ml-auto pushes it to the right.&#10;ms-* and me-* are the start and end side, which swap in a right-to-left layout.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="m-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="m-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;&lt;parsed value&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="m-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="m-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="m-[10%]" AxamlStyle="Margin: part of the width in the parent (also for one side or axis)" />
-            <docs:UtilityReferenceRow ClassName="mx-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;&lt;number&gt;,0,&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mx-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;&lt;parsed&gt;,0,&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="my-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,&lt;number&gt;,0,&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="my-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,&lt;parsed&gt;,0,&lt;parsed&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mt-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,&lt;number&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mt-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,&lt;parsed&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mr-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mr-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mb-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,0,&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mb-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,0,&lt;parsed&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="ml-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;&lt;number&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="ml-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="ms-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;&lt;number&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="ms-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="me-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,&lt;number&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="me-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="mbs-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,&lt;number&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mbs-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,&lt;parsed&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mbe-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,0,&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="mbe-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,0,&lt;parsed&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-m-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;-&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-m-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;-&lt;parsed value&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mx-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;-&lt;number&gt;,0,-&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mx-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;-&lt;parsed&gt;,0,-&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-my-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,-&lt;number&gt;,0,-&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-my-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,-&lt;parsed&gt;,0,-&lt;parsed&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mt-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,-&lt;number&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mt-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,-&lt;parsed&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mr-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,-&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mr-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,-&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mb-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,0,-&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mb-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,0,-&lt;parsed&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-ml-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;-&lt;number&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-ml-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;-&lt;parsed&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-ms-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;-&lt;number&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="-ms-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;-&lt;parsed&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="-me-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,-&lt;number&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="-me-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,-&lt;parsed&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="-mbs-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,-&lt;number&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mbs-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,-&lt;parsed&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mbe-&lt;number&gt;" AxamlStyle="&lt;Border Margin=&quot;0,0,0,-&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="-mbe-[&lt;value&gt;]" AxamlStyle="&lt;Border Margin=&quot;0,0,0,-&lt;parsed&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="mx-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;,0,&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mx-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="my-&lt;number&gt;" AxamlStyle="Margin=&quot;0,&lt;number&gt;,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="my-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,&lt;value&gt;,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="mt-&lt;number&gt;" AxamlStyle="Margin=&quot;0,&lt;number&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mt-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mr-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mr-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mb-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="mb-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="ml-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="ml-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="ms-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="ms-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="me-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,&lt;number&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="me-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,&lt;value&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="mbs-&lt;number&gt;" AxamlStyle="Margin=&quot;0,&lt;number&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mbs-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mbe-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="mbe-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="-m-&lt;number&gt;" AxamlStyle="Margin=&quot;-&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="-m-[&lt;value&gt;]" AxamlStyle="Margin=&quot;-&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mx-&lt;number&gt;" AxamlStyle="Margin=&quot;-&lt;number&gt;,0,-&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mx-[&lt;value&gt;]" AxamlStyle="Margin=&quot;-&lt;value&gt;,0,-&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-my-&lt;number&gt;" AxamlStyle="Margin=&quot;0,-&lt;number&gt;,0,-&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="-my-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,-&lt;value&gt;,0,-&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mt-&lt;number&gt;" AxamlStyle="Margin=&quot;0,-&lt;number&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mt-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,-&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mr-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,-&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mr-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,-&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mb-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,0,-&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mb-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,0,-&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="-ml-&lt;number&gt;" AxamlStyle="Margin=&quot;-&lt;number&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-ml-[&lt;value&gt;]" AxamlStyle="Margin=&quot;-&lt;value&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-ms-&lt;number&gt;" AxamlStyle="Margin=&quot;-&lt;number&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="-ms-[&lt;value&gt;]" AxamlStyle="Margin=&quot;-&lt;value&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="-me-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,-&lt;number&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="-me-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,-&lt;value&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="-mbs-&lt;number&gt;" AxamlStyle="Margin=&quot;0,-&lt;number&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mbs-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,-&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mbe-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,0,-&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="-mbe-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,0,-&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="m-auto / mx-auto / my-auto" AxamlStyle="Center (Stretch for mx-auto without a width); Margin: 0" />
             <docs:UtilityReferenceRow ClassName="ml-auto / mr-auto / mt-auto / mb-auto" AxamlStyle="alignment to the opposite side (also ms-, me-, mbs-, mbe-)" />
         </docs:DocsPage.Utilities>
@@ -67,13 +66,7 @@
             Heading="Basic example"
             Summary="Use m-&lt;number&gt; utilities like m-4 and m-8 to control the outer space on all sides of an element.">
             <docs:DocsExample>
-                <docs:MarginSpecimen
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Frame="w-[280px] h-[120px]"
-                    Box="bg-sky-500 m-8"
-                    OnColor="True"
-                    ShowCode="True" />
+                <docs:MarginSpecimen Box="m-8 rounded-lg bg-blue-500 min-w-14 h-14 px-4" />
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -81,373 +74,98 @@
             Heading="Adding margin to one side"
             Summary="Use mt-&lt;number&gt;, mr-&lt;number&gt;, mb-&lt;number&gt;, and ml-&lt;number&gt; utilities like mt-6 and mr-4 to control margin on one side of an element.">
             <docs:DocsExample>
-                <Border
-                    tw:Tw.Class="border-slate-800 max-w-[620px]"
-                    BorderThickness="1"
-                    HorizontalAlignment="Center">
-                    <Grid
-                        RowDefinitions="Auto, Auto, Auto"
-                        ColumnDefinitions="Auto, *, *, Auto">
-                        <Border
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Classes="docs-marginShell"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Top">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="bg-violet-500 mt-6 w-[68px] h-14"
-                                CornerRadius="12">
-                                <docs:DocsChip OnColor="True" Text="mt-6" />
-                            </Border>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.Column="0"
-                            Classes="docs-marginShell"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="bg-violet-500 ml-2 w-16 h-14"
-                                CornerRadius="12">
-                                <docs:DocsChip OnColor="True" Text="ml-2" />
-                            </Border>
-                        </Border>
-                        <Border
-                            Grid.Row="1"
-                            Grid.Column="3"
-                            Classes="docs-marginShell"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Bottom">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="bg-violet-500 mr-4 w-16 h-14"
-                                CornerRadius="12">
-                                <docs:DocsChip OnColor="True" Text="mr-4" />
-                            </Border>
-                        </Border>
-                        <Border
-                            Grid.Row="2"
-                            Grid.Column="2"
-                            Classes="docs-marginShell"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="bg-violet-500 mb-8 w-[68px] h-14"
-                                CornerRadius="12">
-                                <docs:DocsChip OnColor="True" Text="mb-8" />
-                            </Border>
-                        </Border>
-                    </Grid>
-                </Border>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:MarginSpecimen Box="mt-6 rounded-lg bg-purple-500 min-w-14 h-14 px-4" />
+                    <docs:MarginSpecimen Box="mr-4 rounded-lg bg-purple-500 min-w-14 h-14 px-4" />
+                    <docs:MarginSpecimen Box="mb-8 rounded-lg bg-purple-500 min-w-14 h-14 px-4" />
+                    <docs:MarginSpecimen Box="ml-2 rounded-lg bg-purple-500 min-w-14 h-14 px-4" />
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Adding horizontal and vertical margin"
-            Summary="Use mx-&lt;number&gt; and my-&lt;number&gt; utilities like mx-8 and my-8 to control axis-specific margin.">
+            Heading="Adding horizontal margin"
+            Summary="mx-&lt;number&gt; utilities like mx-4 and mx-8 set the left and right side together.">
             <docs:DocsExample>
-                <StackPanel
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Center"
-                    Spacing="24">
-                    <Border
-                        Classes="docs-marginShell">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-amber-500 mx-8"
-                            CornerRadius="12">
-                            <Border
-                                tw:Tw.Class="w-[72px] h-14">
-                                <docs:DocsChip OnColor="True" Text="mx-8" />
-                            </Border>
-                        </Border>
-                    </Border>
-                    <Border
-                        Classes="docs-marginShell">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-rose-500 my-8"
-                            CornerRadius="12">
-                            <Border
-                                tw:Tw.Class="w-[72px] h-14">
-                                <docs:DocsChip OnColor="True" Text="my-8" />
-                            </Border>
-                        </Border>
-                    </Border>
-                </StackPanel>
+                <docs:MarginSpecimen Box="mx-8 rounded-lg bg-indigo-500 min-w-14 h-14 px-4" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding vertical margin"
+            Summary="my-&lt;number&gt; utilities like my-4 and my-8 set the upper and lower side together.">
+            <docs:DocsExample>
+                <docs:MarginSpecimen Box="my-8 rounded-lg bg-pink-500 min-w-14 h-14 px-4" />
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using negative values"
-            Summary="Prefix a margin utility with a leading minus sign, like -mt-8, when you need elements to intentionally overlap.">
+            Summary="A minus sign in front, as in -mt-8, moves an element over the one before it.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-marginShell"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                    <StackPanel
+                <StackPanel HorizontalAlignment="Center">
+                    <docs:DocsHatch>
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-16 w-36 rounded-lg bg-sky-500/20" />
+                    </docs:DocsHatch>
+                    <docs:DocsTile
                         docs:DocsCode.Show="True"
-                        Spacing="0">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-sky-400 w-60 p-4"
-                            CornerRadius="12">
-                            <TextBlock
-                                Classes="docs-chip"
-                                HorizontalAlignment="Center"
-                                Text="base block" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-blue-500 -mt-8 w-[188px] p-4"
-                            CornerRadius="12"
-                            HorizontalAlignment="Center">
-                            <TextBlock
-                                Classes="docs-chip"
-                                HorizontalAlignment="Center"
-                                Text="-mt-8" />
-                        </Border>
-                    </StackPanel>
-                </Border>
+                        tw:Tw.Class="-mt-8 h-14 w-20 rounded-lg bg-sky-500"
+                        Text="-mt-8"
+                        HorizontalAlignment="Center" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using logical properties"
-            Summary="Use ms-&lt;number&gt;, me-&lt;number&gt;, mbs-&lt;number&gt;, and mbe-&lt;number&gt; utilities when margin should follow the current text direction or writing mode. With FlowDirection RightToLeft, ms-* is on the right of the screen and me-* on the left, as in CSS. ml-* and mr-* stay on the left and right.">
-            <StackPanel
-                Spacing="18">
-                <docs:DocsExample
-                    CodeLabel="Actual usage">
-                    <StackPanel
-                        Spacing="24">
-                        <StackPanel
-                            Spacing="16">
-                            <TextBlock
-                                Classes="docs-miniTitle"
-                                Text="Real RTL rendering" />
-                            <TextBlock
-                                Classes="docs-noteBody"
-                                Text="This preview shows the actual Avalonia result when FlowDirection changes. The start side moves to the right under RTL." />
-                            <docs:DirectionCompare>
-                                <docs:DirectionCompare.LeftToRight>
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Spacing="12">
-                                        <docs:DirectionRow Start="start -&gt;" End="&lt;- end">
-                                            <docs:MarginSpecimen
-                                                FlowDirection="LeftToRight"
-                                                Frame="h-20"
-                                                OnColor="True"
-                                                Box="bg-lime-500 ms-8"
-                                                ShowCode="True"
-                                                CodeAttributes="FlowDirection" />
-                                        </docs:DirectionRow>
-                                        <docs:DirectionRow Start="start -&gt;" End="&lt;- end">
-                                            <docs:MarginSpecimen
-                                                FlowDirection="LeftToRight"
-                                                Frame="h-20"
-                                                Box="bg-cyan-500 me-8"
-                                                ShowCode="True"
-                                                CodeAttributes="FlowDirection" />
-                                        </docs:DirectionRow>
-                                    </StackPanel>
-                                </docs:DirectionCompare.LeftToRight>
-                                <docs:DirectionCompare.RightToLeft>
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Spacing="12">
-                                        <docs:DirectionRow Start="end -&gt;" End="&lt;- start">
-                                            <docs:MarginSpecimen
-                                                FlowDirection="RightToLeft"
-                                                Frame="h-20"
-                                                OnColor="True"
-                                                Box="bg-lime-500 ms-8"
-                                                ShowCode="True"
-                                                CodeAttributes="FlowDirection" />
-                                        </docs:DirectionRow>
-                                        <docs:DirectionRow Start="end -&gt;" End="&lt;- start">
-                                            <docs:MarginSpecimen
-                                                FlowDirection="RightToLeft"
-                                                Frame="h-20"
-                                                Box="bg-cyan-500 me-8"
-                                                ShowCode="True"
-                                                CodeAttributes="FlowDirection" />
-                                        </docs:DirectionRow>
-                                    </StackPanel>
-                                </docs:DirectionCompare.RightToLeft>
-                            </docs:DirectionCompare>
-                        </StackPanel>
-                        <StackPanel
-                            Spacing="16">
-                            <TextBlock
-                                Classes="docs-miniTitle"
-                                Text="Block start and end" />
-                            <TextBlock
-                                Classes="docs-noteBody"
-                                Text="In the sample&apos;s horizontal writing mode, mbs-8 stays on top and mbe-8 stays on bottom in both LTR and RTL. FlowDirection changes inline start and end, but it does not remap the block axis here." />
-                            <docs:DirectionCompare>
-                                <docs:DirectionCompare.LeftToRight>
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Spacing="12">
-                                        <docs:DirectionRow Orientation="Vertical" Start="block start" End="block end">
-                                            <docs:MarginSpecimen
-                                                HorizontalAlignment="Center"
-                                                FlowDirection="LeftToRight"
-                                                Frame="w-32 h-20"
-                                                Box="bg-fuchsia-500 mbs-8"
-                                                ShowCode="True"
-                                                CodeAttributes="FlowDirection" />
-                                        </docs:DirectionRow>
-                                        <docs:DirectionRow Orientation="Vertical" Start="block start" End="block end">
-                                            <docs:MarginSpecimen
-                                                HorizontalAlignment="Center"
-                                                FlowDirection="LeftToRight"
-                                                Frame="w-32 h-20"
-                                                Box="bg-sky-500 mbe-8"
-                                                OnColor="True"
-                                                ShowCode="True"
-                                                CodeAttributes="FlowDirection" />
-                                        </docs:DirectionRow>
-                                    </StackPanel>
-                                </docs:DirectionCompare.LeftToRight>
-                                <docs:DirectionCompare.RightToLeft>
-                                    <StackPanel
-                                        Orientation="Vertical"
-                                        Spacing="12">
-                                        <docs:DirectionRow Orientation="Vertical" Start="block start" End="block end">
-                                            <docs:MarginSpecimen
-                                                HorizontalAlignment="Center"
-                                                FlowDirection="RightToLeft"
-                                                Frame="w-32 h-20"
-                                                Box="bg-fuchsia-500 mbs-8"
-                                                ShowCode="True"
-                                                CodeAttributes="FlowDirection" />
-                                        </docs:DirectionRow>
-                                        <docs:DirectionRow Orientation="Vertical" Start="block start" End="block end">
-                                            <docs:MarginSpecimen
-                                                HorizontalAlignment="Center"
-                                                FlowDirection="RightToLeft"
-                                                Frame="w-32 h-20"
-                                                Box="bg-sky-500 mbe-8"
-                                                OnColor="True"
-                                                ShowCode="True"
-                                                CodeAttributes="FlowDirection" />
-                                        </docs:DirectionRow>
-                                    </StackPanel>
-                                </docs:DirectionCompare.RightToLeft>
-                            </docs:DirectionCompare>
-                        </StackPanel>
-                    </StackPanel>
-                </docs:DocsExample>
-            </StackPanel>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Arbitrary margin values"
-            Summary="Use bracket syntax like m-[8px] for direct arbitrary values.">
-            <StackPanel
-                Spacing="18">
-                <docs:DocsNote
-                    Title="How arbitrary margins resolve">
-                    <StackPanel
-                        Spacing="8">
-                        <TextBlock
-                            Classes="docs-tableClass"
-                            Text="px · rem · em · % · unitless · negative prefix" />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Arbitrary margin values are parser-only and do not emit generated package keys." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="1rem is 16px, and 1em is the font size of the element. Unitless values are treated as px." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Current parser only supports bracket arbitrary syntax. m-(&lt;custom-property&gt;) and -m-(&lt;custom-property&gt;) remain unsupported." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Percentages are a part of the width the parent offers and follow it when it changes. As in CSS, that also goes for the top and bottom." />
-                    </StackPanel>
-                </docs:DocsNote>
+            Summary="ms-&lt;number&gt; and me-&lt;number&gt; set the side where a line starts and the one where it ends, so they swap with FlowDirection. ml-* and mr-* stay on the left and right.">
+            <StackPanel>
                 <docs:DocsExample>
-                    <StackPanel
-                        Spacing="12">
-                        <docs:MarginSpecimen
-                            HorizontalAlignment="Center"
-                            Frame="w-[280px] h-[120px]"
-                            Box="bg-sky-500 m-[8px]"
-                            OnColor="True"
-                            ShowCode="True" />
-                        <docs:MarginSpecimen
-                            HorizontalAlignment="Center"
-                            Frame="w-[280px] h-[120px]"
-                            Box="bg-sky-500 m-[10%]"
-                            OnColor="True"
-                            ShowCode="True" />
-                        <Border
-                            Classes="docs-marginShell"
-                            HorizontalAlignment="Center">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="bg-emerald-500 mx-[16px] my-[12px] w-[120px] h-14"
-                                CornerRadius="12">
-                                <docs:DocsChip OnColor="True" Text="mx/my" />
-                            </Border>
-                        </Border>
-                        <Border
-                            Classes="docs-marginShell"
-                            HorizontalAlignment="Center">
-                            <StackPanel
-                                Spacing="0">
-                                <Border
-                                    docs:DocsCode.Show="True"
-                                    tw:Tw.Class="bg-sky-400 w-60 p-4"
-                                    CornerRadius="12">
-                                    <TextBlock
-                                        Classes="docs-chip"
-                                        HorizontalAlignment="Center"
-                                        Text="base block" />
-                                </Border>
-                                <Border
-                                    docs:DocsCode.Show="True"
-                                    tw:Tw.Class="bg-orange-500 -m-[4px] w-[188px] p-4"
-                                    CornerRadius="12"
-                                    HorizontalAlignment="Center">
-                                    <TextBlock
-                                        Classes="docs-chip on-color"
-                                        HorizontalAlignment="Center"
-                                        Text="-m-[4px]" />
-                                </Border>
+                    <docs:DirectionCompare>
+                        <docs:DirectionCompare.LeftToRight>
+                            <StackPanel Spacing="32">
+                                <docs:MarginSpecimen Box="ms-8 rounded-lg bg-indigo-500 min-w-14 h-14 px-4" FlowDirection="LeftToRight" />
+                                <docs:MarginSpecimen Box="me-8 rounded-lg bg-indigo-500 min-w-14 h-14 px-4" FlowDirection="LeftToRight" />
                             </StackPanel>
-                        </Border>
-                    </StackPanel>
+                        </docs:DirectionCompare.LeftToRight>
+                        <docs:DirectionCompare.RightToLeft>
+                            <StackPanel Spacing="32">
+                                <docs:MarginSpecimen Box="ms-8 rounded-lg bg-indigo-500 min-w-14 h-14 px-4" FlowDirection="RightToLeft" />
+                                <docs:MarginSpecimen Box="me-8 rounded-lg bg-indigo-500 min-w-14 h-14 px-4" FlowDirection="RightToLeft" />
+                            </StackPanel>
+                        </docs:DirectionCompare.RightToLeft>
+                    </docs:DirectionCompare>
                 </docs:DocsExample>
+                <docs:DocsNote Body="mbs-&lt;number&gt; and mbe-&lt;number&gt; set the upper and lower side in both directions." />
             </StackPanel>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Centering and pushing with auto"
-            Summary="Each dark bar is a parent with one child.">
+            Summary="An auto margin takes all the space that is left: mx-auto puts an element in the middle, ml-auto at the right.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="8"
-                    Width="320"
-                    HorizontalAlignment="Left">
-                    <Border tw:Tw.Class="rounded-md bg-slate-700">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="mx-auto w-32 rounded-md p-2 bg-sky-600"><TextBlock tw:Tw.Class="text-white text-xs" Text="mx-auto" /></Border>
-                    </Border>
-                    <Border tw:Tw.Class="rounded-md bg-slate-700">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="ml-auto w-32 rounded-md p-2 bg-emerald-600"><TextBlock tw:Tw.Class="text-white text-xs" Text="ml-auto" /></Border>
-                    </Border>
-                    <Border tw:Tw.Class="rounded-md bg-slate-700">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="mr-auto w-32 rounded-md p-2 bg-amber-600"><TextBlock tw:Tw.Class="text-white text-xs" Text="mr-auto" /></Border>
-                    </Border>
+                <StackPanel Spacing="16">
+                    <docs:DocsHatch>
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="mx-auto h-14 w-24 rounded-lg bg-cyan-500" Text="mx-auto" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="ml-auto h-14 w-24 rounded-lg bg-cyan-500" Text="ml-auto" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="mr-auto h-14 w-24 rounded-lg bg-cyan-500" Text="mr-auto" />
+                    </docs:DocsHatch>
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take an exact size, such as m-[5px], or a part of the width of the parent, such as m-[10%].">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:MarginSpecimen Box="m-[5px] rounded-lg bg-violet-500 min-w-14 h-14 px-4" />
+                    <docs:MarginSpecimen Box="m-[10%] rounded-lg bg-violet-500 min-w-14 h-14 px-4" />
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

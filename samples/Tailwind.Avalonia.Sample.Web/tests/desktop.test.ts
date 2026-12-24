@@ -1,20 +1,20 @@
 import { expect } from '@playwright/test'
-import { colorAt, scrollTop, showExample, test } from './site'
+import { addresses, colorAt, scrollTop, showExample, test } from './site'
 
 test('text and code are there without Avalonia', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
     await page.goto('/backgrounds/gradients/')
 
     await expect(page).toHaveTitle('Gradients · Tailwind.Avalonia')
-    await expect(page.getByRole('heading', { name: 'Radial gradients' })).toBeVisible()
-    await expect(page.locator('.snippet').first()).toContainText('<Border tw:Tw.Class="bg-linear-to-r from-sky-500 to-indigo-600')
+    await expect(page.getByRole('heading', { name: 'Adding a radial gradient' })).toBeVisible()
+    await expect(page.locator('.code').first()).toContainText('<Border tw:Tw.Class="')
 })
 
 test('pages open without loading .NET again, also when going back', async ({ page }) => {
     await page.goto('/spacing/padding/')
     await showExample(page)
 
-    await page.getByRole('link', { name: 'Next Margin' }).click()
+    await page.getByRole('link', { name: 'Next: Margin' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Margin')
     await showExample(page, 6)
     await showExample(page)
@@ -28,15 +28,35 @@ test('pages open without loading .NET again, also when going back', async ({ pag
 test('links of the earlier site still work', async ({ page }) => {
     await page.goto('/#layout/flex-items')
     await expect(page).toHaveURL('/layout/flex-items/')
-    await page.goto('about:blank')
+})
+
+test('the first page has the steps of the README and a live example', async ({ page }) => {
     await page.goto('/')
-    await expect(page).toHaveURL('/spacing/padding/')
+    await expect(page.locator('#sidebar [aria-current]')).toHaveText('Getting started')
+    await expect(page.locator('.readme').first()).toContainText('dotnet add package Tailwind.Avalonia')
+    await expect(page.locator('header').getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//)
+    await showExample(page)
+
+    await page.locator('#classes ~ ul').getByRole('link', { name: 'Padding', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Padding')
+    await showExample(page)
+})
+
+test('the classes come first, then the examples', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 })
+    await page.goto('/layout/position/')
+    await expect(page.locator('main h2, main table')).toHaveText([/^\s*Class/, 'Examples', 'Good to know', 'Not available'])
+
+    const contents = page.getByRole('navigation', { name: 'On this page' })
+    await contents.getByRole('link', { name: 'Using logical properties' }).click()
+    await expect(page.getByRole('heading', { name: 'Using logical properties' })).toBeInViewport()
+    await expect(contents.locator('[aria-current]')).toHaveText('Using logical properties')
 })
 
 test('the wheel over an example scrolls the page, but first what can scroll in the example', async ({ page }) => {
     await page.goto('/layout/overflow/')
-    const box = (await (await showExample(page, 1)).boundingBox())!
-    await page.mouse.move(box.x + 80, box.y + 60)
+    const box = (await (await showExample(page, 2)).boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     const start = await scrollTop(page)
 
     await page.mouse.wheel(0, 40)
@@ -55,15 +75,15 @@ test('the theme reaches the examples and stays', async ({ page }) => {
     await page.goto('/backgrounds/gradients/')
     const corner = async () => {
         const box = (await (await showExample(page)).boundingBox())!
-        return colorAt(page, box.x + box.width - 40, box.y + 40)
+        return colorAt(page, box.x + 40, box.y + 10)
     }
     expect(await corner()).toEqual([255, 255, 255])
 
     await page.locator('#theme [value="dark"]').check({ force: true })
-    await expect.poll(corner).toEqual([2, 6, 24])
+    await expect.poll(corner).toEqual([16, 20, 30])
 
     await page.reload()
-    await expect.poll(corner).toEqual([2, 6, 24])
+    await expect.poll(corner).toEqual([16, 20, 30])
     await page.getByRole('link', { name: 'Margin', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Margin')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -74,19 +94,23 @@ test('the theme reaches the examples and stays', async ({ page }) => {
 
 test('the search finds pages and classes', async ({ page }) => {
     await page.goto('/spacing/padding/')
-    const visible = page.locator('#sidebar [data-address]:visible')
+    const visible = page.locator('#search-results [data-address]:visible')
     const box = (await (await showExample(page)).boundingBox())!
     await page.mouse.click(box.x + 20, box.y + 20)
     await page.keyboard.press('Control+k')
 
     await page.keyboard.type('p-4')
-    await expect(visible).toHaveText(['Padding'])
+    await expect(visible).toHaveText([/^\s*Padding/])
     await page.keyboard.press('Escape')
-    await expect(visible).toHaveCount(77)
-    await page.keyboard.type('nothing like this')
+    await expect(visible).toHaveCount(0)
+    await page.getByRole('button', { name: 'Search' }).click()
+    await expect(visible).toHaveCount(addresses.length)
+    await page.keyboard.type('nonsense')
     await expect(page.getByText('No matching pages')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await page.keyboard.type('flex it')
+    await page.locator('#search').fill('text color')
+    await expect(visible.filter({ hasText: 'Colors' })).toBeVisible()
+    await expect(visible.filter({ hasText: 'Aspect ratio' })).toHaveCount(0)
+    await page.locator('#search').fill('flex it')
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL('/layout/flex-items/')
 })
@@ -99,29 +123,35 @@ test('md: in an example follows the window', async ({ page }) => {
         await page.waitForTimeout(500)
         return stage.evaluate(element => element.clientHeight)
     }
-    const [wide, middle, narrow] = [await height(1300), await height(1000), await height(700)]
+    const [wide, narrow] = [await height(1000), await height(500)]
 
-    expect(wide).toBeGreaterThan(middle)
-    expect(middle).toBeGreaterThan(narrow)
+    // The picture is next to the text in a wide window and above it in a narrow one.
+    expect(narrow).toBeGreaterThan(wide + 100)
 })
 
 test('code can be copied', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/spacing/padding/')
-    const snippet = page.locator('.snippet').first()
-    const code = await snippet.locator('code').textContent()
-    await snippet.getByRole('button', { name: 'Copy' }).click()
+    const example = page.locator('.code').first()
+    const code = await example.locator('code').textContent()
+    await example.hover()
+    await example.getByRole('button', { name: 'Copy' }).click()
 
-    await expect(snippet.getByRole('button', { name: 'Copied' })).toBeVisible()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code)
+    await expect(example.getByRole('button', { name: 'Copied' })).toBeVisible()
+    // Windows keeps text with its own line ends in the clipboard.
+    expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')).toBe(code)
 })
 
 test('the class table opens and closes', async ({ page }) => {
     await page.goto('/backgrounds/gradients/')
     const row = page.getByRole('cell', { name: 'bg-none', exact: true })
-    await expect(row).toBeHidden()
-    await page.getByRole('button', { name: 'Show all 25 classes' }).click()
-    await expect(row).toBeVisible()
-    await page.getByRole('button', { name: 'Show fewer' }).click()
-    await expect(row).toBeHidden()
+    const bottom = async () => {
+        const [cell, table] = [(await row.boundingBox())!, (await page.locator('.utilities').boundingBox())!]
+        return table.y + table.height - cell.y - cell.height
+    }
+    expect(await bottom()).toBeLessThan(0)
+    await page.getByRole('button', { name: 'Show more' }).click()
+    expect(await bottom()).toBeGreaterThan(0)
+    await page.getByRole('button', { name: 'Show less' }).click()
+    expect(await bottom()).toBeLessThan(0)
 })

@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Vertical align"
         Intro="Utilities for controlling where an inline sits in its line of text. They map to the BaselineAlignment property of Avalonia&#x27;s inlines."
-        Supported="Put the class on a Run or an InlineUIContainer inside a TextBlock. A TextBlock or another control ignores it with a warning; use self-* to align a control in its parent. A Span, Bold or Italic accepts the class, but Avalonia does not pass it on to the text inside, so nothing moves. Avalonia only knows the top, middle and bottom of the line: align-super equals align-top, align-sub equals align-bottom, and align-middle uses the middle of the line instead of the middle of the lowercase letters. The alignment shows when the inline is smaller than its line.">
+        Supported="Put the class on a Run or an InlineUIContainer inside a TextBlock. To align a control in its parent, use self-*.&#10;Avalonia knows the top, middle and bottom of a line, so align-super equals align-top and align-sub equals align-bottom.&#10;On a Span, Bold or Italic the class changes nothing.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="align-baseline" AxamlStyle="BaselineAlignment: Baseline" />
             <docs:UtilityReferenceRow ClassName="align-top" AxamlStyle="BaselineAlignment: Superscript" />
@@ -24,58 +24,131 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Position in the line"
-            Summary="Each small Run below sits at a different height of the same large line.">
+            Heading="Aligning to baseline"
+            Summary="align-baseline puts the text on the baseline of its line.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset">
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="FontSize"
-                        FontSize="48">
-                        <Run docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ag" />
-                        <Run
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="text-sm text-sky-500 align-top"
-                            Text="top" />
-                        <Run
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="text-sm text-sky-500 align-middle"
-                            Text="middle" />
-                        <Run
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="text-sm text-sky-500 align-baseline"
-                            Text="baseline" />
-                        <Run
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="text-sm text-sky-500 align-bottom"
-                            Text="bottom" />
-                    </TextBlock>
-                </Border>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="FontSize"
+                    HorizontalAlignment="Center"
+                    FontSize="36"
+                    tw:Tw.Class="text-gray-900 dark:text-white"><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ferry " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="align-baseline text-sm font-semibold text-pink-500"
+    Text="align-baseline" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" yes" /></TextBlock>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Aligning to top"
+            Summary="align-top puts the text at the top of the line.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="FontSize"
+                    HorizontalAlignment="Center"
+                    FontSize="36"
+                    tw:Tw.Class="text-gray-900 dark:text-white"><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ferry " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="align-top text-sm font-semibold text-pink-500"
+    Text="align-top" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" yes" /></TextBlock>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Aligning to middle"
+            Summary="align-middle puts the text in the middle of the line.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="FontSize"
+                    HorizontalAlignment="Center"
+                    FontSize="36"
+                    tw:Tw.Class="text-gray-900 dark:text-white"><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ferry " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="align-middle text-sm font-semibold text-pink-500"
+    Text="align-middle" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" yes" /></TextBlock>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Aligning to bottom"
+            Summary="align-bottom puts the text at the bottom of the line.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="FontSize"
+                    HorizontalAlignment="Center"
+                    FontSize="36"
+                    tw:Tw.Class="text-gray-900 dark:text-white"><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ferry " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="align-bottom text-sm font-semibold text-pink-500"
+    Text="align-bottom" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" yes" /></TextBlock>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Aligning to parent top"
+            Summary="align-text-top puts the text at the top of the letters around it.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="FontSize"
+                    HorizontalAlignment="Center"
+                    FontSize="36"
+                    tw:Tw.Class="text-gray-900 dark:text-white"><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ferry " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="align-text-top text-sm font-semibold text-pink-500"
+    Text="align-text-top" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" yes" /></TextBlock>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Aligning to parent bottom"
+            Summary="align-text-bottom puts the text at the bottom of the letters around it.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="FontSize"
+                    HorizontalAlignment="Center"
+                    FontSize="36"
+                    tw:Tw.Class="text-gray-900 dark:text-white"><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ferry " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="align-text-bottom text-sm font-semibold text-pink-500"
+    Text="align-text-bottom" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" yes" /></TextBlock>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Subscript and superscript"
-            Summary="Combine align-sub or align-super with a smaller text size.">
+            Summary="align-sub and align-super with a smaller size lower or raise the text.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset">
-                    <TextBlock
-                        FontSize="24"><Run Text="H" /><Run
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="text-xs align-sub"
-                            Text="2" /><Run Text="O and E = mc" /><Run
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="text-xs align-super"
-                            Text="2" /></TextBlock>
-                </Border>
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="24"
+                    tw:Tw.Class="text-gray-900 dark:text-white"><Run
+                    Text="H" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="align-sub text-xs" Text="2" /><Run
+                    Text="O and E = mc" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="align-super text-xs" Text="2" /></TextBlock>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

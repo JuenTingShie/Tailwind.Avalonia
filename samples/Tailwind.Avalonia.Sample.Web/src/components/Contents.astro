@@ -1,0 +1,28 @@
+---
+interface Props {
+    entries: { id: string; text: string; level: number }[]
+}
+
+const { entries } = Astro.props
+---
+
+<nav aria-label="On this page" class="contents-list sticky top-14 max-h-[calc(100dvh-3.5rem)] self-start overflow-y-auto py-10 pr-6 pl-4 text-sm/6 max-toc:hidden">
+    <h2 class="mono-label text-gray-500 dark:text-gray-400">On this page</h2>
+    <ul class="mt-3 space-y-2 border-l border-gray-950/10 dark:border-white/10">
+        {
+            entries.map(({ id, text, level }) => (
+                <li>
+                    <a
+                        href={`#${id}`}
+                        class:list={[
+                            '-ml-px block border-l border-transparent text-gray-600 hover:border-gray-950/25 hover:text-gray-950 aria-[current]:border-gray-950 aria-[current]:font-semibold aria-[current]:text-gray-950 dark:text-gray-300 dark:hover:border-white/25 dark:hover:text-white dark:aria-[current]:border-white dark:aria-[current]:text-white',
+                            level === 2 ? 'pl-4' : 'pl-7.5',
+                        ]}
+                    >
+                        {text}
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</nav>

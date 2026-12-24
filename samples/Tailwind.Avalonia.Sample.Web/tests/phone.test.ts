@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { scrollTop, showExample, test } from './site'
+import { colorAt, scrollTop, showExample, test } from './site'
 
 test('draws in the full resolution of the screen', async ({ page }) => {
     await page.goto('/backgrounds/gradients/')
@@ -42,4 +42,26 @@ test('the menu opens, and closes for a page, also the open one', async ({ page }
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
         await expect(sidebar).toBeHidden()
     }
+})
+
+test('long code scrolls in its box and not with the page', async ({ page }) => {
+    await page.goto('/examples/form/')
+    const code = page.locator('.code pre').first()
+
+    expect(await code.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true)
+    expect(await code.evaluate(element => getComputedStyle(element).whiteSpace)).toBe('pre')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('a tap shows hover: until the next one', async ({ page }) => {
+    await page.goto('/effects/transitions/')
+    const box = (await (await showExample(page)).boundingBox())!
+    // Left of the text of the button.
+    const [x, y] = [box.x + box.width / 2 - 54, box.y + box.height / 2]
+    const before = await colorAt(page, x, y)
+
+    await page.touchscreen.tap(x, y)
+    await expect.poll(() => colorAt(page, x, y)).toEqual([97, 95, 255])
+    await page.getByRole('heading', { level: 3 }).first().tap()
+    await expect.poll(() => colorAt(page, x, y)).toEqual(before)
 })

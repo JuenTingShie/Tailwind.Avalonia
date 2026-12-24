@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Font stretch"
         Intro="Utilities for the width of the typeface. font-stretch-* map to the FontStretch property."
-        Supported="font-stretch-ultra-condensed through font-stretch-ultra-expanded set FontStretch, and so does the percentage of each of these widths. Any other percentage takes the next named width. A variable font with a width axis, such as Bahnschrift on Windows, shows the exact percentage; FontVariations in AXAML win over it. Fonts without condensed or expanded faces render at normal width.">
+        Supported="Use a name such as font-stretch-condensed or a percentage.&#10;A variable font, such as Bahnschrift on Windows, shows the exact percentage. A font without narrow or wide letters does not change.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="font-stretch-ultra-condensed" AxamlStyle="FontStretch: UltraCondensed" />
             <docs:UtilityReferenceRow ClassName="font-stretch-extra-condensed" AxamlStyle="FontStretch: ExtraCondensed" />
@@ -36,14 +36,67 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Font stretch"
-            Summary="These lines use Archivo, which this sample ships in a condensed, a normal and an expanded width at the normal weight. The font of the other pages, Inter, has one width only.">
+            Heading="Basic example"
+            Summary="Use utilities like font-stretch-condensed and font-stretch-expanded to choose a width of the font. These lines use Archivo, which this sample ships in three widths. Inter has one width only.">
             <docs:DocsExample>
-                <StackPanel Spacing="8" TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-condensed" Text="font-stretch-condensed" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-normal" Text="font-stretch-normal" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-expanded" Text="font-stretch-expanded" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-stretch-75%" Text="font-stretch-75%" />
+                <StackPanel Spacing="32" TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-condensed" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-condensed text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-normal" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-normal text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-expanded" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-expanded text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using percentages"
+            Summary="font-stretch-&lt;percentage&gt; takes a width in numbers. The font picks its nearest face.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32" TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-75%" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-75% text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-100%" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-100% text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-125%" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-125% text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

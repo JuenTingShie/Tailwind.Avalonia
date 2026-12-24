@@ -14,20 +14,21 @@ public class SamplePageLayoutTests
 {
     [Theory]
     [MemberData(nameof(SamplePageTests.Pages), MemberType = typeof(SamplePageTests))]
-    public void Examples_Come_Before_The_Reference(string section, string page)
+    public void Reference_Comes_First_And_Notes_Last(string section, string page)
     {
         SampleHeadless.Run(() =>
         {
             var view = SamplePageTests.OpenShared(section, page).View;
             var firstExample = view.GetVisualDescendants().OfType<DocsSection>().Min(example => Top(example, view));
             var lastExample = view.GetVisualDescendants().OfType<DocsSection>().Max(example => Top(example, view));
-            var reference = view.GetVisualDescendants().OfType<Control>()
-                .Where(control => control is DocsUtilityTable || (control is DocsNote && control.FindAncestorOfType<DocsSection>() is null))
+            var table = view.GetVisualDescendants().OfType<DocsUtilityTable>().SingleOrDefault();
+            var notes = view.GetVisualDescendants().OfType<Control>()
+                .Where(control => control is DocsNote && control.FindAncestorOfType<DocsSection>() is null)
                 .Select(control => Top(control, view))
                 .ToList();
 
-            Assert.All(reference, top => Assert.True(top > lastExample));
-            Assert.True(firstExample < 900, $"the first example starts at {firstExample:0}");
+            Assert.True(table is null || Top(table, view) < firstExample);
+            Assert.All(notes, top => Assert.True(top > lastExample));
         });
     }
 
