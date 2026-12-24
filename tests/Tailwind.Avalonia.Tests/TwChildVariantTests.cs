@@ -1,6 +1,8 @@
 using Avalonia;
+using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Logging;
+using Avalonia.LogicalTree;
 
 namespace Tailwind.Avalonia.Tests;
 
@@ -177,5 +179,150 @@ public class TwChildVariantTests
         var panel = With<StackPanel>("[&_Border]:w-2 *:w-3 **:w-5");
         panel.Children.Add(child);
         Assert.Equal(expected, child.Width);
+    }
+
+    [Fact]
+    public void Elements_That_Move_Keep_Only_What_Fits_Their_New_Place()
+    {
+        var grandchild = new Border();
+        var child = new Border { Child = grandchild };
+        var other = new Border();
+        var panel = With<StackPanel>("*:w-2 **:h-2");
+        panel.Children.AddRange([child, other]);
+
+        child.Child = null;
+        other.Child = grandchild;
+        Assert.Equal((double.NaN, 8), (grandchild.Width, grandchild.Height));
+
+        other.Child = null;
+        panel.Children.Insert(0, grandchild);
+        Assert.Equal((8, 8), (grandchild.Width, grandchild.Height));
+
+        panel.Children.Move(0, 2);
+        Assert.All([child, other, grandchild], element => Assert.Equal((8, 8), (element.Width, element.Height)));
+
+        var replacement = new Border();
+        panel.Children[0] = replacement;
+        Assert.Equal((8, 8), (replacement.Width, replacement.Height));
+        Assert.Equal((double.NaN, double.NaN), (child.Width, child.Height));
+
+        panel.Children.Clear();
+        Assert.All([replacement, other, grandchild], element => Assert.Equal((double.NaN, double.NaN), (element.Width, element.Height)));
+    }
+
+    [Fact]
+    public void Removed_Elements_Are_No_Longer_Followed()
+    {
+        var inner = new StackPanel();
+        var child = new Border { Child = inner };
+        var panel = With<StackPanel>("**:w-2 has-[Button]:h-2");
+        panel.Children.Add(child);
+        panel.Children.Remove(child);
+
+        var late = new Button();
+        inner.Children.Add(late);
+        Assert.Equal((double.NaN, double.NaN), (inner.Width, late.Width));
+        Assert.Equal(double.NaN, panel.Height);
+
+        panel.Children.Add(child);
+        Assert.Equal((8, 8), (inner.Width, late.Width));
+        Assert.Equal(8, panel.Height);
+    }
+
+    [Fact]
+    public void Text_That_Replaces_An_Element_Is_Not_A_Child()
+    {
+        var child = new Border();
+        var button = new Button { Content = child };
+        var panel = With<StackPanel>("**:w-2");
+        panel.Children.Add(button);
+        Assert.Equal(8, child.Width);
+        button.Content = "Text";
+        Assert.Equal(double.NaN, child.Width);
+        button.Content = child;
+        Assert.Equal(8, child.Width);
+    }
+
+    // A control can list an element that also has another parent.
+    [Fact]
+    public void An_Element_Listed_Twice_Stays_Until_It_Is_Gone_From_Both()
+    {
+        var shown = new Button();
+        var item = new Border { Child = shown };
+        var panel = With<ShowingPanel>("*:w-1 **:w-2 has-[Button]:h-2");
+        panel.Children.Add(item);
+
+        panel.Show(shown);
+        Assert.Equal((8, 8), (shown.Width, panel.Height));
+        panel.Hide(shown);
+        Assert.Equal((8, 8), (shown.Width, panel.Height));
+        item.Child = null;
+        Assert.Equal((double.NaN, double.NaN), (shown.Width, panel.Height));
+    }
+
+    [Theory]
+    [InlineData("*:w-2")]
+    [InlineData("**:w-2")]
+    [InlineData("has-checked:w-2")]
+    [InlineData("has-[CheckBox]:w-2")]
+    [InlineData("has-[>CheckBox]:w-2")]
+    public void Adding_And_Removing_Leaves_The_Other_Children_Alone(string classes)
+    {
+        var first = new CountingBorder();
+        var nested = new CountingBorder();
+        first.Child = nested;
+        var panel = With<StackPanel>(classes);
+        panel.Children.Add(first);
+        var before = (first.Reads, nested.Reads);
+
+        for (var i = 0; i < 10; i++)
+        {
+            panel.Children.Add(new Border { Child = new Border() });
+        }
+
+        Assert.Equal(before, (first.Reads, nested.Reads));
+
+        panel.Children.RemoveAt(5);
+        panel.Children.Move(3, 1);
+
+        // Whether one of the others still fits has to be asked again, but not where they are.
+        Assert.Equal(before.Item1.Children, first.Reads.Children);
+        Assert.Equal(before.Item2.Children, nested.Reads.Children);
+    }
+
+    private sealed class ShowingPanel : Panel
+    {
+        public void Show(Control control) => LogicalChildren.Add(control);
+
+        public void Hide(Control control) => LogicalChildren.Remove(control);
+    }
+
+    /// <summary>
+    /// Counts how often something looks at the children and the type of the element.
+    /// </summary>
+    private sealed class CountingBorder : Border, ILogical
+    {
+        private int _children;
+        private int _types;
+
+        public (int Children, int Types) Reads => (_children, _types);
+
+        protected override Type StyleKeyOverride
+        {
+            get
+            {
+                _types++;
+                return typeof(Border);
+            }
+        }
+
+        IAvaloniaReadOnlyList<ILogical> ILogical.LogicalChildren
+        {
+            get
+            {
+                _children++;
+                return LogicalChildren;
+            }
+        }
     }
 }
