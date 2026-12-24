@@ -162,4 +162,67 @@ public class TwGroupAndPeerPlatformTests
         }
         );
     });
+
+    [Theory]
+    [InlineData("Remove")]
+    [InlineData("RemoveAt")]
+    [InlineData("Clear")]
+    public void Peer_Can_Be_Removed_And_Added_Back(string how) => ShowNew(() =>
+    {
+        var box = With<CheckBox>("peer");
+        var details = With<Border>("w-1 peer-checked:w-2");
+        var panel = new StackPanel { Children = { box, details } };
+        return (panel, _ =>
+        {
+            box.IsChecked = true;
+            Assert.Equal(8, details.Width);
+
+            switch (how)
+            {
+                case "Remove":
+                    panel.Children.Remove(details);
+                    break;
+                case "RemoveAt":
+                    panel.Children.RemoveAt(1);
+                    break;
+                default:
+                    panel.Children.Clear();
+                    panel.Children.Add(box);
+                    break;
+            }
+
+            Assert.Equal(4, details.Width);
+            panel.Children.Add(details);
+            Assert.Equal(8, details.Width);
+            box.IsChecked = false;
+            Assert.Equal(4, details.Width);
+        }
+        );
+    });
+
+    [Theory]
+    [InlineData("", "w-1 group-hover:h-2 last-of-type:w-2")]
+    [InlineData("group", "w-1 group-last-of-type:w-2")]
+    public void Element_With_A_Place_In_Its_Type_Can_Be_Removed(string classes, string childClasses) => ShowNew(() =>
+    {
+        // The second case looks at the place of the parent, which is the one that is removed.
+        var target = With<Border>(childClasses);
+        var removed = classes.Length == 0 ? target : With<Border>(classes);
+
+        if (removed != target)
+        {
+            removed.Child = target;
+        }
+
+        var panel = new StackPanel { Children = { new Border(), removed } };
+        return (panel, _ =>
+        {
+            Assert.Equal(8, target.Width);
+            panel.Children.Remove(removed);
+            Assert.Equal(4, target.Width);
+            panel.Children.Add(removed);
+            Assert.Equal(8, target.Width);
+        }
+        );
+    });
 }
