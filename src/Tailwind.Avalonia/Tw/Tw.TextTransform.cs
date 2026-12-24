@@ -1,10 +1,13 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Data;
 using Avalonia.Logging;
+using Avalonia.LogicalTree;
+using Avalonia.Media.TextFormatting;
 
 namespace Tailwind.Avalonia;
 
@@ -19,8 +22,8 @@ public partial class Tw
     private static readonly AttachedProperty<TextCase> TextCaseProperty =
         AvaloniaProperty.RegisterAttached<Tw, StyledElement, TextCase>(TextCaseName, inherits: true);
 
-    private static readonly AttachedProperty<CasedText?> CasedTextProperty =
-        AvaloniaProperty.RegisterAttached<Tw, StyledElement, CasedText?>("CasedText");
+    private static readonly AttachedProperty<CasedTextBlock?> CasedTextBlockProperty =
+        AvaloniaProperty.RegisterAttached<Tw, TextBlock, CasedTextBlock?>("CasedTextBlock");
 
     /// <summary>
     /// How the letters of a text are shown.
@@ -36,10 +39,17 @@ public partial class Tw
     private static void RegisterTextCaseHandlers()
     {
         TextCaseProperty.Changed.AddClassHandler<Control>(StopTextCaseAtFormControl);
-        TextCaseProperty.Changed.AddClassHandler<TextBlock>((text, _) => ApplyTextCase(text, TextBlock.TextProperty));
-        TextCaseProperty.Changed.AddClassHandler<Run>((run, _) => ApplyTextCaseToRun(run));
-        TextBlock.TextProperty.Changed.AddClassHandler<TextBlock>((text, _) => ApplyTextCase(text, TextBlock.TextProperty));
-        Run.TextProperty.Changed.AddClassHandler<Run>((run, _) => ApplyTextCaseToRun(run));
+        TextCaseProperty.Changed.AddClassHandler<TextBlock>((text, _) => ShowTextCase(text));
+        TextCaseProperty.Changed.AddClassHandler<Inline>((inline, _) => ShowTextCaseAround(inline));
+
+        // A Run can have its class before it is in a TextBlock.
+        StyledElement.ParentProperty.Changed.AddClassHandler<Inline>((inline, _) =>
+        {
+            if (FlattenInlines([inline]).Any(static part => part.GetValue(TextCaseProperty) != TextCase.Normal))
+            {
+                ShowTextCaseAround(inline);
+            }
+        });
     }
 
     /// <summary>
@@ -57,51 +67,39 @@ public partial class Tw
         }
     }
 
-    /// <summary>
-    /// Replaces the text with the one to show, and puts the application's text back when no class asks for it anymore.
-    /// </summary>
-    /// <remarks>
-    /// The new text is written with SetCurrentValue, which keeps a binding or style on the property alive: the next value
-    /// from there arrives here as a change again.
-    /// </remarks>
-    private static void ApplyTextCase(StyledElement element, StyledProperty<string?> property)
+    private static void ShowTextCaseAround(Inline inline)
     {
-        var textCase = element.GetValue(TextCaseProperty);
-        var state = element.GetValue(CasedTextProperty);
-
-        if (state is null)
+        if (inline.FindLogicalAncestorOfType<TextBlock>() is { } text)
         {
-            if (textCase == TextCase.Normal || string.IsNullOrEmpty(element.GetValue(property)))
+            ShowTextCase(text);
+        }
+    }
+
+    private static void ShowTextCase(TextBlock text)
+    {
+        if (text.GetValue(CasedTextBlockProperty) is not { } cased)
+        {
+            if (!HasTextCase(text))
             {
                 return;
             }
 
-            state = new CasedText();
-            element.SetValue(CasedTextProperty, state);
+            cased = new CasedTextBlock(text);
+            text.SetValue(CasedTextBlockProperty, cased);
         }
 
-        state.Update(element, property, textCase);
+        cased.Update();
     }
+
+    private static bool HasTextCase(TextBlock text) => text.Inlines is { Count: > 0 } inlines
+        ? FlattenInlines(inlines).Any(static inline => inline.GetValue(TextCaseProperty) != TextCase.Normal)
+        : text.GetValue(TextCaseProperty) != TextCase.Normal;
 
     /// <summary>
-    /// Leaves a Run with a binding alone. Its Text binds in both directions unless told otherwise, so the changed text would
-    /// be written into the data of the application.
+    /// Lists inlines with those inside them, in the order of the text.
     /// </summary>
-    private static void ApplyTextCaseToRun(Run run)
-    {
-        if (BindingOperations.GetBindingExpressionBase(run, Run.TextProperty) is null)
-        {
-            ApplyTextCase(run, Run.TextProperty);
-            return;
-        }
-
-        if (run.GetValue(TextCaseProperty) != TextCase.Normal)
-        {
-            Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
-                run,
-                "Tw.Class does not change the case of a Run whose Text has a binding.");
-        }
-    }
+    private static IEnumerable<Inline> FlattenInlines(IEnumerable<Inline> inlines) =>
+        inlines.SelectMany(static inline => inline is Span span ? FlattenInlines(span.Inlines).Prepend(inline) : [inline]);
 
     private static string ChangeCase(string text, TextCase textCase) => textCase switch
     {
@@ -142,46 +140,183 @@ public partial class Tw
         UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark;
 
     /// <summary>
-    /// The text of an element as the application wrote it, while the element shows it in another case.
+    /// Members that TextBlock has for the controls derived from it. Nothing public changes what it shows but not its Text.
     /// </summary>
-    private sealed class CasedText
+    private static class TextBlockMembers
     {
-        private string? _source;
-        private string? _shown;
-        private bool _isChanged;
-        private bool _isWriting;
+        [UnsafeAccessor(UnsafeAccessorKind.Method)]
+        public static extern TextLayout CreateTextLayout(TextBlock text, string? content);
 
-        public void Update(StyledElement element, StyledProperty<string?> property, TextCase textCase)
+        [UnsafeAccessor(UnsafeAccessorKind.Method)]
+        public static extern void InvalidateTextLayout(TextBlock text);
+
+        /// <summary>
+        /// The space that the text has to fit in.
+        /// </summary>
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_constraint")]
+        public static extern ref Size Constraint(TextBlock text);
+
+        /// <summary>
+        /// What the inlines consist of, or null until a layout needs it.
+        /// </summary>
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_textRuns")]
+        public static extern ref IReadOnlyList<TextRun>? TextRuns(TextBlock text);
+    }
+
+    /// <summary>
+    /// Shows the text of a TextBlock in another case. Its Text and that of its runs stay as they are.
+    /// </summary>
+    /// <remarks>
+    /// A TextBlock keeps the glyphs of its text until the text or the font changes. This puts the glyphs of the changed text
+    /// there first, every time the TextBlock has dropped them, and the TextBlock then measures and draws those.
+    /// </remarks>
+    private sealed class CasedTextBlock
+    {
+        /// <summary>
+        /// The properties of a TextBlock or Inline with which the glyphs change, or how many lines have some.
+        /// </summary>
+        private static readonly HashSet<string> GlyphProperties = new(StringComparer.Ordinal)
         {
-            if (_isWriting)
+            nameof(TextBlock.Text), nameof(TextBlock.Inlines), nameof(TextBlock.FontFamily), nameof(TextBlock.FontSize),
+            nameof(TextBlock.FontStyle), nameof(TextBlock.FontWeight), nameof(TextBlock.FontStretch),
+            nameof(TextBlock.FontVariations), nameof(TextBlock.FontFeatures), nameof(TextBlock.LetterSpacing),
+            nameof(TextBlock.Foreground), nameof(TextBlock.TextDecorations), nameof(TextBlock.FlowDirection),
+            nameof(TextBlock.MaxLines), nameof(Inline.Background), nameof(Inline.BaselineAlignment),
+            nameof(SelectableTextBlock.SelectionStart), nameof(SelectableTextBlock.SelectionEnd),
+            nameof(SelectableTextBlock.SelectionForegroundBrush),
+        };
+
+        private readonly TextBlock _text;
+        private readonly List<Inline> _inlines = [];
+        private readonly List<InlineCollection> _collections = [];
+        private bool _isReported;
+
+        public CasedTextBlock(TextBlock text)
+        {
+            _text = text;
+            text.PropertyChanged += OnPropertyChanged;
+        }
+
+        public void Update()
+        {
+            var isNeeded = HasTextCase(_text);
+            StopWatchingInlines();
+
+            if (isNeeded)
             {
-                return;
+                WatchInlines(_text.Inlines);
             }
-
-            var current = element.GetValue(property);
-
-            if (!_isChanged || current != _shown)
+            else
             {
-                _source = current;
+                _text.PropertyChanged -= OnPropertyChanged;
+                _text.ClearValue(CasedTextBlockProperty);
             }
-
-            _isChanged = textCase != TextCase.Normal && !string.IsNullOrEmpty(_source);
-            _shown = _isChanged ? ChangeCase(_source!, textCase) : _source;
-
-            if (_shown == current)
-            {
-                return;
-            }
-
-            _isWriting = true;
 
             try
             {
-                element.SetCurrentValue(property, _shown);
+                TextBlockMembers.InvalidateTextLayout(_text);
+
+                if (isNeeded)
+                {
+                    PrepareGlyphs();
+                }
+            }
+            catch (MissingMemberException exception)
+            {
+                Report($"this version of Avalonia has no {exception.Message}");
+            }
+        }
+
+        private void PrepareGlyphs()
+        {
+            ref var constraint = ref TextBlockMembers.Constraint(_text);
+            var actual = constraint;
+
+            // Without a limit there are glyphs for every line, also for those that only fit when the control grows.
+            constraint = Size.Infinity;
+
+            try
+            {
+                if (_text.Inlines is { Count: > 0 } inlines)
+                {
+                    TextBlockMembers.CreateTextLayout(_text, null).Dispose();
+                    var runs = ChangeCaseOf(TextBlockMembers.TextRuns(_text) ?? [], inlines);
+                    TextBlockMembers.InvalidateTextLayout(_text);
+                    TextBlockMembers.TextRuns(_text) = runs;
+                }
+                else if (_text is SelectableTextBlock)
+                {
+                    Report("a SelectableTextBlock only shows its Text as it is. Put the text into a Run");
+                    return;
+                }
+
+                var content = _text.Text is { } text ? ChangeCase(text, _text.GetValue(TextCaseProperty)) : null;
+                TextBlockMembers.CreateTextLayout(_text, content).Dispose();
             }
             finally
             {
-                _isWriting = false;
+                TextBlockMembers.Constraint(_text) = actual;
+            }
+        }
+
+        // A Run with a text and a LineBreak make one run of characters each, in the order of the text.
+        private static TextRun[] ChangeCaseOf(IReadOnlyList<TextRun> runs, InlineCollection inlines)
+        {
+            var sources = new Queue<Inline>(FlattenInlines(inlines).Where(static inline => inline is LineBreak or Run { Text.Length: > 0 }));
+
+            return runs.Select(run => run is TextCharacters && sources.TryDequeue(out var source) && source is Run
+                ? new TextCharacters(ChangeCase(run.Text.ToString(), source.GetValue(TextCaseProperty)), run.Properties!)
+                : run).ToArray();
+        }
+
+        private void Report(string reason)
+        {
+            if (!_isReported)
+            {
+                _isReported = true;
+                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(_text, "Tw.Class cannot change the case of the text: {Reason}.", reason);
+            }
+        }
+
+        private void WatchInlines(InlineCollection? inlines)
+        {
+            if (inlines is null)
+            {
+                return;
+            }
+
+            _collections.Add(inlines);
+            inlines.Invalidated += OnInlinesChanged;
+
+            foreach (var inline in FlattenInlines(inlines))
+            {
+                _inlines.Add(inline);
+                inline.PropertyChanged += OnPropertyChanged;
+
+                if (inline is Span span)
+                {
+                    _collections.Add(span.Inlines);
+                    span.Inlines.Invalidated += OnInlinesChanged;
+                }
+            }
+        }
+
+        private void StopWatchingInlines()
+        {
+            _collections.ForEach(inlines => inlines.Invalidated -= OnInlinesChanged);
+            _collections.Clear();
+            _inlines.ForEach(inline => inline.PropertyChanged -= OnPropertyChanged);
+            _inlines.Clear();
+        }
+
+        // Both come after the TextBlock has dropped the glyphs.
+        private void OnInlinesChanged(object? sender, EventArgs e) => Update();
+
+        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (GlyphProperties.Contains(e.Property.Name))
+            {
+                Update();
             }
         }
     }
