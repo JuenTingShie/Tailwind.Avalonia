@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls.Documents;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -36,8 +37,9 @@ public partial class Tw
     private delegate ColorUtility? ClassColorPicker(ClassColors colors);
 
     /// <summary>
-    /// Looks up what a class list takes from outside itself: the text color of the element, the colors and font size of its
-    /// parents, and the theme of the application. Everything it reads is noted, so that the element can be updated when that changes.
+    /// Looks up what a class list takes from outside itself: the text color and orientation of the element, the
+    /// colors and font size of its parents, and the theme of the application. Everything it reads is noted, so that the
+    /// element can be updated when that changes.
     /// </summary>
     private sealed class Surroundings(AvaloniaObject element)
     {
@@ -68,6 +70,8 @@ public partial class Tw
 
             return opacity == 1 ? brush : new SolidColorBrush(MultiplyOpacity(SolidColorOf(brush), opacity));
         }
+
+        public Orientation CurrentOrientation() => ReadOwn("Orientation", Orientation.Vertical);
 
         public double InheritedFontSize() => ReadFromTextParent(TextElement.FontSizeProperty);
 
@@ -124,6 +128,17 @@ public partial class Tw
 
             Sources.Add((application, Application.ActualThemeVariantProperty));
             return application.ActualThemeVariant;
+        }
+
+        private T ReadOwn<T>(string propertyName, T fallback)
+        {
+            if (FindKeywordProperty(element.GetType(), propertyName) is not { } property)
+            {
+                return fallback;
+            }
+
+            Sources.Add((element, property));
+            return element.GetValue(property) is T value ? value : fallback;
         }
 
         private StyledElement? ParentOf(AvaloniaObject source)

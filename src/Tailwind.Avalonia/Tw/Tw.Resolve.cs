@@ -977,7 +977,7 @@ public partial class Tw
 
         if (layoutState is { HasValues: true } layout)
         {
-            AddLayoutValues(element, layout, values);
+            AddLayoutValues(element, layout, surroundings, values);
         }
 
         flexItemState?.AddValues(values);
