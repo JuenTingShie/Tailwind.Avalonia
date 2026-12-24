@@ -233,9 +233,9 @@ public partial class Tw
             return null;
         }
 
-        IBrush content = image is CssGradient gradient
-            ? BuildGradientBrush(gradient, tile)
-            : new ImageBrush(bitmap) { Stretch = Stretch.Fill };
+        var content = image is CssGradient gradient
+            ? new GeometryDrawing { Geometry = new RectangleGeometry(new Rect(tile)), Brush = BuildGradientBrush(gradient, tile) }
+            : DrawBitmap(bitmap!, tile);
 
         // Avalonia lines tiles up with the origin of the drawing, so the drawing moves instead of the DestinationRect.
         return new DrawingGroup
@@ -246,27 +246,27 @@ public partial class Tw
                 new GeometryDrawing
                 {
                     Geometry = new RectangleGeometry(new Rect(0, 0, x.Length, y.Length)),
-                    Brush = Tile(content, tile, new Size(x.Step, y.Step)),
+                    Brush = Tile(content, new Size(x.Step, y.Step)),
                 },
             },
         };
     }
 
+    private static Drawing DrawBitmap(Bitmap bitmap, Size size) =>
+        new ImageDrawing { ImageSource = bitmap, Rect = new Rect(size) };
+
     /// <summary>
-    /// Repeats a brush in cells, which are larger than the tile when there is space between them.
+    /// Repeats a drawing in cells, which are larger than the drawing when there is space between them.
     /// </summary>
-    private static TileBrush Tile(IBrush content, Size tile, Size cell)
+    /// <remarks>
+    /// An ImageBrush would leave gaps: it draws a tile of 47.5 device pixels on 48, so the last one is half transparent.
+    /// The tile of a DrawingBrush always ends at a whole device pixel.
+    /// </remarks>
+    private static DrawingBrush Tile(Drawing content, Size cell)
     {
         var box = new RelativeRect(new Rect(cell), RelativeUnit.Absolute);
 
-        if (content is ImageBrush image && tile == cell)
-        {
-            image.TileMode = TileMode.Tile;
-            image.DestinationRect = box;
-            return image;
-        }
-
-        return new DrawingBrush(new GeometryDrawing { Geometry = new RectangleGeometry(new Rect(tile)), Brush = content })
+        return new DrawingBrush(content)
         {
             Stretch = Stretch.Fill,
             TileMode = TileMode.Tile,
