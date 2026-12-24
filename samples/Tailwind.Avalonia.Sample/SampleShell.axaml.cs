@@ -81,17 +81,20 @@ public partial class SampleShell : UserControl
         _sections.SelectMany(section => section.Pages.Select(page => (section, page)));
 
     // One flat list: a heading item per section followed by its pages, filtered by the search text
-    // (a section name match keeps all of its pages).
+    // (a section name match keeps all of its pages, and a class finds the pages that list it).
     private void RefreshNavigationItems()
     {
         var query = NavigationSearch.Text?.Trim() ?? string.Empty;
+        var pagesWithClass = query.Length == 0 ? [] : SampleClassIndex.Find(query);
         var items = new List<object>();
 
         foreach (var section in _sections)
         {
             var sectionMatches = query.Length == 0 || section.Header.Contains(query, StringComparison.OrdinalIgnoreCase);
             var pages = section.Pages
-                .Where(page => sectionMatches || page.Header.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .Where(page => sectionMatches ||
+                    page.Header.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    pagesWithClass.Contains(page.TypeName))
                 .ToList();
 
             if (pages.Count == 0)
@@ -433,10 +436,12 @@ internal sealed class SampleShellSectionDescriptor(string header, params SampleS
     public int SelectedPageIndex { get; set; }
 }
 
-internal sealed class SampleShellPageDescriptor(string header, Func<Control> createView)
+internal sealed class SampleShellPageDescriptor(SamplePage page)
 {
-    public string Header { get; } = header;
+    public string Header { get; } = page.Title;
+
+    public string TypeName { get; } = page.TypeName;
 
     // Build the page only when the user actually navigates to it.
-    public Control CreateView() => createView();
+    public Control CreateView() => page.Create();
 }
