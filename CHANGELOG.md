@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - `aspect-square`, `aspect-video`, `aspect-3/2`, `aspect-[4/3]` and `aspect-auto`: the height follows the width of the element, or the width a height that is set.
+- `uppercase`, `lowercase`, `capitalize` and `normal-case`, on a TextBlock or on an element around it. Reading `Text` gives the changed text.
 
 ### Changed
 

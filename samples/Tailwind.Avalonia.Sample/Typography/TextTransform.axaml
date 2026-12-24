@@ -1,0 +1,49 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Typography.TextTransform">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Text transform"
+        Intro="Utilities for the capitalization of text. Avalonia has no such property, so the class changes the Text of the TextBlock and puts yours back when it goes away."
+        Supported="The class works on a TextBlock and on any element around it, so it also reaches the text of a Button that carries it. As in a browser, a Button, TextBox or ComboBox does not take it over from an element around it. Bindings keep working. Reading Text gives the changed text. Text typed into a TextBox stays as it is, and so does a Run whose Text has a binding, because Run binds in both directions and your data would change.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="uppercase" AxamlStyle="Text: all letters in upper case" />
+            <docs:UtilityReferenceRow ClassName="lowercase" AxamlStyle="Text: all letters in lower case" />
+            <docs:UtilityReferenceRow ClassName="capitalize" AxamlStyle="Text: the first letter of every word in upper case" />
+            <docs:UtilityReferenceRow ClassName="normal-case" AxamlStyle="Text: as it was written" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Transforming text"
+            Summary="All four lines have the same Text.">
+            <docs:DocsExample>
+                <StackPanel
+                    Spacing="10">
+                    <TextBlock docs:DocsCode.Show="True" TextWrapping="Wrap" FontSize="18" tw:Tw.Class="normal-case" Text="The quick brown Fox" />
+                    <TextBlock docs:DocsCode.Show="True" TextWrapping="Wrap" FontSize="18" tw:Tw.Class="uppercase" Text="The quick brown Fox" />
+                    <TextBlock docs:DocsCode.Show="True" TextWrapping="Wrap" FontSize="18" tw:Tw.Class="lowercase" Text="The quick brown Fox" />
+                    <TextBlock docs:DocsCode.Show="True" TextWrapping="Wrap" FontSize="18" tw:Tw.Class="capitalize" Text="The quick brown Fox" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Text inside an element"
+            Summary="The panel has uppercase, and the text inside follows. normal-case takes it back for the second line. The first button does not take the class over, the second one has its own.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    Spacing="10"
+                    tw:Tw.Class="uppercase">
+                    <TextBlock Text="Section title" />
+                    <TextBlock Text="A line of its own" tw:Tw.Class="normal-case" />
+                    <Button Content="Cancel" />
+                    <Button Content="Save all" tw:Tw.Class="uppercase tracking-wide" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
