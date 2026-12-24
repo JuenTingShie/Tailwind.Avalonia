@@ -18,7 +18,14 @@ namespace Tailwind.Avalonia.Sample;
 public partial class SampleShell : UserControl
 {
 
+    /// <summary>
+    /// Pages that stay alive. Every page holds a lot of memory, which matters most in a phone browser.
+    /// </summary>
+    internal const int KeptPages = 5;
+
     private readonly Dictionary<SampleShellPageDescriptor, Control> _pageCache = [];
+    private readonly List<SampleShellPageDescriptor> _recentPages = [];
+    private readonly Dictionary<SampleShellPageDescriptor, Vector> _scrollOffsets = [];
     private readonly SampleShellSectionDescriptor[] _sections;
     private bool _isSynchronizingSelection;
     private SampleLayout _layout;
@@ -234,6 +241,7 @@ public partial class SampleShell : UserControl
         CurrentSectionText.Text = section.Header;
         CurrentPageText.Text = page.Header;
         UpdateEmptyState();
+        ReleaseOldPages(page);
 
         _isSynchronizingSelection = true;
 
@@ -255,7 +263,28 @@ public partial class SampleShell : UserControl
         }
     }
 
-    // Create a docs page lazily and keep it hosted for future visits.
+    // Drop the pages that were shown the longest ago, and remember where the reader was on them.
+    private void ReleaseOldPages(SampleShellPageDescriptor shown)
+    {
+        _recentPages.Remove(shown);
+        _recentPages.Add(shown);
+
+        while (_recentPages.Count > KeptPages)
+        {
+            var oldest = _recentPages[0];
+            _recentPages.RemoveAt(0);
+            _pageCache.Remove(oldest, out var view);
+
+            if (view is ContentControl { Content: Docs.DocsPage docsPage })
+            {
+                _scrollOffsets[oldest] = docsPage.ScrollOffset;
+            }
+
+            PageHost.Children.Remove(view!);
+        }
+    }
+
+    // Create a docs page lazily and keep it hosted for the next visits.
     private Control GetOrCreatePage(SampleShellPageDescriptor page)
     {
         if (_pageCache.TryGetValue(page, out var cachedPage))
@@ -265,6 +294,12 @@ public partial class SampleShell : UserControl
 
         var createdPage = page.CreateView();
         createdPage.IsVisible = false;
+
+        if (createdPage is ContentControl { Content: Docs.DocsPage docsPage } && _scrollOffsets.Remove(page, out var offset))
+        {
+            docsPage.ScrollOffset = offset;
+        }
+
         AttachPager(createdPage, page);
         ApplyMobileDocsClass(createdPage);
         PageHost.Children.Add(createdPage);
