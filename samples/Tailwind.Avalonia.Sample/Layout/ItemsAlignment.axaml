@@ -1,0 +1,87 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Layout.ItemsAlignment">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Items alignment"
+        Intro="Utilities on a panel that align all of its children. They set the HorizontalAlignment and VerticalAlignment of each child."
+        Supported="In a Grid, items-* aligns the children vertically inside their cells, justify-items-* horizontally and place-items-* both ways. A StackPanel or WrapPanel is like a flex container: items-* and place-items-* align the children across its direction, and justify-items-* is not for them. A FlexPanel aligns its children by itself, see Flex container. What a child sets itself wins, such as self-end, ml-auto or an alignment in AXAML; the alignment of its theme does not.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="items-start / end / center / stretch" AxamlStyle="every child: VerticalAlignment; in a vertical StackPanel HorizontalAlignment" />
+            <docs:UtilityReferenceRow ClassName="justify-items-start / end / center / stretch" AxamlStyle="every child of a Grid: HorizontalAlignment" />
+            <docs:UtilityReferenceRow ClassName="justify-items-normal" AxamlStyle="takes an earlier class back" />
+            <docs:UtilityReferenceRow ClassName="place-items-start / end / center / stretch" AxamlStyle="every child: both axes in a Grid, otherwise as items-*" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="items-baseline · items-center-safe · justify-items-end-safe · place-items-baseline" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Children of a Grid"
+            Summary="Each dark area is a Grid with one cell. The class is on the Grid and not on the box inside.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="20"
+                    HorizontalAlignment="Left">
+                    <docs:DocsCaptioned Caption="items-center">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-24 bg-slate-700 items-center">
+                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
+                        </Grid>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="justify-items-end">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-24 bg-slate-700 justify-items-end">
+                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
+                        </Grid>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="place-items-center">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-24 bg-slate-700 place-items-center">
+                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
+                        </Grid>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="place-items-end">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-24 bg-slate-700 place-items-end">
+                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
+                        </Grid>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Children of a StackPanel"
+            Summary="A vertical StackPanel aligns its children horizontally, and a horizontal one vertically.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="20"
+                    HorizontalAlignment="Left">
+                    <docs:DocsCaptioned Caption="items-center">
+                        <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-28 gap-2 bg-slate-700 items-center">
+                            <Border tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
+                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
+                            <Border tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
+                        </StackPanel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="items-end">
+                        <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-28 gap-2 bg-slate-700 items-end">
+                            <Border tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
+                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
+                            <Border tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
+                        </StackPanel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="flex-row items-center">
+                        <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-28 gap-2 bg-slate-700 flex-row items-center">
+                            <Border tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
+                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
+                            <Border tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
+                        </StackPanel>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

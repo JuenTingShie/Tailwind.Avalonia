@@ -516,6 +516,7 @@ public partial class Tw
             SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
             SyncOutline(element, resolved.Outline);
             SyncDivide(element, resolved.Divider);
+            SyncItemsAlignment(element, resolved.ItemsAlignment);
             SyncFontSmoothing(element, resolved.FontSmoothing);
             SyncScrollSnap(element);
             element.SetValue(PerspectiveProperty, resolved.Perspective);
