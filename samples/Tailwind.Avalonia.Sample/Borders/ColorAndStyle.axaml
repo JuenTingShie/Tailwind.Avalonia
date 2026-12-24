@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Borders.ColorAndStyle">
+    <docs:DocsPage
+        Section="Borders"
+        Title="Color and style"
+        Intro="Utilities for the color of single sides of a border and for dashed, dotted and double lines. Avalonia draws a border as one solid line in one color, so these classes draw it as a BorderBrush of their own."
+        Supported="border-&lt;color&gt; sets every side, and border-t-&lt;color&gt; and its relatives set one or two. The last class wins for each side. A side without a color class keeps the BorderBrush of the element, or takes the text color when there is none. The style is always for the whole border. They also work on a Button or TextBox. The background of an element ends in the middle of the border, so it shows halfway into the gaps of a dashed one; bg-clip-border makes it fill them.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="border-&lt;color&gt;" AxamlStyle="BorderBrush: every side" />
+            <docs:UtilityReferenceRow ClassName="border-t-&lt;color&gt; / border-r-&lt;color&gt; / border-b-&lt;color&gt; / border-l-&lt;color&gt;" AxamlStyle="BorderBrush: one side" />
+            <docs:UtilityReferenceRow ClassName="border-x-&lt;color&gt; / border-y-&lt;color&gt;" AxamlStyle="BorderBrush: left and right, or top and bottom" />
+            <docs:UtilityReferenceRow ClassName="border-s-&lt;color&gt; / border-e-&lt;color&gt;" AxamlStyle="BorderBrush: the inline start or end, by flow direction" />
+            <docs:UtilityReferenceRow ClassName="border-bs-&lt;color&gt; / border-be-&lt;color&gt;" AxamlStyle="BorderBrush: the top or bottom side" />
+            <docs:UtilityReferenceRow ClassName="border-solid" AxamlStyle="BorderBrush: a solid line (default)" />
+            <docs:UtilityReferenceRow ClassName="border-dashed" AxamlStyle="BorderBrush: a dashed line" />
+            <docs:UtilityReferenceRow ClassName="border-dotted" AxamlStyle="BorderBrush: a dotted line" />
+            <docs:UtilityReferenceRow ClassName="border-double" AxamlStyle="BorderBrush: two lines, each a third of the width" />
+            <docs:UtilityReferenceRow ClassName="border-none / border-hidden" AxamlStyle="BorderThickness: 0" />
+            <docs:UtilityReferenceRow ClassName="divide-solid / divide-dashed / divide-dotted / divide-double" AxamlStyle="every child but the last: the style of its border" />
+            <docs:UtilityReferenceRow ClassName="divide-none" AxamlStyle="every child but the last: no divider" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Line styles"
+            Summary="The dashes and dots are fitted to the size, so that the line closes without a seam.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="20"
+                    HorizontalAlignment="Left">
+                    <docs:DocsCaptioned Caption="border-solid">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-lg border-2 border-sky-500 border-solid" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-dashed">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-lg border-2 border-sky-500 border-dashed" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-dotted">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-lg border-4 border-sky-500 border-dotted" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-double">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-lg border-6 border-sky-500 border-double" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Colors for single sides"
+            Summary="Two sides with different colors meet on a slanted line, as in a browser. Together with animate-spin, the last one is a spinner.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="20"
+                    HorizontalAlignment="Left">
+                    <docs:DocsCaptioned Caption="border-t-rose-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 border-8 border-sky-500 border-t-rose-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-x-teal-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-2xl border-8 border-sky-500 border-x-teal-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-t-transparent">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-32 rounded-full border-8 border-sky-500 border-t-transparent" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Dividers"
+            Summary="divide-dashed and its relatives give the lines between children a style.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="divide-y-2 divide-dashed divide-sky-500">
+                    <Border Padding="8"><TextBlock Text="First" /></Border>
+                    <Border Padding="8"><TextBlock Text="Second" /></Border>
+                    <Border Padding="8"><TextBlock Text="Third" /></Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

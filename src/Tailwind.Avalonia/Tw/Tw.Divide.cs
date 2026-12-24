@@ -25,7 +25,7 @@ public partial class Tw
     /// The border that divide-* gives to every child but the last. Without a width, only the border color of the
     /// children changes; without a color, a divider has the text color of the child, like every border in CSS.
     /// </summary>
-    private sealed record Divider(Thickness? Width, ColorUtility? Color);
+    private sealed record Divider(Thickness? Width, ColorUtility? Color, string? Style = null);
 
     private sealed class DivideState
     {
@@ -39,6 +39,8 @@ public partial class Tw
 
         public ColorUtility? Color { get; set; }
 
+        public string? Style { get; set; }
+
         /// <summary>
         /// A right-to-left panel is drawn mirrored, so the inline end is the right side in both directions.
         /// </summary>
@@ -46,7 +48,7 @@ public partial class Tw
         {
             if (X is null && Y is null)
             {
-                return Color is null ? null : new Divider(null, Color);
+                return Color is null && Style is null ? null : new Divider(null, Color, Style);
             }
 
             var (x, y) = (X ?? 0, Y ?? 0);
@@ -56,7 +58,7 @@ public partial class Tw
                 IsXReversed ? 0 : x,
                 IsYReversed ? 0 : y);
 
-            return new Divider(width, Color ?? ColorUtility.Current);
+            return new Divider(width, Color ?? ColorUtility.Current, Style);
         }
     }
 
@@ -94,6 +96,12 @@ public partial class Tw
         if (value.StartsWith("y-", StringComparison.Ordinal) && TryParseDividerWidth(value[2..], out pixels))
         {
             state.Y = pixels;
+            return true;
+        }
+
+        if (TryParseLineStyle(value, out var style))
+        {
+            state.Style = style;
             return true;
         }
 
@@ -270,16 +278,27 @@ public partial class Tw
 
             // The new values go in before the old ones are taken out, so each property changes only once.
             var (oldWidth, oldBrush) = (_width, _brush);
-            _width = divider?.Width is { } width ? _child.SetValue(_widthProperty, width, BindingPriority.Style) : null;
-            _brush = divider?.Color switch
+            var style = divider?.Style;
+            _width = divider?.Width is { } width
+                ? _child.SetValue(_widthProperty, style == "none" ? default : width, BindingPriority.Style)
+                : null;
+            _brush = (divider?.Color ?? (IsDrawnStyle(style) ? ColorUtility.Current : null)) switch
             {
                 null => null,
                 { IsCurrent: true } color => _child.Bind(
                     _brushProperty,
-                    _child.GetObservable(TextElement.ForegroundProperty, brush => WithOpacity(brush, color.Opacity)),
+                    _child.GetObservable(TextElement.ForegroundProperty, brush => WithStyle(WithOpacity(brush, color.Opacity), style)),
                     BindingPriority.Style),
-                { } color => _child.SetValue(_brushProperty, new SolidColorBrush(color.Fixed), BindingPriority.Style),
+                { } color => _child.SetValue(_brushProperty, WithStyle(new SolidColorBrush(color.Fixed), style), BindingPriority.Style),
             };
+
+            _child.PropertyChanged -= OnChildPropertyChanged;
+
+            if (IsDrawnStyle(style))
+            {
+                _child.PropertyChanged += OnChildPropertyChanged;
+            }
+
             oldWidth?.Dispose();
             oldBrush?.Dispose();
 
@@ -288,6 +307,19 @@ public partial class Tw
         }
 
         public void Dispose() => Apply(null);
+
+        private IBrush? WithStyle(IBrush? brush, string? style) => IsDrawnStyle(style)
+            ? BuildBorderBrush(_child, new FourSides<IBrush?>(brush, brush, brush, brush), style, brush)
+            : brush;
+
+        private void OnChildPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if ((e.Property == Visual.BoundsProperty || e.Property == _widthProperty || e.Property.Name == CornerRadiusName) &&
+                _child.GetValue(_brushProperty!) is DrawingBrush brush)
+            {
+                PainterOf(brush)?.Paint(brush);
+            }
+        }
 
         private static IBrush? WithOpacity(IBrush? brush, double opacity) => opacity < 1 && brush is ISolidColorBrush solid
             ? new SolidColorBrush(MultiplyOpacity(solid.Color, solid.Opacity * opacity))

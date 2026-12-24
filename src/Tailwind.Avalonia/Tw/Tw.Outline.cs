@@ -335,15 +335,7 @@ public partial class Tw
                 return;
             }
 
-            // Dash lengths are multiples of the line width, as browsers choose them. Dots are round.
-            var pen = Outline.Style switch
-            {
-                "dashed" => new Pen(brush, width, new DashStyle(width >= 3 ? [2, 1] : [3, 2], 0)),
-                "dotted" => new Pen(brush, width, new DashStyle([0, 2], 0), PenLineCap.Round),
-                _ => new Pen(brush, width),
-            };
-
-            Draw(context, pen, Outline.Offset);
+            Draw(context, CreateLinePen(brush, width, Outline.Style), Outline.Offset);
         }
 
         private void Draw(DrawingContext context, Pen pen, double offset)

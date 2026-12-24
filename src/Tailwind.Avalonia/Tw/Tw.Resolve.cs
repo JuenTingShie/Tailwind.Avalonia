@@ -130,10 +130,11 @@ public partial class Tw
         var marginParts = default(Thickness);
         var paddingParts = default(Thickness);
         var autoMargins = default(Thickness);
-        var borderWidth = element.GetValue(DividerProperty)?.Width ?? default;
+        var ownDivider = element.GetValue(DividerProperty);
+        var borderWidth = ownDivider?.Width ?? default;
         ColorUtility? backgroundColor = null;
         ColorUtility? foregroundColor = null;
-        ColorUtility? borderColor = null;
+        BorderState? borderState = null;
         var width = default(double);
         var minWidth = default(double);
         var maxWidth = default(double);
@@ -696,6 +697,11 @@ public partial class Tw
                 continue;
             }
 
+            if (TryApplyBorderToken(token, element, borderState ??= new BorderState()))
+            {
+                continue;
+            }
+
             if (!TryParseBrushUtility(token, out var brushUtility))
             {
                 if (log >= LogLevel.Unrecognized)
@@ -717,10 +723,6 @@ public partial class Tw
 
                 case BrushTarget.Foreground:
                     foregroundColor = brushUtility.Color;
-                    break;
-
-                case BrushTarget.BorderBrush:
-                    borderColor = brushUtility.Color;
                     break;
 
                 // Caret and selection colors are plain brush properties on text input controls (TextBox and
@@ -759,7 +761,14 @@ public partial class Tw
             { } color => new SolidColorBrush(color.Fixed),
         };
         var background = BrushOf(backgroundColor, "Background");
-        var borderBrush = BrushOf(borderColor, BorderBrushName);
+        var borderStyle = borderState?.Style ?? ownDivider?.Style;
+        var (borderBrush, borderValue) = ResolveBorder();
+
+        if (borderStyle == "none")
+        {
+            borderWidth = default;
+            hasBorderWidth = true;
+        }
 
         foreach (var (propertyName, color) in values.Where(static entry => entry.Value is ColorUtility).ToArray())
         {
@@ -779,7 +788,8 @@ public partial class Tw
         // The rule of divide-inherit is about the children, so their parent is this element.
         if (divideState is { Color.IsInherit: true })
         {
-            divideState.Color = (borderBrush ?? surroundings.InheritedBrush(BorderBrushName, includesElement: true)) is ISolidColorBrush divider
+            var inherited = borderBrush ?? surroundings.InheritedBrush(BorderBrushName, includesElement: true);
+            divideState.Color = (PainterOf(inherited)?.Brushes.Left ?? inherited) is ISolidColorBrush divider
                 ? new ColorUtility(SolidColorOf(divider), false, 1)
                 : ColorUtility.Current;
         }
@@ -1042,6 +1052,47 @@ public partial class Tw
         // The default of these colors, which a child has anyway when its parent hands down nothing.
         static ColorUtility? NotCurrent(ColorUtility? color) => color == ColorUtility.Current ? null : color;
 
+        // The brush is the one of the left side, for divide-inherit. The value is what goes into the property.
+        (IBrush? Brush, object? Value) ResolveBorder()
+        {
+            if (borderState is null)
+            {
+                return default;
+            }
+
+            var colors = borderState.Colors;
+            var brushes = new FourSides<IBrush?>(
+                SideBrushOf(colors.Left, static sides => sides.Left),
+                SideBrushOf(colors.Top, static sides => sides.Top),
+                SideBrushOf(colors.Right, static sides => sides.Right),
+                SideBrushOf(colors.Bottom, static sides => sides.Bottom));
+
+            if (!IsDrawnStyle(borderStyle) && brushes.Select(SignatureOf).IsUniform)
+            {
+                return (brushes.Left, brushes.Left);
+            }
+
+            // Without a color class a side keeps the color that the application or the theme gave the border.
+            var own = OwnBorderBrushOf(element);
+
+            if (brushes is not { Left: not null, Top: not null, Right: not null, Bottom: not null })
+            {
+                var other = own ?? new SolidColorBrush(CurrentColor());
+                brushes = brushes.Select<IBrush?>(brush => brush ?? other);
+            }
+
+            return (brushes.Left, new DeferredValue(
+                (brushes.Select(SignatureOf), borderStyle, SignatureOf(own)),
+                () => BuildBorderBrush(element, brushes, borderStyle, own)));
+        }
+
+        // border-inherit takes every side from the same side of the parent.
+        IBrush? SideBrushOf(ColorUtility? utility, Func<FourSides<IBrush?>, IBrush?> pick)
+        {
+            var brush = BrushOf(utility, BorderBrushName);
+            return PainterOf(brush) is { } painter ? pick(painter.Brushes) : brush;
+        }
+
         IBrush? BrushOf(ColorUtility? utility, string propertyName)
         {
             if (utility is not { } color)
@@ -1151,7 +1202,7 @@ public partial class Tw
         Add("FontSize", hasFontSize, Math.Max(fontSize, SmallestTextMetric));
         Add("Background", true, backgroundValue);
         Add("Foreground", true, foregroundValue);
-        Add(BorderBrushName, true, borderBrush);
+        Add(BorderBrushName, true, borderValue);
         Add("Opacity", hasOpacity, opacity);
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, letterSpacing.Resolve(effectiveFontSize));

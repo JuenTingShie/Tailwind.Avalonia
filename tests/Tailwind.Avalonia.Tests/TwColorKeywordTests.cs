@@ -287,7 +287,7 @@ public class TwColorKeywordTests
     [InlineData("bg-inherit/50")]
     [InlineData("bg-current/101")]
     [InlineData("bg-currentcolor")]
-    [InlineData("border-t-current")]
+    [InlineData("border-t-currentcolor")]
     [InlineData("from-inherit")]
     public void Malformed_Keywords_Are_Ignored(string className)
     {
