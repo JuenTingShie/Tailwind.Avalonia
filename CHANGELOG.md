@@ -13,11 +13,16 @@ All notable changes to this project are documented in this file.
 - `scroll-m-*` and `scroll-p-*` with all their sides. They keep space free around an element that is scrolled into view or snapped to.
 - `decoration-wavy`.
 - Every percentage for `font-stretch-*`, such as `font-stretch-90%`. A variable font shows exactly that width.
+- `repeating-linear-gradient()`, `repeating-radial-gradient()` and `repeating-conic-gradient()` in `bg-[...]` and `mask-[...]`.
+- `bg-clip-content`, `mask-clip-border`, `mask-clip-padding`, `mask-clip-content`, `mask-origin-border`, `mask-origin-padding` and `mask-origin-content`.
+- `[&_Button]:` and `[&>Button]:` set a class on the matching elements inside or on the matching children.
 - `uppercase`, `lowercase`, `capitalize` and `normal-case`, on a TextBlock, a `Run` or an element around it. They change what is shown and leave `Text` as it is.
 
 ### Changed
 
 - `shadow-*`, `ring-*`, `inset-shadow-*` and `inset-ring-*` show on a `Button`, `TextBox`, `ListBoxItem` and other controls that the theme draws with a `PART_ContentPresenter` or `PART_BorderElement`. They were ignored there, so a control that already has such a class now gets its shadow. The control no longer clips to its bounds then, unless `overflow-hidden` is there too.
+- A `bg-<color>` shows through the transparent parts of a gradient or background image on the same element, as in CSS. It was not drawn before, so an element with both can look different.
+- `mask-size-*`, `mask-repeat-*` and `mask-position-*` also apply to gradient classes such as `mask-b-from-50%`.
 
 ## 12.0.0-preview.3 — 2026-12-24
 

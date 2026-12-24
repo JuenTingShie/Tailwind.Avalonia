@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Attributes and children"
         Intro="Apply a utility depending on a data attribute, a state for assistive technology or a selector of your own, or set it on the children of an element."
-        Supported="data-* looks for a style class, because Avalonia has no data attributes: data-active: applies with Classes=&quot;data-active&quot;, and data-[size=large]: with Classes=&quot;data-size=large&quot;. aria-* reads the state of the control itself, so aria-selected: works on every list item. [&amp;...] takes one selector for the element: style classes, a control type, a name and pseudo-classes, also those of Avalonia. not-* is the opposite of any other variant. * sets a class on every child and ** on everything inside.">
+        Supported="data-* looks for a style class, because Avalonia has no data attributes: data-active: applies with Classes=&quot;data-active&quot;, and data-[size=large]: with Classes=&quot;data-size=large&quot;. aria-* reads the state of the control itself, so aria-selected: works on every list item. [&amp;...] takes one selector for the element: style classes, a control type, a name and pseudo-classes, also those of Avalonia. not-* is the opposite of any other variant. * sets a class on every child and ** on everything inside. [&amp;_Button] and [&amp;&gt;Button] do that for the elements that match one selector.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="data-active:&lt;utility&gt;" AxamlStyle="Classes=&quot;data-active&quot;" />
             <docs:UtilityReferenceRow ClassName="data-[size=large]:&lt;utility&gt;" AxamlStyle="Classes=&quot;data-size=large&quot;" />
@@ -24,9 +24,11 @@
             <docs:UtilityReferenceRow ClassName="not-hover:&lt;utility&gt;" AxamlStyle="not :pointerover (also the other variants)" />
             <docs:UtilityReferenceRow ClassName="*:&lt;utility&gt;" AxamlStyle="every child" />
             <docs:UtilityReferenceRow ClassName="**:&lt;utility&gt;" AxamlStyle="everything inside" />
+            <docs:UtilityReferenceRow ClassName="[&amp;_Button]:&lt;utility&gt;" AxamlStyle="every Button inside" />
+            <docs:UtilityReferenceRow ClassName="[&amp;&gt;Button]:&lt;utility&gt;" AxamlStyle="every child that is a Button" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="aria-busy: · [&amp;_p]: · before: · after: · marker: · supports-[display:grid]:" />
+            <docs:DocsGap Text="aria-busy: · [&amp;+Button]: · [&amp;_ListBox_Button]: · before: · after: · marker: · supports-[display:grid]:" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -103,6 +105,23 @@
                     tw:Tw.Class="p-4 rounded-lg bg-slate-200 [&amp;.is-published]:bg-amber-200">
                     <TextBlock tw:Tw.Class="text-slate-900" Text="is-published" />
                 </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+        <docs:DocsSection
+            Heading="A selector for the elements inside"
+            Summary="[&amp;_Border]: sets a class on every Border inside, and [&amp;_.new]: on what has the style class new.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Left"
+                    tw:Tw.Class="gap-2 [&amp;_Border]:p-3 [&amp;_Border]:rounded-lg [&amp;_Border]:bg-slate-200 [&amp;_.new]:border-2 [&amp;_.new]:border-emerald-500">
+                    <Border>
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="Border" />
+                    </Border>
+                    <Border Classes="new">
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="Border with the class new" />
+                    </Border>
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

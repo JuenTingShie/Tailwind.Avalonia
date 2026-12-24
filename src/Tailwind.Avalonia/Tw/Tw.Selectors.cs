@@ -22,7 +22,8 @@ public partial class Tw
 
     /// <summary>
     /// Parses a selector in brackets that asks something of one element: [&amp;.is-dragging], [&amp;:nth-child(3)], [Button]
-    /// or [.a:not(.b)]. Anything about other elements ([&amp;_p]) is not supported.
+    /// or [.a:not(.b)]. <see cref="TryStripSelectorForOthers"/> parses those about
+    /// the elements inside.
     /// </summary>
     private static bool TryParseSelector(string text, out Condition condition)
     {
@@ -36,6 +37,60 @@ public partial class Tw
         // Tailwind puts a selector without & into :is(), which also decides the order.
         var value = selector.StartsWith('&') ? selector : $"&:is({selector})";
         condition = new Condition(ConditionKind.Selector) { Value = value, Parts = parts };
+        return true;
+    }
+
+    /// <summary>
+    /// Strips a selector for the children ([&amp;>Button]) or everything inside ([&amp;_Button]) from a class. What stands
+    /// behind the &amp; is about the element that has the class: [&amp;:hover_Button].
+    /// </summary>
+    /// <param name="token">
+    /// The class.
+    /// </param>
+    /// <param name="conditions">
+    /// What the selector asks for, in the order of the variants that say the same: group-hover:**:[Button]:.
+    /// </param>
+    /// <param name="rest">
+    /// The class without the selector.
+    /// </param>
+    private static bool TryStripSelectorForOthers(string token, out Condition[] conditions, out string rest)
+    {
+        conditions = [];
+        rest = string.Empty;
+        var end = FindVariantEnd(token);
+
+        if (end < 0 || end == token.Length - 1 || !TryUnwrapArbitrary(token[..end], out var selector) || !selector.StartsWith('&'))
+        {
+            return false;
+        }
+
+        var ownEnd = selector.AsSpan().IndexOfAny('_', '>');
+
+        if (ownEnd < 0)
+        {
+            return false;
+        }
+
+        var related = selector[ownEnd..].TrimStart('_');
+        var isChild = related.StartsWith('>');
+        var other = isChild ? related[1..].TrimStart('_') : related;
+        var kind = isChild ? ConditionKind.Children : ConditionKind.Descendants;
+        Condition[] own = [];
+        Condition[] parts = [];
+
+        if ((ownEnd > 1 && !TryParseSelectorParts(selector[..ownEnd], out own)) ||
+            (other != "*" && (other.StartsWith('&') || !TryParseSelectorParts(other, out parts))))
+        {
+            return false;
+        }
+
+        conditions =
+        [
+            .. own.Length == 0 ? [] : new[] { new Condition(ConditionKind.Selector) { Value = selector[..ownEnd], Parts = own } },
+            new Condition(kind),
+            new Condition(ConditionKind.Selector) { Value = selector, Parts = parts },
+        ];
+        rest = token[(end + 1)..];
         return true;
     }
 

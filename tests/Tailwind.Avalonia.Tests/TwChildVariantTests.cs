@@ -132,4 +132,50 @@ public class TwChildVariantTests
 
         public void Log(LogEventLevel level, string area, object? source, string messageTemplate, params object?[] propertyValues) => Count++;
     }
+
+    [Fact]
+    public void Selector_Reaches_The_Matching_Elements_Inside()
+    {
+        var button = new Button();
+        var inner = new Border { Classes = { "tag" }, Child = button };
+        var direct = new Button();
+        var panel = With<StackPanel>("[&_Button]:w-2 [&>Button]:h-2 [&_.tag]:h-3 [&>_*]:min-w-1");
+        panel.Children.AddRange([inner, direct]);
+        Assert.Equal((8, double.NaN, 0), (button.Width, button.Height, button.MinWidth));
+        Assert.Equal((8, 8, 4), (direct.Width, direct.Height, direct.MinWidth));
+        Assert.Equal((double.NaN, 12, 4), (inner.Width, inner.Height, inner.MinWidth));
+        inner.Classes.Remove("tag");
+        Assert.Equal(double.NaN, inner.Height);
+    }
+
+    [Fact]
+    public void Selector_Can_Ask_For_States_Of_Both_Elements()
+    {
+        var child = new Border();
+        var panel = With<StackPanel>("[&:hover_Border]:w-2 [&_Border:hover]:h-2 focus:[&_Border]:min-w-2 [&_Border]:focus:min-h-2");
+        panel.Children.Add(child);
+        Assert.Equal((double.NaN, double.NaN), (child.Width, child.Height));
+        Hover(panel);
+        Assert.Equal((8, double.NaN), (child.Width, child.Height));
+        Hover(panel, false);
+        Hover(child);
+        Assert.Equal((double.NaN, 8), (child.Width, child.Height));
+        ((IPseudoClasses)panel.Classes).Set(":focus", true);
+        Assert.Equal((8, 0), (child.MinWidth, child.MinHeight));
+        ((IPseudoClasses)child.Classes).Set(":focus", true);
+        Assert.Equal(8, child.MinHeight);
+    }
+
+    // [&_Border]:w-2 weighs a class and a type, so only a state on the child itself weighs more.
+    [Theory]
+    [InlineData("w-1", 8)]
+    [InlineData("first:w-1", 4)]
+    [InlineData("w-1!", 4)]
+    public void Selector_Wins_As_In_Css(string classes, double expected)
+    {
+        var child = With<Border>(classes);
+        var panel = With<StackPanel>("[&_Border]:w-2 *:w-3 **:w-5");
+        panel.Children.Add(child);
+        Assert.Equal(expected, child.Width);
+    }
 }
