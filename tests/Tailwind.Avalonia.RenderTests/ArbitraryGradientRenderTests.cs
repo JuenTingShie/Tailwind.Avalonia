@@ -194,4 +194,62 @@ public class ArbitraryGradientRenderTests
     [Fact]
     public void A_Gradient_After_None_Shows() => RenderPlatformFixture.Run(() =>
         ColorAssert.Near("black", Render("bg-none bg-linear-to-r from-black to-black")[100, 50]));
+
+    private static RenderedFrame RenderRepeating(string classes)
+    {
+        var box = new Border();
+        Tw.SetClass(box, classes);
+        return RenderPlatformFixture.Render(box, 200, 100);
+    }
+
+    // Red for 10 pixels and then blue for 10.
+    [Theory]
+    [InlineData("repeating-linear-gradient(90deg,#f00_0_10px,#00f_10px_20px)", 0)]
+    [InlineData("repeating-linear-gradient(to_right,#f00_0_10px,#00f_10px_20px)", 0)]
+    [InlineData("repeating-linear-gradient(90deg,#f00_0%_5%,#00f_5%_10%)", 0)]
+    [InlineData("repeating-linear-gradient(90deg,#f00_25px_35px,#00f_35px_45px)", 5)]
+    [InlineData("repeating-radial-gradient(circle_at_0px_50px,#f00_0_10px,#00f_10px_20px)", 0)]
+    [InlineData("repeating-radial-gradient(circle_at_0px_50px,#f00_25px_35px,#00f_35px_45px)", 5)]
+    public void Repeating_Colors_Fill_The_Box(string gradient, int shift) => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderRepeating($"bg-[{gradient}]");
+
+        for (var x = 2; x < 200; x += 5)
+        {
+            var isRed = (x - shift + 20) % 20 < 10;
+            var pixel = frame[x, 50];
+            Assert.True(isRed ? pixel is { R: > 230, B: < 25 } : pixel is { R: < 25, B: > 230 }, $"{x}: {pixel}");
+        }
+    });
+
+    [Fact]
+    public void Repeating_Conic_Turns_All_The_Way() => RenderPlatformFixture.Run(() =>
+    {
+        var frame = RenderRepeating("bg-[repeating-conic-gradient(from_10deg,#f00_0deg_20deg,#00f_20deg_40deg)]");
+
+        for (var degrees = 0; degrees < 360; degrees += 5)
+        {
+            // Not at the edges between the colors.
+            if (degrees % 20 == 10)
+            {
+                continue;
+            }
+
+            var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+            var pixel = frame[(int)Math.Floor(100 + (40 * sin)), (int)Math.Floor(50 - (40 * cos))];
+            var isRed = (degrees - 10 + 360) % 40 < 20;
+            Assert.True(isRed ? pixel is { R: > 200, B: < 55 } : pixel is { R: < 55, B: > 200 }, $"{degrees}: {pixel}");
+        }
+    });
+
+    // The example of CSS Images 3.
+    [Fact]
+    public void Repeating_Without_A_Length_Is_The_Average() => RenderPlatformFixture.Run(() =>
+    {
+        var pixel = RenderRepeating("bg-[repeating-linear-gradient(#f00_0px,#fff_0px,#00f_0px)]")[50, 50];
+
+        Assert.InRange(pixel.R, 189, 193);
+        Assert.InRange(pixel.G, 125, 130);
+        Assert.InRange(pixel.B, 189, 193);
+    });
 }

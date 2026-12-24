@@ -13,6 +13,11 @@ public partial class Tw
     private static readonly AttachedProperty<CssGradient?> GradientProperty =
         AvaloniaProperty.RegisterAttached<Tw, GradientBrush, CssGradient?>("Gradient");
 
+    /// <summary>
+    /// A repeating gradient whose colors take less room than this, in pixels or turns, is drawn in their average color.
+    /// </summary>
+    private const double SmallestPeriod = 1e-3;
+
     private abstract record GradientShape;
 
     private sealed record LinearDirectionShape(RelativePoint Start, RelativePoint End) : GradientShape
@@ -63,8 +68,17 @@ public partial class Tw
     /// <summary>
     /// A gradient as CSS describes it. A null <paramref name="Blend"/> depends on how the colors are written.
     /// </summary>
-    private sealed record CssGradient(GradientShape Shape, ValueList<GradientColor> Colors, GradientBlend? Blend) : CssImage
+    private sealed record CssGradient(
+        GradientShape Shape,
+        ValueList<GradientColor> Colors,
+        GradientBlend? Blend,
+        bool IsRepeating = false) : CssImage
     {
+        /// <summary>
+        /// The color behind the gradient, which is mixed into its translucent colors.
+        /// </summary>
+        public Color? Backdrop { get; init; }
+
         /// <summary>
         /// Whether the brush is not the same for every size of the element.
         /// </summary>
@@ -357,11 +371,13 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Parses linear-gradient(...), radial-gradient(...) or conic-gradient(...).
+    /// Parses linear-gradient(...), radial-gradient(...) or conic-gradient(...), also with repeating- in front.
     /// </summary>
     private static bool TryParseGradientFunction(string text, [NotNullWhen(true)] out CssGradient? gradient)
     {
         gradient = null;
+        var isRepeating = TryStripPrefix(text, "repeating-", out var once);
+        text = isRepeating ? once : text;
 
         foreach (var kind in Enum.GetValues<GradientKind>())
         {
@@ -370,7 +386,7 @@ public partial class Tw
                 TryParseGradientArguments(kind, rest[..^1], out var shape, out var colors, out var blend) &&
                 colors is not null)
             {
-                gradient = new CssGradient(shape, colors, blend);
+                gradient = new CssGradient(shape, colors, blend, isRepeating);
                 return true;
             }
         }
@@ -663,7 +679,105 @@ public partial class Tw
                 break;
         }
 
-        brush.GradientStops = BuildGradientStops(gradient, length);
+        var stops = BlendColors(gradient, PlaceColors(gradient.Colors, length));
+
+        if (gradient.IsRepeating)
+        {
+            RepeatStops(brush, gradient, stops, length);
+        }
+        else
+        {
+            brush.GradientStops = stops[0].Offset < 0 || stops[^1].Offset > 1 ? CutToGradientLine(stops) : stops;
+        }
+
+        if (gradient.Backdrop is { } backdrop)
+        {
+            foreach (var stop in brush.GradientStops)
+            {
+                stop.Color = PutInFrontOf(stop.Color, backdrop);
+            }
+        }
+    }
+
+    private static Color PutInFrontOf(Color front, Color back)
+    {
+        var frontAlpha = front.A / 255d;
+        var backAlpha = back.A / 255d * (1 - frontAlpha);
+        var alpha = frontAlpha + backAlpha;
+
+        return alpha == 0
+            ? front
+            : Color.FromArgb((byte)Math.Round(alpha * 255), Mix(front.R, back.R), Mix(front.G, back.G), Mix(front.B, back.B));
+
+        byte Mix(byte one, byte other) => (byte)Math.Round(((one * frontAlpha) + (other * backAlpha)) / alpha);
+    }
+
+    /// <summary>
+    /// Repeats the colors of a gradient in both directions. Avalonia can only do that with the whole gradient line, which
+    /// therefore becomes as long as the colors are. A conic gradient cannot repeat at all and gets every copy as stops.
+    /// </summary>
+    private static void RepeatStops(GradientBrush brush, CssGradient gradient, GradientStops stops, double length)
+    {
+        var start = stops[0].Offset;
+        var period = stops[^1].Offset - start;
+
+        if (period * length < SmallestPeriod)
+        {
+            brush.GradientStops = [new GradientStop(AverageColor(gradient), 0)];
+            return;
+        }
+
+        var line = brush is ConicGradientBrush ? 1 : period;
+        var copies = new GradientStops();
+
+        for (var copy = Math.Floor(-start / period); start + (copy * period) < line; copy++)
+        {
+            copies.AddRange(stops.Select(stop => new GradientStop(stop.Color, (stop.Offset + (copy * period)) / line)));
+        }
+
+        brush.GradientStops = CutToGradientLine(copies);
+        brush.SpreadMethod = GradientSpreadMethod.Repeat;
+
+        switch (brush)
+        {
+            case LinearGradientBrush linear:
+                var (from, to) = (linear.StartPoint.Point, linear.EndPoint.Point);
+                linear.EndPoint = new RelativePoint(from + ((to - from) * period), RelativeUnit.Relative);
+                break;
+
+            case RadialGradientBrush round:
+                round.RadiusX = new RelativeScalar(round.RadiusX.Scalar * period, RelativeUnit.Relative);
+                round.RadiusY = new RelativeScalar(round.RadiusY.Scalar * period, RelativeUnit.Relative);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The one color of a repeating gradient that has no length: the average with the colors spread evenly.
+    /// </summary>
+    private static Color AverageColor(CssGradient gradient)
+    {
+        var colors = new ValueList<GradientColor>([.. gradient.Colors.Select(static color => color with { Position = null })]);
+        var stops = BlendColors(gradient, PlaceColors(colors, 1));
+        double alpha = 0, red = 0, green = 0, blue = 0;
+
+        // Every stop counts for half of the way to the ones next to it.
+        for (var i = 0; i < stops.Count; i++)
+        {
+            var share = (stops[Math.Min(i + 1, stops.Count - 1)].Offset - stops[Math.Max(i - 1, 0)].Offset) / 2;
+            var color = stops[i].Color;
+            var weight = share * color.A;
+            alpha += weight;
+            red += weight * color.R;
+            green += weight * color.G;
+            blue += weight * color.B;
+        }
+
+        return alpha == 0
+            ? default
+            : Color.FromArgb(ToByte(alpha), ToByte(red / alpha), ToByte(green / alpha), ToByte(blue / alpha));
+
+        static byte ToByte(double value) => (byte)Math.Round(value);
     }
 
     private static RelativePoint ToRelativePoint(ObjectPosition position, Size size) => new(
@@ -726,12 +840,11 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Turns the colors into stops from 0 to 1, with more of them where Avalonia would mix two colors in another way.
+    /// Turns the colors into stops, with more of them where Avalonia would mix two colors in another way.
     /// </summary>
-    private static GradientStops BuildGradientStops(CssGradient gradient, double length)
+    private static GradientStops BlendColors(CssGradient gradient, double[] offsets)
     {
         var blend = gradient.EffectiveBlend;
-        var offsets = PlaceColors(gradient.Colors, length);
         var stops = new GradientStops();
         var previous = 0;
 
@@ -747,7 +860,7 @@ public partial class Tw
             previous = i;
         }
 
-        return stops[0].Offset < 0 || stops[^1].Offset > 1 ? CutToGradientLine(stops) : stops;
+        return stops;
 
         void AddBlend(int first, int last, double? hint)
         {
@@ -819,16 +932,17 @@ public partial class Tw
     // gradient has at its ends.
     private static GradientStops CutToGradientLine(GradientStops stops)
     {
-        var cut = new GradientStops { new GradientStop(ColorAt(stops, 0), 0) };
+        var cut = new GradientStops { new GradientStop(ColorAt(stops, 0, isAfter: true), 0) };
         cut.AddRange(stops.Where(static stop => stop.Offset is > 0 and < 1));
-        cut.Add(new GradientStop(ColorAt(stops, 1), 1));
+        cut.Add(new GradientStop(ColorAt(stops, 1, isAfter: false), 1));
         return cut;
     }
 
-    private static Color ColorAt(GradientStops stops, double offset)
+    // Where the color changes abruptly, there is one just before and another just after the offset.
+    private static Color ColorAt(GradientStops stops, double offset, bool isAfter)
     {
-        var next = stops.FirstOrDefault(stop => stop.Offset >= offset);
-        var previous = stops.LastOrDefault(stop => stop.Offset < offset);
+        var next = stops.FirstOrDefault(stop => isAfter ? stop.Offset > offset : stop.Offset >= offset);
+        var previous = stops.LastOrDefault(stop => isAfter ? stop.Offset <= offset : stop.Offset < offset);
 
         if (next is null || previous is null)
         {

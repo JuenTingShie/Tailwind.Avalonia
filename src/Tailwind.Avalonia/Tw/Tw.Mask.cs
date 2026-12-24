@@ -83,6 +83,21 @@ public partial class Tw
         /// images of mask-[...] add up.
         /// </summary>
         public bool? AddsUp { get; set; }
+
+        /// <summary>
+        /// The box that the masks are placed in, from mask-origin-*.
+        /// </summary>
+        public ElementBox Origin { get; set; } = ElementBox.Border;
+
+        /// <summary>
+        /// The box outside of which nothing is visible, from mask-clip-*.
+        /// </summary>
+        public ElementBox Clip { get; set; } = ElementBox.Border;
+
+        /// <summary>
+        /// Whether the masks change with the border and padding of the element.
+        /// </summary>
+        public readonly bool UsesInnerBoxes => (Origin, Clip) != (ElementBox.Border, ElementBox.Border);
     }
 
     private static bool TryApplyMaskToken(string token, ref MaskState state)
@@ -152,6 +167,12 @@ public partial class Tw
             case "radial-farthest-corner": SetExtent(RadialExtent.FarthestCorner, ref state); return true;
             case "add": state.AddsUp = true; return true;
             case "intersect": state.AddsUp = false; return true;
+            case "origin-border": state.Origin = ElementBox.Border; return true;
+            case "origin-padding": state.Origin = ElementBox.Padding; return true;
+            case "origin-content": state.Origin = ElementBox.Content; return true;
+            case "clip-border": state.Clip = ElementBox.Border; return true;
+            case "clip-padding": state.Clip = ElementBox.Padding; return true;
+            case "clip-content": state.Clip = ElementBox.Content; return true;
         }
 
         if (TryStripPrefix(name, "radial-at-", out var center) && TryGetNamedPosition(center, out var position))
@@ -353,13 +374,27 @@ public partial class Tw
 
         var isMirrored = element is Visual visual && IsDrawnMirrored(visual);
 
+        var box = new Rect(size);
+        var origin = BoxOf(element, state.Origin, box, isMirrored);
+        var clip = BoxOf(element, state.Clip, box, isMirrored);
+        var corners = state.Clip == ElementBox.Border ? default : CornersOf(element, isMirrored);
+
         return new DeferredValue(
-            (state, size, isMirrored),
+            (state, size, origin, clip, corners, isMirrored),
             () =>
             {
                 var isImage = state.Source == MaskSource.Image;
-                var brushes = isImage ? BuildMaskImages(element, state, size) : BuildMaskGradients(state, size);
+                var brushes = isImage
+                    ? BuildMaskImages(element, state, box, origin, clip)
+                    : BuildMaskGradients(state, box, origin, clip);
                 var mask = brushes is { Count: > 0 } ? CombineMasks(brushes, size, state.AddsUp ?? isImage) : null;
+
+                if (mask is not null && state.Clip != ElementBox.Border)
+                {
+                    var whole = new GeometryDrawing { Geometry = new RectangleGeometry(box), Brush = mask };
+                    mask = DrawInBox(new DrawingGroup { ClipGeometry = RoundedBox(box, clip, corners), Children = { whole } }, box);
+                }
+
                 return isMirrored && mask is not null ? Mirror(mask) : mask;
             });
     }
@@ -367,7 +402,7 @@ public partial class Tw
     /// <summary>
     /// Creates a brush for every gradient in use. As in CSS, one that is not valid takes the others with it.
     /// </summary>
-    private static List<Brush> BuildMaskGradients(MaskState state, Size size)
+    private static List<Brush> BuildMaskGradients(MaskState state, Rect box, Rect origin, Rect clip)
     {
         CssGradient?[] layers =
         [
@@ -383,7 +418,19 @@ public partial class Tw
         // In Tailwind a gradient without a class is there as well but hides nothing, so added up, nothing is hidden.
         return isInvalid || (state.AddsUp == true && layers.Contains(null))
             ? []
-            : layers.OfType<CssGradient>().Select(gradient => (Brush)BuildGradientBrush(gradient, size)).ToList();
+            : layers.OfType<CssGradient>().Select(Build).OfType<Brush>().ToList();
+
+        Brush? Build(CssGradient gradient)
+        {
+            // Repeating or moving a gradient that fills the element changes nothing.
+            if (!state.UsesInnerBoxes && state.Layers.SizeOf(0).IsKeyword)
+            {
+                return BuildGradientBrush(gradient, box.Size);
+            }
+
+            var placement = state.Layers with { Images = new ValueList<CssImage>(gradient) };
+            return DrawImage(gradient, null, placement, 0, origin, clip) is { } drawing ? DrawInBox(drawing, box) : null;
+        }
 
         static CssGradient? Linear(MaskGradient gradient, double degrees) =>
             gradient.IsUsed ? gradient.WithShape(new LinearAngleShape(degrees)) : null;
@@ -422,9 +469,8 @@ public partial class Tw
         Drawing Fill(Brush brush) => new GeometryDrawing { Geometry = new RectangleGeometry(box), Brush = brush };
     }
 
-    private static List<Brush> BuildMaskImages(AvaloniaObject element, MaskState state, Size size)
+    private static List<Brush> BuildMaskImages(AvaloniaObject element, MaskState state, Rect box, Rect origin, Rect clip)
     {
-        var box = new Rect(size);
         var brushes = new List<Brush>();
 
         for (var i = 0; i < state.Layers.Images.Count; i++)
@@ -433,7 +479,7 @@ public partial class Tw
             Bitmap? bitmap = null;
 
             if ((image is not ImageUrl { Url: var url } || TryLoadImage(element, url, "mask", out bitmap)) &&
-                DrawImage(image, bitmap, state.Layers, i, box, box) is { } drawing)
+                DrawImage(image, bitmap, state.Layers, i, origin, clip) is { } drawing)
             {
                 brushes.Add(DrawInBox(drawing, box));
             }

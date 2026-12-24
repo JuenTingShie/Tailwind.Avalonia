@@ -141,21 +141,13 @@ public partial class Tw
         var utility = token;
         var conditions = new List<Condition>();
 
-        while (TryStripVariant(utility, out var condition, out var rest))
+        while (TryStripSelectorForOthers(utility, out var found, out var rest) || TryStripVariant(utility, out found, out rest))
         {
-            if (condition.Kind is ConditionKind.Children or ConditionKind.Descendants)
+            if (!TryAdd(found))
             {
-                // Children of children (*:*:p-4) are not supported.
-                if (conditions.Exists(static known => known.Kind is ConditionKind.Children or ConditionKind.Descendants))
-                {
-                    break;
-                }
-
-                // What stands before the * is about the element that has the class, what stands after it about the children.
-                conditions = conditions.ConvertAll(before => before.IsMedia ? before : before with { Source = owner });
+                break;
             }
 
-            conditions.Add(condition);
             utility = rest;
         }
 
@@ -168,19 +160,42 @@ public partial class Tw
 
         return new ClassToken(
             token, utility, conditions.Count == 0 && !isImportant ? ClassLayer.Base : new ClassLayer(conditions, isImportant));
+
+        bool TryAdd(Condition[] variant)
+        {
+            if (Array.Exists(variant, IsForOthers))
+            {
+                // Children of children (*:*:p-4) are not supported.
+                if (conditions.Exists(IsForOthers))
+                {
+                    return false;
+                }
+
+                // What stands before the * is about the element that has the class, what stands after it about the children.
+                var others = Array.FindIndex(variant, IsForOthers);
+                conditions = [.. conditions.Concat(variant[..others]).Select(before => before.IsMedia ? before : before with { Source = owner })];
+                variant = variant[others..];
+            }
+
+            conditions.AddRange(variant);
+            return true;
+        }
+
+        static bool IsForOthers(Condition condition) => condition.Kind is ConditionKind.Children or ConditionKind.Descendants;
     }
 
-    private static bool TryStripVariant(string token, out Condition condition, out string rest)
+    private static bool TryStripVariant(string token, out Condition[] conditions, out string rest)
     {
         var end = FindVariantEnd(token);
 
-        if (end > 0 && end < token.Length - 1 && TryParseVariant(token[..end], out condition))
+        if (end > 0 && end < token.Length - 1 && TryParseVariant(token[..end], out var condition))
         {
+            conditions = [condition];
             rest = token[(end + 1)..];
             return true;
         }
 
-        condition = null!;
+        conditions = [];
         rest = string.Empty;
         return false;
     }

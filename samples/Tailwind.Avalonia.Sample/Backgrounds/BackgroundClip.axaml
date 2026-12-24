@@ -8,19 +8,17 @@
         Section="Backgrounds"
         Title="Background clip"
         Intro="Utilities for how far the background of an element reaches. They map to Avalonia&#x27;s BackgroundSizing, and bg-clip-text to the Foreground."
-        Supported="bg-clip-border draws the background under the border as well, and bg-clip-padding stops it at the inner edge of the border. The difference shows when the border is translucent. Without a class, Avalonia stops in the middle of the border, while CSS draws under all of it. bg-clip-text gives the letters the background as their color. Put it on a control with text, such as a TextBlock, and add text-transparent, because any other text color covers the background as in CSS. Unlike CSS, a gradient spans each line of text and not the whole element.">
+        Supported="bg-clip-border draws the background under the border as well, and bg-clip-padding stops it at the inner edge of the border. The difference shows when the border is translucent. bg-clip-content only draws it behind the content, so the border and the padding stay free. Without a class, Avalonia stops in the middle of the border, while CSS draws under all of it. bg-clip-text gives the letters the background as their color. Put it on a control with text, such as a TextBlock, and add text-transparent, because any other text color covers the background as in CSS. Unlike CSS, a gradient spans each line of text and not the whole element.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="bg-clip-border" AxamlStyle="BackgroundSizing: OuterBorderEdge" />
             <docs:UtilityReferenceRow ClassName="bg-clip-padding" AxamlStyle="BackgroundSizing: InnerBorderEdge" />
+            <docs:UtilityReferenceRow ClassName="bg-clip-content" AxamlStyle="Background that leaves out BorderThickness and Padding" />
             <docs:UtilityReferenceRow ClassName="bg-clip-text" AxamlStyle="Foreground: the background brush, with text-transparent" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-clip-content" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Border and padding"
-            Summary="The border is half transparent, so the background under it shows through.">
+            Heading="Border, padding and content"
+            Summary="The border is half transparent, so the background under it shows through. All boxes have a padding of 12.">
             <docs:DocsExample>
                 <WrapPanel
                     ItemSpacing="16"
@@ -29,13 +27,19 @@
                         Caption="bg-clip-border">
                         <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-clip-border bg-indigo-500 border-8 border-amber-400/50 w-48 h-24 rounded-lg" />
+                            tw:Tw.Class="bg-clip-border bg-indigo-500 border-8 border-amber-400/50 p-3 w-48 h-24 rounded-lg" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="bg-clip-padding">
                         <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-clip-padding bg-indigo-500 border-8 border-amber-400/50 w-48 h-24 rounded-lg" />
+                            tw:Tw.Class="bg-clip-padding bg-indigo-500 border-8 border-amber-400/50 p-3 w-48 h-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned
+                        Caption="bg-clip-content">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-clip-content bg-indigo-500 border-8 border-amber-400/50 p-3 w-48 h-24 rounded-lg" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
