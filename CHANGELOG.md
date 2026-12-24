@@ -27,6 +27,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - An element with a `peer-*` class can be removed from its panel. It threw a `NullReferenceException`, also with `Children.Clear()`. The same happened with `first-of-type:`, `last-of-type:` and the other forms that end in `of-type` next to a `group-*` class.
+- An element with an `outline` no longer stays in memory after it is removed from its parent.
 
 ## 12.0.0-preview.3 — 2026-12-24
 
