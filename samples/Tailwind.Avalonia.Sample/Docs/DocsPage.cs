@@ -10,8 +10,8 @@ namespace Tailwind.Avalonia.Sample.Docs;
 
 /// <summary>
 /// Scaffolds a docs page: scrolling ground, constrained column, the section / title / lede header, then the
-/// overview every page shares (what is implemented, the utility table, what is not implemented yet) and the
-/// examples. A page only declares data and its <see cref="DocsSection"/> children; the layout lives here.
+/// examples and the reference every page shares (what is implemented, the utility table, what is not implemented
+/// yet). A page only declares data and its <see cref="DocsSection"/> children; the layout lives here.
 /// </summary>
 public class DocsPage : TemplatedControl
 {
@@ -176,23 +176,23 @@ public class DocsPage : TemplatedControl
 
     private Control Build()
     {
-        var overview = new StackPanel { Classes = { "docs-overviewStack" } };
+        var reference = new StackPanel { Classes = { "docs-referenceStack" } };
 
         if (!string.IsNullOrEmpty(Supported))
         {
-            overview.Children.Add(new DocsNote { Classes = { "supported" }, Title = SupportedTitle, Body = Supported });
+            reference.Children.Add(new DocsNote { Classes = { "supported" }, Title = SupportedTitle, Body = Supported });
         }
 
         if (Utilities.Count > 0)
         {
             var table = new DocsUtilityTable { CollapsedRowCount = CollapsedRowCount };
             table.Rows.AddRange(Utilities);
-            overview.Children.Add(table);
+            reference.Children.Add(table);
         }
 
         if (Gaps.Count > 0)
         {
-            overview.Children.Add(new DocsNote { Classes = { "gap" }, Title = GapsTitle, Body = GapsBody, Content = BuildGaps() });
+            reference.Children.Add(new DocsNote { Classes = { "gap" }, Title = GapsTitle, Body = GapsBody, Content = BuildGaps() });
         }
 
         var examples = new StackPanel { Classes = { "docs-exampleStack" } };
@@ -200,25 +200,21 @@ public class DocsPage : TemplatedControl
 
         var root = new StackPanel { Spacing = 52 };
 
-        if (overview.Children.Count > 0)
-        {
-            root.Children.Add(overview);
-        }
+        AddPart(root, "Examples", examples);
+        AddPart(root, "Reference", reference);
+        return root;
+    }
 
-        if (examples.Children.Count > 0)
+    private static void AddPart(Panel root, string label, Panel content)
+    {
+        if (content.Children.Count > 0)
         {
             root.Children.Add(new StackPanel
             {
                 Spacing = 22,
-                Children =
-                {
-                    new TextBlock { Classes = { "docs-eyebrow" }, Text = "Examples" },
-                    examples,
-                },
+                Children = { new TextBlock { Classes = { "docs-eyebrow" }, Text = label }, content },
             });
         }
-
-        return root;
     }
 
     private Control BuildGaps()
