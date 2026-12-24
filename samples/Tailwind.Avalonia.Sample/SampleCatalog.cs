@@ -24,6 +24,7 @@ internal static class SampleCatalog
         Page("Backgrounds",   "Background clip",           static () => new Backgrounds.BackgroundClip()),
         Page("Borders",       "Radius",                    static () => new Borders.Radius()),
         Page("Borders",       "Width",                     static () => new Borders.Width()),
+        Page("Borders",       "Color and style",           static () => new Borders.ColorAndStyle()),
         Page("Borders",       "Outline",                   static () => new Borders.Outline()),
         Page("Typography",    "Font size",                 static () => new Typography.FontSize()),
         Page("Typography",    "Font weight",               static () => new Typography.FontWeight()),

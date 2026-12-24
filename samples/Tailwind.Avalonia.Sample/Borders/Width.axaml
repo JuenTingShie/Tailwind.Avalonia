@@ -57,7 +57,6 @@
             <docs:UtilityReferenceRow ClassName="divide-inherit" AxamlStyle="BorderBrush: the border color of the list, or around the panel" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="divide-dashed · divide-dotted · divide-double" />
             <docs:DocsGap Text="border-(length:&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 

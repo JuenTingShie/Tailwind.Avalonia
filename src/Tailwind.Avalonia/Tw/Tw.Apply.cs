@@ -380,11 +380,11 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Fits the background and the mask to the size of the element, now and whenever that changes.
+        /// Fits the background, the border and the mask to the size of the element, now and whenever that changes.
         /// </summary>
         private void WatchBounds()
         {
-            var isNeeded = element is Visual && (FitBackground() | _mask.Source != MaskSource.None);
+            var isNeeded = element is Visual && (FitBrushes() | _mask.Source != MaskSource.None);
 
             if (isNeeded == _isWatchingBounds)
             {
@@ -407,17 +407,17 @@ public partial class Tw
         {
             if (e.Property == Visual.BoundsProperty)
             {
-                FitBackground();
+                FitBrushes();
                 FitMask();
             }
-            else if (e.Property.Name is "BorderThickness" or "Padding" or BackgroundSizingName)
+            else if (e.Property.Name is "BorderThickness" or "Padding" or BackgroundSizingName or CornerRadiusName)
             {
-                FitBackground();
+                FitBrushes();
             }
         }
 
         // With bg-clip-text the background is in the Foreground.
-        private bool FitBackground() => Fit(BackgroundName) | Fit("Foreground");
+        private bool FitBrushes() => Fit(BackgroundName) | Fit("Foreground") | Fit(BorderBrushName);
 
         private bool Fit(string propertyName)
         {
@@ -432,6 +432,12 @@ public partial class Tw
             if (value is DrawingBrush drawing && drawing.GetValue(BackgroundPainterProperty) is { } painter)
             {
                 painter.Paint(drawing);
+                return true;
+            }
+
+            if (PainterOf(value) is { } border)
+            {
+                border.Paint((DrawingBrush)value!);
                 return true;
             }
 
@@ -609,6 +615,15 @@ public partial class Tw
                     _values.Release(propertyName);
                     isStale = true;
                 }
+            }
+
+            // Likewise, a border that is drawn must not take the color of an earlier class for the one of the element.
+            if (resolved.Values.GetValueOrDefault(BorderBrushName) is DeferredValue &&
+                _values.ValueOf(BorderBrushName) is ISolidColorBrush before &&
+                OwnBorderBrushOf(element) == before)
+            {
+                _values.Release(BorderBrushName);
+                isStale = true;
             }
 
             return isStale ? ResolveFor(active) : resolved;
