@@ -8,6 +8,10 @@ startTheme()
 startNavigation()
 
 document.addEventListener('astro:before-swap', event => {
+    // Nothing is animated, and until a transition ends the browser ignores every click. Skipping it rejects ready.
+    event.viewTransition.ready.catch(() => {})
+    event.viewTransition.skipTransition()
+
     const root = event.newDocument.documentElement
     keepTheme(root)
     // Avalonia keeps the safe area of the screen in variables on this element and fails without them.
