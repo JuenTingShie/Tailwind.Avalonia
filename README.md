@@ -469,6 +469,9 @@ Limits:
 - Themes draw some states on parts inside a control's template. Variants reach `PART_ContentPresenter` and `PART_BorderElement` (buttons, list items, text boxes), but not parts with other names, such as the box of a `CheckBox`. A class without a variant also applies there while the control is hovered, pressed or focused, as in Tailwind, so `bg-sky-600` alone has no hover color: add `hover:bg-sky-700`. The theme keeps its own look for a control that is disabled, checked, selected or invalid, unless there is a class for that state (`disabled:bg-slate-300`) or an important one (`bg-sky-600!`). `transition-*` animates what the classes change there, but not that look of the theme.
 - A style added while the app is running can hide a variant's value until the element's state changes or it is attached again.
 - A window that changes its own width with a breakpoint (`md:w-[500px]` on the `Window`) can keep switching back and forth.
+- Do not set the same property with both a class without a variant and a value or binding, such as `Width="{Binding PanelWidth}"` with `w-40`. Which one wins depends on what was set last. A `TwoWay` binding also writes the value of the class to its source, and `NaN` or another default once the class is gone.
+- Do not use `transition-*` or `animate-*` on a property with a `TwoWay` binding. Avalonia writes the values in between to the source, and a transition on such a property (`transition-opacity` with a `TwoWay` `Opacity`) can crash the app with a stack overflow. Avalonia's own transitions do the same.
+- While an `object-*` position such as `object-bottom` or `object-[25%_75%]` is on an `Image`, its `Source` returns a wrapper around the image and not the image itself. A `TwoWay` binding to an `IImage` property receives the wrapper too. `Source` returns the image again when the class is gone.
 
 ## License
 
