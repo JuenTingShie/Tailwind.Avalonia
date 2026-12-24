@@ -7,7 +7,7 @@ using Avalonia.Logging;
 namespace Tailwind.Avalonia.Sample.Tests;
 
 /// <summary>
-/// Boots the real sample <see cref="App"/> (Fluent theme, AvaloniaEdit and the docs styles) on the headless
+/// Boots the real sample <see cref="App"/> (Fluent theme and the docs styles) on the headless
 /// platform once, and records every warning Tailwind.Avalonia logs so a test can assert a page is clean.
 /// </summary>
 public sealed class SampleHeadless : IDisposable

@@ -1,7 +1,6 @@
 <UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:ae="using:AvaloniaEdit"
     xmlns:tw="using:Tailwind.Avalonia"
     x:Class="Tailwind.Avalonia.Sample.AxamlCodeBlock">
     <UserControl.Styles>
@@ -20,16 +19,11 @@
     <UserControl.Content>
         <Grid
             ColumnDefinitions="*,Auto">
-            <ae:TextEditor
-                x:Name="Editor"
-                Background="Transparent"
-                FontFamily="{Binding $parent[UserControl].FontFamily}"
-                FontSize="{Binding $parent[UserControl].FontSize}"
-                Foreground="{Binding $parent[UserControl].Foreground}"
-                HorizontalScrollBarVisibility="Disabled"
-                IsReadOnly="True"
-                VerticalScrollBarVisibility="Disabled"
-                WordWrap="True" />
+            <!-- Not a tab stop: with the keyboard, the Copy button next to it does the same in one step. -->
+            <SelectableTextBlock
+                x:Name="CodeText"
+                IsTabStop="False"
+                TextWrapping="Wrap" />
             <Button
                 x:Name="CopyButton"
                 Grid.Column="1"
