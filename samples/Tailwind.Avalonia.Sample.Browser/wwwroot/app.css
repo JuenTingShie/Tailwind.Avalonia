@@ -64,6 +64,23 @@ body {
     line-height: 1.6;
 }
 
+.tailwind-avalonia-splash__progress {
+    width: min(320px, 100%);
+    accent-color: #0ea5e9;
+}
+
+.tailwind-avalonia-splash__status {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.tailwind-avalonia-splash--error .tailwind-avalonia-splash__progress,
+.tailwind-avalonia-splash--error .tailwind-avalonia-splash__status {
+    display: none;
+}
+
 .tailwind-avalonia-splash--error .tailwind-avalonia-splash__title {
     color: #fee2e2;
 }
@@ -85,7 +102,8 @@ body {
             linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
     }
 
-    .tailwind-avalonia-splash:not(.tailwind-avalonia-splash--error) .tailwind-avalonia-splash__eyebrow {
+    .tailwind-avalonia-splash:not(.tailwind-avalonia-splash--error) .tailwind-avalonia-splash__eyebrow,
+    .tailwind-avalonia-splash:not(.tailwind-avalonia-splash--error) .tailwind-avalonia-splash__status {
         color: #64748b;
     }
 
