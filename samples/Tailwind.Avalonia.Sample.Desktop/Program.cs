@@ -17,5 +17,6 @@ internal sealed class Program
             .WithDeveloperTools()
 #endif
             .WithInterFont()
+            .WithSampleSerifFont()
             .LogToTrace();
 }

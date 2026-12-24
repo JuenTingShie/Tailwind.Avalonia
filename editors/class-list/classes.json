@@ -4480,7 +4480,7 @@
 ["font-medium", "FontWeight=Medium"],
 ["font-mono", "FontFamily=compositefont:Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, monospace#Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, monospace"],
 ["font-normal", "FontWeight=Normal"],
-["font-sans", "FontFamily=compositefont:Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif#Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"],
+["font-sans", "FontFamily=compositefont:fonts:Inter#Inter, Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif#Inter, Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"],
 ["font-semibold", "FontWeight=DemiBold"],
 ["font-serif", "FontFamily=compositefont:Georgia, Cambria, Times New Roman, Times, serif#Georgia, Cambria, Times New Roman, Times, serif"],
 ["font-stretch-50%", "FontStretch=UltraCondensed"],
