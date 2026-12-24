@@ -1,0 +1,55 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Layout.AspectRatio">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Aspect ratio"
+        Intro="Utilities for the ratio between the width and the height of an element. Avalonia has no such property, so one side is set to follow the other."
+        Supported="The height follows the width of the element, also when the layout changes. With a height class or a Height, the width follows instead. When both sides are set, the ratio has no effect, as in CSS. Unlike in CSS, content that is higher than the ratio allows does not make the element higher.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="aspect-square" AxamlStyle="Height: as large as the width" />
+            <docs:UtilityReferenceRow ClassName="aspect-video" AxamlStyle="Height: 9/16 of the width" />
+            <docs:UtilityReferenceRow ClassName="aspect-&lt;width&gt;/&lt;height&gt;" AxamlStyle="Height: that part of the width" />
+            <docs:UtilityReferenceRow ClassName="aspect-[4/3]" AxamlStyle="Height: 3/4 of the width; also a number such as aspect-[1.5]" />
+            <docs:UtilityReferenceRow ClassName="aspect-auto" AxamlStyle="takes an earlier ratio back" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Ratios"
+            Summary="Every box is 128px wide, and its height follows from the ratio.">
+            <docs:DocsExample>
+                <WrapPanel
+                    ItemSpacing="20"
+                    LineSpacing="20"
+                    HorizontalAlignment="Left">
+                    <docs:DocsCaptioned Caption="aspect-square">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-square w-32 rounded-lg bg-sky-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="aspect-video">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-video w-32 rounded-lg bg-emerald-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="aspect-3/2">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-3/2 w-32 rounded-lg bg-violet-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="aspect-[4/5]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-[4/5] w-32 rounded-lg bg-rose-600" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Pictures"
+            Summary="The picture is as wide as the page allows and keeps its ratio when you resize the window. object-cover cuts off what does not fit.">
+            <docs:DocsExample>
+                <Image
+                    docs:DocsCode.Show="True"
+                    Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                    tw:Tw.Class="aspect-video w-full max-w-xs object-cover" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

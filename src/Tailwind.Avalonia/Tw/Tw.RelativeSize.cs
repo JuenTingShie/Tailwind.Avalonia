@@ -54,6 +54,11 @@ public partial class Tw
         ShorterSide,
 
         /// <summary>
+        /// The width of the element when its height is set and the other way around, for aspect-*.
+        /// </summary>
+        OtherSide,
+
+        /// <summary>
         /// The space the element itself may take up, for the tracks of a grid.
         /// </summary>
         OwnSpace,
@@ -212,6 +217,7 @@ public partial class Tw
                 RelativeTo.Canvas => layoutable.GetVisualParent() is Canvas canvas ? Along(canvas.Bounds.Size, isHorizontal) : double.NaN,
                 RelativeTo.Element => Along(layoutable.Bounds.Size, isHorizontal),
                 RelativeTo.ShorterSide => Math.Min(layoutable.Bounds.Width, layoutable.Bounds.Height),
+                RelativeTo.OtherSide => SideForAspectRatio(layoutable, !isHorizontal),
                 RelativeTo.OwnSpace => SpaceOf(layoutable, isHorizontal),
                 RelativeTo.Breakpoint => ViewportOf(layoutable) is { } viewport ? ContainerWidthIn(viewport.Width) : double.NaN,
                 RelativeTo.LineHeight => LineHeightOf(layoutable),
