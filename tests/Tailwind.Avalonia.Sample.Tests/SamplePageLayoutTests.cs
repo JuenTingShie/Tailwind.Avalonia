@@ -62,5 +62,35 @@ public class SamplePageLayoutTests
         });
     }
 
+    [Theory]
+    [InlineData("Spacing", "Padding")]
+    [InlineData("Transforms", "Transform")]
+    [InlineData("Layout", "Display")]
+    public void Utility_Table_Lines_Up_Its_Columns(string section, string page)
+    {
+        SampleHeadless.Run(() =>
+        {
+            var view = SamplePageTests.Open(section, page);
+            var table = view.GetVisualDescendants().OfType<DocsUtilityTable>().First();
+
+            foreach (var expand in new[] { false, true })
+            {
+                if (expand)
+                {
+                    table.CollapsedRowCount = int.MaxValue;
+                    TopLevel.GetTopLevel(view)!.UpdateLayout();
+                }
+
+                var starts = table.GetVisualDescendants().OfType<TextBlock>()
+                    .Where(t => t.Classes.Contains("docs-tableStyle") || t is { Text: "Styles" })
+                    .Select(t => Math.Round(t.TranslatePoint(default, table)!.Value.X))
+                    .ToList();
+
+                Assert.True(starts.Count > 1);
+                Assert.Single(starts.Distinct());
+            }
+        });
+    }
+
     private static double Top(Visual control, Visual page) => control.TranslatePoint(default, page)!.Value.Y;
 }
