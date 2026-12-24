@@ -109,8 +109,8 @@
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Whole-property border scope"
-            Summary="Border color support sets BorderBrush on the target control, so the whole outline changes together. That matches the implemented parser boundary.">
+            Heading="Border color"
+            Summary="border-&lt;color&gt; sets the color of all four sides. For one side, use a class such as border-t-rose-500; the Color and style page shows how.">
             <docs:DocsExample>
                 <Grid
                     ColumnDefinitions="*,*"
@@ -129,7 +129,7 @@
                                 Text="border-cyan-400" />
                             <TextBlock
                                 Classes="docs-noteBody"
-                                Text="The whole outline changes together." />
+                                Text="All four sides get the color." />
                         </StackPanel>
                     </Border>
                     <Border
@@ -146,7 +146,7 @@
                                 Text="border-rose-400/65" />
                             <TextBlock
                                 Classes="docs-noteBody"
-                                Text="Directional border colors stay out of scope here." />
+                                Text="The color can have an opacity." />
                         </StackPanel>
                     </Border>
                 </Grid>
