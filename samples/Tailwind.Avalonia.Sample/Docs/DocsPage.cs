@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 using Avalonia.Metadata;
 
 namespace Tailwind.Avalonia.Sample.Docs;
@@ -51,6 +52,7 @@ public class DocsPage : TemplatedControl
 
     private Control? _body;
     private ScrollViewer? _scroller;
+    private Vector _startOffset;
 
     /// <summary>
     /// Shown after the examples; the shell puts the previous / next links here.
@@ -64,7 +66,31 @@ public class DocsPage : TemplatedControl
     /// <summary>
     /// Scrolls the page back to its title.
     /// </summary>
-    public void ScrollToTop() => _scroller?.ScrollToHome();
+    public void ScrollToTop()
+    {
+        _startOffset = default;
+        _scroller?.ScrollToHome();
+    }
+
+    /// <summary>
+    /// How far the page is scrolled. Set before the page is shown, it takes effect once there is a layout.
+    /// </summary>
+    internal Vector ScrollOffset
+    {
+        get => _scroller?.Offset ?? _startOffset;
+        set => _startOffset = value;
+    }
+
+    protected override void OnLoaded(RoutedEventArgs e)
+    {
+        base.OnLoaded(e);
+
+        if (_scroller is not null && _startOffset != default)
+        {
+            _scroller.Offset = _startOffset;
+            _startOffset = default;
+        }
+    }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
