@@ -12,6 +12,7 @@ on:
       - 'src/Tailwind.Avalonia/**'
       - 'samples/**'
       - 'tests/**'
+      - 'tools/Tailwind.Avalonia.SampleExport/**'
   workflow_dispatch:
 
 # A new commit makes the older run of the same pull request pointless. Manual runs never cancel each other.
@@ -59,3 +60,36 @@ jobs:
 
       - name: Run sample tests
         run: dotnet test tests/Tailwind.Avalonia.Sample.Tests/Tailwind.Avalonia.Sample.Tests.csproj -c Release
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: samples/Tailwind.Avalonia.Sample.Web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6.0.0
+        with:
+          dotnet-version: 10.0.202
+          workloads: wasm-tools
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the examples and the page data
+        run: npm run avalonia
+
+      - name: Build the site
+        run: npm run build
+
+      - name: Test the site in Chrome
+        run: npm test

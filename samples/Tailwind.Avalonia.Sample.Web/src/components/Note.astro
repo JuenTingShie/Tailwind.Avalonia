@@ -1,0 +1,22 @@
+---
+interface Props {
+    tone?: 'neutral' | 'supported' | 'gap'
+    title: string | null
+    text: string[]
+}
+
+const { tone = 'neutral', title, text } = Astro.props
+const tones = {
+    neutral: 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/70',
+    supported: 'border-sky-500/30 bg-sky-50 text-sky-800 dark:bg-sky-950/40 dark:text-sky-200/75',
+    gap: 'border-amber-500/25 bg-amber-50 text-amber-900 dark:bg-amber-950/25 dark:text-amber-100/75',
+}
+---
+
+<div class:list={['rounded-2xl border p-3.5 text-sm/6 wide:p-4.5', tones[tone]]}>
+    {title && <h3 class="mb-2 font-semibold text-slate-800 dark:text-slate-100">{title}</h3>}
+    <div class="max-w-170 space-y-1.5 wrap-anywhere">
+        {text.map(line => <p>{line}</p>)}
+        <slot />
+    </div>
+</div>

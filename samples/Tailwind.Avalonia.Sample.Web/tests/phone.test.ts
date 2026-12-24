@@ -1,0 +1,45 @@
+import { expect } from '@playwright/test'
+import { scrollTop, showExample, test } from './site'
+
+test('draws in the full resolution of the screen', async ({ page }) => {
+    await page.goto('/backgrounds/gradients/')
+    const stage = await showExample(page)
+
+    const { drawn, wide } = await stage.evaluate(element => ({ drawn: element.querySelector('canvas')!.width, wide: element.clientWidth }))
+    expect(drawn).toBe(wide * 3)
+})
+
+test('a swipe over an example scrolls the page', async ({ page, context }) => {
+    await page.goto('/backgrounds/gradients/')
+    const box = (await (await showExample(page)).boundingBox())!
+    const before = await scrollTop(page)
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    const session = await context.newCDPSession(page)
+
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let step = 1; step <= 10; step++) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - step * 20 }] })
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+
+    await expect.poll(() => scrollTop(page)).toBeGreaterThan(before + 100)
+})
+
+test('the menu opens, and closes for a page, also the open one', async ({ page }) => {
+    await page.goto('/layout/grid/')
+    const sidebar = page.locator('#sidebar')
+    await expect(sidebar).toBeHidden()
+
+    // The button has to be there without going back to the top.
+    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }))
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeInViewport()
+
+    for (const name of ['Grid', 'Rotate']) {
+        await page.getByRole('button', { name: 'Menu' }).tap()
+        await expect(sidebar).toBeVisible()
+        await sidebar.getByRole('link', { name, exact: true }).tap()
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(name)
+        await expect(sidebar).toBeHidden()
+    }
+})

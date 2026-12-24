@@ -1,0 +1,33 @@
+---
+import { pages, urlOf, type Page } from '../data/pages'
+
+interface Props {
+    page: Page
+}
+
+const index = pages.indexOf(Astro.props.page)
+const links = [
+    { label: 'Previous', target: pages[index - 1], position: 'col-start-1' },
+    { label: 'Next', target: pages[index + 1], position: 'col-start-2 text-right' },
+]
+---
+
+<nav aria-label="Previous and next page" class="mt-13 grid grid-cols-2 gap-3">
+    {
+        links.map(
+            ({ label, target, position }) =>
+                target && (
+                    <a
+                        href={urlOf(target)}
+                        class:list={[
+                            'rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700',
+                            position,
+                        ]}
+                    >
+                        <span class="block text-xs text-slate-500 dark:text-slate-400">{label}</span>
+                        <span class="font-semibold text-sky-700 dark:text-sky-300">{target.title}</span>
+                    </a>
+                ),
+        )
+    }
+</nav>

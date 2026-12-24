@@ -1,0 +1,10 @@
+.astro/
+dist/
+node_modules/
+playwright-report/
+test-results/
+
+# Written by "npm run avalonia"
+public/_content/
+public/_framework/
+src/data/pages.json
