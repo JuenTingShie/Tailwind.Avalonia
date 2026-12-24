@@ -183,10 +183,8 @@ internal static class TailwindCssColorParser
         }
 
         // Comma-split when a comma is present, otherwise whitespace-split, matching
-        // SplitFunctionComponents (used by rgb()/hsl()). This is a deliberate deviation from
-        // the CSS spec (oklch() is space-separated only): the class-list tokenizer splits
-        // tokens on whitespace, so a space-separated oklch() value can never survive to reach
-        // this parser from Tw.Class. Accepting commas is what makes oklch() reachable at all.
+        // SplitFunctionComponents (used by rgb()/hsl()). CSS only separates oklch() with spaces;
+        // the commas stay for class lists written before an underscore could stand for a space.
         var colorPart = inner.ToString();
         var components = colorPart.Contains(',')
             ? colorPart.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)

@@ -234,6 +234,17 @@ public class TwAlignmentInParentTests
     });
 
     [Fact]
+    public void A_Line_Follows_A_Font_Size_Set_Later() => HeadlessPlatformFixture.Run(() =>
+    {
+        var text = new TextBlock();
+        Tw.SetClass(text, "h-lh leading-[1.5]");
+
+        text.FontSize = 48;
+
+        Assert.Equal((72, 72), (text.LineHeight, text.Height));
+    });
+
+    [Fact]
     public void A_Line_Limits_The_Smallest_And_Largest_Height() => HeadlessPlatformFixture.Run(() =>
     {
         var text = new TextBlock();

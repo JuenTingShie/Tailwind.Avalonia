@@ -125,7 +125,7 @@ public partial class Tw
         return true;
     }
 
-    private static void AddLayoutValues(AvaloniaObject element, LayoutState state, Dictionary<string, object> values)
+    private static void AddLayoutValues(AvaloniaObject element, LayoutState state, Surroundings surroundings, Dictionary<string, object> values)
     {
         Orientation? requested = state.Direction switch
         {
@@ -133,7 +133,6 @@ public partial class Tw
             FlexDirection.Column => Orientation.Vertical,
             _ => null,
         };
-        var current = requested ?? GetCurrentOrientation(element);
 
         if (state.Direction is { } direction)
         {
@@ -153,6 +152,9 @@ public partial class Tw
         {
             return;
         }
+
+        // Only these two panels have a spacing that depends on the orientation, so only they follow it.
+        var current = element is StackPanel or WrapPanel ? requested ?? surroundings.CurrentOrientation() : default;
 
         switch (element)
         {
@@ -181,11 +183,4 @@ public partial class Tw
             values[propertyName] = number;
         }
     }
-
-    private static Orientation GetCurrentOrientation(AvaloniaObject element) => element switch
-    {
-        StackPanel stack => stack.Orientation,
-        WrapPanel wrap => wrap.Orientation,
-        _ => Orientation.Vertical,
-    };
 }
