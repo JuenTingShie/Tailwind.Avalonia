@@ -1,73 +1,74 @@
 ---
-import { pages, urlOf } from '../data/pages'
+import { homeUrl, pages, urlOf } from '../data/pages'
+import SearchIcon from './SearchIcon.astro'
 
 const sections = [...Map.groupBy(pages, page => page.section)]
 const themes = [
+    ['system', 'System', 'M4 5h16v11H4zM9 20h6m-3-4v4'],
     ['light', 'Light', 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'],
     ['dark', 'Dark', 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z'],
-    ['system', 'System', 'M4 5h16v11H4zM9 20h6m-3-4v4'],
 ]
+const linkClass =
+    '-ml-px block border-l border-transparent pl-4 text-base/8 text-gray-600 hover:border-gray-950/25 hover:text-gray-950 aria-[current=page]:border-gray-950 aria-[current=page]:font-semibold aria-[current=page]:text-gray-950 wide:text-sm/6 dark:text-gray-300 dark:hover:border-white/25 dark:hover:text-white dark:aria-[current=page]:border-white dark:aria-[current=page]:text-white'
 ---
 
 {/* No box of its own, so that the header stays at the top along the whole page. */}
 <div id="chrome" class="contents" transition:persist>
-    <header
-        class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 wide:fixed wide:w-75 wide:border-r dark:border-slate-800 dark:bg-slate-950"
-    >
-        <button
-            type="button"
-            id="menu"
-            class="-ml-2 rounded-lg p-2 hover:bg-slate-100 wide:hidden dark:hover:bg-slate-800"
-            aria-label="Menu"
-            aria-controls="sidebar"
-            aria-expanded="false"
-        >
-            <svg viewBox="0 0 24 24" class="size-6 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
-        </button>
-        <a href={urlOf(pages[0]!)} class="mr-auto font-semibold text-slate-900 dark:text-white">Tailwind.Avalonia</a>
-        <fieldset id="theme" class="flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-800">
-            <legend class="sr-only">Theme</legend>
-            {
-                themes.map(([value, label, path]) => (
-                    <label
-                        title={`${label} theme`}
-                        class="cursor-pointer rounded-md p-1.5 text-slate-500 hover:text-slate-900 has-checked:bg-slate-100 has-checked:text-slate-900 has-focus-visible:outline-2 has-focus-visible:outline-sky-400 dark:text-slate-400 dark:hover:text-white dark:has-checked:bg-slate-800 dark:has-checked:text-white"
-                    >
-                        <input type="radio" name="theme" value={value} class="sr-only" aria-label={`${label} theme`} />
-                        <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d={path} />
-                        </svg>
-                    </label>
-                ))
-            }
-        </fieldset>
+    <header class="fixed inset-x-0 top-0 z-20 border-b border-gray-950/5 bg-white dark:border-white/10 dark:bg-gray-950">
+        <div class="flex h-14 items-center gap-4 px-4 wide:gap-6 wide:px-6">
+            <a href={homeUrl} class="mr-auto text-lg font-semibold tracking-tight text-gray-950 dark:text-white">Tailwind.Avalonia</a>
+            <button
+                type="button"
+                class="open-search flex cursor-pointer items-center gap-1.5 rounded-full text-xs/6 text-gray-600 max-wide:p-2 wide:bg-gray-950/2 wide:px-2 wide:inset-ring wide:inset-ring-gray-950/8 dark:text-gray-400 wide:dark:bg-white/5 wide:dark:inset-ring-white/2"
+                aria-label="Search"
+                aria-keyshortcuts="Control+K"
+            >
+                <SearchIcon />
+                <kbd class="font-sans max-wide:hidden">Ctrl K</kbd>
+            </button>
+            <a href={homeUrl} class="text-sm/6 text-gray-950 max-wide:hidden dark:text-white">Docs</a>
+            <fieldset id="theme" class="flex rounded-full bg-gray-950/5 p-0.5 dark:bg-white/10">
+                <legend class="sr-only">Theme</legend>
+                {
+                    themes.map(([value, label, path]) => (
+                        <label
+                            title={`${label} theme`}
+                            class="cursor-pointer rounded-full p-1.5 text-gray-950 has-checked:bg-white has-checked:ring has-checked:ring-gray-950/10 has-focus-visible:outline-2 has-focus-visible:outline-sky-400 dark:text-white dark:has-checked:bg-gray-700 dark:has-checked:ring-transparent"
+                        >
+                            <input type="radio" name="theme" value={value} class="sr-only" aria-label={`${label} theme`} />
+                            <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d={path} />
+                            </svg>
+                        </label>
+                    ))
+                }
+            </fieldset>
+            <a href="https://github.com/JuenTingShie/Tailwind.Avalonia" class="text-sm/6 text-gray-950 dark:text-white">GitHub</a>
+        </div>
+        <div class="flex h-14 items-center gap-5 border-t border-gray-950/5 px-4 text-sm/6 wide:hidden dark:border-white/10">
+            <button type="button" id="menu" class="-m-2 cursor-pointer p-2 text-gray-950 dark:text-white" aria-label="Menu" aria-controls="sidebar" aria-expanded="false">
+                <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg>
+            </button>
+            <p id="open-page" class="flex min-w-0 gap-3 truncate text-gray-950 dark:text-white"></p>
+        </div>
     </header>
-    <div id="backdrop" class="fixed inset-0 z-10 hidden bg-slate-950/50 in-[.menu-open]:max-wide:block"></div>
+    <div id="backdrop" class="fixed inset-0 z-10 hidden bg-gray-950/50 in-[.menu-open]:max-wide:block"></div>
     <aside
         id="sidebar"
-        class="fixed top-14 bottom-0 left-0 z-20 w-75 overflow-y-auto overscroll-contain border-r border-slate-200 bg-white p-4 max-wide:not-in-[.menu-open]:invisible dark:border-slate-800 dark:bg-slate-950"
+        class="fixed top-(--header) bottom-0 left-0 z-20 w-72 overflow-y-auto overscroll-contain bg-white p-6 max-wide:not-in-[.menu-open]:invisible dark:bg-gray-950"
     >
-        <input
-            type="search"
-            id="search"
-            placeholder="Search (Ctrl+K)"
-            aria-label="Search pages or classes"
-            autocomplete="off"
-            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-500 max-wide:text-base dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400"
-        />
-        <nav aria-label="Samples">
+        <nav aria-label="Samples" class="space-y-10">
+            <ul class="border-l border-gray-950/10 dark:border-white/10">
+                <li><a id="start" href={homeUrl} class={linkClass}>Getting started</a></li>
+            </ul>
             {
                 sections.map(([section, items]) => (
-                    <div data-section={section}>
-                        <h2 class="mt-5 mb-1 px-3 text-[13px] font-medium text-slate-500 dark:text-slate-400">{section}</h2>
-                        <ul>
+                    <div>
+                        <h2 class="mb-3 mono-label text-gray-500 dark:text-gray-400">{section}</h2>
+                        <ul class="space-y-2 border-l border-gray-950/10 dark:border-white/10">
                             {items.map(page => (
                                 <li>
-                                    <a
-                                        href={urlOf(page)}
-                                        data-address={page.address}
-                                        class="block rounded-lg px-3 py-1 text-sm hover:bg-slate-100 aria-[current=page]:bg-sky-100 aria-[current=page]:font-medium aria-[current=page]:text-sky-900 max-wide:py-2 dark:hover:bg-slate-900 dark:aria-[current=page]:bg-sky-950 dark:aria-[current=page]:text-sky-100"
-                                    >
+                                    <a href={urlOf(page)} data-address={page.address} class={linkClass}>
                                         {page.title}
                                     </a>
                                 </li>
@@ -76,7 +77,44 @@ const themes = [
                     </div>
                 ))
             }
-            <p id="no-match" role="status" class="mt-5 px-3 text-sm" hidden>No matching pages</p>
         </nav>
     </aside>
+    <dialog
+        id="search-dialog"
+        aria-label="Search"
+        class="mx-auto mt-4 w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white text-gray-600 shadow-xl ring ring-gray-950/10 backdrop:bg-gray-950/25 backdrop:backdrop-blur-xs open:flex max-wide:max-w-[calc(100%-2rem)] wide:mt-24 dark:bg-gray-900 dark:text-gray-400 dark:ring-white/10"
+    >
+        <label class="flex shrink-0 items-center gap-3 border-b border-gray-950/10 px-4 dark:border-white/10">
+            <SearchIcon />
+            <input
+                type="text"
+                role="searchbox"
+                enterkeyhint="search"
+                id="search"
+                placeholder="Search pages, classes or words"
+                aria-label="Search pages, classes or words"
+                aria-controls="search-results"
+                autocomplete="off"
+                class="h-12 min-w-0 grow text-base text-gray-950 outline-none placeholder:text-gray-500 dark:text-white dark:placeholder:text-gray-400"
+            />
+        </label>
+        <ul id="search-results" class="max-h-[60dvh] overflow-y-auto p-2">
+            {
+                pages.map(page => (
+                    <li>
+                        <a
+                            href={urlOf(page)}
+                            data-address={page.address}
+                            data-section={page.section}
+                            class="flex items-baseline justify-between gap-4 rounded-lg px-3 py-2 text-sm/6 text-gray-950 hover:bg-gray-950/5 aria-selected:bg-gray-950/5 dark:text-white dark:hover:bg-white/10 dark:aria-selected:bg-white/10"
+                        >
+                            {page.title}
+                            <span class="text-xs text-gray-500 dark:text-gray-400">{page.section}</span>
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+        <p id="no-match" role="status" class="px-5 pt-2 pb-5 text-sm" hidden>No matching pages</p>
+    </dialog>
 </div>

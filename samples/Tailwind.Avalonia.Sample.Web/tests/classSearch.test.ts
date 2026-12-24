@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { findPages, type ClassesByPage } from '../src/scripts/classSearch.ts'
+import { findPages, findPagesByWords, type SearchIndex } from '../src/scripts/classSearch.ts'
 
 // The same cases as in SampleClassSearchTests.cs, because both searches follow the same rules.
 
-const classes = JSON.parse(readFileSync(join(import.meta.dirname, '../dist/search.json'), 'utf8')) as ClassesByPage
+const { classes, words } = JSON.parse(readFileSync(join(import.meta.dirname, '../dist/search.json'), 'utf8')) as SearchIndex
 
 for (const [query, address] of [
     ['p-4', 'spacing/padding'],
@@ -30,4 +30,22 @@ for (const [query, address] of [
 
 for (const query of ['nonsense', 'nonsense:p-4', ':']) {
     test(`${query} finds nothing`, () => expect(findPages(classes, query).size).toBe(0))
+}
+
+for (const [query, address] of [
+    ['Foreground', 'typography/colors'],
+    ['text color', 'typography/colors'],
+    ['font bold', 'typography/font-weight'],
+    ['button', 'interactivity/pseudo-class-variants'],
+    ['rounded corners', 'examples/card'],
+]) {
+    test(`the words ${query} find ${address}`, () => {
+        const found = findPagesByWords(words, query!)
+        expect([...found]).toContain(address)
+        expect(found.size).toBeLessThan(Object.keys(words).length / 2)
+    })
+}
+
+for (const query of ['nonsense', 'button nonsense', ':']) {
+    test(`the words ${query} find nothing`, () => expect(findPagesByWords(words, query).size).toBe(0))
 }

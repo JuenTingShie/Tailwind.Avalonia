@@ -1,0 +1,51 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Examples.SettingsPage">
+    <docs:DocsPage
+        Section="Examples"
+        Title="Settings page"
+        Intro="Rows with a title, a description and a switch.">
+        <docs:DocsSection
+            Heading="Rows of settings"
+            Summary="divide-y draws the lines between the rows. The text takes the space that the switch leaves over.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="mx-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white px-6 py-2 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="divide-y divide-slate-200 dark:divide-slate-700">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="py-4">
+                            <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto] gap-4">
+                                <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-1">
+                                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="font-medium text-slate-900 dark:text-white" Text="Notifications" />
+                                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-sm text-slate-500 dark:text-slate-400 text-wrap" Text="Show a message when something changes." />
+                                </StackPanel>
+                                <ToggleSwitch docs:DocsCode.Show="True" docs:DocsCode.Attributes="IsChecked,OnContent,OffContent" tw:Tw.Class="col-2 self-center" IsChecked="True" OnContent="" OffContent="" />
+                            </Grid>
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="py-4">
+                            <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto] gap-4">
+                                <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-1">
+                                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="font-medium text-slate-900 dark:text-white" Text="Sounds" />
+                                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-sm text-slate-500 dark:text-slate-400 text-wrap" Text="Play a sound with every message." />
+                                </StackPanel>
+                                <ToggleSwitch docs:DocsCode.Show="True" docs:DocsCode.Attributes="IsChecked,OnContent,OffContent" tw:Tw.Class="col-2 self-center" IsChecked="False" OnContent="" OffContent="" />
+                            </Grid>
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="py-4">
+                            <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto] gap-4">
+                                <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-1">
+                                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="font-medium text-slate-900 dark:text-white" Text="Automatic updates" />
+                                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-sm text-slate-500 dark:text-slate-400 text-wrap" Text="Install new versions at night." />
+                                </StackPanel>
+                                <ToggleSwitch docs:DocsCode.Show="True" docs:DocsCode.Attributes="IsChecked,OnContent,OffContent" tw:Tw.Class="col-2 self-center" IsChecked="True" OnContent="" OffContent="" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

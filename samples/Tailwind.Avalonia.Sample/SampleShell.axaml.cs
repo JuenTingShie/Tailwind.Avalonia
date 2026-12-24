@@ -87,30 +87,41 @@ public partial class SampleShell : UserControl
     private IEnumerable<(SampleShellSectionDescriptor Section, SampleShellPageDescriptor Page)> AllPages() =>
         _sections.SelectMany(section => section.Pages.Select(page => (section, page)));
 
-    // One flat list: a heading item per section followed by its pages, filtered by the search text
-    // (a section name match keeps all of its pages, and a class finds the pages that list it).
-    private void RefreshNavigationItems()
+    // The pages with the text in their title or section, and some more.
+    private List<object> NavigationItems(string query, HashSet<string> more)
     {
-        var query = NavigationSearch.Text?.Trim() ?? string.Empty;
-        var pagesWithClass = query.Length == 0 ? [] : SampleClassIndex.Find(query);
         var items = new List<object>();
 
         foreach (var section in _sections)
         {
-            var sectionMatches = query.Length == 0 || section.Header.Contains(query, StringComparison.OrdinalIgnoreCase);
+            var sectionMatches = section.Header.Contains(query, StringComparison.OrdinalIgnoreCase);
             var pages = section.Pages
                 .Where(page => sectionMatches ||
                     page.Header.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                    pagesWithClass.Contains(page.TypeName))
+                    more.Contains(page.TypeName))
                 .ToList();
 
-            if (pages.Count == 0)
+            if (pages.Count > 0)
             {
-                continue;
+                items.Add(new SampleNavigationHeading(section.Header));
+                items.AddRange(pages);
             }
+        }
 
-            items.Add(new SampleNavigationHeading(section.Header));
-            items.AddRange(pages);
+        return items;
+    }
+
+    // One flat list: a heading item per section followed by its pages, filtered by the search text
+    // (a section name match keeps all of its pages, and a class finds the pages that list it). Other words are looked up
+    // in the text of the pages when nothing else fits.
+    private void RefreshNavigationItems()
+    {
+        var query = NavigationSearch.Text?.Trim() ?? string.Empty;
+        var items = NavigationItems(query, query.Length == 0 ? [] : SampleClassIndex.Find(query));
+
+        if (items.Count == 0)
+        {
+            items = NavigationItems(query, SampleClassIndex.FindWords(query));
         }
 
         if (items.Count == 0)

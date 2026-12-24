@@ -8,17 +8,16 @@
         Section="Sizing"
         Title="Height"
         Intro="Utilities for controlling an element's height, minimum height, and maximum height. The numeric spacing scale, fractions, viewport sizes and bracket arbitrary values map onto Avalonia's Height, MinHeight, and MaxHeight."
-        Supported="h-&lt;number&gt;, min-h-&lt;number&gt;, and max-h-&lt;number&gt; map the numeric spacing scale onto Height, MinHeight, and MaxHeight, as do bracket arbitrary values like h-[60px], min-h-[8rem], and max-h-[5em]. Fractions and percentages (h-1/2, h-[50%]) are part of the height the parent offers, viewport sizes (h-screen, h-dvh, h-[20vh]) of the window; both are kept up to date. dvh, lvh and svh are the same in Avalonia. h-lh, min-h-lh and max-h-lh are the height of a line of text: the LineHeight, or what the font asks for. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
+        Supported="A number is a step of 4px: h-24 is 96px. Brackets take an exact size, such as h-[60px].&#10;h-1/2 and h-[50%] are a part of the height in the parent, h-screen and h-[20vh] of the window. Both follow when it changes.&#10;A part of the parent has no effect while the parent's height has no limit, such as inside a vertical StackPanel.&#10;h-lh is the height of one line of text."
         CollapsedRowCount="4"
-        GapsTitle="Official rows outside the current parser surface"
         GapsBody="">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="h-&lt;number&gt;" AxamlStyle="&lt;Border Height=&quot;&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="h-[&lt;value&gt;]" AxamlStyle="&lt;Border Height=&quot;&lt;parsed value&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="min-h-&lt;number&gt;" AxamlStyle="&lt;Border MinHeight=&quot;&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="min-h-[&lt;value&gt;]" AxamlStyle="&lt;Border MinHeight=&quot;&lt;parsed value&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="max-h-&lt;number&gt;" AxamlStyle="&lt;Border MaxHeight=&quot;&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="max-h-[&lt;value&gt;]" AxamlStyle="&lt;Border MaxHeight=&quot;&lt;parsed value&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="h-&lt;number&gt;" AxamlStyle="Height=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="h-[&lt;value&gt;]" AxamlStyle="Height=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-h-&lt;number&gt;" AxamlStyle="MinHeight=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-h-[&lt;value&gt;]" AxamlStyle="MinHeight=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-h-&lt;number&gt;" AxamlStyle="MaxHeight=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-h-[&lt;value&gt;]" AxamlStyle="MaxHeight=&quot;&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="h-&lt;fraction&gt;" AxamlStyle="Height: part of the height of the parent (also min-h-, max-h-)" />
             <docs:UtilityReferenceRow ClassName="h-[50%]" AxamlStyle="Height: part of the height of the parent" />
             <docs:UtilityReferenceRow ClassName="min-h-full" AxamlStyle="MinHeight: the height of the parent" />
@@ -40,258 +39,274 @@
             Heading="Basic example"
             Summary="Use h-&lt;number&gt; utilities like h-24 and h-64 to set a fixed height from the shared spacing scale.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5 max-w-[460px]">
-                    <Grid
-                        tw:Tw.Class="h-60"
-                        ColumnDefinitions="*,*,*"
-                        ColumnSpacing="20"
-                        VerticalAlignment="Bottom">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width"
-                            Grid.Column="0"
-                            tw:Tw.Class="bg-sky-500 h-24"
-                            CornerRadius="10"
-                            Width="80"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom">
-                            <docs:DocsChip OnColor="True" Text="h-24" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width"
-                            Grid.Column="1"
-                            tw:Tw.Class="bg-violet-500 h-40"
-                            CornerRadius="10"
-                            Width="80"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom">
-                            <docs:DocsChip OnColor="True" Text="h-40" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width"
-                            Grid.Column="2"
-                            tw:Tw.Class="bg-emerald-500 h-64"
-                            CornerRadius="10"
-                            Width="80"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom">
-                            <docs:DocsChip OnColor="True" Text="h-64" />
-                        </Border>
-                    </Grid>
-                </Border>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Setting a minimum height"
-            Summary="Use min-h-&lt;number&gt; when an element should never shrink below a spacing-scale height, even if a local Height value is smaller. Both bars below set Height=&quot;40&quot;.">
-            <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5 max-w-[460px]">
-                    <Grid
-                        tw:Tw.Class="h-[220px]"
-                        ColumnDefinitions="*,*"
-                        ColumnSpacing="20"
-                        VerticalAlignment="Bottom">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            Grid.Column="0"
-                            tw:Tw.Class="bg-amber-500 min-h-24"
-                            CornerRadius="10"
-                            Width="112"
-                            Height="40"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom">
-                            <docs:DocsChip OnColor="True" Text="min-h-24" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            Grid.Column="1"
-                            tw:Tw.Class="bg-orange-500 min-h-40"
-                            CornerRadius="10"
-                            Width="112"
-                            Height="40"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom">
-                            <docs:DocsChip OnColor="True" Text="min-h-40" />
-                        </Border>
-                    </Grid>
-                </Border>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Setting a maximum height"
-            Summary="Use max-h-&lt;number&gt; when content should cap out at a spacing-scale height, even if a local Height value is larger. Both bars below set Height=&quot;220&quot;.">
-            <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5 max-w-[460px]">
-                    <Grid
-                        tw:Tw.Class="h-[220px]"
-                        ColumnDefinitions="*,*"
-                        ColumnSpacing="20"
-                        VerticalAlignment="Bottom">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            Grid.Column="0"
-                            tw:Tw.Class="bg-rose-500 max-h-24"
-                            CornerRadius="10"
-                            Width="112"
-                            Height="220"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom">
-                            <docs:DocsChip OnColor="True" Text="max-h-24" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            Grid.Column="1"
-                            tw:Tw.Class="bg-pink-500 max-h-40"
-                            CornerRadius="10"
-                            Width="112"
-                            Height="220"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom">
-                            <docs:DocsChip OnColor="True" Text="max-h-40" />
-                        </Border>
-                    </Grid>
-                </Border>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Using a custom value"
-            Summary="Bracket syntax like h-[60px] takes a direct arbitrary value.">
-            <StackPanel
-                Spacing="18">
-                <docs:DocsNote
-                    Title="How arbitrary sizes resolve">
-                    <StackPanel
-                        Spacing="8">
-                        <TextBlock
-                            Classes="docs-tableClass"
-                            Text="px · rem · em · % · unitless" />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Arbitrary sizing values are parser-only and emit no generated package keys." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="1rem is 16px, and 1em is the font size of the element. Unitless values are treated as px." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Only bracket syntax is parsed; h-(&lt;custom-property&gt;) stays unsupported." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="A percentage is a part of the height the parent offers and follows it when it changes." />
-                    </StackPanel>
-                </docs:DocsNote>
-                <docs:DocsExample>
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="p-3 max-w-[460px]">
-                        <Grid
-                            tw:Tw.Class="h-60"
-                            ColumnDefinitions="*,*,*"
-                            ColumnSpacing="4"
-                            VerticalAlignment="Bottom">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Width"
-                                Grid.Column="0"
-                                tw:Tw.Class="bg-sky-500 h-[60px]"
-                                CornerRadius="10"
-                                Width="96"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Bottom">
-                                <docs:DocsChip OnColor="True" Text="h-[60px]" />
-                            </Border>
-                            <Border
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Width,Height"
-                                Grid.Column="1"
-                                tw:Tw.Class="bg-violet-500 min-h-[8rem]"
-                                CornerRadius="10"
-                                Width="96"
-                                Height="40"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Bottom">
-                                <docs:DocsChip OnColor="True" Text="min-h-[8rem]" />
-                            </Border>
-                            <Border
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Width,Height"
-                                Grid.Column="2"
-                                tw:Tw.Class="bg-emerald-500 max-h-[5em]"
-                                CornerRadius="10"
-                                Width="96"
-                                Height="220"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Bottom">
-                                <docs:DocsChip OnColor="True" Text="max-h-[5em]" />
-                            </Border>
-                        </Grid>
-                    </Border>
-                </docs:DocsExample>
-            </StackPanel>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Using a fraction or percentage"
-            Summary="h-&lt;fraction&gt; and h-[&lt;n&gt;%] are part of the height of the parent, here 160px. As in CSS, they do nothing when that height depends on the content.">
-            <docs:DocsExample>
-                <StackPanel
-                    HorizontalAlignment="Left"
-                    Orientation="Horizontal"
-                    Spacing="14"
-                    Height="160">
-                    <Border
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16">
+                    <docs:DocsTile
                         docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width"
-                        tw:Tw.Class="bg-sky-500 h-1/2"
-                        CornerRadius="10"
-                        Width="110"
-                        VerticalAlignment="Top">
-                        <docs:DocsChip OnColor="True" Text="h-1/2" />
-                    </Border>
-                    <Border
+                        tw:Tw.Class="h-96 w-8 rounded-lg bg-blue-500"
+                        Text="h-96"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                    <docs:DocsTile
                         docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width"
-                        tw:Tw.Class="bg-violet-500 h-[75%]"
-                        CornerRadius="10"
-                        Width="110"
-                        VerticalAlignment="Top">
-                        <docs:DocsChip OnColor="True" Text="h-[75%]" />
-                    </Border>
+                        tw:Tw.Class="h-80 w-8 rounded-lg bg-blue-500"
+                        Text="h-80"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-64 w-8 rounded-lg bg-blue-500"
+                        Text="h-64"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-48 w-8 rounded-lg bg-blue-500"
+                        Text="h-48"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-40 w-8 rounded-lg bg-blue-500"
+                        Text="h-40"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-32 w-8 rounded-lg bg-blue-500"
+                        Text="h-32"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-24 w-8 rounded-lg bg-blue-500"
+                        Text="h-24"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a percentage"
+            Summary="h-&lt;fraction&gt; and h-[&lt;n&gt;%] are a part of the height of the parent. As in CSS, they do nothing when that height depends on the content.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16" Height="384">
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-full w-8 rounded-lg bg-sky-500"
+                            Text="h-full"
+                            IsVertical="True"
+                            VerticalAlignment="Stretch" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-[90%] w-8 rounded-lg bg-sky-500"
+                            Text="h-[90%]"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-3/4 w-8 rounded-lg bg-sky-500"
+                            Text="h-3/4"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-1/2 w-8 rounded-lg bg-sky-500"
+                            Text="h-1/2"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-1/3 w-8 rounded-lg bg-sky-500"
+                            Text="h-1/3"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom" />
+                    </docs:DocsHatch>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Matching the viewport"
-            Summary="h-screen is as high as the window. A part of it goes in brackets: this bar takes a fifth of the window.">
+            Summary="h-screen is as high as the window. A part of it goes in brackets: this box takes a third of the window.">
             <docs:DocsExample>
-                <Border
+                <docs:DocsTile
                     docs:DocsCode.Show="True"
-                    docs:DocsCode.Attributes="Width"
-                    tw:Tw.Class="bg-sky-500 h-[20vh]"
-                    CornerRadius="10"
-                    Width="110"
-                    HorizontalAlignment="Left">
-                    <docs:DocsChip OnColor="True" Text="h-[20vh]" />
-                </Border>
+                    tw:Tw.Class="h-[33vh] w-60 rounded-lg bg-pink-500"
+                    Text="h-[33vh]"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting both width and height"
+            Summary="size-&lt;number&gt; sets the width and the height at the same time.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-16 rounded-lg bg-indigo-500"
+                        Text="size-16"
+                        VerticalAlignment="Top" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-20 rounded-lg bg-indigo-500"
+                        Text="size-20"
+                        VerticalAlignment="Top" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-24 rounded-lg bg-indigo-500"
+                        Text="size-24"
+                        VerticalAlignment="Top" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-32 rounded-lg bg-indigo-500"
+                        Text="size-32"
+                        VerticalAlignment="Top" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-40 rounded-lg bg-indigo-500"
+                        Text="size-40"
+                        VerticalAlignment="Top" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting a minimum height"
+            Summary="min-h-&lt;number&gt; keeps an element from getting lower. Every bar sets Height=&quot;80&quot;, which is the striped part.">
+            <docs:DocsExample>
+                <Panel HorizontalAlignment="Center">
+                    <docs:DocsHatch Height="80" VerticalAlignment="Bottom" />
+                    <StackPanel Orientation="Horizontal" Spacing="16" Margin="16,0">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-80 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-80"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-64 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-64"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-48 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-48"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-40 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-40"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-32 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-32"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-24 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-24"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                    </StackPanel>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting a maximum height"
+            Summary="max-h-&lt;number&gt; keeps an element from getting higher. Every bar would fill the striped space without it.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16" Height="384">
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-80 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-80"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-64 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-64"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-48 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-48"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-40 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-40"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-32 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-32"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-24 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-24"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -299,9 +314,36 @@
             Heading="Matching the line height"
             Summary="The bar is as high as a line of the text next to it, because both inherit the same line height.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="8" TextBlock.LineHeight="28">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-lh w-2 self-start bg-sky-500" />
-                    <TextBlock Text="The first line&#x0a;and the second" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-lh w-1 rounded-full bg-indigo-500" VerticalAlignment="Top" />
+                    <TextBlock Text="The first line&#10;and the second one" tw:Tw.Class="text-gray-900 dark:text-gray-200" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take an exact size: h-[80px], h-[10rem] or h-[4em].">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-[80px] w-8 rounded-lg bg-violet-500"
+                        Text="h-[80px]"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-[10rem] w-8 rounded-lg bg-violet-500"
+                        Text="h-[10rem]"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-[8em] w-8 rounded-lg bg-violet-500"
+                        Text="h-[8em]"
+                        IsVertical="True"
+                        VerticalAlignment="Bottom" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

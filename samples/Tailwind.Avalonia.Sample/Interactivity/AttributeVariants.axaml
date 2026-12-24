@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Attributes and children"
         Intro="Apply a utility depending on a data attribute, a state for assistive technology or a selector of your own, or set it on the children of an element."
-        Supported="data-* looks for a style class, because Avalonia has no data attributes: data-active: applies with Classes=&quot;data-active&quot;, and data-[size=large]: with Classes=&quot;data-size=large&quot;. aria-* reads the state of the control itself, so aria-selected: works on every list item. [&amp;...] takes one selector for the element: style classes, a control type, a name and pseudo-classes, also those of Avalonia. not-* is the opposite of any other variant. * sets a class on every child and ** on everything inside. [&amp;_Button] and [&amp;&gt;Button] do that for the elements that match one selector.">
+        Supported="data-active: applies with Classes=&quot;data-active&quot;, and data-[size=large]: with Classes=&quot;data-size=large&quot;.&#10;aria-selected: and the like read the state of the control itself.&#10;*: styles every child, **: everything inside, and [&amp;_Button]: only the buttons inside.&#10;not-* turns any other variant around.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="data-active:&lt;utility&gt;" AxamlStyle="Classes=&quot;data-active&quot;" />
             <docs:UtilityReferenceRow ClassName="data-[size=large]:&lt;utility&gt;" AxamlStyle="Classes=&quot;data-size=large&quot;" />
@@ -32,99 +32,153 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Children"
-            Summary="The classes are on the panel only. Every box gets them, and hover: looks at a single box.">
-            <docs:DocsExample>
-                <StackPanel
-                    docs:DocsCode.Show="True"
-                    docs:DocsCode.Attributes="Orientation,Spacing"
-                    Orientation="Horizontal"
-                    Spacing="8"
-                    tw:Tw.Class="*:px-4 *:py-2 *:rounded-full *:bg-sky-100 *:hover:bg-sky-300 **:text-slate-900">
-                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Sales" /></Border>
-                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Marketing" /></Border>
-                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="SEO" /></Border>
-                </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-        <docs:DocsSection
             Heading="Data attributes"
-            Summary="Both boxes have the same classes in tw:Tw.Class. Only their Classes differ.">
+            Summary="data-active: applies when Classes has data-active, and data-[size=large]: when it has data-size=large. Both boxes have the same tw:Tw.Class.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Classes"
-                        Classes="data-active data-size=large"
-                        tw:Tw.Class="p-2 rounded-lg bg-slate-200 data-active:bg-emerald-200 data-[size=large]:p-6">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="active, large" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        VerticalAlignment="Center"
-                        tw:Tw.Class="p-2 rounded-lg bg-slate-200 data-active:bg-emerald-200 data-[size=large]:p-6">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="neither" />
-                    </Border>
-                </StackPanel>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="data-active data-size=large">
+                        <Border
+                            Classes="data-active data-size=large"
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Classes"
+                            tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-3 data-active:border-violet-500 data-[size=large]:p-8">
+                            <TextBlock Text="Harbor" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="no data classes">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-3 data-active:border-violet-500 data-[size=large]:p-8">
+                            <TextBlock Text="Harbor" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Selected items"
-            Summary="aria-selected: with * reaches the items of a list. Select another one.">
+            Heading="ARIA states"
+            Summary="aria-selected:, aria-checked: and the like read the state of the control itself. Select another row.">
             <docs:DocsExample>
                 <ListBox
                     docs:DocsCode.Show="True"
                     docs:DocsCode.Attributes="SelectedIndex"
-                    HorizontalAlignment="Left"
+                    HorizontalAlignment="Center"
                     SelectedIndex="0"
-                    tw:Tw.Class="w-60 *:aria-selected:font-bold">
+                    tw:Tw.Class="w-60 *:aria-selected:font-bold *:aria-selected:text-white">
                     <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Inbox" />
                     <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Drafts" />
                     <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Sent" />
                 </ListBox>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Not"
-            Summary="Every row but the last has a line below it, and the rows fade while the pointer is elsewhere.">
+            Heading="Styling direct children"
+            Summary="*: on a panel gives a class to every child, and **: to everything inside.">
             <docs:DocsExample>
-                <StackPanel
-                    docs:DocsCode.Show="True"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="w-60 *:p-2 *:not-last:border-b *:border-slate-400 *:not-hover:opacity-60">
-                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Apples" /></Border>
-                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Pears" /></Border>
-                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Plums" /></Border>
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
+                    <TextBlock Text="Topics" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    <WrapPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="ItemSpacing,LineSpacing"
+                        ItemSpacing="8"
+                        LineSpacing="8"
+                        tw:Tw.Class="max-w-72 *:rounded-full *:border *:border-sky-100 *:bg-sky-50 *:px-3 *:py-0.5 **:text-sky-700 dark:**:text-sky-300 dark:*:border-sky-500/15 dark:*:bg-sky-500/10">
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Sails" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Engines" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ropes" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Maps" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Weather" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Safety" />
+                        </Border>
+                    </WrapPanel>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Your own selector"
-            Summary="[&amp;.is-published]: applies while the element has that style class.">
-            <docs:DocsExample>
-                <Border
-                    docs:DocsCode.Show="True"
-                    docs:DocsCode.Attributes="Classes"
-                    Classes="is-published"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-4 rounded-lg bg-slate-200 [&amp;.is-published]:bg-amber-200">
-                    <TextBlock tw:Tw.Class="text-slate-900" Text="is-published" />
-                </Border>
-            </docs:DocsExample>
-        </docs:DocsSection>
-        <docs:DocsSection
-            Heading="A selector for the elements inside"
-            Summary="[&amp;_Border]: sets a class on every Border inside, and [&amp;_.new]: on what has the style class new.">
+            Heading="not-*"
+            Summary="not-* turns a state around. Every row but the last has a line, and the rows are pale while the pointer is somewhere else.">
             <docs:DocsExample>
                 <StackPanel
                     docs:DocsCode.Show="True"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="gap-2 [&amp;_Border]:p-3 [&amp;_Border]:rounded-lg [&amp;_Border]:bg-slate-200 [&amp;_.new]:border-2 [&amp;_.new]:border-emerald-500">
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="w-60 *:border-gray-300 *:p-3 *:not-last:border-b *:not-hover:opacity-60 dark:*:border-gray-600">
                     <Border docs:DocsCode.Show="True">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="Border" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Apples"
+                            tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
                     </Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Classes" Classes="new">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="Border with the class new" />
+                    <Border docs:DocsCode.Show="True">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Pears"
+                            tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border docs:DocsCode.Show="True">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Plums"
+                            tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using arbitrary variants"
+            Summary="Brackets take a selector of your own. This class applies while the element has the style class is-dragging.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="is-dragging">
+                        <Border
+                            Classes="is-dragging"
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Classes"
+                            tw:Tw.Class="rounded-lg bg-indigo-500 px-5 py-3 [&amp;.is-dragging]:rotate-6 [&amp;.is-dragging]:bg-pink-500">
+                            <TextBlock Text="Card" tw:Tw.Class="text-sm font-semibold text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="no class">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="rounded-lg bg-indigo-500 px-5 py-3 [&amp;.is-dragging]:rotate-6 [&amp;.is-dragging]:bg-pink-500">
+                            <TextBlock Text="Card" tw:Tw.Class="text-sm font-semibold text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Styling what is inside"
+            Summary="[&amp;_Border]: reaches every Border inside, and [&amp;_.new]: everything with the style class new.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="w-60 gap-3 [&amp;_Border]:rounded-lg [&amp;_Border]:bg-sky-100 [&amp;_Border]:p-3 [&amp;_.new]:border-2 [&amp;_.new]:border-sky-500 dark:[&amp;_Border]:bg-sky-950">
+                    <Border docs:DocsCode.Show="True">
+                        <TextBlock Text="Harbor map" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border Classes="new" docs:DocsCode.Show="True" docs:DocsCode.Attributes="Classes">
+                        <TextBlock Text="Tide table (new)" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>

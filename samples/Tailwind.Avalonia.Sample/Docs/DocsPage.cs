@@ -11,14 +11,14 @@ namespace Tailwind.Avalonia.Sample.Docs;
 
 /// <summary>
 /// Scaffolds a docs page: scrolling ground, constrained column, the section / title / lede header, then the
-/// examples and the reference every page shares (what is implemented, the utility table, what is not implemented
-/// yet). A page only declares data and its <see cref="DocsSection"/> children; the layout lives here.
+/// examples and the reference every page shares (the utility table, notes, what is not
+/// available). A page only declares data and its <see cref="DocsSection"/> children; the layout lives here.
 /// </summary>
 public class DocsPage : TemplatedControl
 {
-    public const string DefaultSupportedTitle = "Implemented in this sample";
-    public const string DefaultGapsTitle = "Not implemented yet";
-    public const string DefaultGapsBody = "These forms sit outside the current parser surface.";
+    public const string DefaultSupportedTitle = "Good to know";
+    public const string DefaultGapsTitle = "Not available";
+    public const string DefaultGapsBody = "Tailwind has these too, but they do not work here.";
 
     public static readonly StyledProperty<string?> SectionProperty =
         AvaloniaProperty.Register<DocsPage, string?>(nameof(Section));
@@ -203,10 +203,11 @@ public class DocsPage : TemplatedControl
     private Control Build()
     {
         var reference = new StackPanel { Classes = { "docs-referenceStack" } };
+        var notes = new StackPanel { Classes = { "docs-referenceStack" } };
 
         if (!string.IsNullOrEmpty(Supported))
         {
-            reference.Children.Add(new DocsNote { Classes = { "supported" }, Title = SupportedTitle, Body = Supported });
+            notes.Children.Add(new DocsNote { Classes = { "supported" }, Title = SupportedTitle, Body = Supported });
         }
 
         if (Utilities.Count > 0)
@@ -218,7 +219,7 @@ public class DocsPage : TemplatedControl
 
         if (Gaps.Count > 0)
         {
-            reference.Children.Add(new DocsNote { Classes = { "gap" }, Title = GapsTitle, Body = GapsBody, Content = BuildGaps() });
+            notes.Children.Add(new DocsNote { Classes = { "gap" }, Title = GapsTitle, Body = GapsBody, Content = BuildGaps() });
         }
 
         var examples = new StackPanel { Classes = { "docs-exampleStack" } };
@@ -226,8 +227,9 @@ public class DocsPage : TemplatedControl
 
         var root = new StackPanel { Spacing = 52 };
 
+        AddPart(root, "Quick reference", reference);
         AddPart(root, "Examples", examples);
-        AddPart(root, "Reference", reference);
+        AddPart(root, "Notes", notes);
         return root;
     }
 
@@ -270,7 +272,7 @@ public class DocsPage : TemplatedControl
 }
 
 /// <summary>
-/// One line of a page's "not implemented yet" note, optionally under a small group title.
+/// One line of a page's "not available" note, optionally under a small group title.
 /// </summary>
 public sealed class DocsGap
 {

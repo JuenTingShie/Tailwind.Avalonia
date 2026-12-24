@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Form states"
         Intro="Style a form control depending on what it holds: whether it is required, valid, empty, read-only or open."
-        Supported="default:, indeterminate:, placeholder-shown:, optional:, required:, valid:, invalid:, in-range:, out-of-range:, read-only:, open: and visited: work on every utility. required: follows AutomationProperties.IsRequiredForForm, and invalid: the errors that data validation reports. optional: and valid: are for controls to fill in, such as a TextBox or a CheckBox. As in CSS, read-only: applies to everything that cannot be edited, so also to a Border.">
+        Supported="The variants work in front of every class.&#10;required: follows AutomationProperties.IsRequiredForForm, and invalid: the errors of data validation.&#10;optional: and valid: are for controls that can be filled in. read-only: applies to everything that cannot be edited, as in CSS.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="required:&lt;utility&gt;" AxamlStyle="AutomationProperties.IsRequiredForForm is set" />
             <docs:UtilityReferenceRow ClassName="optional:&lt;utility&gt;" AxamlStyle="a control to fill in that is not required" />
@@ -28,72 +28,108 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Placeholder and required"
-            Summary="Type something in a box. The border turns green once the placeholder is gone, and the required box starts out red.">
+            Heading="Required and optional"
+            Summary="required: applies to a control with AutomationProperties.IsRequiredForForm. With placeholder-shown: the box is only red while it is empty.">
             <docs:DocsExample>
-                <StackPanel Spacing="12" Width="260">
-                    <TextBox
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="AutomationProperties.IsRequiredForForm,PlaceholderText"
-                        AutomationProperties.IsRequiredForForm="True"
-                        PlaceholderText="Name (required)"
-                        tw:Tw.Class="border-2 border-emerald-500 placeholder-shown:border-slate-400 required:placeholder-shown:border-red-500" />
-                    <TextBox
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="PlaceholderText"
-                        PlaceholderText="Phone (optional)"
-                        tw:Tw.Class="border-2 border-emerald-500 placeholder-shown:border-slate-400 required:placeholder-shown:border-red-500" />
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-4">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Name (required)" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="AutomationProperties.IsRequiredForForm,PlaceholderText"
+                            AutomationProperties.IsRequiredForForm="True"
+                            PlaceholderText="Your name"
+                            tw:Tw.Class="rounded-md border-2 border-gray-300 dark:border-gray-600 required:placeholder-shown:border-pink-500" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Phone (optional)" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Your number"
+                            tw:Tw.Class="rounded-md border-2 border-gray-300 dark:border-gray-600 required:placeholder-shown:border-pink-500" />
+                    </StackPanel>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Out of range"
-            Summary="The box accepts any number, but turns red above 10.">
+            Heading="Placeholder shown"
+            Summary="placeholder-shown: applies until something is typed.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText"
+                    HorizontalAlignment="Center"
+                    PlaceholderText="Type here"
+                    tw:Tw.Class="w-72 rounded-md border-2 border-emerald-500 placeholder-shown:border-gray-300 dark:placeholder-shown:border-gray-600" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="In and out of range"
+            Summary="out-of-range: applies when the number is too small or too large. This box takes 0 to 10.">
             <docs:DocsExample>
                 <NumericUpDown
                     docs:DocsCode.Show="True"
                     docs:DocsCode.Attributes="ClipValueToMinMax,Minimum,Maximum,Value"
+                    HorizontalAlignment="Center"
                     ClipValueToMinMax="False"
-                    HorizontalAlignment="Left"
-                    Maximum="10"
                     Minimum="0"
+                    Maximum="10"
                     Value="12"
-                    tw:Tw.Class="w-40 border-2 in-range:border-emerald-500 out-of-range:border-red-500" />
+                    tw:Tw.Class="w-40 rounded-md border-2 in-range:border-emerald-500 out-of-range:border-pink-500" />
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Indeterminate and read-only"
-            Summary="Click the check box to go through its three states: faded, normal and bold. The second text box cannot be edited.">
+            Heading="Read-only"
+            Summary="read-only: applies to a box that cannot be edited.">
             <docs:DocsExample>
-                <StackPanel Spacing="12" Width="260">
-                    <CheckBox
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-3">
+                    <TextBox
                         docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Content,IsThreeState,IsChecked"
-                        Content="Select all"
-                        IsChecked="{x:Null}"
-                        IsThreeState="True"
-                        tw:Tw.Class="indeterminate:opacity-60 checked:font-bold" />
-                    <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Can be edited" tw:Tw.Class="read-only:opacity-60 read-only:italic" />
+                        docs:DocsCode.Attributes="Text"
+                        Text="Can be edited"
+                        tw:Tw.Class="rounded-md read-only:italic read-only:opacity-60" />
                     <TextBox
                         docs:DocsCode.Show="True"
                         docs:DocsCode.Attributes="IsReadOnly,Text"
                         IsReadOnly="True"
                         Text="Read-only"
-                        tw:Tw.Class="read-only:opacity-60 read-only:italic" />
+                        tw:Tw.Class="rounded-md read-only:italic read-only:opacity-60" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Open"
-            Summary="Expand the panel. It is faded while closed.">
+            Heading="Indeterminate"
+            Summary="indeterminate: applies to a check box that is neither on nor off. Click it to go through its three states.">
+            <docs:DocsExample>
+                <CheckBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content,IsThreeState,IsChecked"
+                    HorizontalAlignment="Center"
+                    Content="Select all"
+                    IsChecked="{x:Null}"
+                    IsThreeState="True"
+                    tw:Tw.Class="indeterminate:opacity-60 checked:font-bold" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Open and closed"
+            Summary="open: applies to an Expander or ComboBox that is open.">
             <docs:DocsExample>
                 <Expander
                     docs:DocsCode.Show="True"
                     docs:DocsCode.Attributes="Header"
-                    Header="Details"
-                    HorizontalAlignment="Left"
+                    HorizontalAlignment="Center"
+                    Header="Which boats can I rent?"
                     tw:Tw.Class="w-72 opacity-60 open:opacity-100">
-                    <TextBlock Text="open: also works on a ComboBox." />
+                    <TextBlock
+                        Text="All boats up to eight meters, with or without a skipper."
+                        tw:Tw.Class="text-sm text-wrap text-gray-500 dark:text-gray-400" />
                 </Expander>
             </docs:DocsExample>
         </docs:DocsSection>

@@ -1,7 +1,12 @@
 ---
 import '@fontsource-variable/inter/wght.css'
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/400-italic.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import '@fontsource/ibm-plex-mono/500-italic.css'
 import '../styles.css'
 import { ClientRouter } from 'astro:transitions'
+import Footer from '../components/Footer.astro'
 import Navigation from '../components/Navigation.astro'
 
 interface Props {
@@ -28,10 +33,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
                 localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
         </script>
         <ClientRouter />
+        <slot name="head" />
     </head>
-    <body class="bg-white font-sans text-slate-600 antialiased dark:bg-slate-950 dark:text-slate-400">
+    <body class="bg-white font-sans text-gray-700 antialiased dark:bg-gray-950 dark:text-gray-400">
         <Navigation />
-        <slot />
+        <div class="pt-(--header) wide:grid wide:min-h-dvh wide:grid-cols-[18rem_2.5rem_minmax(0,67rem)_2.5rem]">
+            <div class="hatched max-wide:hidden wide:col-start-2"></div>
+            <div class="flex min-w-0 flex-col">
+                <div class="grow"><slot /></div>
+                <Footer />
+            </div>
+            <div class="hatched max-wide:hidden"></div>
+        </div>
         <script>
             import '../scripts/site'
         </script>

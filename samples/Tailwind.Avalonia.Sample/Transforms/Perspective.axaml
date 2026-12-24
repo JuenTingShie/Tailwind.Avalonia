@@ -8,7 +8,7 @@
         Section="Transforms"
         Title="Perspective"
         Intro="Utilities for the depth of children that are rotated or moved in 3D."
-        Supported="perspective-* goes on the parent and says how far away the viewer is: the closer, the stronger the effect. It changes the children that have rotate-x-*, rotate-y-*, rotate-[x_45deg] or translate-z-*, not the element itself, and not their children. Without it, they are drawn flat, as in CSS. A child that translate-z-* moves to or behind the viewer is not drawn. scale-z-* changes the depth of a rotation. perspective-origin-* moves the viewpoint, which is the center of the parent by default. The parent is the one in AXAML, so it can be a Panel, a Border or a control with content. The RenderTransform of a child follows when the parent or the child changes size or place.">
+        Supported="perspective-* goes on the parent and says how far away the viewer is: the closer, the stronger the effect. Without it 3D rotations look flat.&#10;It changes direct children with rotate-x-*, rotate-y-* or translate-z-*.&#10;perspective-origin-* moves the point of view, which is the center of the parent by default.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="perspective-dramatic" AxamlStyle="100px" />
             <docs:UtilityReferenceRow ClassName="perspective-near" AxamlStyle="300px" />
@@ -26,109 +26,186 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Distance"
-            Summary="The same rotation, seen from nearby to far away and without a perspective.">
+            Heading="Basic example"
+            Summary="perspective-&lt;name&gt; on the parent says how near the viewer is. The nearer, the stronger the effect.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="24"
-                    LineSpacing="24"
-                    Margin="16">
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="perspective-dramatic" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-dramatic w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-45 w-24 h-24 rounded-md bg-sky-600" />
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="perspective-dramatic">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-dramatic p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="perspective-near" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-45 w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="perspective-near">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="perspective-distant" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-distant w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-45 w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="perspective-distant">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-distant p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="perspective-none" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-none w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-45 w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="perspective-none">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-none p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Moving the viewpoint"
-            Summary="All three children have rotate-x-45. Only the viewpoint of the parent differs.">
+            Heading="Changing the viewpoint"
+            Summary="perspective-origin-&lt;position&gt; moves the viewer to the side, up or down.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="24"
-                    LineSpacing="24"
-                    Margin="16">
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="perspective-origin-left" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-left w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 w-24 h-24 rounded-md bg-sky-600" />
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="perspective-origin-top-left">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-top-left p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="perspective-origin-center" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-center w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="perspective-origin-center">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-center p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="perspective-origin-[100%_0%]" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-[100%_0%] w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="perspective-origin-bottom-right">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-bottom-right p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Moving and scaling in depth"
-            Summary="translate-z-* moves a child towards the viewer or away. scale-z-* makes a rotated child deeper or flatter.">
+            Heading="Using a custom viewpoint"
+            Summary="Brackets take percentages and lengths.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="24"
-                    LineSpacing="24"
-                    Margin="16">
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="translate-z-16" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-z-16 w-24 h-24 rounded-md bg-sky-600" />
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="perspective-origin-[100%_0%]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-[100%_0%] p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="-translate-z-32" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="-translate-z-32 w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Translating on the z-axis"
+            Summary="translate-z-&lt;number&gt; moves a child towards the viewer, and a minus sign moves it away. It needs a perspective on the parent.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="-translate-z-32">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="-translate-z-32 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="scale-z-200" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-200 rotate-y-45 w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-z-4">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-z-4 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="scale-z-0" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-0 rotate-y-45 w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-z-16">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-z-16 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock FontSize="11" HorizontalAlignment="Center" Text="rotate-[1_1_0_45deg]" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near w-36 h-36">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[1_1_0_45deg] w-24 h-24 rounded-md bg-sky-600" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scaling on the z-axis"
+            Summary="scale-z-&lt;number&gt; makes a turned child deeper or flatter.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="scale-z-0">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-0 rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
                         </Border>
-                    </StackPanel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="scale-z-100">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-100 rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="scale-z-200">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-200 rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

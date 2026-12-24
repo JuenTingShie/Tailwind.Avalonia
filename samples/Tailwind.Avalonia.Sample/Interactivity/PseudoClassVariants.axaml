@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Pseudo-class variants"
         Intro="Prefix any utility with hover:, active:, or focus: to apply it only while the control is in that state."
-        Supported="hover:, active:, and focus: work on every utility and follow Avalonia's :pointerover, :pressed, and :focus pseudo-classes. A variant adds to the base classes: p-4 hover:pt-8 changes only the top edge, and shadow-md hover:ring-2 shows both shadows.">
+        Supported="hover:, active: and focus: work in front of every class.&#10;A variant adds to the other classes: p-4 hover:pt-8 only changes the top.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="hover:&lt;utility&gt;" AxamlStyle=":pointerover" />
             <docs:UtilityReferenceRow ClassName="active:&lt;utility&gt;" AxamlStyle=":pressed" />
@@ -16,129 +16,88 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="hover:"
-            Summary="The base bg-blue-500 applies at rest; hover:bg-blue-700 takes over while the pointer is over the control.">
+            Heading="Hover, focus and active"
+            Summary="Put a state in front of a class, and the class only applies during that state. Hover over the button, press it and focus it with the Tab key.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
-                    <TextBlock
-                        Classes="docs-hint"
-                        Text="Move the pointer over the button." />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        BorderThickness="0"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="bg-blue-500 hover:bg-blue-700 text-white px-[18px] py-3.5"
-                        Content="bg-blue-500 hover:bg-blue-700" />
-                </StackPanel>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-violet-500 hover:bg-violet-600 active:bg-violet-700 focus:ring-2 focus:ring-violet-300 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="hover:"
+            Summary="hover: applies while the pointer is over the element.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-sky-500 hover:bg-sky-700 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="active:"
-            Summary="active:opacity-50 applies only while the pointer is held down over the control.">
+            Summary="active: applies while the button is pressed.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
-                    <TextBlock
-                        Classes="docs-hint"
-                        Text="Click and hold the button." />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        BorderThickness="0"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="bg-emerald-500 opacity-100 active:opacity-50 text-slate-950 px-[18px] py-3.5"
-                        Content="opacity-100 active:opacity-50" />
-                </StackPanel>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-emerald-600 active:bg-emerald-800 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="focus:"
-            Summary="focus:border-sky-400 applies only while the control holds keyboard focus.">
+            Summary="focus: applies while the control has the focus. Click into the box.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
-                    <TextBlock
-                        Classes="docs-hint"
-                        Text="Click into the text box, or tab to it." />
-                    <TextBox
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        BorderThickness="2"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="bg-slate-900 border-slate-700 focus:border-sky-400 text-white w-80 px-3.5 py-2.5"
-                        Text="focus:border-sky-400" />
-                </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Several variants at once"
-            Summary="A control can take more than one variant token at once. Hover the button, then also press it: active:bg-green-500 wins over hover:bg-red-500 while both states are active, because Tailwind orders active: after hover:.">
-            <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
-                    <TextBlock
-                        Classes="docs-hint"
-                        Text="Hover the button, then press and hold." />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        BorderThickness="0"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="bg-blue-500 hover:bg-red-500 active:bg-green-500 text-white px-[18px] py-3.5"
-                        Content="hover:bg-red-500 active:bg-green-500" />
-                </StackPanel>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText"
+                    HorizontalAlignment="Center"
+                    PlaceholderText="Your name"
+                    tw:Tw.Class="w-64 rounded-md focus:border-2 focus:border-sky-500" />
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Any utility"
-            Summary="Layout, typography, effects and transforms take variants too, and combine with the base classes and with transition.">
+            Summary="Every class can have a state in front, together with a transition.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="28"
-                    Margin="20,12">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="transition duration-300 bg-white rounded-lg shadow-md p-4 hover:shadow-xl hover:ring-2 hover:ring-sky-500 hover:scale-105 hover:rounded-3xl">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            tw:Tw.Class="text-slate-700"
-                            Text="hover:shadow-xl hover:ring-2 hover:scale-105" />
-                    </Border>
-                    <TextBlock
-                        TextWrapping="Wrap"
-                        docs:DocsCode.Show="True"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="text-sky-500 hover:underline hover:font-bold hover:italic"
-                        Text="hover:underline hover:font-bold hover:italic" />
-                    <TextBox
-                        docs:DocsCode.Show="True"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="w-80 border border-slate-600 focus:border-4 focus:border-sky-400 focus:rounded-xl"
-                        Text="focus:border-4 focus:rounded-xl" />
-                </StackPanel>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 shadow-md transition duration-300 hover:scale-105 hover:shadow-xl hover:ring-2 hover:ring-sky-500">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Harbor tour" tw:Tw.Class="font-semibold text-gray-900 dark:text-white" />
+                        <TextBlock Text="Every day at ten and at two." tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                    </StackPanel>
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Limits"
             Summary="Where a variant cannot change what you see.">
-            <StackPanel Spacing="12">
-                <docs:DocsNote
-                    Title="A value set in XAML wins"
-                    Body="A variant does not override a value or binding set on the element itself. With Width=&quot;100&quot;, hover:w-40 has no effect; use w-25 hover:w-40 instead." />
-                <docs:DocsNote
-                    Title="Theme template parts"
-                    Body="Themes draw some states on parts inside the control. Variants reach PART_ContentPresenter and PART_BorderElement, which covers buttons, list items and text boxes, but not parts with other names, such as the box of a CheckBox." />
-                <docs:DocsNote
-                    Title="Styles added later"
-                    Body="A style added while the app is running can hide a variant's value until the element's state changes or it is attached again." />
+            <StackPanel>
+                <StackPanel Spacing="12">
+                    <docs:DocsNote
+                        Title="A value set in XAML wins"
+                        Body="A variant does not override a value or binding set on the element itself. With Width=&quot;100&quot;, hover:w-40 has no effect; use w-25 hover:w-40 instead." />
+                    <docs:DocsNote
+                        Title="Theme template parts"
+                        Body="Themes draw some states on parts inside the control. Variants reach PART_ContentPresenter and PART_BorderElement, which covers buttons, list items and text boxes, but not parts with other names, such as the box of a CheckBox." />
+                    <docs:DocsNote
+                        Title="Styles added later"
+                        Body="A style added while the app is running can hide a variant's value until the element's state changes or it is attached again." />
+                </StackPanel>
             </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>

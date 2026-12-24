@@ -5,9 +5,10 @@ The sample is a docs site: one page per utility family, grouped into sections. I
 which shows the same text and code as HTML and only the examples with Avalonia.
 
 The side pane lists every page under its section heading. Type in the search box (or press
-Ctrl+K / Cmd+K) to filter by page name, section name or class (`p-4`, `hover:bg-sky-700`); Enter opens the first match and Esc clears the
-search. Each page ends with previous / next links in catalog order. The site bundles the Inter font so text looks the
-same as on desktop. The address of a page there is made of the section and the title: `/layout/flex-items/`. Renaming a
+Ctrl+K / Cmd+K) to filter by page name, section name or class (`p-4`, `hover:bg-sky-700`). When nothing fits, it looks for the words in the text of the pages
+(`Foreground`, `text color`). Enter opens the first match and Esc clears the
+search. Each page ends with previous / next links in catalog order. The site bundles the Inter font, and
+IBM Plex Mono for class names, so text looks the same as on desktop. The address of a page there is made of the section and the title: `/layout/flex-items/`. Renaming a
 page breaks its link.
 
 ## Adding a page
@@ -23,7 +24,7 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
     Section="Layout"
     Title="Z-index"
     Intro="One paragraph on what the family does."
-    Supported="What this library implements, and how it maps to Avalonia.">
+    Supported="What a reader has to know to use the classes.&#10;A second point.">
     <docs:DocsPage.Utilities>
         <docs:UtilityReferenceRow ClassName="z-&lt;number&gt;" AxamlStyle="ZIndex: &lt;number&gt;" />
     </docs:DocsPage.Utilities>
@@ -48,16 +49,24 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
   Mark the parent and the children when the classes need both, such as `flex-1` in a `FlexPanel` or `divide-y`.
 - **Pictures.** Give a marked `Image` its picture with `docs:DocsCode.Source="avares://..."` instead of `Source`, so
   that the code can show the address.
+- **Supported** holds a few short points for people who use the classes, one per line (`&#10;`). Leave out what the table
+  says already, and how the library works inside.
 - **Gaps** list Tailwind forms the parser rejects, separated by ` · `; short prose goes in parentheses.
   Use `Title` on a `DocsGap` to group lines.
-- **Diagram helpers** in `Docs/DocsSpecimens.cs`: `DocsChip` (centered label), `PaddingSpecimen`,
-  `MarginSpecimen`, `DirectionRow` (start/end labels) and `DirectionCompare` (LTR next to RTL).
+- **Diagram helpers** in `Docs/DocsSpecimens.cs`: `DocsTile` (a box with a number or class in it, whose
+  whole look is in its `tw:Tw.Class`), `DocsHatch` (stripes that stand for empty space), `DocsChip` (centered label),
+  `PaddingSpecimen`, `MarginSpecimen` and `DirectionCompare` (LTR next to RTL). `DocsCaptioned` puts a class name above an element.
+- **Look.** The pages follow the documentation of Tailwind CSS: the same order, headings such as "Basic example" and "Using a
+  custom value", and the same kind of example for a class. That site is not open source, so write the texts, draw the pictures
+  and build the examples here yourself instead of copying them.
+- **Backdrops.** Give a part that only shows where something was, such as a faded copy, `IsHitTestVisible="False"`. The tests
+  then know that it needs no code.
 
 ## Themes
 
 The switch next to the title selects the light, dark or system theme for the whole application; system is the
 default. The shell and `Docs/DocsStyles.axaml` carry both sets of colors with `dark:`; `AxamlHighlighting` does the same for code.
-Previews sit on white in the light theme and on slate-950 in the dark one, so give text on a page a color that
+Previews sit on white in the light theme and on a dark blue-gray in the dark one, so give text on a page a color that
 works on both, or none at all.
 
 ## Responsive layout
@@ -79,7 +88,7 @@ around it. An example must not depend on another one on the same page, because t
 - text on a page is unreadable in the light or the dark theme;
 - an example has no code, or its code names a class the preview does not use;
 - a snippet is not valid AXAML, or shows an `Image` without a picture;
-- text on a page uses a character that the Inter font, the only one of the browser build, does not have;
+- text on a page uses a character that the Inter font of the browser build does not have;
 - a `Gaps` entry is actually supported, or a utility-table class is rejected;
 - an example cannot be shown on its own, as the site does;
 - a page is missing from `SampleCatalog` or registered twice;

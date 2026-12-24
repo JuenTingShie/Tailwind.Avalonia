@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Overflow"
         Intro="Utilities for controlling how content that exceeds its container is drawn. They map to Avalonia&#x27;s ClipToBounds property and to the scroll bars of a ScrollViewer."
-        Supported="overflow-hidden and overflow-clip set ClipToBounds to true, and overflow-visible sets it to false. Removing the class restores the control&#x27;s default. Avalonia panels and borders can only clip or not clip; content only scrolls inside a ScrollViewer. There, overflow-auto and overflow-scroll set the scrollbar visibility of both axes, overflow-x-* and overflow-y-* set one axis, scrollbar-none hides the bars of the axes that scroll, and overscroll-* controls scroll chaining.">
+        Supported="overflow-hidden cuts off what is outside the element, and overflow-visible shows it.&#10;To scroll, put the content into a ScrollViewer. overflow-auto and overflow-scroll choose its scroll bars, for one axis with overflow-x-* or overflow-y-*.&#10;scrollbar-none hides the bars, and overscroll-* says whether the outside scrolls on at the end.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="overflow-hidden" AxamlStyle="ClipToBounds: true" />
             <docs:UtilityReferenceRow ClassName="overflow-clip" AxamlStyle="ClipToBounds: true" />
@@ -27,102 +27,334 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Clipping overflowing children"
-            Summary="Both containers are 8rem wide and hold a wider child. The first clips it, the second lets it spill over.">
+            Heading="Showing content that overflows"
+            Summary="overflow-visible lets the content run over the edge.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="20">
-                    <docs:DocsCaptioned
-                        Caption="overflow-hidden">
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="overflow-visible mt-4 ml-4 w-72 rounded-xl bg-white border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
                         <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-32 h-12 bg-slate-700 overflow-hidden">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="HorizontalAlignment"
-                                tw:Tw.Class="w-48 h-8 bg-sky-500"
-                                HorizontalAlignment="Left" />
+                            tw:Tw.Class="-mt-4 -ml-4 size-24 rounded-full bg-indigo-500"
+                            HorizontalAlignment="Left">
+                            <docs:DocsChip Text="ML" />
                         </Border>
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="overflow-visible">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-32 h-12 bg-slate-700 overflow-visible">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="HorizontalAlignment"
-                                tw:Tw.Class="w-48 h-8 bg-sky-500"
-                                HorizontalAlignment="Left" />
-                        </Border>
-                    </docs:DocsCaptioned>
-                </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                            <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Scrolling both ways"
-            Summary="overflow-auto shows a scroll bar where the content does not fit. overflow-scroll always shows both.">
+            Heading="Hiding content that overflows"
+            Summary="overflow-hidden cuts it off at the edge.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="20"
-                    LineSpacing="20">
-                    <docs:DocsCaptioned
-                        Caption="overflow-auto">
-                        <ScrollViewer
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="overflow-hidden mt-4 ml-4 w-72 rounded-xl bg-white border border-gray-200 dark:border-gray-700 dark:bg-gray-800">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <Border
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            Width="160"
-                            Height="120"
-                            tw:Tw.Class="overflow-auto">
-                            <docs:NumberedTiles docs:DocsCode.Show="True" tw:Tw.Class="w-72 h-60" />
-                        </ScrollViewer>
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="overflow-scroll">
-                        <ScrollViewer
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            Width="160"
-                            Height="120"
-                            tw:Tw.Class="overflow-scroll">
-                            <docs:NumberedTiles docs:DocsCode.Show="True" tw:Tw.Class="w-72 h-60" />
-                        </ScrollViewer>
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                            tw:Tw.Class="-mt-4 -ml-4 size-24 rounded-full bg-indigo-500"
+                            HorizontalAlignment="Left">
+                            <docs:DocsChip Text="ML" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                            <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scrolling if needed"
+            Summary="overflow-auto shows a scroll bar where the content does not fit.">
+            <docs:DocsExample>
+                <Border
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl bg-white border border-gray-200 dark:border-gray-700 dark:bg-gray-800 overflow-hidden">
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="overflow-auto h-56 w-72">
+                        <StackPanel tw:Tw.Class="divide-y divide-gray-200 dark:divide-gray-700">
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-sky-500">
+                                        <docs:DocsChip Text="ML" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-violet-500">
+                                        <docs:DocsChip Text="JW" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Engineer" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-pink-500">
+                                        <docs:DocsChip Text="AN" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Navigator" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-emerald-500">
+                                        <docs:DocsChip Text="RS" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Ravi Shah" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Cook" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-amber-500">
+                                        <docs:DocsChip Text="LB" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Lena Brandt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Deckhand" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scrolling horizontally if needed"
+            Summary="overflow-x-auto scrolls from left to right only.">
+            <docs:DocsExample>
+                <Border
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl bg-white border border-gray-200 dark:border-gray-700 dark:bg-gray-800 overflow-hidden">
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="overflow-x-auto w-72">
+                        <Border tw:Tw.Class="p-4">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <StackPanel Spacing="8">
+                                    <Border tw:Tw.Class="size-16 rounded-full bg-sky-500 mx-auto">
+                                        <docs:DocsChip Text="ML" />
+                                    </Border>
+                                    <TextBlock Text="Mara" tw:Tw.Class="text-xs font-medium text-gray-900 dark:text-white text-center" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <Border tw:Tw.Class="size-16 rounded-full bg-violet-500 mx-auto">
+                                        <docs:DocsChip Text="JW" />
+                                    </Border>
+                                    <TextBlock Text="Jonas" tw:Tw.Class="text-xs font-medium text-gray-900 dark:text-white text-center" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <Border tw:Tw.Class="size-16 rounded-full bg-pink-500 mx-auto">
+                                        <docs:DocsChip Text="AN" />
+                                    </Border>
+                                    <TextBlock Text="Ada" tw:Tw.Class="text-xs font-medium text-gray-900 dark:text-white text-center" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <Border tw:Tw.Class="size-16 rounded-full bg-emerald-500 mx-auto">
+                                        <docs:DocsChip Text="RS" />
+                                    </Border>
+                                    <TextBlock Text="Ravi" tw:Tw.Class="text-xs font-medium text-gray-900 dark:text-white text-center" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <Border tw:Tw.Class="size-16 rounded-full bg-amber-500 mx-auto">
+                                        <docs:DocsChip Text="LB" />
+                                    </Border>
+                                    <TextBlock Text="Lena" tw:Tw.Class="text-xs font-medium text-gray-900 dark:text-white text-center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scrolling vertically if needed"
+            Summary="overflow-y-auto scrolls from top to bottom only.">
+            <docs:DocsExample>
+                <Border
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl bg-white border border-gray-200 dark:border-gray-700 dark:bg-gray-800 overflow-hidden">
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="overflow-y-auto h-56 w-72">
+                        <StackPanel tw:Tw.Class="divide-y divide-gray-200 dark:divide-gray-700">
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-sky-500">
+                                        <docs:DocsChip Text="ML" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-violet-500">
+                                        <docs:DocsChip Text="JW" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Engineer" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-pink-500">
+                                        <docs:DocsChip Text="AN" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Navigator" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-emerald-500">
+                                        <docs:DocsChip Text="RS" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Ravi Shah" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Cook" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-amber-500">
+                                        <docs:DocsChip Text="LB" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Lena Brandt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Deckhand" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scrolling in all directions"
+            Summary="overflow-scroll always shows both scroll bars.">
+            <docs:DocsExample>
+                <ScrollViewer docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="overflow-scroll h-48 w-72">
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-4 grid-rows-4 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 w-28 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-20 w-28 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-20 w-28 rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-4 h-20 w-28 rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-20 w-28 rounded-lg bg-sky-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-20 w-28 rounded-lg bg-sky-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-20 w-28 rounded-lg bg-sky-500" Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-4 h-20 w-28 rounded-lg bg-sky-500" Text="08" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 h-20 w-28 rounded-lg bg-sky-500" Text="09" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-2 h-20 w-28 rounded-lg bg-sky-500" Text="10" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-3 h-20 w-28 rounded-lg bg-sky-500" Text="11" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-4 h-20 w-28 rounded-lg bg-sky-500" Text="12" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 h-20 w-28 rounded-lg bg-sky-500" Text="13" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-2 h-20 w-28 rounded-lg bg-sky-500" Text="14" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-3 h-20 w-28 rounded-lg bg-sky-500" Text="15" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-4 h-20 w-28 rounded-lg bg-sky-500" Text="16" />
+                    </Grid>
+                </ScrollViewer>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Hiding the scroll bars"
-            Summary="scrollbar-none hides the bars, and the content still scrolls with the wheel or a touch drag. The second box only scrolls vertically.">
+            Summary="scrollbar-none hides the bars. The content still scrolls.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="20"
-                    LineSpacing="20">
-                    <docs:DocsCaptioned
-                        Caption="overflow-auto scrollbar-none">
-                        <ScrollViewer
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            Width="160"
-                            Height="120"
-                            tw:Tw.Class="overflow-auto scrollbar-none">
-                            <docs:NumberedTiles docs:DocsCode.Show="True" tw:Tw.Class="w-72 h-60" />
-                        </ScrollViewer>
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="overflow-y-auto scrollbar-none">
-                        <ScrollViewer
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            Width="160"
-                            Height="120"
-                            tw:Tw.Class="overflow-y-auto scrollbar-none">
-                            <docs:NumberedTiles docs:DocsCode.Show="True" tw:Tw.Class="h-60" />
-                        </ScrollViewer>
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                <Border
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl bg-white border border-gray-200 dark:border-gray-700 dark:bg-gray-800 overflow-hidden">
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="overflow-y-auto scrollbar-none h-56 w-72">
+                        <StackPanel tw:Tw.Class="divide-y divide-gray-200 dark:divide-gray-700">
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-sky-500">
+                                        <docs:DocsChip Text="ML" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-violet-500">
+                                        <docs:DocsChip Text="JW" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Engineer" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-pink-500">
+                                        <docs:DocsChip Text="AN" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Navigator" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-emerald-500">
+                                        <docs:DocsChip Text="RS" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Ravi Shah" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Cook" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-amber-500">
+                                        <docs:DocsChip Text="LB" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Lena Brandt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Deckhand" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

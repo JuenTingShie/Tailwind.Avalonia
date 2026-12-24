@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Flex container"
         Intro="Utilities for wrapping and aligning the children of a FlexPanel, Avalonia's CSS flexbox panel."
-        Supported="These classes set the matching FlexPanel property; on any other element they are ignored with a warning, except that justify-start, justify-center, justify-end and justify-between also set ItemsAlignment on a WrapPanel. flex-row, flex-col, their -reverse forms and gap-* work on FlexPanel too. justify-stretch and justify-normal behave like justify-start, and content-normal like content-stretch, as they do in a CSS flex container. FlexPanel starts a new line as soon as the children reach its full width, so two basis-1/2 children in a wrapping panel land on separate lines.">
+        Supported="The classes are for a FlexPanel. justify-start, justify-center, justify-end and justify-between also work on a WrapPanel.&#10;Children that fill a line exactly already start a new one, so two basis-1/2 children in a wrapping panel land on separate lines.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="flex-wrap / flex-nowrap / flex-wrap-reverse" AxamlStyle="FlexPanel.Wrap" />
             <docs:UtilityReferenceRow ClassName="flex-row-reverse" AxamlStyle="FlexPanel.Direction: RowReverse" />
@@ -25,225 +25,282 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Justify content"
-            Summary="The free space along the main axis: centered, between the children and evenly around them.">
+            Heading="Justify: start"
+            Summary="justify-start places the children at the start of the row.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="20">
-                <docs:DocsCaptioned
-                    Caption="justify-center">
-                    <FlexPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 justify-center gap-2 bg-slate-800">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-start">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="03" />
                     </FlexPanel>
-                </docs:DocsCaptioned>
-                <docs:DocsCaptioned
-                    Caption="justify-between">
-                    <FlexPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 justify-between gap-2 bg-slate-800">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
-                    </FlexPanel>
-                </docs:DocsCaptioned>
-                <docs:DocsCaptioned
-                    Caption="justify-evenly">
-                    <FlexPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 justify-evenly gap-2 bg-slate-800">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
-                    </FlexPanel>
-                </docs:DocsCaptioned>
-                </StackPanel>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Align items"
-            Summary="Children of different heights, centered on the cross axis and then aligned to its end.">
+            Heading="Justify: center"
+            Summary="justify-center places them in the middle.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="20">
-                <docs:DocsCaptioned
-                    Caption="items-center">
-                    <FlexPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 h-20 gap-2 items-center bg-slate-800">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-center">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="04" />
                     </FlexPanel>
-                </docs:DocsCaptioned>
-                <docs:DocsCaptioned
-                    Caption="items-end">
-                    <FlexPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 h-20 gap-2 items-end bg-slate-800">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
-                    </FlexPanel>
-                </docs:DocsCaptioned>
-                </StackPanel>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Wrap and reverse"
-            Summary="A wrapping panel with centered lines, and a row laid out from the end.">
+            Heading="Justify: end"
+            Summary="justify-end places them at the end.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="20">
-                <docs:DocsCaptioned
-                    Caption="flex-wrap content-center">
-                    <FlexPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-48 h-32 flex-wrap content-center gap-2 bg-slate-800">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="4" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                Text="5" />
-                        </Border>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-end">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-pink-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-pink-500" Text="04" />
                     </FlexPanel>
-                </docs:DocsCaptioned>
-                <docs:DocsCaptioned
-                    Caption="flex-row-reverse">
-                    <FlexPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 flex-row-reverse gap-2 bg-slate-800">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Text"
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Text"
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
-                            <TextBlock
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Text"
-                                Text="3" />
-                        </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Justify: space between"
+            Summary="justify-between puts the free space between the children.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-between">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-cyan-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-cyan-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-cyan-500" Text="03" />
                     </FlexPanel>
-                </docs:DocsCaptioned>
-                </StackPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Justify: space around"
+            Summary="justify-around puts the same space on both sides of every child.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-around">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-purple-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Justify: space evenly"
+            Summary="justify-evenly makes all gaps the same, also at the ends.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-evenly">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-indigo-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-indigo-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Items: stretch"
+            Summary="items-stretch makes all children as high as the row.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 items-stretch">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-4 rounded-lg bg-cyan-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-12 rounded-lg bg-cyan-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-8 rounded-lg bg-cyan-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Items: start"
+            Summary="items-start places the children at the top of the row.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 items-start">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-4 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-12 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-8 rounded-lg bg-pink-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Items: center"
+            Summary="items-center places them in the middle.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 items-center">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-4 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-12 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-8 rounded-lg bg-violet-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Items: end"
+            Summary="items-end places them at the bottom.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 items-end">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-4 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-12 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-8 rounded-lg bg-sky-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Don't wrap"
+            Summary="flex-nowrap keeps the children on one line, even when they run over the edge.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-nowrap gap-4 overflow-hidden">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-none w-60 h-14 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-none w-60 h-14 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-none w-60 h-14 rounded-lg bg-sky-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Wrap normally"
+            Summary="flex-wrap continues on a new line.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-wrap gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-indigo-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-indigo-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Wrap reversed"
+            Summary="flex-wrap-reverse puts the new line above.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-wrap-reverse gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-fuchsia-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Content: start"
+            Summary="content-start places the lines at the top.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 content-start">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-purple-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-purple-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-purple-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Content: center"
+            Summary="content-center places the lines in the middle.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 content-center">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-sky-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Content: end"
+            Summary="content-end places the lines at the bottom.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 content-end">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-pink-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-pink-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-pink-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Content: space between"
+            Summary="content-between puts the free space between the lines.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 content-between">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-violet-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-violet-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Content: space around"
+            Summary="content-around puts the same space above and below every line.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 content-around">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-blue-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-blue-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-blue-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-blue-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-blue-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Content: space evenly"
+            Summary="content-evenly makes all gaps the same.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 content-evenly">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-indigo-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-indigo-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-indigo-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-[30%] rounded-lg bg-indigo-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

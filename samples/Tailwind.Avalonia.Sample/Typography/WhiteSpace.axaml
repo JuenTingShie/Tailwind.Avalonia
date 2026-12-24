@@ -8,7 +8,7 @@
         Section="Typography"
         Title="White space"
         Intro="Utilities for controlling whether text wraps and keeps its spaces and newlines. They map to Avalonia&#x27;s TextWrapping property."
-        Supported="Avalonia never collapses spaces or newlines in a Text value, so all four classes keep them and differ only in wrapping. In Tailwind, whitespace-normal and whitespace-nowrap collapse them. In AXAML, write a newline inside an attribute as &amp;#10;, because XML turns a plain line break there into a space.">
+        Supported="Avalonia never collapses spaces and line breaks, so all four classes keep them and only differ in wrapping. In Tailwind, whitespace-normal and whitespace-nowrap collapse them.&#10;Write a line break inside a Text attribute as &amp;#10;, because XML turns a plain one into a space.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="whitespace-normal" AxamlStyle="TextWrapping: Wrap" />
             <docs:UtilityReferenceRow ClassName="whitespace-nowrap" AxamlStyle="TextWrapping: NoWrap" />
@@ -20,33 +20,54 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Pre and pre-wrap"
-            Summary="Both keep the newline and the indent of the second line. whitespace-pre lets a long line run past the box, and whitespace-pre-wrap wraps it.">
+            Heading="Normal"
+            Summary="whitespace-normal wraps the text at the end of the line.">
             <docs:DocsExample>
-                <StackPanel
-                    HorizontalAlignment="Left"
-                    Spacing="10">
-                    <Border
-                        Classes="docs-inset">
-                        <docs:DocsCaptioned
-                            Caption="whitespace-pre">
-                            <TextBlock
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="w-64 whitespace-pre"
-                                Text="Roses are red,&#10;    violets are blue, and this line is longer than the box." />
-                        </docs:DocsCaptioned>
-                    </Border>
-                    <Border
-                        Classes="docs-inset">
-                        <docs:DocsCaptioned
-                            Caption="whitespace-pre-wrap">
-                            <TextBlock
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="w-64 whitespace-pre-wrap"
-                                Text="Roses are red,&#10;    violets are blue, and this line is longer than the box." />
-                        </docs:DocsCaptioned>
-                    </Border>
-                </StackPanel>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="whitespace-normal text-sm/7 text-gray-900 dark:text-white"
+                        Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="No Wrap"
+            Summary="whitespace-nowrap keeps the text on one line.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="whitespace-nowrap text-sm/7 text-gray-900 dark:text-white"
+                        Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Pre"
+            Summary="whitespace-pre keeps line breaks and spaces and does not wrap.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="whitespace-pre text-sm/7 text-gray-900 dark:text-white"
+                        Text="Hello everyone!&#10;&#10;The next ferry   leaves at six, and there are still a few seats left on the upper deck.&#10;&#10;See you there." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Pre Wrap"
+            Summary="whitespace-pre-wrap keeps line breaks and spaces and wraps.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="whitespace-pre-wrap text-sm/7 text-gray-900 dark:text-white"
+                        Text="Hello everyone!&#10;&#10;The next ferry   leaves at six, and there are still a few seats left on the upper deck.&#10;&#10;See you there." />
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

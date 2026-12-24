@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Backdrop blur"
         Intro="Utilities for blurring what is behind an element. They map to a BlurEffect on Avalonia&apos;s Visual.BackdropEffect."
-        Supported="backdrop-blur-xs to backdrop-blur-3xl and backdrop-blur-[&lt;px&gt;] use the same radii as blur-*. The backdrop is separate from Visual.Effect, so it combines with blur-* and drop-shadow-*. Give the element a translucent background, such as bg-black/30, so the backdrop shows through. Unlike CSS, Avalonia blurs the whole rectangle of the element: add overflow-hidden to a Border with rounded-* to clip the blur to its corners. The other backdrop filters have no Avalonia equivalent.">
+        Supported="Give the element a translucent background, such as bg-black/30, so that the blur shows through.&#10;On a Border with rounded corners add overflow-hidden, because Avalonia blurs the whole rectangle.&#10;It can be combined with blur-* and drop-shadow-*.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="backdrop-blur-xs" AxamlStyle="BlurEffect, as strong as blur(4px)" />
             <docs:UtilityReferenceRow ClassName="backdrop-blur-sm" AxamlStyle="blur(8px)" />
@@ -25,97 +25,83 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Backdrop blur over a pattern"
-            Summary="A half-transparent panel over a pattern. The pattern shows through sharp without a blur and softer with each larger radius.">
+            Heading="Basic example"
+            Summary="backdrop-blur-&lt;size&gt; blurs what is behind an element. Give the element a see-through background, such as bg-white/30.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="20"
-                    LineSpacing="20"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width,Height,Padding"
-                        Width="128"
-                        Height="128"
-                        Padding="24"
-                        tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="backdrop-blur-none bg-black/30 p-3">
-                            <TextBlock
-                                Text="none" />
-                        </Border>
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width,Height,Padding"
-                        Width="128"
-                        Height="128"
-                        Padding="24"
-                        tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="backdrop-blur-xs bg-black/30 p-3">
-                            <TextBlock
-                                Text="xs" />
-                        </Border>
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width,Height,Padding"
-                        Width="128"
-                        Height="128"
-                        Padding="24"
-                        tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="backdrop-blur-sm bg-black/30 p-3">
-                            <TextBlock
-                                Text="sm" />
-                        </Border>
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width,Height,Padding"
-                        Width="128"
-                        Height="128"
-                        Padding="24"
-                        tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="backdrop-blur-lg bg-black/30 p-3">
-                            <TextBlock
-                                Text="lg" />
-                        </Border>
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width,Height,Padding"
-                        Width="128"
-                        Height="128"
-                        Padding="24"
-                        tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="backdrop-blur-[2px] bg-black/30 p-3">
-                            <TextBlock
-                                Text="[2px]" />
-                        </Border>
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width,Height,Padding"
-                        Width="128"
-                        Height="128"
-                        Padding="24"
-                        tw:Tw.Class="bg-[url(avares://Tailwind.Avalonia.Sample/Assets/pattern.png)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="backdrop-blur-lg rounded-3xl overflow-hidden bg-black/30 p-3">
-                            <TextBlock
-                                Text="rounded" />
-                        </Border>
-                    </Border>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="backdrop-blur-none">
+                        <Panel docs:DocsCode.Show="True">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-32 object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="backdrop-blur-none m-6 bg-white/30" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="backdrop-blur-sm">
+                        <Panel docs:DocsCode.Show="True">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-32 object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="backdrop-blur-sm m-6 bg-white/30" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="backdrop-blur-md">
+                        <Panel docs:DocsCode.Show="True">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-32 object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="backdrop-blur-md m-6 bg-white/30" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="With rounded corners"
+            Summary="Avalonia blurs the whole rectangle, so add overflow-hidden to a Border with rounded corners.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="backdrop-blur-md rounded-3xl overflow-hidden">
+                        <Panel docs:DocsCode.Show="True">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-32 object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="backdrop-blur-md rounded-3xl overflow-hidden m-6 bg-white/30" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a length.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="backdrop-blur-[2px]">
+                        <Panel docs:DocsCode.Show="True">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-32 object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="backdrop-blur-[2px] m-6 bg-white/30" />
+                        </Panel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

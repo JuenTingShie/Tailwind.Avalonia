@@ -199,7 +199,9 @@ public class SamplePageQualityTests
                         if (sibling.GetType() == type && !DocsCode.GetShow(sibling) && Tw.GetClass(sibling) is { Length: > 0 } classes
                             && !shown.Any(e => Tw.GetClass(e) == classes)
                             && !(sibling is StyledElement styled
-                                && styled.Classes.Any(c => c.StartsWith("docs-", StringComparison.Ordinal))))
+                                && styled.Classes.Any(c => c.StartsWith("docs-", StringComparison.Ordinal)))
+                            // A backdrop, such as the outline of where an element was before.
+                            && sibling is not global::Avalonia.Input.InputElement { IsHitTestVisible: false })
                         {
                             problems.Add($"{type.Name} [{classes}] sits next to shown demos but has no code");
                         }

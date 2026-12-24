@@ -1,38 +1,45 @@
 ---
-import type { Example } from '../data/pages'
+import type { Example, Page, Token } from '../data/pages'
+import { findPages } from '../scripts/classSearch'
 
 interface Props {
     example: Example
+    /** The page whose classes stand out in the code. */
+    page?: Page
 }
 
-const { example } = Astro.props
+const { example, page } = Astro.props
+const lines = example.snippets.flatMap((tokens, index): Token[] => (index > 0 ? [{ kind: 'Text', text: '\n' }, ...tokens] : tokens))
+// Class by class, so that only those of the page stand out.
+const parts = lines.flatMap((token): Token[] => (token.kind === 'UtilityClass' ? token.text.split(/(\s+)/).map(text => ({ kind: text.trim() ? token.kind : 'Text', text })) : [token]))
+const isAbout = ({ kind, text }: Token) =>
+    page !== undefined &&
+    kind === 'UtilityClass' &&
+    [text, text.replace(/^(?:[^\s:[\]]*(?:\[[^\]]*\])?[^\s:[\]]*:)+/, '').replace(/^-/, '')].some(name => findPages({ page: page.classes }, name).size > 0)
 ---
 
-<div class="overflow-clip rounded-[20px] border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-    <div
-        class="stage bg-white dark:bg-slate-950"
-        data-example={example.number}
-        data-uses-window={example.usesWindow || undefined}
-        style={`--wide-height:${example.wideHeight}px;--compact-height:${example.compactHeight}px`}
-    >
-        <p class="stage-status p-6 text-sm text-slate-500 tabular-nums dark:text-slate-400">Loading the live example…</p>
+<figure class="rounded-xl bg-gray-950/5 inset-ring inset-ring-gray-950/5 dark:bg-white/10 dark:inset-ring-white/10">
+    <div class="p-1">
+        <div
+            class="stage rounded-lg bg-white dark:bg-[#10141e] dark:inset-ring dark:inset-ring-white/5"
+            data-example={example.number}
+            data-uses-window={example.usesWindow || undefined}
+            style={`--wide-height:${example.wideHeight}px;--compact-height:${example.compactHeight}px`}
+        >
+            <p class="stage-status p-6 text-sm text-gray-500 tabular-nums dark:text-gray-400">Loading the live example…</p>
+        </div>
     </div>
     {
         example.snippets.length > 0 && (
-            <div class="border-t border-slate-200 p-3 wide:px-5.5 wide:py-4 dark:border-slate-800">
-                <p class="mb-1 font-mono text-[11px] tracking-wide text-slate-500 dark:text-slate-400">{example.codeLabel}</p>
-                {example.snippets.map(tokens => (
-                    <div class="snippet relative pr-18">
-                        <pre class="py-1.5 font-mono text-xs/5 wrap-anywhere whitespace-pre-wrap text-slate-800 wide:text-sm/6 dark:text-slate-200"><code>{tokens.map(({ kind, text }) => (kind === 'Text' ? text : <span class={`token-${kind}`}>{text}</span>))}</code></pre>
-                        <button
-                            type="button"
-                            class="copy absolute top-1 right-0 cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white"
-                        >
-                            Copy
-                        </button>
-                    </div>
-                ))}
+            <div class="code group relative rounded-xl bg-gray-950 p-1 text-gray-50 scheme-dark dark:bg-transparent dark:pt-0">
+                <pre class="overflow-x-auto rounded-lg bg-white/10 p-5 font-mono text-sm/5 inset-ring inset-ring-white/10 dark:bg-[#1c1e29]"><code>{parts.map(token => (token.kind === 'Text' ? token.text : <span class:list={[`token-${token.kind}`, isAbout(token) && 'token-about']}>{token.text}</span>))}</code></pre>
+                <button
+                    type="button"
+                    class="copy absolute top-3 right-3 cursor-pointer rounded-md bg-gray-800 px-2 py-1 text-xs/5 text-gray-300 inset-ring inset-ring-white/10 hover:text-white focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
+                >
+                    Copy
+                </button>
             </div>
         )
     }
-</div>
+</figure>

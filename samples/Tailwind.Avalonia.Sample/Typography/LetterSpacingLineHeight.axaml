@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Tracking and leading"
         Intro="Utilities for letter spacing (tracking-*) and line height (leading-*). They map to Avalonia&#x27;s TextBlock LetterSpacing and LineHeight properties."
-        Supported="tracking-* sets LetterSpacing and leading-* sets LineHeight in device-independent pixels. Named tracking values (tighter to widest, in em) and leading-none (1 x the font size) are resolved against the font size in the same class list, for example text-lg, or against the element&#x27;s current FontSize when the list has no size class. leading-&lt;n&gt; uses the spacing scale (leading-6 is 24px) and both accept arbitrary pixel values such as tracking-[3px] and leading-[18px]. Removing the class restores the default. These values follow the font size when it changes later.">
+        Supported="tracking-* sets the space between letters and leading-* the height of a line.&#10;leading-6 is 24px, a step of 4px each. Brackets take an exact size: tracking-[3px].&#10;Names such as tracking-wide depend on the font size. Set the size in the same class list, because a later change of it is not followed.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="tracking-tighter" AxamlStyle="LetterSpacing: -0.05em" />
             <docs:UtilityReferenceRow ClassName="tracking-tight" AxamlStyle="LetterSpacing: -0.025em" />
@@ -28,72 +28,117 @@
 
         <docs:DocsSection
             Heading="Letter spacing"
-            Summary="Named tracking values scale with the font size in the class list. An arbitrary pixel value ignores the font size. A dash in front makes a value negative.">
+            Summary="Use utilities like tracking-tight and tracking-wide to set the space between letters.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10">
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-base tracking-tighter"
-                        Text="text-base tracking-tighter" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-base tracking-normal"
-                        Text="text-base tracking-normal" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-base tracking-wide"
-                        Text="text-base tracking-wide" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-base tracking-widest"
-                        Text="text-base tracking-widest" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-base tracking-[6px]"
-                        Text="text-base tracking-[6px]" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-base -tracking-[1px]"
-                        Text="text-base -tracking-[1px]" />
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-tight" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="tracking-tight text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-normal" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="tracking-normal text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-wide" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="tracking-wide text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using negative values"
+            Summary="A minus sign in front makes the value negative, as in -tracking-wide.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="-tracking-wide text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Line height"
-            Summary="Each paragraph is 18rem wide so it wraps. leading-&lt;n&gt; uses the spacing scale: leading-5 is 20px, leading-6 24px, leading-8 32px and leading-10 40px.">
+            Summary="leading-&lt;number&gt; uses the spacing scale: leading-6 is 24px.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10">
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 text-sm text-wrap leading-5"
-                        Text="leading-5: Line height controls the space between lines of wrapped text, so a longer paragraph shows the difference clearly." />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 text-sm text-wrap leading-6"
-                        Text="leading-6: Line height controls the space between lines of wrapped text, so a longer paragraph shows the difference clearly." />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 text-sm text-wrap leading-8"
-                        Text="leading-8: Line height controls the space between lines of wrapped text, so a longer paragraph shows the difference clearly." />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 text-sm text-wrap leading-10"
-                        Text="leading-10: Line height controls the space between lines of wrapped text, so a longer paragraph shows the difference clearly." />
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-6" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-6 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-7" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-7 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-8" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-8 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Custom line height"
-            Summary="As in CSS, a unitless or em value multiplies the font size: with text-sm (14px), leading-[1.5] and leading-[1.5em] are 21px. px and rem values are absolute. Tailwind v4 removed the named leading-tight family, so use this form, the spacing scale or text-sm/6.">
+            Heading="Removing the leading"
+            Summary="leading-none makes a line as high as the font size.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10">
-                    <TextBlock docs:DocsCode.Show="True" tw:Tw.Class="w-72 text-sm text-wrap leading-[1.5]" Text="leading-[1.5]: Line height controls the space between lines of wrapped text, so a longer paragraph shows the difference clearly." />
-                    <TextBlock docs:DocsCode.Show="True" tw:Tw.Class="w-72 text-sm text-wrap leading-[2rem]" Text="leading-[2rem]: Line height controls the space between lines of wrapped text, so a longer paragraph shows the difference clearly." />
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="leading-none text-2xl font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take an exact value, such as tracking-[3px]. In leading-[1.5] a number without a unit multiplies the font size, as in CSS.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-[3px]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="tracking-[3px] text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-[1.5]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-[1.5] text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

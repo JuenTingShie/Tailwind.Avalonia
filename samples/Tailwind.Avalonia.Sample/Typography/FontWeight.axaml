@@ -8,122 +8,140 @@
         Section="Typography"
         Title="Font weight"
         Intro="Utilities for controlling the font weight of text. The font-* weight keywords map directly to Avalonia&#x27;s FontWeight property."
-        Supported="font-thin through font-black set FontWeight (Thin, ExtraLight, Light, Normal, Medium, SemiBold, Bold, ExtraBold, Black) on the element that carries tw:Tw.Class - TextBlock, Button, and other controls that expose FontWeight. The last weight class in the list wins, removing the class restores the default, and elements without a FontWeight property ignore the token with a warning. Whether a weight is visible depends on the font: a typeface without a matching face is rendered with the nearest one it has.">
+        Supported="Weights go from font-thin to font-black.&#10;What you see depends on the font: without the exact weight, the closest one is used.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="font-thin" AxamlStyle="&lt;TextBlock FontWeight=&quot;Thin&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-extralight" AxamlStyle="&lt;TextBlock FontWeight=&quot;ExtraLight&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-light" AxamlStyle="&lt;TextBlock FontWeight=&quot;Light&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-normal" AxamlStyle="&lt;TextBlock FontWeight=&quot;Normal&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-medium" AxamlStyle="&lt;TextBlock FontWeight=&quot;Medium&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-semibold" AxamlStyle="&lt;TextBlock FontWeight=&quot;SemiBold&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-bold" AxamlStyle="&lt;TextBlock FontWeight=&quot;Bold&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-extrabold" AxamlStyle="&lt;TextBlock FontWeight=&quot;ExtraBold&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-black" AxamlStyle="&lt;TextBlock FontWeight=&quot;Black&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="font-[&lt;weight&gt;]" AxamlStyle="&lt;TextBlock FontWeight=&quot;&lt;1-1000&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="font-thin" AxamlStyle="FontWeight=&quot;Thin&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-extralight" AxamlStyle="FontWeight=&quot;ExtraLight&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-light" AxamlStyle="FontWeight=&quot;Light&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-normal" AxamlStyle="FontWeight=&quot;Normal&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-medium" AxamlStyle="FontWeight=&quot;Medium&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-semibold" AxamlStyle="FontWeight=&quot;SemiBold&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-bold" AxamlStyle="FontWeight=&quot;Bold&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-extrabold" AxamlStyle="FontWeight=&quot;ExtraBold&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-black" AxamlStyle="FontWeight=&quot;Black&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-[&lt;weight&gt;]" AxamlStyle="FontWeight=&quot;&lt;1-1000&gt;&quot;" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="font-(weight:&lt;custom-property&gt;) (font families: see Typography > Font family)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Weight scale"
-            Summary="Each TextBlock below carries the real font-* token. Compare neighbouring weights to see how the selected typeface steps between them. These lines use Archivo, which this sample ships in all nine weights. The font of the other pages, Inter, has no extralight, extrabold or black face here.">
+            Heading="Basic example"
+            Summary="Use utilities like font-thin and font-bold to set the font weight of an element. These lines use Archivo, which this sample ships in all nine weights.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10"
-                    TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-thin"
-                        Text="font-thin" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-extralight"
-                        Text="font-extralight" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-light"
-                        Text="font-light" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-normal"
-                        Text="font-normal" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-medium"
-                        Text="font-medium" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-semibold"
-                        Text="font-semibold" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-bold"
-                        Text="font-bold" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-extrabold"
-                        Text="font-extrabold" />
-                    <TextBlock
-                        docs:DocsCode.Show="True"
-                        FontSize="20"
-                        tw:Tw.Class="font-black"
-                        Text="font-black" />
-                </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Combining with other utilities"
-            Summary="font-* combines with the other text utilities in one class list, and works on any control that exposes FontWeight. When two weights appear together the last one wins.">
-            <docs:DocsExample>
-                <StackPanel
-                    Spacing="10"
-                    TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
-                    <TextBlock
-                        TextWrapping="Wrap"
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="font-light text-2xl text-sky-500"
-                        Text="font-light text-2xl text-sky-500" />
-                    <TextBlock
-                        TextWrapping="Wrap"
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="font-bold text-2xl text-sky-500"
-                        Text="font-bold text-2xl text-sky-500" />
-                    <TextBlock
-                        TextWrapping="Wrap"
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="font-normal font-black text-2xl text-rose-500"
-                        Text="font-normal font-black: the last weight wins" />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        CornerRadius="10"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="font-semibold bg-emerald-500 text-slate-950 px-4 py-2"
-                        Content="font-semibold button" />
+                <StackPanel Spacing="32" TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-thin" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-thin text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-extralight" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-extralight text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-light" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-light text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-normal" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-normal text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-medium" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-medium text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-semibold" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-semibold text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-bold" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-bold text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-extrabold" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-extrabold text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-black" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-black text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using a custom value"
-            Summary="font-[&lt;value&gt;] takes any numeric weight from 1 to 1000, such as font-[650]. The font picks its nearest face, so the result depends on which weights the font ships.">
+            Summary="font-[&lt;value&gt;] takes any weight from 1 to 1000, such as font-[650]. The font picks its nearest face.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="6"
-                    TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[350]" Text="font-[350]" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[650]" Text="font-[650]" />
-                    <TextBlock docs:DocsCode.Show="True" FontSize="20" tw:Tw.Class="font-[1000]" Text="font-[1000]" />
+                <StackPanel Spacing="32" TextElement.FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-[350]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-[350] text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-[650]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-[650] text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Responsive design"
+            Summary="A breakpoint like md: applies a weight only from that window width up.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="font-normal md:font-bold text-lg text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center"
+                    FontFamily="avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo" />
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

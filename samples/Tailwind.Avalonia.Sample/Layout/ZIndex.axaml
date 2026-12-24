@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Z-index"
         Intro="Utilities for controlling the stacking order of overlapping elements. They map to Avalonia&#x27;s Visual.ZIndex property."
-        Supported="z-0 to z-50, z-auto, z-&lt;integer&gt; and z-[integer] set ZIndex, so an element with a higher value is drawn above its siblings in the same panel. z-auto resets to 0, the last z class wins, and removing the class restores the default. ZIndex is an int property on Visual, so it works the same on desktop, browser and mobile targets, and it only orders siblings inside one parent, like a CSS stacking context.">
+        Supported="The element with the higher value is drawn on top. It only counts among the children of the same parent.&#10;z-auto goes back to 0.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="z-0" AxamlStyle="ZIndex: 0" />
             <docs:UtilityReferenceRow ClassName="z-10" AxamlStyle="ZIndex: 10" />
@@ -25,67 +25,70 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Stacking overlapping siblings"
-            Summary="Three overlapping boxes sit in one Grid. They are declared red, sky, green, so without z classes the green box is on top. Here z-30 lifts the red box above the others and z-20 lifts the sky box above the green one.">
+            Heading="Basic example"
+            Summary="z-&lt;number&gt; says which child of a panel is on top, whatever their order in the code.">
             <docs:DocsExample>
-                <Grid
+                <StackPanel
                     docs:DocsCode.Show="True"
-                    docs:DocsCode.Attributes="Width,Height"
-                    Height="120"
-                    Width="220"
-                    HorizontalAlignment="Left">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="HorizontalAlignment,VerticalAlignment"
-                            tw:Tw.Class="z-30 bg-red-500 w-24 h-16 p-2 rounded-lg"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Top">
-                            <TextBlock
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Text="z-30" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Margin,HorizontalAlignment,VerticalAlignment"
-                            tw:Tw.Class="z-20 bg-sky-600 w-24 h-16 p-2 rounded-lg"
-                            Margin="40,20,0,0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Top">
-                            <TextBlock
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Text="z-20" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Margin,HorizontalAlignment,VerticalAlignment"
-                            tw:Tw.Class="z-10 bg-emerald-600 w-24 h-16 p-2 rounded-lg"
-                            Margin="80,40,0,0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Top">
-                            <TextBlock
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Text="z-10" />
-                        </Border>
-                </Grid>
+                    docs:DocsCode.Attributes="Orientation"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="-space-x-3">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="z-50 size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="05" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="z-40 size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="04" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="z-30 size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="03" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="z-20 size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="02" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="z-10 size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="01" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using negative values"
-            Summary="A leading dash makes the value negative. -z-10 puts the sky box behind its siblings even though it is declared last.">
+            Summary="A minus sign puts a child behind the others, as with -z-10 on the third one.">
             <docs:DocsExample>
-                <Grid
+                <StackPanel
                     docs:DocsCode.Show="True"
-                    docs:DocsCode.Attributes="Width,Height"
-                    Height="100"
-                    Width="200"
-                    HorizontalAlignment="Left">
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="HorizontalAlignment,VerticalAlignment" tw:Tw.Class="bg-emerald-600 w-24 h-16 p-2 rounded-lg" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom" Text="default" /></Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Margin,HorizontalAlignment,VerticalAlignment" tw:Tw.Class="-z-10 bg-sky-600 w-24 h-16 p-2 rounded-lg" Margin="40,24,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom" Text="-z-10" /></Border>
-                </Grid>
+                    docs:DocsCode.Attributes="Orientation"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="-space-x-3">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-fuchsia-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="01" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-fuchsia-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="02" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="-z-10 size-14 rounded-full bg-fuchsia-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="03" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-fuchsia-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="04" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-fuchsia-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="05" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

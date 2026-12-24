@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Line clamp"
         Intro="Utilities for limiting how many lines of text are shown. They map to Avalonia&#x27;s MaxLines, TextTrimming and TextWrapping properties."
-        Supported="line-clamp-&lt;n&gt; sets MaxLines to n, TextTrimming to CharacterEllipsis and TextWrapping to Wrap, so the text wraps and the last visible line ends with an ellipsis. line-clamp-none removes the limit again. Removing the class restores the defaults. The text needs a constrained width, for example w-72, to wrap in the first place. These are TextBlock properties, so other elements ignore the token with a warning. Text layout is done by Avalonia itself, so it behaves the same on desktop, browser and mobile targets.">
+        Supported="The text wraps, and the last line that fits ends with an ellipsis. line-clamp-none removes the limit.&#10;The TextBlock needs a limited width, such as w-72.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="line-clamp-&lt;n&gt;" AxamlStyle="MaxLines: n; TextTrimming: CharacterEllipsis; TextWrapping: Wrap" />
             <docs:UtilityReferenceRow ClassName="line-clamp-none" AxamlStyle="MaxLines: 0; TextTrimming: None" />
@@ -19,28 +19,42 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Clamping to a number of lines"
-            Summary="Each paragraph is 18rem wide and carries the real class. The last one has no limit.">
+            Heading="Basic example"
+            Summary="line-clamp-&lt;number&gt; cuts the text off after that many lines and ends it with an ellipsis.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
+                <StackPanel HorizontalAlignment="Center" Spacing="12" tw:Tw.Class="w-80">
                     <TextBlock
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 text-sm line-clamp-1"
-                        Text="line-clamp-1: Line clamping shortens a long paragraph to a fixed number of lines and ends the last visible line with an ellipsis, so cards and lists keep an even height no matter how much text they hold." />
+                        docs:DocsCode.Attributes="Text"
+                        Text="March 10"
+                        tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
                     <TextBlock
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 text-sm line-clamp-2"
-                        Text="line-clamp-2: Line clamping shortens a long paragraph to a fixed number of lines and ends the last visible line with an ellipsis, so cards and lists keep an even height no matter how much text they hold." />
+                        docs:DocsCode.Attributes="Text"
+                        Text="A day on the ferry"
+                        tw:Tw.Class="font-semibold text-gray-900 dark:text-white" />
                     <TextBlock
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 text-sm line-clamp-3"
-                        Text="line-clamp-3: Line clamping shortens a long paragraph to a fixed number of lines and ends the last visible line with an ellipsis, so cards and lists keep an even height no matter how much text they hold." />
+                        tw:Tw.Class="line-clamp-3 text-sm/6 text-gray-600 dark:text-gray-400"
+                        Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across." />
                     <TextBlock
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-72 text-sm text-wrap line-clamp-none"
-                        Text="line-clamp-none: Line clamping shortens a long paragraph to a fixed number of lines and ends the last visible line with an ellipsis, so cards and lists keep an even height no matter how much text they hold." />
+                        docs:DocsCode.Attributes="Text"
+                        Text="Mara Lindt"
+                        tw:Tw.Class="text-sm font-semibold text-gray-900 dark:text-white" />
                 </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Undoing line clamping"
+            Summary="line-clamp-none removes the limit, here from a window width of 1024 up.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="line-clamp-3 w-80 text-sm/6 lg:line-clamp-none text-gray-600 dark:text-gray-400"
+                    Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across." />
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

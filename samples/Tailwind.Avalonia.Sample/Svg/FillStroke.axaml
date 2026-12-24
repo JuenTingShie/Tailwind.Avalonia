@@ -8,7 +8,7 @@
         Section="SVG"
         Title="Fill and stroke"
         Intro="Utilities for painting Avalonia shapes. fill-* and stroke-* set the Fill and Stroke brushes, stroke-N sets StrokeThickness."
-        Supported="fill-&lt;color&gt;, stroke-&lt;color&gt;, fill-none, stroke-none, fill-current, stroke-current, stroke-&lt;number&gt; and stroke-[px] apply to Shape controls (Ellipse, Rectangle, Path, Line, Polygon...). Other elements ignore the token with a warning. Core Avalonia properties, available on every platform.">
+        Supported="The classes are for shapes such as Ellipse, Rectangle, Path and Line.&#10;fill-current and stroke-current take the text color.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="fill-&lt;color&gt;" AxamlStyle="Shape.Fill" />
             <docs:UtilityReferenceRow ClassName="stroke-&lt;color&gt;" AxamlStyle="Shape.Stroke" />
@@ -23,42 +23,115 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Fill and stroke"
-            Summary="Each shape carries the real tokens.">
+            Heading="Setting the fill"
+            Summary="Use fill-&lt;color&gt; utilities like fill-blue-500 to paint a shape.">
             <docs:DocsExample>
-                <WrapPanel ItemSpacing="24" LineSpacing="24">
-                    <docs:DocsCaptioned
-                        Caption="fill-sky-500 stroke-sky-900 stroke-2">
-                        <Ellipse docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="80" Height="80" tw:Tw.Class="fill-sky-500 stroke-sky-900 stroke-2" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="fill-none stroke-rose-500 stroke-[4px]">
-                        <Rectangle docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height,RadiusX,RadiusY" Width="80" Height="80" RadiusX="12" RadiusY="12" tw:Tw.Class="fill-none stroke-rose-500 stroke-[4px]" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="fill-amber-400 stroke-none">
-                        <Rectangle docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="80" Height="80" tw:Tw.Class="fill-amber-400 stroke-none" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="fill-emerald-500 stroke-slate-700 stroke-1">
-                        <Rectangle docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="80" Height="80" tw:Tw.Class="fill-emerald-500 stroke-slate-700 stroke-1" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                <Panel HorizontalAlignment="Center">
+                    <Path
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Data"
+                        Data="M12,2 A6,6 0 0 0 6,8 V13 L4,17 H20 L18,13 V8 A6,6 0 0 0 12,2 Z M9.5,18.5 A2.5,2.5 0 0 0 14.5,18.5 Z"
+                        tw:Tw.Class="fill-blue-500"
+                        Width="48"
+                        Height="48"
+                        Stretch="Uniform" />
+                </Panel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Using the current color"
-            Summary="fill-current and stroke-current use the text color around the shape, so an icon in a button follows its hover color.">
+            Heading="Filling with the current color"
+            Summary="fill-current takes the text color, so the icon in a button follows its hover color.">
             <docs:DocsExample>
-                <Button docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="bg-white text-indigo-600 hover:bg-indigo-600 hover:text-white border border-indigo-600 rounded-full px-4 py-2">
-                    <StackPanel tw:Tw.Class="flex-row gap-2">
-                        <Path docs:DocsCode.Show="True" docs:DocsCode.Attributes="Data" VerticalAlignment="Center" tw:Tw.Class="fill-current">
-                            <Path.Data><PathGeometry Figures="M8,0 L10,6 L16,6 L11,10 L13,16 L8,12 L3,16 L5,10 L0,6 L6,6 Z" /></Path.Data>
-                        </Path>
-                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Bookmark" />
+                <Button
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-md border border-gray-200 bg-white px-4 py-2 text-indigo-600 hover:bg-indigo-600 hover:text-white dark:border-gray-700 dark:bg-gray-800 dark:text-indigo-300">
+                    <StackPanel docs:DocsCode.Show="True" Orientation="Horizontal" tw:Tw.Class="flex-row gap-2">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Data"
+                            Data="M12,2 A6,6 0 0 0 6,8 V13 L4,17 H20 L18,13 V8 A6,6 0 0 0 12,2 Z M9.5,18.5 A2.5,2.5 0 0 0 14.5,18.5 Z"
+                            tw:Tw.Class="fill-current"
+                            Width="16"
+                            Height="16"
+                            Stretch="Uniform" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Remind me"
+                            tw:Tw.Class="text-sm font-semibold" />
                     </StackPanel>
                 </Button>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the stroke"
+            Summary="Use stroke-&lt;color&gt; utilities like stroke-cyan-500 to draw the outline of a shape.">
+            <docs:DocsExample>
+                <Panel HorizontalAlignment="Center">
+                    <Path
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Data"
+                        Data="M4,7 H7.5 L9.5,4 H14.5 L16.5,7 H20 A1.5,1.5 0 0 1 21.5,8.5 V18 A1.5,1.5 0 0 1 20,19.5 H4 A1.5,1.5 0 0 1 2.5,18 V8.5 A1.5,1.5 0 0 1 4,7 Z M16,13 A4,4 0 1 1 8,13 A4,4 0 1 1 16,13 Z"
+                        tw:Tw.Class="fill-none stroke-cyan-500 stroke-2"
+                        Width="48"
+                        Height="48"
+                        Stretch="Uniform" />
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Stroking with the current color"
+            Summary="stroke-current takes the text color in the same way.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-md border border-gray-200 bg-white px-4 py-2 text-pink-600 hover:bg-pink-600 hover:text-white dark:border-gray-700 dark:bg-gray-800 dark:text-pink-300">
+                    <StackPanel docs:DocsCode.Show="True" Orientation="Horizontal" tw:Tw.Class="flex-row gap-2">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Data"
+                            Data="M12,3 V15 M7,10 L12,15 L17,10 M4,16 V20 H20 V16"
+                            tw:Tw.Class="fill-none stroke-current stroke-2"
+                            Width="16"
+                            Height="16"
+                            Stretch="Uniform" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Download file"
+                            tw:Tw.Class="text-sm font-semibold" />
+                    </StackPanel>
+                </Button>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the stroke width"
+            Summary="stroke-&lt;number&gt; sets the thickness of the line.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <Path
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Data"
+                        Data="M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12 Z M3,12 H21 M12,3 A14,14 0 0 1 12,21 A14,14 0 0 1 12,3 Z"
+                        tw:Tw.Class="fill-none stroke-indigo-500 stroke-1"
+                        Width="48"
+                        Height="48"
+                        Stretch="Uniform" />
+                    <Path
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Data"
+                        Data="M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12 Z M3,12 H21 M12,3 A14,14 0 0 1 12,21 A14,14 0 0 1 12,3 Z"
+                        tw:Tw.Class="fill-none stroke-indigo-500 stroke-2"
+                        Width="48"
+                        Height="48"
+                        Stretch="Uniform" />
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

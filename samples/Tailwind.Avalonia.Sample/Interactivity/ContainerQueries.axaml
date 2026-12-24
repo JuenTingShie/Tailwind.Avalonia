@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Container queries"
         Intro="Apply a utility depending on the width of an element around it instead of the window, so that a part of the page fits wherever you put it."
-        Supported="Mark an element with @container. @3xs: to @7xl: then work on everything inside, and so do @max-md:, @[475px]:, @min-[475px]: and @max-[475px]:. They follow the nearest container, or the one with the same name: @container/main and @md/main:. The padding and border of the container do not count. @container takes the width it is offered, whatever is in it. Where that has no limit, such as in a horizontal StackPanel, no size applies.">
+        Supported="Put @container on an element. @md: and the like then follow its width for everything inside.&#10;Names tell several containers apart: @container/main and @md/main:.&#10;The container needs a limited width. In a horizontal StackPanel it has none, and no size applies.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="@container" AxamlStyle="Container.Sizing=&quot;Width&quot;" />
             <docs:UtilityReferenceRow ClassName="@container/&lt;name&gt;" AxamlStyle="Container.Sizing=&quot;Width&quot; Container.Name=&quot;&lt;name&gt;&quot;" />
@@ -23,86 +23,99 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Following a container"
-            Summary="Drag the slider to change the width of the container. The boxes stand next to each other from 384 on. The window does not matter.">
+            Heading="Basic example"
+            Summary="@sm: looks at the width of the element around it with @container, not at the window. Drag the slider: from 384 on, the tiles are next to each other.">
             <docs:DocsExample>
-                <StackPanel Spacing="12" HorizontalAlignment="Left">
-                    <Slider x:Name="CardWidth" Width="280" HorizontalAlignment="Left" Minimum="200" Maximum="560" Value="300" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Width"
-                        HorizontalAlignment="Left"
-                        Width="{Binding #CardWidth.Value}"
-                        tw:Tw.Class="@container rounded-lg bg-slate-200">
-                        <StackPanel
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+                    <Slider x:Name="CardWidth" Width="280" Minimum="200" Maximum="560" Value="300" />
+                    <docs:DocsHatch>
+                        <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="flex-col gap-3 @sm:flex-row">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="one" /></Border>
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="two" /></Border>
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="three" /></Border>
-                        </StackPanel>
-                    </Border>
+                            docs:DocsCode.Attributes="Width"
+                            Width="{Binding #CardWidth.Value}"
+                            tw:Tw.Class="@container p-4">
+                            <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-col gap-3 @sm:flex-row">
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="h-14 w-20 rounded-lg bg-violet-500 @sm:bg-emerald-500"
+                                    Text="01" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="h-14 w-20 rounded-lg bg-violet-500 @sm:bg-emerald-500"
+                                    Text="02" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="h-14 w-20 rounded-lg bg-violet-500 @sm:bg-emerald-500"
+                                    Text="03" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsHatch>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="The same classes in two places"
-            Summary="Both cards have the same classes, but the second one has less room.">
+            Summary="Both boxes have the same classes, but the second one has less room.">
             <docs:DocsExample>
-                <StackPanel Spacing="12" HorizontalAlignment="Left">
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="320" HorizontalAlignment="Left" tw:Tw.Class="@container">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="p-2 rounded-lg bg-amber-200 @max-3xs:bg-rose-200 @xs:p-6">
-                            <TextBlock tw:Tw.Class="text-slate-900" Text="320 wide" />
+                <StackPanel HorizontalAlignment="Center" Spacing="24">
+                    <docs:DocsCaptioned Caption="300 wide">
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="300" tw:Tw.Class="@container">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg bg-sky-500 p-3 @max-3xs:bg-pink-500 @3xs:p-6"
+                                Text="01" />
                         </Border>
-                    </Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="200" HorizontalAlignment="Left" tw:Tw.Class="@container">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-2 rounded-lg bg-amber-200 @max-3xs:bg-rose-200 @xs:p-6">
-                            <TextBlock tw:Tw.Class="text-slate-900" Text="200 wide" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="200 wide">
+                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="200" tw:Tw.Class="@container">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg bg-sky-500 p-3 @max-3xs:bg-pink-500 @3xs:p-6"
+                                Text="02" />
                         </Border>
-                    </Border>
+                    </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Named containers"
-            Summary="The text is in two containers. @xs/card: looks past the nearest one, which is too narrow.">
+            Summary="A name tells several containers apart. @3xs/card: looks past the nearest one, which is too narrow, so the text is bold but not underlined.">
             <docs:DocsExample>
                 <Border
                     docs:DocsCode.Show="True"
                     docs:DocsCode.Attributes="Width"
-                    Width="330"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="@container/card p-4 rounded-lg bg-slate-200">
+                    HorizontalAlignment="Center"
+                    Width="300"
+                    tw:Tw.Class="@container/card rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-4">
                     <Border
                         docs:DocsCode.Show="True"
                         docs:DocsCode.Attributes="Width"
                         Width="200"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="@container p-2 rounded-lg bg-white">
+                        tw:Tw.Class="@container rounded-lg bg-gray-100 p-3 dark:bg-gray-700">
                         <TextBlock
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="text-slate-900 @xs:underline @xs/card:font-bold"
-                            Text="Bold, not underlined" />
+                            Text="Harbor map"
+                            tw:Tw.Class="text-gray-900 dark:text-white @3xs:underline @3xs/card:font-bold" />
                     </Border>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Container units"
-            Summary="The bar is always half as wide as its container.">
+            Heading="Using container query units"
+            Summary="cqw is a hundredth of the width of the container, so this bar is always half as wide.">
             <docs:DocsExample>
-                <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="320" HorizontalAlignment="Left" tw:Tw.Class="@container rounded-lg bg-slate-200">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="h-6 w-[50cqw] rounded-lg bg-sky-500"><docs:DocsChip OnColor="True" Text="w-[50cqw]" /></Border>
-                </Border>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="288" tw:Tw.Class="@container">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-14 w-[50cqw] justify-self-start rounded-lg bg-purple-500"
+                            Text="w-[50cqw]" />
+                    </Border>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

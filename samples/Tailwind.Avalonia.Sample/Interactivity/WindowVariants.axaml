@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Window and direction"
         Intro="Apply a utility depending on the shape of the window, the contrast setting of the system or the reading direction, and animate how an element appears."
-        Supported="portrait: and landscape: compare the width and height of the window. contrast-more: applies while the system asks for high contrast. ltr: and rtl: follow the FlowDirection of the element. starting: sets the look from which a transition begins when the element is loaded or shown again. It does not decide whether the element is shown, so starting:hidden has no effect. All of them work on every utility, and not-* turns them around, except starting:.">
+        Supported="portrait: and landscape: follow the shape of the window, and contrast-more: the high contrast setting of the system.&#10;ltr: and rtl: follow the FlowDirection of the element.&#10;starting: is the look that a transition starts from when the element appears.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="portrait:&lt;utility&gt;" AxamlStyle="the window is at least as high as it is wide" />
             <docs:UtilityReferenceRow ClassName="landscape:&lt;utility&gt;" AxamlStyle="the window is wider than it is high" />
@@ -23,65 +23,109 @@
 
         <docs:DocsSection
             Heading="Portrait and landscape"
-            Summary="Make the window higher than it is wide to switch the message.">
+            Summary="portrait: applies while the window is higher than wide, and landscape: while it is wider. On a phone, turn it.">
             <docs:DocsExample>
-                <StackPanel>
-                    <Border docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="p-4 rounded-lg bg-sky-100 portrait:hidden">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="The window is in landscape." />
+                <Panel docs:DocsCode.Show="True" HorizontalAlignment="Center">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 portrait:hidden">
+                        <TextBlock Text="The window is wider than high." tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
                     </Border>
-                    <Border docs:DocsCode.Show="True" HorizontalAlignment="Left" tw:Tw.Class="p-4 rounded-lg bg-amber-100 landscape:hidden">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="The window is in portrait." />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 landscape:hidden">
+                        <TextBlock Text="The window is higher than wide." tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="RTL support"
+            Summary="ltr: and rtl: follow the FlowDirection of the element.">
+            <docs:DocsExample>
+                <docs:DirectionCompare>
+                    <docs:DirectionCompare.LeftToRight>
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation,FlowDirection"
+                            Orientation="Horizontal"
+                            FlowDirection="LeftToRight"
+                            HorizontalAlignment="Center">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-full bg-sky-500">
+                                <docs:DocsChip Text="ML" />
+                            </Border>
+                            <StackPanel docs:DocsCode.Show="True" VerticalAlignment="Center" tw:Tw.Class="ltr:ml-3 rtl:mr-3">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Mara Lindt"
+                                    tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Captain"
+                                    tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                            </StackPanel>
+                        </StackPanel>
+                    </docs:DirectionCompare.LeftToRight>
+                    <docs:DirectionCompare.RightToLeft>
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation,FlowDirection"
+                            Orientation="Horizontal"
+                            FlowDirection="RightToLeft"
+                            HorizontalAlignment="Center">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-full bg-sky-500">
+                                <docs:DocsChip Text="ML" />
+                            </Border>
+                            <StackPanel docs:DocsCode.Show="True" VerticalAlignment="Center" tw:Tw.Class="ltr:ml-3 rtl:mr-3">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Mara Lindt"
+                                    tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Captain"
+                                    tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                            </StackPanel>
+                        </StackPanel>
+                    </docs:DirectionCompare.RightToLeft>
+                </docs:DirectionCompare>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Starting style"
+            Summary="starting: is the look that a transition starts from when an element appears. Check the box.">
+            <docs:DocsExample>
+                <StackPanel docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-3">
+                    <CheckBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Show the message" tw:Tw.Class="peer" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="invisible rounded-lg bg-emerald-600 p-4 transition duration-500 peer-checked:visible starting:-translate-x-8 starting:opacity-0">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Saved."
+                            tw:Tw.Class="text-sm font-semibold text-white" />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Right to left"
-            Summary="Both boxes have the same classes.">
-            <docs:DocsExample>
-                <StackPanel Spacing="12" Width="260">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="p-4 rounded-lg ltr:bg-sky-100 rtl:bg-emerald-100">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="Left to right" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="FlowDirection"
-                        FlowDirection="RightToLeft"
-                        tw:Tw.Class="p-4 rounded-lg ltr:bg-sky-100 rtl:bg-emerald-100">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="Right to left" />
-                    </Border>
-                </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-        <docs:DocsSection
-            Heading="Starting"
-            Summary="Check the box. The message fades and slides in every time it appears.">
-            <docs:DocsExample>
-                <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="12">
-                    <CheckBox
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Content"
-                        Content="Show the message"
-                        tw:Tw.Class="peer" />
-                    <Border
-                        docs:DocsCode.Show="True"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="hidden p-4 rounded-lg bg-emerald-100 transition duration-500 peer-checked:block starting:opacity-0 starting:-translate-x-8">
-                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-slate-900" Text="Saved." />
-                    </Border>
-                </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-        <docs:DocsSection
-            Heading="More contrast"
-            Summary="Turn on a contrast theme in the system to give the button a border.">
+            Heading="Contrast"
+            Summary="contrast-more: applies while a high contrast theme is on in the system.">
             <docs:DocsExample>
                 <Button
                     docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
                     Content="Continue"
-                    tw:Tw.Class="bg-sky-600 text-white contrast-more:border-2 contrast-more:border-black" />
+                    tw:Tw.Class="rounded-md px-4 py-2 text-sm font-semibold bg-sky-600 text-white contrast-more:border-2 contrast-more:border-black"
+                    HorizontalAlignment="Center" />
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

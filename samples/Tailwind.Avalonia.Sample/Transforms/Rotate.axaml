@@ -8,7 +8,7 @@
         Section="Transforms"
         Title="Rotate"
         Intro="Utilities for rotating an element. They map to Avalonia&#x27;s RenderTransform."
-        Supported="rotate-*, scale-*, translate-*, skew-* and origin-* build one RenderTransform (and RenderTransformOrigin) for the element. Several transform classes on one element combine, with the translation applied outermost as in CSS, so it is not rotated or scaled. rotate and skew take degrees (rotate-45, rotate-[30deg]), scale takes percentages (scale-150 is 1.5x), translate uses the spacing scale (translate-x-4 is 16px) and a leading minus reverses the sign. Like CSS transforms, RenderTransform does not change layout. It is available on every visual on every target.">
+        Supported="A number is an angle in degrees, and a minus in front turns the other way. Brackets take other units: rotate-[0.125turn].&#10;origin-* chooses the point that stays in place, which is the center by default.&#10;rotate-*, scale-*, translate-* and skew-* can be combined. None of them changes the space that the element takes up.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="rotate-&lt;deg&gt;" AxamlStyle="RenderTransform: rotate n degrees" />
             <docs:UtilityReferenceRow ClassName="-rotate-&lt;deg&gt;" AxamlStyle="RenderTransform: rotate -n degrees" />
@@ -29,90 +29,295 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Rotating around the center or a corner"
-            Summary="The default origin is the center. origin-top-left rotates around the top-left corner instead.">
+            Heading="Basic example"
+            Summary="rotate-&lt;number&gt; turns an element by that many degrees.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="56"
-                    LineSpacing="56"
-                    Margin="40,36,24,48"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="rotate-12 w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="rotate-12" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="-rotate-45 w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="-rotate-45" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="rotate-45 origin-top-left w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="rotate-45 origin-top-left" />
-                    </Border>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="rotate-45">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-45 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rotate-90">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-90 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rotate-210">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-210 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Using other angle units"
-            Summary="Bracket values accept the CSS angle units: deg, rad, grad and turn. skew-x-[…] and skew-y-[…] take them too.">
+            Heading="Using negative values"
+            Summary="A minus sign turns it the other way.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="56"
-                    LineSpacing="72"
-                    Margin="24,36">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[0.125turn] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="[0.125turn]" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[1rad] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="[1rad]" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-[50grad] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="-[50grad]" /></Border>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="-rotate-45">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-45 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="-rotate-90">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-90 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="-rotate-210">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-210 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Rotating in 3D"
-            Summary="Each parent has perspective-near, which gives the rotation its depth. Hover over the last card to turn it around.">
+            Heading="Rotating in 3D space"
+            Summary="rotate-x-&lt;number&gt;, rotate-y-&lt;number&gt; and rotate-z-&lt;number&gt; turn an element around one axis, and work together.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="8"
-                    LineSpacing="8">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-50 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="rotate-x-50" /></Border>
-                    </Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="-rotate-y-30 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="-rotate-y-30" /></Border>
-                    </Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-50 rotate-z-45 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="rotate-y-50 rotate-z-45" /></Border>
-                    </Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-6">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="transition-transform duration-700 hover:rotate-y-180 w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="hover:rotate-y-180" /></Border>
-                    </Border>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="rotate-x-50 rotate-z-45">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-50 rotate-z-45 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rotate-x-15 -rotate-y-30">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-15 -rotate-y-30 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rotate-y-25 rotate-z-30">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-y-25 rotate-z-30 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the origin"
+            Summary="origin-&lt;position&gt; chooses the point that stays in place.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="origin-center rotate-45">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="origin-center rotate-45 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="origin-top-left rotate-12">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="origin-top-left rotate-12 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="origin-bottom -rotate-12">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="origin-bottom -rotate-12 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using a custom origin"
-            Summary="Two percentages, keywords or lengths in brackets, with an underscore for the space.">
+            Summary="Brackets take percentages and lengths, with _ for a space.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="40"
-                    LineSpacing="24"
-                    Margin="24">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-12 origin-[33%_75%] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="[33%_75%]" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-12 origin-[10px_20px] w-28 h-16 rounded-md bg-sky-600 p-1"><TextBlock TextWrapping="Wrap" FontSize="11" Text="[10px_20px]" /></Border>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="origin-[33%_75%] rotate-45">
+                        <Border Padding="12,12,12,24">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="origin-[33%_75%] rotate-45 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using other angle units"
+            Summary="Brackets also take turns and radians. All of these are 45 degrees.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="rotate-[45deg]">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[45deg] overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rotate-[0.125turn]">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[0.125turn] overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rotate-[0.785rad]">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-[0.785rad] overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Object fit"
         Intro="Utilities for controlling how an Image is resized inside its box. They map to Image.Stretch (and StretchDirection for scale-down)."
-        Supported="object-contain, object-cover, object-fill and object-none set Image.Stretch; object-scale-down keeps Uniform stretch and limits it to shrinking. Elements without a Stretch property ignore the token with a warning. Core Avalonia behavior on every platform.">
+        Supported="The classes are for an Image, or another control with a Stretch property.&#10;object-scale-down only ever makes the image smaller.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="object-contain" AxamlStyle="Stretch: Uniform" />
             <docs:UtilityReferenceRow ClassName="object-cover" AxamlStyle="Stretch: UniformToFill" />
@@ -18,27 +18,77 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Fit modes"
-            Summary="The same wide image is shown in a 120x80 box with each mode.">
+            Heading="Resizing to cover"
+            Summary="object-cover fills the box and cuts off what is too much.">
             <docs:DocsExample>
-                <WrapPanel ItemSpacing="16" LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="object-contain">
-                        <Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" tw:Tw.Class="object-contain" Width="120" Height="80" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="object-cover">
-                        <Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" tw:Tw.Class="object-cover" Width="120" Height="80" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="object-fill">
-                        <Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" tw:Tw.Class="object-fill" Width="120" Height="80" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="object-none">
-                        <Border Background="#e2e8f0" Width="120" Height="80" ClipToBounds="True"><Image docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" tw:Tw.Class="object-none" Width="120" Height="80" docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/shapes.png" /></Border>
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-cover" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Containing within"
+            Summary="object-contain shows the whole picture inside the box.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-contain" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Stretching to fit"
+            Summary="object-fill stretches the picture to the shape of the box.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-fill" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scaling down"
+            Summary="object-scale-down shows the picture in its own size, or smaller when the box is smaller.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-scale-down" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the original size"
+            Summary="object-none always shows the picture in its own size.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-none" />
+                    </Border>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

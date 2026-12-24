@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Scroll snap"
         Intro="Utilities for snapping scroll positions. They map to the ScrollViewer snap point settings."
-        Supported="snap-x, snap-y and snap-both turn on mandatory snap points for an axis, snap-none turns them off, and snap-start / snap-center / snap-end choose where the snap points align. Put them on a ScrollViewer whose content is a Panel (for example a StackPanel); its children are the snap points. Avalonia's built-in snapping only reacts to touch gestures, so Tailwind.Avalonia also settles the offset on the nearest child shortly after wheel or scrollbar scrolling stops. Snapping is always mandatory (Avalonia has no &quot;proximity&quot; strictness), so snap-mandatory is accepted next to an axis but changes nothing. The alignment applies to the whole scroller instead of each child as in CSS. The same goes for snap-always, which keeps a touch fling from passing the nearest child; snap-normal undoes it.">
+        Supported="Put the classes on a ScrollViewer whose content is a Panel. It stops at the children of the panel, after a swipe, the wheel and the scroll bar.&#10;snap-start, snap-center and snap-end apply to the whole ScrollViewer, not to each child as in CSS.&#10;snap-always keeps a fast swipe from passing a child.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="snap-x" AxamlStyle="ScrollViewer.HorizontalSnapPointsType: Mandatory" />
             <docs:UtilityReferenceRow ClassName="snap-y" AxamlStyle="ScrollViewer.VerticalSnapPointsType: Mandatory" />
@@ -26,136 +26,309 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Horizontal snapping"
-            Summary="snap-x turns on snapping for the horizontal axis. In a browser it needs snap-mandatory to always settle on a card. Scroll the strip with the wheel (Shift+wheel), the scrollbar or a touch drag; when scrolling stops it settles with a card at the start edge.">
+            Heading="Horizontal scroll snapping"
+            Summary="snap-x stops the scrolling at a child. In a browser it needs snap-mandatory to always do so. Scroll with Shift and the wheel, the scroll bar or a swipe.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="MaxWidth,HorizontalScrollBarVisibility" MaxWidth="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-mandatory snap-start">
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="12">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 1" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 2" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 3" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 4" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 5" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 6" /></Border>
-                    </StackPanel>
-                </ScrollViewer>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Center" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 ml-24"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory snap-center overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Vertical snapping"
-            Summary="snap-y does the same for the vertical axis.">
+            Heading="Snapping to the start"
+            Summary="snap-start lines a child up with the left or upper edge. The class applies to the whole ScrollViewer, not to each child as in CSS.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="12">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
-                    </StackPanel>
-                </ScrollViewer>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Left" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 ml-2"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory snap-start overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Snap alignment"
-            Summary="snap-start, snap-center and snap-end choose which edge of a child lines up with the viewport. In Avalonia the alignment applies to the whole scroller, not to each child.">
+            Heading="Snapping to the end"
+            Summary="snap-end lines a child up with the right or lower edge.">
             <docs:DocsExample>
-                <WrapPanel ItemSpacing="20" LineSpacing="20">
-                    <StackPanel Spacing="8">
-                        <TextBlock Classes="docs-miniTitle" Text="snap-start" />
-                        <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
-                            <StackPanel Spacing="12">
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
-                            </StackPanel>
-                        </ScrollViewer>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Right" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 mr-2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory snap-end overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Forcing snap position stops"
+            Summary="With snap-always a fast swipe cannot pass a picture.">
+            <docs:DocsExample>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Center" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 ml-24"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-center snap-always overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Vertical scroll snapping"
+            Summary="snap-y does the same from top to bottom.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="snap-y snap-start h-56 w-72 overflow-y-auto">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="07" />
                     </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock Classes="docs-miniTitle" Text="snap-center" />
-                        <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-center">
-                            <StackPanel Spacing="12">
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </StackPanel>
-                    <StackPanel Spacing="8">
-                        <TextBlock Classes="docs-miniTitle" Text="snap-end" />
-                        <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="150" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-end">
-                            <StackPanel Spacing="12">
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                                <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </StackPanel>
-                </WrapPanel>
+                </ScrollViewer>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Snapping on both axes"
-            Summary="snap-both snaps horizontally and vertically; here each cell settles in the middle of the viewport.">
+            Summary="snap-both does it in both directions.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height,HorizontalScrollBarVisibility" Width="300" Height="220" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-both snap-center">
-                    <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                        <Border Grid.Row="0" Grid.Column="0" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="1,1" /></Border>
-                        <Border Grid.Row="0" Grid.Column="1" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="1,2" /></Border>
-                        <Border Grid.Row="0" Grid.Column="2" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="1,3" /></Border>
-                        <Border Grid.Row="1" Grid.Column="0" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="2,1" /></Border>
-                        <Border Grid.Row="1" Grid.Column="1" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="2,2" /></Border>
-                        <Border Grid.Row="1" Grid.Column="2" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="2,3" /></Border>
-                        <Border Grid.Row="2" Grid.Column="0" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="3,1" /></Border>
-                        <Border Grid.Row="2" Grid.Column="1" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="3,2" /></Border>
-                        <Border Grid.Row="2" Grid.Column="2" Width="150" Height="110" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="3,3" /></Border>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="snap-both snap-center h-56 w-72 overflow-auto">
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-4 grid-rows-4 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-28 w-40 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-28 w-40 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-28 w-40 rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-4 h-28 w-40 rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-28 w-40 rounded-lg bg-sky-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-28 w-40 rounded-lg bg-sky-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-28 w-40 rounded-lg bg-sky-500" Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-4 h-28 w-40 rounded-lg bg-sky-500" Text="08" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 h-28 w-40 rounded-lg bg-sky-500" Text="09" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-2 h-28 w-40 rounded-lg bg-sky-500" Text="10" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-3 h-28 w-40 rounded-lg bg-sky-500" Text="11" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-4 h-28 w-40 rounded-lg bg-sky-500" Text="12" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 h-28 w-40 rounded-lg bg-sky-500" Text="13" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-2 h-28 w-40 rounded-lg bg-sky-500" Text="14" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-3 h-28 w-40 rounded-lg bg-sky-500" Text="15" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-4 h-28 w-40 rounded-lg bg-sky-500" Text="16" />
                     </Grid>
                 </ScrollViewer>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Stopping at every card"
-            Summary="With snap-always a touch fling cannot skip cards: it settles on the one nearest to where the finger let go.">
-            <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="MaxWidth,HorizontalScrollBarVisibility" MaxWidth="420" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" tw:Tw.Class="snap-x snap-start snap-always">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 1" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 2" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 3" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 4" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 5" /></Border>
-                        <Border Width="180" Height="90" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Card 6" /></Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
             Heading="Turning snapping off"
-            Summary="snap-none removes snapping, for example to override a snap class set by a style. The list stops wherever scrolling stops.">
+            Summary="snap-none lets the scrolling stop anywhere, for example against a class in a style.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-none">
-                    <StackPanel Spacing="12">
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
+                <ScrollViewer docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="snap-none h-56 w-72 overflow-y-auto">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="07" />
                     </StackPanel>
                 </ScrollViewer>
             </docs:DocsExample>
