@@ -19,6 +19,16 @@ public class TwFontFamilyTests
     }
 
     [Fact]
+    public void Sans_Looks_For_The_Inter_Font_Of_The_Application_First()
+    {
+        var textBlock = new TextBlock();
+
+        Tw.SetClass(textBlock, "font-sans");
+
+        Assert.StartsWith("compositefont:fonts:Inter#Inter, ", textBlock.FontFamily.ToString());
+    }
+
+    [Fact]
     public void SetClass_FontFamily_Removal_Restores_Default()
     {
         var textBlock = new TextBlock();
