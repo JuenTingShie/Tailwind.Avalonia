@@ -30,15 +30,16 @@
                     <Slider x:Name="CardWidth" Width="280" HorizontalAlignment="Left" Minimum="200" Maximum="560" Value="300" />
                     <Border
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width"
                         HorizontalAlignment="Left"
                         Width="{Binding #CardWidth.Value}"
                         tw:Tw.Class="@container rounded-lg bg-slate-200">
                         <StackPanel
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="flex-col gap-3 @sm:flex-row">
-                            <Border tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="one" /></Border>
-                            <Border tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="two" /></Border>
-                            <Border tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="three" /></Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="one" /></Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="two" /></Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-300 @sm:bg-emerald-300"><TextBlock tw:Tw.Class="text-slate-900" Text="three" /></Border>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -50,15 +51,15 @@
             Summary="Both cards have the same classes, but the second one has less room.">
             <docs:DocsExample>
                 <StackPanel Spacing="12" HorizontalAlignment="Left">
-                    <Border Width="320" HorizontalAlignment="Left" tw:Tw.Class="@container">
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="320" HorizontalAlignment="Left" tw:Tw.Class="@container">
                         <Border
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="p-2 rounded-lg bg-amber-200 @max-3xs:bg-rose-200 @xs:p-6">
                             <TextBlock tw:Tw.Class="text-slate-900" Text="320 wide" />
                         </Border>
                     </Border>
-                    <Border Width="200" HorizontalAlignment="Left" tw:Tw.Class="@container">
-                        <Border tw:Tw.Class="p-2 rounded-lg bg-amber-200 @max-3xs:bg-rose-200 @xs:p-6">
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="200" HorizontalAlignment="Left" tw:Tw.Class="@container">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-2 rounded-lg bg-amber-200 @max-3xs:bg-rose-200 @xs:p-6">
                             <TextBlock tw:Tw.Class="text-slate-900" Text="200 wide" />
                         </Border>
                     </Border>
@@ -72,16 +73,19 @@
             <docs:DocsExample>
                 <Border
                     docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Width"
                     Width="330"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="@container/card p-4 rounded-lg bg-slate-200">
                     <Border
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width"
                         Width="200"
                         HorizontalAlignment="Left"
                         tw:Tw.Class="@container p-2 rounded-lg bg-white">
                         <TextBlock
                             docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="text-slate-900 @xs:underline @xs/card:font-bold"
                             Text="Bold, not underlined" />
                     </Border>
@@ -93,7 +97,7 @@
             Heading="Container units"
             Summary="The bar is always half as wide as its container.">
             <docs:DocsExample>
-                <Border Width="320" HorizontalAlignment="Left" tw:Tw.Class="@container rounded-lg bg-slate-200">
+                <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" Width="320" HorizontalAlignment="Left" tw:Tw.Class="@container rounded-lg bg-slate-200">
                     <Border
                         docs:DocsCode.Show="True"
                         HorizontalAlignment="Left"

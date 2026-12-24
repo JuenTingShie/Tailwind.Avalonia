@@ -37,12 +37,13 @@
             <docs:DocsExample>
                 <StackPanel
                     docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Orientation,Spacing"
                     Orientation="Horizontal"
                     Spacing="8"
                     tw:Tw.Class="*:px-4 *:py-2 *:rounded-full *:bg-sky-100 *:hover:bg-sky-300 **:text-slate-900">
-                    <Border><TextBlock Text="Sales" /></Border>
-                    <Border><TextBlock Text="Marketing" /></Border>
-                    <Border><TextBlock Text="SEO" /></Border>
+                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Sales" /></Border>
+                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Marketing" /></Border>
+                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="SEO" /></Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -53,11 +54,13 @@
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <Border
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Classes"
                         Classes="data-active data-size=large"
                         tw:Tw.Class="p-2 rounded-lg bg-slate-200 data-active:bg-emerald-200 data-[size=large]:p-6">
                         <TextBlock tw:Tw.Class="text-slate-900" Text="active, large" />
                     </Border>
                     <Border
+                        docs:DocsCode.Show="True"
                         VerticalAlignment="Center"
                         tw:Tw.Class="p-2 rounded-lg bg-slate-200 data-active:bg-emerald-200 data-[size=large]:p-6">
                         <TextBlock tw:Tw.Class="text-slate-900" Text="neither" />
@@ -71,12 +74,13 @@
             <docs:DocsExample>
                 <ListBox
                     docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="SelectedIndex"
                     HorizontalAlignment="Left"
                     SelectedIndex="0"
                     tw:Tw.Class="w-60 *:aria-selected:font-bold">
-                    <ListBoxItem Content="Inbox" />
-                    <ListBoxItem Content="Drafts" />
-                    <ListBoxItem Content="Sent" />
+                    <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Inbox" />
+                    <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Drafts" />
+                    <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Sent" />
                 </ListBox>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -88,9 +92,9 @@
                     docs:DocsCode.Show="True"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="w-60 *:p-2 *:not-last:border-b *:border-slate-400 *:not-hover:opacity-60">
-                    <Border><TextBlock Text="Apples" /></Border>
-                    <Border><TextBlock Text="Pears" /></Border>
-                    <Border><TextBlock Text="Plums" /></Border>
+                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Apples" /></Border>
+                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Pears" /></Border>
+                    <Border docs:DocsCode.Show="True"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Plums" /></Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
@@ -100,6 +104,7 @@
             <docs:DocsExample>
                 <Border
                     docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Classes"
                     Classes="is-published"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="p-4 rounded-lg bg-slate-200 [&amp;.is-published]:bg-amber-200">
@@ -115,10 +120,10 @@
                     docs:DocsCode.Show="True"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="gap-2 [&amp;_Border]:p-3 [&amp;_Border]:rounded-lg [&amp;_Border]:bg-slate-200 [&amp;_.new]:border-2 [&amp;_.new]:border-emerald-500">
-                    <Border>
+                    <Border docs:DocsCode.Show="True">
                         <TextBlock tw:Tw.Class="text-slate-900" Text="Border" />
                     </Border>
-                    <Border Classes="new">
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Classes" Classes="new">
                         <TextBlock tw:Tw.Class="text-slate-900" Text="Border with the class new" />
                     </Border>
                 </StackPanel>

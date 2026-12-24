@@ -42,60 +42,66 @@
                     <docs:DocsCaptioned
                         Caption="mix-blend-normal">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
                                 docs:DocsCode.Show="True"
-                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-normal object-cover" />
                         </Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="mix-blend-multiply">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
                                 docs:DocsCode.Show="True"
-                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-multiply object-cover" />
                         </Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="mix-blend-screen">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
                                 docs:DocsCode.Show="True"
-                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-screen object-cover" />
                         </Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="mix-blend-overlay">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
                                 docs:DocsCode.Show="True"
-                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-overlay object-cover" />
                         </Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="mix-blend-difference">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
                                 docs:DocsCode.Show="True"
-                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-difference object-cover" />
                         </Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="mix-blend-luminosity">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
                             <Image
                                 docs:DocsCode.Show="True"
-                                Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                 tw:Tw.Class="mix-blend-luminosity object-cover" />
                         </Border>
                     </docs:DocsCaptioned>

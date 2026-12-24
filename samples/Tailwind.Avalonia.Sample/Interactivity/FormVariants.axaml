@@ -34,11 +34,13 @@
                 <StackPanel Spacing="12" Width="260">
                     <TextBox
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="AutomationProperties.IsRequiredForForm,PlaceholderText"
                         AutomationProperties.IsRequiredForForm="True"
                         PlaceholderText="Name (required)"
                         tw:Tw.Class="border-2 border-emerald-500 placeholder-shown:border-slate-400 required:placeholder-shown:border-red-500" />
                     <TextBox
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="PlaceholderText"
                         PlaceholderText="Phone (optional)"
                         tw:Tw.Class="border-2 border-emerald-500 placeholder-shown:border-slate-400 required:placeholder-shown:border-red-500" />
                 </StackPanel>
@@ -50,6 +52,7 @@
             <docs:DocsExample>
                 <NumericUpDown
                     docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="ClipValueToMinMax,Minimum,Maximum,Value"
                     ClipValueToMinMax="False"
                     HorizontalAlignment="Left"
                     Maximum="10"
@@ -65,13 +68,15 @@
                 <StackPanel Spacing="12" Width="260">
                     <CheckBox
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content,IsThreeState,IsChecked"
                         Content="Select all"
                         IsChecked="{x:Null}"
                         IsThreeState="True"
                         tw:Tw.Class="indeterminate:italic checked:font-bold" />
-                    <TextBox Text="Can be edited" tw:Tw.Class="read-only:opacity-60 read-only:italic" />
+                    <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Can be edited" tw:Tw.Class="read-only:opacity-60 read-only:italic" />
                     <TextBox
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="IsReadOnly,Text"
                         IsReadOnly="True"
                         Text="Read-only"
                         tw:Tw.Class="read-only:opacity-60 read-only:italic" />
@@ -84,6 +89,7 @@
             <docs:DocsExample>
                 <Expander
                     docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Header"
                     Header="Details"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="w-72 opacity-60 open:opacity-100">

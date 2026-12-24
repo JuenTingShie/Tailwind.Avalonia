@@ -36,16 +36,19 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="w-72 justify-center gap-2 bg-slate-800">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="3" />
@@ -58,16 +61,19 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="w-72 justify-between gap-2 bg-slate-800">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="3" />
@@ -80,16 +86,19 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="w-72 justify-evenly gap-2 bg-slate-800">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="3" />
@@ -112,16 +121,19 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="w-72 h-20 gap-2 items-center bg-slate-800">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="3" />
@@ -134,16 +146,19 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="w-72 h-20 gap-2 items-end bg-slate-800">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-16 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-12 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="3" />
@@ -166,26 +181,31 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="w-48 h-32 flex-wrap content-center gap-2 bg-slate-800">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="1" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="2" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="3" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="4" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-14 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
                                 Text="5" />
@@ -198,18 +218,27 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="w-72 flex-row-reverse gap-2 bg-slate-800">
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
                                 Text="1" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
                                 Text="2" />
                         </Border>
                         <Border
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-10 h-10 rounded-md bg-sky-600 p-2">
                             <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
                                 Text="3" />
                         </Border>
                     </FlexPanel>
