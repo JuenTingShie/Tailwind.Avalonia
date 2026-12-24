@@ -47,6 +47,19 @@ public class SampleShellNavigationTests
     }
 
     [Fact]
+    public void Search_Finds_A_Class_Name()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var (window, shell) = Open();
+            shell.NavigationSearch.Text = "p-4";
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(["Padding"], PageEntries(shell));
+            window.Close();
+        });
+    }
+
+    [Fact]
     public void Ctrl_K_Focuses_Search_Even_Without_Focus_In_The_Shell()
     {
         SampleHeadless.Run(() =>

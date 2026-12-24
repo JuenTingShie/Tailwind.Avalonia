@@ -9,6 +9,11 @@
         Title="Pseudo-class variants"
         Intro="Prefix any utility with hover:, active:, or focus: to apply it only while the control is in that state."
         Supported="hover:, active:, and focus: work on every utility and follow Avalonia's :pointerover, :pressed, and :focus pseudo-classes. A variant adds to the base classes: p-4 hover:pt-8 changes only the top edge, and shadow-md hover:ring-2 shows both shadows.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="hover:&lt;utility&gt;" AxamlStyle=":pointerover" />
+            <docs:UtilityReferenceRow ClassName="active:&lt;utility&gt;" AxamlStyle=":pressed" />
+            <docs:UtilityReferenceRow ClassName="focus:&lt;utility&gt;" AxamlStyle=":focus" />
+        </docs:DocsPage.Utilities>
 
         <docs:DocsSection
             Heading="hover:"
