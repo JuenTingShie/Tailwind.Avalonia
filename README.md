@@ -450,7 +450,7 @@ These variants look at something else than in a browser:
 | `aria-hidden:` | `AutomationProperties.AccessibilityView` is `Raw` |
 | `invalid:`, `valid:` | data validation reports an error, or a control to fill in has none |
 | `open:` | an `Expander`, a drop-down or a flyout is open |
-| `starting:` | the element is not loaded yet or hidden. Use it with `transition` to animate how it appears |
+| `starting:` | the element is not loaded yet or hidden. Use it with `transition` to animate how it appears. `starting:hidden` and `starting:block` have no effect, because whether an element is shown does not animate |
 | `contrast-more:` | the system asks for high contrast |
 | `[&...]:` | the element matches one selector of style classes, a control type, a name and pseudo-classes, also those of Avalonia (`[&:pointerover]:`). `group-[.active]:`, `in-[ListBox]:` and the like take one too |
 

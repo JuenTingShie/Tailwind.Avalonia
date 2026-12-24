@@ -35,6 +35,7 @@ All notable changes to this project are documented in this file.
 - Underscores in an arbitrary color stand for spaces, as in Tailwind: `bg-[oklch(0.6_0.2_30)]`, `text-[rgb(255_0_0/50%)]`. Such a class was ignored.
 - `translate-[-10px]`, `translate-x-[-10px]`, `translate-y-[-10px]` and `translate-z-[-10px]` move the element. They were ignored.
 - `font-[/Assets/Fonts#Nunito]` and other relative addresses of a font are ignored with a warning. They threw an exception when the text was measured. Write the full `avares://` address.
+- An element with `starting:hidden` is shown. It stayed hidden for good, and `hidden starting:block` could freeze the app. Neither `starting:hidden` nor `starting:block` has an effect now, as in CSS.
 
 ## 12.0.0-preview.3 — 2026-12-24
 
