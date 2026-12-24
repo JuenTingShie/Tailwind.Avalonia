@@ -6,6 +6,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Layout;
+using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Utilities;
@@ -752,7 +753,9 @@ public partial class Tw
 
             foreach (var propertyName in ThemedPartProperties)
             {
+                // Themes have no shadow for any state, so there is nothing to give way to.
                 var isChanged =
+                    propertyName == BoxShadowName ||
                     !_parts.ShowsLastingState ||
                     _tokens.Any(token =>
                         (token.Layer.IsImportant || token.Layer.Conditions.Any(static condition => condition.IsState)) &&
@@ -775,6 +778,49 @@ public partial class Tw
     /// </summary>
     private static readonly string[] ThemedPartProperties =
         ["Background", "Foreground", "BorderBrush", "BorderThickness", "CornerRadius", "BoxShadow"];
+
+    /// <summary>
+    /// A shadow on a template part, together with what keeps it visible: controls inside a template clip to their bounds
+    /// too, such as the DataValidationErrors around the border of a TextBox.
+    /// </summary>
+    private sealed class UnclippedShadow : IDisposable
+    {
+        private readonly IDisposable _binding;
+        private readonly Control _part;
+        private readonly TemplatedControl _control;
+        private IDisposable[] _unclipped = [];
+
+        public UnclippedShadow(IDisposable binding, Control part, TemplatedControl control)
+        {
+            _binding = binding;
+            _part = part;
+            _control = control;
+            part.AttachedToVisualTree += OnAttached;
+            Unclip();
+        }
+
+        public void Dispose()
+        {
+            _part.AttachedToVisualTree -= OnAttached;
+            Array.ForEach(_unclipped, static clip => clip.Dispose());
+            _binding.Dispose();
+        }
+
+        // The part can be found before the controls around it have their own template.
+        private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e) => Unclip();
+
+        private void Unclip()
+        {
+            var before = _unclipped;
+            _unclipped = _part
+                .GetVisualAncestors()
+                .TakeWhile(ancestor => ancestor != _control)
+                .Select(static ancestor => ancestor.SetValue(Visual.ClipToBoundsProperty, false, BindingPriority.StyleTrigger))
+                .OfType<IDisposable>()
+                .ToArray();
+            Array.ForEach(before, static clip => clip.Dispose());
+        }
+    }
 
     /// <summary>
     /// Repeats what the classes set on the parts that draw a control. Built-in themes set these properties on the part
@@ -837,6 +883,14 @@ public partial class Tw
                 }
 
                 _found = FindParts();
+
+                if (_found.Count == 0 && changed.ContainsKey(BoxShadowName) && _control.GetVisualChildren().Any())
+                {
+                    Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
+                        _control,
+                        "Tw.Class found no part in the template of {ElementType} that can show a shadow or ring; the utility was ignored.",
+                        _control.GetType());
+                }
             }
 
             foreach (var (part, followed) in _found)
@@ -868,6 +922,12 @@ public partial class Tw
             // A new binding goes on top of styles that were applied in the meantime. The old one is taken out after it, so
             // that the theme's value does not show in between.
             var binding = part.Bind(target, _control.GetObservable(source), BindingPriority.StyleTrigger);
+
+            if (propertyName == BoxShadowName)
+            {
+                binding = new UnclippedShadow(binding, part, _control);
+            }
+
             current.Binding?.Dispose();
             followed[propertyName] = new FollowedValue(value, binding);
         }

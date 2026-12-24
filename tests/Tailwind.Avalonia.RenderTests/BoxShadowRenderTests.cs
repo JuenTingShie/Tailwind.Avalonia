@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Templates;
 using Avalonia.Media;
 
 namespace Tailwind.Avalonia.RenderTests;
@@ -149,4 +151,27 @@ public class BoxShadowRenderTests
     [Fact]
     public void Inset_Shadow_Is_Drawn_In_Front_Of_The_Inset_Ring() => RenderPlatformFixture.Run(() =>
         ColorAssert.Near("#ff0000", RenderBox("inset-shadow-2xs inset-shadow-[#ff0000] inset-ring-4 inset-ring-[#0000ff]")[100, 50]));
+
+    [Fact]
+    public void Ring_Is_Drawn_Around_A_Button() => RenderPlatformFixture.Run(() =>
+    {
+        // There is no theme in these tests. As in FluentTheme, the presenter draws the button.
+        var button = new Button
+        {
+            Width = 100,
+            Height = 100,
+            Template = new FuncControlTemplate<Button>(static (_, scope) =>
+                new ContentPresenter { Name = "PART_ContentPresenter" }.RegisterInNameScope(scope)),
+        };
+        Tw.SetClass(button, "bg-white ring-4 ring-[#ff0000]");
+        Canvas.SetLeft(button, 50);
+        Canvas.SetTop(button, 50);
+
+        var frame = RenderPlatformFixture.Render(new Canvas { Children = { button } }, 200, 200);
+
+        ColorAssert.Near("#ffffff", frame[45, 100]);
+        ColorAssert.Near("#ff0000", frame[46, 100]);
+        ColorAssert.Near("#ff0000", frame[49, 100]);
+        ColorAssert.Near("#ffffff", frame[50, 100]);
+    });
 }
