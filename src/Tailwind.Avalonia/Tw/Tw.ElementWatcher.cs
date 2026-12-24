@@ -23,14 +23,16 @@ public partial class Tw
         private readonly bool _watchesPosition;
         private readonly bool _watchesTypes;
         private readonly bool _watchesContent;
+        private readonly bool _watchesEmpty;
+        private readonly bool _watchesEverythingInside;
         private readonly HashSet<string> _properties;
 
         /// <summary>
         /// What to look for on other elements, by which ones.
         /// </summary>
         private readonly ILookup<(ConditionKind Kind, string Marker), Condition> _relations;
-        private readonly List<Relative> _relatives = [];
-        private readonly List<IAvaloniaReadOnlyList<ILogical>> _contents = [];
+        private readonly Dictionary<Relative, ElementWatcher> _relatives = [];
+        private readonly HashSet<IAvaloniaReadOnlyList<ILogical>> _contents = [];
         private IChildIndexProvider? _siblings;
         private int _childIndex = -1;
         private bool _isDisposed;
@@ -58,8 +60,9 @@ public partial class Tw
             _watchesPosition = _watchesTypes || Array.Exists(simple, static condition =>
                 condition.Kind is ConditionKind.Peer or ConditionKind.Nth or ConditionKind.NthLast ||
                 (condition is { Kind: ConditionKind.Element, State: <= ElementCondition.Even }));
-            _watchesContent = Array.Exists(simple, static condition =>
-                condition.Kind == ConditionKind.Has || condition.State == ElementCondition.Empty);
+            _watchesEmpty = Array.Exists(simple, static condition => condition.State == ElementCondition.Empty);
+            _watchesContent = _watchesEmpty || Array.Exists(simple, static condition => condition.Kind == ConditionKind.Has);
+            _watchesEverythingInside = _relations.Any(static relation => relation.Key is (ConditionKind.Has, not ">"));
             _properties = simple.SelectMany(PropertiesOf).ToHashSet(StringComparer.Ordinal);
             element.Classes.CollectionChanged += OnClassesChanged;
 
@@ -82,7 +85,7 @@ public partial class Tw
         /// <summary>
         /// An element that a condition looks at because of its relation to this one.
         /// </summary>
-        private readonly record struct Relative(ConditionKind Kind, string Marker, StyledElement Element, ElementWatcher Watcher);
+        private readonly record struct Relative(ConditionKind Kind, string Marker, StyledElement Element);
 
         public bool Holds(Condition condition) => condition.Kind switch
         {
@@ -100,8 +103,8 @@ public partial class Tw
             ConditionKind.NthLast => PositionFromEnd is { } position && IsAt(condition, position),
             ConditionKind.NthOfType => FindPlaceInType() is { } place && IsAt(condition, place.Index + 1),
             ConditionKind.NthLastOfType => FindPlaceInType() is { } place && IsAt(condition, place.Count - place.Index),
-            _ => _relatives.Exists(relative =>
-                relative.Kind == condition.Kind && relative.Marker == condition.Marker && relative.Watcher.Holds(condition.Inner!)),
+            _ => _relatives.Any(relative =>
+                relative.Key.Kind == condition.Kind && relative.Key.Marker == condition.Marker && relative.Value.Holds(condition.Inner!)),
         };
 
         /// <summary>
@@ -125,7 +128,12 @@ public partial class Tw
             _element.DetachedFromLogicalTree -= OnLogicalTreeChanged;
             _siblings?.ChildIndexChanged -= OnChildIndexChanged;
             ForgetContent();
-            _relatives.ForEach(static relative => relative.Watcher.Dispose());
+
+            foreach (var watcher in _relatives.Values)
+            {
+                watcher.Dispose();
+            }
+
             _relatives.Clear();
         }
 
@@ -360,30 +368,118 @@ public partial class Tw
             }
 
             ForgetContent();
-            _contents.Add(((ILogical)_element).LogicalChildren);
+            WatchContentOf(_element);
 
-            if (_relations.Any(static relation => relation.Key is (ConditionKind.Has, not ">")))
+            if (_watchesEverythingInside)
             {
-                _contents.AddRange(((ILogical)_element).GetLogicalDescendants().Select(static inside => inside.LogicalChildren));
+                foreach (var inside in ((ILogical)_element).GetLogicalDescendants())
+                {
+                    WatchContentOf(inside);
+                }
             }
+        }
 
-            _contents.ForEach(content => content.CollectionChanged += OnContentChanged);
+        private void WatchContentOf(ILogical element)
+        {
+            if (_contents.Add(element.LogicalChildren))
+            {
+                element.LogicalChildren.CollectionChanged += OnContentChanged;
+            }
         }
 
         private void ForgetContent()
         {
-            _contents.ForEach(content => content.CollectionChanged -= OnContentChanged);
+            foreach (var content in _contents)
+            {
+                content.CollectionChanged -= OnContentChanged;
+            }
+
             _contents.Clear();
         }
 
         private void OnContentChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            if (!_isDisposed)
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            var added = e.NewItems?.Cast<ILogical>().ToArray() ?? [];
+            var removed = (e.OldItems?.Cast<ILogical>() ?? []).Except(added).ToArray();
+
+            // An element that still has a parent is also listed somewhere else, maybe in here.
+            if (e.Action == NotifyCollectionChangedAction.Reset || Array.Exists(removed, static other => other.LogicalParent is not null))
             {
                 WatchContent();
                 RefreshRelatives();
+                return;
+            }
+
+            // Only what came or went, because a panel can have thousands of children.
+            var isChild = sender == ((ILogical)_element).LogicalChildren;
+
+            foreach (var other in removed)
+            {
+                RemoveContent(other, isChild);
+            }
+
+            var matters = removed.Length > 0 || _watchesEmpty;
+
+            foreach (var other in added)
+            {
+                matters |= AddContent(other, isChild);
+            }
+
+            if (matters)
+            {
+                _changed();
             }
         }
+
+        private void RemoveContent(ILogical removed, bool isChild)
+        {
+            if (isChild)
+            {
+                Forget(ConditionKind.Has, ">", removed);
+            }
+
+            if (!_watchesEverythingInside)
+            {
+                return;
+            }
+
+            foreach (var inside in removed.GetSelfAndLogicalDescendants())
+            {
+                if (_contents.Remove(inside.LogicalChildren))
+                {
+                    inside.LogicalChildren.CollectionChanged -= OnContentChanged;
+                }
+
+                Forget(ConditionKind.Has, string.Empty, inside);
+            }
+        }
+
+        /// <summary>
+        /// Returns whether a condition holds for something that was added. If not, has-* stays as it was.
+        /// </summary>
+        private bool AddContent(ILogical added, bool isChild)
+        {
+            var holds = isChild && FollowInside(">", added);
+
+            if (_watchesEverythingInside)
+            {
+                foreach (var inside in added.GetSelfAndLogicalDescendants())
+                {
+                    WatchContentOf(inside);
+                    holds |= FollowInside(string.Empty, inside);
+                }
+            }
+
+            return holds;
+        }
+
+        private bool FollowInside(string marker, ILogical other) =>
+            Follow(ConditionKind.Has, marker, other) is { } watcher && _relations[(ConditionKind.Has, marker)].Any(watcher.Holds);
 
         private void FindRelatives()
         {
@@ -394,28 +490,46 @@ public partial class Tw
 
             var found = _relations
                 .SelectMany(relation => ElementsFor(relation.Key.Kind, relation.Key.Marker)
-                    .Select(other => (relation.Key.Kind, relation.Key.Marker, Element: other)))
-                .ToArray();
-
-            if (found.SequenceEqual(_relatives.Select(static relative => (relative.Kind, relative.Marker, relative.Element))))
-            {
-                return;
-            }
+                    .Select(other => new Relative(relation.Key.Kind, relation.Key.Marker, other)))
+                .ToHashSet();
 
             // The ones that stay keep their watcher. In a large tree most do.
-            var known = _relatives.ToDictionary(static relative => (relative.Kind, relative.Marker, relative.Element));
-            _relatives.Clear();
+            foreach (var other in _relatives.Keys.Where(other => !found.Contains(other)).ToArray())
+            {
+                Forget(other.Kind, other.Marker, other.Element);
+            }
 
             foreach (var other in found)
             {
-                _relatives.Add(known.Remove(other, out var relative)
-                    ? relative
-                    : new Relative(other.Kind, other.Marker, other.Element, new ElementWatcher(other.Element, _relations[(other.Kind, other.Marker)], _changed)));
+                Follow(other.Kind, other.Marker, other.Element);
+            }
+        }
+
+        private ElementWatcher? Follow(ConditionKind kind, string marker, ILogical other)
+        {
+            var conditions = _relations[(kind, marker)];
+
+            if (other is not StyledElement element || !conditions.Any())
+            {
+                return null;
             }
 
-            foreach (var relative in known.Values)
+            var relative = new Relative(kind, marker, element);
+
+            if (!_relatives.TryGetValue(relative, out var watcher))
             {
-                relative.Watcher.Dispose();
+                watcher = new ElementWatcher(element, conditions, _changed);
+                _relatives.Add(relative, watcher);
+            }
+
+            return watcher;
+        }
+
+        private void Forget(ConditionKind kind, string marker, ILogical other)
+        {
+            if (other is StyledElement element && _relatives.Remove(new Relative(kind, marker, element), out var watcher))
+            {
+                watcher.Dispose();
             }
         }
 

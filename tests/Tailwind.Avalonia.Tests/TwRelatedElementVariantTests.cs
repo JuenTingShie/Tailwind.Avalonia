@@ -198,4 +198,17 @@ public class TwRelatedElementVariantTests
         Set(border, ":disabled");
         Assert.Equal(expected, border.Width);
     }
+
+    [Fact]
+    public void Empty_Ends_With_A_Child_That_Has_Does_Not_Look_For()
+    {
+        var panel = With<StackPanel>("empty:h-2 has-[CheckBox]:w-2 not-has-[Button]:min-h-2");
+        Assert.Equal((8, 8), (panel.Height, panel.MinHeight));
+        panel.Children.Add(new Border());
+        Assert.Equal((double.NaN, 8), (panel.Height, panel.MinHeight));
+        panel.Children.Add(new Button());
+        Assert.Equal(0, panel.MinHeight);
+        panel.Children.RemoveAt(1);
+        Assert.Equal(8, panel.MinHeight);
+    }
 }
