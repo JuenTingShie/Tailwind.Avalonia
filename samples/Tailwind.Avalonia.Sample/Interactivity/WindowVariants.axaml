@@ -43,14 +43,14 @@
                     <Border
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="p-4 rounded-lg ltr:bg-sky-100 rtl:bg-emerald-100">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="Hello" />
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="Left to right" />
                     </Border>
                     <Border
                         docs:DocsCode.Show="True"
                         docs:DocsCode.Attributes="FlowDirection"
                         FlowDirection="RightToLeft"
                         tw:Tw.Class="p-4 rounded-lg ltr:bg-sky-100 rtl:bg-emerald-100">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="&#x645;&#x631;&#x62D;&#x628;&#x627;" />
+                        <TextBlock tw:Tw.Class="text-slate-900" Text="Right to left" />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>
