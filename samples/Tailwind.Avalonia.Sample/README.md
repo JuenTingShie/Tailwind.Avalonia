@@ -73,6 +73,7 @@ than the column.
 - text on a page is unreadable in the light or the dark theme;
 - an example has no code, or its code names a class the preview does not use;
 - a snippet is not valid AXAML, or shows an `Image` without a picture;
+- text on a page uses a character that the Inter font, the only one of the browser build, does not have;
 - a `Gaps` entry is actually supported, or a utility-table class is rejected;
 - a page is missing from `SampleCatalog` or registered twice;
 - at 420 px wide, content overflows the column without a horizontal scroller.
