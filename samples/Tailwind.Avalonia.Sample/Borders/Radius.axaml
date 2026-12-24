@@ -259,7 +259,7 @@
                             Text="Arbitrary radius values are parser-only and emit no generated package keys." />
                         <TextBlock
                             Classes="docs-noteBody"
-                            Text="rem and em resolve against a 16px base. Unitless values are treated as px." />
+                            Text="1rem is 16px, and 1em is the font size of the element. Unitless values are treated as px." />
                         <TextBlock
                             Classes="docs-noteBody"
                             Text="Only bracket syntax is parsed; rounded-(&lt;custom-property&gt;) stays unsupported." />

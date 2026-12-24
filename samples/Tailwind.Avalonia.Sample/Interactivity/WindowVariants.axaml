@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Window and direction"
         Intro="Apply a utility depending on the shape of the window, the contrast setting of the system or the reading direction, and animate how an element appears."
-        Supported="portrait: and landscape: compare the width and height of the window. contrast-more: applies while the system asks for high contrast. ltr: and rtl: follow the FlowDirection of the element. starting: sets the look from which a transition begins when the element is loaded or shown again. All of them work on every utility, and not-* turns them around, except starting:.">
+        Supported="portrait: and landscape: compare the width and height of the window. contrast-more: applies while the system asks for high contrast. ltr: and rtl: follow the FlowDirection of the element. starting: sets the look from which a transition begins when the element is loaded or shown again. It does not decide whether the element is shown, so starting:hidden has no effect. All of them work on every utility, and not-* turns them around, except starting:.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="portrait:&lt;utility&gt;" AxamlStyle="the window is at least as high as it is wide" />
             <docs:UtilityReferenceRow ClassName="landscape:&lt;utility&gt;" AxamlStyle="the window is wider than it is high" />

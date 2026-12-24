@@ -74,7 +74,12 @@ public partial class Tw
         /// <summary>
         /// The font size of the element, for classes that are relative to it when no class sets one.
         /// </summary>
-        public double CurrentFontSize() => ReadOwn("FontSize", 12d);
+        public double CurrentFontSize()
+        {
+            // Also an element without text inherits a font size, which its padding in em uses.
+            Sources.Add((element, TextElement.FontSizeProperty));
+            return element.GetValue(TextElement.FontSizeProperty);
+        }
 
         public Orientation CurrentOrientation() => ReadOwn("Orientation", Orientation.Vertical);
 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Avalonia.Media;
 using Tailwind.Avalonia.Borders;
 using Tailwind.Avalonia.Spacing;
@@ -367,8 +368,8 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Parses a size of the scale (lg), an arbitrary length ([14px]) or a percentage of the font size of the parent
-    /// ([120%]).
+    /// Parses a size of the scale (lg), an arbitrary length ([14px]) or a part of the font size of the parent ([120%],
+    /// [1.2em]).
     /// </summary>
     private static bool TryParseFontSize(string value, out TextMetricUtility size)
     {
@@ -376,6 +377,15 @@ public partial class Tw
         {
             size = new TextMetricUtility(part, true);
             return part >= 0;
+        }
+
+        if (TryUnwrapArbitrary(value, out var content) &&
+            content.EndsWith("em", StringComparison.OrdinalIgnoreCase) &&
+            !content.EndsWith("rem", StringComparison.OrdinalIgnoreCase))
+        {
+            var isNumber = TryParseNumber(content[..^2], out var multiple);
+            size = new TextMetricUtility(multiple, true);
+            return isNumber;
         }
 
         var isSize = TryParseScaleOrArbitraryPixels(value, FontSizeScale.TryGetPixels, static p => p >= 0, out var pixels);
@@ -629,6 +639,22 @@ public partial class Tw
         return isArbitrary;
     }
 
+    /// <summary>
+    /// A length in em inside brackets, or an address, which can contain something that looks like one.
+    /// </summary>
+    [GeneratedRegex(@"url\([^)]*\)|(?<=[\[(,_])(?<number>-?(\d+(\.\d+)?|\.\d+))em(?=[\]),_])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex EmLength();
+
+    /// <summary>
+    /// Writes the lengths in em of an arbitrary value in pixels, so that every utility can use them: p-[2em] becomes
+    /// p-[40px] with a font size of 20. The font size is only looked up when there is such a length.
+    /// </summary>
+    private static string ReplaceEm(string utility, Func<double> fontSize) => !utility.Contains('[')
+        ? utility
+        : EmLength().Replace(utility, match => match.Groups["number"] is { Success: true } number
+            ? (double.Parse(number.Value, CultureInfo.InvariantCulture) * fontSize()).ToString("0.##########", CultureInfo.InvariantCulture) + "px"
+            : match.Value);
+
     private static bool TryParseArbitraryDouble(string token, out double value)
     {
         value = default;
@@ -696,7 +722,8 @@ public partial class Tw
             return false;
         }
 
-        // Convert based on unit; "px"/"" are unitless-or-pixels, "rem"/"em" scale to pixels.
+        // Convert based on unit; "px"/"" are unitless-or-pixels, "rem"/"em" scale to pixels. Only the em of a breakpoint
+        // comes here, which CSS takes from the browser. ReplaceEm has turned the others into pixels.
         double? converted = unitPart switch
         {
             "px" or "" => numericValue,

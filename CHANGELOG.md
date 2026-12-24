@@ -23,6 +23,8 @@ All notable changes to this project are documented in this file.
 - `shadow-*`, `ring-*`, `inset-shadow-*` and `inset-ring-*` show on a `Button`, `TextBox`, `ListBoxItem` and other controls that the theme draws with a `PART_ContentPresenter` or `PART_BorderElement`. They were ignored there, so a control that already has such a class now gets its shadow. The control no longer clips to its bounds then, unless `overflow-hidden` is there too.
 - A `bg-<color>` shows through the transparent parts of a gradient or background image on the same element, as in CSS. It was not drawn before, so an element with both can look different.
 - `mask-size-*`, `mask-repeat-*` and `mask-position-*` also apply to gradient classes such as `mask-b-from-50%`.
+- `em` in brackets is the font size of the element, as in CSS, and follows it when it changes: `text-5xl tracking-[-0.02em]` sets -0.96. In `text-[1.5em]` it is the font size of the parent. It was always 16px before, so such a class can give another size now. In `min-[40em]:` and the other breakpoints and container queries it stays 16px, as in CSS.
+- The opacity after a color multiplies the alpha the color already has, as in Tailwind: `bg-transparent/50` stays transparent, and `bg-[#ff000080]/50` is a quarter opaque. It replaced the alpha before.
 
 ### Fixed
 
@@ -31,6 +33,9 @@ All notable changes to this project are documented in this file.
 - `gap-x-*`, `gap-y-*`, `space-x-*` and `space-y-*` on a StackPanel or WrapPanel follow its `Orientation`, also when that is written after the class or changes later. `gap-x-4` next to `Orientation="Horizontal"` could have no effect.
 - `tracking-wide`, `leading-[1.5]` and the other classes that are relative to the font size follow a `FontSize` that is written after the class, set on a parent or changed later. They kept the size from when the class was applied.
 - Underscores in an arbitrary color stand for spaces, as in Tailwind: `bg-[oklch(0.6_0.2_30)]`, `text-[rgb(255_0_0/50%)]`. Such a class was ignored.
+- `translate-[-10px]`, `translate-x-[-10px]`, `translate-y-[-10px]` and `translate-z-[-10px]` move the element. They were ignored.
+- `font-[/Assets/Fonts#Nunito]` and other relative addresses of a font are ignored with a warning. They threw an exception when the text was measured. Write the full `avares://` address.
+- An element with `starting:hidden` is shown. It stayed hidden for good, and `hidden starting:block` could freeze the app. Neither `starting:hidden` nor `starting:block` has an effect now, as in CSS.
 
 ## 12.0.0-preview.3 — 2026-12-24
 

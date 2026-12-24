@@ -118,7 +118,8 @@ public class TwTransformTests
     [InlineData("rotate--45")]
     [InlineData("scale-x-")]
     [InlineData("translate-x-foo")]
-    [InlineData("translate-x-[-5px]")]
+    [InlineData("-translate-x-[-5px]")]
+    [InlineData("translate-x--4")]
     [InlineData("origin-middle")]
     [InlineData("skew-z-3")]
     public void SetClass_Ignores_Invalid_Transform_Tokens(string className)
@@ -140,5 +141,33 @@ public class TwTransformTests
         Assert.NotNull(border.RenderTransform);
         Assert.Equal(16, border.Padding.Left);
         Assert.NotNull(border.Background);
+    }
+
+    [Theory]
+    [InlineData("translate-x-[-10px]", -10, 0)]
+    [InlineData("translate-y-[-1rem]", 0, -16)]
+    [InlineData("translate-[-10px]", -10, -10)]
+    [InlineData("-translate-x-[10px]", -10, 0)]
+    public void Translate_Accepts_A_Negative_Length_In_Brackets(string classes, double x, double y)
+    {
+        var border = new Border();
+
+        Tw.SetClass(border, classes);
+
+        Assert.Equal((x, y), (border.RenderTransform!.Value.M31, border.RenderTransform.Value.M32));
+    }
+
+    [Fact]
+    public void Translate_Z_Accepts_A_Negative_Length_In_Brackets()
+    {
+        Matrix TransformOf(string classes)
+        {
+            var border = new Border();
+            _ = new Border { Child = border, [Tw.ClassProperty] = "perspective-normal" };
+            Tw.SetClass(border, classes);
+            return border.RenderTransform!.Value;
+        }
+
+        Assert.Equal(TransformOf("-translate-z-[40px]"), TransformOf("translate-z-[-40px]"));
     }
 }

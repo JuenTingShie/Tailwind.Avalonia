@@ -204,4 +204,27 @@ public class TwRemainingVariantPlatformTests
             return new WeakReference(child);
         }
     });
+
+    [Theory]
+    [InlineData("starting:hidden", true)]
+    [InlineData("starting:hidden starting:opacity-0", true)]
+    [InlineData("hidden starting:block", false)]
+    public void Starting_Does_Not_Decide_Whether_An_Element_Is_Shown(string classes, bool isVisible) => ShowNew(() =>
+    {
+        var border = With<Border>("size-10 " + classes);
+        return (new StackPanel { Children = { border } }, _ =>
+        {
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal((isVisible, 1), (border.IsVisible, border.Opacity));
+
+            if (isVisible)
+            {
+                border.IsVisible = false;
+                border.ClearValue(Visual.IsVisibleProperty);
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal((true, 1), (border.IsVisible, border.Opacity));
+            }
+        }
+        );
+    });
 }

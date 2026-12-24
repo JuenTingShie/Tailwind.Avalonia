@@ -365,7 +365,7 @@
                             Text="Arbitrary margin values are parser-only and do not emit generated package keys." />
                         <TextBlock
                             Classes="docs-noteBody"
-                            Text="rem and em use 16px base. Unitless values are treated as px." />
+                            Text="1rem is 16px, and 1em is the font size of the element. Unitless values are treated as px." />
                         <TextBlock
                             Classes="docs-noteBody"
                             Text="Current parser only supports bracket arbitrary syntax. m-(&lt;custom-property&gt;) and -m-(&lt;custom-property&gt;) remain unsupported." />
