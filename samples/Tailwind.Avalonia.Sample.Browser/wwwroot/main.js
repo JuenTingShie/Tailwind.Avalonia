@@ -2,8 +2,8 @@ import { dotnet } from './_framework/dotnet.js'
 
 const isBrowser = globalThis.window !== undefined
 const splash = isBrowser ? globalThis.document.querySelector('.tailwind-avalonia-splash') : null
-const splashTitle = splash?.querySelector('.tailwind-avalonia-splash__title')
-const splashBody = splash?.querySelector('.tailwind-avalonia-splash__body')
+const splashProgress = splash?.querySelector('.tailwind-avalonia-splash__progress')
+const splashStatus = splash?.querySelector('.tailwind-avalonia-splash__status')
 const splashContainer = isBrowser ? globalThis.document.getElementById('out') : null
 
 if (!isBrowser) {
@@ -97,6 +97,56 @@ async function waitForCanvas(container) {
     await nextFrame()
 }
 
+// The site sends compressed files, so their real sizes are unknown up front: the bar counts finished files and the
+// text counts the bytes that arrived, which also moves during the largest file.
+const filesToDownload = new Map()
+let finishedFiles = 0
+let receivedBytes = 0
+
+function listDownloads({ resources }) {
+    for (const file of [...resources.wasmNative, ...(resources.coreAssembly ?? []), ...resources.assembly]) {
+        filesToDownload.set(file.name, file)
+    }
+}
+
+function showProgress() {
+    if (!splashProgress || !splashStatus) {
+        return
+    }
+
+    splashProgress.max = filesToDownload.size
+    splashProgress.value = finishedFiles
+    splashStatus.textContent = finishedFiles < filesToDownload.size
+        ? `Downloading… ${(receivedBytes / 1e6).toFixed(1)} MB`
+        : 'Starting…'
+}
+
+// Returning undefined leaves a file to the .NET loader.
+function downloadWithProgress(type, name, url, integrity) {
+    const file = filesToDownload.get(name)
+    return file && fetch(url, { integrity, cache: file.cache ?? 'no-cache' }).then(countBytes)
+}
+
+function countBytes(response) {
+    if (!response.ok || !response.body) {
+        return response
+    }
+
+    const counter = new TransformStream({
+        transform(chunk, controller) {
+            receivedBytes += chunk.byteLength
+            showProgress()
+            controller.enqueue(chunk)
+        },
+        flush() {
+            finishedFiles++
+            showProgress()
+        },
+    })
+
+    return new Response(response.body.pipeThrough(counter), response)
+}
+
 const BOOT_TIMEOUT_MS = 60000
 
 function withTimeout(promise, ms, message) {
@@ -113,6 +163,8 @@ try {
         dotnet
             .withDiagnosticTracing(false)
             .withApplicationArgumentsFromQuery()
+            .withModuleConfig({ onConfigLoaded: listDownloads })
+            .withResourceLoader(downloadWithProgress)
             .create(),
         BOOT_TIMEOUT_MS,
         `Timed out after ${BOOT_TIMEOUT_MS / 1000}s starting the .NET WebAssembly runtime. Check your network connection and reload the page.`
