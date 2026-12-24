@@ -15,33 +15,22 @@ public partial class Tw
     private const string MonoFonts = "Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, monospace";
 
     /// <summary>
-    /// The widths that CSS gives the named values of font-stretch, as a part of the normal width.
-    /// </summary>
-    private static readonly Dictionary<double, FontStretch> NamedFontWidths = new()
-    {
-        [0.5] = FontStretch.UltraCondensed,
-        [0.625] = FontStretch.ExtraCondensed,
-        [0.75] = FontStretch.Condensed,
-        [0.875] = FontStretch.SemiCondensed,
-        [1] = FontStretch.Normal,
-        [1.125] = FontStretch.SemiExpanded,
-        [1.25] = FontStretch.Expanded,
-        [1.5] = FontStretch.ExtraExpanded,
-        [2] = FontStretch.UltraExpanded,
-    };
-
-    /// <summary>
     /// Parses what follows font-: a weight ([600]), a list of families ([Open_Sans,Arial]) or a width (stretch-75%).
     /// </summary>
-    private static bool TryParseFontUtility(string value, out KeywordAssignment assignment)
+    private static bool TryParseFontUtility(string value, out KeywordAssignment[] assignments)
     {
+        assignments = [];
+
         if (TryStripPrefix(value, "stretch-", out var width))
         {
-            assignment = TryParseFontWidth(width, out var stretch) ? new KeywordAssignment("FontStretch", stretch) : default;
-            return assignment != default;
-        }
+            if (!TryParseFontWidth(width, out var percent))
+            {
+                return false;
+            }
 
-        assignment = default;
+            assignments = FontWidthAssignments(percent);
+            return true;
+        }
 
         if (!TryUnwrapArbitrary(value, out var content))
         {
@@ -50,7 +39,7 @@ public partial class Tw
 
         if (int.TryParse(content, NumberStyles.None, CultureInfo.InvariantCulture, out var weight))
         {
-            assignment = new KeywordAssignment("FontWeight", (FontWeight)weight);
+            assignments = [new KeywordAssignment("FontWeight", (FontWeight)weight)];
             return weight is >= 1 and <= 1000;
         }
 
@@ -59,18 +48,19 @@ public partial class Tw
             return false;
         }
 
-        assignment = new KeywordAssignment("FontFamily", family);
+        assignments = [new KeywordAssignment("FontFamily", family)];
         return true;
     }
 
-    // Avalonia knows the nine named widths only.
-    private static bool TryParseFontWidth(string value, out FontStretch stretch)
+    private static bool TryParseFontWidth(string value, out double percent)
     {
         // Without brackets, Tailwind takes whole percentages.
         var isBare = value.EndsWith('%') && value[0] != '0' && TryParseNonNegativeInteger(value[..^1], out _);
-        stretch = default;
+        var isValid = TryParsePercentage(isBare ? $"[{value}]" : value, out var part) && part >= 0;
 
-        return TryParsePercentage(isBare ? $"[{value}]" : value, out var width) && NamedFontWidths.TryGetValue(width, out stretch);
+        // 0.1 * 3 and the like: a hundredth of a percent is more than any font can tell apart.
+        percent = Math.Round(part * 100, 2);
+        return isValid;
     }
 
     private static bool TryParseFontFamily(string value, [NotNullWhen(true)] out FontFamily? family)

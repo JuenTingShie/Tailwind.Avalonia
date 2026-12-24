@@ -166,8 +166,17 @@ internal sealed class ClassListBuilder(Candidates candidates)
             };
         }
 
+        if (utility.TrimStart('-') is ['s', 'c', 'r', 'o', 'l', 'l', '-', var kind and ('m' or 'p'), ..])
+        {
+            var border = new Border();
+            Tw.SetClass(border, name.Replace("scroll-", string.Empty));
+            var space = kind == 'm' ? border.Margin : border.Padding;
+            return $"space when scrolling into view={ValueText.Format(space)}";
+        }
+
         return (utility, value) switch
         {
+            ("decoration", "wavy") => "TextBlock: TextDecorations=wavy line",
             ("items", _) => $"FlexPanel: AlignItems={value}; other panels: alignment of the children across the panel={value}",
             ("justify-items", "normal") => "takes back an earlier justify-items class",
             ("justify-items", _) => $"Grid: HorizontalAlignment of the children={value}",

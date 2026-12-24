@@ -22,7 +22,7 @@
             <docs:UtilityReferenceRow ClassName="snap-normal" AxamlStyle="undoes snap-always" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="snap-proximity · snap-align-none · scroll-margin / scroll-padding" />
+            <docs:DocsGap Text="snap-proximity · snap-align-none" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

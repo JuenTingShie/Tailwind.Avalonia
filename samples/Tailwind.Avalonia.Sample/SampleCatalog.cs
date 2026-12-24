@@ -47,6 +47,7 @@ internal static class SampleCatalog
         Page("Layout",        "Display",                   static () => new Layout.Display()),
         Page("Layout",        "Overflow",                  static () => new Layout.Overflow()),
         Page("Layout",        "Scroll snap",               static () => new Layout.ScrollSnap()),
+        Page("Layout",        "Scroll margin and padding", static () => new Layout.ScrollSpacing()),
         Page("Layout",        "Self alignment",            static () => new Layout.SelfAlignment()),
         Page("Layout",        "Items alignment",           static () => new Layout.ItemsAlignment()),
         Page("Layout",        "Direction and gap",         static () => new Layout.FlexDirectionGap()),
