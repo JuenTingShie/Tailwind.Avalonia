@@ -201,8 +201,26 @@ public partial class Tw
                 pixels.BottomLeft + (parts.BottomLeft * side));
         }
 
-        foreach (var (rawToken, token, tokenLayer) in tokens)
+        double PixelsOfFontSize(TextMetricUtility size) => size.IsRelative ? size.Resolve(surroundings.InheritedFontSize()) : size.Value;
+
+        // The class for the font size can come after the one that uses it.
+        double SizeOfEm()
         {
+            TextMetricUtility? size = null;
+
+            foreach (var other in tokens)
+            {
+                size = TryParseFontSizeUtility(other.Utility, out var utility) ? utility.Size : size;
+            }
+
+            return size is { } known ? PixelsOfFontSize(known) : surroundings.CurrentFontSize();
+        }
+
+        foreach (var (rawToken, writtenToken, tokenLayer) in tokens)
+        {
+            // The em of a font size is the one of the parent.
+            var token = writtenToken.StartsWith("text-[", StringComparison.Ordinal) ? writtenToken : ReplaceEm(writtenToken, SizeOfEm);
+
             if (!tokenLayer.Equals(layer))
             {
                 layer = tokenLayer;
@@ -365,9 +383,7 @@ public partial class Tw
 
             if (TryParseFontSizeUtility(token, out var fontSizeUtility))
             {
-                fontSize = fontSizeUtility.Size.IsRelative
-                    ? fontSizeUtility.Size.Resolve(surroundings.InheritedFontSize())
-                    : fontSizeUtility.Size.Value;
+                fontSize = PixelsOfFontSize(fontSizeUtility.Size);
                 hasFontSize = true;
 
                 if (fontSizeUtility.LineHeight is { } pairedLineHeight)

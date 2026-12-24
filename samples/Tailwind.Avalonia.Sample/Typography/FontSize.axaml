@@ -111,7 +111,7 @@
                             Text="Arbitrary font sizes are parser-only and emit no generated package keys." />
                         <TextBlock
                             Classes="docs-noteBody"
-                            Text="rem and em resolve against a 16px base. Unitless values are treated as px. A percentage follows the font size of the parent when that changes." />
+                            Text="1rem is 16px, and 1em is the font size of the parent. Unitless values are treated as px. A percentage follows the font size of the parent when that changes." />
                         <TextBlock
                             Classes="docs-noteBody"
                             Text="text-(length:&lt;custom-property&gt;) stays unsupported." />
