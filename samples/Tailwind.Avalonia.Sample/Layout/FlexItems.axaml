@@ -42,6 +42,7 @@
                 <StackPanel
                     Spacing="20">
                 <FlexPanel
+                    docs:DocsCode.Show="True"
                     tw:Tw.Class="w-72 gap-2 bg-slate-800">
                     <Border
                         docs:DocsCode.Show="True"
@@ -63,6 +64,7 @@
                     </Border>
                 </FlexPanel>
                 <FlexPanel
+                    docs:DocsCode.Show="True"
                     tw:Tw.Class="w-72 gap-2 bg-slate-800">
                     <Border
                         docs:DocsCode.Show="True"
@@ -94,6 +96,7 @@
                 <StackPanel
                     Spacing="20">
                 <FlexPanel
+                    docs:DocsCode.Show="True"
                     tw:Tw.Class="w-72 gap-2 bg-slate-800">
                     <Border
                         docs:DocsCode.Show="True"
@@ -118,28 +121,30 @@
             <docs:DocsExample>
                 <FlexPanel
                     docs:DocsCode.Show="True"
-                    docs:DocsCode.ShowChildren="True"
                     tw:Tw.Class="w-72 justify-between">
                     <Border
-                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Show="True"
                         tw:Tw.Class="order-3 size-14 rounded-lg bg-sky-500">
                         <TextBlock
+                            docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="place-self-center text-white"
                             Text="01" />
                     </Border>
                     <Border
-                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Show="True"
                         tw:Tw.Class="order-1 size-14 rounded-lg bg-sky-500">
                         <TextBlock
+                            docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="place-self-center text-white"
                             Text="02" />
                     </Border>
                     <Border
-                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Show="True"
                         tw:Tw.Class="order-2 size-14 rounded-lg bg-sky-500">
                         <TextBlock
+                            docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="place-self-center text-white"
                             Text="03" />
@@ -154,28 +159,30 @@
             <docs:DocsExample>
                 <FlexPanel
                     docs:DocsCode.Show="True"
-                    docs:DocsCode.ShowChildren="True"
                     tw:Tw.Class="w-72 h-24 gap-4 items-stretch">
                     <Border
-                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Show="True"
                         tw:Tw.Class="flex-1 p-4 rounded-lg bg-sky-300 dark:bg-sky-800">
                         <TextBlock
+                            docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="place-self-center text-sky-900 dark:text-sky-500"
                             Text="01" />
                     </Border>
                     <Border
-                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Show="True"
                         tw:Tw.Class="self-end flex-1 p-4 rounded-lg bg-sky-500">
                         <TextBlock
+                            docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="place-self-center text-white"
                             Text="02" />
                     </Border>
                     <Border
-                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Show="True"
                         tw:Tw.Class="flex-1 p-4 rounded-lg bg-sky-300 dark:bg-sky-800">
                         <TextBlock
+                            docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             tw:Tw.Class="place-self-center text-sky-900 dark:text-sky-500"
                             Text="03" />

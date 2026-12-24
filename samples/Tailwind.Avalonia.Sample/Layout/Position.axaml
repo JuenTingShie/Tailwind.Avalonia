@@ -31,6 +31,7 @@
             Summary="The dark box is a Canvas with five children, each positioned by its own classes.">
             <docs:DocsExample>
                 <Canvas
+                    docs:DocsCode.Show="True"
                     tw:Tw.Class="w-72 h-40 bg-slate-700"
                     HorizontalAlignment="Left">
                     <Border
@@ -77,6 +78,7 @@
             Summary="left-1/2 and top-1/2 put the corner of an element in the middle of the Canvas. Together with -translate-1/2, which moves it back by half of its own size, they center it.">
             <docs:DocsExample>
                 <Canvas
+                    docs:DocsCode.Show="True"
                     tw:Tw.Class="w-72 h-40 bg-slate-700"
                     HorizontalAlignment="Left">
                     <Border
@@ -107,6 +109,7 @@
                     <docs:DocsCaptioned
                         Caption="Left-to-right">
                         <Canvas
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-72 h-14 bg-slate-700"
                             HorizontalAlignment="Left">
                             <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-sky-600 p-1"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
@@ -115,9 +118,10 @@
                     <docs:DocsCaptioned
                         Caption="Right-to-left">
                         <Canvas
+                            docs:DocsCode.Show="True"
                             tw:Tw.Class="w-72 h-14 bg-slate-700"
                             HorizontalAlignment="Left">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-emerald-600 p-1" FlowDirection="RightToLeft"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
+                            <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="FlowDirection" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-emerald-600 p-1" FlowDirection="RightToLeft"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
                         </Canvas>
                     </docs:DocsCaptioned>
                 </StackPanel>

@@ -47,7 +47,7 @@
             <docs:DocsExample>
                 <Image
                     docs:DocsCode.Show="True"
-                    Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                     tw:Tw.Class="aspect-video w-full max-w-xs object-cover" />
             </docs:DocsExample>
         </docs:DocsSection>

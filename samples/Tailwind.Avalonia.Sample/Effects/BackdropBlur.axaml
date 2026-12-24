@@ -33,6 +33,8 @@
                     LineSpacing="20"
                     HorizontalAlignment="Left">
                     <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width,Height,Padding"
                         Width="128"
                         Height="128"
                         Padding="24"
@@ -45,6 +47,8 @@
                         </Border>
                     </Border>
                     <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width,Height,Padding"
                         Width="128"
                         Height="128"
                         Padding="24"
@@ -57,6 +61,8 @@
                         </Border>
                     </Border>
                     <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width,Height,Padding"
                         Width="128"
                         Height="128"
                         Padding="24"
@@ -69,6 +75,8 @@
                         </Border>
                     </Border>
                     <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width,Height,Padding"
                         Width="128"
                         Height="128"
                         Padding="24"
@@ -81,6 +89,8 @@
                         </Border>
                     </Border>
                     <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width,Height,Padding"
                         Width="128"
                         Height="128"
                         Padding="24"
@@ -93,6 +103,8 @@
                         </Border>
                     </Border>
                     <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Width,Height,Padding"
                         Width="128"
                         Height="128"
                         Padding="24"

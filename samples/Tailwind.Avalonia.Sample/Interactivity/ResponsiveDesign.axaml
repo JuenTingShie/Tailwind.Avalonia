@@ -40,9 +40,9 @@
                 <StackPanel
                     docs:DocsCode.Show="True"
                     tw:Tw.Class="flex-col gap-3 lg:flex-row">
-                    <Border tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="one" /></Border>
-                    <Border tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="two" /></Border>
-                    <Border tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="three" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="one" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="two" /></Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="p-4 rounded-lg bg-violet-200"><TextBlock tw:Tw.Class="text-slate-900" Text="three" /></Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

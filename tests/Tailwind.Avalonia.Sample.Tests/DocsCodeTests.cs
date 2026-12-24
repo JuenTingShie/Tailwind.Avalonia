@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Tailwind.Avalonia.Sample.Docs;
 
@@ -56,6 +58,78 @@ public class DocsCodeTests
             Assert.Equal(
                 "<Border tw:Tw.Class=\"-scale-x-100\">\n    <Grid tw:Tw.Class=\"animate-spin\" />\n</Border>",
                 DocsCode.Build(wrapper));
+        });
+    }
+
+    [Fact]
+    public void Collect_Nests_A_Marked_Element_And_The_Panels_Between_Once()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var inner = new TextBlock { Text = "Inside" };
+            DocsCode.SetShow(inner, true);
+            DocsCode.SetAttributes(inner, "Text");
+            var panel = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = "Not marked" }, inner } };
+            DocsCode.SetAttributes(panel, "Spacing");
+            var card = new Border { Child = panel };
+            Tw.SetClass(card, "group");
+            DocsCode.SetShow(card, true);
+
+            Assert.Equal(
+                ["<Border tw:Tw.Class=\"group\">\n    <StackPanel Spacing=\"8\">\n        <TextBlock Text=\"Inside\" />\n    </StackPanel>\n</Border>"],
+                DocsCode.Collect(new StackPanel { Children = { card } }));
+        });
+    }
+
+    [Fact]
+    public void Build_Prints_Style_Classes_Attached_Properties_And_Null()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var box = new CheckBox { Classes = { "data-active", "new" }, IsThreeState = true, IsChecked = null };
+            AutomationProperties.SetIsRequiredForForm(box, true);
+            DocsCode.SetAttributes(box, "Classes, AutomationProperties.IsRequiredForForm, IsChecked");
+
+            Assert.Equal(
+                "<CheckBox Classes=\"data-active new\" AutomationProperties.IsRequiredForForm=\"True\" IsChecked=\"{x:Null}\" />",
+                DocsCode.Build(box));
+        });
+    }
+
+    [Fact]
+    public void Build_Escapes_Classes_For_Axaml()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var border = new Border();
+            Tw.SetClass(border, "[&.is-published]:bg-amber-200");
+
+            Assert.Equal("<Border tw:Tw.Class=\"[&amp;.is-published]:bg-amber-200\" />", DocsCode.Build(border));
+        });
+    }
+
+    [Fact]
+    public void Source_Loads_The_Picture_And_Prints_Its_Address()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var image = new Image();
+            DocsCode.SetSource(image, "avares://Tailwind.Avalonia.Sample/Assets/shapes.png");
+
+            Assert.Equal(new Size(200, 100), image.Source?.Size);
+            Assert.Equal("<Image Source=\"avares://Tailwind.Avalonia.Sample/Assets/shapes.png\" />", DocsCode.Build(image));
+        });
+    }
+
+    [Fact]
+    public void Build_Rejects_An_Unknown_Attribute()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var border = new Border();
+            DocsCode.SetAttributes(border, "Widht");
+
+            Assert.Throws<ArgumentException>(() => DocsCode.Build(border));
         });
     }
 }

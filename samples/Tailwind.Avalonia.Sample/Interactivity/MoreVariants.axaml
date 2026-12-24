@@ -27,6 +27,7 @@
                     HorizontalAlignment="Left">
                     <Button
                         docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="IsEnabled"
                         Content="disabled: (this button is disabled)"
                         IsEnabled="False"
                         tw:Tw.Class="bg-sky-600 text-white disabled:bg-slate-400 disabled:text-slate-100 disabled:opacity-70" />
@@ -54,9 +55,9 @@
                     docs:DocsCode.Show="True"
                     HorizontalAlignment="Left"
                     tw:Tw.Class="p-4 rounded-lg bg-slate-100 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-sky-500">
-                    <StackPanel Spacing="8" Width="240">
-                        <TextBox PlaceholderText="First name" />
-                        <TextBox PlaceholderText="Last name" />
+                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing,Width" Spacing="8" Width="240">
+                        <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="PlaceholderText" PlaceholderText="First name" />
+                        <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="PlaceholderText" PlaceholderText="Last name" />
                     </StackPanel>
                 </Border>
             </docs:DocsExample>
@@ -73,6 +74,8 @@
                         <TextBlock tw:Tw.Class="text-slate-900" Text="enabled, hover me" />
                     </Border>
                     <Border
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="IsEnabled"
                         IsEnabled="False"
                         tw:Tw.Class="p-4 rounded-lg bg-slate-200 enabled:bg-emerald-200 enabled:hover:bg-emerald-300">
                         <TextBlock tw:Tw.Class="text-slate-900" Text="disabled" />

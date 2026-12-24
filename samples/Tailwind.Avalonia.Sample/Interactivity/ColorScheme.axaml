@@ -24,13 +24,13 @@
             <docs:DocsExample>
                 <StackPanel Orientation="Horizontal" Spacing="16">
                     <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-light">
-                        <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
-                            <StackPanel Spacing="8"><TextBlock Text="scheme-light" /><Button Content="Button" /></StackPanel>
+                        <Border tw:Tw.Class="p-4 bg-white dark:bg-slate-900">
+                            <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="scheme-light" />
                         </Border>
                     </ThemeVariantScope>
                     <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-dark">
-                        <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
-                            <StackPanel Spacing="8"><TextBlock Text="scheme-dark" /><Button Content="Button" /></StackPanel>
+                        <Border tw:Tw.Class="p-4 bg-white dark:bg-slate-900">
+                            <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="scheme-dark" />
                         </Border>
                     </ThemeVariantScope>
                 </StackPanel>
@@ -42,18 +42,18 @@
             Summary="Both inner scopes sit in a dark one. scheme-normal stays dark; scheme-light-dark follows the theme switch of this app.">
             <docs:DocsExample>
                 <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-dark" HorizontalAlignment="Left">
-                    <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
-                        <StackPanel Spacing="12">
-                            <TextBlock Text="scheme-dark" />
-                            <WrapPanel ItemSpacing="16" LineSpacing="16">
+                    <Border tw:Tw.Class="p-4 bg-white dark:bg-slate-900">
+                        <StackPanel docs:DocsCode.Attributes="Spacing" Spacing="12">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="scheme-dark" />
+                            <WrapPanel docs:DocsCode.Attributes="ItemSpacing,LineSpacing" ItemSpacing="16" LineSpacing="16">
                                 <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-normal">
-                                    <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
-                                        <StackPanel Spacing="8"><TextBlock Text="scheme-normal" /><Button Content="Button" /></StackPanel>
+                                    <Border tw:Tw.Class="p-4 bg-white dark:bg-slate-900">
+                                        <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="scheme-normal" />
                                     </Border>
                                 </ThemeVariantScope>
                                 <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-light-dark">
-                                    <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
-                                        <StackPanel Spacing="8"><TextBlock Text="scheme-light-dark" /><Button Content="Button" /></StackPanel>
+                                    <Border tw:Tw.Class="p-4 bg-white dark:bg-slate-900">
+                                        <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="scheme-light-dark" />
                                     </Border>
                                 </ThemeVariantScope>
                             </WrapPanel>
@@ -67,18 +67,18 @@
             Heading="Only one scheme"
             Summary="scheme-only-light and scheme-only-dark look the same as scheme-light and scheme-dark.">
             <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="16">
+                <WrapPanel ItemSpacing="16" LineSpacing="16">
                     <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-only-light">
-                        <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
-                            <StackPanel Spacing="8"><TextBlock Text="scheme-only-light" /><Button Content="Button" /></StackPanel>
+                        <Border tw:Tw.Class="p-4 bg-white dark:bg-slate-900">
+                            <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="scheme-only-light" />
                         </Border>
                     </ThemeVariantScope>
                     <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-only-dark">
-                        <Border Padding="16" Background="{DynamicResource SystemRegionBrush}">
-                            <StackPanel Spacing="8"><TextBlock Text="scheme-only-dark" /><Button Content="Button" /></StackPanel>
+                        <Border tw:Tw.Class="p-4 bg-white dark:bg-slate-900">
+                            <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="scheme-only-dark" />
                         </Border>
                     </ThemeVariantScope>
-                </StackPanel>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

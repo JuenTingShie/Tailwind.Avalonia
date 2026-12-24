@@ -29,22 +29,22 @@
                     HorizontalAlignment="Left">
                     <docs:DocsCaptioned Caption="items-center">
                         <Grid docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-24 bg-slate-700 items-center">
-                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
                         </Grid>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="justify-items-end">
                         <Grid docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-24 bg-slate-700 justify-items-end">
-                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
                         </Grid>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="place-items-center">
                         <Grid docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-24 bg-slate-700 place-items-center">
-                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
                         </Grid>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="place-items-end">
                         <Grid docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-24 bg-slate-700 place-items-end">
-                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-10 min-h-8 rounded-md bg-sky-500" />
                         </Grid>
                     </docs:DocsCaptioned>
                 </WrapPanel>
@@ -61,23 +61,23 @@
                     HorizontalAlignment="Left">
                     <docs:DocsCaptioned Caption="items-center">
                         <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-28 gap-2 bg-slate-700 items-center">
-                            <Border tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
-                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
-                            <Border tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
                         </StackPanel>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="items-end">
                         <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-28 gap-2 bg-slate-700 items-end">
-                            <Border tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
-                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
-                            <Border tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
                         </StackPanel>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="flex-row items-center">
                         <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-36 h-28 gap-2 bg-slate-700 flex-row items-center">
-                            <Border tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
-                            <Border tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
-                            <Border tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-6 min-h-4 rounded-sm bg-sky-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-10 min-h-8 rounded-sm bg-emerald-500" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="min-w-8 min-h-6 rounded-sm bg-violet-500" />
                         </StackPanel>
                     </docs:DocsCaptioned>
                 </WrapPanel>

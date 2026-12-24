@@ -40,8 +40,13 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
 
 - **Code is generated.** Mark each preview element the reader should copy with `docs:DocsCode.Show="True"`;
   its snippet is built from its real `tw:Tw.Class` (add `docs:DocsCode.Attributes="Width,FlowDirection"` to
-  print plain properties too). Hand-written `<docs:DocsExample.Snippets>` are only for code that has no
-  preview element, such as an RTL "actual usage" note.
+  print other properties too, also `Classes` and attached ones such as `AutomationProperties.IsRequiredForForm`).
+  Hand-written `<docs:DocsExample.Snippets>` are only for code that has no preview element, such as an RTL
+  "actual usage" note.
+- **Nested code.** A marked element inside another marked one is printed inside it, with the panels between them.
+  Mark the parent and the children when the classes need both, such as `flex-1` in a `FlexPanel` or `divide-y`.
+- **Pictures.** Give a marked `Image` its picture with `docs:DocsCode.Source="avares://..."` instead of `Source`, so
+  that the code can show the address.
 - **Gaps** list Tailwind forms the parser rejects, separated by ` · `; short prose goes in parentheses.
   Use `Title` on a `DocsGap` to group lines.
 - **Diagram helpers** in `Docs/DocsSpecimens.cs`: `DocsChip` (centered label), `PaddingSpecimen`,
@@ -67,6 +72,7 @@ than the column.
 - a class on a page is not understood by the parser;
 - text on a page is unreadable in the light or the dark theme;
 - an example has no code, or its code names a class the preview does not use;
+- a snippet is not valid AXAML, or shows an `Image` without a picture;
 - a `Gaps` entry is actually supported, or a utility-table class is rejected;
 - a page is missing from `SampleCatalog` or registered twice;
 - at 420 px wide, content overflows the column without a horizontal scroller.

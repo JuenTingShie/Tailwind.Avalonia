@@ -38,6 +38,8 @@
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="w-32 h-12 bg-slate-700 overflow-hidden">
                             <Border
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="HorizontalAlignment"
                                 tw:Tw.Class="w-48 h-8 bg-sky-500"
                                 HorizontalAlignment="Left" />
                         </Border>
@@ -48,6 +50,8 @@
                             docs:DocsCode.Show="True"
                             tw:Tw.Class="w-32 h-12 bg-slate-700 overflow-visible">
                             <Border
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="HorizontalAlignment"
                                 tw:Tw.Class="w-48 h-8 bg-sky-500"
                                 HorizontalAlignment="Left" />
                         </Border>
@@ -67,20 +71,22 @@
                         Caption="overflow-auto">
                         <ScrollViewer
                             docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width,Height"
                             Width="160"
                             Height="120"
                             tw:Tw.Class="overflow-auto">
-                            <docs:NumberedTiles tw:Tw.Class="w-72 h-60" />
+                            <docs:NumberedTiles docs:DocsCode.Show="True" tw:Tw.Class="w-72 h-60" />
                         </ScrollViewer>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="overflow-scroll">
                         <ScrollViewer
                             docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width,Height"
                             Width="160"
                             Height="120"
                             tw:Tw.Class="overflow-scroll">
-                            <docs:NumberedTiles tw:Tw.Class="w-72 h-60" />
+                            <docs:NumberedTiles docs:DocsCode.Show="True" tw:Tw.Class="w-72 h-60" />
                         </ScrollViewer>
                     </docs:DocsCaptioned>
                 </WrapPanel>
@@ -98,20 +104,22 @@
                         Caption="overflow-auto scrollbar-none">
                         <ScrollViewer
                             docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width,Height"
                             Width="160"
                             Height="120"
                             tw:Tw.Class="overflow-auto scrollbar-none">
-                            <docs:NumberedTiles tw:Tw.Class="w-72 h-60" />
+                            <docs:NumberedTiles docs:DocsCode.Show="True" tw:Tw.Class="w-72 h-60" />
                         </ScrollViewer>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned
                         Caption="overflow-y-auto scrollbar-none">
                         <ScrollViewer
                             docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width,Height"
                             Width="160"
                             Height="120"
                             tw:Tw.Class="overflow-y-auto scrollbar-none">
-                            <docs:NumberedTiles tw:Tw.Class="h-60" />
+                            <docs:NumberedTiles docs:DocsCode.Show="True" tw:Tw.Class="h-60" />
                         </ScrollViewer>
                     </docs:DocsCaptioned>
                 </WrapPanel>
