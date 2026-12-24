@@ -72,7 +72,7 @@ public partial class Tw
     /// </summary>
     private static readonly string[] SideUtilities = UtilityDescriptors.All
         .Where(static descriptor => IsSide(descriptor.Edge))
-        .Select(static descriptor => descriptor.Prefix)
+        .SelectMany(static descriptor => new[] { descriptor.Prefix, "scroll-" + descriptor.Prefix })
         .Concat(BorderWidthUtilityDescriptors.All
             .Where(static descriptor => IsSide(descriptor.Edge))
             .Select(static descriptor => descriptor.Prefix))

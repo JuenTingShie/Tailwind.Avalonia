@@ -1,0 +1,61 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Layout.ScrollSpacing">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Scroll margin and padding"
+        Intro="Utilities for the space that stays free around an element when it is scrolled into view, for example below a header that covers the top of the list."
+        Supported="scroll-m-* goes on the element and scroll-p-* on the ScrollViewer around it, or on a ListBox or other list. They change where scrolling stops and nothing else: when something calls BringIntoView, when an element gets the focus, when a ListBox shows its selected item, and when a snap class settles the position. The sides are named as for margin and padding.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="scroll-m-&lt;number&gt; / scroll-m-px / scroll-m-[&lt;value&gt;]" AxamlStyle="space around the element, every side" />
+            <docs:UtilityReferenceRow ClassName="scroll-mx-&lt;number&gt; / scroll-my-&lt;number&gt;" AxamlStyle="left and right, or top and bottom" />
+            <docs:UtilityReferenceRow ClassName="scroll-mt-&lt;number&gt; / scroll-mr-&lt;number&gt; / scroll-mb-&lt;number&gt; / scroll-ml-&lt;number&gt;" AxamlStyle="one side" />
+            <docs:UtilityReferenceRow ClassName="scroll-ms-&lt;number&gt; / scroll-me-&lt;number&gt;" AxamlStyle="the inline start or end, by flow direction" />
+            <docs:UtilityReferenceRow ClassName="scroll-mbs-&lt;number&gt; / scroll-mbe-&lt;number&gt;" AxamlStyle="the top or bottom side" />
+            <docs:UtilityReferenceRow ClassName="-scroll-m-&lt;number&gt;" AxamlStyle="a negative margin, also for each side" />
+            <docs:UtilityReferenceRow ClassName="scroll-p-&lt;number&gt; / scroll-p-px / scroll-p-[&lt;value&gt;]" AxamlStyle="space inside the ScrollViewer, every side" />
+            <docs:UtilityReferenceRow ClassName="scroll-p-[10%]" AxamlStyle="a part of the visible area" />
+            <docs:UtilityReferenceRow ClassName="scroll-px-&lt;number&gt; / scroll-pt-&lt;number&gt; / scroll-ps-&lt;number&gt;" AxamlStyle="the same sides as scroll-m-*" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="scroll-m-(&lt;custom-property&gt;) · scroll-p-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Scroll padding"
+            Summary="Scroll the list and let go. It stops with 1.5rem free above a row, so a part of the row before stays visible.">
+            <docs:DocsExample>
+                <ScrollViewer docs:DocsCode.Show="True" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start scroll-pt-6">
+                    <StackPanel Spacing="12">
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scroll margin"
+            Summary="The same distance, but asked for by each row.">
+            <docs:DocsExample>
+                <ScrollViewer docs:DocsCode.Show="True" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
+                    <StackPanel Spacing="12">
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
+                        <Border Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
