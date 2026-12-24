@@ -88,6 +88,11 @@ public partial class Tw
         AddOverflow("overflow-auto", ScrollBarVisibility.Auto);
         AddOverflow("overflow-scroll", ScrollBarVisibility.Visible);
 
+        Add("uppercase", TextCaseName, TextCase.Upper);
+        Add("lowercase", TextCaseName, TextCase.Lower);
+        Add("capitalize", TextCaseName, TextCase.Capitalized);
+        Add("normal-case", TextCaseName, TextCase.Normal);
+
         Add("scrollbar-auto", HidesScrollBars, false);
         Add("scrollbar-none", HidesScrollBars, true);
 
@@ -514,6 +519,7 @@ public partial class Tw
             "ScrollViewer.IsScrollChainingEnabled" => ScrollViewer.IsScrollChainingEnabledProperty,
             "ScrollViewer.HorizontalScrollBarVisibility" => ScrollViewer.HorizontalScrollBarVisibilityProperty,
             "ScrollViewer.VerticalScrollBarVisibility" => ScrollViewer.VerticalScrollBarVisibilityProperty,
+            TextCaseName => TextCaseProperty,
             HidesScrollBars => HidesScrollBarsProperty,
             StopsAtEverySnapPoint => StopsAtEverySnapPointProperty,
             BoxShadowName when HasShadowOnPart(type) => Border.BoxShadowProperty,
