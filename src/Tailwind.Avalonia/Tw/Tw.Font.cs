@@ -8,7 +8,9 @@ public partial class Tw
 {
     // Font stacks mirror Tailwind's defaults. Unknown families fall back to the platform default font, so the classes are
     // safe on desktop, Browser and mobile targets.
-    private const string SansFonts = "Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif";
+    // An installed font and the one that WithInterFont() adds to the application have different addresses, so Inter is
+    // there twice. Avalonia skips the first one in an application without that font.
+    private const string SansFonts = "fonts:Inter#Inter, Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif";
 
     private const string SerifFonts = "Georgia, Cambria, Times New Roman, Times, serif";
 
