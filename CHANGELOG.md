@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
 - `aspect-square`, `aspect-video`, `aspect-3/2`, `aspect-[4/3]` and `aspect-auto`: the height follows the width of the element, or the width a height that is set.
 - Colors for single sides of a border, such as `border-t-red-500`, `border-x-transparent` and `border-s-current`.
 - `border-dashed`, `border-dotted`, `border-double`, `border-solid`, `border-none` and `border-hidden`, and `divide-dashed` and its relatives.
+- `items-*` on a Grid, StackPanel and WrapPanel, `justify-items-*` on a Grid, and `place-items-*` on all of these and FlexPanel. They align every child that does not align itself.
 - `uppercase`, `lowercase`, `capitalize` and `normal-case`, on a TextBlock, a `Run` or an element around it. They change what is shown and leave `Text` as it is.
 
 ### Changed

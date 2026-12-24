@@ -15,12 +15,13 @@
             <docs:UtilityReferenceRow ClassName="flex-col-reverse" AxamlStyle="FlexPanel.Direction: ColumnReverse" />
             <docs:UtilityReferenceRow ClassName="justify-start / end / center / between / around / evenly" AxamlStyle="FlexPanel.JustifyContent" />
             <docs:UtilityReferenceRow ClassName="items-start / end / center / stretch" AxamlStyle="FlexPanel.AlignItems" />
+            <docs:UtilityReferenceRow ClassName="place-items-start / end / center / stretch" AxamlStyle="FlexPanel.AlignItems" />
             <docs:UtilityReferenceRow ClassName="content-start / end / center / between / around / evenly / stretch" AxamlStyle="FlexPanel.AlignContent" />
             <docs:UtilityReferenceRow ClassName="place-content-center" AxamlStyle="FlexPanel.JustifyContent + AlignContent" />
             <docs:UtilityReferenceRow ClassName="justify-start / end / center / between" AxamlStyle="WrapPanel.ItemsAlignment" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="items-baseline · items-baseline-last · justify-baseline · content-baseline · justify-center-safe · justify-end-safe · items-center-safe · items-end-safe · justify-items-center · place-items-center" />
+            <docs:DocsGap Text="items-baseline · items-baseline-last · justify-baseline · content-baseline · justify-center-safe · justify-end-safe · items-center-safe · items-end-safe" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
