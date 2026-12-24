@@ -187,4 +187,49 @@ public class TwFlexDirectionGapTests
         Assert.Equal(0, panel.Spacing);
         Assert.Equal(Orientation.Vertical, panel.Orientation);
     }
+
+    [Theory]
+    [InlineData("gap-x-4", 0, 16)]
+    [InlineData("gap-y-4", 16, 0)]
+    [InlineData("space-x-4", 0, 16)]
+    [InlineData("space-y-4", 16, 0)]
+    [InlineData("gap-x-4 gap-y-2", 8, 16)]
+    public void Spacing_Of_A_StackPanel_Follows_An_Orientation_Set_Later(string classes, double vertical, double horizontal)
+    {
+        var panel = new StackPanel();
+        Tw.SetClass(panel, classes);
+        Assert.Equal(vertical, panel.Spacing);
+
+        panel.Orientation = Orientation.Horizontal;
+        Assert.Equal(horizontal, panel.Spacing);
+
+        panel.Orientation = Orientation.Vertical;
+        Assert.Equal(vertical, panel.Spacing);
+    }
+
+    [Fact]
+    public void Spacing_Of_A_WrapPanel_Follows_An_Orientation_Set_Later()
+    {
+        var panel = new WrapPanel();
+        Tw.SetClass(panel, "gap-x-4 gap-y-2");
+        Assert.Equal((16, 8), (panel.ItemSpacing, panel.LineSpacing));
+
+        panel.Orientation = Orientation.Vertical;
+        Assert.Equal((8, 16), (panel.ItemSpacing, panel.LineSpacing));
+    }
+
+    [Fact]
+    public void Spacing_Follows_An_Orientation_From_A_Variant_And_Back()
+    {
+        var panel = new StackPanel();
+        Tw.SetClass(panel, "gap-x-4 gap-y-2 hover:flex-row");
+        ((IPseudoClasses)panel.Classes).Set(":pointerover", true);
+        Assert.Equal(16, panel.Spacing);
+
+        ((IPseudoClasses)panel.Classes).Set(":pointerover", false);
+        Assert.Equal(8, panel.Spacing);
+
+        panel.Orientation = Orientation.Horizontal;
+        Assert.Equal(16, panel.Spacing);
+    }
 }

@@ -28,6 +28,7 @@ All notable changes to this project are documented in this file.
 
 - An element with a `peer-*` class can be removed from its panel. It threw a `NullReferenceException`, also with `Children.Clear()`. The same happened with `first-of-type:`, `last-of-type:` and the other forms that end in `of-type` next to a `group-*` class.
 - An element with an `outline` no longer stays in memory after it is removed from its parent.
+- `gap-x-*`, `gap-y-*`, `space-x-*` and `space-y-*` on a StackPanel or WrapPanel follow its `Orientation`, also when that is written after the class or changes later. `gap-x-4` next to `Orientation="Horizontal"` could have no effect.
 
 ## 12.0.0-preview.3 — 2026-12-24
 
