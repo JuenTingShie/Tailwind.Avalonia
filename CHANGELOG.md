@@ -2,19 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 12.0.0-preview.3 — 2026-12-24
+
+When you upgrade from preview.2, check Breaking and Changed first: they list what can look or behave differently without a change to your classes.
 
 ### Breaking
 
+- A class without a variant stays while a control is hovered, pressed or focused, as in Tailwind. `bg-sky-600 text-white` on a `Button` stays blue with white text; FluentTheme's hover colors were shown on top before, and a focused `TextBox` turned white.
+  - Such a button no longer changes color on hover by itself. Add `hover:bg-sky-700`.
+  - The same goes for a class that only has a window or theme variant, such as `dark:bg-black` or `md:bg-sky-600`.
+  - The class also wins over your own styles for those parts, such as `Button:pointerover /template/ ContentPresenter`. Use `hover:` classes for the same properties.
+  - A control that is disabled, checked, selected or invalid still has the look of the theme.
 - When several variants set the same thing, the same one now wins as in Tailwind's CSS:
   - A state wins over `dark:`. `hover:bg-red-500 dark:bg-black` is now red on hover in dark mode; it stayed black before. Add `dark:hover:bg-black` to keep it black.
   - Stacked states win over a single one. With `checked:hover:bg-red-500 active:bg-black`, a checked button that is pressed is now red; it was black before.
 - The classes for the left and right side stay on that side of the screen in right-to-left layouts, as in CSS: `pl-*`, `pr-*`, `ml-*`, `mr-*`, `border-l-*`, `border-r-*`, `rounded-l-*`, `rounded-r-*`, `rounded-tl-*` and the other corners, and `left-*` and `right-*` in a `Canvas`. They were on the opposite side, because Avalonia draws right-to-left elements mirrored. Use `ps-*`, `ms-*`, `border-s-*`, `rounded-s-*` and `inset-s-*` for a side that follows the direction. Code that swapped left and right to work around this must swap them back.
 - Classes that move, turn or paint something look the same in right-to-left layouts, as in CSS: `translate-x-*`, `rotate-*`, `skew-*`, `origin-*`, `transform-[...]`, `perspective-origin-*`, `animate-spin`, gradients, `bg-[url(...)]`, `bg-left` and the other positions, `mask-*`, `drop-shadow-[...]` and `object-left`. They were mirrored. Code that reversed them to work around this must change them back; use `rtl:` for a look that depends on the direction (`rtl:-translate-x-4`).
-- A class without a variant stays while a control is hovered, pressed or focused, as in Tailwind. `bg-sky-600 text-white` on a `Button` stays blue with white text; FluentTheme's hover colors were shown on top before, and a focused `TextBox` turned white.
-  - Such a button no longer changes color on hover by itself. Add `hover:bg-sky-700`.
-  - The class also wins over your own styles for those parts, such as `Button:pointerover /template/ ContentPresenter`. Use `hover:` classes for the same properties.
-  - A control that is disabled, checked, selected or invalid still has the look of the theme.
 
 ### Changed
 
@@ -24,6 +27,10 @@ All notable changes to this project are documented in this file.
 - `drop-shadow-*` on a `TextBlock` is no longer cut off at its bounds, unless `overflow-hidden` is there too.
 - `underline`, `overline` and `line-through` are no longer cut off at the bounds of a `TextBlock` either. Lines with `underline-offset-4` were often not visible at all.
 - `underline-offset-*` is the distance from the baseline of the text, as in CSS, so most lines move up a little. It was added to the place that the font recommends. It no longer moves an `overline` or `line-through`.
+- A value set on a `Button`, `TextBox` or another control that the theme draws with a part of its template (`Background="Red"`) stays visible when a variant sets the same property, as on every other element. The variant won before.
+- Code that reads what a class sets can find something else:
+  - `Background` is a `DrawingBrush` for `bg-[url(...)]` at its natural size. It was an `ImageBrush`, which it still is with `bg-cover`.
+  - In right-to-left layouts, `pl-4` sets the right side of `Padding`, and `translate-x-4` moves by -16, because Avalonia mirrors both.
 
 ### Added
 
@@ -89,7 +96,6 @@ All notable changes to this project are documented in this file.
 - Shadows, rings, outlines and text shadows in the text color (`ring-2`, `shadow-current`) follow that color when a parent changes it. They kept the color from when the class was applied.
 - `transition-*` animates what a variant changes on a control that the theme draws with a part of its template, such as a `Button`, `ToggleButton`, `ListBoxItem` or `TextBox`: `transition-colors bg-slate-600 hover:bg-emerald-600`. The new color was there at once, and only the way back was animated.
 - `bg-[url(...)]` has its natural size on phones and other high-density screens. The image was drawn two or three times smaller there, with gaps between the tiles.
-- A value set on such a control itself (`Background="Red"`) stays visible when a variant sets the same property, as on every other element.
 - `bg-repeat`, `bg-repeat-round`, `bg-size-[...]` and `mask-*` images have no thin lines between their tiles when a tile is not a whole number of device pixels, for example on a screen at 125% or 150%.
 - `placeholder:text-<color>` shows the color as it is. FluentTheme drew it at half strength.
 
