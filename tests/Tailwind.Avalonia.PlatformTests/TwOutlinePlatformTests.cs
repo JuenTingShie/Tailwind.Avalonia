@@ -1,9 +1,7 @@
 using System.Runtime.CompilerServices;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
-using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 
 namespace Tailwind.Avalonia.PlatformTests;
@@ -23,10 +21,7 @@ public class TwOutlinePlatformTests
     private static void ShowPanel(Action<StackPanel> test) => HeadlessPlatformFixture.Run(() =>
     {
         // The template of the window has the layer that outlines are drawn in.
-        if (!Application.Current!.Styles.OfType<FluentTheme>().Any())
-        {
-            Application.Current.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         var panel = new StackPanel();
         var window = new Window { Width = 400, Height = 300, Content = panel };

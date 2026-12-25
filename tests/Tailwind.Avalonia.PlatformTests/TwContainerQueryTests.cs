@@ -5,7 +5,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Avalonia.Themes.Fluent;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -169,10 +168,7 @@ public class TwContainerQueryTests
     [Fact]
     public void Popup_Content_Is_In_The_Containers_Around_Its_Owner() => HeadlessPlatformFixture.Run(() =>
     {
-        if (!Application.Current!.Styles.OfType<FluentTheme>().Any())
-        {
-            Application.Current.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         var content = With<Border>("p-1 @md:p-4 @2xl:p-8");
         var popup = new Popup { Child = content };
