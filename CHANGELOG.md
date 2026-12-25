@@ -16,6 +16,10 @@ All notable changes to this project are documented in this file.
 - `tab-*`: the width of a tab.
 - `whitespace-pre-line`: shows several spaces as one and keeps the line breaks. `Text` stays as it is.
 
+### Fixed
+
+- Classes work in an application published with NativeAOT. Most of them, such as `bg-*`, `p-*` and `w-*`, were ignored there.
+
 ## 12.0.0-preview.4 — 2026-12-25
 
 When you upgrade from preview.3, check Breaking and Changed first: they list what can look or behave differently without a change to your classes. A class under Added or Fixed that was ignored before, such as `uppercase` or `items-center` on a StackPanel, now has an effect where your app already uses it.

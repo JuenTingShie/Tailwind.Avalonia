@@ -1,33 +1,20 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Avalonia;
+using Avalonia.Controls;
 
 namespace Tailwind.Avalonia;
 
 public partial class Tw
 {
-    private static AvaloniaProperty? FindPropertyField(PropertyLookupKey key)
-    {
-        var field = key.Type.GetField(
-            $"{key.PropertyName}Property",
-            BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+    // The registry of Avalonia also knows the properties in a NativeAOT application, where reflection finds no fields.
+    // FindRegistered would throw for a name with a dot, such as the one for the columns of a Grid.
+    private static AvaloniaProperty? FindRegisteredProperty(PropertyLookupKey key) =>
+        key.PropertyName == "RequestedThemeVariant" && !HasRequestedThemeVariant(key.Type)
+            ? null
+            : AvaloniaPropertyRegistry.Instance.GetRegistered(key.Type).FirstOrDefault(property => property.Name == key.PropertyName);
 
-        return field?.GetValue(null) as AvaloniaProperty;
-    }
+    // Avalonia registers the property for every element, but only makes it public on these.
+    private static bool HasRequestedThemeVariant(Type type) =>
+        type.IsAssignableTo(typeof(ThemeVariantScope)) || type.IsAssignableTo(typeof(TopLevel)) || type.IsAssignableTo(typeof(Application));
 
-    private readonly record struct PropertyLookupKey
-    {
-        public PropertyLookupKey(
-            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] Type type,
-            string propertyName)
-        {
-            Type = type;
-            PropertyName = propertyName;
-        }
-
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)]
-        public Type Type { get; }
-
-        public string PropertyName { get; }
-    }
+    private readonly record struct PropertyLookupKey(Type Type, string PropertyName);
 }
