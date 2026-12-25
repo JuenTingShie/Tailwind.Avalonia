@@ -93,6 +93,7 @@ public partial class Tw
         Add("capitalize", TextCaseName, TextCase.Capitalized);
         Add("normal-case", TextCaseName, TextCase.Normal);
 
+        Add("accent-auto", AccentBrushName, AutoAccent.Brush);
         Add("scrollbar-auto", HidesScrollBars, false);
         Add("scrollbar-none", HidesScrollBars, true);
 
@@ -539,6 +540,9 @@ public partial class Tw
             CollapsesSpacesName when type.IsAssignableTo(typeof(TextBlock)) => CollapsesSpacesProperty,
             TextIndentName when type.IsAssignableTo(typeof(Control)) => TextIndentProperty,
             TabWidthName when type.IsAssignableTo(typeof(Control)) => TabWidthProperty,
+            AccentBrushName when type.IsAssignableTo(typeof(Control)) => AccentBrushProperty,
+            ScrollBarThumbBrushName when type.IsAssignableTo(typeof(Control)) => ScrollBarThumbBrushProperty,
+            ScrollBarTrackBrushName when type.IsAssignableTo(typeof(Control)) => ScrollBarTrackBrushProperty,
             WordBreakName when type.IsAssignableTo(typeof(Control)) => WordBreakProperty,
             FontWidthName when FindKeywordProperty(type, "FontStretch") is not null => FontWidthProperty,
             ScrollMarginName when type.IsAssignableTo(typeof(Control)) => ScrollMarginProperty,

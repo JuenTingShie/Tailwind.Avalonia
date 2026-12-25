@@ -203,6 +203,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("lowercase", _) => "all letters shown in lower case",
             ("capitalize", _) => "first letter of every word shown in upper case",
             ("normal", "case") => "shown as it was written",
+            ("accent", "auto") => "accent color of the theme",
             ("absolute", _) => "placed by top, right, bottom and left in a Panel or Grid",
             ("static", _) => "takes back absolute and the offsets of an earlier class",
             ("tab", _) => $"a tab is as wide as {value} spaces",
@@ -266,6 +267,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
     private static string? ColorTargetOf(string utility) => utility switch
     {
+        "accent" => "accent color",
         "bg" => "Background",
         "border" or "divide" => "BorderBrush",
         "caret" => "CaretBrush",
@@ -273,6 +275,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
         "fill" => "Fill",
         "outline" => "outline color",
         "ring" or "inset-ring" or "shadow" or "inset-shadow" => "BoxShadow color",
+        "scrollbar-thumb" => "scroll bar thumb color",
+        "scrollbar-track" => "scroll bar track color",
         "stroke" => "Stroke",
         "text-shadow" or "drop-shadow" => "Effect color",
         "from" or "via" or "to" => "gradient color",
