@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Position"
         Intro="Utilities for placing an element at an offset from its container&#x27;s edges. They map to the attached properties of Avalonia&#x27;s Canvas."
-        Supported="top-&lt;n&gt;, right-&lt;n&gt;, bottom-&lt;n&gt;, left-&lt;n&gt;, inset-&lt;n&gt;, inset-x-&lt;n&gt; and inset-y-&lt;n&gt; set Canvas.Top, Canvas.Right, Canvas.Bottom and Canvas.Left on the element, using the spacing scale or an arbitrary value such as left-[10px]. Fractions, full and percentages (left-1/2, top-full, left-[10%]) are a part of the size of the Canvas and follow it when it changes. inset-s-*, inset-e-*, inset-bs-* and inset-be-* name the start and end sides, which follow the flow direction. auto takes an offset back. A leading minus gives a negative offset. Canvas is Avalonia&#x27;s absolute-positioning panel, so the element must sit directly inside a Canvas for the offsets to matter, and unlike CSS there is no absolute or relative keyword to add. Canvas does not stretch an element between two opposite offsets, so inset-x and inset-y anchor the element to both sides only in the sense of Canvas.Left plus Canvas.Right. Removing the classes clears the offsets. The attached properties are the same on every target.">
+        Supported="The element must be a direct child of a Canvas, which takes the place of absolute and relative.&#10;left-4 is 16px from the left. left-1/2 and left-[10%] are a part of the Canvas and follow its size. A minus in front gives a negative offset.&#10;inset-s-* and inset-e-* are the start and end side, which swap in a right-to-left layout.&#10;Two opposite sides do not stretch the element.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="top-&lt;n&gt; / right-&lt;n&gt; / bottom-&lt;n&gt; / left-&lt;n&gt;" AxamlStyle="Canvas.Top / Right / Bottom / Left = n * 4px" />
             <docs:UtilityReferenceRow ClassName="-top-&lt;n&gt;" AxamlStyle="negative offset" />
@@ -27,104 +27,138 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Positioning children in a Canvas"
-            Summary="The dark box is a Canvas with five children, each positioned by its own classes.">
+            Heading="Basic example"
+            Summary="top-&lt;number&gt;, right-&lt;number&gt;, bottom-&lt;number&gt; and left-&lt;number&gt; place a child of a Canvas at a distance from its sides. The size stays as it is, also with inset-0.">
             <docs:DocsExample>
-                <Canvas
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 h-40 bg-slate-700"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="left-2 top-2 w-32 h-10 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            FontSize="11"
-                            Text="left-2 top-2" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="right-2 top-2 w-32 h-10 rounded-md bg-emerald-600 p-1">
-                        <TextBlock
-                            FontSize="11"
-                            Text="right-2 top-2" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="left-2 bottom-2 w-32 h-10 rounded-md bg-rose-600 p-1">
-                        <TextBlock
-                            FontSize="11"
-                            Text="left-2 bottom-2" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="right-2 bottom-2 w-32 h-10 rounded-md bg-amber-600 p-1">
-                        <TextBlock
-                            FontSize="11"
-                            Text="right-2 bottom-2" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="left-24 top-14 w-32 h-10 rounded-md bg-violet-600 p-1">
-                        <TextBlock
-                            FontSize="11"
-                            Text="left-24 top-14" />
-                    </Border>
-                </Canvas>
+                <UniformGrid HorizontalAlignment="Center" Columns="3" ColumnSpacing="12" RowSpacing="16">
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 left-0 size-12 rounded-lg bg-purple-500"
+                                Text="01" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 left-0 h-12 w-24 rounded-lg bg-purple-500"
+                                Text="02" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 right-0 size-12 rounded-lg bg-purple-500"
+                                Text="03" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 left-0 h-24 w-12 rounded-lg bg-purple-500"
+                                Text="04" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="inset-0 size-24 rounded-lg bg-purple-500" Text="05" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 right-0 h-24 w-12 rounded-lg bg-purple-500"
+                                Text="06" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="bottom-0 left-0 size-12 rounded-lg bg-purple-500"
+                                Text="07" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="bottom-0 left-0 h-12 w-24 rounded-lg bg-purple-500"
+                                Text="08" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="right-0 bottom-0 size-12 rounded-lg bg-purple-500"
+                                Text="09" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using negative values"
+            Summary="A minus sign moves a child out of the Canvas.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="-top-4 -left-4 size-14 rounded-lg bg-purple-500" />
+                    </Canvas>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using a fraction or percentage"
-            Summary="left-1/2 and top-1/2 put the corner of an element in the middle of the Canvas. Together with -translate-1/2, which moves it back by half of its own size, they center it.">
+            Summary="left-1/2 and top-1/2 put the corner of a child in the middle. -translate-1/2 moves it back by half of its own size.">
             <docs:DocsExample>
-                <Canvas
-                    docs:DocsCode.Show="True"
-                    tw:Tw.Class="w-72 h-40 bg-slate-700"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="left-1/2 top-1/2 -translate-1/2 w-32 h-12 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            FontSize="11"
-                            Text="left-1/2 top-1/2 -translate-1/2"
-                            TextWrapping="Wrap" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="left-[5%] top-[5%] w-32 h-10 rounded-md bg-emerald-600 p-1">
-                        <TextBlock
-                            FontSize="11"
-                            Text="left-[5%] top-[5%]" />
-                    </Border>
-                </Canvas>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="top-1/2 left-1/2 size-14 -translate-1/2 rounded-lg bg-sky-500"
+                            Text="01" />
+                    </Canvas>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Using logical sides"
-            Summary="inset-s-2 is the left side here. The second Canvas has a child with FlowDirection RightToLeft, whose start is on the right.">
+            Heading="Using logical properties"
+            Summary="inset-s-&lt;number&gt; is the side where a line starts, so it follows the FlowDirection of the child.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10">
-                    <docs:DocsCaptioned
-                        Caption="Left-to-right">
-                        <Canvas
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-72 h-14 bg-slate-700"
-                            HorizontalAlignment="Left">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-sky-600 p-1"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
-                        </Canvas>
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="Right-to-left">
-                        <Canvas
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="w-72 h-14 bg-slate-700"
-                            HorizontalAlignment="Left">
-                            <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="FlowDirection" tw:Tw.Class="inset-s-2 inset-bs-2 w-32 h-10 rounded-md bg-emerald-600 p-1" FlowDirection="RightToLeft"><TextBlock tw:Tw.Class="text-white text-xs" Text="inset-s-2 inset-bs-2" /></Border>
-                        </Canvas>
-                    </docs:DocsCaptioned>
-                </StackPanel>
+                <docs:DirectionCompare>
+                    <docs:DirectionCompare.LeftToRight>
+                        <docs:DocsHatch>
+                            <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="FlowDirection"
+                                    FlowDirection="LeftToRight"
+                                    tw:Tw.Class="inset-s-0 top-0 size-14 rounded-lg bg-purple-500" />
+                            </Canvas>
+                        </docs:DocsHatch>
+                    </docs:DirectionCompare.LeftToRight>
+                    <docs:DirectionCompare.RightToLeft>
+                        <docs:DocsHatch>
+                            <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="FlowDirection"
+                                    FlowDirection="RightToLeft"
+                                    tw:Tw.Class="inset-s-0 top-0 size-14 rounded-lg bg-purple-500" />
+                            </Canvas>
+                        </docs:DocsHatch>
+                    </docs:DirectionCompare.RightToLeft>
+                </docs:DirectionCompare>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

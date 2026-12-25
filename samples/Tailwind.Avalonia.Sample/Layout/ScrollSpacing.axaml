@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Scroll margin and padding"
         Intro="Utilities for the space that stays free around an element when it is scrolled into view, for example below a header that covers the top of the list."
-        Supported="scroll-m-* goes on the element and scroll-p-* on the ScrollViewer around it, or on a ListBox or other list. They change where scrolling stops and nothing else: when something calls BringIntoView, when an element gets the focus, when a ListBox shows its selected item, and when a snap class settles the position. The sides are named as for margin and padding.">
+        Supported="scroll-m-* goes on the element, scroll-p-* on the ScrollViewer or list around it.&#10;They only change where scrolling stops when an element is brought into view, gets the focus, is selected in a ListBox, or is reached by a snap class.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="scroll-m-&lt;number&gt; / scroll-m-px / scroll-m-[&lt;value&gt;]" AxamlStyle="space around the element, every side" />
             <docs:UtilityReferenceRow ClassName="scroll-mx-&lt;number&gt; / scroll-my-&lt;number&gt;" AxamlStyle="left and right, or top and bottom" />
@@ -25,34 +25,123 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Scroll padding"
-            Summary="Scroll the list and let go. It stops with 1.5rem free above a row, so a part of the row before stays visible.">
+            Heading="Setting the scroll margin"
+            Summary="scroll-ml-&lt;number&gt; on a child keeps that much space free beside it when the scrolling stops there.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start scroll-pt-6">
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="12">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
+                <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory snap-start overflow-x-auto pb-4">
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-6">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Scroll margin"
-            Summary="The same distance, but asked for by each row.">
+            Heading="Setting the scroll padding"
+            Summary="scroll-pl-&lt;number&gt; on the ScrollViewer does the same for all children.">
             <docs:DocsExample>
-                <ScrollViewer docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="260" Height="200" HorizontalAlignment="Left" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" tw:Tw.Class="snap-y snap-start">
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="12">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-sky-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 1" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-emerald-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 2" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-amber-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 3" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-rose-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 4" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-violet-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 5" /></Border>
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Height" Height="80" CornerRadius="10" tw:Tw.Class="bg-teal-500 scroll-mt-6"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-white font-bold" Text="Row 6" /></Border>
+                <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory snap-start scroll-pl-6 overflow-x-auto pb-4">
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-6">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scrolling vertically"
+            Summary="scroll-pt-&lt;number&gt; keeps space free above, so a part of the row before stays visible.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="snap-y snap-start scroll-pt-6 h-56 w-72 overflow-y-auto">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="07" />
                     </StackPanel>
                 </ScrollViewer>
             </docs:DocsExample>

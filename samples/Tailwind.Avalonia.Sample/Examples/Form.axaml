@@ -1,0 +1,48 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Examples.Form">
+    <docs:DocsPage
+        Section="Examples"
+        Title="Form"
+        Intro="A form with labels, text boxes and a button.">
+        <docs:DocsSection
+            Heading="Sign-in form"
+            Summary="The box you are typing in gets a ring. All colors have a dark: version.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="mx-auto w-full max-w-96 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-5">
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-xl font-semibold text-slate-900 dark:text-white" Text="Sign in" />
+                        <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-1.5">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-sm font-medium text-slate-700 dark:text-slate-200" Text="Email" />
+                            <TextBox
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="PlaceholderText"
+                                tw:Tw.Class="rounded-lg border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 dark:border-slate-600"
+                                PlaceholderText="you@example.com" />
+                        </StackPanel>
+                        <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-1.5">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-sm font-medium text-slate-700 dark:text-slate-200" Text="Password" />
+                            <TextBox
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="PlaceholderText,PasswordChar"
+                                tw:Tw.Class="rounded-lg border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 dark:border-slate-600"
+                                PlaceholderText="At least 8 characters" PasswordChar="*" />
+                        </StackPanel>
+                        <CheckBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" tw:Tw.Class="text-sm text-slate-600 dark:text-slate-300" Content="Keep me signed in" />
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            tw:Tw.Class="w-full rounded-lg bg-sky-600 py-2.5 font-medium text-white transition-colors hover:bg-sky-700 active:bg-sky-800"
+                            HorizontalContentAlignment="Center"
+                            Content="Sign in" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

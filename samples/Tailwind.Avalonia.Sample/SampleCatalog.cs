@@ -91,6 +91,9 @@ internal static class SampleCatalog
         Page<Effects.Transitions>("Effects", "Transitions"),
         Page<Effects.Animation>("Effects", "Animation"),
         Page<Svg.FillStroke>("SVG", "Fill and stroke"),
+        Page<Examples.Card>("Examples", "Card"),
+        Page<Examples.Form>("Examples", "Form"),
+        Page<Examples.SettingsPage>("Examples", "Settings page"),
     ];
 
     /// <summary>

@@ -1,8 +1,9 @@
 import { expect, test as base, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { SearchIndex } from '../src/scripts/classSearch'
 
-const classes = JSON.parse(readFileSync(join(import.meta.dirname, '../dist/search.json'), 'utf8')) as Record<string, string[]>
+const { classes } = JSON.parse(readFileSync(join(import.meta.dirname, '../dist/search.json'), 'utf8')) as SearchIndex
 
 /** The addresses of all pages. */
 export const addresses = Object.keys(classes)

@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Pointer events"
         Intro="Utilities for controlling whether an element reacts to the pointer. They map to Avalonia&#x27;s IsHitTestVisible property."
-        Supported="pointer-events-none sets IsHitTestVisible to false, so pointer input passes through the element to whatever is underneath, and pointer-events-auto sets it back to true. The last class wins and removing the class restores the default. IsHitTestVisible is defined on every visual, so it works on all targets, including touch input.">
+        Supported="With pointer-events-none, clicks and touches go through the element to what is below it.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="pointer-events-none" AxamlStyle="IsHitTestVisible: false" />
             <docs:UtilityReferenceRow ClassName="pointer-events-auto" AxamlStyle="IsHitTestVisible: true" />
@@ -18,20 +18,48 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Blocking and allowing input"
-            Summary="Both buttons are real Buttons. The second one ignores the pointer, so it does not react to hover or clicks.">
+            Heading="Ignoring pointer events"
+            Summary="With pointer-events-none an element ignores the pointer. Try to click into both boxes.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10">
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="pointer-events-auto">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search"
+                            tw:Tw.Class="pointer-events-auto w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="pointer-events-none">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search"
+                            tw:Tw.Class="pointer-events-none w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Letting clicks through"
+            Summary="What is below gets the click instead. The label covers the middle of the button, but the button still works.">
+            <docs:DocsExample>
+                <Panel docs:DocsCode.Show="True" HorizontalAlignment="Center">
                     <Button
                         docs:DocsCode.Show="True"
-                        Content="Clickable: pointer-events-auto"
-                        tw:Tw.Class="pointer-events-auto" />
-                    <Button
+                        docs:DocsCode.Attributes="Content"
+                        Content="Click anywhere here"
+                        tw:Tw.Class="rounded-md bg-sky-500 px-10 py-4 text-sm font-semibold text-white hover:bg-sky-700" />
+                    <Border
                         docs:DocsCode.Show="True"
-                        Content="Not clickable: pointer-events-none"
-                        tw:Tw.Class="pointer-events-none opacity-60" />
-                </StackPanel>
+                        tw:Tw.Class="pointer-events-none -m-2 self-start justify-self-end rounded-full bg-pink-500 px-2 py-0.5">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="New"
+                            tw:Tw.Class="text-xs font-semibold text-white" />
+                    </Border>
+                </Panel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

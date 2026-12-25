@@ -4,15 +4,21 @@
 
 @theme {
     --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "Cascadia Mono", "JetBrains Mono", "SF Mono", Menlo, "DejaVu Sans Mono", Consolas, monospace;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
     /* Same limit as SampleLayout.NarrowWidth. */
     --breakpoint-wide: 60rem;
+    /* Room for "On this page" next to the text. */
+    --breakpoint-toc: 80rem;
 }
 
 @layer base {
     html {
         color-scheme: light;
-        scroll-padding-top: 4.5rem;
+        /* The bar at the top; below it there is one with the menu in a narrow window. */
+        --header: 7.0625rem;
+        scroll-padding-top: calc(var(--header) + 1rem);
+
+        @variant wide { --header: 3.5625rem; }
     }
 
     html[data-theme="dark"] {
@@ -25,14 +31,45 @@
     }
 }
 
-/* The colors of AxamlHighlighting. */
+@utility mono-label {
+    @apply font-mono text-xs/6 font-medium tracking-widest uppercase;
+}
+
+/* The strips beside the text. */
+@utility hatched {
+    @apply border-x border-gray-950/5 text-gray-950/5 dark:border-white/10 dark:text-white/10;
+    background: repeating-linear-gradient(315deg, currentColor 0 1px, transparent 0 50%) fixed 0 0 / 10px 10px;
+}
+
+@utility text-link {
+    @apply font-semibold text-gray-950 underline decoration-sky-400 underline-offset-3 hover:decoration-2 dark:text-white;
+}
+
+@utility inline-code {
+    @apply font-mono text-sm font-medium text-gray-950 dark:text-white;
+
+    &::before, &::after { content: "`"; }
+}
+
 @layer components {
-    .token-Punctuation { @apply text-slate-500 dark:text-slate-400; }
-    .token-Element { @apply text-blue-800 dark:text-blue-400; }
-    .token-Attribute { @apply text-slate-700 dark:text-sky-200; }
-    .token-Value { @apply text-orange-800 dark:text-orange-300; }
-    .token-MarkupExtension { @apply text-violet-700 dark:text-violet-300; }
-    .token-UtilityClass { @apply text-sky-700 dark:text-sky-400; }
+    /* Code is on a dark surface in both themes. */
+    .token-Punctuation { @apply text-gray-400; }
+    .token-Element { @apply text-pink-400; }
+    .token-Attribute { @apply text-gray-300; }
+    .token-Value { @apply text-sky-300; }
+    .token-MarkupExtension { @apply text-violet-300; }
+    .token-UtilityClass { @apply text-sky-300; }
+    .token-about { @apply -mx-0.5 rounded-sm bg-sky-300/15 px-0.5; }
+
+    /* The parts of README.md on the first page. */
+    .readme {
+        p, ol, ul, pre { @apply mt-4; }
+        ol { @apply list-decimal pl-5; }
+        li { @apply pl-1.5; }
+        a { @apply text-link; }
+        :not(pre) > code { @apply inline-code; }
+        pre { @apply overflow-x-auto rounded-xl p-5 font-mono text-sm/5; }
+    }
 
     .stage {
         position: relative;

@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Mix blend mode"
         Intro="Utilities for how the picture of an Image mixes with what is behind it. They set Image.BlendMode."
-        Supported="Put the class on an Image. Avalonia has a blend mode for bitmaps only, so other controls ignore these classes with a warning.">
+        Supported="The class is for an Image. Avalonia cannot blend other controls.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="mix-blend-normal" AxamlStyle="Image.BlendMode: SourceOver" />
             <docs:UtilityReferenceRow ClassName="mix-blend-multiply" AxamlStyle="Image.BlendMode: Multiply" />
@@ -33,76 +33,285 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Blend modes"
-            Summary="The same photo over an orange and blue gradient.">
+            Heading="Basic example"
+            Summary="mix-blend-&lt;mode&gt; mixes the colors of an Image with what is behind it.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="16"
-                    LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="mix-blend-normal">
-                        <Border
+                <Border HorizontalAlignment="Center">
+                    <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                        <StackPanel
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="-space-x-8">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-24 rounded-full bg-blue-500" />
                             <Image
                                 docs:DocsCode.Show="True"
-                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
-                                tw:Tw.Class="mix-blend-normal object-cover" />
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                tw:Tw.Class="mix-blend-multiply size-24" />
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Comparing the modes"
+            Summary="The blue circle is a Border, and the pink one is the Image with the class.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="mix-blend-normal">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-normal size-16" />
+                            </StackPanel>
                         </Border>
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="mix-blend-multiply">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
-                            <Image
+                    <docs:DocsCaptioned Caption="mix-blend-multiply">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
                                 docs:DocsCode.Show="True"
-                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
-                                tw:Tw.Class="mix-blend-multiply object-cover" />
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-multiply size-16" />
+                            </StackPanel>
                         </Border>
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="mix-blend-screen">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
-                            <Image
+                    <docs:DocsCaptioned Caption="mix-blend-screen">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
                                 docs:DocsCode.Show="True"
-                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
-                                tw:Tw.Class="mix-blend-screen object-cover" />
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-screen size-16" />
+                            </StackPanel>
                         </Border>
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="mix-blend-overlay">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
-                            <Image
+                    <docs:DocsCaptioned Caption="mix-blend-overlay">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
                                 docs:DocsCode.Show="True"
-                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
-                                tw:Tw.Class="mix-blend-overlay object-cover" />
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-overlay size-16" />
+                            </StackPanel>
                         </Border>
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="mix-blend-difference">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
-                            <Image
+                    <docs:DocsCaptioned Caption="mix-blend-darken">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
                                 docs:DocsCode.Show="True"
-                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
-                                tw:Tw.Class="mix-blend-difference object-cover" />
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-darken size-16" />
+                            </StackPanel>
                         </Border>
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="mix-blend-luminosity">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-orange-400 to-blue-600 w-40 h-28">
-                            <Image
+                    <docs:DocsCaptioned Caption="mix-blend-lighten">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
                                 docs:DocsCode.Show="True"
-                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
-                                tw:Tw.Class="mix-blend-luminosity object-cover" />
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-lighten size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-color-dodge">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-color-dodge size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-color-burn">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-color-burn size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-hard-light">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-hard-light size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-soft-light">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-soft-light size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-difference">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-difference size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-exclusion">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-exclusion size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-hue">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-hue size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-saturation">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-saturation size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-color">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-color size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-luminosity">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-luminosity size-16" />
+                            </StackPanel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mix-blend-plus-lighter">
+                        <Border tw:Tw.Class="rounded-lg bg-white p-2">
+                            <StackPanel
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Orientation"
+                                Orientation="Horizontal"
+                                tw:Tw.Class="-space-x-6">
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-full bg-blue-500" />
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/circle.png"
+                                    tw:Tw.Class="mix-blend-plus-lighter size-16" />
+                            </StackPanel>
                         </Border>
                     </docs:DocsCaptioned>
                 </WrapPanel>

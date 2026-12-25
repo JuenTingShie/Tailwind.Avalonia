@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Structural variants"
         Intro="Apply a utility depending on the element&#x27;s position among its siblings, or on whether it has any content. They follow the element when siblings are added, moved or removed."
-        Supported="first:, last:, only:, odd:, even:, nth-*, nth-last-*, the forms that end in of-type, and empty: work with every utility. nth-[2n+1] takes the same positions as :nth-child() in CSS. The of-type variants only count siblings of the same control type. Positions match once the element has a parent, count from 1 like CSS, and can be stacked with hover: etc. They also work in virtualized lists and on every platform."
+        Supported="The variants look at the place of an element among its siblings, counted from 1.&#10;nth-[2n+1] works as :nth-child() in CSS. The of-type variants only count controls of the same type.&#10;They follow when elements are added or removed, also in a virtualized list."
         GapsBody="A selector inside nth-* is not supported.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="first:&lt;utility&gt;" AxamlStyle=":nth-child(1)" />
@@ -31,44 +31,219 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="First, last, odd and even"
-            Summary="Every row carries the same classes; only its position differs. Hover a row to indent it.">
+            Heading="First and last"
+            Summary="first: and last: look at the place of an element. Here they take away the space above the first row and below the last one.">
             <docs:DocsExample>
-                <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing,Width" Spacing="4" Width="260">
-                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 1" /></ContentControl>
-                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 2" /></ContentControl>
-                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 3" /></ContentControl>
-                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 4" /></ContentControl>
-                    <ContentControl docs:DocsCode.Show="True" CornerRadius="6" tw:Tw.Class="p-2.5 bg-slate-100 first:bg-sky-200 last:bg-amber-200 first:font-bold hover:ps-6 odd:text-slate-900 even:text-slate-600"><TextBlock Text="row 5" /></ContentControl>
-                </StackPanel>
+                <Border HorizontalAlignment="Center">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-72">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="py-4 first:pt-0 last:pb-0 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-sky-500">
+                                    <docs:DocsChip Text="ML" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="py-4 first:pt-0 last:pb-0 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-violet-500">
+                                    <docs:DocsChip Text="JW" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Engineer" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="py-4 first:pt-0 last:pb-0 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-pink-500">
+                                    <docs:DocsChip Text="AN" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Navigator" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="py-4 first:pt-0 last:pb-0 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-emerald-500">
+                                    <docs:DocsChip Text="RS" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Ravi Shah" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Cook" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Odd and even"
+            Summary="odd: and even: give every second row another color.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-72">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Captain" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Engineer" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Navigator" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Ravi Shah" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Cook" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Lena Brandt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Deckhand" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
         <docs:DocsSection
             Heading="Any position"
-            Summary="The third box is blue, every second one is round and the last one is amber.">
+            Summary="nth-&lt;number&gt;:, nth-[2n]: and nth-last-&lt;number&gt;: count from the start or from the end. The third box is pink, every second one is round and the last one is amber.">
             <docs:DocsExample>
-                <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="8">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="1" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="2" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="3" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="4" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="5" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-slate-200 nth-3:bg-sky-300 nth-[2n]:rounded-full nth-last-1:bg-amber-300"><TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" tw:Tw.Class="text-slate-900" Text="6" /></Border>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Orientation"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="gap-2">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="01" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="02" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="03" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="04" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="05" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="06" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Only and empty"
-            Summary="The first row has one box and the second has two. A box without content is hidden.">
+            Heading="Only child"
+            Summary="only: applies to an element without siblings.">
             <docs:DocsExample>
-                <StackPanel Spacing="8">
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="8">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-slate-900" Text="alone" /></Border>
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-2">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-11 w-20 rounded-lg bg-indigo-500 only:bg-emerald-600"
+                            Text="01" />
                     </StackPanel>
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="8">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden"><TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-slate-900" Text="with an empty one" /></Border>
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-3 rounded-lg bg-slate-200 only:bg-emerald-200 empty:hidden" />
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-2">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-11 w-20 rounded-lg bg-indigo-500 only:bg-emerald-600"
+                            Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-11 w-20 rounded-lg bg-indigo-500 only:bg-emerald-600"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-11 w-20 rounded-lg bg-indigo-500 only:bg-emerald-600"
+                            Text="03" />
                     </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Empty"
+            Summary="empty: applies to an element with nothing inside. Here the box in the middle is hidden.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Orientation"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="gap-2">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-violet-500 px-4 py-3 empty:hidden">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Sails"
+                            tw:Tw.Class="text-sm font-semibold text-white" />
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-violet-500 px-4 py-3 empty:hidden" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-violet-500 px-4 py-3 empty:hidden">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Ropes"
+                            tw:Tw.Class="text-sm font-semibold text-white" />
+                    </Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

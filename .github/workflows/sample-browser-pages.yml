@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - 'README.md'
       - 'global.json'
       - 'src/Tailwind.Avalonia/**'
       - 'samples/Tailwind.Avalonia.Sample.Browser/**'

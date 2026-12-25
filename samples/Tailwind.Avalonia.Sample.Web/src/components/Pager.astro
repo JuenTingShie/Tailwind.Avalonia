@@ -6,28 +6,11 @@ interface Props {
 }
 
 const index = pages.indexOf(Astro.props.page)
-const links = [
-    { label: 'Previous', target: pages[index - 1], position: 'col-start-1' },
-    { label: 'Next', target: pages[index + 1], position: 'col-start-2 text-right' },
-]
+const [previous, next] = [pages[index - 1], pages[index + 1]]
+const linkClass = 'flex min-w-0 items-center gap-3 py-2 hover:text-gray-600 dark:hover:text-gray-300'
 ---
 
-<nav aria-label="Previous and next page" class="mt-13 grid grid-cols-2 gap-3">
-    {
-        links.map(
-            ({ label, target, position }) =>
-                target && (
-                    <a
-                        href={urlOf(target)}
-                        class:list={[
-                            'rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700',
-                            position,
-                        ]}
-                    >
-                        <span class="block text-xs text-slate-500 dark:text-slate-400">{label}</span>
-                        <span class="font-semibold text-sky-700 dark:text-sky-300">{target.title}</span>
-                    </a>
-                ),
-        )
-    }
+<nav aria-label="Previous and next page" class="mt-16 flex justify-between gap-6 text-sm/6 text-gray-950 dark:text-white">
+    {previous && <a href={urlOf(previous)} class={linkClass} aria-label={`Previous: ${previous.title}`}><span aria-hidden="true">‹</span>{previous.title}</a>}
+    {next && <a href={urlOf(next)} class={`ml-auto text-right ${linkClass}`} aria-label={`Next: ${next.title}`}>{next.title}<span aria-hidden="true">›</span></a>}
 </nav>

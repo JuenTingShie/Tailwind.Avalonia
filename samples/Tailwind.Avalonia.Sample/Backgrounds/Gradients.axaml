@@ -8,7 +8,7 @@
         Section="Backgrounds"
         Title="Gradients"
         Intro="Utilities for linear, radial and conic color gradients. They build a gradient brush for the element&#x27;s Background."
-        Supported="bg-linear-to-&lt;direction&gt; runs to a side or corner: t, tr, r, br, b, bl, l or tl. bg-linear-&lt;deg&gt; runs at an angle and follows the size of the element. bg-radial is an ellipse that ends in the farthest corner, and bg-conic turns clockwise from the top. from-&lt;color&gt;, via-&lt;color&gt; and to-&lt;color&gt; set the start, middle and end colors and accept the same values as bg-*: palette colors, named colors, hex, and an opacity modifier. A percentage (from-10%) moves a stop; the defaults are 0%, 50% and 100%. A missing from or to is transparent, and the gradient needs a shape and at least one color. The colors are mixed in Oklab unless a modifier names another way (bg-linear-to-r/srgb). Avalonia itself only mixes in sRGB, so the brush gets extra stops in between. The brackets take what CSS allows in a gradient, with a shape, colors and positions; without &quot;in oklab&quot; those colors are mixed in sRGB, as in CSS. bg-none removes the gradient and keeps the color. A bg-&lt;color&gt; on the same element shows through the transparent parts of a gradient. Avalonia has a single Background brush, so both go into it, and removing the classes clears it.">
+        Supported="A gradient needs a shape (bg-linear-to-r, bg-linear-45, bg-radial or bg-conic) and at least one color.&#10;from-*, via-* and to-* set the colors, and a percentage such as from-10% moves a color. A missing first or last color is transparent.&#10;bg-&lt;color&gt; on the same element shows through the transparent parts.&#10;Colors are mixed in Oklab, as in Tailwind. Add a modifier for another way: bg-linear-to-r/srgb.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="bg-linear-to-t / tr / r / br / b / bl / l / tl" AxamlStyle="LinearGradientBrush direction" />
             <docs:UtilityReferenceRow ClassName="bg-linear-&lt;deg&gt;" AxamlStyle="LinearGradientBrush at an angle" />
@@ -41,216 +41,147 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Directions, via and opacity"
-            Summary="Every bar is a Border with a gradient class list. The second uses a middle stop, the last one an arbitrary color and an opacity modifier.">
+            Heading="Adding a linear gradient"
+            Summary="bg-linear-to-r and bg-linear-&lt;angle&gt; draw a linear gradient together with colors such as from-cyan-500 and to-blue-500.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10">
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r from-sky-500 to-indigo-600">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-sky-500 to-indigo-600 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-b from-rose-500 via-amber-300 to-emerald-500">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-b from-rose-500 via-amber-300 to-emerald-500 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-br from-fuchsia-500 to-cyan-400">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-br from-fuchsia-500 to-cyan-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-t from-slate-900 to-slate-500">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-t from-slate-900 to-slate-500 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r from-[#ff0080] to-blue-500/50">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-[#ff0080] to-blue-500/50 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
+                <StackPanel Spacing="16">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-linear-to-r from-cyan-500 to-blue-500 h-14 rounded-lg" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-linear-to-t from-sky-500 to-indigo-500 h-14 rounded-lg" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-linear-to-bl from-violet-500 to-fuchsia-500 h-14 rounded-lg" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-linear-65 from-purple-500 to-pink-500 h-14 rounded-lg" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Angles and stop positions"
-            Summary="The first two bars run at an angle. In the third, the colors stay solid before 10% and after 90%.">
+            Heading="Adding a radial gradient"
+            Summary="bg-radial starts in the middle. bg-radial-[at_&lt;x&gt;_&lt;y&gt;] moves the center.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10">
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-65 from-purple-500 to-pink-500">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-65 from-purple-500 to-pink-500 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="-bg-linear-45 from-sky-500 to-emerald-400">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="-bg-linear-45 from-sky-500 to-emerald-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r from-indigo-500 from-10% via-sky-500 via-30% to-emerald-500 to-90%">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r from-indigo-500 from-10% via-sky-500 via-30% to-emerald-500 to-90% w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-radial from-pink-400 from-40% to-fuchsia-700 size-24 rounded-full" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-radial-[at_50%_75%] from-sky-200 via-blue-400 to-indigo-900 to-90% size-24 rounded-full" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-radial-[at_25%_25%] from-white to-zinc-900 to-75% size-24 rounded-full" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding a conic gradient"
+            Summary="bg-conic turns around the center. A number, as in bg-conic-180, is the angle of the first color.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-conic from-blue-600 to-sky-400 to-50% size-24 rounded-full" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-conic-180 from-indigo-600 via-indigo-50 to-indigo-600 size-24 rounded-full" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-conic/decreasing from-violet-700 via-lime-300 to-violet-700 size-24 rounded-full" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting gradient color stops"
+            Summary="from-&lt;color&gt;, via-&lt;color&gt; and to-&lt;color&gt; are the first, the middle and the last color.">
+            <docs:DocsExample>
+                <StackPanel Spacing="16">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-linear-to-r from-indigo-500 via-purple-500 to-pink-500 h-14 rounded-lg" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Radial gradients"
-            Summary="The center is the middle of the element unless at_&lt;x&gt;_&lt;y&gt; moves it.">
+            Heading="Setting gradient stop positions"
+            Summary="from-10%, via-30% and to-90% move the colors.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="16"
-                    LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="bg-radial from-pink-400 from-40% to-fuchsia-700">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-radial from-pink-400 from-40% to-fuchsia-700 size-24 rounded-full" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-radial-[at_50%_75%] from-sky-200 via-blue-400 to-indigo-900 to-90%">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-radial-[at_50%_75%] from-sky-200 via-blue-400 to-indigo-900 to-90% size-24 rounded-full" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-radial-[at_25%_25%] from-white to-zinc-900 to-75%">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-radial-[at_25%_25%] from-white to-zinc-900 to-75% size-24 rounded-full" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                <StackPanel Spacing="16">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-linear-to-r from-indigo-500 from-10% via-sky-500 via-30% to-emerald-500 to-90% h-14 rounded-lg" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Conic gradients"
-            Summary="The number is the angle at which the first color starts.">
+            Heading="Changing interpolation mode"
+            Summary="A slash chooses the color space in which the colors are mixed, or the way around the color wheel.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="16"
-                    LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="bg-conic from-blue-600 to-sky-400 to-50%">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="96,*">
+                        <TextBlock Classes="docs-caption" Text="srgb" VerticalAlignment="Center" />
                         <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-conic from-blue-600 to-sky-400 to-50% size-24 rounded-full" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-conic-180 from-indigo-600 via-indigo-50 to-indigo-600">
+                            Grid.Column="1"
+                            tw:Tw.Class="h-12 rounded-lg bg-linear-to-r/srgb from-indigo-500 to-teal-400" />
+                    </Grid>
+                    <Grid ColumnDefinitions="96,*">
+                        <TextBlock Classes="docs-caption" Text="hsl" VerticalAlignment="Center" />
                         <Border
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-conic-180 from-indigo-600 via-indigo-50 to-indigo-600 size-24 rounded-full" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                            Grid.Column="1"
+                            tw:Tw.Class="h-12 rounded-lg bg-linear-to-r/hsl from-indigo-500 to-teal-400" />
+                    </Grid>
+                    <Grid ColumnDefinitions="96,*">
+                        <TextBlock Classes="docs-caption" Text="oklab" VerticalAlignment="Center" />
+                        <Border
+                            docs:DocsCode.Show="True"
+                            Grid.Column="1"
+                            tw:Tw.Class="h-12 rounded-lg bg-linear-to-r/oklab from-indigo-500 to-teal-400" />
+                    </Grid>
+                    <Grid ColumnDefinitions="96,*">
+                        <TextBlock Classes="docs-caption" Text="oklch" VerticalAlignment="Center" />
+                        <Border
+                            docs:DocsCode.Show="True"
+                            Grid.Column="1"
+                            tw:Tw.Class="h-12 rounded-lg bg-linear-to-r/oklch from-indigo-500 to-teal-400" />
+                    </Grid>
+                    <Grid ColumnDefinitions="96,*">
+                        <TextBlock Classes="docs-caption" Text="longer" VerticalAlignment="Center" />
+                        <Border
+                            docs:DocsCode.Show="True"
+                            Grid.Column="1"
+                            tw:Tw.Class="h-12 rounded-lg bg-linear-to-r/longer from-indigo-500 to-teal-400" />
+                    </Grid>
+                    <Grid ColumnDefinitions="96,*">
+                        <TextBlock Classes="docs-caption" Text="shorter" VerticalAlignment="Center" />
+                        <Border
+                            docs:DocsCode.Show="True"
+                            Grid.Column="1"
+                            tw:Tw.Class="h-12 rounded-lg bg-linear-to-r/shorter from-indigo-500 to-teal-400" />
+                    </Grid>
+                    <Grid ColumnDefinitions="96,*">
+                        <TextBlock Classes="docs-caption" Text="increasing" VerticalAlignment="Center" />
+                        <Border
+                            docs:DocsCode.Show="True"
+                            Grid.Column="1"
+                            tw:Tw.Class="h-12 rounded-lg bg-linear-to-r/increasing from-indigo-500 to-teal-400" />
+                    </Grid>
+                    <Grid ColumnDefinitions="96,*">
+                        <TextBlock Classes="docs-caption" Text="decreasing" VerticalAlignment="Center" />
+                        <Border
+                            docs:DocsCode.Show="True"
+                            Grid.Column="1"
+                            tw:Tw.Class="h-12 rounded-lg bg-linear-to-r/decreasing from-indigo-500 to-teal-400" />
+                    </Grid>
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Interpolation mode"
-            Summary="The same two colors, mixed in different color spaces. longer, increasing and decreasing choose the way around the color wheel.">
+            Heading="Using a custom value"
+            Summary="Brackets take the direction, the colors and their positions, with _ for a space.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="16"
-                    LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r/srgb">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r/srgb from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r/hsl">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r/hsl from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r/oklab">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r/oklab from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r/oklch">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r/oklch from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r/longer">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r/longer from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r/shorter">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r/shorter from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r/increasing">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r/increasing from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-to-r/decreasing">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-to-r/decreasing from-indigo-500 to-teal-400 w-72 h-14 rounded-lg" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Custom gradients"
-            Summary="The brackets take a direction or shape, the colors and their positions, with _ for a space.">
-            <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="16"
-                    LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="bg-linear-[25deg,red_5%,yellow_60%,lime_90%,teal]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-linear-[25deg,red_5%,yellow_60%,lime_90%,teal] w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-radial-[circle_at_top_left,#fde68a,#ea580c_60%,#431407]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-radial-[circle_at_top_left,#fde68a,#ea580c_60%,#431407] w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-conic-[from_45deg,#0ea5e9,#a855f7,#0ea5e9]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-conic-[from_45deg,#0ea5e9,#a855f7,#0ea5e9] w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-[linear-gradient(90deg,#4f46e5_50%,#0ea5e9_50%)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-[linear-gradient(90deg,#4f46e5_50%,#0ea5e9_50%)] w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                <StackPanel Spacing="16">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-linear-[25deg,red_5%,yellow_60%,lime_90%,teal] h-14 rounded-lg" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[linear-gradient(90deg,#6366f1,#ec4899)] h-14 rounded-lg" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -258,28 +189,11 @@
             Heading="Repeating gradients"
             Summary="The colors start over after the last one, so their positions say how wide a stripe is.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="16"
-                    LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="bg-[repeating-linear-gradient(...)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-[repeating-linear-gradient(45deg,#f59e0b_0_12px,#1e293b_12px_24px)] w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-[repeating-radial-gradient(...)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-[repeating-radial-gradient(circle,#0ea5e9_0_8px,#e0f2fe_8px_16px)] w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-[repeating-conic-gradient(...)]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-[repeating-conic-gradient(#a855f7_0deg_15deg,#f3e8ff_15deg_30deg)] w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                <StackPanel Spacing="16">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-[repeating-linear-gradient(45deg,#0ea5e9_0px,#0ea5e9_10px,#bae6fd_10px,#bae6fd_20px)] h-14 rounded-lg" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
@@ -287,22 +201,11 @@
             Heading="On top of a color"
             Summary="The color shows where the gradient is transparent.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="16"
-                    LineSpacing="16">
-                    <docs:DocsCaptioned
-                        Caption="bg-indigo-500 with to-transparent">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-indigo-500 bg-linear-to-r from-amber-300 to-transparent w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned
-                        Caption="bg-emerald-600 with translucent stripes">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-emerald-600 bg-[repeating-linear-gradient(-45deg,transparent_0_10px,rgba(255,255,255,0.2)_10px_20px)] w-48 h-24 rounded-lg" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                <StackPanel Spacing="16">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-sky-500 bg-linear-to-r from-transparent to-indigo-900 h-14 rounded-lg" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

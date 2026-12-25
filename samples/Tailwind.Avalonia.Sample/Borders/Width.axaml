@@ -8,48 +8,47 @@
         Section="Borders"
         Title="Width"
         Intro="Utilities for controlling the width of an element's border. border-* folds a bare 1px default, non-negative integer values, physical sides, axis, logical inline/block edges, and bracket arbitrary values into Avalonia's BorderThickness."
-        Supported="border and border-&lt;number&gt; set BorderThickness on all sides; physical sides (border-t/r/b/l-*), axes (border-x/y-*), and logical inline/block edges (border-s/e-*, border-bs/be-*) target one or two sides, and bracket arbitrary values like border-[3px] take a direct value. divide-* sets the border of every child but the last. Custom properties are still out of scope."
-        GapsBody="These Tailwind border-width rows remain outside the current parser surface.">
+        Supported="border is 1px, border-2 is 2px, and brackets take an exact size.&#10;Name a side (border-t-2) or an axis (border-x-2) to set only a part. border-s-* and border-e-* swap in a right-to-left layout.&#10;divide-* draws a line between the children of a panel.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="border" AxamlStyle="&lt;Border BorderThickness=&quot;1&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;parsed value&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-t" AxamlStyle="&lt;Border BorderThickness=&quot;0,1,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-t-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;number&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-t-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;parsed&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-r" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,1,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-r-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-r-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-b" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,1&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-b-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-b-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,&lt;parsed&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-l" AxamlStyle="&lt;Border BorderThickness=&quot;1,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-l-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;number&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-l-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-x" AxamlStyle="&lt;Border BorderThickness=&quot;1,0,1,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-x-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;number&gt;,0,&lt;number&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-x-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;parsed&gt;,0,&lt;parsed&gt;,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-y" AxamlStyle="&lt;Border BorderThickness=&quot;0,1,0,1&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-y-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;number&gt;,0,&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-y-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;parsed&gt;,0,&lt;parsed&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-s" AxamlStyle="&lt;Border BorderThickness=&quot;1,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="border-s-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;number&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="border-s-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;&lt;parsed&gt;,0,0,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="border-e" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,1,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="border-e-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,&lt;number&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="border-e-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,&lt;parsed&gt;,0&quot; /&gt;; the same in RTL, where Avalonia draws it mirrored" />
-            <docs:UtilityReferenceRow ClassName="border-bs" AxamlStyle="&lt;Border BorderThickness=&quot;0,1,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-bs-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;number&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-bs-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,&lt;parsed&gt;,0,0&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-be" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,1&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-be-&lt;number&gt;" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="border-be-[&lt;value&gt;]" AxamlStyle="&lt;Border BorderThickness=&quot;0,0,0,&lt;parsed&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="border" AxamlStyle="BorderThickness=&quot;1&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-t" AxamlStyle="BorderThickness=&quot;0,1,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-t-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;0,&lt;number&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-t-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;0,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-r" AxamlStyle="BorderThickness=&quot;0,0,1,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-r-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;0,0,&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-r-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;0,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-b" AxamlStyle="BorderThickness=&quot;0,0,0,1&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-b-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;0,0,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-b-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;0,0,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-l" AxamlStyle="BorderThickness=&quot;1,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-l-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;&lt;number&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-l-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;&lt;value&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-x" AxamlStyle="BorderThickness=&quot;1,0,1,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-x-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;&lt;number&gt;,0,&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-x-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;&lt;value&gt;,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-y" AxamlStyle="BorderThickness=&quot;0,1,0,1&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-y-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;0,&lt;number&gt;,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-y-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;0,&lt;value&gt;,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-s" AxamlStyle="BorderThickness=&quot;1,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-s-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;&lt;number&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-s-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;&lt;value&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-e" AxamlStyle="BorderThickness=&quot;0,0,1,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-e-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;0,0,&lt;number&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-e-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;0,0,&lt;value&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="border-bs" AxamlStyle="BorderThickness=&quot;0,1,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-bs-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;0,&lt;number&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-bs-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;0,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-be" AxamlStyle="BorderThickness=&quot;0,0,0,1&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-be-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;0,0,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-be-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;0,0,0,&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="divide-x" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,1,0&quot;" />
             <docs:UtilityReferenceRow ClassName="divide-x-&lt;number&gt;" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,&lt;number&gt;,0&quot;" />
-            <docs:UtilityReferenceRow ClassName="divide-x-[&lt;value&gt;]" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,&lt;parsed&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="divide-x-[&lt;value&gt;]" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,&lt;value&gt;,0&quot;" />
             <docs:UtilityReferenceRow ClassName="divide-y" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,0,1&quot;" />
             <docs:UtilityReferenceRow ClassName="divide-y-&lt;number&gt;" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,0,&lt;number&gt;&quot;" />
-            <docs:UtilityReferenceRow ClassName="divide-y-[&lt;value&gt;]" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,0,&lt;parsed&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="divide-y-[&lt;value&gt;]" AxamlStyle="every child but the last: BorderThickness=&quot;0,0,0,&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="divide-x-reverse" AxamlStyle="divide-x-* on the left side" />
             <docs:UtilityReferenceRow ClassName="divide-y-reverse" AxamlStyle="divide-y-* on the top side" />
             <docs:UtilityReferenceRow ClassName="divide-&lt;color&gt;" AxamlStyle="every child but the last: BorderBrush" />
@@ -64,260 +63,182 @@
             Heading="Basic example"
             Summary="Use border or border-&lt;number&gt; utilities like border-2 and border-8 to set the border width for all sides of an element.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5">
-                    <WrapPanel
-                        ItemSpacing="18"
-                        LineSpacing="18">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border w-20 h-20">
-                            <docs:DocsChip Text="border" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-2 w-20 h-20">
-                            <docs:DocsChip Text="border-2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-4 w-20 h-20">
-                            <docs:DocsChip Text="border-4" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-8 w-20 h-20">
-                            <docs:DocsChip Text="border-8" />
-                        </Border>
-                    </WrapPanel>
-                </Border>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="border">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border size-20 border-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-2">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-2 size-20 border-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-4">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 size-20 border-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-8">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-8 size-20 border-indigo-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Individual sides"
-            Summary="Use border-t-&lt;number&gt;, border-r-&lt;number&gt;, border-b-&lt;number&gt;, and border-l-&lt;number&gt; utilities to set the border width for one side of an element.">
+            Summary="border-t-&lt;number&gt;, border-r-&lt;number&gt;, border-b-&lt;number&gt; and border-l-&lt;number&gt; draw a border on one side.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5">
-                    <WrapPanel
-                        ItemSpacing="18"
-                        LineSpacing="18">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-t-4 w-20 h-20">
-                            <docs:DocsChip Text="t" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-r-4 w-20 h-20">
-                            <docs:DocsChip Text="r" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-b-4 w-20 h-20">
-                            <docs:DocsChip Text="b" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-l-4 w-20 h-20">
-                            <docs:DocsChip Text="l" />
-                        </Border>
-                    </WrapPanel>
-                </Border>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="border-t-4">
+                        <Panel>
+                            <Border
+                                tw:Tw.Class="size-20 border border-dashed border-gray-300 dark:border-gray-600"
+                                IsHitTestVisible="False" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="border-t-4 size-20 border-indigo-500" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-r-4">
+                        <Panel>
+                            <Border
+                                tw:Tw.Class="size-20 border border-dashed border-gray-300 dark:border-gray-600"
+                                IsHitTestVisible="False" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="border-r-4 size-20 border-indigo-500" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-b-4">
+                        <Panel>
+                            <Border
+                                tw:Tw.Class="size-20 border border-dashed border-gray-300 dark:border-gray-600"
+                                IsHitTestVisible="False" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="border-b-4 size-20 border-indigo-500" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-l-4">
+                        <Panel>
+                            <Border
+                                tw:Tw.Class="size-20 border border-dashed border-gray-300 dark:border-gray-600"
+                                IsHitTestVisible="False" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="border-l-4 size-20 border-indigo-500" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Horizontal and vertical sides"
-            Summary="Use border-x-&lt;number&gt; and border-y-&lt;number&gt; utilities to set the border width on two sides of an element at the same time.">
+            Summary="border-x-&lt;number&gt; and border-y-&lt;number&gt; draw a border on two sides at the same time.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="18">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-x-4 w-20 h-20">
-                            <docs:DocsChip Text="x" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-y-4 w-20 h-20">
-                            <docs:DocsChip Text="y" />
-                        </Border>
-                    </StackPanel>
-                </Border>
+                <WrapPanel ItemSpacing="96" LineSpacing="96">
+                    <docs:DocsCaptioned Caption="border-x-4">
+                        <Panel>
+                            <Border
+                                tw:Tw.Class="size-20 border border-dashed border-gray-300 dark:border-gray-600"
+                                IsHitTestVisible="False" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="border-x-4 size-20 border-indigo-500" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-y-4">
+                        <Panel>
+                            <Border
+                                tw:Tw.Class="size-20 border border-dashed border-gray-300 dark:border-gray-600"
+                                IsHitTestVisible="False" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="border-y-4 size-20 border-indigo-500" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using logical properties"
-            Summary="Use border-s-&lt;number&gt;, border-e-&lt;number&gt;, border-bs-&lt;number&gt;, and border-be-&lt;number&gt; utilities to set the inline and block border width based on text direction. In LTR, s is on the left and e on the right; RTL swaps them. border-l and border-r stay on the left and right.">
+            Summary="border-s-&lt;number&gt; and border-e-&lt;number&gt; follow the direction of the text. border-l and border-r stay on the left and right. border-bs-&lt;number&gt; and border-be-&lt;number&gt; are the upper and lower side in both directions.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5">
-                    <WrapPanel
-                        ItemSpacing="18"
-                        LineSpacing="18">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="FlowDirection"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-s-4 w-20 h-20"
-                            FlowDirection="LeftToRight">
-                            <docs:DocsChip Text="s LTR" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="FlowDirection"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-s-4 w-20 h-20"
-                            FlowDirection="RightToLeft">
-                            <docs:DocsChip Text="s RTL" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-bs-4 w-20 h-20">
-                            <docs:DocsChip Text="bs" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-be-4 w-20 h-20">
-                            <docs:DocsChip Text="be" />
-                        </Border>
-                    </WrapPanel>
-                </Border>
+                <docs:DirectionCompare>
+                    <docs:DirectionCompare.LeftToRight>
+                        <Panel HorizontalAlignment="Center">
+                            <Border
+                                tw:Tw.Class="size-20 border border-dashed border-gray-300 dark:border-gray-600"
+                                IsHitTestVisible="False" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="FlowDirection"
+                                FlowDirection="LeftToRight"
+                                tw:Tw.Class="border-s-4 size-20 border-indigo-500" />
+                        </Panel>
+                    </docs:DirectionCompare.LeftToRight>
+                    <docs:DirectionCompare.RightToLeft>
+                        <Panel HorizontalAlignment="Center">
+                            <Border
+                                tw:Tw.Class="size-20 border border-dashed border-gray-300 dark:border-gray-600"
+                                IsHitTestVisible="False" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="FlowDirection"
+                                FlowDirection="RightToLeft"
+                                tw:Tw.Class="border-s-4 size-20 border-indigo-500" />
+                        </Panel>
+                    </docs:DirectionCompare.RightToLeft>
+                </docs:DirectionCompare>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Between children"
-            Summary="Use divide-x-&lt;number&gt; and divide-y-&lt;number&gt; on a panel to draw a line between its children, and divide-&lt;color&gt; to color it. The line is the border of every child but the last, so each child needs a border: put a TextBlock or a panel in a Border.">
+            Summary="divide-x-&lt;number&gt; and divide-y-&lt;number&gt; draw a line between the children of a panel. The line is the border of every child but the last, so each child needs a border: put a TextBlock or a panel in a Border.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5">
+                <Panel HorizontalAlignment="Center">
+                    <Border tw:Tw.Class="border border-dashed border-gray-300 dark:border-gray-600" IsHitTestVisible="False" />
                     <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Attributes="Orientation"
                         Orientation="Horizontal"
-                        Spacing="32">
-                        <StackPanel
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="flex-row divide-x-4 divide-sky-500">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                                <TextBlock Text="01" />
-                            </Border>
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                                <TextBlock Text="02" />
-                            </Border>
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                                <TextBlock Text="03" />
-                            </Border>
-                        </StackPanel>
-                        <StackPanel
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="flex-col divide-y divide-rose-500">
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                                <TextBlock Text="01" />
-                            </Border>
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                                <TextBlock Text="02" />
-                            </Border>
-                            <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                                <TextBlock Text="03" />
-                            </Border>
-                        </StackPanel>
+                        tw:Tw.Class="divide-x-4 divide-indigo-500">
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="01" HorizontalAlignment="Center" />
+                        </Border>
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="02" HorizontalAlignment="Center" />
+                        </Border>
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="03" HorizontalAlignment="Center" />
+                        </Border>
                     </StackPanel>
-                </Border>
+                </Panel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Reversed children"
-            Summary="When flex-row-reverse or flex-col-reverse shows the children in reverse, add divide-x-reverse or divide-y-reverse to put the line on the other side of each child.">
+            Summary="When flex-row-reverse or flex-col-reverse shows the children in reverse, divide-x-reverse or divide-y-reverse puts the line on the other side of each child.">
             <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5">
+                <Panel HorizontalAlignment="Center">
+                    <Border tw:Tw.Class="border border-dashed border-gray-300 dark:border-gray-600" IsHitTestVisible="False" />
                     <FlexPanel
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-col-reverse divide-y-4 divide-y-reverse divide-sky-500">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="01" />
+                        docs:DocsCode.ShowChildren="True"
+                        tw:Tw.Class="flex-col-reverse divide-y-4 divide-y-reverse divide-indigo-500">
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-24 py-4">
+                            <TextBlock Classes="docs-caption" Text="01" HorizontalAlignment="Center" />
                         </Border>
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="02" />
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-24 py-4">
+                            <TextBlock Classes="docs-caption" Text="02" HorizontalAlignment="Center" />
                         </Border>
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2">
-                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="03" />
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-24 py-4">
+                            <TextBlock Classes="docs-caption" Text="03" HorizontalAlignment="Center" />
                         </Border>
                     </FlexPanel>
-                </Border>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Disambiguating width from color"
-            Summary="border-&lt;number&gt; (width) and border-&lt;color&gt; (brush) share the border- prefix. The parser tries border-width first; color tokens never parse as non-negative integers, so both can appear on the same element without conflict.">
-            <docs:DocsExample>
-                <Border
-                    Classes="docs-inset"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-5">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="bg-slate-900 border-2 border-rose-500 rounded-lg w-20 h-20">
-                        <docs:DocsChip Text="2 + rose" />
-                    </Border>
-                </Border>
+                </Panel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using a custom value"
-            Summary="Bracket syntax like border-[3px] takes a direct arbitrary value.">
-            <StackPanel
-                Spacing="18">
-                <docs:DocsNote
-                    Title="How arbitrary widths resolve">
-                    <StackPanel
-                        Spacing="8">
-                        <TextBlock
-                            Classes="docs-tableClass"
-                            Text="px · rem · em · unitless" />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Arbitrary width values are parser-only and emit no generated package keys." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="1rem is 16px, and 1em is the font size of the element. Unitless values are treated as px." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Only bracket syntax is parsed; border-(length:&lt;custom-property&gt;) stays unsupported." />
-                    </StackPanel>
-                </docs:DocsNote>
-                <docs:DocsExample>
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="p-5">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="bg-slate-900 border-sky-500 rounded-lg border-[3px] w-20 h-20">
-                            <docs:DocsChip Text="[3px]" />
-                        </Border>
-                    </Border>
-                </docs:DocsExample>
-            </StackPanel>
+            Summary="Brackets take an exact size, such as border-[3px].">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="border-[3px]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-[3px] size-20 border-indigo-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

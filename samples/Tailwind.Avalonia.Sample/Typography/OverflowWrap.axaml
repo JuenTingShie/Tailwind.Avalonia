@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Overflow wrap"
         Intro="Utilities for controlling whether a line may break inside a word that is too long for it. They map to Avalonia&#x27;s TextWrapping property."
-        Supported="These classes also turn wrapping on. whitespace-nowrap, whitespace-pre, text-nowrap and truncate win over them in any order, because text that does not wrap has no line to break. wrap-anywhere equals wrap-break-word: they only differ in the smallest width of an element, which Avalonia does not compute. With wrap-normal, Avalonia still breaks a word that is too long when it is the last one of the text.">
+        Supported="The classes also turn wrapping on, unless whitespace-nowrap, whitespace-pre, text-nowrap or truncate is there too.&#10;With wrap-normal, Avalonia still breaks a word that is too long at the very end of the text.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="wrap-break-word" AxamlStyle="TextWrapping: Wrap" />
             <docs:UtilityReferenceRow ClassName="wrap-anywhere" AxamlStyle="TextWrapping: Wrap" />
@@ -16,33 +16,41 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Break word and normal"
-            Summary="wrap-break-word breaks the long word to stay inside the box. wrap-normal keeps the word whole and lets it overflow.">
+            Heading="Wrapping mid-word"
+            Summary="wrap-break-word breaks a word that is longer than the line.">
             <docs:DocsExample>
-                <StackPanel
-                    HorizontalAlignment="Left"
-                    Spacing="10">
-                    <Border
-                        Classes="docs-inset">
-                        <docs:DocsCaptioned
-                            Caption="wrap-break-word">
-                            <TextBlock
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="w-48 wrap-break-word"
-                                Text="The longest word is pneumonoultramicroscopicsilicovolcanoconiosis in most dictionaries." />
-                        </docs:DocsCaptioned>
-                    </Border>
-                    <Border
-                        Classes="docs-inset">
-                        <docs:DocsCaptioned
-                            Caption="wrap-normal">
-                            <TextBlock
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="w-48 wrap-normal"
-                                Text="The longest word is pneumonoultramicroscopicsilicovolcanoconiosis in most dictionaries." />
-                        </docs:DocsCaptioned>
-                    </Border>
-                </StackPanel>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="wrap-break-word text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor sign spells out Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogoch in full, and visitors stop to read it aloud." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Wrapping anywhere"
+            Summary="wrap-anywhere does the same here, and also lets the parent get narrower than the word.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="wrap-anywhere text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor sign spells out Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogoch in full, and visitors stop to read it aloud." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Wrapping normally"
+            Summary="wrap-normal keeps the word whole, so it runs over the edge.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="wrap-normal text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor sign spells out Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogoch in full, and visitors stop to read it aloud." />
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

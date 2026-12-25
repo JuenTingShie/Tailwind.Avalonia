@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="More variants"
         Intro="State variants that apply a utility only while the control is in that state. They select on Avalonia&#x27;s :disabled, :checked, :focus-visible and :focus-within pseudo-classes."
-        Supported="disabled:, enabled:, checked:, focus-visible: and focus-within: work like hover:, active: and focus: and accept every utility. disabled: and enabled: follow IsEnabled, checked: follows IsChecked on ToggleButton, CheckBox and RadioButton, and focus-visible: applies when the control has keyboard focus. focus-within: applies while the control or anything inside it has the focus. When several states hold at once and set the same thing, the later one in Tailwind&#x27;s order wins, such as first, last, odd, even, checked, focus-within, hover, focus, focus-visible, active, enabled, disabled. More states in one class win over fewer. They work on every target.">
+        Supported="disabled:, enabled:, checked:, focus-visible: and focus-within: work in front of every class.&#10;focus-visible: is for keyboard focus only, and focus-within: also counts what is inside the control.&#10;When several states apply at once, the later one of this order wins: checked, focus-within, hover, focus, focus-visible, active, enabled, disabled.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="disabled:&lt;utility&gt;" AxamlStyle=":disabled" />
             <docs:UtilityReferenceRow ClassName="enabled:&lt;utility&gt;" AxamlStyle=":not(:disabled)" />
@@ -19,43 +19,84 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Disabled, checked and focus-visible"
-            Summary="The first two buttons carry the same classes and only differ in IsEnabled. Tab through the last button to see focus-visible.">
+            Heading="Disabled"
+            Summary="disabled: applies to a control that cannot be used. Both buttons have the same classes.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="12"
-                    HorizontalAlignment="Left">
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="enabled">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Save changes"
+                            tw:Tw.Class="bg-sky-500 disabled:bg-gray-300 disabled:text-gray-600 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="IsEnabled=&quot;False&quot;">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content,IsEnabled"
+                            Content="Save changes"
+                            IsEnabled="False"
+                            tw:Tw.Class="bg-sky-500 disabled:bg-gray-300 disabled:text-gray-600 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Enabled"
+            Summary="enabled: is the opposite. Put it in front of hover: to leave a disabled control alone.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
                     <Button
                         docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="IsEnabled"
-                        Content="disabled: (this button is disabled)"
+                        docs:DocsCode.Attributes="Content"
+                        Content="Enabled"
+                        tw:Tw.Class="bg-gray-300 text-gray-900 enabled:bg-emerald-600 enabled:text-white enabled:hover:bg-emerald-700 rounded-md px-4 py-2 text-sm font-semibold" />
+                    <Button
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content,IsEnabled"
+                        Content="Disabled"
                         IsEnabled="False"
-                        tw:Tw.Class="bg-sky-600 text-white disabled:bg-slate-400 disabled:text-slate-100 disabled:opacity-70" />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        Content="enabled, same classes"
-                        tw:Tw.Class="bg-sky-600 text-white disabled:bg-slate-400 disabled:text-slate-100 disabled:opacity-70" />
-                    <ToggleButton
-                        docs:DocsCode.Show="True"
-                        Content="checked: click to toggle"
-                        tw:Tw.Class="bg-slate-600 text-white checked:bg-emerald-600" />
-                    <Button
-                        docs:DocsCode.Show="True"
-                        Content="focus-visible: press Tab to focus"
-                        tw:Tw.Class="bg-slate-600 text-white focus-visible:bg-amber-600" />
-                </StackPanel>
+                        tw:Tw.Class="bg-gray-300 text-gray-900 enabled:bg-emerald-600 enabled:text-white enabled:hover:bg-emerald-700 rounded-md px-4 py-2 text-sm font-semibold" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Checked"
+            Summary="checked: applies to a check box, radio button or toggle button that is on.">
+            <docs:DocsExample>
+                <ToggleButton
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    HorizontalAlignment="Center"
+                    Content="Notifications"
+                    tw:Tw.Class="bg-gray-200 text-gray-900 checked:bg-indigo-600 checked:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Focus visible"
+            Summary="focus-visible: applies when the keyboard has moved the focus here. Press Tab.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-indigo-600 focus-visible:bg-amber-600 text-white rounded-md px-4 py-2 text-sm font-semibold"
+                    HorizontalAlignment="Center" />
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Focus within"
-            Summary="focus-within: styles a container while something inside it has the focus. Click one of the text boxes.">
+            Summary="focus-within: applies to an element while something inside has the focus. Click one of the boxes.">
             <docs:DocsExample>
                 <Border
                     docs:DocsCode.Show="True"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-4 rounded-lg bg-slate-100 dark:bg-slate-800 focus-within:ring-2 focus-within:ring-sky-500">
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing,Width" Spacing="8" Width="240">
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-4 focus-within:ring-2 focus-within:ring-sky-500">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-60 gap-3">
                         <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="PlaceholderText" PlaceholderText="First name" />
                         <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="PlaceholderText" PlaceholderText="Last name" />
                     </StackPanel>
@@ -64,54 +105,38 @@
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Enabled"
-            Summary="enabled: is the opposite of disabled:. Stack it with hover: to leave a disabled control alone.">
-            <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="p-4 rounded-lg bg-slate-200 enabled:bg-emerald-200 enabled:hover:bg-emerald-300">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="enabled, hover me" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="IsEnabled"
-                        IsEnabled="False"
-                        tw:Tw.Class="p-4 rounded-lg bg-slate-200 enabled:bg-emerald-200 enabled:hover:bg-emerald-300">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="disabled" />
-                    </Border>
-                </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Important modifier"
-            Summary="Add ! to the end of a class to let it win over every class without one, also over variants. The second box keeps its color on hover.">
-            <docs:DocsExample>
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="p-4 rounded-lg bg-sky-200 hover:bg-amber-200">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="bg-sky-200" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="p-4 rounded-lg bg-sky-200! hover:bg-amber-200">
-                        <TextBlock tw:Tw.Class="text-slate-900" Text="bg-sky-200!" />
-                    </Border>
-                </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Stacked variants"
-            Summary="Put several variants in front of one utility to require all of their states. The second color only appears while the checked button is hovered.">
+            Heading="Stacking variants"
+            Summary="Several states in front of one class must all apply. Switch the button on and hover over it for the darkest color.">
             <docs:DocsExample>
                 <ToggleButton
                     docs:DocsCode.Show="True"
-                    Content="click, then hover"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="bg-slate-600 text-white checked:bg-emerald-600 checked:hover:bg-emerald-800 checked:hover:font-bold" />
+                    docs:DocsCode.Attributes="Content"
+                    HorizontalAlignment="Center"
+                    Content="Notifications"
+                    tw:Tw.Class="bg-gray-200 text-gray-900 checked:bg-emerald-600 checked:text-white checked:hover:bg-emerald-800 rounded-md px-4 py-2 text-sm font-semibold" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the important modifier"
+            Summary="A ! at the end lets a class win over all others. The second button keeps its color.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-sky-600">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Hover here"
+                            tw:Tw.Class="bg-sky-600 hover:bg-pink-600 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-600!">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Hover here"
+                            tw:Tw.Class="bg-sky-600! hover:bg-pink-600 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

@@ -176,6 +176,7 @@ function show(stage: HTMLElement, program: Avalonia) {
     if (isNew) {
         program.CreateView(id, host)
         keepPageScrolling(view, program)
+        hoverOnTap(host)
     }
 
     shown.set(stage, view)
@@ -214,4 +215,26 @@ function keepPageScrolling({ id, host }: View, program: Avalonia) {
             event.stopImmediatePropagation()
         }
     }, { capture: true, passive: true })
+}
+
+// A tap leaves the mouse where the finger was, as browsers do for :hover, so that hover: can be seen on a phone.
+function hoverOnTap(host: HTMLElement) {
+    let start: PointerEvent | undefined
+
+    host.addEventListener('pointerdown', event => (start = event.pointerType === 'touch' ? event : undefined), { capture: true })
+    host.addEventListener('pointerup', event => {
+        if (start && event.target && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < 10) {
+            const { target, offsetX, offsetY } = event
+            // After Avalonia has finished with the finger.
+            setTimeout(() => moveMouse(target, offsetX, offsetY))
+            addEventListener('pointerdown', () => moveMouse(target, -1, -1), { capture: true, once: true })
+        }
+    }, { capture: true })
+}
+
+function moveMouse(target: EventTarget, offsetX: number, offsetY: number) {
+    const move = new PointerEvent('pointermove', { bubbles: true, isPrimary: true, pointerId: 1, pointerType: 'mouse' })
+    // Avalonia reads these. Chrome works them out from clientX and clientY, but wrongly on a high-density screen.
+    Object.defineProperties(move, { offsetX: { value: offsetX }, offsetY: { value: offsetY } })
+    target.dispatchEvent(move)
 }

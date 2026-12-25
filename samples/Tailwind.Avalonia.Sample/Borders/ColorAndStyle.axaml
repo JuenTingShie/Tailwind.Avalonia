@@ -8,7 +8,7 @@
         Section="Borders"
         Title="Color and style"
         Intro="Utilities for the color of single sides of a border and for dashed, dotted and double lines. Avalonia draws a border as one solid line in one color, so these classes draw it as a BorderBrush of their own."
-        Supported="border-&lt;color&gt; sets every side, and border-t-&lt;color&gt; and its relatives set one or two. The last class wins for each side. A side without a color class keeps the BorderBrush of the element, or takes the text color when there is none. The style is always for the whole border. They also work on a Button or TextBox. The background of an element ends in the middle of the border, so it shows halfway into the gaps of a dashed one; bg-clip-border makes it fill them.">
+        Supported="border-&lt;color&gt; colors every side, and border-t-&lt;color&gt; and the like one side. A side without a color uses the text color.&#10;The style, such as border-dashed, is always for the whole border.&#10;The background reaches halfway into the gaps of a dashed border. bg-clip-border fills them.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="border-&lt;color&gt;" AxamlStyle="BorderBrush: every side" />
             <docs:UtilityReferenceRow ClassName="border-t-&lt;color&gt; / border-r-&lt;color&gt; / border-b-&lt;color&gt; / border-l-&lt;color&gt;" AxamlStyle="BorderBrush: one side" />
@@ -25,61 +25,207 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Line styles"
-            Summary="The dashes and dots are fitted to the size, so that the line closes without a seam.">
+            Heading="Basic example"
+            Summary="Use border-&lt;color&gt; utilities like border-rose-500 to set the color of a border.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="20"
-                    LineSpacing="20"
-                    HorizontalAlignment="Left">
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="border-indigo-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-500 size-20" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-purple-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-purple-500 size-20" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-sky-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-sky-500 size-20" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A number behind the color makes it transparent, as in border-indigo-500/75.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="border-indigo-500/100">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-500/100 size-20" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-indigo-500/75">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-500/75 size-20" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-indigo-500/50">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-500/50 size-20" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Individual sides"
+            Summary="border-t-&lt;color&gt;, border-r-&lt;color&gt;, border-b-&lt;color&gt; and border-l-&lt;color&gt; color one side. Two sides with different colors meet on a slanted line.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="border-t-indigo-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-200 border-t-indigo-500 size-20" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-r-indigo-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-200 border-r-indigo-500 size-20" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-b-indigo-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-200 border-b-indigo-500 size-20" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-l-indigo-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-200 border-l-indigo-500 size-20" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Horizontal and vertical sides"
+            Summary="border-x-&lt;color&gt; and border-y-&lt;color&gt; color two sides at the same time.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="96" LineSpacing="96">
+                    <docs:DocsCaptioned Caption="border-x-indigo-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-200 border-x-indigo-500 size-20" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-y-indigo-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-4 border-indigo-200 border-y-indigo-500 size-20" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using logical properties"
+            Summary="border-s-&lt;color&gt; and border-e-&lt;color&gt; follow the direction of the text.">
+            <docs:DocsExample>
+                <docs:DirectionCompare>
+                    <docs:DirectionCompare.LeftToRight>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="FlowDirection"
+                            FlowDirection="LeftToRight"
+                            tw:Tw.Class="border-4 border-indigo-200 border-s-indigo-500 size-20"
+                            HorizontalAlignment="Center" />
+                    </docs:DirectionCompare.LeftToRight>
+                    <docs:DirectionCompare.RightToLeft>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="FlowDirection"
+                            FlowDirection="RightToLeft"
+                            tw:Tw.Class="border-4 border-indigo-200 border-s-indigo-500 size-20"
+                            HorizontalAlignment="Center" />
+                    </docs:DirectionCompare.RightToLeft>
+                </docs:DirectionCompare>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Divider between children"
+            Summary="divide-&lt;color&gt; colors the lines between the children of a panel.">
+            <docs:DocsExample>
+                <Panel HorizontalAlignment="Center">
+                    <Border tw:Tw.Class="border border-dashed border-gray-300 dark:border-gray-600" IsHitTestVisible="False" />
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="divide-x-4 divide-indigo-500">
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="01" HorizontalAlignment="Center" />
+                        </Border>
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="02" HorizontalAlignment="Center" />
+                        </Border>
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="03" HorizontalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on focus"
+            Summary="Select the box: focus: gives its border another color.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="8">
+                    <TextBlock Text="Email address" tw:Tw.Class="text-sm font-semibold text-gray-900 dark:text-white" />
+                    <TextBox
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="PlaceholderText"
+                        PlaceholderText="jane@example.com"
+                        tw:Tw.Class="w-72 rounded-lg border-2 border-gray-300 focus:border-pink-600 dark:border-gray-600"
+                        IsHitTestVisible="False" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the border style"
+            Summary="border-solid, border-dashed, border-dotted and border-double change how the line is drawn.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
                     <docs:DocsCaptioned Caption="border-solid">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-lg border-2 border-sky-500 border-solid" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-solid rounded-lg border-2 border-indigo-500 px-4 py-2">
+                            <TextBlock Text="Button A" tw:Tw.Class="text-sm font-semibold text-gray-700 dark:text-white" />
+                        </Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="border-dashed">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-lg border-2 border-sky-500 border-dashed" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-dashed rounded-lg border-2 border-indigo-500 px-4 py-2">
+                            <TextBlock Text="Button A" tw:Tw.Class="text-sm font-semibold text-gray-700 dark:text-white" />
+                        </Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="border-dotted">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-lg border-4 border-sky-500 border-dotted" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-dotted rounded-lg border-2 border-indigo-500 px-4 py-2">
+                            <TextBlock Text="Button A" tw:Tw.Class="text-sm font-semibold text-gray-700 dark:text-white" />
+                        </Border>
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="border-double">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-lg border-6 border-sky-500 border-double" />
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-double rounded-lg border-4 border-indigo-500 px-4 py-2">
+                            <TextBlock Text="Button A" tw:Tw.Class="text-sm font-semibold text-gray-700 dark:text-white" />
+                        </Border>
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Colors for single sides"
-            Summary="Two sides with different colors meet on a slanted line, as in a browser. Together with animate-spin, the last one is a spinner.">
-            <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="20"
-                    LineSpacing="20"
-                    HorizontalAlignment="Left">
-                    <docs:DocsCaptioned Caption="border-t-rose-500">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 border-8 border-sky-500 border-t-rose-500" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="border-x-teal-500">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-24 rounded-2xl border-8 border-sky-500 border-x-teal-500" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="border-t-transparent">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-32 rounded-full border-8 border-sky-500 border-t-transparent" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Dividers"
+            Heading="Setting the divider style"
             Summary="divide-dashed and its relatives give the lines between children a style.">
             <docs:DocsExample>
-                <StackPanel
+                <Panel HorizontalAlignment="Center">
+                    <Border tw:Tw.Class="border border-dashed border-gray-300 dark:border-gray-600" IsHitTestVisible="False" />
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="divide-x-4 divide-dashed divide-indigo-500">
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="01" HorizontalAlignment="Center" />
+                        </Border>
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="02" HorizontalAlignment="Center" />
+                        </Border>
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="03" HorizontalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Drawing a spinner"
+            Summary="border-t-transparent leaves out a side of a circle. Together with animate-spin it is a spinner.">
+            <docs:DocsExample>
+                <Border
                     docs:DocsCode.Show="True"
-                    tw:Tw.Class="divide-y-2 divide-dashed divide-sky-500">
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" Padding="8"><TextBlock Text="First" /></Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" Padding="8"><TextBlock Text="Second" /></Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" Padding="8"><TextBlock Text="Third" /></Border>
-                </StackPanel>
+                    tw:Tw.Class="size-20 animate-spin rounded-full border-8 border-sky-500 border-t-transparent"
+                    HorizontalAlignment="Center" />
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

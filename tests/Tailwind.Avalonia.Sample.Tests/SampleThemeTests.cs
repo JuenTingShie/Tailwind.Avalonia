@@ -14,10 +14,16 @@ namespace Tailwind.Avalonia.Sample.Tests;
 public class SampleThemeTests
 {
     /// <summary>
-    /// Below this contrast ratio text counts as unreadable. It is far under the WCAG minimum on purpose: demos put white
-    /// labels on amber-500 (2.15), while black on slate-700, the typical mistake after a theme switch, is 2.03.
+    /// The lowest <see cref="Readability"/> of text, about what a label needs.
     /// </summary>
-    private const double MinimumContrast = 2.1;
+    private const double MinimumReadability = 45;
+
+    /// <summary>
+    /// The same for pages with examples that are about faded or inherited colors.
+    /// </summary>
+    private const double MinimumReadabilityOfFadedColors = 5;
+
+    private static readonly string[] PagesWithFadedColors = ["Opacity", "Colors"];
 
     public static TheoryData<string, string, bool> PagesInBothThemes()
     {
@@ -56,6 +62,7 @@ public class SampleThemeTests
     public void Text_Is_Readable(string section, string page, bool dark)
     {
         var problems = new List<string>();
+        var minimum = PagesWithFadedColors.Contains(page) ? MinimumReadabilityOfFadedColors : MinimumReadability;
 
         RunWithTheme(dark ? ThemeVariant.Dark : ThemeVariant.Light, () =>
         {
@@ -70,10 +77,11 @@ public class SampleThemeTests
                         Text.Length: > 0,
                         Foreground: ISolidColorBrush foreground,
                     } &&
+                    OpacityOf(text) > 0 &&
                     BackgroundBehind(text) is { } background &&
-                    Contrast(Blend(foreground.Color, background), background) is var contrast and < MinimumContrast)
+                    Readability(Blend(foreground.Color, background, OpacityOf(text) * foreground.Opacity), background) is var readability && readability < minimum)
                 {
-                    problems.Add($"{contrast:F2} {foreground.Color} on {background}: {text.Text}");
+                    problems.Add($"{readability:F0} {foreground.Color} on {background}: {text.Text}");
                 }
             }
         });
@@ -199,12 +207,36 @@ public class SampleThemeTests
         return layers.Aggregate((below, above) => Blend(above, below));
     }
 
-    private static Color Blend(Color above, Color below)
+    private static double OpacityOf(Visual visual) =>
+        visual.GetSelfAndVisualAncestors().Aggregate(1d, static (opacity, ancestor) => opacity * ancestor.Opacity);
+
+    private static Color Blend(Color above, Color below, double opacity = 1)
     {
-        var alpha = above.A / 255d;
+        var alpha = above.A / 255d * opacity;
         return Color.FromRgb(Mix(above.R, below.R), Mix(above.G, below.G), Mix(above.B, below.B));
 
         byte Mix(byte top, byte bottom) => (byte)Math.Round((top * alpha) + (bottom * (1 - alpha)));
+    }
+
+    /// <summary>
+    /// How well text can be read, from 0 to about 108, by the APCA method. The ratio of WCAG calls black text on sky-600 more
+    /// readable than white text, which is the other way round for the eye.
+    /// </summary>
+    private static double Readability(Color text, Color background)
+    {
+        var (textLuminance, backgroundLuminance) = (Luminance(text), Luminance(background));
+        var contrast = backgroundLuminance > textLuminance
+            ? Math.Pow(backgroundLuminance, 0.56) - Math.Pow(textLuminance, 0.57)
+            : Math.Pow(textLuminance, 0.62) - Math.Pow(backgroundLuminance, 0.65);
+        return Math.Max(0, (contrast * 114) - 2.7);
+
+        static double Luminance(Color color)
+        {
+            var value = (0.2126729 * Linear(color.R)) + (0.7151522 * Linear(color.G)) + (0.072175 * Linear(color.B));
+            return value < 0.022 ? value + Math.Pow(0.022 - value, 1.414) : value;
+        }
+
+        static double Linear(byte channel) => Math.Pow(channel / 255d, 2.4);
     }
 
     // https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio

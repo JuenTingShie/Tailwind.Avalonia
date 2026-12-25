@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Group and peer"
         Intro="Apply a utility depending on the state of another element: a parent, an earlier sibling or something inside."
-        Supported="group-*, peer-*, in-* and has-* work on every utility and take every variant that is about an element, such as hover, checked, nth-3, data-active or [.is-open]. in-* looks at every element around this one, without a class group. has-* looks at everything inside, and has-[Button] asks for a type of control. They can be combined, as in group-has-checked. Give a group or peer a name, as in group/item, to tell several apart. A peer must have the same parent and come before the element that looks at it.">
+        Supported="group-hover: follows an element around this one that has the class group. peer-checked: follows an earlier sibling with the class peer.&#10;in-* looks at any element around this one, and has-* at everything inside it. has-[Button] asks for a type of control.&#10;All of them take any state, such as hover, checked or nth-3. Names tell several groups apart: group/item.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="group" AxamlStyle="marks an element for group-*" />
             <docs:UtilityReferenceRow ClassName="group-hover:&lt;utility&gt;" AxamlStyle="an element around this one is hovered (also the other states)" />
@@ -27,108 +27,176 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Styling based on a parent"
-            Summary="Hover anywhere on the card. The title and the text change together, because both look at the card.">
+            Heading="Styling based on parent state"
+            Summary="Put group on an element and group-hover: on what is inside. Hover anywhere over the card.">
             <docs:DocsExample>
                 <Border
                     docs:DocsCode.Show="True"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="group max-w-80 p-6 rounded-lg bg-white ring-1 ring-slate-200 hover:bg-sky-700">
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="8">
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="group max-w-80 rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 shadow-md hover:bg-sky-500 dark:hover:bg-sky-600">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-2">
                         <TextBlock
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="font-semibold text-slate-900 group-hover:text-white"
-                            Text="New project" />
+                            Text="New trip"
+                            tw:Tw.Class="text-sm font-semibold text-gray-900 group-hover:text-white dark:text-white" />
                         <TextBlock
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
-                            tw:Tw.Class="text-sm text-wrap text-slate-600 group-hover:text-white"
-                            Text="Create a new project from a variety of starting templates." />
+                            Text="Plan a trip from one of the ready-made routes."
+                            tw:Tw.Class="text-sm text-wrap text-gray-500 group-hover:text-white dark:text-gray-400" />
                     </StackPanel>
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Named groups"
-            Summary="Hover the row to make the button at its end stand out, and hover the button to underline its text.">
+            Heading="Differentiating nested groups"
+            Summary="A name tells several groups apart. Hover over a row to see its button, and over the button to underline the text.">
             <docs:DocsExample>
-                <Border
-                    docs:DocsCode.Show="True"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="group/item p-4 rounded-lg bg-slate-100 hover:bg-slate-200">
-                    <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Orientation,Spacing" Orientation="Horizontal" Spacing="24">
-                        <TextBlock
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Text"
-                            VerticalAlignment="Center"
-                            tw:Tw.Class="text-slate-900"
-                            Text="Leslie Abbott" />
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="group/edit px-3 py-1 rounded-full opacity-50 bg-white group-hover/item:opacity-100">
-                            <TextBlock
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="group/item rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-white/5">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto]">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-sky-500">
+                                    <docs:DocsChip Text="ML" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border
                                 docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Text"
-                                tw:Tw.Class="text-slate-900 group-hover/edit:underline"
-                                Text="Call" />
-                        </Border>
-                    </StackPanel>
-                </Border>
+                                tw:Tw.Class="group/edit col-2 self-center rounded-full px-3 py-1 opacity-0 group-hover/item:opacity-100 hover:bg-gray-200 dark:hover:bg-white/10">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Call"
+                                    tw:Tw.Class="text-sm text-gray-900 dark:text-white group-hover/edit:underline" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="group/item rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-white/5">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto]">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-violet-500">
+                                    <docs:DocsChip Text="JW" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Engineer" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="group/edit col-2 self-center rounded-full px-3 py-1 opacity-0 group-hover/item:opacity-100 hover:bg-gray-200 dark:hover:bg-white/10">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Call"
+                                    tw:Tw.Class="text-sm text-gray-900 dark:text-white group-hover/edit:underline" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="group/item rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-white/5">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto]">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-pink-500">
+                                    <docs:DocsChip Text="AN" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Navigator" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="group/edit col-2 self-center rounded-full px-3 py-1 opacity-0 group-hover/item:opacity-100 hover:bg-gray-200 dark:hover:bg-white/10">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Call"
+                                    tw:Tw.Class="text-sm text-gray-900 dark:text-white group-hover/edit:underline" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Styling based on a sibling"
-            Summary="Check the box to show the text below it.">
+            Heading="Styling based on sibling state"
+            Summary="Put peer on an element and peer-checked: on one that comes after it. Check the box.">
             <docs:DocsExample>
-                <StackPanel docs:DocsCode.Show="True" docs:DocsCode.Attributes="Spacing" Spacing="8">
-                    <CheckBox
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Content"
-                        tw:Tw.Class="peer"
-                        Content="Send me updates" />
+                <StackPanel docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-3">
+                    <CheckBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Send me updates" tw:Tw.Class="peer" />
                     <Border
                         docs:DocsCode.Show="True"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="hidden p-4 rounded-lg bg-emerald-100 peer-checked:block">
-                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" tw:Tw.Class="text-slate-900" Text="You get one message a week." />
+                        tw:Tw.Class="invisible rounded-lg bg-emerald-100 p-4 peer-checked:visible dark:bg-emerald-900">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="You get one message a week."
+                            tw:Tw.Class="text-sm text-emerald-900 dark:text-emerald-100" />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Styling based on what is inside"
-            Summary="Select a payment method. has-checked: highlights the row that holds the selected button.">
+            Heading="Styling based on descendants"
+            Summary="has-checked: applies to an element when a control inside is checked. Choose a way to pay.">
             <docs:DocsExample>
-                <StackPanel Spacing="8" Width="280">
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-2">
+                    <TextBlock Text="Payment method" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
                     <Border
                         docs:DocsCode.Show="True"
-                        tw:Tw.Class="px-4 py-2 rounded-lg border-2 border-slate-300 has-checked:bg-sky-100 has-checked:border-sky-500">
-                        <RadioButton docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content,GroupName,IsChecked" Content="Card" GroupName="pay" IsChecked="True" tw:Tw.Class="checked:text-slate-900" />
+                        tw:Tw.Class="rounded-lg px-4 py-2 has-checked:bg-indigo-50 has-checked:ring-1 has-checked:ring-indigo-200 dark:has-checked:bg-indigo-950 dark:has-checked:ring-indigo-800">
+                        <RadioButton
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content,GroupName,IsChecked"
+                            Content="Credit card"
+                            GroupName="pay"
+                            IsChecked="True" />
                     </Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="px-4 py-2 rounded-lg border-2 border-slate-300 has-checked:bg-sky-100 has-checked:border-sky-500">
-                        <RadioButton docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content,GroupName" Content="Bank transfer" GroupName="pay" tw:Tw.Class="checked:text-slate-900" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-lg px-4 py-2 has-checked:bg-indigo-50 has-checked:ring-1 has-checked:ring-indigo-200 dark:has-checked:bg-indigo-950 dark:has-checked:ring-indigo-800">
+                        <RadioButton
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content,GroupName"
+                            Content="Bank transfer"
+                            GroupName="pay" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-lg px-4 py-2 has-checked:bg-indigo-50 has-checked:ring-1 has-checked:ring-indigo-200 dark:has-checked:bg-indigo-950 dark:has-checked:ring-indigo-800">
+                        <RadioButton
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content,GroupName"
+                            Content="Cash on board"
+                            GroupName="pay" />
                     </Border>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
         <docs:DocsSection
-            Heading="Without a group class"
-            Summary="in-hover: applies while any element around the text is hovered. The window counts too, so in-* fits states that only one element has, such as data-active.">
+            Heading="Implicit groups"
+            Summary="in-* looks at every element around this one, so it needs no group class. It fits states that only one of them has, such as data-active.">
             <docs:DocsExample>
                 <Border
+                    Classes="data-active"
                     docs:DocsCode.Show="True"
                     docs:DocsCode.Attributes="Classes"
-                    Classes="data-active"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="p-4 rounded-lg bg-slate-100">
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-4">
                     <TextBlock
                         docs:DocsCode.Show="True"
                         docs:DocsCode.Attributes="Text"
-                        tw:Tw.Class="text-slate-900 in-data-active:font-bold"
-                        Text="Inside an active card" />
+                        Text="Inside an active card"
+                        tw:Tw.Class="text-sm text-gray-500 in-data-active:font-semibold in-data-active:text-sky-600 dark:in-data-active:text-sky-400" />
                 </Border>
             </docs:DocsExample>
         </docs:DocsSection>

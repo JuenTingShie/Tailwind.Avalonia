@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Cursor"
         Intro="Utilities for choosing the mouse pointer shown over an element. They map to Avalonia&#x27;s Cursor property with the standard cursor shapes."
-        Supported="cursor-default, cursor-auto, cursor-pointer, cursor-text, cursor-wait, cursor-progress, cursor-crosshair, cursor-move, cursor-help, cursor-not-allowed, cursor-none, cursor-alias, cursor-copy, cursor-no-drop, cursor-all-scroll and the resize cursors set Cursor on any InputElement. The cursor is created when the class is applied because it needs the platform&#x27;s cursor service; if a target has none, the utility is ignored with a warning instead of throwing. Each platform draws the shapes in its own way: Windows shows the same double arrow for both ends of an axis, and macOS shows a crosshair for the corners. Touch-only targets have no pointer, so the class has no visible effect there. Move the mouse over each box to see its pointer.">
+        Supported="The class works on every control.&#10;Each system draws the shapes in its own way. On Windows, both ends of an axis have the same double arrow.&#10;On a touch screen there is no pointer to see.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="cursor-default" AxamlStyle="Cursor: Arrow" />
             <docs:UtilityReferenceRow ClassName="cursor-pointer" AxamlStyle="Cursor: Hand" />
@@ -42,104 +42,133 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Pointer shapes"
-            Summary="Hover over each box to see its pointer. The screenshots and touch targets do not show a pointer, so this example is best tried with a mouse.">
+            Heading="Basic example"
+            Summary="cursor-&lt;name&gt; chooses the pointer over an element. Hover over the buttons. A touch screen has no pointer to see.">
             <docs:DocsExample>
-                <WrapPanel
-                    docs:DocsCode.Show="True"
-                    docs:DocsCode.ShowChildren="True"
-                    MaxWidth="420"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="gap-2 *:w-44 *:h-12 *:rounded-md *:bg-slate-700 *:p-2">
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <Button
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content"
+                        Content="Submit"
+                        tw:Tw.Class="cursor-pointer rounded-md px-4 py-2 text-sm font-semibold bg-indigo-600 text-white" />
+                    <Button
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content"
+                        Content="Saving…"
+                        tw:Tw.Class="cursor-progress rounded-md px-4 py-2 text-sm font-semibold bg-indigo-600 text-white" />
+                    <Button
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content"
+                        Content="Confirm"
+                        tw:Tw.Class="cursor-not-allowed rounded-md px-4 py-2 text-sm font-semibold bg-indigo-600 text-white" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="All cursors"
+            Summary="Move the pointer over the boxes.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="12" LineSpacing="12">
                     <Border
-                        tw:Tw.Class="cursor-default">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-default" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-default w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="default" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-pointer">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-pointer" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-pointer w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="pointer" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-text">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-text" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-text w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="text" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-wait">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-wait" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-wait w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="wait" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-crosshair">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-crosshair" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-progress w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="progress" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-move">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-move" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-crosshair w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="crosshair" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-help">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-help" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-move w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="move" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-not-allowed">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-not-allowed" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-help w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="help" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-none">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-none" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-not-allowed w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="not-allowed" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-copy">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-copy" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-none w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="none" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-alias">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-alias" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-copy w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="copy" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-col-resize">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-col-resize" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-alias w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="alias" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-row-resize">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-row-resize" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-no-drop w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="no-drop" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-nwse-resize">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-nwse-resize" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-all-scroll w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="all-scroll" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                     <Border
-                        tw:Tw.Class="cursor-nesw-resize">
-                        <TextBlock
-                            tw:Tw.Class="text-white"
-                            Text="cursor-nesw-resize" />
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-col-resize w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="col-resize" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-row-resize w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="row-resize" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-ew-resize w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="ew-resize" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-ns-resize w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="ns-resize" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-nesw-resize w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="nesw-resize" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-nwse-resize w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="nwse-resize" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                 </WrapPanel>
             </docs:DocsExample>

@@ -16,19 +16,17 @@ public class DocsCaptioned : Panel
     /// <summary>
     /// The width a caption may take above content that is narrower than this.
     /// </summary>
-    private const double MinCaptionWidth = 128;
+    private const double MinCaptionWidth = 176;
 
-    private const double Spacing = 8;
+    private const double Spacing = 12;
 
     public static readonly StyledProperty<string?> CaptionProperty =
         AvaloniaProperty.Register<DocsCaptioned, string?>(nameof(Caption));
 
-    public static readonly StyledProperty<bool> OnLightProperty =
-        AvaloniaProperty.Register<DocsCaptioned, bool>(nameof(OnLight));
-
     private readonly TextBlock _caption = new()
     {
         Classes = { "docs-caption" },
+        TextAlignment = TextAlignment.Center,
         TextWrapping = TextWrapping.Wrap,
         VerticalAlignment = VerticalAlignment.Bottom,
     };
@@ -51,15 +49,6 @@ public class DocsCaptioned : Panel
         set => SetValue(CaptionProperty, value);
     }
 
-    /// <summary>
-    /// For a caption on a panel that stays light in the dark theme.
-    /// </summary>
-    public bool OnLight
-    {
-        get => GetValue(OnLightProperty);
-        set => SetValue(OnLightProperty, value);
-    }
-
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -67,10 +56,6 @@ public class DocsCaptioned : Panel
         if (change.Property == CaptionProperty)
         {
             _caption.Text = Caption;
-        }
-        else if (change.Property == OnLightProperty)
-        {
-            _caption.Classes.Set("on-light", OnLight);
         }
     }
 
@@ -100,14 +85,17 @@ public class DocsCaptioned : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         var top = _caption.DesiredSize.Height + Spacing;
-        _caption.Arrange(new Rect(0, 0, _captionWidth, _caption.DesiredSize.Height));
+        // One unit more than needed, because rounding to device pixels could wrap a line that just fits.
+        var width = Math.Min(_captionWidth, _caption.DesiredSize.Width + 1);
+        _caption.Arrange(new Rect((finalSize.Width - width) / 2, 0, width, _caption.DesiredSize.Height));
 
         foreach (var child in Children)
         {
             if (child != _caption)
             {
-                // The content keeps its own width, so it starts at the left edge like its caption.
-                child.Arrange(new Rect(0, top, child.DesiredSize.Width, child.DesiredSize.Height));
+                // The content keeps its own width, in the middle below its caption.
+                var left = (finalSize.Width - child.DesiredSize.Width) / 2;
+                child.Arrange(new Rect(left, top, child.DesiredSize.Width, child.DesiredSize.Height));
             }
         }
 

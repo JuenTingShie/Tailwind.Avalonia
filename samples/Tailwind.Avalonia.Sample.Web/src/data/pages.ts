@@ -32,6 +32,7 @@ export interface Page {
     collapsedRowCount: number
     utilities: { className: string; axamlStyle: string }[]
     classes: string[]
+    words: { reference: string[]; text: string[] }
     gapsTitle: string
     gapsBody: string | null
     gaps: { title: string | null; text: string }[]
@@ -42,5 +43,7 @@ export interface Page {
 export const pages = json as Page[]
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+export const homeUrl = `${base}/`
 
 export const urlOf = (page: Page) => `${base}/${page.address}/`

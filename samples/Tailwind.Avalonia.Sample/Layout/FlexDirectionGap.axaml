@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Direction and gap"
         Intro="Utilities for choosing how a panel lays out its children and how far apart they sit. They map to Avalonia&#x27;s panel Orientation and spacing properties."
-        Supported="flex-row and flex-col set Orientation on StackPanel and WrapPanel, and Direction on FlexPanel, which also takes the -reverse forms. gap-&lt;n&gt;, gap-x-&lt;n&gt;, gap-y-&lt;n&gt;, space-x-&lt;n&gt; and space-y-&lt;n&gt; use the spacing scale (or an arbitrary value such as gap-[10px]) and land on the property the panel offers: StackPanel.Spacing along its stack axis, WrapPanel.ItemSpacing and LineSpacing, and ColumnSpacing and RowSpacing on Grid and FlexPanel. A negative -space-x-&lt;n&gt; or -space-y-&lt;n&gt; makes the children overlap. A gap on the other axis of a StackPanel has nothing to space, so it is ignored, and elements without any spacing property ignore the token with a warning. Removing the classes restores the defaults. These are ordinary layout properties, so they behave the same on every target.">
+        Supported="flex-row and flex-col choose the direction of a StackPanel, WrapPanel or FlexPanel. Only a FlexPanel has the -reverse forms.&#10;gap-* also works on a Grid. gap-x-* and gap-y-* set one axis, which a StackPanel only has along its direction.&#10;A negative -space-x-* or -space-y-* makes the children overlap.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="flex-row" AxamlStyle="Orientation: Horizontal" />
             <docs:UtilityReferenceRow ClassName="flex-col" AxamlStyle="Orientation: Vertical" />
@@ -23,149 +23,116 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Direction and gap on panels"
-            Summary="From top to bottom: a horizontal StackPanel with gap-2, a vertical one with gap-4, a WrapPanel with separate horizontal and vertical gaps and a two-column Grid with gap-2.">
+            Heading="Row"
+            Summary="flex-row places the children next to each other. A StackPanel, WrapPanel or FlexPanel can carry it.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="20">
-                <docs:DocsCaptioned
-                    Caption="flex-row gap-2">
-                    <StackPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-row gap-2 *:w-14 *:h-10 *:rounded-md *:bg-sky-600 *:p-2">
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="4" />
-                        </Border>
-                    </StackPanel>
-                </docs:DocsCaptioned>
-                <docs:DocsCaptioned
-                    Caption="flex-col gap-4">
-                    <StackPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="flex-col gap-4 *:w-14 *:h-10 *:rounded-md *:bg-sky-600 *:p-2">
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="4" />
-                        </Border>
-                    </StackPanel>
-                </docs:DocsCaptioned>
-                <docs:DocsCaptioned
-                    Caption="gap-x-2 gap-y-4">
-                    <WrapPanel
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-48 gap-x-2 gap-y-4 *:w-14 *:h-10 *:rounded-md *:bg-sky-600 *:p-2">
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="4" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="5" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="6" />
-                        </Border>
-                    </WrapPanel>
-                </docs:DocsCaptioned>
-                <docs:DocsCaptioned
-                    Caption="gap-2">
-                    <Grid
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-40 grid-cols-2 grid-rows-[auto_auto] gap-2 *:h-10 *:rounded-md *:bg-sky-600 *:p-2">
-                        <Border
-                            docs:DocsCode.Show="True">
-                            <TextBlock
-                                Text="1" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="col-2">
-                            <TextBlock
-                                Text="2" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="row-2">
-                            <TextBlock
-                                Text="3" />
-                        </Border>
-                        <Border
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="row-2 col-2">
-                            <TextBlock
-                                Text="4" />
-                        </Border>
-                    </Grid>
-                </docs:DocsCaptioned>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-row gap-4">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="03" />
+                </FlexPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Row reversed"
+            Summary="flex-row-reverse starts at the other end. It needs a FlexPanel.">
+            <docs:DocsExample>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-row-reverse gap-4">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="03" />
+                </FlexPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Column"
+            Summary="flex-col places the children below each other.">
+            <docs:DocsExample>
+                <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-col gap-4 mx-auto w-72">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-500" Text="03" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Overlapping children"
-            Summary="-space-x-3 moves every child 12px over the one before it.">
+            Heading="Column reversed"
+            Summary="flex-col-reverse starts at the lower end. It needs a FlexPanel.">
             <docs:DocsExample>
-                <docs:DocsCaptioned
-                    Caption="flex-row -space-x-3">
-                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-row -space-x-3">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 rounded-full border-2 border-white bg-sky-500" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 rounded-full border-2 border-white bg-emerald-500" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 rounded-full border-2 border-white bg-amber-500" />
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 rounded-full border-2 border-white bg-rose-500" />
-                    </StackPanel>
-                </docs:DocsCaptioned>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-col-reverse gap-4 mx-auto w-72">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="03" />
+                </FlexPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the gap"
+            Summary="gap-&lt;number&gt; sets the space between rows and columns.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-2 grid-rows-2 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-14 rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-14 rounded-lg bg-violet-500" Text="04" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing row and column gaps independently"
+            Summary="gap-x-&lt;number&gt; and gap-y-&lt;number&gt; set the space between columns and between rows.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 grid-rows-2 gap-x-8 gap-y-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-14 rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-14 rounded-lg bg-sky-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-14 rounded-lg bg-sky-500" Text="06" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Overlapping children"
+            Summary="A negative -space-x-&lt;number&gt; moves every child over the one before it.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Orientation"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="-space-x-3">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="01" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="02" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="03" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="04" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="05" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

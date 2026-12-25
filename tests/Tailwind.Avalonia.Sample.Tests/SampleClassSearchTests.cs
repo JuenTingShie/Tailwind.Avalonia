@@ -37,6 +37,26 @@ public class SampleClassSearchTests
     public void Other_Text_Finds_Nothing(string query) => Assert.Empty(SampleClassIndex.Find(query));
 
     [Theory]
+    [InlineData("Foreground", "Colors")]
+    [InlineData("text color", "Colors")]
+    [InlineData("font bold", "Font weight")]
+    [InlineData("button", "Pseudo-class variants")]
+    [InlineData("rounded corners", "Card")]
+    public void Words_Find_Pages_About_Them(string query, string title)
+    {
+        var pages = SampleClassIndex.FindWords(query);
+
+        Assert.Contains(title, SampleCatalog.Pages.Where(page => pages.Contains(page.TypeName)).Select(page => page.Title));
+        Assert.True(pages.Count < SampleCatalog.Pages.Count / 2, $"{pages.Count} pages");
+    }
+
+    [Theory]
+    [InlineData("nonsense")]
+    [InlineData("button nonsense")]
+    [InlineData(":")]
+    public void Unknown_Words_Find_Nothing(string query) => Assert.Empty(SampleClassIndex.FindWords(query));
+
+    [Theory]
     [InlineData("px-<n> / py-<n>", "py-<n>")]
     [InlineData("items-start / end / center", "items-center")]
     [InlineData("overflow-x-auto / -scroll", "overflow-x-scroll")]

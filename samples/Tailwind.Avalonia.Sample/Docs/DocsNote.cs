@@ -6,7 +6,7 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// <summary>
 /// Callout box used for support notes. Tone comes from a style class:
 /// no class for neutral, <c>supported</c> for the implemented-here banner,
-/// <c>gap</c> for Tailwind rows this parser does not cover yet.
+/// <c>gap</c> for Tailwind classes that do not work here.
 /// </summary>
 public class DocsNote : ContentControl
 {
@@ -26,7 +26,7 @@ public class DocsNote : ContentControl
     }
 
     /// <summary>
-    /// Single paragraph shown under the title; hidden when empty. Richer
+    /// Text shown under the title, one paragraph per line; hidden when empty. Richer
     /// callouts put their markup in <see cref="ContentControl.Content"/> instead.
     /// </summary>
     public string? Body
