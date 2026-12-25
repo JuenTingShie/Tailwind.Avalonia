@@ -207,6 +207,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("absolute", _) => "placed by top, right, bottom and left in a Panel or Grid",
             ("sticky", _) => "stays in sight in a ScrollViewer, at the distance of top, right, bottom and left",
             ("static", _) => "takes back absolute, sticky and the offsets of an earlier class",
+            ("backface", "hidden") => "not shown when a 3D rotation turns its back to the viewer",
+            ("backface", "visible") => "takes back backface-hidden",
             ("tab", _) => $"a tab is as wide as {value} spaces",
             ("break", "all") => "a line can end after every letter",
             ("break", "keep") => "no line ends between Chinese, Japanese or Korean letters",

@@ -2648,6 +2648,8 @@
 ["backdrop-blur-sm", "BackdropEffect=blur(25.98)"],
 ["backdrop-blur-xl", "BackdropEffect=blur(81.41)"],
 ["backdrop-blur-xs", "BackdropEffect=blur(12.12)"],
+["backface-hidden", "not shown when a 3D rotation turns its back to the viewer"],
+["backface-visible", "takes back backface-hidden"],
 ["basis-0", "Flex.Basis=0"],
 ["basis-0.5", "Flex.Basis=2"],
 ["basis-1", "Flex.Basis=4"],
