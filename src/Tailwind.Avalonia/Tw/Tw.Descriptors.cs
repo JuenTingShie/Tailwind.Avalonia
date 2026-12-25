@@ -60,6 +60,9 @@ public partial class Tw
         Fill,
         Stroke,
         PlaceholderForeground,
+        Accent,
+        ScrollBarThumb,
+        ScrollBarTrack,
     }
 
     private enum SizingTarget
@@ -146,6 +149,9 @@ public partial class Tw
             new("decoration-", BrushTarget.DecorationBrush),
             new("fill-", BrushTarget.Fill),
             new("stroke-", BrushTarget.Stroke),
+            new("accent-", BrushTarget.Accent),
+            new("scrollbar-thumb-", BrushTarget.ScrollBarThumb),
+            new("scrollbar-track-", BrushTarget.ScrollBarTrack),
         ];
     }
 

@@ -7,8 +7,10 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - `absolute` in a Panel or Grid, with `top-*`, `right-*`, `bottom-*`, `left-*` and `inset-*`. `static` undoes it.
+- `accent-*`: the color of a CheckBox, RadioButton, ToggleSwitch, Slider and ProgressBar in FluentTheme and Fluent2Theme, also when a parent has the class.
 - `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
 - `indent-*` and `-indent-*`: start the first line of a text further in or out.
+- `scrollbar-thumb-*` and `scrollbar-track-*`: the colors of scroll bars in FluentTheme and Fluent2Theme.
 - `tab-*`: the width of a tab.
 - `whitespace-pre-line`: shows several spaces as one and keeps the line breaks. `Text` stays as it is.
 

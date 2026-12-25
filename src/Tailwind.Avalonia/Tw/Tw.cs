@@ -23,6 +23,7 @@ public partial class Tw : AvaloniaObject
         Visual.FlowDirectionProperty.Changed.AddClassHandler<Visual>(HandleFlowDirectionChanged);
         RegisterTextCaseHandlers();
         RegisterTextFlowHandlers();
+        RegisterThemeColorHandlers();
         RegisterFontWidthHandlers();
         RegisterScrollSpacingHandlers();
     }

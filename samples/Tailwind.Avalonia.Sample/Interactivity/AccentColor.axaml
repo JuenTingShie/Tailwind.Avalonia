@@ -1,0 +1,117 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.AccentColor">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Accent color"
+        Intro="Utilities for the color of controls that the theme draws. They set the resources that FluentTheme and Fluent2Theme look up for it."
+        Supported="The classes work on a CheckBox, RadioButton, ToggleSwitch, Slider and ProgressBar, and on everything around them.&#10;They need FluentTheme or Fluent2Theme. Another theme that uses other resources ignores them.&#10;The check mark turns black or white, whichever is easier to see. The color is the same when the pointer is over the control.&#10;A resource that you set on the control yourself wins.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="accent-&lt;color&gt;" AxamlStyle="color of the check box, radio button, switch, slider or progress bar" />
+            <docs:UtilityReferenceRow ClassName="accent-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="the color with an opacity" />
+            <docs:UtilityReferenceRow ClassName="accent-[#50d71e]" AxamlStyle="a color of your own" />
+            <docs:UtilityReferenceRow ClassName="accent-current" AxamlStyle="color=text color" />
+            <docs:UtilityReferenceRow ClassName="accent-inherit" AxamlStyle="color=same color as parent" />
+            <docs:UtilityReferenceRow ClassName="accent-auto" AxamlStyle="color of the theme" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="accent-&lt;color&gt; changes the color of a check box.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="no class">
+                        <CheckBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="IsChecked"
+                            IsChecked="True"
+                            Content="Remember me" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="accent-pink-500">
+                        <CheckBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="IsChecked"
+                            IsChecked="True"
+                            tw:Tw.Class="accent-pink-500"
+                            Content="Remember me" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Coloring a group"
+            Summary="On a panel the class colors every control in it.">
+            <docs:DocsExample>
+                <StackPanel docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-56 gap-4 accent-emerald-600">
+                    <RadioButton docs:DocsCode.Show="True" docs:DocsCode.Attributes="IsChecked,Content" IsChecked="True" Content="By ferry" />
+                    <ToggleSwitch docs:DocsCode.Show="True" docs:DocsCode.Attributes="IsChecked" IsChecked="True" />
+                    <Slider docs:DocsCode.Show="True" docs:DocsCode.Attributes="Value,Maximum" Value="60" Maximum="100" />
+                    <ProgressBar docs:DocsCode.Show="True" docs:DocsCode.Attributes="Value" Value="60" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A number after the slash is the opacity of the color.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="accent-purple-500/25">
+                        <CheckBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="IsChecked"
+                            IsChecked="True"
+                            tw:Tw.Class="accent-purple-500/25"
+                            Content="Remember me" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="accent-purple-500/75">
+                        <CheckBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="IsChecked"
+                            IsChecked="True"
+                            tw:Tw.Class="accent-purple-500/75"
+                            Content="Remember me" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="accent-[&lt;color&gt;] takes any color.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="accent-[#50d71e]">
+                        <CheckBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="IsChecked"
+                            IsChecked="True"
+                            tw:Tw.Class="accent-[#50d71e]"
+                            Content="Remember me" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on hover"
+            Summary="With hover: in front the color only applies while the pointer is over the control.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="hover:accent-pink-500">
+                        <CheckBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="IsChecked"
+                            IsChecked="True"
+                            tw:Tw.Class="accent-black hover:accent-pink-500 dark:accent-white dark:hover:accent-pink-500"
+                            Content="Remember me" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

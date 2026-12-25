@@ -802,6 +802,18 @@ public partial class Tw
                     values["Stroke"] = brushUtility.Color;
                     break;
 
+                case BrushTarget.Accent:
+                    values[AccentBrushName] = brushUtility.Color;
+                    break;
+
+                case BrushTarget.ScrollBarThumb:
+                    values[ScrollBarThumbBrushName] = brushUtility.Color;
+                    break;
+
+                case BrushTarget.ScrollBarTrack:
+                    values[ScrollBarTrackBrushName] = brushUtility.Color;
+                    break;
+
                 case BrushTarget.DecorationBrush:
                     decorationColor = brushUtility.Color;
                     break;
@@ -828,6 +840,8 @@ public partial class Tw
             borderWidth = default;
             hasBorderWidth = true;
         }
+
+        CompleteThemeColors(values);
 
         foreach (var (propertyName, color) in values.Where(static entry => entry.Value is ColorUtility).ToArray())
         {
