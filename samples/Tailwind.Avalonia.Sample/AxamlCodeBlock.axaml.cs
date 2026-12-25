@@ -15,9 +15,6 @@ namespace Tailwind.Avalonia.Sample;
 /// </summary>
 public partial class AxamlCodeBlock : UserControl
 {
-    public static readonly StyledProperty<string?> CodeProperty =
-        AvaloniaProperty.Register<AxamlCodeBlock, string?>(nameof(Code));
-
     private string _formattedCode = string.Empty;
 
     static AxamlCodeBlock()
@@ -32,11 +29,8 @@ public partial class AxamlCodeBlock : UserControl
     }
 
     [Content]
-    public string? Code
-    {
-        get => GetValue(CodeProperty);
-        set => SetValue(CodeProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Code { get; set; }
 
     private void ApplyCode()
     {
