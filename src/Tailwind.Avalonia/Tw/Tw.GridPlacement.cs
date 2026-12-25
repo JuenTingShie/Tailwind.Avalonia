@@ -17,6 +17,11 @@ public partial class Tw
         Auto,
         Line,
         Span,
+
+        /// <summary>
+        /// The first or last line of the grid, for an element that spans all tracks.
+        /// </summary>
+        Outer,
     }
 
     /// <summary>
@@ -63,21 +68,31 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Adds the track and span that Avalonia needs. <paramref name="countTracks"/> is only called for a line that is
-        /// counted from the end.
+        /// Adds the track and span that Avalonia needs. <paramref name="countTracks"/> gets the property that depends on the
+        /// number of tracks, and is only called for a line that is counted from the end and for a span of all tracks.
         /// </summary>
-        public void AddValues(string trackProperty, string spanProperty, Func<int> countTracks, Dictionary<string, object> values)
+        public void AddValues(string trackProperty, string spanProperty, Func<string, int> countTracks, Dictionary<string, object> values)
         {
             var start = _start ?? _both?.Start ?? _inheritedStart;
             var end = _end ?? _both?.End ?? _inheritedEnd;
 
-            if (start is null && end is null)
+            if (end is null && start is null or { Kind: GridLineKind.Auto })
             {
                 return;
             }
 
             var first = start ?? GridLine.Auto;
             var last = end ?? GridLine.Auto;
+
+            // This leaves the track alone, which can be one that the application chose.
+            if (first.Kind == GridLineKind.Outer && last.Kind == GridLineKind.Outer)
+            {
+                values[spanProperty] = countTracks(spanProperty);
+                return;
+            }
+
+            first = first.Kind == GridLineKind.Outer ? new GridLine(GridLineKind.Line, 1) : first;
+            last = last.Kind == GridLineKind.Outer ? new GridLine(GridLineKind.Line, -1) : last;
 
             // As in CSS, the start decides when both ends are a span.
             var span = first.Kind == GridLineKind.Span ? first.Number : last.Kind == GridLineKind.Span ? last.Number : 1;
@@ -106,7 +121,7 @@ public partial class Tw
             }
 
             // Three tracks have four lines, and line -1 is the last of them.
-            int Locate(GridLine line) => line.Number > 0 ? line.Number : countTracks() + 2 + line.Number;
+            int Locate(GridLine line) => line.Number > 0 ? line.Number : countTracks(trackProperty) + 2 + line.Number;
         }
     }
 
@@ -129,9 +144,8 @@ public partial class Tw
         {
             value = value["span-".Length..];
 
-            // Grid cuts a span off at its last track.
             var span = value == "full"
-                ? new GridLine(GridLineKind.Span, MaxGridTracks)
+                ? new GridLine(GridLineKind.Outer)
                 : TryParseTrackNumber(TryUnwrapArbitrary(value, out var number) ? number : value, out var count)
                     ? new GridLine(GridLineKind.Span, count)
                     : GridLine.Auto;
@@ -147,8 +161,7 @@ public partial class Tw
 
         if (value.StartsWith("start-", StringComparison.Ordinal))
         {
-            // Grid does not place children by itself, so there is no automatic start.
-            if (!TryParseGridLine(value["start-".Length..], isNegated, out var start) || start.Kind == GridLineKind.Auto)
+            if (!TryParseGridLine(value["start-".Length..], isNegated, out var start))
             {
                 return false;
             }
@@ -173,8 +186,7 @@ public partial class Tw
 
         if (ends.Length > 2 ||
             (ends.Length == 2 && (isNegated || !TryParseCssGridLine(ends[1], out second))) ||
-            !(ends.Length == 2 ? TryParseCssGridLine(ends[0], out var first) : TryParseGridLine(value, isNegated, out first)) ||
-            (first.Kind == GridLineKind.Auto && second.Kind == GridLineKind.Auto))
+            !(ends.Length == 2 ? TryParseCssGridLine(ends[0], out var first) : TryParseGridLine(value, isNegated, out first)))
         {
             return false;
         }
@@ -248,6 +260,6 @@ public partial class Tw
 
     // A grid without definitions has one track.
     private static int TrackCountAround(Layoutable element, bool isHorizontal) => element.GetVisualParent() is Grid grid
-        ? Math.Max(1, isHorizontal ? grid.ColumnDefinitions.Count : grid.RowDefinitions.Count)
+        ? Math.Max(1, CountOwnTracks(grid, isHorizontal))
         : 1;
 }

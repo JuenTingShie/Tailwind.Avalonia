@@ -84,7 +84,7 @@ public partial class Tw
         {
             property = null;
 
-            if (IsGridTracks(propertyName))
+            if (IsGridLayout(propertyName))
             {
                 return false;
             }
@@ -114,9 +114,9 @@ public partial class Tw
                 return true;
             }
 
-            if (IsGridTracks(propertyName))
+            if (IsGridLayout(propertyName))
             {
-                return SetGridTracks(propertyName, raw, isSame, hasCurrent ? current.Value : null);
+                return SetGridLayout(propertyName, raw, isSame, hasCurrent ? current.Value : null);
             }
 
             if (!TryFindProperty(propertyName, raw, out var property))
@@ -167,9 +167,9 @@ public partial class Tw
                 return;
             }
 
-            if (IsGridTracks(propertyName))
+            if (IsGridLayout(propertyName))
             {
-                RestoreGridTracks(propertyName, current.Value);
+                RestoreGridLayout(propertyName, current.Value);
             }
             else if (current.Handle is { } handle)
             {
@@ -243,10 +243,10 @@ public partial class Tw
 
         // Tracks are not an Avalonia property. The grid's own definitions are set aside and put back afterwards. The
         // collection itself stays, because Grid only notices changes inside it and not that it was swapped back.
-        private bool SetGridTracks(string propertyName, object raw, bool isSame, object? original)
+        private bool SetGridLayout(string propertyName, object raw, bool isSame, object? original)
         {
             // Non-Grid elements ignore the token silently, consistent with other layout-only utilities.
-            if (element is not Grid grid || raw is not GridTrackList list)
+            if (element is not Grid grid)
             {
                 return false;
             }
@@ -256,26 +256,42 @@ public partial class Tw
                 return true;
             }
 
+            // GridPlacer reads the others.
+            if (propertyName is not (GridColumnDefinitions or GridRowDefinitions))
+            {
+                _applied[propertyName] = new AppliedValue(raw, raw, false, null);
+                return true;
+            }
+
+            var tracks = ((GridTrackList)raw).Tracks;
+            grid.GetValue(GridPlacerProperty)?.RemoveAddedTracks();
+
             if (propertyName == GridColumnDefinitions)
             {
                 original ??= grid.ColumnDefinitions.ToArray();
                 InvalidateCells(grid);
-                Replace(grid.ColumnDefinitions, list.Tracks.Select(static track => new ColumnDefinition(track.Size) { MinWidth = track.Min, MaxWidth = track.Max }));
+                Replace(grid.ColumnDefinitions, tracks.Select(ColumnOf));
             }
             else
             {
                 original ??= grid.RowDefinitions.ToArray();
                 InvalidateCells(grid);
-                Replace(grid.RowDefinitions, list.Tracks.Select(static track => new RowDefinition(track.Size) { MinHeight = track.Min, MaxHeight = track.Max }));
+                Replace(grid.RowDefinitions, tracks.Select(RowOf));
             }
 
             _applied[propertyName] = new AppliedValue(raw, original, false, null);
             return true;
         }
 
-        private void RestoreGridTracks(string propertyName, object? original)
+        private void RestoreGridLayout(string propertyName, object? original)
         {
+            if (propertyName is not (GridColumnDefinitions or GridRowDefinitions))
+            {
+                return;
+            }
+
             var grid = (Grid)element;
+            grid.GetValue(GridPlacerProperty)?.RemoveAddedTracks();
             InvalidateCells(grid);
 
             if (propertyName == GridColumnDefinitions)
@@ -286,16 +302,6 @@ public partial class Tw
             {
                 Replace(grid.RowDefinitions, (RowDefinition[])original!);
             }
-        }
-
-        // A grid remembers whether each cell is in a fixed, an auto or a star track, and does not notice when other
-        // definitions replace the ones it has. It does when the unit of a definition changes.
-        private static void InvalidateCells(Grid grid)
-        {
-            var column = new ColumnDefinition();
-            grid.ColumnDefinitions.Add(column);
-            column.Width = GridLength.Auto;
-            grid.ColumnDefinitions.Remove(column);
         }
 
         private static void Replace<T>(DefinitionList<T> definitions, IEnumerable<T> replacement)

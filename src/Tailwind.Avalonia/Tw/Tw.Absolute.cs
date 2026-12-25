@@ -93,9 +93,9 @@ public partial class Tw
         double? OffsetOf(string name) => values.GetValueOrDefault(name) is double offset && double.IsFinite(offset) ? offset : null;
 
         // Without a cell of its own, an absolute element in CSS belongs to the grid and not to the first cell.
-        void UseWholeGrid(string trackName, string spanName, AvaloniaProperty track)
+        void UseWholeGrid(string trackName, string spanName, AttachedProperty<int> track)
         {
-            var hasOwnTrack = element.IsSet(track) && element.GetValue(ElementStateProperty)?.HasApplied(trackName) != true;
+            var hasOwnTrack = HasOwnTrack(element, track) && element.GetValue(ElementStateProperty)?.HasApplied(trackName) != true;
 
             if (!hasOwnTrack && !values.ContainsKey(trackName))
             {

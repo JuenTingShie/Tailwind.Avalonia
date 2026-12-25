@@ -205,7 +205,7 @@ public partial class Tw
         // As in CSS, the top and bottom of a margin or padding are a part of the width too.
         var isHorizontal = propertyName is
             not ("Height" or "MinHeight" or "MaxHeight" or "Canvas.Top" or "Canvas.Bottom" or TranslateYName
-                or GridRow or GridRowDefinitions);
+                or GridRow or GridRowSpan or GridRowDefinitions or GridAutoRows);
         var basis = element is not Layoutable layoutable
             ? double.NaN
             : length.Basis switch

@@ -167,6 +167,12 @@ public partial class Tw
         public bool HasApplied(string propertyName) => _values.Contains(propertyName);
 
         /// <summary>
+        /// Whether col-span-full (Grid.ColumnSpan) or row-span-full (Grid.RowSpan) applies. No other class for a span
+        /// depends on the grid.
+        /// </summary>
+        public bool SpansAllTracks(string propertyName) => _relativeSizes.ContainsKey(propertyName);
+
+        /// <summary>
         /// Brings the element up to date. Writing a value can itself change a state (disabled:hidden moves focus), so
         /// updates requested meanwhile run afterwards instead of inside each other.
         /// </summary>
@@ -528,6 +534,8 @@ public partial class Tw
             SyncOutline(element, resolved.Outline);
             SyncDivide(element, resolved.Divider);
             SyncItemsAlignment(element, resolved.ItemsAlignment);
+            SyncGridPlacer(element, _values);
+            element.SetValue(IsAbsoluteProperty, resolved.IsAbsolute);
             SyncFontSmoothing(element, resolved.FontSmoothing);
             SyncScrollSnap(element);
             element.SetValue(PerspectiveProperty, resolved.Perspective);
