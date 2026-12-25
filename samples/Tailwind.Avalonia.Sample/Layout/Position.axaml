@@ -7,9 +7,11 @@
     <docs:DocsPage
         Section="Layout"
         Title="Position"
-        Intro="Utilities for placing an element at an offset from its container&#x27;s edges. They map to the attached properties of Avalonia&#x27;s Canvas."
-        Supported="The element must be a direct child of a Canvas, which takes the place of absolute and relative.&#10;left-4 is 16px from the left. left-1/2 and left-[10%] are a part of the Canvas and follow its size. A minus in front gives a negative offset.&#10;inset-s-* and inset-e-* are the start and end side, which swap in a right-to-left layout.&#10;Two opposite sides do not stretch the element.">
+        Intro="Utilities for placing an element at an offset from its container&#x27;s edges. They map to the attached properties of Avalonia&#x27;s Canvas, or to the Margin and alignment in a Panel or Grid."
+        Supported="The element must be a direct child of a Canvas, or have the class absolute and be a direct child of a Panel or Grid. The parent does not need relative.&#10;In a Panel or Grid an absolute element still counts for the size of the parent, so one that does not fit makes the parent larger.&#10;left-4 is 16px from the left. left-1/2 and left-[10%] are a part of the parent and follow its size. A minus in front gives a negative offset.&#10;inset-s-* and inset-e-* are the start and end side, which swap in a right-to-left layout.&#10;Two opposite sides stretch the element in a Panel or Grid, but not in a Canvas.">
         <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="absolute" AxamlStyle="places the element in a Panel or Grid by its offsets" />
+            <docs:UtilityReferenceRow ClassName="static" AxamlStyle="takes back absolute and the offsets" />
             <docs:UtilityReferenceRow ClassName="top-&lt;n&gt; / right-&lt;n&gt; / bottom-&lt;n&gt; / left-&lt;n&gt;" AxamlStyle="Canvas.Top / Right / Bottom / Left = n * 4px" />
             <docs:UtilityReferenceRow ClassName="-top-&lt;n&gt;" AxamlStyle="negative offset" />
             <docs:UtilityReferenceRow ClassName="inset-&lt;n&gt;" AxamlStyle="all four Canvas sides" />
@@ -23,7 +25,7 @@
             <docs:UtilityReferenceRow ClassName="top-auto" AxamlStyle="Canvas.Top: not set (also the other sides and inset-)" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="absolute / relative / fixed / sticky" />
+            <docs:DocsGap Text="relative / fixed / sticky" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -101,6 +103,22 @@
                         </Canvas>
                     </docs:DocsHatch>
                 </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="In a Panel or Grid"
+            Summary="absolute places a child of a Panel or Grid at its offsets, on top of the other children. inset-0 makes it as large as the parent.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Panel docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="absolute inset-0 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="absolute right-2 bottom-2 size-12 rounded-lg bg-pink-500"
+                            Text="02" />
+                    </Panel>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
