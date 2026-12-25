@@ -2,7 +2,27 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 12.0.0-preview.4 — 2026-12-25
+
+When you upgrade from preview.3, check Breaking and Changed first: they list what can look or behave differently without a change to your classes. A class under Added or Fixed that was ignored before, such as `uppercase` or `items-center` on a StackPanel, now has an effect where your app already uses it.
+
+### Breaking
+
+- `em` in brackets is the font size of the element, as in CSS, and follows it when it changes. It was always 16px before, so such a class can give another size now.
+  - `text-5xl tracking-[-0.02em]` sets -0.96. It set -0.32 before.
+  - Without a font size on the element or around it, `1em` is 12px, the default of Avalonia. Use `rem` or `px` for a size that does not depend on the font: `p-[1rem]` is always 16.
+  - In `text-[1.5em]` it is the font size of the parent.
+  - In `min-[40em]:` and the other breakpoints and container queries it stays 16px, as in CSS.
+- The opacity after a color multiplies the alpha the color already has, as in Tailwind: `bg-transparent/50` stays transparent, and `bg-[#ff000080]/50` is a quarter opaque. It replaced the alpha before, so half-transparent colors with an opacity are more transparent now.
+
+### Changed
+
+- `gap-x-*`, `gap-y-*`, `space-x-*` and `space-y-*` on a StackPanel or WrapPanel follow its `Orientation`, also when that is written after the class or changes later. `gap-x-4` next to `Orientation="Horizontal"` could have no effect.
+- `tracking-wide`, `leading-[1.5]` and the other classes that are relative to the font size follow a `FontSize` that is written after the class, set on a parent or changed later. They kept the size from when the class was applied.
+- `shadow-*`, `ring-*`, `inset-shadow-*` and `inset-ring-*` show on a `Button`, `TextBox`, `ListBoxItem` and other controls that the theme draws with a `PART_ContentPresenter` or `PART_BorderElement`. They were ignored there, so a control that already has such a class now gets its shadow. The control no longer clips to its bounds then, unless `overflow-hidden` is there too.
+- A `bg-<color>` shows through the transparent parts of a gradient or background image on the same element, as in CSS. It was not drawn before, so an element with both can look different.
+- `font-sans` uses the Inter font that `WithInterFont()` adds to the application. It only looked for an installed Inter before, so text can change from a font such as Segoe UI to Inter.
+- `mask-size-*`, `mask-repeat-*` and `mask-position-*` also apply to gradient classes such as `mask-b-from-50%`.
 
 ### Added
 
@@ -18,21 +38,11 @@ All notable changes to this project are documented in this file.
 - `[&_Button]:` and `[&>Button]:` set a class on the matching elements inside or on the matching children.
 - `uppercase`, `lowercase`, `capitalize` and `normal-case`, on a TextBlock, a `Run` or an element around it. They change what is shown and leave `Text` as it is.
 
-### Changed
-
-- `shadow-*`, `ring-*`, `inset-shadow-*` and `inset-ring-*` show on a `Button`, `TextBox`, `ListBoxItem` and other controls that the theme draws with a `PART_ContentPresenter` or `PART_BorderElement`. They were ignored there, so a control that already has such a class now gets its shadow. The control no longer clips to its bounds then, unless `overflow-hidden` is there too.
-- A `bg-<color>` shows through the transparent parts of a gradient or background image on the same element, as in CSS. It was not drawn before, so an element with both can look different.
-- `mask-size-*`, `mask-repeat-*` and `mask-position-*` also apply to gradient classes such as `mask-b-from-50%`.
-- `em` in brackets is the font size of the element, as in CSS, and follows it when it changes: `text-5xl tracking-[-0.02em]` sets -0.96. In `text-[1.5em]` it is the font size of the parent. It was always 16px before, so such a class can give another size now. In `min-[40em]:` and the other breakpoints and container queries it stays 16px, as in CSS.
-- The opacity after a color multiplies the alpha the color already has, as in Tailwind: `bg-transparent/50` stays transparent, and `bg-[#ff000080]/50` is a quarter opaque. It replaced the alpha before.
-
 ### Fixed
 
 - Adding or removing children stays fast in a panel with a `*:`, `**:` or `has-*` class. Each one made the class look at all the others again, so 2000 children took one to two seconds.
 - An element with a `peer-*` class can be removed from its panel. It threw a `NullReferenceException`, also with `Children.Clear()`. The same happened with `first-of-type:`, `last-of-type:` and the other forms that end in `of-type` next to a `group-*` class.
 - An element with an `outline` no longer stays in memory after it is removed from its parent.
-- `gap-x-*`, `gap-y-*`, `space-x-*` and `space-y-*` on a StackPanel or WrapPanel follow its `Orientation`, also when that is written after the class or changes later. `gap-x-4` next to `Orientation="Horizontal"` could have no effect.
-- `tracking-wide`, `leading-[1.5]` and the other classes that are relative to the font size follow a `FontSize` that is written after the class, set on a parent or changed later. They kept the size from when the class was applied.
 - Underscores in an arbitrary color stand for spaces, as in Tailwind: `bg-[oklch(0.6_0.2_30)]`, `text-[rgb(255_0_0/50%)]`. Such a class was ignored.
 - `translate-[-10px]`, `translate-x-[-10px]`, `translate-y-[-10px]` and `translate-z-[-10px]` move the element. They were ignored.
 - `font-[/Assets/Fonts#Nunito]` and other relative addresses of a font are ignored with a warning. They threw an exception when the text was measured. Write the full `avares://` address.
