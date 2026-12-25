@@ -8,14 +8,13 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
 /// <summary>
-/// Variants on elements in a real window with FluentTheme: input, template parts, transitions and application styles.
+/// Variants on elements in a real window with a theme: input, template parts, transitions and application styles.
 /// </summary>
 public class TwVariantPlatformTests
 {
@@ -39,14 +38,12 @@ public class TwVariantPlatformTests
 
     private static void Show(Control content, Action<Window> test)
     {
-        if (!Application.Current!.Styles.OfType<FluentTheme>().Any())
-        {
-            Application.Current.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         var window = new Window { Width = 400, Height = 300, Content = content };
         window.Show();
         Dispatcher.UIThread.RunJobs();
+        HeadlessPlatformFixture.RemoveThemeFades(window);
 
         try
         {
@@ -452,7 +449,7 @@ public class TwVariantPlatformTests
         {
             var placeholder = control.GetVisualDescendants().OfType<TextBlock>().First(block => block.Text == Text && block.IsVisible);
             var themed = placeholder.Opacity;
-            Assert.True(themed < 1);
+            Assert.Equal(!HeadlessPlatformFixture.UsesFluent2, themed < 1);
 
             Tw.SetClass(control, "placeholder:text-rose-400");
             Assert.Equal(1, placeholder.Opacity);

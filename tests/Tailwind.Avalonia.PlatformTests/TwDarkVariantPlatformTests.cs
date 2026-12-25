@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaColors = Avalonia.Media.Colors;
@@ -35,10 +34,7 @@ public class TwDarkVariantPlatformTests
     {
         var app = Application.Current!;
 
-        if (!app.Styles.OfType<FluentTheme>().Any())
-        {
-            app.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         var before = app.RequestedThemeVariant;
         app.RequestedThemeVariant = ThemeVariant.Light;

@@ -5,14 +5,13 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
 /// <summary>
-/// Transitions on controls whose look is drawn by a part of the FluentTheme template, which is what the user sees.
+/// Transitions on controls whose look is drawn by a part of the theme template, which is what the user sees.
 /// </summary>
 public class TwTemplatePartTransitionTests
 {
@@ -57,15 +56,33 @@ public class TwTemplatePartTransitionTests
         Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
     }
 
-    private static void Show(Control control, string classes, Action<Control> test)
+    private static void WaitForBackground(Control part, Color color)
     {
-        if (!Application.Current!.Styles.OfType<FluentTheme>().Any())
+        var timer = Stopwatch.StartNew();
+
+        while (ColorOf(part, "Background") != color && timer.Elapsed < TimeSpan.FromSeconds(10))
         {
-            Application.Current.Styles.Add(new FluentTheme());
+            Thread.Sleep(10);
+
+            // The headless clock only goes on while something asks to be drawn.
+            part.InvalidateVisual();
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
         }
+    }
+
+    private static void Show(Control control, string classes, Action<Control> test, bool keepThemeFades = false)
+    {
+        HeadlessPlatformFixture.UseTheme();
 
         Tw.SetClass(control, classes);
         var window = LayoutWindow.Show(new StackPanel { Children = { control } });
+
+        if (!keepThemeFades)
+        {
+            HeadlessPlatformFixture.RemoveThemeFades(window);
+        }
 
         try
         {
@@ -126,22 +143,25 @@ public class TwTemplatePartTransitionTests
             };
 
             Set(button, Hover);
-            var timer = Stopwatch.StartNew();
-
-            while (ColorOf(part, "Background") != Named("emerald-400") && timer.Elapsed < TimeSpan.FromSeconds(10))
-            {
-                Thread.Sleep(10);
-
-                // The headless clock only goes on while something asks to be drawn.
-                part.InvalidateVisual();
-                Dispatcher.UIThread.RunJobs();
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                Dispatcher.UIThread.RunJobs();
-            }
-
+            WaitForBackground(part, Named("emerald-400"));
             Assert.Equal(Named("emerald-400"), ColorOf(part, "Background"));
             Assert.Contains(seen, color => color.G > Named("slate-600").G && color.G < Named("emerald-400").G);
         });
+    });
+
+    [Theory]
+    [InlineData(typeof(ToggleButton), ":checked", "checked")]
+    [InlineData(typeof(ToggleButton), Hover, "hover")]
+    [InlineData(typeof(RepeatButton), Hover, "hover")]
+    public void A_Fade_Of_The_Theme_Ends_On_The_Color_Of_The_Class(Type type, string state, string variant) => HeadlessPlatformFixture.Run(() =>
+    {
+        var control = (Control)Activator.CreateInstance(type)!;
+        Show(control, $"bg-slate-600 {variant}:bg-emerald-400", part =>
+        {
+            Set(control, state);
+            WaitForBackground(part, Named("emerald-400"));
+            Assert.Equal(Named("emerald-400"), ColorOf(part, "Background"));
+        }, keepThemeFades: true);
     });
 
     [Fact]
