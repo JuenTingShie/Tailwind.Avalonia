@@ -44,6 +44,11 @@ public partial class Tw
         Canvas,
 
         /// <summary>
+        /// What the ScrollViewer around the element shows of its content, for the offsets of sticky.
+        /// </summary>
+        ScrollPort,
+
+        /// <summary>
         /// The size of the element itself, in the direction of the property that is set.
         /// </summary>
         Element,
@@ -215,6 +220,7 @@ public partial class Tw
                 RelativeTo.ContainerWidth => SpaceInContainerOrViewport(layoutable, isHorizontal: true),
                 RelativeTo.ContainerHeight => SpaceInContainerOrViewport(layoutable, isHorizontal: false),
                 RelativeTo.Canvas => layoutable.GetVisualParent() is { } parent && (parent is Canvas || CanPlaceAbsolutely(parent)) ? Along(parent.Bounds.Size, isHorizontal) : double.NaN,
+                RelativeTo.ScrollPort => ScrollPortOf(layoutable) is { } port ? Along(port.Area.Size, isHorizontal) : double.NaN,
                 RelativeTo.Element => Along(layoutable.Bounds.Size, isHorizontal),
                 RelativeTo.ShorterSide => Math.Min(layoutable.Bounds.Width, layoutable.Bounds.Height),
                 RelativeTo.OtherSide => SideForAspectRatio(layoutable, !isHorizontal),
@@ -239,7 +245,7 @@ public partial class Tw
         // A transform is not part of the layout, so nothing rounds it. A line would be cut off if it lost a part of a
         // pixel. Tracks are rounded one by one.
         var pixels = basis * length.Factor;
-        return length.Basis is RelativeTo.Parent or RelativeTo.ViewportWidth or RelativeTo.ViewportHeight or RelativeTo.Canvas or
+        return length.Basis is RelativeTo.Parent or RelativeTo.ViewportWidth or RelativeTo.ViewportHeight or RelativeTo.Canvas or RelativeTo.ScrollPort or
             RelativeTo.ContainerWidth or RelativeTo.ContainerHeight
             ? RoundDown((Layoutable)element, pixels)
             : pixels;
