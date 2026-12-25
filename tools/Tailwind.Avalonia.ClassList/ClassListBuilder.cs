@@ -196,6 +196,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("lowercase", _) => "all letters shown in lower case",
             ("capitalize", _) => "first letter of every word shown in upper case",
             ("normal", "case") => "shown as it was written",
+            ("break", "all") => "a line can end after every letter",
+            ("break", "keep") => "no line ends between Chinese, Japanese or Korean letters",
             ("container", _) => "Width=100% of parent; MaxWidth=largest breakpoint that fits in the window",
             ("self", "auto") => "takes back the VerticalAlignment of an earlier class",
             ("justify-self", "auto") => "takes back the HorizontalAlignment of an earlier class",

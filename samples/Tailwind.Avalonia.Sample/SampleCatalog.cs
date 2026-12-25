@@ -38,6 +38,7 @@ internal static class SampleCatalog
         Page<Typography.TextTransform>("Typography", "Text transform"),
         Page<Typography.TextOverflow>("Typography", "Text overflow"),
         Page<Typography.WhiteSpace>("Typography", "White space"),
+        Page<Typography.WordBreak>("Typography", "Word break"),
         Page<Typography.OverflowWrap>("Typography", "Overflow wrap"),
         Page<Typography.LetterSpacingLineHeight>("Typography", "Tracking and leading"),
         Page<Typography.TextAlign>("Typography", "Text align"),

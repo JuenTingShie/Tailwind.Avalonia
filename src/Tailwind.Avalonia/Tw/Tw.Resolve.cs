@@ -729,6 +729,19 @@ public partial class Tw
                 continue;
             }
 
+            // In CSS this is wrap-normal as well. An element around the text only hands the word-break part down.
+            if (token == "break-normal" && element is Control)
+            {
+                values[WordBreakName] = WordBreak.Normal;
+                overflowWrap = element is TextBlock ? TextWrapping.WrapWithOverflow : overflowWrap;
+                continue;
+            }
+
+            if (token.StartsWith("whitespace-", StringComparison.Ordinal))
+            {
+                values.Remove(CollapsesSpacesName);
+            }
+
             if (TryParseOpacityUtility(token, out var opacityUtility))
             {
                 opacity = opacityUtility;
@@ -878,6 +891,11 @@ public partial class Tw
         if (overflowWrap is { } wrapping && values.GetValueOrDefault("TextWrapping") is not TextWrapping.NoWrap)
         {
             values["TextWrapping"] = wrapping;
+        }
+        else if (element is TextBlock && values.GetValueOrDefault(WordBreakName) is WordBreak.All or WordBreak.Keep)
+        {
+            // Text wraps in CSS unless a class says otherwise.
+            values.TryAdd("TextWrapping", TextWrapping.Wrap);
         }
 
         if (transitionState is { HasTransition: true } transition)

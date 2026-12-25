@@ -161,6 +161,11 @@ public partial class Tw
         // Avalonia never collapses spaces or newlines, so the pre classes only choose whether the text wraps.
         Add("whitespace-pre", "TextWrapping", TextWrapping.NoWrap);
         Add("whitespace-pre-wrap", "TextWrapping", TextWrapping.Wrap);
+        table["whitespace-pre-line"] =
+            [new KeywordAssignment("TextWrapping", TextWrapping.Wrap), new KeywordAssignment(CollapsesSpacesName, true)];
+
+        Add("break-all", WordBreakName, WordBreak.All);
+        Add("break-keep", WordBreakName, WordBreak.Keep);
 
         // vertical-align maps to Inline.BaselineAlignment, so it works on inlines such as Run and not on controls.
         // Avalonia draws Superscript at the top of the line, but Top and TextTop lower down, below where Baseline text of
@@ -525,6 +530,8 @@ public partial class Tw
             "ScrollViewer.HorizontalScrollBarVisibility" => ScrollViewer.HorizontalScrollBarVisibilityProperty,
             "ScrollViewer.VerticalScrollBarVisibility" => ScrollViewer.VerticalScrollBarVisibilityProperty,
             TextCaseName => TextCaseProperty,
+            CollapsesSpacesName when type.IsAssignableTo(typeof(TextBlock)) => CollapsesSpacesProperty,
+            WordBreakName when type.IsAssignableTo(typeof(Control)) => WordBreakProperty,
             FontWidthName when FindKeywordProperty(type, "FontStretch") is not null => FontWidthProperty,
             ScrollMarginName when type.IsAssignableTo(typeof(Control)) => ScrollMarginProperty,
             ScrollPaddingName when type.IsAssignableTo(typeof(ScrollViewer)) || type.IsAssignableTo(typeof(ItemsControl)) => ScrollPaddingProperty,
