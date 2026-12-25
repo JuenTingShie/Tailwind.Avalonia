@@ -203,6 +203,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("lowercase", _) => "all letters shown in lower case",
             ("capitalize", _) => "first letter of every word shown in upper case",
             ("normal", "case") => "shown as it was written",
+            ("absolute", _) => "placed by top, right, bottom and left in a Panel or Grid",
+            ("static", _) => "takes back absolute and the offsets of an earlier class",
             ("tab", _) => $"a tab is as wide as {value} spaces",
             ("break", "all") => "a line can end after every letter",
             ("break", "keep") => "no line ends between Chinese, Japanese or Korean letters",
