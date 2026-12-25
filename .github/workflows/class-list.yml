@@ -28,7 +28,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6.0.0
         with:
-          dotnet-version: 10.0.202
+          global-json-file: global.json
 
       - name: Check that the class list is up to date
         run: dotnet run --project tools/Tailwind.Avalonia.ClassList -c Release -- --check
