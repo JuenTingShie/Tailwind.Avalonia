@@ -76,7 +76,7 @@ export function openPage(main: HTMLElement) {
         resized.observe(stage)
     }
 
-    if (!started) {
+    if (!started && main.querySelector('.stage')) {
         started = true
         start().catch(error => {
             console.error(error)

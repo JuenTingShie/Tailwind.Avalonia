@@ -12,9 +12,11 @@ import Navigation from '../components/Navigation.astro'
 interface Props {
     title: string
     description: string | null
+    /** Whether the page takes the whole window below the header, without the menu beside it and the footer. */
+    fill?: boolean
 }
 
-const { title, description } = Astro.props
+const { title, description, fill = false } = Astro.props
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 ---
 
@@ -35,16 +37,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
         <ClientRouter />
         <slot name="head" />
     </head>
-    <body class="bg-white font-sans text-gray-700 antialiased dark:bg-gray-950 dark:text-gray-400">
+    <body data-fill={fill || undefined} class="bg-white font-sans text-gray-700 antialiased dark:bg-gray-950 dark:text-gray-400">
         <Navigation />
-        <div class="pt-(--header) wide:grid wide:min-h-dvh wide:grid-cols-[18rem_2.5rem_minmax(0,67rem)_2.5rem]">
-            <div class="hatched max-wide:hidden wide:col-start-2"></div>
-            <div class="flex min-w-0 flex-col">
-                <div class="grow"><slot /></div>
-                <Footer />
-            </div>
-            <div class="hatched max-wide:hidden"></div>
-        </div>
+        {
+            fill ? (
+                <div class="h-dvh pt-(--header)"><slot /></div>
+            ) : (
+                <div class="pt-(--header) wide:grid wide:min-h-dvh wide:grid-cols-[18rem_2.5rem_minmax(0,67rem)_2.5rem]">
+                    <div class="hatched max-wide:hidden wide:col-start-2"></div>
+                    <div class="flex min-w-0 flex-col">
+                        <div class="grow"><slot /></div>
+                        <Footer />
+                    </div>
+                    <div class="hatched max-wide:hidden"></div>
+                </div>
+            )
+        }
         <script>
             import '../scripts/site'
         </script>
