@@ -34,7 +34,12 @@ internal static partial class Program
         AppBuilder.Configure<ExamplesApp>()
             .WithInterFont()
             .WithSampleSerifFont()
-            .SetupBrowserAppAsync();
+            .SetupBrowserAppAsync(new BrowserPlatformOptions
+            {
+                // The default path, with a version so that the browser does not take the file of an earlier one out of its cache.
+                FrameworkAssetPathResolver = static file =>
+                    $"../_content/Avalonia.Browser/{file}?v={typeof(AvaloniaView).Assembly.GetName().Version}",
+            });
 
     [JSExport]
     internal static void CreateView(int view, JSObject host) => Views[view] = new AvaloniaView(host);
