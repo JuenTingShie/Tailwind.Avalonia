@@ -8,17 +8,16 @@
         Section="Sizing"
         Title="Width"
         Intro="Utilities for controlling an element's width, minimum width, and maximum width. The numeric spacing scale, the named container scale and bracket arbitrary values map onto Avalonia's Width, MinWidth, and MaxWidth."
-        Supported="w-&lt;number&gt;, min-w-&lt;number&gt;, and max-w-&lt;number&gt; map the numeric spacing scale onto Width, MinWidth, and MaxWidth, as do bracket arbitrary values like w-[100px], min-w-[12.5rem], and max-w-[5em]. The container scale names fixed widths from 3xs (256px) to 7xl (1280px), as in w-md, min-w-xs and max-w-2xl. Fractions and percentages (w-1/2, w-[50%]) are part of the space the parent offers, viewport sizes (w-screen, w-dvw, w-[25vw]) of the window; both are kept up to date. dvw, lvw and svw are the same in Avalonia. container fills the parent up to the largest breakpoint that fits in the window. As in Tailwind v4, &lt;number&gt; is any multiple of 0.25 on the 4px spacing scale, so values like 13 or 17 work too."
+        Supported="A number is a step of 4px: w-24 is 96px. Names go from w-3xs (256px) to w-7xl (1280px), and brackets take an exact size.&#10;w-1/2 and w-[50%] are a part of the space in the parent, w-screen and w-[25vw] of the window. Both follow when it changes.&#10;container fills the parent up to the largest breakpoint that fits in the window."
         CollapsedRowCount="4"
-        GapsTitle="Official rows outside the current parser surface"
         GapsBody="">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="w-&lt;number&gt;" AxamlStyle="&lt;Border Width=&quot;&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="w-[&lt;value&gt;]" AxamlStyle="&lt;Border Width=&quot;&lt;parsed value&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="min-w-&lt;number&gt;" AxamlStyle="&lt;Border MinWidth=&quot;&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="min-w-[&lt;value&gt;]" AxamlStyle="&lt;Border MinWidth=&quot;&lt;parsed value&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="max-w-&lt;number&gt;" AxamlStyle="&lt;Border MaxWidth=&quot;&lt;number&gt;&quot; /&gt;" />
-            <docs:UtilityReferenceRow ClassName="max-w-[&lt;value&gt;]" AxamlStyle="&lt;Border MaxWidth=&quot;&lt;parsed value&gt;&quot; /&gt;" />
+            <docs:UtilityReferenceRow ClassName="w-&lt;number&gt;" AxamlStyle="Width=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="w-[&lt;value&gt;]" AxamlStyle="Width=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-w-&lt;number&gt;" AxamlStyle="MinWidth=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-w-[&lt;value&gt;]" AxamlStyle="MinWidth=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-w-&lt;number&gt;" AxamlStyle="MaxWidth=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-w-[&lt;value&gt;]" AxamlStyle="MaxWidth=&quot;&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="w-md" AxamlStyle="Width: 448 (container sizes 3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="min-w-md" AxamlStyle="MinWidth: 448 (3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="max-w-md" AxamlStyle="MaxWidth: 448 (3xs to 7xl)" />
@@ -43,314 +42,328 @@
             Heading="Basic example"
             Summary="Use w-&lt;number&gt; utilities like w-24 and w-64 to set a fixed width from the shared spacing scale.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Height"
-                            tw:Tw.Class="bg-sky-500 w-24"
-                            CornerRadius="10"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="w-24" />
-                        </Border>
-                    </Border>
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Height"
-                            tw:Tw.Class="bg-violet-500 w-40"
-                            CornerRadius="10"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="w-40" />
-                        </Border>
-                    </Border>
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
-                            docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Height"
-                            tw:Tw.Class="bg-emerald-500 w-64"
-                            CornerRadius="10"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="w-64" />
-                        </Border>
-                    </Border>
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-72 h-8 rounded-lg bg-blue-500"
+                        Text="w-72"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-64 h-8 rounded-lg bg-blue-500"
+                        Text="w-64"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-56 h-8 rounded-lg bg-blue-500"
+                        Text="w-56"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-48 h-8 rounded-lg bg-blue-500"
+                        Text="w-48"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-40 h-8 rounded-lg bg-blue-500"
+                        Text="w-40"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-32 h-8 rounded-lg bg-blue-500"
+                        Text="w-32"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-24 h-8 rounded-lg bg-blue-500"
+                        Text="w-24"
+                        HorizontalAlignment="Left" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Using a fraction or percentage"
-            Summary="w-&lt;fraction&gt; and w-[&lt;n&gt;%] are part of the space the parent offers, here 320px, and follow it when it changes.">
+            Heading="Using a percentage"
+            Summary="w-&lt;fraction&gt; and w-[&lt;n&gt;%] are a part of the space the parent offers and follow it when it changes.">
             <docs:DocsExample>
-                <StackPanel
-                    HorizontalAlignment="Left"
-                    Spacing="14"
-                    Width="320">
-                    <Border
+                <StackPanel Spacing="16">
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-[48%] h-8 rounded-lg bg-violet-500"
+                            Text="w-[48%]"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-1/2 h-8 rounded-lg bg-violet-500"
+                            Text="w-1/2"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-[38%] h-8 rounded-lg bg-violet-500"
+                            Text="w-[38%]"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-3/5 h-8 rounded-lg bg-violet-500"
+                            Text="w-3/5"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-[31%] h-8 rounded-lg bg-violet-500"
+                            Text="w-[31%]"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-2/3 h-8 rounded-lg bg-violet-500"
+                            Text="w-2/3"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-[23%] h-8 rounded-lg bg-violet-500"
+                            Text="w-[23%]"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-3/4 h-8 rounded-lg bg-violet-500"
+                            Text="w-3/4"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-[18%] h-8 rounded-lg bg-violet-500"
+                            Text="w-[18%]"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-4/5 h-8 rounded-lg bg-violet-500"
+                            Text="w-4/5"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <docs:DocsTile
                         docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Height"
-                        tw:Tw.Class="bg-sky-500 w-1/2"
-                        CornerRadius="10"
-                        Height="56"
-                        HorizontalAlignment="Left">
-                        <docs:DocsChip OnColor="True" Text="w-1/2" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Height"
-                        tw:Tw.Class="bg-violet-500 w-2/3"
-                        CornerRadius="10"
-                        Height="56"
-                        HorizontalAlignment="Left">
-                        <docs:DocsChip OnColor="True" Text="w-2/3" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Height"
-                        tw:Tw.Class="bg-emerald-500 w-[90%]"
-                        CornerRadius="10"
-                        Height="56"
-                        HorizontalAlignment="Left">
-                        <docs:DocsChip OnColor="True" Text="w-[90%]" />
-                    </Border>
+                        tw:Tw.Class="w-full h-8 rounded-lg bg-violet-500"
+                        Text="w-full"
+                        HorizontalAlignment="Stretch" />
                 </StackPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Matching the viewport"
-            Summary="w-screen is as wide as the window. A part of it goes in brackets: the bar takes a quarter of the window, so resize it to see the bar follow.">
-            <docs:DocsExample>
-                <Border
-                    docs:DocsCode.Show="True"
-                    docs:DocsCode.Attributes="Height"
-                    tw:Tw.Class="bg-sky-500 w-[25vw]"
-                    CornerRadius="10"
-                    Height="56"
-                    HorizontalAlignment="Left">
-                    <docs:DocsChip OnColor="True" Text="w-[25vw]" />
-                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using the container scale"
-            Summary="The named sizes 3xs to 7xl set a width from 256px to 1280px. They also work with min-w-* and max-w-*: the last bar sets Width=&quot;440&quot; and max-w-3xs holds it to 256px.">
+            Summary="The named sizes run from w-3xs, 256px, to w-7xl, 1280px. They also work with min-w-* and max-w-*.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
+                <ScrollViewer tw:Tw.Class="overflow-x-auto">
+                    <StackPanel HorizontalAlignment="Center" Spacing="16">
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Height"
-                            tw:Tw.Class="bg-sky-500 w-3xs"
-                            CornerRadius="10"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="w-3xs" />
-                        </Border>
-                    </Border>
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
+                            tw:Tw.Class="w-xl h-8 rounded-lg bg-sky-500"
+                            Text="w-xl"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Height"
-                            tw:Tw.Class="bg-violet-500 w-2xs"
-                            CornerRadius="10"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="w-2xs" />
-                        </Border>
-                    </Border>
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
+                            tw:Tw.Class="w-lg h-8 rounded-lg bg-sky-500"
+                            Text="w-lg"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            tw:Tw.Class="bg-rose-500 max-w-3xs"
-                            CornerRadius="10"
-                            Width="440"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="max-w-3xs" />
-                        </Border>
-                    </Border>
+                            tw:Tw.Class="w-md h-8 rounded-lg bg-sky-500"
+                            Text="w-md"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-sm h-8 rounded-lg bg-sky-500"
+                            Text="w-sm"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-xs h-8 rounded-lg bg-sky-500"
+                            Text="w-xs"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-2xs h-8 rounded-lg bg-sky-500"
+                            Text="w-2xs"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-3xs h-8 rounded-lg bg-sky-500"
+                            Text="w-3xs"
+                            HorizontalAlignment="Left" />
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Matching the viewport"
+            Summary="w-screen is as wide as the window. A part of it goes in brackets: the bar takes a quarter of the window and follows its width.">
+            <docs:DocsExample>
+                <StackPanel>
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-[25vw] h-8 rounded-lg bg-indigo-500"
+                        Text="w-[25vw]"
+                        HorizontalAlignment="Left" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Setting a minimum width"
-            Summary="Use min-w-&lt;number&gt; when an element should never shrink below a spacing-scale width, even if a local Width value is smaller. Both bars below set Width=&quot;80&quot;.">
+            Summary="min-w-&lt;number&gt; keeps an element from getting narrower. Every bar sets Width=&quot;80&quot;, which is the striped part.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
+                <Panel HorizontalAlignment="Center">
+                    <docs:DocsHatch HorizontalAlignment="Left" Width="80" />
+                    <StackPanel Spacing="16" Margin="0,16">
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            tw:Tw.Class="bg-amber-500 min-w-24"
-                            CornerRadius="10"
-                            Width="80"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="min-w-24" />
-                        </Border>
-                    </Border>
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-80 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-80"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            tw:Tw.Class="bg-orange-500 min-w-40"
-                            CornerRadius="10"
-                            Width="80"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="min-w-40" />
-                        </Border>
-                    </Border>
-                </StackPanel>
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-64 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-64"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-48 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-48"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-40 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-40"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-32 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-32"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-24 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-24"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                    </StackPanel>
+                </Panel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Setting a maximum width"
-            Summary="Use max-w-&lt;number&gt; when content should cap out at a spacing-scale width, even if a local Width value is larger. Both bars below set Width=&quot;320&quot;.">
+            Summary="max-w-&lt;number&gt; keeps an element from getting wider. Every bar would fill the striped space without it.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="14">
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
+                <StackPanel Spacing="16">
+                    <docs:DocsHatch>
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            tw:Tw.Class="bg-rose-500 max-w-24"
-                            CornerRadius="10"
-                            Width="320"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="max-w-24" />
-                        </Border>
-                    </Border>
-                    <Border
-                        Classes="docs-inset"
-                        HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                        <Border
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-72 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-72"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            docs:DocsCode.Attributes="Width,Height"
-                            tw:Tw.Class="bg-pink-500 max-w-40"
-                            CornerRadius="10"
-                            Width="320"
-                            Height="56"
-                            HorizontalAlignment="Left">
-                            <docs:DocsChip OnColor="True" Text="max-w-40" />
-                        </Border>
-                    </Border>
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-64 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-64"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-56 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-56"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-48 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-48"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-40 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-40"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-32 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-32"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-24 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-24"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Using a custom value"
-            Summary="Bracket syntax like w-[100px] takes a direct arbitrary value.">
-            <StackPanel
-                Spacing="18">
-                <docs:DocsNote
-                    Title="How arbitrary sizes resolve">
-                    <StackPanel
-                        Spacing="8">
-                        <TextBlock
-                            Classes="docs-tableClass"
-                            Text="px · rem · em · % · unitless" />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Arbitrary sizing values are parser-only and emit no generated package keys." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="1rem is 16px, and 1em is the font size of the element. Unitless values are treated as px." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="Only bracket syntax is parsed; w-(&lt;custom-property&gt;) stays unsupported." />
-                        <TextBlock
-                            Classes="docs-noteBody"
-                            Text="A percentage is a part of the width the parent offers and follows it when it changes." />
-                    </StackPanel>
-                </docs:DocsNote>
-                <docs:DocsExample>
-                    <StackPanel
-                    Spacing="14">
-                        <Border
-                            Classes="docs-inset"
-                            HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                tw:Tw.Class="bg-sky-500 w-[100px] h-14"
-                                CornerRadius="10"
-                                HorizontalAlignment="Left">
-                                <docs:DocsChip OnColor="True" Text="w-[100px]" />
-                            </Border>
-                        </Border>
-                        <Border
-                            Classes="docs-inset"
-                            HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Width"
-                                tw:Tw.Class="bg-violet-500 min-w-[12.5rem] h-14"
-                                CornerRadius="10"
-                                Width="80"
-                                HorizontalAlignment="Left">
-                                <docs:DocsChip OnColor="True" Text="min-w-[12.5rem]" />
-                            </Border>
-                        </Border>
-                        <Border
-                            Classes="docs-inset"
-                            HorizontalAlignment="Left"
-                        tw:Tw.Class="max-w-[460px]">
-                            <Border
-                                docs:DocsCode.Show="True"
-                                docs:DocsCode.Attributes="Width"
-                                tw:Tw.Class="bg-emerald-500 max-w-[8em] h-14"
-                                CornerRadius="10"
-                                HorizontalAlignment="Left"
-                                Width="320">
-                                <docs:DocsChip OnColor="True" Text="max-w-[8em]" />
-                            </Border>
-                        </Border>
-                    </StackPanel>
-                </docs:DocsExample>
-            </StackPanel>
+            Summary="Brackets take an exact size: w-[100px], min-w-[12.5rem] or max-w-[8em].">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-[100px] h-8 rounded-lg bg-violet-500"
+                        Text="w-[100px]"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-[12.5rem] h-8 rounded-lg bg-violet-500"
+                        Text="w-[12.5rem]"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="w-[20em] h-8 rounded-lg bg-violet-500"
+                        Text="w-[20em]"
+                        HorizontalAlignment="Left" />
+                </StackPanel>
+            </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

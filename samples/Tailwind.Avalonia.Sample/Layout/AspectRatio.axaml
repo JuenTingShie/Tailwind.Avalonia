@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Aspect ratio"
         Intro="Utilities for the ratio between the width and the height of an element. Avalonia has no such property, so one side is set to follow the other."
-        Supported="The height follows the width of the element, also when the layout changes. With a height class or a Height, the width follows instead. When both sides are set, the ratio has no effect, as in CSS. Unlike in CSS, content that is higher than the ratio allows does not make the element higher.">
+        Supported="The height follows the width. With a height of its own, the width follows the height instead.&#10;When both are set, the ratio has no effect.&#10;Unlike in CSS, content that is too high does not make the element higher.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="aspect-square" AxamlStyle="Height: as large as the width" />
             <docs:UtilityReferenceRow ClassName="aspect-video" AxamlStyle="Height: 9/16 of the width" />
@@ -18,37 +18,46 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Ratios"
-            Summary="Every box is 128px wide, and its height follows from the ratio.">
+            Heading="Basic example"
+            Summary="aspect-&lt;ratio&gt;, such as aspect-3/2, gives an element a fixed ratio of width to height. Here the picture is 288px wide, and the ratio gives the height.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="20"
-                    LineSpacing="20"
-                    HorizontalAlignment="Left">
-                    <docs:DocsCaptioned Caption="aspect-square">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-square w-32 rounded-lg bg-sky-600" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="aspect-video">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-video w-32 rounded-lg bg-emerald-600" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="aspect-3/2">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-3/2 w-32 rounded-lg bg-violet-600" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="aspect-[4/5]">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-[4/5] w-32 rounded-lg bg-rose-600" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="aspect-3/2 w-72 overflow-hidden rounded-lg">
+                    <Image
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                        tw:Tw.Class="object-cover" />
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Pictures"
-            Summary="The picture is as wide as the page allows and keeps its ratio when you resize the window. object-cover cuts off what does not fit.">
+            Heading="Using a video aspect ratio"
+            Summary="aspect-video is 16 to 9.">
             <docs:DocsExample>
-                <Image
-                    docs:DocsCode.Show="True"
-                    docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
-                    tw:Tw.Class="aspect-video w-full max-w-xs object-cover" />
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="aspect-video w-72 overflow-hidden rounded-lg">
+                    <Image
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                        tw:Tw.Class="object-cover" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Comparing ratios"
+            Summary="All boxes are 128px wide.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="aspect-square">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-square w-32 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="aspect-video">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-video w-32 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="aspect-[4/3]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="aspect-[4/3] w-32 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

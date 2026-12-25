@@ -1,0 +1,13 @@
+---
+import { proseParts } from '../data/prose'
+
+interface Props {
+    text: string
+}
+---
+
+{
+    proseParts(Astro.props.text).map(({ text, isCode }) =>
+        isCode ? <code class="inline-code">{text.split(/(<[^>]+>)/).map(part => (part.startsWith('<') ? <var>{part}</var> : part))}</code> : text,
+    )
+}

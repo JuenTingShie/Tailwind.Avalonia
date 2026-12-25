@@ -8,12 +8,14 @@ using System.Text.RegularExpressions;
 namespace Tailwind.Avalonia.Sample;
 
 /// <summary>
-/// Finds the pages whose utility tables list a class. The names come from the embedded AXAML of the pages, so a
+/// Finds the pages that list a class or talk about something. The text comes from the embedded AXAML of the pages, so a
 /// search does not have to build any page.
 /// </summary>
 internal static partial class SampleClassIndex
 {
-    private static readonly Lazy<ILookup<string, ClassPattern>> PatternsByPage = new(Load);
+    private static readonly Lazy<IReadOnlyDictionary<string, string>> SourcesByPage = new(LoadSources);
+    private static readonly Lazy<ILookup<string, ClassPattern>> PatternsByPage = new(LoadPatterns);
+    private static readonly Lazy<IReadOnlyDictionary<string, PageWords>> WordsByPage = new(LoadWords);
 
     /// <summary>
     /// Returns the <see cref="SamplePage.TypeName"/> of every page that lists a class matching the text.
@@ -23,6 +25,31 @@ internal static partial class SampleClassIndex
         var pages = Search(pattern => pattern.ClassName.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 1 : 0);
         return pages.Count > 0 ? pages : Search(pattern => pattern.Match(query));
     }
+
+    /// <summary>
+    /// Returns the <see cref="SamplePage.TypeName"/> of every page with all the words of the text, or with words that start
+    /// like them. The descriptions only count when nothing else fits: "foreground" finds the classes that set it, and "button"
+    /// the pages that show one.
+    /// </summary>
+    public static HashSet<string> FindWords(string query)
+    {
+        var words = SplitWords(query).ToList();
+        var pages = With(static page => page.Reference);
+        return pages.Count > 0 ? pages : With(static page => page.Reference.Concat(page.Text));
+
+        HashSet<string> With(Func<PageWords, IEnumerable<string>> wordsOf) =>
+            words.Count == 0
+                ? []
+                : WordsByPage.Value
+                    .Where(page => words.All(word => wordsOf(page.Value).Any(known => known.StartsWith(word, StringComparison.Ordinal))))
+                    .Select(page => page.Key)
+                    .ToHashSet();
+    }
+
+    /// <summary>
+    /// The words of a page that <see cref="FindWords"/> looks at.
+    /// </summary>
+    internal static PageWords WordsOf(string typeName) => WordsByPage.Value[typeName];
 
     // Keeps the best matches only: border-t-2 fits border-t-<number> better than border-<color>.
     private static HashSet<string> Search(Func<ClassPattern, int> score)
@@ -61,24 +88,57 @@ internal static partial class SampleClassIndex
         }
     }
 
-    private static ILookup<string, ClassPattern> Load()
+    private static IReadOnlyDictionary<string, string> LoadSources()
     {
         var assembly = typeof(SampleClassIndex).Assembly;
 
         return assembly.GetManifestResourceNames()
             .Where(static name => name.StartsWith("page:", StringComparison.Ordinal))
-            .SelectMany(name =>
+            .Select(name =>
             {
                 using var reader = new StreamReader(assembly.GetManifestResourceStream(name)!);
-                var source = reader.ReadToEnd();
-                var page = PageClass().Match(source).Groups[1].Value;
-
-                return RowClassName().Matches(source)
-                    .SelectMany(static match => SplitRow(WebUtility.HtmlDecode(match.Groups[1].Value)))
-                    .Select(className => (page, Pattern: new ClassPattern(className)));
+                return reader.ReadToEnd();
             })
-            .ToLookup(static row => row.page, static row => row.Pattern);
+            .ToDictionary(static source => PageClass().Match(source).Groups[1].Value);
     }
+
+    private static ILookup<string, ClassPattern> LoadPatterns() =>
+        SourcesByPage.Value
+            .SelectMany(static page => RowClassName().Matches(page.Value)
+                .SelectMany(static match => SplitRow(WebUtility.HtmlDecode(match.Groups[1].Value)))
+                .Select(className => (Page: page.Key, Pattern: new ClassPattern(className))))
+            .ToLookup(static row => row.Page, static row => row.Pattern);
+
+    private static IReadOnlyDictionary<string, PageWords> LoadWords() =>
+        SourcesByPage.Value.ToDictionary(static page => page.Key, static page =>
+        {
+            var reference = Words(ReferenceText().Matches(page.Value));
+            return new PageWords(reference, [.. Words(PageText().Matches(page.Value)).Except(reference)]);
+        });
+
+    private static IReadOnlyList<string> Words(MatchCollection matches) =>
+        [.. matches.SelectMany(static match => SplitWords(WebUtility.HtmlDecode(string.Concat(match.Groups.Values.Skip(1).Select(static group => group.Value))))).Distinct().Order(StringComparer.Ordinal)];
+
+    private static IEnumerable<string> SplitWords(string text) =>
+        Word().Matches(text).Select(static match => match.Value.ToLowerInvariant());
+
+    /// <param name="Reference">
+    /// The words of the title and of the table with the classes and what they set, and the controls in the examples.
+    /// </param>
+    /// <param name="Text">
+    /// Further words, from the descriptions.
+    /// </param>
+    internal sealed record PageWords(IReadOnlyList<string> Reference, IReadOnlyList<string> Text);
+
+    // Attributes, or the name of an element such as <Button.
+    [GeneratedRegex(@"\b(?:Section|Title|ClassName|AxamlStyle)=""([^""]*)""|<([A-Z]\w*)[\s>]")]
+    private static partial Regex ReferenceText();
+
+    [GeneratedRegex(@"\b(?:Intro|Supported|Heading|Summary)=""([^""]*)""")]
+    private static partial Regex PageText();
+
+    [GeneratedRegex("[A-Za-z0-9]+")]
+    private static partial Regex Word();
 
     [GeneratedRegex("x:Class=\"([^\"]*)\"")]
     private static partial Regex PageClass();

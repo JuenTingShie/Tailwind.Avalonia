@@ -8,7 +8,7 @@
         Section="Sizing"
         Title="Size keywords"
         Intro="Keyword sizes for width and height: full, auto, size-* and none. They map to Width, Height, MaxWidth, MaxHeight and the alignment properties."
-        Supported="w-full and h-full let layout decide the size and set HorizontalAlignment or VerticalAlignment to Stretch, so the element fills its parent. w-auto and h-auto remove an explicit Width or Height. size-&lt;n&gt; sets Width and Height together using the spacing scale, and size-auto clears both. max-w-none and max-h-none lift a maximum. The last class on a property wins, so w-48 after w-full gives a fixed width and w-full after w-48 stretches. An explicit alignment class such as justify-self-center is kept over w-full. size-1/2 is half of the space the parent offers in each direction, and size-dvw and size-dvh make a square as wide or as high as the window. w-fit, h-fit, h-min, h-max and size-fit make an element as large as its content instead of stretching it. All of these are ordinary layout properties available on every target.">
+        Supported="w-full and h-full stretch the element to fill its parent, and w-auto and h-auto remove a size.&#10;w-fit, h-fit and size-fit make it only as large as its content.&#10;size-* sets width and height at once: size-10, size-1/2.&#10;The last class for the same property wins, so w-48 after w-full gives a fixed width.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="w-full / h-full" AxamlStyle="Stretch alignment, Width/Height auto" />
             <docs:UtilityReferenceRow ClassName="w-auto / h-auto" AxamlStyle="Width/Height: auto" />
@@ -27,75 +27,59 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Full, fixed, auto and size"
-            Summary="The bars sit inside a 20rem StackPanel. The first one fills it, the second has a fixed width, the third shows auto overriding a fixed width, the fourth is as wide as its text, and the last one uses size-10.">
+            Heading="Full, fixed and auto"
+            Summary="w-full fills the parent, w-48 has a fixed width, and w-auto takes back a width that came before it.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="8"
-                    Width="320"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-full h-8 rounded-md bg-sky-600 px-2">
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="12"
-                            Text="w-full" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-48 h-8 rounded-md bg-sky-600 px-2">
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="12"
-                            Text="w-48" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-48 w-auto h-8 rounded-md bg-sky-600 px-2">
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="12"
-                            Text="w-48 w-auto (auto wins, it comes last)" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="w-fit h-8 rounded-md bg-sky-600 px-2">
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="12"
-                            Text="w-fit" />
-                    </Border>
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="10">
-                        <Border
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-72 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-full h-10 rounded-lg bg-indigo-500" Text="w-full" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-48 h-10 rounded-lg bg-indigo-500" Text="w-48" />
+                        <docs:DocsTile
                             docs:DocsCode.Show="True"
-                            tw:Tw.Class="size-10 rounded-full bg-sky-600" />
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="12"
-                            Text="size-10 (40 × 40)" />
+                            tw:Tw.Class="w-48 w-auto h-10 rounded-lg bg-indigo-500"
+                            Text="w-48 w-auto" />
                     </StackPanel>
-                </StackPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Fitting the content"
+            Summary="w-fit is as wide as what is inside.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="w-72">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-fit h-10 rounded-lg bg-indigo-500" Text="w-fit" />
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting both"
+            Summary="size-&lt;number&gt; sets the width and the height.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="size-8">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-8 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="size-12">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="size-16">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Filling the parent"
-            Summary="size-full stretches both axes. max-w-full removes a maximum: an Avalonia child is always held to the space its parent gives it, so it matches max-w-none.">
+            Summary="size-full stretches in both directions.">
             <docs:DocsExample>
-                <Border
-                    docs:DocsCode.Show="True"
-                    docs:DocsCode.Attributes="Width,Height"
-                    Width="240"
-                    Height="80"
-                    HorizontalAlignment="Left"
-                    tw:Tw.Class="bg-slate-700 rounded-md p-2">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-full rounded-md bg-sky-600 px-2">
-                        <TextBlock VerticalAlignment="Center" FontSize="12" Text="size-full" />
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-32 w-72 p-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-full rounded-lg bg-indigo-500" Text="size-full" />
                     </Border>
-                </Border>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

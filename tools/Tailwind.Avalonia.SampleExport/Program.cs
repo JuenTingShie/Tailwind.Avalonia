@@ -19,8 +19,8 @@ internal static class Program
     // The windows that the heights of the examples are measured for, and how much of them an example gets on the site.
     private static readonly Size WideWindow = new(1280, 900);
     private static readonly Size CompactWindow = new(390, 844);
-    private const double WideStageWidth = 898;
-    private const double CompactStageWidth = 356;
+    private const double WideStageWidth = 696;
+    private const double CompactStageWidth = 350;
 
     private static int Main(string[] args)
     {
@@ -68,6 +68,7 @@ internal static class Program
             docs.CollapsedRowCount,
             [.. docs.Utilities.Select(static row => new UtilityData(row.ClassName, row.AxamlStyle))],
             [.. docs.Utilities.SelectMany(static row => SampleClassIndex.SplitRow(row.ClassName)).Distinct()],
+            SampleClassIndex.WordsOf(page.TypeName),
             docs.GapsTitle,
             docs.GapsBody,
             [.. docs.Gaps.Select(static gap => new GapData(gap.Title, gap.Text))],
@@ -136,6 +137,7 @@ internal sealed record PageData(
     int CollapsedRowCount,
     List<UtilityData> Utilities,
     List<string> Classes,
+    SampleClassIndex.PageWords Words,
     string GapsTitle,
     string? GapsBody,
     List<GapData> Gaps,

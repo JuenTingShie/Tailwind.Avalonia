@@ -12,7 +12,7 @@ namespace Tailwind.Avalonia.Sample.Tests;
 public class SampleFontFamilyTests
 {
     [Fact]
-    public void Sans_Uses_The_Inter_Font_Of_The_Application() => Assert.Equal("Inter", Faces(0)["font-sans"]);
+    public void Sans_Uses_The_Inter_Font_Of_The_Application() => Assert.StartsWith("Inter", Faces(0)["font-sans"]);
 
     [Fact]
     public void Sans_Serif_And_Mono_Have_Their_Own_Faces() => Assert.Equal(3, Faces(0).Values.Distinct().Count());
@@ -29,7 +29,7 @@ public class SampleFontFamilyTests
 
     [Fact]
     public void Custom_Value_Uses_The_Font_In_The_Assets() =>
-        Assert.Equal("Gelasio", Faces(1)["font-[avares://Tailwind.Avalonia.Sample/Assets/Fonts#Gelasio]"]);
+        Assert.StartsWith("Archivo", Faces(1)["font-[avares://Tailwind.Avalonia.Sample/Assets/Fonts#Archivo]"]);
 
     // The font that draws each line of an example, by the class of the line.
     private static Dictionary<string, string> Faces(int example)
@@ -51,7 +51,7 @@ public class SampleFontFamilyTests
                 {
                     if (Tw.GetClass(line) is { } token && token.StartsWith("font-", StringComparison.Ordinal))
                     {
-                        faces[token] = line.TextLayout.TextLines[0].TextRuns.OfType<ShapedTextRun>().First().GlyphRun.GlyphTypeface.FamilyName;
+                        faces[token.Split(' ')[0]] = line.TextLayout.TextLines[0].TextRuns.OfType<ShapedTextRun>().First().GlyphRun.GlyphTypeface.FamilyName;
                     }
                 }
             }

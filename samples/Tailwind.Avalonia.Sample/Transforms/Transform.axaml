@@ -8,7 +8,7 @@
         Section="Transforms"
         Title="Transform"
         Intro="Utilities for writing a transform out as in CSS. They map to Avalonia&#x27;s RenderTransform."
-        Supported="transform-[...] takes every CSS transform function: translate, scale, rotate, skew, their X, Y, Z and 3d forms, perspective, matrix and matrix3d. An underscore stands for a space. The first function is the outermost one, so the order matters. Angles need a unit, and a percentage in a translation is a part of the element&#x27;s own size. In CSS, translate-*, scale-* and rotate-* are properties of their own: they combine with transform-[...] and are applied after it. skew-*, rotate-x-*, rotate-y-* and rotate-z-* set the transform property too, so there the last class wins. transform-none takes that property back. A transition changes function by function when both ends have the same kinds of functions in the same order, and mixes the matrices otherwise.">
+        Supported="transform-[...] takes the CSS transform functions, with _ for a space. The first function is the outermost one, so the order matters.&#10;Angles need a unit. A percentage in a translation is a part of the element's own size.&#10;translate-*, scale-* and rotate-* are added to it. skew-*, rotate-x-*, rotate-y-* and rotate-z-* replace it, and the last class wins.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="transform-[rotate(12deg)]" AxamlStyle="one CSS function" />
             <docs:UtilityReferenceRow ClassName="transform-[rotate(12deg)_scale(80%)]" AxamlStyle="several, the first one outermost" />
@@ -22,109 +22,176 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Order of the functions"
-            Summary="The same two functions. On the left the box moves along the turned axis; on the right it moves first and turns afterwards.">
+            Heading="Basic example"
+            Summary="Brackets take the transform functions of CSS. The first function is the outermost one, so the same two in another order give another result.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="72"
-                    LineSpacing="72"
-                    Margin="24"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="transform-[rotate(20deg)_translateX(24px)] w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="rotate, translateX" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="transform-[translateX(24px)_rotate(20deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="translateX, rotate" />
-                    </Border>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="rotate(20deg) translateX(24px)">
+                        <Border Padding="16">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="transform-[rotate(20deg)_translateX(24px)] overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translateX(24px) rotate(20deg)">
+                        <Border Padding="16">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="transform-[translateX(24px)_rotate(20deg)] overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Perspective of its own"
-            Summary="perspective() shows the depth of the functions after it, without a class on the parent.">
+            Heading="Building a cube"
+            Summary="perspective() at the start shows the depth of the functions after it. Six faces with their own rotation make a cube.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="36"
-                    LineSpacing="36"
-                    Margin="24"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="transform-[perspective(300px)_rotateY(45deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="rotateY(45deg)" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="transform-[perspective(300px)_rotateX(45deg)] w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="rotateX(45deg)" />
-                    </Border>
-                </WrapPanel>
+                <Border HorizontalAlignment="Center" Padding="24">
+                    <Panel docs:DocsCode.Show="True">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transform-[perspective(400px)_rotateX(-25deg)_rotateY(35deg)_rotateY(180deg)_translateZ(40px)] size-20 bg-sky-300/90">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="6"
+                                tw:Tw.Class="text-3xl font-medium text-black text-center self-center" />
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transform-[perspective(400px)_rotateX(-25deg)_rotateY(35deg)_rotateY(90deg)_translateZ(40px)] size-20 bg-sky-300/90">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="5"
+                                tw:Tw.Class="text-3xl font-medium text-black text-center self-center" />
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transform-[perspective(400px)_rotateX(-25deg)_rotateY(35deg)_rotateX(-90deg)_translateZ(40px)] size-20 bg-sky-300/90">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="4"
+                                tw:Tw.Class="text-3xl font-medium text-black text-center self-center" />
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transform-[perspective(400px)_rotateX(-25deg)_rotateY(35deg)_rotateY(-90deg)_translateZ(40px)] size-20 bg-sky-300/90">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="3"
+                                tw:Tw.Class="text-3xl font-medium text-black text-center self-center" />
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transform-[perspective(400px)_rotateX(-25deg)_rotateY(35deg)_rotateX(90deg)_translateZ(40px)] size-20 bg-sky-300/90">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="2"
+                                tw:Tw.Class="text-3xl font-medium text-black text-center self-center" />
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transform-[perspective(400px)_rotateX(-25deg)_rotateY(35deg)_translateZ(40px)] size-20 bg-sky-300/90">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="1"
+                                tw:Tw.Class="text-3xl font-medium text-black text-center self-center" />
+                        </Border>
+                    </Panel>
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Matrix"
+            Heading="Using a matrix"
             Summary="The six numbers of matrix() are the same as in CSS.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="36"
-                    LineSpacing="36"
-                    Margin="24"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="transform-[matrix(1,0.2,-0.2,1,0,0)] w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="matrix(...)" />
-                    </Border>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="matrix(1, 0.2, -0.2, 1, 0, 0)">
+                        <Border Padding="16">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="transform-[matrix(1,0.2,-0.2,1,0,0)] overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Undoing a transform"
-            Summary="Hover over each box. transform-none takes the skew back but not rotate-6, which is a property of its own.">
+            Heading="Removing transforms"
+            Summary="transform-none takes the skew back while the pointer is over the picture, but not rotate-6, which is a property of its own.">
             <docs:DocsExample>
-                <WrapPanel
-                    ItemSpacing="36"
-                    LineSpacing="36"
-                    Margin="24"
-                    HorizontalAlignment="Left">
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="skew-x-12 hover:transform-none w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="skew-x-12" />
-                    </Border>
-                    <Border
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="skew-x-12 rotate-6 hover:transform-none w-28 h-16 rounded-md bg-sky-600 p-1">
-                        <TextBlock
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Text="rotate-6" />
-                    </Border>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="skew-x-12">
+                        <Border Padding="16">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="skew-x-12 hover:transform-none overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="skew-x-12 rotate-6">
+                        <Border Padding="16">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="skew-x-12 rotate-6 hover:transform-none overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

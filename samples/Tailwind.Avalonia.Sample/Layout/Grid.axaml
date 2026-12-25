@@ -8,7 +8,7 @@
         Section="Layout"
         Title="Grid"
         Intro="Utilities for placing children in a Grid. grid-cols-* and grid-rows-* create the tracks, while col-*, col-start-*, col-end-*, col-span-* and the same for rows set the attached Grid properties (1-based like CSS)."
-        Supported="grid-cols-N and grid-rows-N replace the Grid ColumnDefinitions or RowDefinitions with N star tracks; other elements ignore them. grid-cols-[...] and grid-rows-[...] take a CSS track list: a length or a percentage of the grid becomes a fixed size, an fr value a star size, and auto or max-content an Auto size. minmax() sets the smallest and largest size of a track, fit-content() limits an Auto track, and repeat() with a number repeats tracks. Unlike CSS, an fr track can become smaller than its content (minmax(80px,1fr) prevents that), and an auto track does not grow to fill space that is left over. min-content is not supported. The line classes set Grid.Column, Grid.Row, Grid.ColumnSpan and Grid.RowSpan on any child; a negative line counts from the end. Removing a class restores the definitions the Grid had before. These are core Avalonia properties and work on desktop, Browser and mobile.">
+        Supported="grid-cols-3 makes three equal columns. Brackets take sizes of your own: grid-cols-[200px_1fr].&#10;col-span-2, col-start-2 and the like place a child. Negative lines count from the end.&#10;Children are not placed by themselves, so give each one its column and row.&#10;An fr column can become smaller than its content; minmax(80px,1fr) prevents that. An auto column does not grow into free space.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="grid-cols-&lt;n&gt;" AxamlStyle="Grid.ColumnDefinitions: n star columns" />
             <docs:UtilityReferenceRow ClassName="grid-rows-&lt;n&gt;" AxamlStyle="Grid.RowDefinitions: n star rows" />
@@ -33,51 +33,124 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Columns, rows and spans"
-            Summary="The grid below has three columns and two rows. Avalonia&#x27;s Grid has no auto-placement, so every cell names its position: the first cell spans two columns, and in the second row the amber cell starts in column 2, leaving column 1 empty.">
+            Heading="Specifying the grid columns"
+            Summary="grid-cols-&lt;number&gt; makes columns of the same width. A Grid does not place its children by itself, so every child names its place with col-&lt;number&gt; and row-&lt;number&gt;.">
             <docs:DocsExample>
-                <Grid docs:DocsCode.Show="True" docs:DocsCode.Attributes="MaxWidth,Height" tw:Tw.Class="grid-cols-3 grid-rows-2 gap-2" MaxWidth="360" Height="120">
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" tw:Tw.Class="bg-sky-500 col-span-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="col-span-2" /></Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" tw:Tw.Class="bg-emerald-500 col-start-3" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="col-start-3" /></Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" tw:Tw.Class="bg-amber-500 row-start-2 col-start-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="row-start-2 col-start-2" TextWrapping="Wrap" /></Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" tw:Tw.Class="bg-rose-500 row-start-2 col-start-3" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="row-start-2 col-start-3" TextWrapping="Wrap" /></Border>
-                </Grid>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-4 grid-rows-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-fuchsia-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-4 h-14 rounded-lg bg-fuchsia-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-14 rounded-lg bg-fuchsia-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-14 rounded-lg bg-fuchsia-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-14 rounded-lg bg-fuchsia-500" Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-4 h-14 rounded-lg bg-fuchsia-500" Text="08" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 h-14 rounded-lg bg-fuchsia-500" Text="09" />
+                    </Grid>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Custom track lists"
-            Summary="Brackets take a CSS track list with underscores for spaces. The sidebar column is always 120px and the content gets the rest; the header row is as tall as its text.">
+            Heading="Spanning columns"
+            Summary="col-span-&lt;number&gt; makes a child as wide as several columns.">
             <docs:DocsExample>
-                <Grid docs:DocsCode.Show="True" docs:DocsCode.Attributes="MaxWidth,Height" tw:Tw.Class="grid-cols-[120px_1fr] grid-rows-[auto_1fr] gap-2" MaxWidth="360" Height="140">
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" tw:Tw.Class="bg-sky-500 col-span-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="header" /></Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" tw:Tw.Class="bg-emerald-500 row-start-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="120px" /></Border>
-                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Padding" tw:Tw.Class="bg-amber-500 row-start-2 col-start-2" Padding="8"><TextBlock tw:Tw.Class="text-white font-bold text-sm" Text="1fr" /></Border>
-                </Grid>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 grid-rows-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-indigo-300" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-indigo-300" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-span-2 h-14 rounded-lg bg-indigo-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-14 rounded-lg bg-indigo-300" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 h-14 rounded-lg bg-indigo-300" Text="06" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-3 col-start-2 col-span-2 h-14 rounded-lg bg-indigo-500"
+                            Text="07" />
+                    </Grid>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Lines"
-            Summary="A line is the edge of a track. -col-end-1 is the last edge, so the first cell fills the row however many columns there are.">
+            Heading="Starting and ending lines"
+            Summary="col-start-&lt;number&gt; and col-end-&lt;number&gt; name the lines between the columns. -col-end-1 is the last one, however many columns there are.">
             <docs:DocsExample>
-                <Grid docs:DocsCode.Show="True" docs:DocsCode.Attributes="MaxWidth,Height" tw:Tw.Class="grid-cols-4 grid-rows-3 gap-2" MaxWidth="360" Height="140">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500 col-start-1 -col-end-1 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="col-start-1 -col-end-1" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-emerald-500 row-2 col-start-2 col-end-4 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="row-2 col-start-2 col-end-4" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-amber-500 row-3 col-[3/span_2] p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="row-3 col-[3/span_2]" /></Border>
-                </Grid>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-6 grid-rows-3 gap-4">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="col-start-2 col-span-4 h-14 rounded-lg bg-sky-500"
+                            Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-2 col-start-1 col-end-3 h-14 rounded-lg bg-sky-500"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-2 col-start-5 col-end-7 h-14 rounded-lg bg-sky-500"
+                            Text="03" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-3 col-start-1 -col-end-1 h-14 rounded-lg bg-sky-500"
+                            Text="04" />
+                    </Grid>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Limited tracks"
-            Summary="The first column takes a quarter of the grid. The second grows up to 100px before the last one gets the rest.">
+            Heading="Spanning rows"
+            Summary="row-span-&lt;number&gt; makes a child as high as several rows.">
             <docs:DocsExample>
-                <Grid docs:DocsCode.Show="True" docs:DocsCode.Attributes="MaxWidth,Height" tw:Tw.Class="grid-cols-[25%_minmax(40px,100px)_1fr] gap-2" MaxWidth="360" Height="40">
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-500 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="25%" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-emerald-500 col-2 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="up to 100px" /></Border>
-                    <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-amber-500 col-3 p-2"><TextBlock tw:Tw.Class="text-white text-xs" Text="1fr" /></Border>
-                </Grid>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-48 grid-cols-3 grid-rows-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-span-3  rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="col-start-2 col-span-2  rounded-lg bg-fuchsia-300"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-start-2 row-span-2 col-start-2 col-span-2  rounded-lg bg-fuchsia-500"
+                            Text="03" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Starting and ending rows"
+            Summary="row-start-&lt;number&gt; and row-end-&lt;number&gt; name the lines between the rows.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-48 grid-cols-3 grid-rows-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-start-2 row-span-2  rounded-lg bg-blue-500" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-end-3 row-span-2 col-2  rounded-lg bg-blue-500"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-start-1 row-end-4 col-3  rounded-lg bg-blue-500"
+                            Text="03" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take the sizes of the tracks, with _ for a space: a column of 120px, one that takes the rest and one of up to 100px.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[120px_1fr_minmax(40px,100px)] gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-violet-500" Text="03" />
+                    </Grid>
+                </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

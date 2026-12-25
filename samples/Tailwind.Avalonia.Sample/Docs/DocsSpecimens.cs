@@ -1,9 +1,12 @@
 using System;
-using System.Linq;
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace Tailwind.Avalonia.Sample.Docs;
 
@@ -17,14 +20,10 @@ public interface IDocsSnippetElement
 }
 
 /// <summary>
-/// The small centered label used inside preview boxes. <see cref="OnColor"/> switches to the
-/// dark-on-light variant for labels that sit on a saturated fill.
+/// The small centered label used inside preview boxes.
 /// </summary>
 public class DocsChip : TextBlock
 {
-    public static readonly StyledProperty<bool> OnColorProperty =
-        AvaloniaProperty.Register<DocsChip, bool>(nameof(OnColor));
-
     public DocsChip()
     {
         Classes.Add("docs-chip");
@@ -32,61 +31,44 @@ public class DocsChip : TextBlock
         VerticalAlignment = VerticalAlignment.Center;
     }
 
-    public bool OnColor
-    {
-        get => GetValue(OnColorProperty);
-        set => SetValue(OnColorProperty, value);
-    }
-
     protected override Type StyleKeyOverride => typeof(TextBlock);
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-
-        if (change.Property == OnColorProperty)
-        {
-            Classes.Set("on-color", OnColor);
-        }
-    }
 }
 
 /// <summary>
-/// Padding diagram: a striped shell whose tw:Tw.Class sets the padding, around a violet core labelled
-/// with that class.
+/// A box with a class name or a number in it. The whole look, also the color, comes from its tw:Tw.Class, so that the code
+/// shows all of it.
 /// </summary>
-public class PaddingSpecimen : Border, IDocsSnippetElement
+public class DocsTile : Border, IDocsSnippetElement
 {
-    public static readonly StyledProperty<string?> LabelProperty =
-        AvaloniaProperty.Register<PaddingSpecimen, string?>(nameof(Label));
+    public static readonly StyledProperty<string?> TextProperty =
+        AvaloniaProperty.Register<DocsTile, string?>(nameof(Text));
 
-    public static readonly StyledProperty<string> CoreClassProperty =
-        AvaloniaProperty.Register<PaddingSpecimen, string>(nameof(CoreClass), "min-w-[88px] min-h-12");
+    public static readonly StyledProperty<bool> IsVerticalProperty =
+        AvaloniaProperty.Register<DocsTile, bool>(nameof(IsVertical));
 
-    public PaddingSpecimen()
+    private const double PaleLightness = 0.66;
+
+    private DocsChip? _chip;
+
+    /// <summary>
+    /// The label. Without one the tile is empty.
+    /// </summary>
+    public string? Text
     {
-        Classes.Add("docs-paddingShell");
+        get => GetValue(TextProperty);
+        set => SetValue(TextProperty, value);
     }
 
     /// <summary>
-    /// Chip text; defaults to the specimen's own tw:Tw.Class.
+    /// Writes the label upwards from the lower end, for a narrow tile.
     /// </summary>
-    public string? Label
+    public bool IsVertical
     {
-        get => GetValue(LabelProperty);
-        set => SetValue(LabelProperty, value);
+        get => GetValue(IsVerticalProperty);
+        set => SetValue(IsVerticalProperty, value);
     }
 
-    /// <summary>
-    /// Utilities that size the core so the padding around it reads clearly.
-    /// </summary>
-    public string CoreClass
-    {
-        get => GetValue(CoreClassProperty);
-        set => SetValue(CoreClassProperty, value);
-    }
-
-    public string SnippetTypeName => "Border";
+    public string SnippetTypeName => nameof(Border);
 
     protected override Type StyleKeyOverride => typeof(Border);
 
@@ -94,111 +76,156 @@ public class PaddingSpecimen : Border, IDocsSnippetElement
     {
         base.OnInitialized();
 
-        var core = new Grid { Children = { new DocsChip { Text = Label ?? Tw.GetClass(this) } } };
-        Tw.SetClass(core, CoreClass);
-        Child = new Border { Classes = { "docs-paddingCore" }, Child = core };
+        if (Text is null)
+        {
+            return;
+        }
+
+        _chip = new DocsChip { Text = Text };
+        Child = IsVertical
+            ? new LayoutTransformControl
+            {
+                Child = _chip,
+                LayoutTransform = new RotateTransform(-90),
+                Margin = new Thickness(0, 0, 0, 12),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Bottom,
+            }
+            : _chip;
+        UpdateLabelColor();
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == BackgroundProperty)
+        {
+            UpdateLabelColor();
+        }
+    }
+
+    // White on the usual strong colors, and dark on pale ones, where white could not be read.
+    private void UpdateLabelColor()
+    {
+        if (_chip is not null && Background is ISolidColorBrush { Color: var color })
+        {
+            var lightness = ((0.2126 * color.R) + (0.7152 * color.G) + (0.0722 * color.B)) / byte.MaxValue;
+            _chip.Foreground = lightness > PaleLightness ? Brushes.Black : Brushes.White;
+        }
     }
 }
 
 /// <summary>
-/// One row of a direction diagram: a small label on each side (for example "start -&gt;" and "&lt;- end")
-/// around the specimen, so the reader can see which physical side a logical utility landed on.
+/// The space around the children of an example: diagonal lines with a dashed border.
 /// </summary>
-public class DirectionRow : Grid
+public class DocsHatch : Panel
 {
-    public static readonly StyledProperty<string?> StartProperty =
-        AvaloniaProperty.Register<DirectionRow, string?>(nameof(Start));
+    private static readonly IBrush Line = new ImmutableSolidColorBrush(Color.Parse("#996A7282"));
 
-    public static readonly StyledProperty<string?> EndProperty =
-        AvaloniaProperty.Register<DirectionRow, string?>(nameof(End));
+    public DocsHatch() => Children.Add(new Rectangle
+    {
+        Fill = DocsStripes.Create(null, Color.Parse("#406A7282")),
+        Stroke = Line,
+        StrokeDashArray = [3, 3],
+        StrokeThickness = 1,
+        RadiusX = 8,
+        RadiusY = 8,
+        IsHitTestVisible = false,
+    });
+}
 
-    public static readonly StyledProperty<Orientation> OrientationProperty =
-        AvaloniaProperty.Register<DirectionRow, Orientation>(nameof(Orientation));
+/// <summary>
+/// The diagonal lines that stand for empty space.
+/// </summary>
+internal static class DocsStripes
+{
+    private const double Size = 7;
+
+    public static IBrush Create(IBrush? background, Color line)
+    {
+        var lines = new GeometryDrawing
+        {
+            Pen = new Pen(new ImmutableSolidColorBrush(line)),
+            Geometry = Geometry.Parse($"M-1,1 L1,-1 M0,{Size} L{Size},0 M{Size - 1},{Size + 1} L{Size + 1},{Size - 1}"),
+        };
+        var tile = new DrawingGroup
+        {
+            ClipGeometry = new RectangleGeometry(new Rect(0, 0, Size, Size)),
+            Children =
+            {
+                new GeometryDrawing { Brush = background ?? Brushes.Transparent, Geometry = new RectangleGeometry(new Rect(0, 0, Size, Size)) },
+                lines,
+            },
+        };
+        return new DrawingBrush
+        {
+            Drawing = tile,
+            DestinationRect = new RelativeRect(0, 0, Size, Size, RelativeUnit.Absolute),
+            Stretch = Stretch.None,
+            TileMode = TileMode.Tile,
+        };
+    }
+}
+
+/// <summary>
+/// Padding diagram: a shell whose tw:Tw.Class sets the padding, which is striped, around a core labelled with that class.
+/// </summary>
+public class PaddingSpecimen : Border, IDocsSnippetElement
+{
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<PaddingSpecimen, string?>(nameof(Label));
+
+    public static readonly StyledProperty<IBrush> ColorProperty =
+        AvaloniaProperty.Register<PaddingSpecimen, IBrush>(nameof(Color), Brushes.Transparent);
+
+    public PaddingSpecimen()
+    {
+        CornerRadius = new CornerRadius(8);
+        ClipToBounds = true;
+        HorizontalAlignment = HorizontalAlignment.Center;
+        VerticalAlignment = VerticalAlignment.Center;
+    }
 
     /// <summary>
-    /// Vertical stacks the labels above and below, for block-axis utilities.
+    /// The text in the core; defaults to the specimen's own tw:Tw.Class.
     /// </summary>
-    public Orientation Orientation
+    public string? Label
     {
-        get => GetValue(OrientationProperty);
-        set => SetValue(OrientationProperty, value);
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
     }
 
-    public string? Start
+    public IBrush Color
     {
-        get => GetValue(StartProperty);
-        set => SetValue(StartProperty, value);
+        get => GetValue(ColorProperty);
+        set => SetValue(ColorProperty, value);
     }
 
-    public string? End
-    {
-        get => GetValue(EndProperty);
-        set => SetValue(EndProperty, value);
-    }
+    public string SnippetTypeName => nameof(Border);
 
-    protected override Type StyleKeyOverride => typeof(Grid);
+    protected override Type StyleKeyOverride => typeof(Border);
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
 
-        var vertical = Orientation == Orientation.Vertical;
-
-        if (vertical)
+        Background = DocsStripes.Create(Color, global::Avalonia.Media.Color.Parse("#99FFFFFF"));
+        Child = new Border
         {
-            RowDefinitions = new RowDefinitions("Auto,*,Auto");
-            RowSpacing = 10;
-        }
-        else
-        {
-            ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
-            ColumnSpacing = 10;
-        }
-
-        foreach (var child in Children)
-        {
-            Place(child, vertical, 1);
-        }
-
-        Children.Insert(0, Label(Start, vertical, 0));
-        Children.Add(Label(End, vertical, 2));
-    }
-
-    private static void Place(Control control, bool vertical, int index)
-    {
-        if (vertical)
-        {
-            SetRow(control, index);
-        }
-        else
-        {
-            SetColumn(control, index);
-        }
-    }
-
-    private static TextBlock Label(string? text, bool vertical, int index)
-    {
-        var label = new TextBlock { Classes = { "docs-miniTitle" }, Text = text };
-
-        if (vertical)
-        {
-            label.HorizontalAlignment = HorizontalAlignment.Center;
-        }
-        else
-        {
-            label.VerticalAlignment = VerticalAlignment.Center;
-        }
-
-        Place(label, vertical, index);
-        return label;
+            Background = Color,
+            MinHeight = 56,
+            Padding = new Thickness(16, 0),
+            Child = new DocsChip { Text = Label ?? Tw.GetClass(this) },
+        };
     }
 }
 
 /// <summary>
-/// Left-to-right and right-to-left versions of the same diagram, each in an inset panel: side by side where the
-/// window has room, one above the other on a phone.
+/// Left-to-right and right-to-left versions of the same diagram: side by side where the window has room, one above the
+/// other on a phone.
 /// </summary>
-public class DirectionCompare : Grid
+public class DirectionCompare : UniformGrid
 {
     public static readonly StyledProperty<Control?> LeftToRightProperty =
         AvaloniaProperty.Register<DirectionCompare, Control?>(nameof(LeftToRight));
@@ -218,66 +245,55 @@ public class DirectionCompare : Grid
         set => SetValue(RightToLeftProperty, value);
     }
 
-    protected override Type StyleKeyOverride => typeof(Grid);
+    protected override Type StyleKeyOverride => typeof(UniformGrid);
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
 
-        Tw.SetClass(this, "grid-cols-1 grid-rows-[auto_auto] sm:grid-cols-2 sm:grid-rows-1 gap-5");
-        Children.Add(Panel("Left-to-right", LeftToRight));
-
-        // The panel gets its look from a style that sets tw:Tw.Class, so the placement goes on a wrapper.
-        var second = new Decorator { Child = Panel("Right-to-left", RightToLeft) };
-        Tw.SetClass(second, "row-2 sm:row-1 sm:col-2");
-        Children.Add(second);
+        Columns = 2;
+        ColumnSpacing = 24;
+        Children.Add(Side("Left-to-right", LeftToRight));
+        Children.Add(Side("Right-to-left", RightToLeft));
     }
 
-    private static Border Panel(string title, Control? content)
+    private static StackPanel Side(string title, Control? content)
     {
-        var stack = new StackPanel { Spacing = 12, Children = { new TextBlock { Classes = { "docs-miniTitle" }, Text = title } } };
+        var side = new StackPanel
+        {
+            Spacing = 16,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Children = { new TextBlock { Classes = { "docs-exampleTitle" }, Text = title } },
+        };
 
         if (content is not null)
         {
-            stack.Children.Add(content);
+            side.Children.Add(content);
         }
 
-        return new Border { Classes = { "docs-inset" }, Child = stack };
+        return side;
     }
 }
 
 /// <summary>
-/// Margin diagram: a striped shell (optionally sized by <see cref="Frame"/>) holding a coloured box whose
-/// tw:Tw.Class is <see cref="Box"/>, so the stripes show the margin around it. The box, not the shell, is
-/// what generated code prints when <see cref="ShowCode"/> is set.
+/// Margin diagram: striped empty space around a box whose tw:Tw.Class is <see cref="Box"/>. The box is what the code shows.
 /// </summary>
-public class MarginSpecimen : Border
+public class MarginSpecimen : DocsHatch
 {
     public static readonly StyledProperty<string?> BoxProperty =
         AvaloniaProperty.Register<MarginSpecimen, string?>(nameof(Box));
 
-    public static readonly StyledProperty<string?> FrameProperty =
-        AvaloniaProperty.Register<MarginSpecimen, string?>(nameof(Frame));
-
     public static readonly StyledProperty<string?> LabelProperty =
         AvaloniaProperty.Register<MarginSpecimen, string?>(nameof(Label));
 
-    public static readonly StyledProperty<bool> OnColorProperty =
-        AvaloniaProperty.Register<MarginSpecimen, bool>(nameof(OnColor));
-
-    public static readonly StyledProperty<bool> ShowCodeProperty =
-        AvaloniaProperty.Register<MarginSpecimen, bool>(nameof(ShowCode));
-
-    public static readonly StyledProperty<string?> CodeAttributesProperty =
-        AvaloniaProperty.Register<MarginSpecimen, string?>(nameof(CodeAttributes));
-
     public MarginSpecimen()
     {
-        Classes.Add("docs-marginShell");
+        HorizontalAlignment = HorizontalAlignment.Center;
+        VerticalAlignment = VerticalAlignment.Center;
     }
 
     /// <summary>
-    /// Utilities on the inner box, for example "bg-sky-500 m-8".
+    /// Utilities on the box, for example "m-8 rounded-lg bg-blue-500 p-4".
     /// </summary>
     public string? Box
     {
@@ -286,16 +302,7 @@ public class MarginSpecimen : Border
     }
 
     /// <summary>
-    /// Utilities that size the space the box sits in, for example "h-20".
-    /// </summary>
-    public string? Frame
-    {
-        get => GetValue(FrameProperty);
-        set => SetValue(FrameProperty, value);
-    }
-
-    /// <summary>
-    /// Chip text; defaults to the last class in <see cref="Box"/>.
+    /// The text in the box; defaults to the first class in <see cref="Box"/>.
     /// </summary>
     public string? Label
     {
@@ -303,53 +310,21 @@ public class MarginSpecimen : Border
         set => SetValue(LabelProperty, value);
     }
 
-    public bool OnColor
-    {
-        get => GetValue(OnColorProperty);
-        set => SetValue(OnColorProperty, value);
-    }
-
-    public bool ShowCode
-    {
-        get => GetValue(ShowCodeProperty);
-        set => SetValue(ShowCodeProperty, value);
-    }
-
-    /// <summary>
-    /// Plain properties of the box to print in generated code, as for <see cref="DocsCode"/>.
-    /// </summary>
-    public string? CodeAttributes
-    {
-        get => GetValue(CodeAttributesProperty);
-        set => SetValue(CodeAttributesProperty, value);
-    }
-
-    protected override Type StyleKeyOverride => typeof(Border);
+    protected override Type StyleKeyOverride => typeof(Panel);
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
 
-        var label = Label ?? Box?.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
-        var box = new Border
-        {
-            CornerRadius = new CornerRadius(12),
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalAlignment = VerticalAlignment.Stretch,
-            Child = new DocsChip { OnColor = OnColor, Text = label },
-        };
+        var box = new DocsTile { Text = Label ?? Box?.Split(' ')[0] };
         Tw.SetClass(box, Box);
-        DocsCode.SetShow(box, ShowCode);
-        DocsCode.SetAttributes(box, CodeAttributes);
+        DocsCode.SetShow(box, true);
 
-        if (Frame is null)
+        if (IsSet(FlowDirectionProperty))
         {
-            Child = box;
-            return;
+            DocsCode.SetAttributes(box, nameof(FlowDirection));
         }
 
-        var frame = new Grid { Children = { box } };
-        Tw.SetClass(frame, Frame);
-        Child = frame;
+        Children.Add(box);
     }
 }

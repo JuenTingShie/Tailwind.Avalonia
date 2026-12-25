@@ -8,7 +8,7 @@
         Section="Typography"
         Title="Text transform"
         Intro="Utilities for the capitalization of text. They change what a TextBlock shows, and its Text stays as it is."
-        Supported="The class works on a TextBlock and on any element around it, so it also reaches the text of a Button that carries it. As in a browser, a Button, TextBox or ComboBox does not take it over from an element around it. A Run can have a class of its own. Text typed into a TextBox is shown as it is, and so is the Text of a SelectableTextBlock; put that into a Run to change its case.">
+        Supported="Only the display changes; the Text of the control stays as it is.&#10;The class works on a TextBlock and on everything around it, but a Button, TextBox or ComboBox only follows its own class.&#10;It does not change text in a TextBox or the Text of a SelectableTextBlock. Put that text into a Run instead.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="uppercase" AxamlStyle="all letters shown in upper case" />
             <docs:UtilityReferenceRow ClassName="lowercase" AxamlStyle="all letters shown in lower case" />
@@ -17,31 +17,57 @@
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
-            Heading="Transforming text"
-            Summary="All four lines have the same Text.">
+            Heading="Uppercasing text"
+            Summary="uppercase shows capital letters. Only what is on the screen changes, not the Text of the control.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="10">
-                    <TextBlock docs:DocsCode.Show="True" TextWrapping="Wrap" FontSize="18" tw:Tw.Class="normal-case" Text="The quick brown Fox" />
-                    <TextBlock docs:DocsCode.Show="True" TextWrapping="Wrap" FontSize="18" tw:Tw.Class="uppercase" Text="The quick brown Fox" />
-                    <TextBlock docs:DocsCode.Show="True" TextWrapping="Wrap" FontSize="18" tw:Tw.Class="lowercase" Text="The quick brown Fox" />
-                    <TextBlock docs:DocsCode.Show="True" TextWrapping="Wrap" FontSize="18" tw:Tw.Class="capitalize" Text="The quick brown Fox" />
-                </StackPanel>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="uppercase text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Text inside an element"
-            Summary="The panel has uppercase, and the text inside follows. normal-case takes it back for the second line. The first button does not take the class over, the second one has its own.">
+            Heading="Lowercasing text"
+            Summary="lowercase shows small letters.">
             <docs:DocsExample>
-                <StackPanel
+                <TextBlock
                     docs:DocsCode.Show="True"
-                    Spacing="10"
-                    tw:Tw.Class="uppercase">
-                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Section title" />
-                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="A line of its own" tw:Tw.Class="normal-case" />
-                    <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Cancel" />
-                    <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Save all" tw:Tw.Class="uppercase tracking-wide" />
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="lowercase text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Capitalizing text"
+            Summary="capitalize starts every word with a capital letter.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="capitalize text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Resetting text casing"
+            Summary="normal-case shows the text as it is. The panel has uppercase, and only the first line follows.">
+            <docs:DocsExample>
+                <StackPanel docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-2 uppercase">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-wrap text-lg font-medium text-gray-900 dark:text-white" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="normal-case text-wrap text-lg font-medium text-gray-900 dark:text-white" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

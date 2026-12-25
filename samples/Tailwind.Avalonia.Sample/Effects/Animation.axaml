@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Animation"
         Intro="Utilities for the built-in Tailwind animations. They run Avalonia keyframe animations on the element."
-        Supported="animate-spin rotates the element, animate-ping scales it up while fading out, animate-pulse fades it in and out, animate-bounce moves it up and down; animate-none stops the animation. An animation starts when the element enters the visual tree, stops when it leaves or the class is removed, and restores the values it was animating. It uses core Avalonia animations, so it works on every platform. duration-*, delay-* and ease-* in the same class list override the default timing (for example animate-spin duration-500). Bounce approximates the CSS easing with a single ease curve, and spin/ping/bounce temporarily own the element RenderTransform.">
+        Supported="The animation runs while the element is shown, and animate-none stops it.&#10;duration-*, delay-* and ease-* next to it change the timing: animate-spin duration-500.&#10;spin, ping and bounce take over the transform of the element, so put rotate-* and the like on a parent.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="animate-spin" AxamlStyle="RotateTransform.Angle 0 to 360, 1s linear" />
             <docs:UtilityReferenceRow ClassName="animate-ping" AxamlStyle="ScaleTransform 1 to 2 and Opacity 1 to 0, 1s" />
@@ -24,79 +24,137 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Spin, ping, pulse and bounce"
-            Summary="Each shape carries the real animate-* token.">
+            Heading="Adding a spin animation"
+            Summary="animate-spin turns an element around and around, as for a loading sign.">
             <docs:DocsExample>
-                <WrapPanel ItemSpacing="48" LineSpacing="48" Margin="16">
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-sky-500 animate-spin" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="animate-spin" />
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="rounded-md bg-indigo-500 px-4 py-2">
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-3">
+                        <Arc
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width,Height,StartAngle,SweepAngle"
+                            Width="20"
+                            Height="20"
+                            StartAngle="0"
+                            SweepAngle="270"
+                            StrokeJoin="Round"
+                            tw:Tw.Class="animate-spin stroke-white stroke-3" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Loading…"
+                            VerticalAlignment="Center"
+                            tw:Tw.Class="text-sm font-semibold text-white" />
                     </StackPanel>
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Grid Width="40" Height="40">
-                            <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="fill-rose-400 animate-ping" />
-                            <Ellipse Width="20" Height="20" Fill="#F43F5E" />
-                        </Grid>
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="animate-ping" />
-                    </StackPanel>
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-emerald-500 animate-pulse" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="animate-pulse" />
-                    </StackPanel>
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="40" Height="40" CornerRadius="20" tw:Tw.Class="bg-amber-500 animate-bounce" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="animate-bounce" />
-                    </StackPanel>
-                </WrapPanel>
+                </Border>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Tuning the timing"
-            Summary="duration-*, delay-* and ease-* change how fast an animation runs, when it starts and its easing. The three spinners differ only in their timing classes.">
+            Heading="Adding a ping animation"
+            Summary="animate-ping lets an element grow and fade like a radar signal.">
             <docs:DocsExample>
-                <WrapPanel ItemSpacing="48" LineSpacing="48" Margin="16">
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-sky-500 animate-spin" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="1s (default)" />
-                    </StackPanel>
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-sky-500 animate-spin duration-500" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="duration-500" />
-                    </StackPanel>
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-sky-500 animate-spin duration-[3s] ease-in-out" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="duration-[3s] ease-in-out" />
-                    </StackPanel>
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="40" Height="40" CornerRadius="8" tw:Tw.Class="bg-emerald-500 animate-pulse duration-500 delay-300" />
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="duration-500 delay-300" />
-                    </StackPanel>
+                <Panel docs:DocsCode.Show="True" HorizontalAlignment="Center">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-md border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 m-2 px-4 py-2">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Messages"
+                            tw:Tw.Class="text-sm font-semibold text-sky-600 dark:text-sky-400" />
+                    </Border>
+                    <Panel docs:DocsCode.Show="True" tw:Tw.Class="size-3 self-start justify-self-end m-1">
+                        <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="animate-ping fill-sky-400" />
+                        <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="fill-sky-500" />
+                    </Panel>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding a pulse animation"
+            Summary="animate-pulse lets an element fade in and out, for example while its content is loading.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-md border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 w-72 p-4">
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="animate-pulse grid-cols-[40px_1fr] gap-4">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-10 self-start rounded-full bg-gray-300 dark:bg-gray-600" />
+                        <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="col-2 gap-3">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-2 rounded-md bg-gray-300 dark:bg-gray-600" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mt-3 h-2 w-36 justify-self-start rounded-md bg-gray-300 dark:bg-gray-600" />
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-2 rounded-md bg-gray-300 dark:bg-gray-600" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding a bounce animation"
+            Summary="animate-bounce lets an element jump up and down, for example to say that there is more below.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="mt-4 size-10 animate-bounce rounded-full border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                    <Path
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Data,StrokeLineCap,StrokeJoin"
+                        StrokeLineCap="Round"
+                        StrokeJoin="Round"
+                        Data="M6,0 L6,14 M0,8 L6,14 L12,8"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        tw:Tw.Class="stroke-violet-500 stroke-2" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the timing"
+            Summary="duration-&lt;number&gt;, delay-&lt;number&gt; and ease-&lt;name&gt; next to an animation change its timing.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="duration-500">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-spin duration-500 size-12 rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="duration-[3s]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-spin duration-[3s] size-12 rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ease-in-out">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-spin ease-in-out size-12 rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
         <docs:DocsSection
             Heading="Spinning the other way"
-            Summary="animate-spin always turns clockwise. To spin counter-clockwise, mirror a wrapper with -scale-x-100, the same idiom used with Tailwind CSS. The dot marks one edge so the direction is visible.">
+            Summary="animate-spin always turns clockwise. Put -scale-x-100 on an element around it to mirror it.">
             <docs:DocsExample>
-                <WrapPanel ItemSpacing="48" LineSpacing="48" Margin="16">
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Grid docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="48" Height="48" tw:Tw.Class="animate-spin">
-                            <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="fill-sky-500" />
-                            <Ellipse docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height,VerticalAlignment,Margin" Width="10" Height="10" VerticalAlignment="Top" Margin="0,4,0,0" tw:Tw.Class="fill-white" />
-                        </Grid>
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="animate-spin (clockwise)" />
-                    </StackPanel>
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height" Width="48" Height="48" tw:Tw.Class="-scale-x-100">
-                            <Grid docs:DocsCode.Show="True" tw:Tw.Class="animate-spin">
-                                <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="fill-rose-500" />
-                                <Ellipse docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width,Height,VerticalAlignment,Margin" Width="10" Height="10" VerticalAlignment="Top" Margin="0,4,0,0" tw:Tw.Class="fill-white" />
-                            </Grid>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="animate-spin">
+                        <Panel docs:DocsCode.Show="True" tw:Tw.Class="size-12 animate-spin">
+                            <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="fill-violet-500" />
+                            <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="mt-1 size-3 fill-white self-start justify-self-center" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="-scale-x-100">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="-scale-x-100">
+                            <Panel docs:DocsCode.Show="True" tw:Tw.Class="size-12 animate-spin">
+                                <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="fill-violet-500" />
+                                <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="mt-1 size-3 fill-white self-start justify-self-center" />
+                            </Panel>
                         </Border>
-                        <TextBlock tw:Tw.Class="text-slate-500 text-xs" Text="-scale-x-100 wrapper (counter-clockwise)" />
-                    </StackPanel>
+                    </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>

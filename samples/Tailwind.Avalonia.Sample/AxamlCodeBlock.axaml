@@ -20,10 +20,14 @@
         <Grid
             ColumnDefinitions="*,Auto">
             <!-- Not a tab stop: with the keyboard, the Copy button next to it does the same in one step. -->
-            <SelectableTextBlock
-                x:Name="CodeText"
-                IsTabStop="False"
-                TextWrapping="Wrap" />
+            <ScrollViewer
+                AllowAutoHide="False"
+                HorizontalScrollBarVisibility="Auto"
+                VerticalScrollBarVisibility="Disabled">
+                <SelectableTextBlock
+                    x:Name="CodeText"
+                    IsTabStop="False" />
+            </ScrollViewer>
             <Button
                 x:Name="CopyButton"
                 Grid.Column="1"

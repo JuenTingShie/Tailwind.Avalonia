@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Caret and selection color"
         Intro="Utilities for coloring the text caret and the text selection. caret-* maps to CaretBrush, and the selection: variant maps to SelectionBrush and SelectionForegroundBrush."
-        Supported="caret-&lt;color&gt; sets CaretBrush. The selection: variant styles selected text: selection:bg-&lt;color&gt; sets SelectionBrush and selection:text-&lt;color&gt; sets SelectionForegroundBrush. They take the same color values as bg-* and text-*: palette colors, named colors, hex values and arbitrary colors with an opacity modifier. CaretBrush exists on TextBox; the selection brushes on TextBox and SelectableTextBlock; other elements ignore the token with a warning. Removing the class restores the theme&#x27;s brush. These are plain brush properties, so they work on every target.">
+        Supported="caret-&lt;color&gt; colors the text cursor of a TextBox.&#10;selection:bg-&lt;color&gt; and selection:text-&lt;color&gt; color the selected text of a TextBox or SelectableTextBlock.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="caret-&lt;color&gt;" AxamlStyle="CaretBrush" />
             <docs:UtilityReferenceRow ClassName="caret-current" AxamlStyle="CaretBrush: the text color" />
@@ -20,31 +20,42 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Caret and selection colors"
-            Summary="Click into each box and select some text.">
+            Heading="Setting the caret color"
+            Summary="caret-&lt;color&gt; changes the color of the text cursor. Click into the box.">
             <docs:DocsExample>
-                <StackPanel
-                    Spacing="12"
-                    MaxWidth="420"
-                    HorizontalAlignment="Left">
-                    <TextBox
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="caret-red-500 selection:bg-red-300"
-                        Text="caret-red-500 selection:bg-red-300" />
-                    <TextBox
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="caret-emerald-500 selection:bg-emerald-300"
-                        Text="caret-emerald-500 selection:bg-emerald-300" />
-                    <TextBox
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="text-violet-600 caret-current selection:bg-current/30"
-                        Text="text-violet-600 caret-current" />
-                    <SelectableTextBlock
-                        TextWrapping="Wrap"
-                        docs:DocsCode.Show="True"
-                        tw:Tw.Class="selection:bg-amber-400 selection:text-slate-950"
-                        Text="selection:bg-amber-400 selection:text-slate-950: select this text with the mouse" />
-                </StackPanel>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText,AcceptsReturn"
+                    HorizontalAlignment="Center"
+                    PlaceholderText="Write something"
+                    AcceptsReturn="True"
+                    tw:Tw.Class="h-20 w-72 rounded-md caret-pink-500" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the selection color"
+            Summary="selection:bg-&lt;color&gt; and selection:text-&lt;color&gt; change the color of selected text. Select a part of it.">
+            <docs:DocsExample>
+                <SelectableTextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Text"
+                    HorizontalAlignment="Center"
+                    Text="So we rowed out before sunrise. The sea was flat, the gulls were still asleep, and nobody said a word until the first net came up."
+                    tw:Tw.Class="max-w-96 text-wrap leading-7 text-gray-900 dark:text-white selection:bg-fuchsia-300 selection:text-fuchsia-900" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the current color"
+            Summary="current stands for the color of the text.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Text"
+                    HorizontalAlignment="Center"
+                    Text="Violet text"
+                    tw:Tw.Class="w-72 rounded-md text-violet-600 caret-current selection:bg-current/30 dark:text-violet-400" />
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

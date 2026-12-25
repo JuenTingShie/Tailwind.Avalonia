@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Placeholder color"
         Intro="The placeholder: variant styles a text box&#x27;s placeholder. placeholder:text-&lt;color&gt; sets TextBox.PlaceholderForeground."
-        Supported="placeholder:text-&lt;color&gt; uses the Tailwind palette (with optional opacity) and sets PlaceholderForeground on TextBox. Other elements ignore it with a warning, and placeholder: only accepts text colors. Core Avalonia property, available on every platform.">
+        Supported="placeholder:text-&lt;color&gt; is for a TextBox, and only takes text colors.&#10;The theme also makes placeholders half transparent, so the color looks paler unless you set the resource TextControlPlaceholderOpacity to 1, as this sample does.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="placeholder:text-&lt;color&gt;" AxamlStyle="TextBox.PlaceholderForeground" />
         </docs:DocsPage.Utilities>
@@ -17,14 +17,32 @@
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
-            Heading="Placeholder color"
-            Summary="Each TextBox is empty so the placeholder is visible.">
+            Heading="Basic example"
+            Summary="placeholder:text-&lt;color&gt; changes the color of the placeholder.">
             <docs:DocsExample>
-                <StackPanel Spacing="10" Width="280">
-                    <TextBox PlaceholderText="default placeholder" />
-                    <TextBox docs:DocsCode.Show="True" PlaceholderText="placeholder:text-rose-400" tw:Tw.Class="placeholder:text-rose-400" />
-                    <TextBox docs:DocsCode.Show="True" PlaceholderText="placeholder:text-emerald-500" tw:Tw.Class="placeholder:text-emerald-500" />
-                </StackPanel>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="no class">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="placeholder:text-pink-600 dark:placeholder:text-pink-400">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="placeholder:text-pink-600 dark:placeholder:text-pink-400 w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="placeholder:text-sky-600 dark:placeholder:text-sky-400">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="placeholder:text-sky-600 dark:placeholder:text-sky-400 w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>
