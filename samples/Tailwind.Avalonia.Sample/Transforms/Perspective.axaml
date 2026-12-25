@@ -8,7 +8,7 @@
         Section="Transforms"
         Title="Perspective"
         Intro="Utilities for the depth of children that are rotated or moved in 3D."
-        Supported="perspective-* goes on the parent and says how far away the viewer is: the closer, the stronger the effect. Without it 3D rotations look flat.&#10;It changes direct children with rotate-x-*, rotate-y-* or translate-z-*.&#10;perspective-origin-* moves the point of view, which is the center of the parent by default.">
+        Supported="perspective-* goes on the parent and says how far away the viewer is: the closer, the stronger the effect. Without it 3D rotations look flat.&#10;It changes direct children with rotate-x-*, rotate-y-* or translate-z-*.&#10;perspective-origin-* moves the point of view, which is the center of the parent by default.&#10;backface-hidden goes on the element that is turned. It does not follow a turned parent, so to flip a card, turn its front and its back.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="perspective-dramatic" AxamlStyle="100px" />
             <docs:UtilityReferenceRow ClassName="perspective-near" AxamlStyle="300px" />
@@ -20,9 +20,11 @@
             <docs:UtilityReferenceRow ClassName="perspective-origin-center" AxamlStyle="viewpoint in the center" />
             <docs:UtilityReferenceRow ClassName="perspective-origin-&lt;side&gt;" AxamlStyle="top, right, bottom, left and the corners" />
             <docs:UtilityReferenceRow ClassName="perspective-origin-[25%_75%]" AxamlStyle="two percentages or two lengths" />
+            <docs:UtilityReferenceRow ClassName="backface-hidden" AxamlStyle="not shown when a 3D rotation turns its back to the viewer" />
+            <docs:UtilityReferenceRow ClassName="backface-visible" AxamlStyle="shown from behind too, mirrored" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="transform-3d · backface-hidden" />
+            <docs:DocsGap Text="transform-3d" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -204,6 +206,75 @@
                                     docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
                                     tw:Tw.Class="size-20 object-cover" />
                             </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Hiding the back"
+            Summary="backface-hidden hides an element that is turned away from the viewer, here the three sides at the back of a cube. backface-visible shows them, which is the default.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="backface-hidden">
+                        <Border tw:Tw.Class="p-14">
+                            <Panel docs:DocsCode.Show="True" tw:Tw.Class="size-20 perspective-normal perspective-origin-[180px_-60px]">
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="translate-z-12 backface-hidden bg-sky-500/75"
+                                    Text="1" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="-translate-z-12 rotate-y-180 backface-hidden bg-sky-500/75"
+                                    Text="2" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="translate-x-12 rotate-y-90 backface-hidden bg-sky-500/75"
+                                    Text="3" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="-translate-x-12 -rotate-y-90 backface-hidden bg-sky-500/75"
+                                    Text="4" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="-translate-y-12 rotate-x-90 backface-hidden bg-sky-500/75"
+                                    Text="5" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="translate-y-12 -rotate-x-90 backface-hidden bg-sky-500/75"
+                                    Text="6" />
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="backface-visible">
+                        <Border tw:Tw.Class="p-14">
+                            <Panel docs:DocsCode.Show="True" tw:Tw.Class="size-20 perspective-normal perspective-origin-[180px_-60px]">
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="translate-z-12 backface-visible bg-sky-500/75"
+                                    Text="1" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="-translate-z-12 rotate-y-180 backface-visible bg-sky-500/75"
+                                    Text="2" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="translate-x-12 rotate-y-90 backface-visible bg-sky-500/75"
+                                    Text="3" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="-translate-x-12 -rotate-y-90 backface-visible bg-sky-500/75"
+                                    Text="4" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="-translate-y-12 rotate-x-90 backface-visible bg-sky-500/75"
+                                    Text="5" />
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    tw:Tw.Class="translate-y-12 -rotate-x-90 backface-visible bg-sky-500/75"
+                                    Text="6" />
+                            </Panel>
                         </Border>
                     </docs:DocsCaptioned>
                 </WrapPanel>

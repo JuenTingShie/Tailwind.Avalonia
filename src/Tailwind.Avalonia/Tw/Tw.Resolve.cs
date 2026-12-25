@@ -1083,6 +1083,11 @@ public partial class Tw
                 transform = transform.Mirror() with { Origin = transform.Origin is { } own ? MirrorOrigin(own) : null };
             }
 
+            if (transform.HidesBackface && element is not Visual)
+            {
+                ReportUnsupported("backface-hidden");
+            }
+
             if (transform.HasTransform)
             {
                 transform.Projection = transform.Is3D ? ProjectionOf(element, transform.Origin) : null;

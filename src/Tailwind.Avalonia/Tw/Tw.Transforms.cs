@@ -65,6 +65,11 @@ public partial class Tw
         public RelativePoint? Origin { get; set; }
 
         /// <summary>
+        /// Whether backface-hidden is there. It only has an effect together with a transform.
+        /// </summary>
+        public bool HidesBackface { get; set; }
+
+        /// <summary>
         /// How the parent's perspective-* shows this element. Null when the parent has none.
         /// </summary>
         public Projection? Projection { get; set; }
@@ -148,6 +153,12 @@ public partial class Tw
         if (token.Contains(':') || token.Contains('('))
         {
             return false;
+        }
+
+        if (token is "backface-hidden" or "backface-visible")
+        {
+            state.HidesBackface = token == "backface-hidden";
+            return true;
         }
 
         if (token.StartsWith("origin-", StringComparison.Ordinal))
@@ -511,7 +522,7 @@ public partial class Tw
 
     private static TransformOperations BuildTransform(TransformState state)
     {
-        var transform = state.Is3D || state.Functions is { Count: > 0 } ? BuildMatrixTransform(state) : BuildFlatTransform(state);
+        var transform = state.Is3D || state.HidesBackface || state.Functions is { Count: > 0 } ? BuildMatrixTransform(state) : BuildFlatTransform(state);
         TransformSources.Add(transform, state);
         return transform;
     }
@@ -581,7 +592,7 @@ public partial class Tw
         }
 
         var builder = new TransformOperations.Builder(1);
-        builder.AppendMatrix(HideBehindViewer(matrix));
+        builder.AppendMatrix(state.HidesBackface && ShowsBackface(product, matrix) ? Nothing : HideBehindViewer(matrix));
         return builder.Build();
     }
 
@@ -614,6 +625,28 @@ public partial class Tw
         matrix.M32 + (projection.OffsetY * depth),
         matrix.M33 - depth);
 
+    /// <summary>
+    /// A transform that leaves nothing of an element to draw or to click.
+    /// </summary>
+    private static readonly Matrix Nothing = new(0, 0, 0, 0, 0, 0);
+
+    /// <summary>
+    /// Whether the element turns its back to the viewer. A mirrored element (-scale-x-100) does not.
+    /// </summary>
+    /// <param name="product">The transform with its depth.</param>
+    /// <param name="matrix">What is left of it on the screen, with the perspective.</param>
+    private static bool ShowsBackface(double[,] product, Matrix matrix)
+    {
+        // The outline of the element runs the other way around when it is turned or mirrored. The sign of the whole
+        // transform tells the two apart, because only mirroring changes it.
+        var whole = new Matrix4x4(
+            (float)product[0, 0], (float)product[0, 1], (float)product[0, 2], (float)product[0, 3],
+            (float)product[1, 0], (float)product[1, 1], (float)product[1, 2], (float)product[1, 3],
+            (float)product[2, 0], (float)product[2, 1], (float)product[2, 2], (float)product[2, 3],
+            (float)product[3, 0], (float)product[3, 1], (float)product[3, 2], (float)product[3, 3]);
+        return matrix.GetDeterminant() * whole.GetDeterminant() < 0;
+    }
+
     private static Matrix HideBehindViewer(Matrix matrix)
     {
         var isParallel = matrix is { M13: 0, M23: 0 };
@@ -621,7 +654,7 @@ public partial class Tw
         if (isParallel && matrix.M33 <= 0)
         {
             // All of the element is behind the viewer.
-            return new Matrix(0, 0, 0, 0, 0, 0);
+            return Nothing;
         }
 
         // Dividing everything by the same number changes nothing, but leaves a plain matrix when the element is parallel to
@@ -670,6 +703,8 @@ public partial class Tw
 
         return new TransformState
         {
+            // The end can be without any class for a transform, and then does not know.
+            HidesBackface = ReferenceEquals(to, NoTransform) ? from.HidesBackface : to.HidesBackface,
             TranslateX = Between(from.TranslateX, to.TranslateX),
             TranslateY = Between(from.TranslateY, to.TranslateY),
             TranslateZ = Between(from.TranslateZ, to.TranslateZ),
