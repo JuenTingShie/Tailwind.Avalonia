@@ -16,25 +16,8 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// used to carry its own presenter plus a click handler for this; the control
 /// now owns both.
 /// </summary>
-public class DocsUtilityTable : TemplatedControl
+public partial class DocsUtilityTable : TemplatedControl
 {
-    public static readonly StyledProperty<int> CollapsedRowCountProperty =
-        AvaloniaProperty.Register<DocsUtilityTable, int>(nameof(CollapsedRowCount), 5);
-
-    public static readonly DirectProperty<DocsUtilityTable, IReadOnlyList<UtilityReferenceRow>> VisibleRowsProperty =
-        AvaloniaProperty.RegisterDirect<DocsUtilityTable, IReadOnlyList<UtilityReferenceRow>>(
-            nameof(VisibleRows),
-            o => o.VisibleRows);
-
-    public static readonly DirectProperty<DocsUtilityTable, string> ToggleLabelProperty =
-        AvaloniaProperty.RegisterDirect<DocsUtilityTable, string>(nameof(ToggleLabel), o => o.ToggleLabel);
-
-    public static readonly DirectProperty<DocsUtilityTable, bool> CanToggleProperty =
-        AvaloniaProperty.RegisterDirect<DocsUtilityTable, bool>(nameof(CanToggle), o => o.CanToggle);
-
-    private IReadOnlyList<UtilityReferenceRow> _visibleRows = [];
-    private string _toggleLabel = string.Empty;
-    private bool _canToggle;
     private bool _isExpanded;
     private Button? _toggleButton;
 
@@ -60,38 +43,26 @@ public class DocsUtilityTable : TemplatedControl
     /// <summary>
     /// How many rows stay visible before the reader opts into the rest.
     /// </summary>
-    public int CollapsedRowCount
-    {
-        get => GetValue(CollapsedRowCountProperty);
-        set => SetValue(CollapsedRowCountProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 5)]
+    public partial int CollapsedRowCount { get; set; }
 
     /// <summary>
     /// Rows the template currently renders.
     /// </summary>
-    public IReadOnlyList<UtilityReferenceRow> VisibleRows
-    {
-        get => _visibleRows;
-        private set => SetAndRaise(VisibleRowsProperty, ref _visibleRows, value);
-    }
+    [GeneratedDirectProperty]
+    public partial IReadOnlyList<UtilityReferenceRow> VisibleRows { get; private set; } = [];
 
     /// <summary>
     /// Text on the expand/collapse control, phrased with the real row count.
     /// </summary>
-    public string ToggleLabel
-    {
-        get => _toggleLabel;
-        private set => SetAndRaise(ToggleLabelProperty, ref _toggleLabel, value);
-    }
+    [GeneratedDirectProperty]
+    public partial string ToggleLabel { get; private set; } = string.Empty;
 
     /// <summary>
     /// False when every row already fits, which hides the toggle entirely.
     /// </summary>
-    public bool CanToggle
-    {
-        get => _canToggle;
-        private set => SetAndRaise(CanToggleProperty, ref _canToggle, value);
-    }
+    [GeneratedDirectProperty]
+    public partial bool CanToggle { get; private set; }
 
     /// <summary>
     /// Below this width the class and its styles stack instead of sitting in two columns.

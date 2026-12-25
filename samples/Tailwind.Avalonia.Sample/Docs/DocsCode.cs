@@ -21,51 +21,35 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// <code>&lt;Border Width="96" docs:DocsCode.Show="True" docs:DocsCode.Attributes="Width" tw:Tw.Class="h-[60px]" /&gt;</code>
 /// prints <c>&lt;Border Width="96" tw:Tw.Class="h-[60px]" /&gt;</c>.
 /// </example>
-public static class DocsCode
+public static partial class DocsCode
 {
-    public static readonly AttachedProperty<bool> ShowProperty =
-        AvaloniaProperty.RegisterAttached<AvaloniaObject, bool>("Show", typeof(DocsCode));
-
-    /// <summary>
-    /// Comma-separated properties (for example "Width,Grid.Row,Classes") printed before tw:Tw.Class.
-    /// </summary>
-    public static readonly AttachedProperty<string?> AttributesProperty =
-        AvaloniaProperty.RegisterAttached<AvaloniaObject, string?>("Attributes", typeof(DocsCode));
-
-    /// <summary>
-    /// Also prints the direct children that carry tw:Tw.Class, so that they do not each need a mark.
-    /// </summary>
-    public static readonly AttachedProperty<bool> ShowChildrenProperty =
-        AvaloniaProperty.RegisterAttached<AvaloniaObject, bool>("ShowChildren", typeof(DocsCode));
-
-    /// <summary>
-    /// The address of the picture of an <see cref="Image"/>. Use it instead of Source, which does not keep the address
-    /// that the code has to show. It is printed last, because it is long and the classes matter more.
-    /// </summary>
-    public static readonly AttachedProperty<string?> SourceProperty =
-        AvaloniaProperty.RegisterAttached<Image, string?>("Source", typeof(DocsCode));
-
     static DocsCode()
     {
         SourceProperty.Changed.AddClassHandler<Image>(static (image, _) =>
             image.Source = GetSource(image) is { } address ? new Bitmap(AssetLoader.Open(new Uri(address))) : null);
     }
 
-    public static string? GetSource(Image image) => image.GetValue(SourceProperty);
+    /// <summary>
+    /// The address of the picture of an <see cref="Image"/>. Use it instead of Source, which does not keep the address
+    /// that the code has to show. It is printed last, because it is long and the classes matter more.
+    /// </summary>
+    [GeneratedAttachedProperty]
+    public static partial string? GetSource(Image image);
 
-    public static void SetSource(Image image, string? value) => image.SetValue(SourceProperty, value);
+    /// <summary>
+    /// Also prints the direct children that carry tw:Tw.Class, so that they do not each need a mark.
+    /// </summary>
+    [GeneratedAttachedProperty]
+    public static partial bool GetShowChildren(AvaloniaObject element);
 
-    public static bool GetShowChildren(AvaloniaObject element) => element.GetValue(ShowChildrenProperty);
+    [GeneratedAttachedProperty]
+    public static partial bool GetShow(AvaloniaObject element);
 
-    public static void SetShowChildren(AvaloniaObject element, bool value) => element.SetValue(ShowChildrenProperty, value);
-
-    public static bool GetShow(AvaloniaObject element) => element.GetValue(ShowProperty);
-
-    public static void SetShow(AvaloniaObject element, bool value) => element.SetValue(ShowProperty, value);
-
-    public static string? GetAttributes(AvaloniaObject element) => element.GetValue(AttributesProperty);
-
-    public static void SetAttributes(AvaloniaObject element, string? value) => element.SetValue(AttributesProperty, value);
+    /// <summary>
+    /// Comma-separated properties (for example "Width,Grid.Row,Classes") printed before tw:Tw.Class.
+    /// </summary>
+    [GeneratedAttachedProperty]
+    public static partial string? GetAttributes(AvaloniaObject element);
 
     /// <summary>
     /// Snippets for the outermost marked elements under <paramref name="root"/>, in document order, without repeats.

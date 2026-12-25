@@ -14,54 +14,20 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// examples and the reference every page shares (the utility table, notes, what is not
 /// available). A page only declares data and its <see cref="DocsSection"/> children; the layout lives here.
 /// </summary>
-public class DocsPage : TemplatedControl
+public partial class DocsPage : TemplatedControl
 {
     public const string DefaultSupportedTitle = "Good to know";
     public const string DefaultGapsTitle = "Not available";
     public const string DefaultGapsBody = "Tailwind has these too, but they do not work here.";
 
-    public static readonly StyledProperty<string?> SectionProperty =
-        AvaloniaProperty.Register<DocsPage, string?>(nameof(Section));
-
-    public static readonly StyledProperty<string?> TitleProperty =
-        AvaloniaProperty.Register<DocsPage, string?>(nameof(Title));
-
-    public static readonly StyledProperty<string?> IntroProperty =
-        AvaloniaProperty.Register<DocsPage, string?>(nameof(Intro));
-
-    public static readonly StyledProperty<string?> SupportedProperty =
-        AvaloniaProperty.Register<DocsPage, string?>(nameof(Supported));
-
-    public static readonly StyledProperty<string> SupportedTitleProperty =
-        AvaloniaProperty.Register<DocsPage, string>(nameof(SupportedTitle), DefaultSupportedTitle);
-
-    public static readonly StyledProperty<int> CollapsedRowCountProperty =
-        AvaloniaProperty.Register<DocsPage, int>(nameof(CollapsedRowCount), 6);
-
-    public static readonly StyledProperty<string> GapsTitleProperty =
-        AvaloniaProperty.Register<DocsPage, string>(nameof(GapsTitle), DefaultGapsTitle);
-
-    public static readonly StyledProperty<string?> GapsBodyProperty =
-        AvaloniaProperty.Register<DocsPage, string?>(nameof(GapsBody), DefaultGapsBody);
-
-    public static readonly DirectProperty<DocsPage, Control?> BodyProperty =
-        AvaloniaProperty.RegisterDirect<DocsPage, Control?>(nameof(Body), o => o.Body);
-
-    public static readonly StyledProperty<Control?> FooterProperty =
-        AvaloniaProperty.Register<DocsPage, Control?>(nameof(Footer));
-
-    private Control? _body;
     private ScrollViewer? _scroller;
     private Vector _startOffset;
 
     /// <summary>
     /// Shown after the examples; the shell puts the previous / next links here.
     /// </summary>
-    public Control? Footer
-    {
-        get => GetValue(FooterProperty);
-        set => SetValue(FooterProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial Control? Footer { get; set; }
 
     /// <summary>
     /// Scrolls the page back to its title.
@@ -101,65 +67,41 @@ public class DocsPage : TemplatedControl
     /// <summary>
     /// Category label shown above the page title.
     /// </summary>
-    public string? Section
-    {
-        get => GetValue(SectionProperty);
-        set => SetValue(SectionProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Section { get; set; }
 
     /// <summary>
     /// Display title for the page.
     /// </summary>
-    public string? Title
-    {
-        get => GetValue(TitleProperty);
-        set => SetValue(TitleProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Title { get; set; }
 
     /// <summary>
     /// Opening paragraph that explains what the utility family does.
     /// </summary>
-    public string? Intro
-    {
-        get => GetValue(IntroProperty);
-        set => SetValue(IntroProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Intro { get; set; }
 
     /// <summary>
     /// What this library implements for the family, shown as the green note.
     /// </summary>
-    public string? Supported
-    {
-        get => GetValue(SupportedProperty);
-        set => SetValue(SupportedProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Supported { get; set; }
 
-    public string SupportedTitle
-    {
-        get => GetValue(SupportedTitleProperty);
-        set => SetValue(SupportedTitleProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = DefaultSupportedTitle)]
+    public partial string SupportedTitle { get; set; }
 
     /// <summary>
     /// Utility table rows shown before the reader expands the table.
     /// </summary>
-    public int CollapsedRowCount
-    {
-        get => GetValue(CollapsedRowCountProperty);
-        set => SetValue(CollapsedRowCountProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 6)]
+    public partial int CollapsedRowCount { get; set; }
 
-    public string GapsTitle
-    {
-        get => GetValue(GapsTitleProperty);
-        set => SetValue(GapsTitleProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = DefaultGapsTitle)]
+    public partial string GapsTitle { get; set; }
 
-    public string? GapsBody
-    {
-        get => GetValue(GapsBodyProperty);
-        set => SetValue(GapsBodyProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = DefaultGapsBody)]
+    public partial string? GapsBody { get; set; }
 
     /// <summary>
     /// Class-to-AXAML reference rows.
@@ -180,11 +122,8 @@ public class DocsPage : TemplatedControl
     /// <summary>
     /// The generated page body the template presents.
     /// </summary>
-    public Control? Body
-    {
-        get => _body;
-        private set => SetAndRaise(BodyProperty, ref _body, value);
-    }
+    [GeneratedDirectProperty]
+    public partial Control? Body { get; private set; }
 
     protected override void OnInitialized()
     {
