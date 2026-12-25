@@ -57,15 +57,16 @@ public partial class Tw
     /// </summary>
     private static void StopTextCaseAtFormControl(Control control, AvaloniaPropertyChangedEventArgs e)
     {
-        // The label of a check box is not part of it in HTML.
-        var isFormControl = control is TextBox or ComboBox or (Button and not (CheckBox or RadioButton or ToggleSwitch));
-
         // Set below the priority of a class, so it is there again when the class goes away.
-        if (isFormControl && e.GetNewValue<TextCase>() != TextCase.Normal)
+        if (IsFormControl(control) && e.GetNewValue<TextCase>() != TextCase.Normal)
         {
             control.SetValue(TextCaseProperty, TextCase.Normal, BindingPriority.Style);
         }
     }
+
+    // The label of a check box is not part of it in HTML.
+    private static bool IsFormControl(Control control) =>
+        control is TextBox or ComboBox or (Button and not (CheckBox or RadioButton or ToggleSwitch));
 
     private static void PrepareTextAround(Inline inline)
     {
@@ -266,9 +267,9 @@ public partial class Tw
                     return;
                 }
 
-                if (_text is SelectableTextBlock && _text.GetValue(WordBreakProperty) != WordBreak.Normal)
+                if (_text is SelectableTextBlock && ChangesGlyphs(_text))
                 {
-                    Report("a SelectableTextBlock does not keep its glyphs, so break-all and break-keep do nothing there");
+                    Report("a SelectableTextBlock does not keep its glyphs, so break-*, indent-* and tab-* do nothing there");
                 }
 
                 var content = _text.Text is { } text ? ChangeCase(text, _text.GetValue(TextCaseProperty)) : null;

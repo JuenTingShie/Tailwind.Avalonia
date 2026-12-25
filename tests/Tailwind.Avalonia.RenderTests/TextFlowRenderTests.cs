@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
@@ -193,6 +194,125 @@ public class TextFlowRenderTests
         var reference = new TextBlock { Text = "save as" };
         var window = ShowAll(600, text, reference);
         Assert.Equal(LineWidths(reference), LineWidths(text));
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("indent-8", 32)]
+    [InlineData("indent-px", 1)]
+    [InlineData("indent-[2em]", 40)]
+    [InlineData("indent-[25%]", 50)]
+    [InlineData("-indent-4", -16)]
+    [InlineData("indent-[-16px]", -16)]
+    public void Indent_Moves_The_First_Line_Only(string classes, double expected) => RenderPlatformFixture.Run(() =>
+    {
+        const string words = "one two three four five six seven eight nine ten\neleven";
+        var text = With(new TextBlock { Text = words, TextWrapping = TextWrapping.Wrap, FontSize = 20 }, classes);
+        var plain = new TextBlock { Text = words, TextWrapping = TextWrapping.Wrap, FontSize = 20 };
+        var window = ShowAll(200, text, plain);
+
+        Assert.Equal(expected, Math.Round(text.TextLayout.HitTestTextPosition(1).X - plain.TextLayout.HitTestTextPosition(1).X, 3));
+        Assert.Equal(words.Length, LineLengths(text).Sum());
+        Assert.Equal(words, text.Text);
+
+        Tw.SetClass(text, null);
+        Settle(window);
+        Assert.Equal(LineWidths(plain), LineWidths(text));
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("indent-8", FlowDirection.LeftToRight, "HHH\nHHH", 32, 0)]
+    [InlineData("-indent-4", FlowDirection.LeftToRight, "HHH\nHHH", -16, 0)]
+    [InlineData("indent-8", FlowDirection.RightToLeft, "\u05D4\u05D4\u05D4\n\u05D4\u05D4\u05D4", -32, 0)]
+    public void Indent_Moves_The_Ink_Of_The_First_Line(string classes, FlowDirection direction, string words, int first, int second) => RenderPlatformFixture.Run(() =>
+    {
+        TextBlock Create() => new() { Text = words, FontSize = 20, LineHeight = 40, Foreground = Brushes.Black, FlowDirection = direction, Padding = new Thickness(50, 0) };
+        var plain = RenderPlatformFixture.Render(Create(), 300, 80);
+        var frame = RenderPlatformFixture.Render(With(Create(), classes), 300, 80);
+
+        Assert.Equal((first, second), (LeftOf(frame, 0) - LeftOf(plain, 0), LeftOf(frame, 40) - LeftOf(plain, 40)));
+    });
+
+    /// <summary>
+    /// The first column with ink in the 40 rows from the given one.
+    /// </summary>
+    private static int LeftOf(RenderedFrame frame, int top) =>
+        Enumerable.Range(0, 300).First(x => Enumerable.Range(top, 40).Any(y => frame[x, y].R < 128));
+
+    [Fact]
+    public void Indent_Takes_Space_From_The_First_Line() => RenderPlatformFixture.Run(() =>
+    {
+        var text = With(new TextBlock { Text = "one two three", TextWrapping = TextWrapping.Wrap }, "indent-[80px]");
+        var window = ShowAll(110, text);
+        Assert.Equal([4, 9], LineLengths(text));
+        window.Close();
+    });
+
+    [Fact]
+    public void Indent_Works_With_Runs_Case_Breaks_And_Trimming() => RenderPlatformFixture.Run(() =>
+    {
+        var runs = With(new TextBlock { Inlines = [new Run("one "), new Bold { Inlines = [new Run("two")] }] }, "indent-8 uppercase break-all");
+        var reference = new TextBlock { Inlines = [new Run("ONE "), new Bold { Inlines = [new Run("TWO")] }] };
+        var trimmed = With(new TextBlock { Text = "one two three four five six seven" }, "indent-8 truncate");
+        var empty = With(new TextBlock { Text = string.Empty }, "indent-8");
+        var window = ShowAll(100, runs, reference, trimmed, empty);
+
+        Assert.Equal(LineWidths(reference)[0] + 32, LineWidths(runs)[0], 2);
+        Assert.InRange(LineWidths(trimmed)[0], 50, 100);
+        Assert.Single(LineLengths(empty));
+        window.Close();
+    });
+
+    [Fact]
+    public void Indent_Is_Handed_Down_But_Not_To_Form_Controls() => RenderPlatformFixture.Run(() =>
+    {
+        var text = new TextBlock { Text = "one" };
+        var inButton = new TextBlock { Text = "one" };
+        var button = new Button { Content = inButton };
+        var panel = With(new StackPanel { Width = 200 }, "indent-8");
+        var expected = new TextBlock { Text = "one" };
+        panel.Children.AddRange([text, button]);
+        var window = ShowAll(200, panel, expected);
+
+        Assert.Equal(LineWidths(expected)[0] + 32, LineWidths(text)[0], 2);
+        Assert.Equal(LineWidths(expected), LineWidths(inButton));
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("tab-2", 2, 0)]
+    [InlineData("tab-8", 8, 0)]
+    [InlineData("tab-[6]", 6, 0)]
+    [InlineData("tab-3", 3, 0)]
+    [InlineData("tab-[30px]", 0, 30)]
+    [InlineData("tab-0", 0, 0)]
+    public void Tab_Sets_The_Width_Of_A_Tab(string classes, int spaces, double pixels) => RenderPlatformFixture.Run(() =>
+    {
+        var text = With(new TextBlock { Text = "a\tb", FontSize = 20 }, classes);
+        var letters = new TextBlock { Text = "a" + new string(' ', spaces) + "b", FontSize = 20 };
+        var window = ShowAll(400, text, letters);
+
+        Assert.Equal(LineWidths(letters)[0] + pixels, LineWidths(text)[0], 1);
+
+        text.FontSize = letters.FontSize = 30;
+        Settle(window);
+        Assert.Equal(LineWidths(letters)[0] + pixels, LineWidths(text)[0], 1);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("indent-foo")]
+    [InlineData("-indent-[-4px]")]
+    [InlineData("tab-1.5")]
+    [InlineData("tab-[-2]")]
+    [InlineData("-tab-2")]
+    public void Other_Values_Are_Ignored(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        var text = With(new TextBlock { Text = "a\tb" }, classes);
+        var plain = new TextBlock { Text = "a\tb" };
+        var window = ShowAll(400, text, plain);
+        Assert.Equal(LineWidths(plain), LineWidths(text));
         window.Close();
     });
 }

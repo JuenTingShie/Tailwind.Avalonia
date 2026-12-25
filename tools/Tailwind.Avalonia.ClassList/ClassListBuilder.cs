@@ -174,6 +174,13 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return $"space when scrolling into view={ValueText.Format(space)}";
         }
 
+        if (utility.TrimStart('-') == "indent")
+        {
+            var border = new Border();
+            Tw.SetClass(border, name.Replace("indent-", "ml-"));
+            return $"indent of the first line={ValueText.Format(border.Margin.Left)}";
+        }
+
         return (utility, value) switch
         {
             ("bg-clip", "content") => "Background=only behind the content, not under the border and padding",
@@ -196,6 +203,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("lowercase", _) => "all letters shown in lower case",
             ("capitalize", _) => "first letter of every word shown in upper case",
             ("normal", "case") => "shown as it was written",
+            ("tab", _) => $"a tab is as wide as {value} spaces",
             ("break", "all") => "a line can end after every letter",
             ("break", "keep") => "no line ends between Chinese, Japanese or Korean letters",
             ("container", _) => "Width=100% of parent; MaxWidth=largest breakpoint that fits in the window",
