@@ -25,6 +25,22 @@ test('pages open without loading .NET again, also when going back', async ({ pag
     await expect(page.locator('#sidebar [aria-current]')).toHaveText('Padding')
 })
 
+// The server lets browsers keep scripts for a day. One of an earlier deployment asks for files that are gone.
+test('the scripts of .NET and Avalonia have an address of their own for each version', async ({ page }) => {
+    const scripts: URL[] = []
+    page.on('request', request => {
+        const url = new URL(request.url())
+        if (/^\/_(framework|content)\/.*\.js$/.test(url.pathname)) {
+            scripts.push(url)
+        }
+    })
+    await page.goto('/spacing/padding/')
+    await showExample(page)
+
+    expect(scripts.map(url => url.pathname)).toEqual(expect.arrayContaining(['/_framework/dotnet.js', '/_content/Avalonia.Browser/avalonia.js']))
+    expect(scripts.filter(url => !url.search && !/\.[a-z0-9]{10}\.js$/.test(url.pathname)).map(String)).toEqual([])
+})
+
 test('links of the earlier site still work', async ({ page }) => {
     await page.goto('/#layout/flex-items')
     await expect(page).toHaveURL('/layout/flex-items/')

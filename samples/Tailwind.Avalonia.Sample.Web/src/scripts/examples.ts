@@ -89,7 +89,8 @@ export function setDark(value: boolean) {
 }
 
 async function start() {
-    const { dotnet } = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL.replace(/\/$/, '')}/_framework/dotnet.js`)
+    // The version keeps the browser from taking the file of an earlier deployment out of its cache.
+    const { dotnet } = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL.replace(/\/$/, '')}/_framework/dotnet.js?v=${import.meta.env.DOTNET_VERSION}`)
     const { getAssemblyExports, getConfig, runMain } = await dotnet.withResourceLoader(download).create()
     const assembly = getConfig().mainAssemblyName
     await runMain(assembly)
