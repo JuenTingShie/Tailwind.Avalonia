@@ -37,6 +37,8 @@ public partial class Tw
 
     private const string CornerRadiusName = "CornerRadius";
 
+    private const string ZIndexName = "ZIndex";
+
     private static void ApplyClasses(AvaloniaObject element) => StateOf(element).Update(UpdateReason.ClassesChanged);
 
     private static ElementState StateOf(AvaloniaObject element)
@@ -536,6 +538,7 @@ public partial class Tw
             SyncItemsAlignment(element, resolved.ItemsAlignment);
             SyncGridPlacer(element, _values);
             element.SetValue(IsAbsoluteProperty, resolved.IsAbsolute);
+            SyncSticky(element, resolved.IsSticky);
             SyncFontSmoothing(element, resolved.FontSmoothing);
             SyncScrollSnap(element);
             element.SetValue(PerspectiveProperty, resolved.Perspective);
