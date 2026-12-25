@@ -21,6 +21,7 @@ All notable changes to this project are documented in this file.
 - `absolute` in a Panel or Grid, with `top-*`, `right-*`, `bottom-*`, `left-*` and `inset-*`. `static` undoes it.
 - `accent-*`: the color of a CheckBox, RadioButton, ToggleSwitch, Slider and ProgressBar in FluentTheme and Fluent2Theme, also when a parent has the class.
 - `auto-cols-*` and `auto-rows-*`: the size of the columns and rows that a `Grid` adds for its children.
+- `backface-hidden` and `backface-visible`: whether an element is shown while a 3D rotation turns its back to the viewer.
 - `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
 - `col-auto`, `col-start-auto`, `row-auto` and `row-start-auto`: the next free cell.
 - `grid-flow-row`, `grid-flow-col`, `grid-flow-dense`, `grid-flow-row-dense` and `grid-flow-col-dense`: the order in which the cells of a `Grid` are filled.
@@ -29,6 +30,7 @@ All notable changes to this project are documented in this file.
 - `scrollbar-thumb-*` and `scrollbar-track-*`: the colors of scroll bars in FluentTheme and Fluent2Theme.
 - `snap-start`, `snap-center`, `snap-end` and the new `snap-align-none` on a child of the scrolling panel, where they decide for that child. On a ScrollViewer they still count for every child.
 - `snap-proximity`: only snaps when a stop is close. `snap-x`, `snap-y` and `snap-both` stay mandatory without it.
+- `sticky` in a ScrollViewer, with `top-*`, `right-*`, `bottom-*`, `left-*` and `inset-*`: the element stays in sight while its parent does. `static` undoes it.
 - `tab-*`: the width of a tab.
 - `whitespace-pre-line`: shows several spaces as one and keeps the line breaks. `Text` stays as it is.
 

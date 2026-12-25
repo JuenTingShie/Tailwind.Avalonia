@@ -100,8 +100,8 @@ The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 | object-position             |     ✅      | Image only; the crop window moves, a fitted bitmap uses H/V alignment (% snaps to 0/50/100%). A length (`object-[10px_20px]`) counts from the left and top, or from the sides it names (`object-[right_10px_top_20px]`)                                                                             |
 | overflow                    |     ✅      | ClipToBounds and ScrollViewer scroll bars (`overflow-auto`, `overflow-x-auto`); `overflow-hidden` only clips. **No equivalent:** `overflow-x-visible`, `overflow-y-visible`                                                                                                                         |
 | overscroll-behavior         |     ✅      | ScrollViewer.IsScrollChainingEnabled. **No equivalent:** a single axis (`overscroll-x-*`, `overscroll-y-*`)                                                                                                                                                                                         |
-| position                    |     ➖      | `absolute` in a Canvas, Panel or Grid; `static` undoes it. The parent does not need `relative`, but `absolute` always belongs to the direct parent. In a Grid it covers all cells, or the ones the element is placed in. In a Panel or Grid the element still counts for the size of the parent. No effect in a StackPanel, FlexPanel or other panel. **No equivalent:** `relative`, `fixed`. **Not yet:** `sticky` |
-| top / right / bottom / left |     ✅      | Children of a Canvas, and of a Panel or Grid with `absolute`; also `inset-*`, `inset-x-*`, `inset-y-*`, `auto`, and the logical sides `inset-s-*`, `inset-e-*`, `inset-bs-*`, `inset-be-*`, which follow FlowDirection. Fractions, `full` and percentages (`left-1/2`, `top-[10%]`) are [part of the parent](#fractions-and-viewport-sizes). In a Panel or Grid the offset is added to the `Margin`, and two opposite sides stretch the element |
+| position                    |     ➖      | `absolute` in a Canvas, Panel or Grid; `static` undoes it. The parent does not need `relative`, but `absolute` always belongs to the direct parent. In a Grid it covers all cells, or the ones the element is placed in. In a Panel or Grid the element still counts for the size of the parent. `absolute` has no effect in a StackPanel, FlexPanel or other panel. `sticky` with `top-*`, `right-*`, `bottom-*` or `left-*` [stays in sight in a ScrollViewer](#sticky). **No equivalent:** `relative`, `fixed` |
+| top / right / bottom / left |     ✅      | Children of a Canvas, and of a Panel or Grid with `absolute`, and elements with `sticky`; also `inset-*`, `inset-x-*`, `inset-y-*`, `auto`, and the logical sides `inset-s-*`, `inset-e-*`, `inset-bs-*`, `inset-be-*`, which follow FlowDirection. Fractions, `full` and percentages (`left-1/2`, `top-[10%]`) are [part of the parent](#fractions-and-viewport-sizes). In a Panel or Grid the offset is added to the `Margin`, and two opposite sides stretch the element |
 | visibility                  |     ✅      | `invisible` = Opacity 0 + IsHitTestVisible false (keeps layout); `visible` undoes it. `collapse` does the same as `invisible`, as CSS does for everything but table rows and columns                                                                                                                |
 | z-index                     |     ✅      | `z-<n>`, `-z-<n>`, `z-[<n>]`, `z-auto`                                                                                                                                                                                                                                                              |
 
@@ -164,6 +164,29 @@ In a `Grid` with one of the classes `grid-cols-*`, `grid-rows-*`, `grid-flow-*`,
 - The added tracks are in `RowDefinitions` and `ColumnDefinitions` while they are needed. Your own definitions stay in front of them.
 - Every child that is added to a `Grid` on the screen places all of them again. That takes about half a second for 1000 children one by one.
 
+#### Sticky
+
+`sticky` keeps an element in sight while the `ScrollViewer` around it scrolls, as in CSS:
+
+```xml
+<ScrollViewer>
+    <StackPanel>
+        <StackPanel>
+            <TextBlock Text="A" tw:Tw.Class="sticky top-0 bg-white" />
+            <TextBlock Text="Ada" />
+            <TextBlock Text="Amir" />
+        </StackPanel>
+        <!-- The next group pushes the first heading out. -->
+    </StackPanel>
+</ScrollViewer>
+```
+
+- It needs an offset for the side where it stops: `top-*`, `right-*`, `bottom-*` or `left-*`.
+- It never leaves its direct parent. In a `Grid` it never leaves its cell, so a `sticky` element that is as high as its row does not move.
+- The visible area of the `ScrollViewer` does not include its `Padding`.
+- It gets `ZIndex` 1, so that the elements after it do not cover it. A `z-*` class or a `ZIndex` that you set wins.
+- It has no effect in a `Canvas`, or when it is the `Content` of the `ScrollViewer` itself.
+
 ### Spacing
 
 | Utility       | Implemented | Notes                                                                                                                                                                                                     |
@@ -216,7 +239,7 @@ Both follow the layout: they are looked up again after every change of the windo
 - A fraction is part of the space that the parent offers the element, without padding and border. In a `Grid` that is the cell, in a `DockPanel` what earlier children left over. A parent that is only as large as its content, such as one with `HorizontalAlignment="Left"`, counts with the space it could take up.
 - When that space is unlimited, such as the height inside a vertical `StackPanel` in a `ScrollViewer`, or an `Auto` track of a `Grid`, the class has no effect until there is a limit, like a percentage of an automatic height in CSS.
 - A percentage of a padding or margin is part of the same space. Without a limit it is 0.
-- For `left-1/2` and the other offsets it is the size of the `Canvas`, or of the `Panel` or `Grid` around an `absolute` element, for `translate-x-1/2` the size of the element. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.
+- For `left-1/2` and the other offsets it is the size of the `Canvas`, of the `Panel` or `Grid` around an `absolute` element, or of the visible area of the `ScrollViewer` around a `sticky` one, for `translate-x-1/2` the size of the element. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.
 - Sizes are rounded down to whole device pixels, so that three times `w-1/3` fits in a row.
 - `w-[50cqw]` is part of the width of the nearest `@container`, and `h-[50cqh]` of the height of the nearest `@container-size`. `cqi` and `cqb` are the same. Without a container they are part of the window.
 - The viewport is the window, also inside a popup. The large, small and dynamic viewports (`lvw`, `svw`, `dvw`) are the same in Avalonia.
@@ -370,7 +393,7 @@ Both follow the layout: they are looked up again after every change of the windo
 
 | Utility             | Implemented | Notes                                                                                                                                                                                                                                            |
 | ------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| backface-visibility |             | **No equivalent**                                                                                                                                                                                                                                |
+| backface-visibility |     ✅      | `backface-hidden` hides an element while a class for a 3D rotation turns its back to the viewer, also halfway through a transition; `backface-visible` undoes it. It looks at the element itself and the `perspective-*` of its parent. A turned parent does not count, as in CSS without `transform-3d`, so to flip a card, turn its front and its back |
 | perspective         |     ✅      | `perspective-dramatic` / `near` / `normal` / `midrange` / `distant` / `none`, `perspective-[<px>]`. Applies to the children in AXAML that are rotated or moved in 3D                                                                              |
 | perspective-origin  |     ✅      | Named positions, and two percentages, keywords or lengths in brackets                                                                                                                                                                             |
 | rotate              |     ✅      | Degrees; arbitrary values accept deg, rad, grad and turn. `rotate-x-*`, `rotate-y-*` and an axis (`rotate-[x_45deg]`) are flat unless the parent has `perspective-*`, as in CSS                                                                   |

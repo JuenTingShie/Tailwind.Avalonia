@@ -7,11 +7,12 @@
     <docs:DocsPage
         Section="Layout"
         Title="Position"
-        Intro="Utilities for placing an element at an offset from its container&#x27;s edges. They map to the attached properties of Avalonia&#x27;s Canvas, or to the Margin and alignment in a Panel or Grid."
-        Supported="The element must be a direct child of a Canvas, or have the class absolute and be a direct child of a Panel or Grid. The parent does not need relative.&#10;In a Panel or Grid an absolute element still counts for the size of the parent, so one that does not fit makes the parent larger.&#10;left-4 is 16px from the left. left-1/2 and left-[10%] are a part of the parent and follow its size. A minus in front gives a negative offset.&#10;inset-s-* and inset-e-* are the start and end side, which swap in a right-to-left layout.&#10;Two opposite sides stretch the element in a Panel or Grid, but not in a Canvas.">
+        Intro="Utilities for placing an element at an offset from its container&#x27;s edges. They map to the attached properties of Avalonia&#x27;s Canvas, or to the Margin and alignment in a Panel or Grid. With sticky they keep an element in sight while a ScrollViewer scrolls."
+        Supported="The element must be a direct child of a Canvas, have the class absolute and be a direct child of a Panel or Grid, or have the class sticky inside a ScrollViewer. The parent does not need relative.&#10;In a Panel or Grid an absolute element still counts for the size of the parent, so one that does not fit makes the parent larger.&#10;left-4 is 16px from the left. left-1/2 and left-[10%] are a part of the parent and follow its size. A minus in front gives a negative offset.&#10;inset-s-* and inset-e-* are the start and end side, which swap in a right-to-left layout.&#10;Two opposite sides stretch the element in a Panel or Grid, but not in a Canvas.&#10;A sticky element stays inside its parent, so put a heading and its rows into a panel of their own. In a Grid it stays inside its cell. It needs top-*, right-*, bottom-* or left-*, and lies above the elements next to it.&#10;sticky does nothing in a Canvas or directly in the ScrollViewer.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="absolute" AxamlStyle="places the element in a Panel or Grid by its offsets" />
-            <docs:UtilityReferenceRow ClassName="static" AxamlStyle="takes back absolute and the offsets" />
+            <docs:UtilityReferenceRow ClassName="sticky" AxamlStyle="stays in sight in a ScrollViewer, at the distance of its offsets" />
+            <docs:UtilityReferenceRow ClassName="static" AxamlStyle="takes back absolute, sticky and the offsets" />
             <docs:UtilityReferenceRow ClassName="top-&lt;n&gt; / right-&lt;n&gt; / bottom-&lt;n&gt; / left-&lt;n&gt;" AxamlStyle="Canvas.Top / Right / Bottom / Left = n * 4px" />
             <docs:UtilityReferenceRow ClassName="-top-&lt;n&gt;" AxamlStyle="negative offset" />
             <docs:UtilityReferenceRow ClassName="inset-&lt;n&gt;" AxamlStyle="all four Canvas sides" />
@@ -25,7 +26,7 @@
             <docs:UtilityReferenceRow ClassName="top-auto" AxamlStyle="Canvas.Top: not set (also the other sides and inset-)" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="relative / fixed / sticky" />
+            <docs:DocsGap Text="relative / fixed" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -119,6 +120,53 @@
                             Text="02" />
                     </Panel>
                 </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Sticky positioning elements"
+            Summary="sticky with top-0 keeps a heading at the top of the ScrollViewer until its group has scrolled away. Scroll the list to see it.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="h-72 w-full max-w-80 overflow-y-auto bg-white dark:bg-gray-900">
+                    <StackPanel docs:DocsCode.Show="True">
+                        <StackPanel docs:DocsCode.Show="True">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="sticky top-0 border-y border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
+                                <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="A" tw:Tw.Class="text-sm font-semibold text-gray-900 dark:text-gray-200" />
+                            </Border>
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ada" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Amir" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Anneke" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Arlo" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                        </StackPanel>
+                        <StackPanel docs:DocsCode.Show="True">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="sticky top-0 border-y border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
+                                <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="B" tw:Tw.Class="text-sm font-semibold text-gray-900 dark:text-gray-200" />
+                            </Border>
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Bea" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Bo" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Bram" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Britt" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                        </StackPanel>
+                        <StackPanel docs:DocsCode.Show="True">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="sticky top-0 border-y border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
+                                <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="C" tw:Tw.Class="text-sm font-semibold text-gray-900 dark:text-gray-200" />
+                            </Border>
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Carys" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Chidi" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Cleo" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Cyrus" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
             </docs:DocsExample>
         </docs:DocsSection>
 
