@@ -20,7 +20,7 @@ for (let part = 0; part < parts; part++) {
             expect(overflow, `${address} is wider than the window`).toBeLessThanOrEqual(0)
         }
 
-        const runtimes = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => entry.name.endsWith('/dotnet.js')).length)
+        const runtimes = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => entry.name.includes('/dotnet.js')).length)
         expect(runtimes, '.NET should keep running between pages').toBe(1)
     })
 }
