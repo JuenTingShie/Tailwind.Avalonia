@@ -5,7 +5,6 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Themes.Fluent;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia.PlatformTests;
@@ -15,10 +14,7 @@ public class TwScrollSnapBehaviorTests
     private static (Window Window, ScrollViewer Viewer) Build(string classes)
     {
         // The headless application has no theme, so ScrollViewer would have no template without one.
-        if (Application.Current!.Styles.OfType<FluentTheme>().FirstOrDefault() is null)
-        {
-            Application.Current.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
 
