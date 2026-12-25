@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
@@ -25,6 +26,7 @@ public partial class Tw
         Divider? Divider,
         ItemsAlignment? ItemsAlignment,
         bool IsAbsolute,
+        bool IsSticky,
         Dictionary<string, RelativeSize> RelativeSizes,
         ClassColors Colors,
         IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> Sources);
@@ -731,7 +733,7 @@ public partial class Tw
                 continue;
             }
 
-            if (token is "absolute" or "static" && element is Layoutable)
+            if (token is "absolute" or "sticky" or "static" && element is Layoutable)
             {
                 position = token;
                 continue;
@@ -1042,6 +1044,10 @@ public partial class Tw
         {
             Array.ForEach(CanvasSides, side => values.Remove(side));
         }
+        else if (position == "sticky")
+        {
+            AddStickyValues();
+        }
         else if (position is not null && ((Visual)element).GetVisualParent() is { } parent and not Canvas)
         {
             if (CanPlaceAbsolutely(parent))
@@ -1269,6 +1275,37 @@ public partial class Tw
                 origin.Point.Y,
                 RelativeUnit.Absolute);
 
+        void AddStickyValues()
+        {
+            var parent = ((Visual)element).GetVisualParent();
+
+            // A Canvas would take the offsets for the place itself, and there is nothing to stay inside of without a parent
+            // that scrolls along.
+            if (parent is Canvas or ScrollContentPresenter)
+            {
+                ReportUnsupported("sticky");
+                return;
+            }
+
+            // A percentage is a part of what the ScrollViewer shows, not of the parent.
+            foreach (var side in CanvasSides)
+            {
+                if (relativeSizes.TryGetValue(side, out var size))
+                {
+                    values[side] = Measure(side, size.Length with { Basis = RelativeTo.ScrollPort });
+                }
+            }
+
+            // CSS draws a sticky element above the ones after it, which would scroll over it here.
+            var zIndex = values.GetValueOrDefault(ZIndexName);
+            var hasOwn = element.IsSet(Visual.ZIndexProperty) && element.GetValue(ElementStateProperty)?.HasApplied(ZIndexName) != true;
+
+            if (zIndex is 0 || (zIndex is null && !hasOwn))
+            {
+                values[ZIndexName] = 1;
+            }
+        }
+
         TransformFunction ResolvePercentages(TransformFunction function) => function is TranslateFunction { IsRelative: true } translation
             ? translation.Resolve(new Size(
                 Measure(TranslateXName, new RelativeLength(1, RelativeTo.Element)),
@@ -1340,6 +1377,7 @@ public partial class Tw
             divideState?.Resolve(),
             itemsAlignment,
             position == "absolute" || srOnly == true,
+            position == "sticky" && ((Visual)element).GetVisualParent() is not (Canvas or ScrollContentPresenter),
             relativeSizes,
             classColors,
             surroundings.Sources);
