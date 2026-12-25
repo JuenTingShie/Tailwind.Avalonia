@@ -1,0 +1,59 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Typography.TabSize">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Tab size"
+        Intro="Utilities for the width of a tab. They change what a TextBlock shows, and its Text stays as it is."
+        Supported="Avalonia has no tab stops, so every tab is as wide as that many spaces. Without a class it is 4 spaces wide.&#10;Write a tab inside a Text attribute as &amp;#9;, because XML turns a plain one into a space.&#10;The classes work on a TextBlock and on everything around it. They have no effect on a TextBox or a SelectableTextBlock.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="tab-&lt;number&gt;" AxamlStyle="tabs as wide as number spaces" />
+            <docs:UtilityReferenceRow ClassName="tab-[&lt;value&gt;]" AxamlStyle="tabs with that width" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="tab-2 makes a tab as wide as two spaces.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="tab-2 text-sm/7 text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    MaxWidth="360"
+                    HorizontalAlignment="Center"
+                    Text="&#9;if (tide.IsHigh)&#10;&#9;&#9;boat.Leave();" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Wider tabs"
+            Summary="tab-8 makes a tab as wide as eight spaces.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="tab-8 text-sm/7 text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    MaxWidth="360"
+                    HorizontalAlignment="Center"
+                    Text="&#9;if (tide.IsHigh)&#10;&#9;&#9;boat.Leave();" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="tab-[12px] takes any length.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="tab-[12px] text-sm/7 text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    MaxWidth="360"
+                    HorizontalAlignment="Center"
+                    Text="&#9;if (tide.IsHigh)&#10;&#9;&#9;boat.Leave();" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

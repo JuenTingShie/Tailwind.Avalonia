@@ -8,15 +8,16 @@
         Section="Typography"
         Title="White space"
         Intro="Utilities for controlling whether text wraps and keeps its spaces and newlines. They map to Avalonia&#x27;s TextWrapping property."
-        Supported="Avalonia never collapses spaces and line breaks, so all four classes keep them and only differ in wrapping. In Tailwind, whitespace-normal and whitespace-nowrap collapse them.&#10;Write a line break inside a Text attribute as &amp;#10;, because XML turns a plain one into a space.">
+        Supported="Avalonia never collapses spaces and line breaks, so whitespace-normal and whitespace-nowrap keep them too, unlike in Tailwind. Only whitespace-pre-line collapses spaces; the Text of the control stays as it is.&#10;In a SelectableTextBlock, whitespace-pre-line needs the text in a Run.&#10;Write a line break inside a Text attribute as &amp;#10;, because XML turns a plain one into a space.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="whitespace-normal" AxamlStyle="TextWrapping: Wrap" />
             <docs:UtilityReferenceRow ClassName="whitespace-nowrap" AxamlStyle="TextWrapping: NoWrap" />
             <docs:UtilityReferenceRow ClassName="whitespace-pre" AxamlStyle="TextWrapping: NoWrap" />
+            <docs:UtilityReferenceRow ClassName="whitespace-pre-line" AxamlStyle="TextWrapping: Wrap, several spaces shown as one" />
             <docs:UtilityReferenceRow ClassName="whitespace-pre-wrap" AxamlStyle="TextWrapping: Wrap" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="whitespace-pre-line · whitespace-break-spaces" />
+            <docs:DocsGap Text="whitespace-break-spaces" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -53,6 +54,19 @@
                     <TextBlock
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="whitespace-pre text-sm/7 text-gray-900 dark:text-white"
+                        Text="Hello everyone!&#10;&#10;The next ferry   leaves at six, and there are still a few seats left on the upper deck.&#10;&#10;See you there." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Pre Line"
+            Summary="whitespace-pre-line keeps line breaks, shows several spaces as one and wraps.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="whitespace-pre-line text-sm/7 text-gray-900 dark:text-white"
                         Text="Hello everyone!&#10;&#10;The next ferry   leaves at six, and there are still a few seats left on the upper deck.&#10;&#10;See you there." />
                 </Border>
             </docs:DocsExample>

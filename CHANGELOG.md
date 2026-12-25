@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- `absolute` in a Panel or Grid, with `top-*`, `right-*`, `bottom-*`, `left-*` and `inset-*`. `static` undoes it.
+- `accent-*`: the color of a CheckBox, RadioButton, ToggleSwitch, Slider and ProgressBar in FluentTheme and Fluent2Theme, also when a parent has the class.
+- `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
+- `indent-*` and `-indent-*`: start the first line of a text further in or out.
+- `scrollbar-thumb-*` and `scrollbar-track-*`: the colors of scroll bars in FluentTheme and Fluent2Theme.
+- `snap-start`, `snap-center`, `snap-end` and the new `snap-align-none` on a child of the scrolling panel, where they decide for that child. On a ScrollViewer they still count for every child.
+- `snap-proximity`: only snaps when a stop is close. `snap-x`, `snap-y` and `snap-both` stay mandatory without it.
+- `tab-*`: the width of a tab.
+- `whitespace-pre-line`: shows several spaces as one and keeps the line breaks. `Text` stays as it is.
+
 ## 12.0.0-preview.4 — 2026-12-25
 
 When you upgrade from preview.3, check Breaking and Changed first: they list what can look or behave differently without a change to your classes. A class under Added or Fixed that was ignored before, such as `uppercase` or `items-center` on a StackPanel, now has an effect where your app already uses it.

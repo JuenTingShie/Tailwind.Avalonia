@@ -22,8 +22,8 @@ public partial class Tw
     private static readonly AttachedProperty<TextCase> TextCaseProperty =
         AvaloniaProperty.RegisterAttached<Tw, StyledElement, TextCase>(TextCaseName, inherits: true);
 
-    private static readonly AttachedProperty<CasedTextBlock?> CasedTextBlockProperty =
-        AvaloniaProperty.RegisterAttached<Tw, TextBlock, CasedTextBlock?>("CasedTextBlock");
+    private static readonly AttachedProperty<PreparedText?> PreparedTextProperty =
+        AvaloniaProperty.RegisterAttached<Tw, TextBlock, PreparedText?>("PreparedText");
 
     /// <summary>
     /// How the letters of a text are shown.
@@ -39,15 +39,15 @@ public partial class Tw
     private static void RegisterTextCaseHandlers()
     {
         TextCaseProperty.Changed.AddClassHandler<Control>(StopTextCaseAtFormControl);
-        TextCaseProperty.Changed.AddClassHandler<TextBlock>((text, _) => ShowTextCase(text));
-        TextCaseProperty.Changed.AddClassHandler<Inline>((inline, _) => ShowTextCaseAround(inline));
+        TextCaseProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
+        TextCaseProperty.Changed.AddClassHandler<Inline>((inline, _) => PrepareTextAround(inline));
 
         // A Run can have its class before it is in a TextBlock.
         StyledElement.ParentProperty.Changed.AddClassHandler<Inline>((inline, _) =>
         {
             if (FlattenInlines([inline]).Any(static part => part.GetValue(TextCaseProperty) != TextCase.Normal))
             {
-                ShowTextCaseAround(inline);
+                PrepareTextAround(inline);
             }
         });
     }
@@ -57,43 +57,44 @@ public partial class Tw
     /// </summary>
     private static void StopTextCaseAtFormControl(Control control, AvaloniaPropertyChangedEventArgs e)
     {
-        // The label of a check box is not part of it in HTML.
-        var isFormControl = control is TextBox or ComboBox or (Button and not (CheckBox or RadioButton or ToggleSwitch));
-
         // Set below the priority of a class, so it is there again when the class goes away.
-        if (isFormControl && e.GetNewValue<TextCase>() != TextCase.Normal)
+        if (IsFormControl(control) && e.GetNewValue<TextCase>() != TextCase.Normal)
         {
             control.SetValue(TextCaseProperty, TextCase.Normal, BindingPriority.Style);
         }
     }
 
-    private static void ShowTextCaseAround(Inline inline)
+    // The label of a check box is not part of it in HTML.
+    private static bool IsFormControl(Control control) =>
+        control is TextBox or ComboBox or (Button and not (CheckBox or RadioButton or ToggleSwitch));
+
+    private static void PrepareTextAround(Inline inline)
     {
         if (inline.FindLogicalAncestorOfType<TextBlock>() is { } text)
         {
-            ShowTextCase(text);
+            PrepareText(text);
         }
     }
 
-    private static void ShowTextCase(TextBlock text)
+    private static void PrepareText(TextBlock text)
     {
-        if (text.GetValue(CasedTextBlockProperty) is not { } cased)
+        if (text.GetValue(PreparedTextProperty) is not { } prepared)
         {
-            if (!HasTextCase(text))
+            if (!NeedsPreparing(text))
             {
                 return;
             }
 
-            cased = new CasedTextBlock(text);
-            text.SetValue(CasedTextBlockProperty, cased);
+            prepared = new PreparedText(text);
+            text.SetValue(PreparedTextProperty, prepared);
         }
 
-        cased.Update();
+        prepared.Update();
     }
 
-    private static bool HasTextCase(TextBlock text) => text.Inlines is { Count: > 0 } inlines
+    private static bool NeedsPreparing(TextBlock text) => HasTextFlow(text) || (text.Inlines is { Count: > 0 } inlines
         ? FlattenInlines(inlines).Any(static inline => inline.GetValue(TextCaseProperty) != TextCase.Normal)
-        : text.GetValue(TextCaseProperty) != TextCase.Normal;
+        : text.GetValue(TextCaseProperty) != TextCase.Normal);
 
     /// <summary>
     /// Lists inlines with those inside them, in the order of the text.
@@ -161,10 +162,17 @@ public partial class Tw
         /// </summary>
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_textRuns")]
         public static extern ref IReadOnlyList<TextRun>? TextRuns(TextBlock text);
+
+        /// <summary>
+        /// The characters that shaped glyphs stand for. Avalonia looks for line breaks in them.
+        /// </summary>
+        [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "<Text>k__BackingField")]
+        public static extern ref ReadOnlyMemory<char> TextOf(ShapedBuffer glyphs);
     }
 
     /// <summary>
-    /// Shows the text of a TextBlock in another case. Its Text and that of its runs stay as they are.
+    /// Shows the text of a TextBlock in another case, with other spaces or with other line breaks. Its Text and that of its
+    /// runs stay as they are.
     /// </summary>
     /// <remarks>
     /// A TextBlock keeps the glyphs of its text in a private TextRunCache (_textRunCache) until the text or the font changes.
@@ -172,7 +180,7 @@ public partial class Tw
     /// changed text, every time the TextBlock has dropped the glyphs, and the TextBlock then measures and draws those
     /// without looking at its Text.
     /// </remarks>
-    private sealed class CasedTextBlock
+    private sealed class PreparedText
     {
         /// <summary>
         /// The properties of a TextBlock or Inline with which the glyphs change, or how many lines have some.
@@ -193,7 +201,7 @@ public partial class Tw
         private readonly List<InlineCollection> _collections = [];
         private bool _isReported;
 
-        public CasedTextBlock(TextBlock text)
+        public PreparedText(TextBlock text)
         {
             _text = text;
             text.PropertyChanged += OnPropertyChanged;
@@ -201,7 +209,7 @@ public partial class Tw
 
         public void Update()
         {
-            var isNeeded = HasTextCase(_text);
+            var isNeeded = NeedsPreparing(_text);
             StopWatchingInlines();
 
             if (isNeeded)
@@ -211,7 +219,7 @@ public partial class Tw
             else
             {
                 _text.PropertyChanged -= OnPropertyChanged;
-                _text.ClearValue(CasedTextBlockProperty);
+                _text.ClearValue(PreparedTextProperty);
             }
 
             try
@@ -244,6 +252,12 @@ public partial class Tw
                     // The TextBlock lists the runs of its inlines for a layout. The changed ones then take their place.
                     TextBlockMembers.CreateTextLayout(_text, null).Dispose();
                     var runs = ChangeCaseOf(TextBlockMembers.TextRuns(_text) ?? [], inlines);
+
+                    if (_text.GetValue(CollapsesSpacesProperty))
+                    {
+                        CollapseSpacesOf(runs);
+                    }
+
                     TextBlockMembers.InvalidateTextLayout(_text);
                     TextBlockMembers.TextRuns(_text) = runs;
                 }
@@ -253,11 +267,22 @@ public partial class Tw
                     return;
                 }
 
+                if (_text is SelectableTextBlock && ChangesGlyphs(_text))
+                {
+                    Report("a SelectableTextBlock does not keep its glyphs, so break-*, indent-* and tab-* do nothing there");
+                }
+
                 var content = _text.Text is { } text ? ChangeCase(text, _text.GetValue(TextCaseProperty)) : null;
+
+                if (content is not null && _text.GetValue(CollapsesSpacesProperty))
+                {
+                    content = CollapseSpaces(content);
+                }
 
                 // Only the glyphs that this leaves in the cache of the TextBlock matter. The TextBlock makes its own layout
                 // from them, for the space that it really has.
-                TextBlockMembers.CreateTextLayout(_text, content).Dispose();
+                using var layout = TextBlockMembers.CreateTextLayout(_text, content);
+                ChangeGlyphs(_text, layout);
             }
             finally
             {
@@ -280,7 +305,7 @@ public partial class Tw
             if (!_isReported)
             {
                 _isReported = true;
-                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(_text, "Tw.Class cannot change the case of the text: {Reason}.", reason);
+                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(_text, "Tw.Class cannot change how the text is shown: {Reason}.", reason);
             }
         }
 

@@ -1,0 +1,62 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Typography.TextIndent">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Text indent"
+        Intro="Utilities for the space before the first line of a text. They change what a TextBlock shows, and its Text stays as it is."
+        Supported="The classes work on a TextBlock and on everything around it, but a Button, TextBox or ComboBox only follows its own class.&#10;A TextBlock clips its text, so a negative indent needs padding on the left. An underline also goes under the indent.&#10;They have no effect on a TextBox or a SelectableTextBlock.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="indent-&lt;number&gt;" AxamlStyle="first line starts number * 4px further in" />
+            <docs:UtilityReferenceRow ClassName="-indent-&lt;number&gt;" AxamlStyle="first line starts number * 4px further out" />
+            <docs:UtilityReferenceRow ClassName="indent-px" AxamlStyle="first line starts 1px further in" />
+            <docs:UtilityReferenceRow ClassName="-indent-px" AxamlStyle="first line starts 1px further out" />
+            <docs:UtilityReferenceRow ClassName="indent-[&lt;value&gt;]" AxamlStyle="first line starts that much further in" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="indent-8 starts the first line 32px further in.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="indent-8 text-sm/7 text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    MaxWidth="360"
+                    HorizontalAlignment="Center"
+                    Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon." />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using negative values"
+            Summary="-indent-8 next to pl-8 starts every line but the first further in.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="pl-8 -indent-8 text-sm/7 text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    MaxWidth="360"
+                    HorizontalAlignment="Center"
+                    Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon." />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="indent-[20%] is a part of the width.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="indent-[20%] text-sm/7 text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    MaxWidth="360"
+                    HorizontalAlignment="Center"
+                    Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon." />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -83,6 +83,7 @@ public partial class Tw
         bool? invisible = null;
         bool? srOnly = null;
         TextWrapping? overflowWrap = null;
+        string? position = null;
         var hasTextAlignment = false;
         ObjectPosition? objectPosition = null;
         object? objectPositionHorizontal = null;
@@ -729,6 +730,25 @@ public partial class Tw
                 continue;
             }
 
+            if (token is "absolute" or "static" && element is Layoutable)
+            {
+                position = token;
+                continue;
+            }
+
+            // In CSS this is wrap-normal as well. An element around the text only hands the word-break part down.
+            if (token == "break-normal" && element is Control)
+            {
+                values[WordBreakName] = WordBreak.Normal;
+                overflowWrap = element is TextBlock ? TextWrapping.WrapWithOverflow : overflowWrap;
+                continue;
+            }
+
+            if (token.StartsWith("whitespace-", StringComparison.Ordinal))
+            {
+                values.Remove(CollapsesSpacesName);
+            }
+
             if (TryParseOpacityUtility(token, out var opacityUtility))
             {
                 opacity = opacityUtility;
@@ -782,6 +802,18 @@ public partial class Tw
                     values["Stroke"] = brushUtility.Color;
                     break;
 
+                case BrushTarget.Accent:
+                    values[AccentBrushName] = brushUtility.Color;
+                    break;
+
+                case BrushTarget.ScrollBarThumb:
+                    values[ScrollBarThumbBrushName] = brushUtility.Color;
+                    break;
+
+                case BrushTarget.ScrollBarTrack:
+                    values[ScrollBarTrackBrushName] = brushUtility.Color;
+                    break;
+
                 case BrushTarget.DecorationBrush:
                     decorationColor = brushUtility.Color;
                     break;
@@ -808,6 +840,8 @@ public partial class Tw
             borderWidth = default;
             hasBorderWidth = true;
         }
+
+        CompleteThemeColors(values);
 
         foreach (var (propertyName, color) in values.Where(static entry => entry.Value is ColorUtility).ToArray())
         {
@@ -878,6 +912,11 @@ public partial class Tw
         if (overflowWrap is { } wrapping && values.GetValueOrDefault("TextWrapping") is not TextWrapping.NoWrap)
         {
             values["TextWrapping"] = wrapping;
+        }
+        else if (element is TextBlock && values.GetValueOrDefault(WordBreakName) is WordBreak.All or WordBreak.Keep)
+        {
+            // Text wraps in CSS unless a class says otherwise.
+            values.TryAdd("TextWrapping", TextWrapping.Wrap);
         }
 
         if (transitionState is { HasTransition: true } transition)
@@ -997,6 +1036,30 @@ public partial class Tw
 
         columns.AddValues(GridColumn, GridColumnSpan, () => (int)Measure(GridColumn, new RelativeLength(1, RelativeTo.TrackCount)), values);
         rows.AddValues(GridRow, GridRowSpan, () => (int)Measure(GridRow, new RelativeLength(1, RelativeTo.TrackCount)), values);
+
+        if (position == "static")
+        {
+            Array.ForEach(CanvasSides, side => values.Remove(side));
+        }
+        else if (position is not null && ((Visual)element).GetVisualParent() is { } parent and not Canvas)
+        {
+            if (CanPlaceAbsolutely(parent))
+            {
+                var placed = (Layoutable)element;
+                margin += AddAbsolutePlacement(
+                    placed,
+                    new SizeInParent(autoMargins, widthFill, heightFill, widthFit, heightFit),
+                    hasWidth ? !double.IsNaN(width) : HasOwnSize(placed, Layoutable.WidthProperty),
+                    hasHeight ? !double.IsNaN(height) : HasOwnSize(placed, Layoutable.HeightProperty),
+                    values,
+                    relativeSizes.ContainsKey);
+                hasMargin = true;
+            }
+            else
+            {
+                ReportUnsupported(position);
+            }
+        }
 
         if (layoutState is { HasValues: true } layout)
         {

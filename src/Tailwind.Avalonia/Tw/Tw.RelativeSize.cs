@@ -39,7 +39,7 @@ public partial class Tw
         ContainerHeight,
 
         /// <summary>
-        /// The size of the canvas around the element, in the direction of the property that is set.
+        /// The size of the canvas, or the panel or grid for absolute, around the element, in the direction of the property that is set.
         /// </summary>
         Canvas,
 
@@ -214,7 +214,7 @@ public partial class Tw
                 RelativeTo.ViewportHeight => ViewportOf(layoutable)?.Height ?? double.NaN,
                 RelativeTo.ContainerWidth => SpaceInContainerOrViewport(layoutable, isHorizontal: true),
                 RelativeTo.ContainerHeight => SpaceInContainerOrViewport(layoutable, isHorizontal: false),
-                RelativeTo.Canvas => layoutable.GetVisualParent() is Canvas canvas ? Along(canvas.Bounds.Size, isHorizontal) : double.NaN,
+                RelativeTo.Canvas => layoutable.GetVisualParent() is { } parent && (parent is Canvas || CanPlaceAbsolutely(parent)) ? Along(parent.Bounds.Size, isHorizontal) : double.NaN,
                 RelativeTo.Element => Along(layoutable.Bounds.Size, isHorizontal),
                 RelativeTo.ShorterSide => Math.Min(layoutable.Bounds.Width, layoutable.Bounds.Height),
                 RelativeTo.OtherSide => SideForAspectRatio(layoutable, !isHorizontal),
@@ -230,7 +230,7 @@ public partial class Tw
         {
             return propertyName switch
             {
-                "MinWidth" or "MinHeight" or "Margin" or "Padding" or CornerRadiusName or TranslateXName or TranslateYName => 0,
+                "MinWidth" or "MinHeight" or "Margin" or "Padding" or TextIndentName or CornerRadiusName or TranslateXName or TranslateYName => 0,
                 "MaxWidth" or "MaxHeight" => double.PositiveInfinity,
                 _ => double.NaN,
             };

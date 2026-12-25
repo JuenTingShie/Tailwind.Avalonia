@@ -13,6 +13,26 @@ public partial class Tw
     // shortly after scrolling stops, which gives the CSS scroll-snap feel for every input device.
     private static readonly ConditionalWeakTable<ScrollViewer, ScrollSnapHelper> ScrollSnapHelpers = [];
 
+    /// <summary>
+    /// The name by which snap-align-none and its relatives refer to <see cref="SnapsNowhereProperty"/>.
+    /// </summary>
+    private const string SnapsNowhere = "SnapsNowhere";
+
+    // SnapPointsAlignment has no value for it.
+    private static readonly AttachedProperty<bool> SnapsNowhereProperty =
+        AvaloniaProperty.RegisterAttached<Tw, Control, bool>(SnapsNowhere);
+
+    /// <summary>
+    /// How far a stop can be for snap-proximity, as a part of the viewport. CSS leaves it to the browser, and Chrome uses this.
+    /// </summary>
+    private const double SnapProximity = 1.0 / 3;
+
+    /// <summary>
+    /// Whether an axis snaps, also when snap-proximity keeps Avalonia from doing it.
+    /// </summary>
+    private static bool Snaps(ScrollViewer viewer, StyledProperty<SnapPointsType> axis) =>
+        viewer.GetBaseValue(axis).GetValueOrDefault() != SnapPointsType.None;
+
     private static void SyncScrollSnap(AvaloniaObject element)
     {
         if (element is not ScrollViewer viewer)
@@ -20,8 +40,8 @@ public partial class Tw
             return;
         }
 
-        var enabled = viewer.HorizontalSnapPointsType != SnapPointsType.None
-            || viewer.VerticalSnapPointsType != SnapPointsType.None;
+        var enabled = Snaps(viewer, ScrollViewer.HorizontalSnapPointsTypeProperty) ||
+            Snaps(viewer, ScrollViewer.VerticalSnapPointsTypeProperty);
 
         if (enabled)
         {
@@ -45,12 +65,12 @@ public partial class Tw
         }
 
         var offset = viewer.Offset;
-        var x = viewer.HorizontalSnapPointsType == SnapPointsType.None
-            ? offset.X
-            : Nearest(panel, viewer, horizontal: true, offset.X);
-        var y = viewer.VerticalSnapPointsType == SnapPointsType.None
-            ? offset.Y
-            : Nearest(panel, viewer, horizontal: false, offset.Y);
+        var x = Snaps(viewer, ScrollViewer.HorizontalSnapPointsTypeProperty)
+            ? Nearest(panel, viewer, horizontal: true, offset.X)
+            : offset.X;
+        var y = Snaps(viewer, ScrollViewer.VerticalSnapPointsTypeProperty)
+            ? Nearest(panel, viewer, horizontal: false, offset.Y)
+            : offset.Y;
 
         if (Math.Abs(x - offset.X) < 0.5 && Math.Abs(y - offset.Y) < 0.5)
         {
@@ -63,16 +83,25 @@ public partial class Tw
 
     private static double Nearest(Panel panel, ScrollViewer viewer, bool horizontal, double current)
     {
-        var alignment = horizontal ? viewer.HorizontalSnapPointsAlignment : viewer.VerticalSnapPointsAlignment;
+        var alignmentProperty = horizontal ? ScrollViewer.HorizontalSnapPointsAlignmentProperty : ScrollViewer.VerticalSnapPointsAlignmentProperty;
+
+        // As in CSS, a child without a class is no stop next to one that has a class, unless the class of the viewer covers it.
+        var common = OwnAlignment(viewer);
+
+        if (common is null && !viewer.GetValue(SnapsNowhereProperty) &&
+            !panel.Children.Any(child => child.GetValue(SnapsNowhereProperty) || child.IsSet(alignmentProperty)))
+        {
+            common = viewer.GetValue(alignmentProperty);
+        }
         var viewport = horizontal ? viewer.Viewport.Width : viewer.Viewport.Height;
         var max = Math.Max(0, (horizontal ? viewer.Extent.Width : viewer.Extent.Height) - viewport);
         var padding = ScrollPaddingOf(viewer);
         var best = current;
-        var bestDistance = double.MaxValue;
+        var bestDistance = viewer.GetValue(SnapsWhenCloseProperty) ? viewport * SnapProximity : double.MaxValue;
 
         foreach (var child in panel.Children)
         {
-            if (!child.IsVisible)
+            if (!child.IsVisible || child.GetValue(SnapsNowhereProperty) || (OwnAlignment(child) ?? common) is not { } alignment)
             {
                 continue;
             }
@@ -100,6 +129,9 @@ public partial class Tw
         }
 
         return best;
+
+        SnapPointsAlignment? OwnAlignment(Control control) =>
+            control.IsSet(alignmentProperty) && !control.GetValue(SnapsNowhereProperty) ? control.GetValue(alignmentProperty) : null;
     }
 
     private sealed class ScrollSnapHelper : IDisposable

@@ -5,6 +5,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia.PlatformTests;
@@ -97,6 +98,95 @@ public class TwScrollSnapBehaviorTests
 
             Assert.Equal(expected, viewer.Offset.X, 1);
         });
+    }
+
+    // Six cards of 180 start every 192, and the content ends at 1140, so the last offset is 720.
+    [Theory]
+    [InlineData("snap-x", "", "snap-center", 200, 72)]
+    [InlineData("snap-x", "snap-start", "snap-center", 60, 72)]
+    [InlineData("snap-x", "snap-start", "snap-center", 20, 0)]
+    [InlineData("snap-x", "snap-align-none", "snap-end", 500, 0)]
+    [InlineData("snap-x snap-start", "", "snap-align-none", 200, 384)]
+    [InlineData("snap-x snap-start", "", "snap-align-none", 150, 0)]
+    [InlineData("snap-x snap-align-none", "", "", 150, 150)]
+    [InlineData("snap-x snap-align-none", "", "snap-start", 500, 192)]
+    [InlineData("snap-x", "snap-align-none snap-start", "snap-start snap-align-none", 150, 0)]
+    [InlineData("snap-x", "snap-align-none", "max-md:snap-start", 600, 192)]
+    public void A_Child_Decides_Where_It_Snaps(string classes, string first, string second, double from, double expected)
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var (window, viewer) = Build(classes);
+            var cards = ((Panel)viewer.Content!).Children;
+            Tw.SetClass(cards[0], first);
+            Tw.SetClass(cards[1], second);
+            window.UpdateLayout();
+            viewer.Offset = new Vector(from, 0);
+
+            Tw.SnapScrollViewer(viewer);
+            Assert.Equal(expected, viewer.Offset.X, 1);
+            window.Close();
+        });
+    }
+
+    // It snaps within a third of the 420 wide viewport. Only the first card is a stop.
+    [Theory]
+    [InlineData("snap-x snap-proximity", 130, 0)]
+    [InlineData("snap-proximity snap-x", 150, 150)]
+    [InlineData("snap-x snap-proximity snap-mandatory", 150, 0)]
+    [InlineData("snap-x snap-proximity snap-always", 150, 150)]
+    [InlineData("snap-proximity", 130, 130)]
+    [InlineData("snap-x snap-proximity snap-none", 130, 130)]
+    public void SnapProximity_Only_Snaps_Close_To_A_Stop(string classes, double from, double expected)
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var (window, viewer) = Build(classes);
+            Tw.SetClass(((Panel)viewer.Content!).Children[0], "snap-start");
+            viewer.Offset = new Vector(from, 0);
+
+            Tw.SnapScrollViewer(viewer);
+            Assert.Equal(expected, viewer.Offset.X, 1);
+            window.Close();
+        });
+    }
+
+    [Fact]
+    public void SnapProximity_Settles_By_Itself_And_Lets_A_Touch_Stop_Anywhere()
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var (window, viewer) = Build("snap-x snap-proximity");
+            var presenter = viewer.GetVisualDescendants().OfType<ScrollContentPresenter>().First();
+            Tw.SetClass(((Panel)viewer.Content!).Children[0], "snap-start");
+
+            presenter.RaiseEvent(new ScrollGestureEventArgs(1, new Vector(300, 0)));
+            presenter.RaiseEvent(new ScrollGestureEndedEventArgs(1));
+            Assert.Equal(300, viewer.Offset.X, 1);
+
+            viewer.Offset = new Vector(100, 0);
+            WaitForTimers();
+            Assert.Equal(0, viewer.Offset.X);
+
+            viewer.Offset = new Vector(300, 0);
+            WaitForTimers();
+            Assert.Equal(300, viewer.Offset.X);
+
+            Tw.SetClass(viewer, "snap-x");
+            viewer.Offset = new Vector(301, 0);
+            WaitForTimers();
+            Assert.Equal(0, viewer.Offset.X);
+            Assert.Equal(global::Avalonia.Controls.Primitives.SnapPointsType.Mandatory, viewer.HorizontalSnapPointsType);
+            window.Close();
+        });
+    }
+
+    // RunJobs does not wait for timers, so this runs the dispatcher for longer than snapping takes to start.
+    private static void WaitForTimers()
+    {
+        var frame = new DispatcherFrame();
+        DispatcherTimer.RunOnce(() => frame.Continue = false, TimeSpan.FromMilliseconds(400));
+        Dispatcher.UIThread.PushFrame(frame);
     }
 
     // Only Avalonia's own gesture recognizer can create these, and driving it with touch input depends on real time.
