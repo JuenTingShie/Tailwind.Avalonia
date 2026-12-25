@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Themes.Fluent;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -15,10 +14,7 @@ public class TwScrollSpacingTests
     // The headless application has no theme, so a ScrollViewer would have no template without one.
     private static void Run(Action test) => HeadlessPlatformFixture.Run(() =>
     {
-        if (!Application.Current!.Styles.OfType<FluentTheme>().Any())
-        {
-            Application.Current.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         test();
     });

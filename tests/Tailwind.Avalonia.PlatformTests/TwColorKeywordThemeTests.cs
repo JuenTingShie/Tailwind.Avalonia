@@ -1,10 +1,8 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
-using Avalonia.Themes.Fluent;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia.PlatformTests;
@@ -16,10 +14,7 @@ public class TwColorKeywordThemeTests
 {
     private static Window Show(Control content)
     {
-        if (Application.Current!.Styles.OfType<FluentTheme>().FirstOrDefault() is null)
-        {
-            Application.Current.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         var window = new Window { Content = content, Width = 300, Height = 300 };
         window.Show();

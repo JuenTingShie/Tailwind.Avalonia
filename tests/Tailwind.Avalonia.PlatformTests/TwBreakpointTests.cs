@@ -4,7 +4,6 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Platform;
-using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -26,10 +25,7 @@ public class TwBreakpointTests
     // Popups need the overlay layer of a themed window.
     private static void RunThemed(Action test) => HeadlessPlatformFixture.Run(() =>
     {
-        if (!Application.Current!.Styles.OfType<FluentTheme>().Any())
-        {
-            Application.Current.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         test();
     });

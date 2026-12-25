@@ -4,7 +4,6 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Media;
-using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -27,10 +26,7 @@ public class TwGroupAndPeerPlatformTests
 
     private static void ShowNew(Func<(Control Content, Action<Window> Test)> create) => HeadlessPlatformFixture.Run(() =>
     {
-        if (!Application.Current!.Styles.OfType<FluentTheme>().Any())
-        {
-            Application.Current.Styles.Add(new FluentTheme());
-        }
+        HeadlessPlatformFixture.UseTheme();
 
         var (content, test) = create();
         var window = new Window { Width = 400, Height = 300, Content = content };
