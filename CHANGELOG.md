@@ -4,12 +4,28 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Breaking
+
+- In a `Grid` with `grid-cols-*` or `grid-rows-*`, children without a column or row go into the next free cell, as in CSS, and rows are added when they run out. They were all in the first cell before.
+  - Children that should lie on top of each other need the same cell, such as `col-1 row-1`, or `absolute`.
+  - A child with only a column, such as `col-2` or `Grid.Column="1"`, goes to the next row that is free there. Its row was the first one before. Set the row as well to keep it.
+  - A `Grid` without these classes, and children with both a column and a row, stay as they are.
+
+### Changed
+
+- `col-start-*`, `row-start-*` and spans past the last track of such a `Grid` add the missing tracks. They ended at the last one before.
+- `col-span-full` and `row-span-full` set the number of tracks of the `Grid` instead of 1000.
+
 ### Added
 
 - `absolute` in a Panel or Grid, with `top-*`, `right-*`, `bottom-*`, `left-*` and `inset-*`. `static` undoes it.
 - `accent-*`: the color of a CheckBox, RadioButton, ToggleSwitch, Slider and ProgressBar in FluentTheme and Fluent2Theme, also when a parent has the class.
+- `auto-cols-*` and `auto-rows-*`: the size of the columns and rows that a `Grid` adds for its children.
 - `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
+- `col-auto`, `col-start-auto`, `row-auto` and `row-start-auto`: the next free cell.
+- `grid-flow-row`, `grid-flow-col`, `grid-flow-dense`, `grid-flow-row-dense` and `grid-flow-col-dense`: the order in which the cells of a `Grid` are filled.
 - `indent-*` and `-indent-*`: start the first line of a text further in or out.
+- `order-*` on a child of a `Grid`: when it is placed.
 - `scrollbar-thumb-*` and `scrollbar-track-*`: the colors of scroll bars in FluentTheme and Fluent2Theme.
 - `snap-start`, `snap-center`, `snap-end` and the new `snap-align-none` on a child of the scrolling panel, where they decide for that child. On a ScrollViewer they still count for every child.
 - `snap-proximity`: only snaps when a stop is close. `snap-x`, `snap-y` and `snap-both` stay mandatory without it.

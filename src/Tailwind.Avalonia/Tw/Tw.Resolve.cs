@@ -24,6 +24,7 @@ public partial class Tw
         ObjectPosition? ObjectPosition,
         Divider? Divider,
         ItemsAlignment? ItemsAlignment,
+        bool IsAbsolute,
         Dictionary<string, RelativeSize> RelativeSizes,
         ClassColors Colors,
         IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> Sources);
@@ -1034,8 +1035,8 @@ public partial class Tw
             width = Measure("Width", new RelativeLength(1, RelativeTo.Parent));
         }
 
-        columns.AddValues(GridColumn, GridColumnSpan, () => (int)Measure(GridColumn, new RelativeLength(1, RelativeTo.TrackCount)), values);
-        rows.AddValues(GridRow, GridRowSpan, () => (int)Measure(GridRow, new RelativeLength(1, RelativeTo.TrackCount)), values);
+        columns.AddValues(GridColumn, GridColumnSpan, CountTracks, values);
+        rows.AddValues(GridRow, GridRowSpan, CountTracks, values);
 
         if (position == "static")
         {
@@ -1252,6 +1253,8 @@ public partial class Tw
             return pixels;
         }
 
+        int CountTracks(string propertyName) => (int)Measure(propertyName, new RelativeLength(1, RelativeTo.TrackCount));
+
         double TranslationOf(string name, double pixels, double part) =>
             part == 0 ? pixels : Measure(name, new RelativeLength(part, RelativeTo.Element));
 
@@ -1336,6 +1339,7 @@ public partial class Tw
             objectPosition,
             divideState?.Resolve(),
             itemsAlignment,
+            position == "absolute" || srOnly == true,
             relativeSizes,
             classColors,
             surroundings.Sources);

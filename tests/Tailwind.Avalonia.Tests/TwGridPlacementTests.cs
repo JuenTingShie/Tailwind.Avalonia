@@ -53,6 +53,12 @@ public class TwGridPlacementTests
     [InlineData("{0}-span-full {0}-end-3", 0, 2)]
     [InlineData("-{0}-start-9", 0, 1)]
     [InlineData("{0}-end-1", 0, 1)]
+    [InlineData("{0}-auto", 0, 1)]
+    [InlineData("{0}-[auto]", 0, 1)]
+    [InlineData("{0}-start-2 {0}-auto", 1, 1)]
+    [InlineData("{0}-span-2 {0}-start-auto", 0, 2)]
+    [InlineData("{0}-start-3 {0}-start-auto", 0, 1)]
+    [InlineData("{0}-span-full {0}-start-2", 1, 3)]
     public void Lines_Become_A_Track_And_A_Span(string classes, int track, int span)
     {
         var column = ChildOf(FourByFour(), string.Format(classes, "col"));
@@ -67,9 +73,6 @@ public class TwGridPlacementTests
     [InlineData("col-0")]
     [InlineData("col-end-0")]
     [InlineData("col-start-1001")]
-    [InlineData("col-start-auto")]
-    [InlineData("col-auto")]
-    [InlineData("col-[auto]")]
     [InlineData("col-[]")]
     [InlineData("col-[2/3/4]")]
     [InlineData("col-[2/]")]
@@ -82,6 +85,9 @@ public class TwGridPlacementTests
     [InlineData("-col-[span_2]")]
     [InlineData("-col-span-2")]
     [InlineData("-col-end-auto")]
+    [InlineData("-col-auto")]
+    [InlineData("-col-start-auto")]
+    [InlineData("col-start-auto")]
     [InlineData("col-span-[full]")]
     [InlineData("col-3.5")]
     public void Invalid_Lines_Change_Nothing(string classes)

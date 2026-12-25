@@ -75,11 +75,11 @@
             Summary="gap-&lt;number&gt; sets the space between rows and columns.">
             <docs:DocsExample>
                 <docs:DocsHatch>
-                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-2 grid-rows-2 gap-4">
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-2 gap-4">
                         <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="01" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-violet-500" Text="02" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-14 rounded-lg bg-violet-500" Text="03" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-14 rounded-lg bg-violet-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="04" />
                     </Grid>
                 </docs:DocsHatch>
             </docs:DocsExample>
@@ -90,13 +90,13 @@
             Summary="gap-x-&lt;number&gt; and gap-y-&lt;number&gt; set the space between columns and between rows.">
             <docs:DocsExample>
                 <docs:DocsHatch>
-                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 grid-rows-2 gap-x-8 gap-y-4">
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 gap-x-8 gap-y-4">
                         <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="01" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-sky-500" Text="02" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-sky-500" Text="03" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-14 rounded-lg bg-sky-500" Text="04" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-14 rounded-lg bg-sky-500" Text="05" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-14 rounded-lg bg-sky-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="06" />
                     </Grid>
                 </docs:DocsHatch>
             </docs:DocsExample>

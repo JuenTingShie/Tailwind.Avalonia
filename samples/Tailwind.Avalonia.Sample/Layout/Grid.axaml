@@ -7,8 +7,8 @@
     <docs:DocsPage
         Section="Layout"
         Title="Grid"
-        Intro="Utilities for placing children in a Grid. grid-cols-* and grid-rows-* create the tracks, while col-*, col-start-*, col-end-*, col-span-* and the same for rows set the attached Grid properties (1-based like CSS)."
-        Supported="grid-cols-3 makes three equal columns. Brackets take sizes of your own: grid-cols-[200px_1fr].&#10;col-span-2, col-start-2 and the like place a child. Negative lines count from the end.&#10;Children are not placed by themselves, so give each one its column and row.&#10;An fr column can become smaller than its content; minmax(80px,1fr) prevents that. An auto column does not grow into free space.">
+        Intro="Utilities for placing children in a Grid. grid-cols-* and grid-rows-* create the tracks and give every child the next free cell, while col-*, col-start-*, col-end-*, col-span-* and the same for rows choose one (1-based like CSS)."
+        Supported="grid-cols-3 makes three equal columns. Brackets take sizes of your own: grid-cols-[200px_1fr].&#10;col-span-2, col-start-2 and the like place a child. Negative lines count from the end.&#10;With one of the classes for the Grid, children go into the next free cell and rows are added when they run out. Grid.Column and Grid.Row in AXAML win.&#10;To put children on top of each other, give them the same row and column or use absolute.&#10;Added rows are as high as their content. A single one fills the Grid; auto-rows-* sets the size.&#10;An fr column can become smaller than its content; minmax(80px,1fr) prevents that. An auto column does not grow into free space.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="grid-cols-&lt;n&gt;" AxamlStyle="Grid.ColumnDefinitions: n star columns" />
             <docs:UtilityReferenceRow ClassName="grid-rows-&lt;n&gt;" AxamlStyle="Grid.RowDefinitions: n star rows" />
@@ -27,26 +27,37 @@
             <docs:UtilityReferenceRow ClassName="-col-end-&lt;n&gt;" AxamlStyle="up to line n from the end (also -col-start-, -col-, -row-)" />
             <docs:UtilityReferenceRow ClassName="col-[1/3]" AxamlStyle="Grid.Column: 0; Grid.ColumnSpan: 2" />
             <docs:UtilityReferenceRow ClassName="col-end-auto / row-end-auto" AxamlStyle="takes col-end- / row-end- back" />
+            <docs:UtilityReferenceRow ClassName="col-start-auto / row-start-auto" AxamlStyle="takes col-start- / row-start- back" />
+            <docs:UtilityReferenceRow ClassName="col-auto / row-auto" AxamlStyle="the next free cell, one column / row wide" />
+            <docs:UtilityReferenceRow ClassName="grid-flow-row" AxamlStyle="fills row by row (default)" />
+            <docs:UtilityReferenceRow ClassName="grid-flow-col" AxamlStyle="fills column by column" />
+            <docs:UtilityReferenceRow ClassName="grid-flow-dense / grid-flow-row-dense / grid-flow-col-dense" AxamlStyle="also goes back to fill gaps" />
+            <docs:UtilityReferenceRow ClassName="auto-rows-auto / auto-rows-min / auto-rows-max" AxamlStyle="added rows: Auto" />
+            <docs:UtilityReferenceRow ClassName="auto-rows-fr" AxamlStyle="added rows: *" />
+            <docs:UtilityReferenceRow ClassName="auto-rows-[&lt;value&gt;]" AxamlStyle="added rows: CSS track list, repeated" />
+            <docs:UtilityReferenceRow ClassName="auto-cols-auto / auto-cols-max" AxamlStyle="added columns: Auto" />
+            <docs:UtilityReferenceRow ClassName="auto-cols-fr" AxamlStyle="added columns: *" />
+            <docs:UtilityReferenceRow ClassName="auto-cols-[&lt;value&gt;]" AxamlStyle="added columns: CSS track list, repeated" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="grid-cols-subgrid · grid-cols-[min-content] · col-auto · grid-flow-* · auto-cols-*" />
+            <docs:DocsGap Text="grid-cols-subgrid · grid-cols-[min-content] · auto-cols-min" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Specifying the grid columns"
-            Summary="grid-cols-&lt;number&gt; makes columns of the same width. A Grid does not place its children by itself, so every child names its place with col-&lt;number&gt; and row-&lt;number&gt;.">
+            Summary="grid-cols-&lt;number&gt; makes columns of the same width. The children fill them one after the other, and rows are added as needed.">
             <docs:DocsExample>
                 <docs:DocsHatch>
-                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-4 grid-rows-3 gap-4">
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-4 gap-4">
                         <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="01" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-fuchsia-500" Text="02" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-fuchsia-500" Text="03" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-4 h-14 rounded-lg bg-fuchsia-500" Text="04" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-14 rounded-lg bg-fuchsia-500" Text="05" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-14 rounded-lg bg-fuchsia-500" Text="06" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-14 rounded-lg bg-fuchsia-500" Text="07" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-4 h-14 rounded-lg bg-fuchsia-500" Text="08" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 h-14 rounded-lg bg-fuchsia-500" Text="09" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="08" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="09" />
                     </Grid>
                 </docs:DocsHatch>
             </docs:DocsExample>
@@ -57,17 +68,14 @@
             Summary="col-span-&lt;number&gt; makes a child as wide as several columns.">
             <docs:DocsExample>
                 <docs:DocsHatch>
-                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 grid-rows-3 gap-4">
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 gap-4">
                         <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="01" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-indigo-300" Text="02" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-indigo-300" Text="03" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-span-2 h-14 rounded-lg bg-indigo-500" Text="04" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-14 rounded-lg bg-indigo-300" Text="05" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 h-14 rounded-lg bg-indigo-300" Text="06" />
-                        <docs:DocsTile
-                            docs:DocsCode.Show="True"
-                            tw:Tw.Class="row-3 col-start-2 col-span-2 h-14 rounded-lg bg-indigo-500"
-                            Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-span-2 h-14 rounded-lg bg-indigo-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-span-2 h-14 rounded-lg bg-indigo-500" Text="07" />
                     </Grid>
                 </docs:DocsHatch>
             </docs:DocsExample>
@@ -141,14 +149,67 @@
         </docs:DocsSection>
 
         <docs:DocsSection
+            Heading="Filling gaps"
+            Summary="grid-flow-row-dense puts a later child into a cell that a wide one left empty. Here 03 goes next to 01.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-flow-row-dense grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-span-2 h-14 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-span-2 h-14 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-pink-300" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-pink-300" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-pink-300" Text="05" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Filling column by column"
+            Summary="grid-flow-col goes down the rows first and adds columns as needed. auto-cols-fr makes these the same width.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-flow-col auto-cols-fr grid-rows-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="07" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Sizing added rows"
+            Summary="auto-rows-&lt;value&gt; sets the height of the rows that a Grid adds. Several sizes in brackets take turns.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="auto-rows-[56px_96px] grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="08" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
             Heading="Using a custom value"
             Summary="Brackets take the sizes of the tracks, with _ for a space: a column of 120px, one that takes the rest and one of up to 100px.">
             <docs:DocsExample>
                 <docs:DocsHatch>
                     <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[120px_1fr_minmax(40px,100px)] gap-4">
                         <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="01" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-14 rounded-lg bg-violet-500" Text="02" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="03" />
                     </Grid>
                 </docs:DocsHatch>
             </docs:DocsExample>

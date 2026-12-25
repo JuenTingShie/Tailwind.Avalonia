@@ -72,10 +72,16 @@ public partial class Tw
         public override int GetHashCode() => Tracks.Aggregate(Tracks.Length, HashCode.Combine);
     }
 
-    // grid-cols-* / grid-rows-* replace the tracks of a Grid.
+    // grid-cols-* / grid-rows-* replace the tracks of a Grid. The others say what it does with children without a place.
     private static bool TryParseGridUtility(string token, out KeywordAssignment[] assignments)
     {
         assignments = [];
+
+        if (TryParseGridAutoUtility(token, out var assignment))
+        {
+            assignments = [assignment];
+            return true;
+        }
 
         if (token.StartsWith("grid-cols-", StringComparison.Ordinal) || token.StartsWith("grid-rows-", StringComparison.Ordinal))
         {
@@ -308,5 +314,23 @@ public partial class Tw
         return parts;
     }
 
-    private static bool IsGridTracks(string propertyName) => propertyName is GridColumnDefinitions or GridRowDefinitions;
+    /// <summary>
+    /// Whether this is something of a Grid that is not an Avalonia property.
+    /// </summary>
+    private static bool IsGridLayout(string propertyName) =>
+        propertyName is GridColumnDefinitions or GridRowDefinitions or GridAutoFlow or GridAutoColumns or GridAutoRows;
+
+    private static ColumnDefinition ColumnOf(GridTrack track) => new(track.Size) { MinWidth = track.Min, MaxWidth = track.Max };
+
+    private static RowDefinition RowOf(GridTrack track) => new(track.Size) { MinHeight = track.Min, MaxHeight = track.Max };
+
+    // A grid remembers whether each cell is in a fixed, an auto or a star track, and does not notice when other
+    // definitions replace the ones it has. It does when the unit of a definition changes.
+    private static void InvalidateCells(Grid grid)
+    {
+        var column = new ColumnDefinition();
+        grid.ColumnDefinitions.Add(column);
+        column.Width = GridLength.Auto;
+        grid.ColumnDefinitions.Remove(column);
+    }
 }

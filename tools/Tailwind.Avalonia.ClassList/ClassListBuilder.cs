@@ -220,6 +220,17 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("-row-start", _) => $"Grid.Row=line {value} from the end",
             ("-col-end", _) => $"Grid.Column and Grid.ColumnSpan: up to line {value} from the end",
             ("-row-end", _) => $"Grid.Row and Grid.RowSpan: up to line {value} from the end",
+            ("col-span", "full") => "Grid.ColumnSpan=all columns",
+            ("row-span", "full") => "Grid.RowSpan=all rows",
+            ("col" or "row", "auto") => "next free cell of the Grid",
+            ("col-start", "auto") => "next free column, takes back an earlier col-start class",
+            ("row-start", "auto") => "next free row, takes back an earlier row-start class",
+            ("auto-cols", _) => $"Grid: size of the columns added for its children={TrackOf(value)}",
+            ("auto-rows", _) => $"Grid: size of the rows added for its children={TrackOf(value)}",
+            ("grid-flow", "row") => "Grid: places the children row by row",
+            ("grid-flow", "col") => "Grid: places the children column by column",
+            ("grid-flow", "dense") or ("grid-flow-row", "dense") => "Grid: places the children row by row and fills gaps",
+            ("grid-flow-col", "dense") => "Grid: places the children column by column and fills gaps",
             ("duration", "initial") => "takes back the duration of an earlier class",
             ("ease", "initial") => "takes back the easing of an earlier class",
             ("scale", "none") => "takes back the scale of an earlier class",
@@ -239,6 +250,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
             (_, "inherit") when ColorTargetOf(utility) is { } target => $"{target}=same color as parent",
             _ => null,
         };
+
+        static string TrackOf(string value) => value == "fr" ? "*" : "Auto";
     }
 
     /// <summary>
