@@ -7,6 +7,8 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
+- `indent-*` and `-indent-*`: start the first line of a text further in or out.
+- `tab-*`: the width of a tab.
 - `whitespace-pre-line`: shows several spaces as one and keeps the line breaks. `Text` stays as it is.
 
 ## 12.0.0-preview.4 — 2026-12-25

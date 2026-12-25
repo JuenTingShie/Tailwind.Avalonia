@@ -396,6 +396,12 @@ public partial class Tw
             return true;
         }
 
+        if (TryParseTextFlowUtility(token, out var textFlow))
+        {
+            assignments = [textFlow];
+            return true;
+        }
+
         // z-<integer> and z-[<integer>] are open-ended, so they are parsed rather than listed in the table.
         if (token.StartsWith("z-", StringComparison.Ordinal) && TryParseZIndex(token["z-".Length..], out var zIndex))
         {
@@ -531,6 +537,8 @@ public partial class Tw
             "ScrollViewer.VerticalScrollBarVisibility" => ScrollViewer.VerticalScrollBarVisibilityProperty,
             TextCaseName => TextCaseProperty,
             CollapsesSpacesName when type.IsAssignableTo(typeof(TextBlock)) => CollapsesSpacesProperty,
+            TextIndentName when type.IsAssignableTo(typeof(Control)) => TextIndentProperty,
+            TabWidthName when type.IsAssignableTo(typeof(Control)) => TabWidthProperty,
             WordBreakName when type.IsAssignableTo(typeof(Control)) => WordBreakProperty,
             FontWidthName when FindKeywordProperty(type, "FontStretch") is not null => FontWidthProperty,
             ScrollMarginName when type.IsAssignableTo(typeof(Control)) => ScrollMarginProperty,

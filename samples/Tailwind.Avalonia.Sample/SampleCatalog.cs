@@ -37,6 +37,8 @@ internal static class SampleCatalog
         Page<Typography.LineClamp>("Typography", "Line clamp"),
         Page<Typography.TextTransform>("Typography", "Text transform"),
         Page<Typography.TextOverflow>("Typography", "Text overflow"),
+        Page<Typography.TextIndent>("Typography", "Text indent"),
+        Page<Typography.TabSize>("Typography", "Tab size"),
         Page<Typography.WhiteSpace>("Typography", "White space"),
         Page<Typography.WordBreak>("Typography", "Word break"),
         Page<Typography.OverflowWrap>("Typography", "Overflow wrap"),

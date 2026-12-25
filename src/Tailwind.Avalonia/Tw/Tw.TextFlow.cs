@@ -1,7 +1,10 @@
+using System.Globalization;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Media.TextFormatting;
+using Tailwind.Avalonia.Spacing;
 
 namespace Tailwind.Avalonia;
 
@@ -18,6 +21,16 @@ public partial class Tw
     private const string WordBreakName = "WordBreak";
 
     /// <summary>
+    /// The name by which indent-* refers to <see cref="TextIndentProperty"/>.
+    /// </summary>
+    private const string TextIndentName = "TextIndent";
+
+    /// <summary>
+    /// The name by which tab-* refers to <see cref="TabWidthProperty"/>.
+    /// </summary>
+    private const string TabWidthName = "TabWidth";
+
+    /// <summary>
     /// Takes the place of a space that is not shown, so that every other character keeps its index. It has no width and
     /// allows no line break next to it.
     /// </summary>
@@ -29,6 +42,20 @@ public partial class Tw
     // Text inside the element follows as well, as in CSS.
     private static readonly AttachedProperty<WordBreak> WordBreakProperty =
         AvaloniaProperty.RegisterAttached<Tw, Control, WordBreak>(WordBreakName, inherits: true);
+
+    /// <summary>
+    /// How far the first line starts from the others, in pixels.
+    /// </summary>
+    private static readonly AttachedProperty<double> TextIndentProperty =
+        AvaloniaProperty.RegisterAttached<Tw, Control, double>(TextIndentName, inherits: true);
+
+    private static readonly AttachedProperty<TabWidth?> TabWidthProperty =
+        AvaloniaProperty.RegisterAttached<Tw, Control, TabWidth?>(TabWidthName, inherits: true);
+
+    /// <summary>
+    /// The width of a tab, in spaces or in pixels.
+    /// </summary>
+    private sealed record TabWidth(double Value, bool IsSpaces);
 
     /// <summary>
     /// Where a line may end, next to spaces and hyphens.
@@ -52,10 +79,65 @@ public partial class Tw
     {
         CollapsesSpacesProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
         WordBreakProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
+        TabWidthProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
+        TextIndentProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
+        TextIndentProperty.Changed.AddClassHandler<Control>((control, e) =>
+        {
+            // Browsers do not hand text-indent on to them either.
+            if (IsFormControl(control) && e.GetNewValue<double>() != 0)
+            {
+                control.SetValue(TextIndentProperty, 0, BindingPriority.Style);
+            }
+        });
     }
 
-    private static bool HasTextFlow(TextBlock text) =>
-        text.GetValue(CollapsesSpacesProperty) || text.GetValue(WordBreakProperty) != WordBreak.Normal;
+    private static bool HasTextFlow(TextBlock text) => text.GetValue(CollapsesSpacesProperty) || ChangesGlyphs(text);
+
+    private static bool ChangesGlyphs(TextBlock text) =>
+        text.GetValue(WordBreakProperty) != WordBreak.Normal || text.GetValue(TextIndentProperty) != 0 || text.GetValue(TabWidthProperty) is not null;
+
+    /// <summary>
+    /// Parses indent-8, -indent-[20px], indent-[10%], tab-4 and tab-[12px].
+    /// </summary>
+    private static bool TryParseTextFlowUtility(string token, out KeywordAssignment assignment)
+    {
+        assignment = default;
+
+        if (TryStripPrefix(token, "tab-", out var tab))
+        {
+            // tab-4 and tab-[4] are a number of spaces, tab-[12px] is a length.
+            var number = TryUnwrapArbitrary(tab, out var content) ? content : tab;
+            var isSpaces = int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var spaces);
+            var width = 0d;
+
+            if (!isSpaces && !(TryParseArbitraryDouble(tab, out width) && width >= 0))
+            {
+                return false;
+            }
+
+            assignment = new KeywordAssignment(TabWidthName, new TabWidth(isSpaces ? spaces : width, isSpaces));
+            return true;
+        }
+
+        var isNegative = token.StartsWith('-');
+
+        if (!TryStripPrefix(isNegative ? token[1..] : token, "indent-", out var indent))
+        {
+            return false;
+        }
+
+        var sign = isNegative ? -1 : 1;
+
+        if (TryParsePercentage(indent, out var part))
+        {
+            assignment = new KeywordAssignment(TextIndentName, new RelativeLength(sign * part, RelativeTo.Parent));
+            return part >= 0 || !isNegative;
+        }
+
+        var isLength = TryParseScaleOrArbitraryPixels(indent, SpacingScale.TryGetPixels, null, out var pixels);
+        assignment = new KeywordAssignment(TextIndentName, sign * pixels);
+        return isLength && (pixels >= 0 || !isNegative);
+    }
 
     /// <summary>
     /// Leaves one of several spaces and tabs in a row, and none at the start or end of a line. The length stays the same.
@@ -107,41 +189,90 @@ public partial class Tw
     /// </summary>
     private static void ChangeGlyphs(TextBlock text, TextLayout layout)
     {
-        var wordBreak = text.GetValue(WordBreakProperty);
-
-        foreach (var run in layout.TextLines.SelectMany(static line => line.TextRuns).OfType<ShapedTextRun>())
+        if (!HasTextFlow(text))
         {
-            var glyphs = run.ShapedBuffer;
+            return;
+        }
 
-            if (text.GetValue(CollapsesSpacesProperty))
+        var wordBreak = text.GetValue(WordBreakProperty);
+        var isFirst = true;
+
+        foreach (var run in layout.TextLines.SelectMany(static line => line.TextRuns))
+        {
+            if (run is ShapedTextRun { ShapedBuffer: { Length: > 0 } glyphs } shaped)
             {
-                HideWordJoiners(glyphs);
+                SetWidths(text, glyphs, run.Properties!);
+
+                if (isFirst)
+                {
+                    Indent(glyphs, text.GetValue(TextIndentProperty));
+                }
+
+                if (wordBreak != WordBreak.Normal)
+                {
+                    TextBlockMembers.TextOf(glyphs) = ChangeLineBreaks(glyphs, wordBreak).AsMemory();
+                }
 
                 // The run has measured the glyphs before. This makes it measure them again.
-                run.GlyphRun.GlyphInfos = glyphs;
+                shaped.GlyphRun.GlyphInfos = glyphs;
             }
 
-            if (wordBreak != WordBreak.Normal)
-            {
-                TextBlockMembers.TextOf(glyphs) = ChangeLineBreaks(glyphs, wordBreak).AsMemory();
-            }
+            isFirst = false;
         }
     }
 
-    // Avalonia adds the letter spacing to them too.
-    private static void HideWordJoiners(ShapedBuffer glyphs)
+    /// <summary>
+    /// Sets the width of tabs, and hides the characters that stand for a collapsed space. Avalonia adds the letter spacing
+    /// to those too.
+    /// </summary>
+    private static void SetWidths(TextBlock text, ShapedBuffer glyphs, TextRunProperties properties)
     {
         var characters = glyphs.Text.Span;
         var start = FirstClusterOf(glyphs);
+        var tab = text.GetValue(TabWidthProperty);
 
         for (var i = 0; i < glyphs.Length; i++)
         {
             var glyph = glyphs[i];
-
-            if (characters[glyph.GlyphCluster - start] == WordJoiner)
+            double? width = characters[glyph.GlyphCluster - start] switch
             {
-                glyphs[i] = new GlyphInfo(glyph.GlyphIndex, glyph.GlyphCluster, 0, glyph.GlyphOffset);
+                WordJoiner when text.GetValue(CollapsesSpacesProperty) => 0,
+                '\t' when tab is { IsSpaces: false } => tab.Value,
+                '\t' when tab is not null => tab.Value * (WidthOfSpace(properties) + text.LetterSpacing),
+                _ => null,
+            };
+
+            if (width is { } advance)
+            {
+                glyphs[i] = new GlyphInfo(glyph.GlyphIndex, glyph.GlyphCluster, advance, glyph.GlyphOffset);
             }
+        }
+    }
+
+    private static double WidthOfSpace(TextRunProperties properties)
+    {
+        var font = properties.Typeface.GlyphTypeface;
+        font.TryGetHorizontalGlyphAdvance(font.CharacterToGlyphMap[' '], out var width);
+        return width * properties.FontRenderingEmSize / font.Metrics.DesignEmHeight;
+    }
+
+    /// <summary>
+    /// Makes the glyph at the start of the text wider by the indent.
+    /// </summary>
+    // shortcut: a line under the text also goes under the indent, and a text that starts with a control is not indented.
+    // Upgrade when TextBlock has an indent of its own, which TextParagraphProperties already has.
+    private static void Indent(ShapedBuffer glyphs, double indent)
+    {
+        if (glyphs.IsLeftToRight)
+        {
+            var first = glyphs[0];
+            glyphs[0] = new GlyphInfo(first.GlyphIndex, first.GlyphCluster, first.GlyphAdvance + indent, first.GlyphOffset + new Vector(indent, 0));
+        }
+        else
+        {
+            // The text starts with the last glyph, and the space comes to the right of it.
+            var last = glyphs[glyphs.Length - 1];
+            glyphs[glyphs.Length - 1] = new GlyphInfo(last.GlyphIndex, last.GlyphCluster, last.GlyphAdvance + indent, last.GlyphOffset);
         }
     }
 

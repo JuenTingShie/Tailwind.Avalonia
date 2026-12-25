@@ -230,7 +230,7 @@ public partial class Tw
         {
             return propertyName switch
             {
-                "MinWidth" or "MinHeight" or "Margin" or "Padding" or CornerRadiusName or TranslateXName or TranslateYName => 0,
+                "MinWidth" or "MinHeight" or "Margin" or "Padding" or TextIndentName or CornerRadiusName or TranslateXName or TranslateYName => 0,
                 "MaxWidth" or "MaxHeight" => double.PositiveInfinity,
                 _ => double.NaN,
             };
