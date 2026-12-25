@@ -1,0 +1,96 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Interactivity.ScrollbarColor">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Scrollbar color"
+        Intro="Utilities for the colors of scroll bars. They set the resources that FluentTheme and Fluent2Theme look up for them."
+        Supported="The classes work on a ScrollViewer and on everything around it, and on controls that scroll, such as a ListBox.&#10;They need FluentTheme or Fluent2Theme. Another theme that uses other resources ignores them.&#10;When only one of the two colors is set, the other is transparent. The buttons at the ends keep the colors of the theme.&#10;The theme only shows the track while the scroll bar is wide: when the pointer is over it, or always with AllowAutoHide=False.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="scrollbar-thumb-&lt;color&gt;" AxamlStyle="color of the part that you drag" />
+            <docs:UtilityReferenceRow ClassName="scrollbar-track-&lt;color&gt;" AxamlStyle="color of the part behind it" />
+            <docs:UtilityReferenceRow ClassName="scrollbar-thumb-[#0f766e]" AxamlStyle="a color of your own (also scrollbar-track-)" />
+            <docs:UtilityReferenceRow ClassName="scrollbar-thumb-current" AxamlStyle="color=text color (also scrollbar-track-)" />
+            <docs:UtilityReferenceRow ClassName="scrollbar-thumb-inherit" AxamlStyle="color=same color as parent (also scrollbar-track-)" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="scrollbar-thumb-&lt;color&gt; and scrollbar-track-&lt;color&gt; color the two parts of a scroll bar.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="AllowAutoHide"
+                    AllowAutoHide="False"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="scrollbar-thumb-sky-700 scrollbar-track-sky-100 h-40 w-56 overflow-y-auto">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        TextWrapping="Wrap"
+                        tw:Tw.Class="pr-6 text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor office keeps a log of every boat. Each page lists the time, the weather and the name of the captain, in the same blue ink since the first ferry left. Visitors may read the books at the long table by the window, and most of them look for the year they were born. In winter the room is quiet, and the lamp over the table burns from noon." />
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A number after the slash is the opacity of the color.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="AllowAutoHide"
+                    AllowAutoHide="False"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="scrollbar-thumb-slate-900/60 scrollbar-track-slate-900/10 dark:scrollbar-thumb-white/60 dark:scrollbar-track-white/10 h-40 w-56 overflow-y-auto">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        TextWrapping="Wrap"
+                        tw:Tw.Class="pr-6 text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor office keeps a log of every boat. Each page lists the time, the weather and the name of the captain, in the same blue ink since the first ferry left. Visitors may read the books at the long table by the window, and most of them look for the year they were born. In winter the room is quiet, and the lamp over the table burns from noon." />
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="scrollbar-thumb-[&lt;color&gt;] and scrollbar-track-[&lt;color&gt;] take any color.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="AllowAutoHide"
+                    AllowAutoHide="False"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="scrollbar-thumb-[#0f766e] scrollbar-track-[#ccfbf1] h-40 w-56 overflow-y-auto">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        TextWrapping="Wrap"
+                        tw:Tw.Class="pr-6 text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor office keeps a log of every boat. Each page lists the time, the weather and the name of the captain, in the same blue ink since the first ferry left. Visitors may read the books at the long table by the window, and most of them look for the year they were born. In winter the room is quiet, and the lamp over the table burns from noon." />
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on hover"
+            Summary="With hover: in front the color only applies while the pointer is over the element.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="AllowAutoHide"
+                    AllowAutoHide="False"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="scrollbar-thumb-sky-700 hover:scrollbar-thumb-pink-500 h-40 w-56 overflow-y-auto">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        TextWrapping="Wrap"
+                        tw:Tw.Class="pr-6 text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor office keeps a log of every boat. Each page lists the time, the weather and the name of the captain, in the same blue ink since the first ferry left. Visitors may read the books at the long table by the window, and most of them look for the year they were born. In winter the room is quiet, and the lamp over the table burns from noon." />
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

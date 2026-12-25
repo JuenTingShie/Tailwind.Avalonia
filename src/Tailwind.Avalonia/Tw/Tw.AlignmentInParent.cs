@@ -97,7 +97,7 @@ public partial class Tw
     /// Whether the alignment that a class sets depends on the parent (see <see cref="AddAlignmentInParent"/>).
     /// </summary>
     private static bool AlignsInParent(ClassToken token) =>
-        token.Utility == "container" ||
+        token.Utility is "container" or "absolute" ||
         (TryParseSpacingUtility(token.Utility, out var spacing) && spacing.IsAuto) ||
         (TryParseSizingUtility(token.Utility, out var sizing) && sizing.Fit);
 

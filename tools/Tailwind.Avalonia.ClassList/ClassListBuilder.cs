@@ -174,6 +174,13 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return $"space when scrolling into view={ValueText.Format(space)}";
         }
 
+        if (utility.TrimStart('-') == "indent")
+        {
+            var border = new Border();
+            Tw.SetClass(border, name.Replace("indent-", "ml-"));
+            return $"indent of the first line={ValueText.Format(border.Margin.Left)}";
+        }
+
         return (utility, value) switch
         {
             ("bg-clip", "content") => "Background=only behind the content, not under the border and padding",
@@ -196,6 +203,12 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("lowercase", _) => "all letters shown in lower case",
             ("capitalize", _) => "first letter of every word shown in upper case",
             ("normal", "case") => "shown as it was written",
+            ("accent", "auto") => "accent color of the theme",
+            ("absolute", _) => "placed by top, right, bottom and left in a Panel or Grid",
+            ("static", _) => "takes back absolute and the offsets of an earlier class",
+            ("tab", _) => $"a tab is as wide as {value} spaces",
+            ("break", "all") => "a line can end after every letter",
+            ("break", "keep") => "no line ends between Chinese, Japanese or Korean letters",
             ("container", _) => "Width=100% of parent; MaxWidth=largest breakpoint that fits in the window",
             ("self", "auto") => "takes back the VerticalAlignment of an earlier class",
             ("justify-self", "auto") => "takes back the HorizontalAlignment of an earlier class",
@@ -213,7 +226,9 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("translate", "none") => "takes back the translation of an earlier class",
             ("transform", "none") => "takes back the skew-*, rotate-x/y/z-* or transform-[...] of an earlier class",
             ("scheme-light", "dark") => "ThemeVariantScope: RequestedThemeVariant=theme of the application",
-            ("snap", "mandatory") => "snaps to every stop, which snap-x, snap-y and snap-both always do",
+            ("snap", "mandatory") => "always snaps, as snap-x, snap-y and snap-both do without snap-proximity",
+            ("snap", "proximity") => "only snaps to a stop that is close",
+            ("snap-align", "none") => "scrolling does not stop at this child",
             ("bg", "none") => "takes back the gradient or image of an earlier class",
             ("bg-origin", _) => $"places the gradient or image in the {value} box",
             ("bg-repeat", "x" or "y") => $"repeats the image along the {value} axis",
@@ -254,6 +269,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
     private static string? ColorTargetOf(string utility) => utility switch
     {
+        "accent" => "accent color",
         "bg" => "Background",
         "border" or "divide" => "BorderBrush",
         "caret" => "CaretBrush",
@@ -261,6 +277,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
         "fill" => "Fill",
         "outline" => "outline color",
         "ring" or "inset-ring" or "shadow" or "inset-shadow" => "BoxShadow color",
+        "scrollbar-thumb" => "scroll bar thumb color",
+        "scrollbar-track" => "scroll bar track color",
         "stroke" => "Stroke",
         "text-shadow" or "drop-shadow" => "Effect color",
         "from" or "via" or "to" => "gradient color",

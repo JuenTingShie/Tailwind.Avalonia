@@ -93,6 +93,7 @@ public partial class Tw
         Add("capitalize", TextCaseName, TextCase.Capitalized);
         Add("normal-case", TextCaseName, TextCase.Normal);
 
+        Add("accent-auto", AccentBrushName, AutoAccent.Brush);
         Add("scrollbar-auto", HidesScrollBars, false);
         Add("scrollbar-none", HidesScrollBars, true);
 
@@ -124,8 +125,9 @@ public partial class Tw
         Add("scheme-only-light", "RequestedThemeVariant", ThemeVariant.Light);
         Add("scheme-only-dark", "RequestedThemeVariant", ThemeVariant.Dark);
 
-        // scroll-snap-type maps to ScrollViewer snap points. Avalonia has no "proximity" strictness, so snap-x / snap-y /
-        // snap-both use mandatory snapping; snap-start / center / end align the snap points of the whole scroller.
+        // scroll-snap-type maps to ScrollViewer snap points. In Tailwind snap-x / snap-y / snap-both have
+        // proximity strictness on their own; here they are mandatory unless snap-proximity says otherwise. snap-start / center
+        // / end work on a child, and on the scroller for all children.
         table["snap-x"] = [new KeywordAssignment("ScrollViewer.HorizontalSnapPointsType", SnapPointsType.Mandatory)];
         table["snap-y"] = [new KeywordAssignment("ScrollViewer.VerticalSnapPointsType", SnapPointsType.Mandatory)];
         table["snap-both"] =
@@ -139,19 +141,23 @@ public partial class Tw
             new KeywordAssignment("ScrollViewer.VerticalSnapPointsType", SnapPointsType.None),
         ];
 
-        // Snapping is always mandatory here, so there is nothing to set. As in CSS, it does not turn snapping on by itself.
-        table["snap-mandatory"] = [];
+        // As in CSS, these do not turn snapping on by themselves.
+        Add("snap-mandatory", SnapsWhenClose, false);
+        Add("snap-proximity", SnapsWhenClose, true);
 
         void AddSnapAlignment(string token, SnapPointsAlignment alignment) =>
             table[token] =
             [
                 new KeywordAssignment("ScrollViewer.HorizontalSnapPointsAlignment", alignment),
                 new KeywordAssignment("ScrollViewer.VerticalSnapPointsAlignment", alignment),
+                new KeywordAssignment(SnapsNowhere, false),
             ];
 
         AddSnapAlignment("snap-start", SnapPointsAlignment.Near);
         AddSnapAlignment("snap-center", SnapPointsAlignment.Center);
         AddSnapAlignment("snap-end", SnapPointsAlignment.Far);
+
+        Add("snap-align-none", SnapsNowhere, true);
 
         Add("snap-normal", StopsAtEverySnapPoint, false);
         Add("snap-always", StopsAtEverySnapPoint, true);
@@ -161,6 +167,11 @@ public partial class Tw
         // Avalonia never collapses spaces or newlines, so the pre classes only choose whether the text wraps.
         Add("whitespace-pre", "TextWrapping", TextWrapping.NoWrap);
         Add("whitespace-pre-wrap", "TextWrapping", TextWrapping.Wrap);
+        table["whitespace-pre-line"] =
+            [new KeywordAssignment("TextWrapping", TextWrapping.Wrap), new KeywordAssignment(CollapsesSpacesName, true)];
+
+        Add("break-all", WordBreakName, WordBreak.All);
+        Add("break-keep", WordBreakName, WordBreak.Keep);
 
         // vertical-align maps to Inline.BaselineAlignment, so it works on inlines such as Run and not on controls.
         // Avalonia draws Superscript at the top of the line, but Top and TextTop lower down, below where Baseline text of
@@ -391,6 +402,12 @@ public partial class Tw
             return true;
         }
 
+        if (TryParseTextFlowUtility(token, out var textFlow))
+        {
+            assignments = [textFlow];
+            return true;
+        }
+
         // z-<integer> and z-[<integer>] are open-ended, so they are parsed rather than listed in the table.
         if (token.StartsWith("z-", StringComparison.Ordinal) && TryParseZIndex(token["z-".Length..], out var zIndex))
         {
@@ -525,10 +542,19 @@ public partial class Tw
             "ScrollViewer.HorizontalScrollBarVisibility" => ScrollViewer.HorizontalScrollBarVisibilityProperty,
             "ScrollViewer.VerticalScrollBarVisibility" => ScrollViewer.VerticalScrollBarVisibilityProperty,
             TextCaseName => TextCaseProperty,
+            CollapsesSpacesName when type.IsAssignableTo(typeof(TextBlock)) => CollapsesSpacesProperty,
+            TextIndentName when type.IsAssignableTo(typeof(Control)) => TextIndentProperty,
+            TabWidthName when type.IsAssignableTo(typeof(Control)) => TabWidthProperty,
+            SnapsNowhere when type.IsAssignableTo(typeof(Control)) => SnapsNowhereProperty,
+            AccentBrushName when type.IsAssignableTo(typeof(Control)) => AccentBrushProperty,
+            ScrollBarThumbBrushName when type.IsAssignableTo(typeof(Control)) => ScrollBarThumbBrushProperty,
+            ScrollBarTrackBrushName when type.IsAssignableTo(typeof(Control)) => ScrollBarTrackBrushProperty,
+            WordBreakName when type.IsAssignableTo(typeof(Control)) => WordBreakProperty,
             FontWidthName when FindKeywordProperty(type, "FontStretch") is not null => FontWidthProperty,
             ScrollMarginName when type.IsAssignableTo(typeof(Control)) => ScrollMarginProperty,
             ScrollPaddingName when type.IsAssignableTo(typeof(ScrollViewer)) || type.IsAssignableTo(typeof(ItemsControl)) => ScrollPaddingProperty,
             HidesScrollBars => HidesScrollBarsProperty,
+            SnapsWhenClose => SnapsWhenCloseProperty,
             StopsAtEverySnapPoint => StopsAtEverySnapPointProperty,
             BoxShadowName when HasShadowOnPart(type) => Border.BoxShadowProperty,
             _ => KeywordPropertyCache.GetOrAdd(new PropertyLookupKey(type, propertyName), static key => FindPropertyField(key)),
