@@ -9,23 +9,12 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// Replaces the hand-rolled surface + preview + code footer stack the docs
 /// pages used to repeat for every example.
 /// </summary>
-public class DocsExample : ContentControl
+public partial class DocsExample : ContentControl
 {
-    public static readonly StyledProperty<string?> CodeProperty =
-        AvaloniaProperty.Register<DocsExample, string?>(nameof(Code));
-
-    public static readonly StyledProperty<string> CodeLabelProperty =
-        AvaloniaProperty.Register<DocsExample, string>(nameof(CodeLabel), "AXAML");
-
-    public static readonly DirectProperty<DocsExample, bool> HasCodeProperty =
-        AvaloniaProperty.RegisterDirect<DocsExample, bool>(nameof(HasCode), o => o.HasCode);
-
     // Registered so the control template can reach the list through a
     // TemplateBinding; the collection itself is never replaced.
     public static readonly DirectProperty<DocsExample, AvaloniaList<string>> SnippetsProperty =
         AvaloniaProperty.RegisterDirect<DocsExample, AvaloniaList<string>>(nameof(Snippets), o => o.Snippets);
-
-    private bool _hasCode;
 
     static DocsExample()
     {
@@ -49,30 +38,21 @@ public class DocsExample : ContentControl
     /// <summary>
     /// Shorthand for a single-snippet example. Setting it replaces <see cref="Snippets"/>.
     /// </summary>
-    public string? Code
-    {
-        get => GetValue(CodeProperty);
-        set => SetValue(CodeProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Code { get; set; }
 
     /// <summary>
     /// Label above the code footer. Defaults to "AXAML"; some pages use it for
     /// a variant like "Actual usage".
     /// </summary>
-    public string CodeLabel
-    {
-        get => GetValue(CodeLabelProperty);
-        set => SetValue(CodeLabelProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = "AXAML")]
+    public partial string CodeLabel { get; set; }
 
     /// <summary>
     /// True while at least one snippet is present, driving footer visibility.
     /// </summary>
-    public bool HasCode
-    {
-        get => _hasCode;
-        private set => SetAndRaise(HasCodeProperty, ref _hasCode, value);
-    }
+    [GeneratedDirectProperty]
+    public partial bool HasCode { get; private set; }
 
     private void ApplyCode()
     {

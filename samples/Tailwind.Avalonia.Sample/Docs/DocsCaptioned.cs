@@ -11,7 +11,7 @@ namespace Tailwind.Avalonia.Sample.Docs;
 /// A preview element with the classes it demonstrates written above it. The caption wraps instead of making the
 /// item wider, so neighbours stay evenly spaced and nothing is cut off on a phone.
 /// </summary>
-public class DocsCaptioned : Panel
+public partial class DocsCaptioned : Panel
 {
     /// <summary>
     /// The width a caption may take above content that is narrower than this.
@@ -19,9 +19,6 @@ public class DocsCaptioned : Panel
     private const double MinCaptionWidth = 176;
 
     private const double Spacing = 12;
-
-    public static readonly StyledProperty<string?> CaptionProperty =
-        AvaloniaProperty.Register<DocsCaptioned, string?>(nameof(Caption));
 
     private readonly TextBlock _caption = new()
     {
@@ -43,11 +40,8 @@ public class DocsCaptioned : Panel
         Children.Add(_caption);
     }
 
-    public string? Caption
-    {
-        get => GetValue(CaptionProperty);
-        set => SetValue(CaptionProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Caption { get; set; }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

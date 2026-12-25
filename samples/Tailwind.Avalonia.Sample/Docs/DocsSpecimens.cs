@@ -38,14 +38,8 @@ public class DocsChip : TextBlock
 /// A box with a class name or a number in it. The whole look, also the color, comes from its tw:Tw.Class, so that the code
 /// shows all of it.
 /// </summary>
-public class DocsTile : Border, IDocsSnippetElement
+public partial class DocsTile : Border, IDocsSnippetElement
 {
-    public static readonly StyledProperty<string?> TextProperty =
-        AvaloniaProperty.Register<DocsTile, string?>(nameof(Text));
-
-    public static readonly StyledProperty<bool> IsVerticalProperty =
-        AvaloniaProperty.Register<DocsTile, bool>(nameof(IsVertical));
-
     private const double PaleLightness = 0.66;
 
     private DocsChip? _chip;
@@ -53,20 +47,14 @@ public class DocsTile : Border, IDocsSnippetElement
     /// <summary>
     /// The label. Without one the tile is empty.
     /// </summary>
-    public string? Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Text { get; set; }
 
     /// <summary>
     /// Writes the label upwards from the lower end, for a narrow tile.
     /// </summary>
-    public bool IsVertical
-    {
-        get => GetValue(IsVerticalProperty);
-        set => SetValue(IsVerticalProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial bool IsVertical { get; set; }
 
     public string SnippetTypeName => nameof(Border);
 
@@ -171,11 +159,8 @@ internal static class DocsStripes
 /// <summary>
 /// Padding diagram: a shell whose tw:Tw.Class sets the padding, which is striped, around a core labelled with that class.
 /// </summary>
-public class PaddingSpecimen : Border, IDocsSnippetElement
+public partial class PaddingSpecimen : Border, IDocsSnippetElement
 {
-    public static readonly StyledProperty<string?> LabelProperty =
-        AvaloniaProperty.Register<PaddingSpecimen, string?>(nameof(Label));
-
     public static readonly StyledProperty<IBrush> ColorProperty =
         AvaloniaProperty.Register<PaddingSpecimen, IBrush>(nameof(Color), Brushes.Transparent);
 
@@ -190,11 +175,8 @@ public class PaddingSpecimen : Border, IDocsSnippetElement
     /// <summary>
     /// The text in the core; defaults to the specimen's own tw:Tw.Class.
     /// </summary>
-    public string? Label
-    {
-        get => GetValue(LabelProperty);
-        set => SetValue(LabelProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Label { get; set; }
 
     public IBrush Color
     {
@@ -225,25 +207,13 @@ public class PaddingSpecimen : Border, IDocsSnippetElement
 /// Left-to-right and right-to-left versions of the same diagram: side by side where the window has room, one above the
 /// other on a phone.
 /// </summary>
-public class DirectionCompare : UniformGrid
+public partial class DirectionCompare : UniformGrid
 {
-    public static readonly StyledProperty<Control?> LeftToRightProperty =
-        AvaloniaProperty.Register<DirectionCompare, Control?>(nameof(LeftToRight));
+    [GeneratedStyledProperty]
+    public partial Control? LeftToRight { get; set; }
 
-    public static readonly StyledProperty<Control?> RightToLeftProperty =
-        AvaloniaProperty.Register<DirectionCompare, Control?>(nameof(RightToLeft));
-
-    public Control? LeftToRight
-    {
-        get => GetValue(LeftToRightProperty);
-        set => SetValue(LeftToRightProperty, value);
-    }
-
-    public Control? RightToLeft
-    {
-        get => GetValue(RightToLeftProperty);
-        set => SetValue(RightToLeftProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial Control? RightToLeft { get; set; }
 
     protected override Type StyleKeyOverride => typeof(UniformGrid);
 
@@ -278,14 +248,8 @@ public class DirectionCompare : UniformGrid
 /// <summary>
 /// Margin diagram: striped empty space around a box whose tw:Tw.Class is <see cref="Box"/>. The box is what the code shows.
 /// </summary>
-public class MarginSpecimen : DocsHatch
+public partial class MarginSpecimen : DocsHatch
 {
-    public static readonly StyledProperty<string?> BoxProperty =
-        AvaloniaProperty.Register<MarginSpecimen, string?>(nameof(Box));
-
-    public static readonly StyledProperty<string?> LabelProperty =
-        AvaloniaProperty.Register<MarginSpecimen, string?>(nameof(Label));
-
     public MarginSpecimen()
     {
         HorizontalAlignment = HorizontalAlignment.Center;
@@ -295,20 +259,14 @@ public class MarginSpecimen : DocsHatch
     /// <summary>
     /// Utilities on the box, for example "m-8 rounded-lg bg-blue-500 p-4".
     /// </summary>
-    public string? Box
-    {
-        get => GetValue(BoxProperty);
-        set => SetValue(BoxProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Box { get; set; }
 
     /// <summary>
     /// The text in the box; defaults to the first class in <see cref="Box"/>.
     /// </summary>
-    public string? Label
-    {
-        get => GetValue(LabelProperty);
-        set => SetValue(LabelProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial string? Label { get; set; }
 
     protected override Type StyleKeyOverride => typeof(Panel);
 
