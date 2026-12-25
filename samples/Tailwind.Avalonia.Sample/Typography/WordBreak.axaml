@@ -1,0 +1,44 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Typography.WordBreak">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Word break"
+        Intro="Utilities for controlling whether a line may break between the letters of a word. They change how a TextBlock breaks its lines, and its Text stays as it is."
+        Supported="The classes work on a TextBlock and on everything around it. On a TextBlock they also turn wrapping on, unless whitespace-nowrap, whitespace-pre, text-nowrap or truncate is there too.&#10;With break-keep, a word that is too long for the line still breaks. Add wrap-normal to let it overflow.&#10;They have no effect on a TextBox or a SelectableTextBlock.&#10;There is no example of break-keep below, because the font of these pages has no Chinese, Japanese or Korean letters.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="break-normal" AxamlStyle="TextWrapping: WrapWithOverflow" />
+            <docs:UtilityReferenceRow ClassName="break-all" AxamlStyle="a line can end after every letter" />
+            <docs:UtilityReferenceRow ClassName="break-keep" AxamlStyle="no line ends between Chinese, Japanese or Korean letters" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Normal"
+            Summary="break-normal only breaks a line at the usual places.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="break-normal text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor sign spells out Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogoch in full, and visitors stop to read it aloud." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Break All"
+            Summary="break-all breaks a line after any letter, also when the whole word would fit on the next one.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-72 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="break-all text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor sign spells out Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogoch in full, and visitors stop to read it aloud." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

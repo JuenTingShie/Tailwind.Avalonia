@@ -32,7 +32,7 @@ public class SamplePhoneTests
     /// <summary>
     /// Pages about text that does not fit, which is cut off on purpose.
     /// </summary>
-    private static readonly string[] PagesWithCutText = ["Text overflow", "White space", "Overflow wrap", "Line clamp"];
+    private static readonly string[] PagesWithCutText = ["Text overflow", "White space", "Word break", "Overflow wrap", "Line clamp"];
 
     [Theory]
     [MemberData(nameof(SamplePageTests.Pages), MemberType = typeof(SamplePageTests))]
