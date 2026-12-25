@@ -18,14 +18,23 @@ public partial class Tw
     /// </summary>
     private const string StopsAtEverySnapPoint = "StopsAtEverySnapPoint";
 
-    // scrollbar-none and snap-always each adjust a property that another class or the application sets: a scroll bar that
-    // would show becomes hidden, and an axis that snaps stops at every snap point. They are kept as flags of their own,
+    /// <summary>
+    /// The name by which snap-proximity and snap-mandatory refer to <see cref="SnapsWhenCloseProperty"/>.
+    /// </summary>
+    private const string SnapsWhenClose = "SnapsWhenClose";
+
+    // scrollbar-none, snap-always and snap-proximity each adjust a property that another class or the application sets: a scroll bar that
+    // would show becomes hidden, an axis that snaps stops at every snap point, and Avalonia, which can only snap always,
+    // leaves an axis that snaps when it is close to ScrollSnapHelper. They are kept as flags of their own,
     // so they combine with overflow-* and snap-* in any order.
     private static readonly AttachedProperty<bool> HidesScrollBarsProperty =
         AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, bool>(HidesScrollBars);
 
     private static readonly AttachedProperty<bool> StopsAtEverySnapPointProperty =
         AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, bool>(StopsAtEverySnapPoint);
+
+    private static readonly AttachedProperty<bool> SnapsWhenCloseProperty =
+        AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, bool>(SnapsWhenClose);
 
     private static readonly ConditionalWeakTable<AvaloniaObject, ScrollOverrides> ActiveScrollOverrides = [];
 
@@ -44,7 +53,7 @@ public partial class Tw
 
     private static void ApplyScrollOverrides(AvaloniaObject element)
     {
-        if (element.GetValue(HidesScrollBarsProperty) || element.GetValue(StopsAtEverySnapPointProperty))
+        if (element.GetValue(HidesScrollBarsProperty) || element.GetValue(StopsAtEverySnapPointProperty) || element.GetValue(SnapsWhenCloseProperty))
         {
             ActiveScrollOverrides.Add(element, new ScrollOverrides(element));
         }
@@ -98,7 +107,12 @@ public partial class Tw
                 HideBar(ScrollViewer.VerticalScrollBarVisibilityProperty, ref _verticalBar);
             }
 
-            if (_element.GetValue(StopsAtEverySnapPointProperty))
+            if (_element.GetValue(SnapsWhenCloseProperty))
+            {
+                TurnOff(ScrollViewer.HorizontalSnapPointsTypeProperty, ref _horizontalSnap);
+                TurnOff(ScrollViewer.VerticalSnapPointsTypeProperty, ref _verticalSnap);
+            }
+            else if (_element.GetValue(StopsAtEverySnapPointProperty))
             {
                 StopAtEveryPoint(ScrollViewer.HorizontalSnapPointsTypeProperty, ref _horizontalSnap);
                 StopAtEveryPoint(ScrollViewer.VerticalSnapPointsTypeProperty, ref _verticalSnap);
@@ -111,6 +125,14 @@ public partial class Tw
             if (_element.GetValue(property) is ScrollBarVisibility.Auto or ScrollBarVisibility.Visible)
             {
                 handle = _element.SetValue(property, ScrollBarVisibility.Hidden, BindingPriority.Animation);
+            }
+        }
+
+        private void TurnOff(StyledProperty<SnapPointsType> property, ref IDisposable? handle)
+        {
+            if (_element.GetValue(property) != SnapPointsType.None)
+            {
+                handle = _element.SetValue(property, SnapPointsType.None, BindingPriority.Animation);
             }
         }
 
