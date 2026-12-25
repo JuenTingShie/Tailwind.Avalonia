@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Logging;
@@ -509,11 +508,6 @@ public partial class Tw
         }
     }
 
-    [UnconditionalSuppressMessage(
-        "Trimming",
-        "IL2067",
-        Justification = "Avalonia property lookup intentionally inspects runtime control types " +
-            "for public static *Property fields on the supported control surface.")]
     private static AvaloniaProperty? FindKeywordProperty(Type type, string propertyName)
     {
         // Canvas position utilities set Canvas' attached properties, which are not declared on the element's own type.
@@ -557,7 +551,7 @@ public partial class Tw
             SnapsWhenClose => SnapsWhenCloseProperty,
             StopsAtEverySnapPoint => StopsAtEverySnapPointProperty,
             BoxShadowName when HasShadowOnPart(type) => Border.BoxShadowProperty,
-            _ => KeywordPropertyCache.GetOrAdd(new PropertyLookupKey(type, propertyName), static key => FindPropertyField(key)),
+            _ => KeywordPropertyCache.GetOrAdd(new PropertyLookupKey(type, propertyName), FindRegisteredProperty),
         };
     }
 }
