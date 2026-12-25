@@ -1,0 +1,65 @@
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    # The solution in the root lists every project except the Visual Studio extension.
+    directories:
+      - /
+      - /editors/visual-studio
+    schedule:
+      interval: weekly
+    groups:
+      avalonia:
+        patterns:
+          - 'Avalonia*'
+      tests:
+        patterns:
+          - 'coverlet*'
+          - 'Microsoft.NET.Test.Sdk'
+          - 'xunit*'
+    ignore:
+      # A newer SDK would stop the extension from loading in Visual Studio 18.0 to 18.10.
+      - dependency-name: 'Microsoft.VisualStudio.SDK'
+
+  - package-ecosystem: npm
+    directories:
+      - /editors/class-list
+      - /editors/vscode
+      - /samples/Tailwind.Avalonia.Sample.Web
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The types must match the oldest VS Code version that the extension supports.
+      - dependency-name: '@types/vscode'
+      # The major version follows the version of Node.js.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+      # @astrojs/check does not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'
+
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # The projects target .NET 10.
+      - dependency-name: '*'
+        update-types:
+          - version-update:semver-major
