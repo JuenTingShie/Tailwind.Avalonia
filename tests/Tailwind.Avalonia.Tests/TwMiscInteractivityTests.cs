@@ -53,6 +53,17 @@ public class TwMiscInteractivityTests
         Assert.Equal(ThemeVariant.Light, border.RequestedThemeVariant);
     }
 
+    // Avalonia registers RequestedThemeVariant for every element, but only makes it public on a few.
+    [Fact]
+    public void SetClass_Scheme_Is_Ignored_On_Other_Elements()
+    {
+        var border = new Border();
+
+        Tw.SetClass(border, "scheme-dark");
+
+        Assert.False(border.IsSet(ThemeVariantScope.RequestedThemeVariantProperty));
+    }
+
     [Fact]
     public void SetClass_Placeholder_Color_Sets_PlaceholderForeground()
     {

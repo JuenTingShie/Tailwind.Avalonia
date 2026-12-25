@@ -44,6 +44,8 @@ The package is distributed through [GitHub Releases](https://github.com/JuenTing
    dotnet add package Tailwind.Avalonia --version 12.0.0-preview.4
    ```
 
+The package works in applications published with trimming or NativeAOT, without extra settings.
+
 ## Usage
 
 Add the namespace and set `tw:Tw.Class` on any control:
