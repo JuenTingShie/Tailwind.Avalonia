@@ -39,6 +39,7 @@ None
 | `Tailwind.Avalonia.PlatformTests` | |
 | `Tailwind.Avalonia.RenderTests` | |
 | `Tailwind.Avalonia.Sample.Tests` | |
+| `samples/Tailwind.Avalonia.Sample.Web` | |
 | `Tailwind.Avalonia.VisualStudio.Tests` | |
 | `editors/vscode` | |
 | Code style check | |
