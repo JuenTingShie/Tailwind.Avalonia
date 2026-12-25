@@ -34,7 +34,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6.0.0
         with:
-          dotnet-version: 10.0.202
+          global-json-file: global.json
           workloads: wasm-tools
 
       - name: Setup Node.js
