@@ -23,12 +23,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6.0.0
+        uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 10.0.202
+          global-json-file: global.json
 
       - name: Check that the class list is up to date
         run: dotnet run --project tools/Tailwind.Avalonia.ClassList -c Release -- --check
