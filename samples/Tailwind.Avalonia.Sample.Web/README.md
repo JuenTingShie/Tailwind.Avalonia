@@ -20,13 +20,14 @@ npm run avalonia
 npm run dev
 ```
 
-Run `npm run avalonia` again after a change to the library or to a sample page. It takes about a minute and does two things:
+Run `npm run avalonia` again after a change to the library or to a sample page. It takes about two minutes and does three things:
 
 - it publishes `Tailwind.Avalonia.Sample.Browser`, which draws the examples, into `public/`;
+- it publishes `Tailwind.Avalonia.Sample.Playground`, the preview of the playground, into `public/_playground/`;
 - it runs `tools/Tailwind.Avalonia.SampleExport`, which writes the text, the code and the height of every example to
   `src/data/pages.json`.
 
-Both results are left out of git.
+The results are left out of git.
 
 ## Build and test
 
@@ -48,6 +49,15 @@ desktop window and as a phone that is 390 px wide with 3 pixels per point. It sh
 - An example with a class that looks at the window, such as `md:` or `h-[20vh]`, gets a view as large as the window.
 
 A popup, such as the context menu of a `TextBox`, cannot leave its example box.
+
+## How the playground works
+
+- `/playground/` shows AXAML that the reader can change. The code is only kept in the `localStorage` of the browser.
+- The preview is a page of its own in a frame, so that classes such as `md:` follow its width. It has its own .NET app, because
+  loading AXAML needs all of Avalonia without trimming. Only this page downloads it.
+- `Show` in `Program.cs` of [`Tailwind.Avalonia.Sample.Playground`](../Tailwind.Avalonia.Sample.Playground) returns the mistakes in
+  the AXAML, or the classes without effect, which Tailwind.Avalonia logs.
+- Code without `xmlns` on its first element goes into a `StackPanel` with the usual namespaces. A whole file works too.
 
 ## GitHub Pages
 

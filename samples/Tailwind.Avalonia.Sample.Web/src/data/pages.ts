@@ -46,4 +46,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 export const homeUrl = `${base}/`
 
+export const playgroundUrl = `${base}/playground/`
+
 export const urlOf = (page: Page) => `${base}/${page.address}/`
