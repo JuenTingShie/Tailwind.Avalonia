@@ -67,7 +67,16 @@ test('a tap shows hover: until the next one', async ({ page }) => {
 })
 
 test('a tap in the playground moves the caret, and a swipe scrolls its code sideways', async ({ page, context }) => {
+    // The first answer of the preview draws the code again, which could take a token away between finding and measuring it.
+    await page.addInitScript(() =>
+        addEventListener('message', event => {
+            if (event.data) {
+                setTimeout(() => (document.documentElement.dataset['answered'] = 'true'))
+            }
+        })
+    )
     await page.goto('/playground/')
+    await expect(page.locator('html[data-answered]')).toHaveCount(1)
     const code = page.getByRole('textbox', { name: 'AXAML' })
     const line = () => code.evaluate((element: HTMLTextAreaElement) => element.value.slice(0, element.selectionStart).split('\n').length)
 
