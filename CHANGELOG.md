@@ -36,6 +36,10 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `animate-spin`, `animate-ping` and `animate-bounce` leave the `RenderTransform` of the app alone.
+  - One that is set while the animation runs is still there when the class is removed.
+  - Other elements with the same transform no longer move along.
+  - The animation adds to the transform instead of replacing a part of it: `animate-ping` on an element with a `ScaleTransform` of 0.5 goes from 0.5 to 1, not from 1 to 2.
 - Classes work in an application published with NativeAOT. Most of them, such as `bg-*`, `p-*` and `w-*`, were ignored there.
 
 ## 12.0.0-preview.4 — 2026-12-25
