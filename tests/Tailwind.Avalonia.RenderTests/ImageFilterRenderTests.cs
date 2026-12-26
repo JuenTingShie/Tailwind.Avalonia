@@ -174,6 +174,27 @@ public class ImageFilterRenderTests
         }
     });
 
+    [Theory]
+    [InlineData("grayscale mix-blend-multiply", "grayscale")]
+    [InlineData("grayscale mix-blend-multiply", "")]
+    [InlineData("grayscale mix-blend-multiply", "invert object-cover")]
+    [InlineData("grayscale mix-blend-multiply object-fill", "")]
+    [InlineData("grayscale mix-blend-multiply", "grayscale sm:mix-blend-screen")]
+    public void Blend_Mode_Goes_With_Its_Class(string before, string after) => RenderPlatformFixture.Run(() =>
+    {
+        var image = CreateImage(before);
+        var expected = CreateImage(after);
+        var box = new Border { Child = image, Background = Brushes.Red };
+        var frame = RenderPlatformFixture.Render(box, 20, 20, change: () => Tw.SetClass(image, after));
+
+        Assert.Equal(expected.GetBaseValue(Image.BlendModeProperty), image.GetBaseValue(Image.BlendModeProperty));
+        Assert.Equal(RenderPlatformFixture.Render(new Border { Child = expected, Background = Brushes.Red }, 20, 20)[4, 4], frame[4, 4]);
+
+        box.Child = null;
+        Tw.SetClass(image, "");
+        Assert.Equal(BitmapBlendingMode.Unspecified, image.BlendMode);
+    });
+
     /// <summary>
     /// The color after a frame, a change and enough frames to notice it.
     /// </summary>

@@ -230,6 +230,11 @@ public partial class Tw
                 }
             }
 
+            if (property == Image.BlendModeProperty && element.GetValue(FilteredPictureProperty) is { } picture)
+            {
+                picture.ShowOriginal();
+            }
+
             if (handle is not null)
             {
                 handle.Dispose();
