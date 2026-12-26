@@ -11,6 +11,13 @@ All notable changes to this project are documented in this file.
 - A class that is taken out while its transition or `animate-pulse` runs leaves nothing behind. A background could stay red, or an element half transparent, for good. The transition now goes back from where it is, also when `hover:` ends halfway; it first ran to its end before.
 - `mix-blend-*` can be taken out or changed by a breakpoint on an `Image` with a color filter. The blend mode stayed.
 - A `ScrollViewer` with `snap-y snap-start` snaps when it has a `sticky` child. The child was a stop at every offset; now it is one only where it would be without `sticky`.
+- `line-clamp-1` with `indent-*` or `tab-*` shows as much of the line as fits. A `TextBlock` without a width was too narrow by the size of the indent or tab, and cut the line off after a few letters.
+- Several `Image` elements that show one bitmap with different color filters no longer filter it again each time one of them is drawn.
+- The children of a `Grid` with `grid-cols-*` or `grid-rows-*` move when the app adds, removes or replaces columns or rows while it runs. They stayed where they were until something else changed.
+- A `Grid` with many children that have a class such as `md:col-span-2` no longer holds up the window at the breakpoint. With 2000 children this took several seconds.
+- `accent-*`, `scrollbar-thumb-*` and `scrollbar-track-*` keep their colors when the app gives the control another `Resources` dictionary.
+- `animate-spin`, `animate-ping` and `animate-bounce` start when a class such as `rotate-45` is taken out of the element. They stood still.
+- A mask with `mask-clip-content` or `mask-origin-content` appears when an element gets room for its content, such as after the class is taken out and put back before the first layout. The element stayed without a mask.
 
 ## 12.0.0-preview.5 — 2026-12-26
 

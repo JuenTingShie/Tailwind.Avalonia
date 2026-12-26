@@ -105,6 +105,7 @@ public partial class Tw
             IsMirrored = isMirrored;
             visual.AttachedToVisualTree += OnAttached;
             visual.DetachedFromVisualTree += OnDetached;
+            visual.PropertyChanged += OnPropertyChanged;
 
             if (visual.IsAttachedToVisualTree())
             {
@@ -129,7 +130,17 @@ public partial class Tw
         {
             _visual.AttachedToVisualTree -= OnAttached;
             _visual.DetachedFromVisualTree -= OnDetached;
+            _visual.PropertyChanged -= OnPropertyChanged;
             Stop();
+        }
+
+        // A class such as rotate-45 takes the place of the transform that the animation moves. This starts it again without.
+        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == Visual.RenderTransformProperty && e.NewValue is null && IsRunning && Name != "pulse")
+            {
+                Start();
+            }
         }
 
         private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e) => Start();

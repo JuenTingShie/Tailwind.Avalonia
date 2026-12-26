@@ -281,4 +281,37 @@ public class ImageFilterRenderTests
         Fill(bitmap, 0xffff0000, 0xffff0000);
         ColorAssert.Near("#00ffff", ColorOf(CreateImage("invert", bitmap)));
     });
+
+    [Fact]
+    public void Each_Filter_Of_A_Shared_Bitmap_Is_Kept() => RenderPlatformFixture.Run(() =>
+    {
+        // Large enough for filtering it to take much longer than drawing it.
+        var bitmap = new WriteableBitmap(new PixelSize(2000, 2000), new Vector(96, 96), PixelFormats.Bgra8888, AlphaFormat.Premul);
+        using var stream = new MemoryStream();
+        bitmap.Save(stream, PngBitmapEncoderOptions.Default);
+        stream.Position = 0;
+        var photo = new Bitmap(stream);
+        var images = new[] { "invert", "sepia", "grayscale" }.Select(filter => CreateImage(filter, photo)).ToArray();
+        var panel = new StackPanel();
+        panel.Children.AddRange(images);
+        var window = new Window { Width = 20, Height = 60, Content = panel };
+        window.Show();
+
+        try
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            window.CaptureRenderedFrame()?.Dispose();
+            var first = watch.Elapsed;
+            watch.Restart();
+            Tw.SetClass(images[0], "invert object-fill");
+            window.CaptureRenderedFrame()?.Dispose();
+            Tw.SetClass(images[1], "sepia object-fill");
+            window.CaptureRenderedFrame()?.Dispose();
+            Assert.True(watch.Elapsed < first / 4, $"It took {watch.ElapsedMilliseconds} ms, and {first.TotalMilliseconds} ms at first.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
 }
