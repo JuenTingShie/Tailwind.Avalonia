@@ -140,6 +140,21 @@ public class TwAnimationTests
         });
     }
 
+    [Theory]
+    [InlineData("animate-spin")]
+    [InlineData("animate-pulse")]
+    public void An_Animation_That_Was_Removed_Does_Not_Come_Back_With_The_Element(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var (window, border) = ShowAnimated(classes);
+        Tw.SetClass(border, "");
+        window.Content = null;
+        window.Content = border;
+        RunFrames();
+        Assert.Null(border.RenderTransform);
+        Assert.False(border.IsAnimating(Visual.OpacityProperty));
+        window.Close();
+    });
+
     [Fact]
     public void Defaults_Match_Tailwind_Keyframes()
     {
@@ -316,6 +331,21 @@ public class TwAnimationTests
         Tw.SetClass(border, after);
         RunFrames();
         Tw.SetClass(border, "");
+        RunFrames();
+
+        Assert.Equal((1, false), (border.Opacity, border.IsSet(Visual.OpacityProperty)));
+        window.Close();
+    });
+
+    // Nothing touches the classes after the animation here.
+    [Fact]
+    public void A_Class_Taken_Out_During_The_Animation_Is_Gone_When_The_Element_Leaves() => HeadlessPlatformFixture.Run(() =>
+    {
+        var (window, border) = ShowAnimated("animate-pulse opacity-50");
+        Tw.SetClass(border, "animate-pulse");
+        RunFrames();
+
+        window.Content = null;
         RunFrames();
 
         Assert.Equal((1, false), (border.Opacity, border.IsSet(Visual.OpacityProperty)));
