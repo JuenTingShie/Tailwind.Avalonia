@@ -82,6 +82,24 @@ test('long lines scroll sideways inside the editor', async ({ page }) => {
     expect(await scrolled()).toBeGreaterThan(1000)
 })
 
+test('a click places the caret and a drag selects text', async ({ page }) => {
+    await page.goto('/playground/')
+    await code(page).fill('<Border>\n    <TextBlock Text="Hello" />\n</Border>')
+    const text = (await page.locator('.token-Element', { hasText: 'TextBlock' }).boundingBox())!
+    const y = text.y + text.height / 2
+    const selected = () => code(page).evaluate((element: HTMLTextAreaElement) => element.value.slice(element.selectionStart, element.selectionEnd))
+
+    await page.mouse.move(text.x + 1, y)
+    await page.mouse.down()
+    await page.mouse.move(text.x + text.width, y, { steps: 5 })
+    await page.mouse.up()
+    expect(await selected()).toBe('TextBlock')
+
+    await page.mouse.click(text.x + 1, y)
+    await page.keyboard.type('My')
+    await expect(code(page)).toHaveValue(/<MyTextBlock /)
+})
+
 test('its download is only for the playground, and the other pages work after it', async ({ page }) => {
     const apps = new Set<string>()
     page.on('request', request => {
