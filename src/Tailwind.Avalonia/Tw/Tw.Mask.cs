@@ -403,6 +403,12 @@ public partial class Tw
             (state, size, origin, clip, corners, isMirrored, scaling),
             () =>
             {
+                // An element without room for its content shows nothing. It can get some later, so this is not a failure.
+                if (origin is { Width: <= 0 } or { Height: <= 0 } || clip is { Width: <= 0 } or { Height: <= 0 })
+                {
+                    return Brushes.Transparent;
+                }
+
                 var isImage = state.Source == MaskSource.Image;
                 var brushes = isImage
                     ? BuildMaskImages(element, state, box, origin, clip)
