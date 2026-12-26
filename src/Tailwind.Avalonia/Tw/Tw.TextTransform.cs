@@ -7,6 +7,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Data;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 
 namespace Tailwind.Avalonia;
@@ -244,6 +245,9 @@ public partial class Tw
 
             // Without a limit there are glyphs for every line, also for those that only fit when the control grows.
             constraint = Size.Infinity;
+
+            // The line before an ellipsis has copies of the glyphs, and changing those does not reach the cache.
+            using var untrimmed = _text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.None, BindingPriority.Animation);
 
             try
             {
