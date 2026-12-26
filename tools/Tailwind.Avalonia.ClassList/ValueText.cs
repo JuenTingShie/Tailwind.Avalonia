@@ -24,6 +24,8 @@ internal static partial class ValueText
             Thickness { IsUniform: true } thickness => Number(thickness.Left),
             CornerRadius { IsUniform: true } radius => Number(radius.TopLeft),
             ISolidColorBrush brush => ToHex(brush.Color),
+            // A mask of one gradient, which is drawn on the box of the element.
+            DrawingBrush { Drawing: GeometryDrawing { Brush: { } inner } } => Format(inner),
             ILinearGradientBrush linear => $"linear({Number(GetAngle(linear))}deg, {FormatStops(linear.GradientStops)})",
             IConicGradientBrush conic => $"conic({Number(conic.Angle)}deg, {FormatStops(conic.GradientStops)})",
             IRadialGradientBrush radial => $"radial({FormatStops(radial.GradientStops)})",
