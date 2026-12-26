@@ -65,3 +65,27 @@ test('a tap shows hover: until the next one', async ({ page }) => {
     await page.getByRole('heading', { level: 3 }).first().tap()
     await expect.poll(() => colorAt(page, x, y)).toEqual(before)
 })
+
+test('a tap in the playground moves the caret, and a swipe scrolls its code sideways', async ({ page, context }) => {
+    await page.goto('/playground/')
+    const code = page.getByRole('textbox', { name: 'AXAML' })
+    const line = () => code.evaluate((element: HTMLTextAreaElement) => element.value.slice(0, element.selectionStart).split('\n').length)
+
+    for (const number of [3, 6, 2]) {
+        const text = (await page.locator('.line').nth(number - 1).locator('.token-Element').first().boundingBox())!
+        await page.touchscreen.tap(text.x + text.width / 2, text.y + text.height / 2)
+        await expect(code).toBeFocused()
+        await expect.poll(line).toBe(number)
+    }
+
+    const session = await context.newCDPSession(page)
+    const y = (await page.locator('.line').nth(3).boundingBox())!.y + 12
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y }] })
+    for (let step = 1; step <= 10; step++) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 300 - step * 20, y }] })
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+
+    await expect.poll(() => page.locator('.editor').evaluate(editor => editor.parentElement!.scrollLeft)).toBeGreaterThan(100)
+    expect(await page.evaluate(() => scrollX)).toBe(0)
+})
