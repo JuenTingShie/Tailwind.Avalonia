@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Mask"
         Intro="Utilities that hide part of an element with a gradient or an image. They map to Avalonia&#x27;s Visual.OpacityMask."
-        Supported="A mask works on every control and also hides what is inside.&#10;mask-t-*, mask-r-*, mask-b-* and mask-l-* fade one edge. mask-linear-*, mask-radial-* and mask-conic-* cover the whole element.&#10;from-* and to-* say where the fading starts and ends.&#10;Several masks show only what all of them show. mask-add shows what any of them shows, mask-subtract cuts the masks behind out of the first one, and mask-exclude hides where two overlap.&#10;mask-[url(avares://Assembly/Assets/file.png)] uses the transparency of an image.&#10;transition-* does not animate a mask.">
+        Supported="A mask works on every control. It also hides what is inside, and the shadow of the control.&#10;mask-t-*, mask-r-*, mask-b-* and mask-l-* fade one edge. mask-linear-*, mask-radial-* and mask-conic-* cover the whole element.&#10;from-* and to-* say where the fading starts and ends.&#10;Several masks show only what all of them show. mask-add shows what any of them shows, mask-subtract cuts the masks behind out of the first one, and mask-exclude hides where two overlap.&#10;mask-[url(avares://Assembly/Assets/file.png)] uses the transparency of an image.&#10;transition-* does not animate a mask.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="mask-t-from-&lt;0-100&gt;% / mask-t-to-&lt;0-100&gt;%" AxamlStyle="fade towards the top" />
             <docs:UtilityReferenceRow ClassName="mask-r-from-&lt;0-100&gt;%" AxamlStyle="fade towards the right" />

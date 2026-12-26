@@ -423,7 +423,23 @@ public partial class Tw
                     mask = DrawInBox(new DrawingGroup { ClipGeometry = RoundedBox(box, clip, corners), Children = { whole } }, box);
                 }
 
-                return isMirrored && mask is not null ? Mirror(mask) : mask;
+                if (mask is null)
+                {
+                    return null;
+                }
+
+                // Avalonia lays a mask over everything that the element draws, also its shadow and what sticks out of it. An
+                // absolute place keeps it on the box of the element. Nothing outside is shown, as in CSS.
+                var placed = mask as DrawingBrush ??
+                    DrawInBox(new GeometryDrawing { Geometry = new RectangleGeometry(box), Brush = mask }, box);
+                placed.DestinationRect = new RelativeRect(box, RelativeUnit.Absolute);
+
+                if (isMirrored)
+                {
+                    Mirror(placed).TransformOrigin = new RelativePoint(box.Center, RelativeUnit.Absolute);
+                }
+
+                return placed;
             });
     }
 
