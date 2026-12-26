@@ -204,4 +204,36 @@ public class TwThemeColorTests
         AssertBars(inherit, "#112233", "#abcdef");
         window.Close();
     });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Accent_Stays_When_The_Application_Replaces_The_Resources(bool isEmpty) => HeadlessPlatformFixture.Run(() =>
+    {
+        HeadlessPlatformFixture.UseTheme();
+        var (box, part) = Create("check box");
+        Tw.SetClass(box, "accent-red-500");
+        var window = LayoutWindow.Show(box);
+        var red = PartColor(box, part);
+        var own = new ResourceDictionary();
+
+        if (!isEmpty)
+        {
+            own["Own"] = 1;
+        }
+
+        var before = box.Resources;
+        box.Resources = own;
+        LayoutWindow.Settle(window);
+        InEveryState(window, box, () => Assert.Equal(red, PartColor(box, part)));
+
+        // What the application put aside can be used elsewhere.
+        window.Resources = before;
+        Tw.SetClass(box, null);
+        LayoutWindow.Settle(window);
+        InEveryState(window, box, () => Assert.NotEqual(red, PartColor(box, part)));
+        Assert.Empty(own.MergedDictionaries);
+        window.Close();
+        window.Resources = new ResourceDictionary();
+    });
 }

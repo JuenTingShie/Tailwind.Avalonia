@@ -184,12 +184,14 @@ public partial class Tw
     private static readonly ConditionalWeakTable<Bitmap, FilteredBitmap> FilteredBitmaps = [];
 
     /// <summary>
-    /// The filtered copy of a bitmap for the last filter, so that an Image with hover:grayscale filters it once.
+    /// The filtered copies of a bitmap: the last one, so that an Image with hover:grayscale filters it once, and every other
+    /// one that an Image still shows.
     /// </summary>
     private sealed class FilteredBitmap(Bitmap source)
     {
         private byte[]? _pixels;
-        private (ImageFilter Filter, WriteableBitmap Bitmap)? _last;
+        private readonly Dictionary<ImageFilter, WeakReference<WriteableBitmap>> _copies = [];
+        private WriteableBitmap? _last;
 
         /// <summary>
         /// Whether the application can draw something else into the bitmap.
@@ -232,6 +234,7 @@ public partial class Tw
             if (isChanged)
             {
                 Version++;
+                _copies.Clear();
                 _last = null;
             }
         }
@@ -239,9 +242,9 @@ public partial class Tw
         // shortcut: the whole picture is filtered at its own size, scale it down first when photos of many megapixels are slow
         public WriteableBitmap Show(ImageFilter filter)
         {
-            if (_last is { } last && last.Filter == filter)
+            if (_copies.TryGetValue(filter, out var copy) && copy.TryGetTarget(out var known))
             {
-                return last.Bitmap;
+                return _last = known;
             }
 
             var filtered = Copy();
@@ -260,8 +263,13 @@ public partial class Tw
                 }
             }
 
-            _last = (filter, filtered);
-            return filtered;
+            foreach (var (unused, _) in _copies.Where(static copy => !copy.Value.TryGetTarget(out _)).ToArray())
+            {
+                _copies.Remove(unused);
+            }
+
+            _copies[filter] = new WeakReference<WriteableBitmap>(filtered);
+            return _last = filtered;
         }
 
         private WriteableBitmap Copy()
@@ -334,6 +342,11 @@ public partial class Tw
         private IDisposable? _hiddenOriginal;
         private int _drawnVersion;
 
+        /// <summary>
+        /// Keeps the copy for this filter while it is on screen.
+        /// </summary>
+        private WriteableBitmap? _drawn;
+
         // Also draws again when the source reports a change, such as another part of a CroppedBitmap.
         static FilteredPicture() => AffectsRender<FilteredPicture>(SourceProperty);
 
@@ -380,7 +393,8 @@ public partial class Tw
             var filtered = FilteredBitmaps.GetValue(bitmap, static bitmap => new FilteredBitmap(bitmap));
             filtered.Refresh();
             _drawnVersion = filtered.Version;
-            var picture = Replace(_image.Source!, filtered.Show(_filter));
+            _drawn = filtered.Show(_filter);
+            var picture = Replace(_image.Source!, _drawn);
 
             // The same places as in Image.Render.
             var box = new Rect(Bounds.Size);
