@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia;
 
@@ -132,7 +133,7 @@ public partial class Tw
         public void Reset()
         {
             WatchLayout();
-            Measure();
+            Measure(out _);
         }
 
         public void Dispose() => _host?.LayoutUpdated -= OnLayoutUpdated;
@@ -153,16 +154,37 @@ public partial class Tw
 
         private void OnLayoutUpdated(object? sender, EventArgs e)
         {
-            var isFirst = _widths.Values.All(static width => width is null);
-
-            if (Measure())
+            if (!Measure(out var isFirst))
             {
-                _changed(isReset: isFirst);
+                return;
+            }
+
+            // The other children of a grid follow at once, so that they get their cells once and not after each of them.
+            GridPlacer.PlaceAfter(() =>
+            {
+                _changed(isFirst);
+
+                foreach (var child in (_host?.GetVisualParent() as Grid)?.Children.ToArray() ?? [])
+                {
+                    child.GetValue(ElementStateProperty)?.FollowContainers();
+                }
+            });
+        }
+
+        /// <summary>
+        /// Looks at the widths before the layout tells the element.
+        /// </summary>
+        public void Follow()
+        {
+            if (Measure(out var isFirst))
+            {
+                _changed(isFirst);
             }
         }
 
-        private bool Measure()
+        private bool Measure(out bool isFirst)
         {
+            isFirst = _widths.Values.All(static width => width is null);
             var isChanged = false;
 
             foreach (var name in _widths.Keys.ToArray())

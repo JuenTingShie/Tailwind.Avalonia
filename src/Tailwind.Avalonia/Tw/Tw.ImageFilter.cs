@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Avalonia;
@@ -189,7 +190,7 @@ public partial class Tw
     /// </summary>
     private sealed class FilteredBitmap(Bitmap source)
     {
-        private byte[]? _pixels;
+        private int _seen;
         private readonly Dictionary<ImageFilter, WeakReference<WriteableBitmap>> _copies = [];
         private WriteableBitmap? _last;
 
@@ -204,35 +205,13 @@ public partial class Tw
         public int Version { get; private set; }
 
         /// <summary>
-        /// Looks whether the content is still the same. Avalonia does not tell, but comparing is much faster than filtering.
+        /// Looks whether the content is still the same.
         /// </summary>
         public void Refresh()
         {
-            if (!CanChange)
+            if (CanChange && BitmapMembers.VersionOf(source) is var version && version != _seen)
             {
-                return;
-            }
-
-            using var copy = Copy();
-            using var buffer = copy.Lock();
-            var row = new byte[buffer.Size.Width * 4];
-            _pixels ??= new byte[row.Length * buffer.Size.Height];
-            var isChanged = false;
-
-            for (var y = 0; y < buffer.Size.Height; y++)
-            {
-                Marshal.Copy(buffer.Address + (y * buffer.RowBytes), row, 0, row.Length);
-                var before = _pixels.AsSpan(y * row.Length, row.Length);
-
-                if (!before.SequenceEqual(row))
-                {
-                    row.CopyTo(before);
-                    isChanged = true;
-                }
-            }
-
-            if (isChanged)
-            {
+                _seen = version;
                 Version++;
                 _copies.Clear();
                 _last = null;
@@ -276,9 +255,34 @@ public partial class Tw
         {
             var copy = new WriteableBitmap(source.PixelSize, source.Dpi, PixelFormats.Bgra8888, AlphaFormat.Premul);
             using var buffer = copy.Lock();
+
+            // A WriteableBitmap also counts when it is only read. Whatever it counts beyond that is from the application.
+            var before = BitmapMembers.VersionOf(source);
             source.CopyPixels(buffer);
+            _seen += Math.Min(BitmapMembers.VersionOf(source) - before, 1);
             return copy;
         }
+    }
+
+    /// <summary>
+    /// How often the application has written to a bitmap. Avalonia counts it, but nothing public tells.
+    /// </summary>
+    private static class BitmapMembers
+    {
+        // An accessor cannot find the member of a generic type in the browser.
+        private static readonly PropertyInfo Item = Type.GetType(Reference, throwOnError: true)!.GetProperty("Item")!;
+
+        private const string Reference = "Avalonia.Utilities.IRef`1[[Avalonia.Platform.IBitmapImpl, Avalonia.Base]], Avalonia.Base";
+
+        public static int VersionOf(Bitmap bitmap) =>
+            GetVersion((IBitmapImpl)Item.GetValue(GetPlatformImpl(bitmap), BindingFlags.DoNotWrapExceptions, null, null, null)!);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_PlatformImpl")]
+        [return: UnsafeAccessorType(Reference)]
+        private static extern object GetPlatformImpl(Bitmap bitmap);
+
+        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Version")]
+        private static extern int GetVersion(IBitmapImpl implementation);
     }
 
     private static void FilterPixels(Span<byte> pixels, Matrix4x4[] steps)

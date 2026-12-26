@@ -141,6 +141,8 @@ public partial class Tw
             }
         }
 
+        public void FollowContainers() => _containers?.Follow();
+
         public void Dispose()
         {
             foreach (var watcher in _watchers.Values)
