@@ -403,7 +403,7 @@ Both follow the layout: they are looked up again after every change of the windo
 | transform-origin    |     ✅      | Named positions, and two percentages, keywords or lengths in brackets (`origin-[33%_75%]`). **No equivalent:** a length with a percentage or keyword (RelativePoint has one unit)                                                                 |
 | transform-style     |             | **No equivalent:** elements do not share a 3D space                                                                                                                                                                                              |
 | translate           |     ✅      | Spacing scale and arbitrary lengths, also negative. Fractions, `full` and percentages (`translate-x-1/2`, `translate-y-[10%]`) are part of the element itself. `translate-z-*` needs a perspective. `translate-none` undoes them                  |
-| zoom                |             | **No equivalent:** use Viewbox or LayoutTransformControl                                                                                                                                                                                         |
+| zoom                |     ✅      | LayoutTransformControl only: `zoom-<number>`, `zoom-[<number or %>]`. Not animated by `transition-*`. **No equivalent:** other controls, which have `scale-*` or a Viewbox                                                                       |
 
 ### Interactivity
 

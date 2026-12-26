@@ -398,6 +398,14 @@ public partial class Tw
             return true;
         }
 
+        // zoom-<number> is a percentage, and zoom-[<value>] a number or a percentage. As in browsers, 0 is not zoomed.
+        if (TryStripPrefix(token, "zoom-", out var zoom) && TryParseAmount(zoom, out var factor))
+        {
+            factor = factor == 0 ? 1 : factor;
+            assignments = [new KeywordAssignment("LayoutTransform", new DeferredValue(("zoom", factor), () => new ScaleTransform(factor, factor)))];
+            return true;
+        }
+
         if (TryParseGridUtility(token, out var grid))
         {
             assignments = grid;

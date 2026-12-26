@@ -62,7 +62,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
         static () => new Border(), static () => new TextBlock(), static () => new TextBox(), static () => new Button(),
         static () => new StackPanel(), static () => new FlexPanel(), static () => new WrapPanel(), static () => new Grid(),
         static () => new Canvas(), static () => new ScrollViewer(), static () => new Image(), static () => new Rectangle(),
-        static () => new ThemeVariantScope(), static () => new Run(),
+        static () => new ThemeVariantScope(), static () => new Run(), static () => new LayoutTransformControl(),
     ];
 
     /// <summary>
@@ -258,6 +258,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("hue-rotate", _) => $"Image: colors turned by {value} degrees",
             ("-hue-rotate", _) => $"Image: colors turned by -{value} degrees",
             ("mask", "add" or "intersect" or "subtract" or "exclude") => $"OpacityMask=masks combined with {value}",
+            ("zoom", _) => $"LayoutTransformControl: content and its space at {(value == "0" ? "100" : value)}%",
             ("bg", "none") => "takes back the gradient or image of an earlier class",
             ("bg-origin", _) => $"places the gradient or image in the {value} box",
             ("bg-repeat", "x" or "y") => $"repeats the image along the {value} axis",
