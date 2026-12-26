@@ -475,6 +475,10 @@ public class TwTransitionTests
 
         Assert.Equal(150, border.Width);
         Assert.Single(border.Transitions!);
+
+        // Another class still does.
+        Tw.SetClass(border, "w-1/4 transition-[width] duration-[1000s]");
+        Assert.InRange(border.Width, 140, 150);
         window.Close();
     });
 
