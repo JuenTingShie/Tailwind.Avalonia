@@ -58,7 +58,7 @@ public partial class Tw
         private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
         /// <summary>
-        /// Values that were taken back while an animation hid them. They are still on the element.
+        /// What is on the element in place of values that were taken back while an animation hid them.
         /// </summary>
         private readonly Dictionary<AvaloniaProperty, object?> _hidden = [];
 
@@ -246,6 +246,10 @@ public partial class Tw
 
             if (isHidden)
             {
+                // With another value in its place, the same one is from the application if it comes back.
+                value = new AvaloniaObject().GetValue(property);
+                element.SetValue(property, value);
+
                 if (_hidden.Count == 0)
                 {
                     element.PropertyChanged += OnPropertyChanged;

@@ -177,6 +177,11 @@ public partial class Tw
         public bool SpansAllTracks(string propertyName) => _relativeSizes.ContainsKey(propertyName);
 
         /// <summary>
+        /// Looks whether a container around the element has another width.
+        /// </summary>
+        public void FollowContainers() => _tracker?.FollowContainers();
+
+        /// <summary>
         /// Has the grid around the element give it a cell at the end of the update. Returns false when none is running.
         /// </summary>
         public bool DelayPlacement() => _isUpdating && (_needsPlacement = true);
