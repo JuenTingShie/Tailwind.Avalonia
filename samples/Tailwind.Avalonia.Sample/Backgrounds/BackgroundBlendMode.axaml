@@ -1,0 +1,166 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Backgrounds.BackgroundBlendMode">
+    <docs:DocsPage
+        Section="Backgrounds"
+        Title="Background blend mode"
+        Intro="Utilities for how the images and gradients of a background mix with each other and with its color."
+        Supported="The class works on every control with a Background.&#10;It mixes the layers of one element: the images and gradients in brackets, and bg-&lt;color&gt; behind them. What is behind the element stays out of it. For that, use mix-blend-* on an Image.&#10;Without an image or a gradient, the class changes nothing.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="bg-blend-normal" AxamlStyle="every layer covers the ones behind it" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-multiply" AxamlStyle="mixes with multiply" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-screen" AxamlStyle="mixes with screen" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-overlay" AxamlStyle="mixes with overlay" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-darken" AxamlStyle="mixes with darken" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-lighten" AxamlStyle="mixes with lighten" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-color-dodge" AxamlStyle="mixes with color-dodge" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-color-burn" AxamlStyle="mixes with color-burn" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-hard-light" AxamlStyle="mixes with hard-light" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-soft-light" AxamlStyle="mixes with soft-light" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-difference" AxamlStyle="mixes with difference" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-exclusion" AxamlStyle="mixes with exclusion" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-hue" AxamlStyle="mixes with hue" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-saturation" AxamlStyle="mixes with saturation" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-color" AxamlStyle="mixes with color" />
+            <docs:UtilityReferenceRow ClassName="bg-blend-luminosity" AxamlStyle="mixes with luminosity" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="different modes for the layers of one background" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="bg-blend-&lt;mode&gt; mixes the picture with the color of the same element.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="bg-blend-multiply">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-multiply bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 h-32 w-36 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-soft-light">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-soft-light bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 h-32 w-36 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-overlay">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-overlay bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 h-32 w-36 rounded-lg" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Mixing two gradients"
+            Summary="Several layers in one pair of brackets mix as well.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="bg-blend-normal">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-normal bg-[linear-gradient(90deg,#f43f5e,#fde047),linear-gradient(#38bdf8,#ffffff)] h-32 w-36 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-multiply">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-multiply bg-[linear-gradient(90deg,#f43f5e,#fde047),linear-gradient(#38bdf8,#ffffff)] h-32 w-36 rounded-lg" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Comparing the modes"
+            Summary="The same picture on the same blue.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="bg-blend-normal">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-normal bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-multiply">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-multiply bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-screen">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-screen bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-overlay">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-overlay bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-darken">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-darken bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-lighten">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-lighten bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-color-dodge">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-color-dodge bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-color-burn">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-color-burn bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-hard-light">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-hard-light bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-soft-light">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-soft-light bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-difference">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-difference bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-exclusion">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-exclusion bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-hue">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-hue bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-saturation">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-saturation bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-color">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-color bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-blend-luminosity">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-blend-luminosity bg-[url(avares://Tailwind.Avalonia.Sample/Assets/photo.png)] bg-cover bg-center bg-blue-500 size-24 rounded-lg" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

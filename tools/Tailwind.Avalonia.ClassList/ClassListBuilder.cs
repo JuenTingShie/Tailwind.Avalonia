@@ -181,6 +181,11 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return $"indent of the first line={ValueText.Format(border.Margin.Left)}";
         }
 
+        if (name.StartsWith("bg-blend-", StringComparison.Ordinal))
+        {
+            return $"Background=images and color mixed with {name["bg-blend-".Length..]}";
+        }
+
         return (utility, value) switch
         {
             ("bg-clip", "content") => "Background=only behind the content, not under the border and padding",

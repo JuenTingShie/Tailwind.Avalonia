@@ -64,6 +64,13 @@ public partial class Tw
         /// Whether bg-clip-content leaves the border and padding without a background.
         /// </summary>
         public bool IsClippedToContent { get; set; }
+
+        /// <summary>
+        /// How each image is mixed with the images behind it and the color, from bg-blend-*.
+        /// </summary>
+        public BitmapBlendingMode BlendMode { get; set; } = BitmapBlendingMode.SourceOver;
+
+        public bool IsBlended => BlendMode != BitmapBlendingMode.SourceOver;
     }
 
     private static bool TryApplyBackgroundToken(string token, BackgroundState state)
@@ -94,6 +101,14 @@ public partial class Tw
         {
             state.Layers = state.Layers with { Images = images };
             state.Source = BackgroundSource.Images;
+            return true;
+        }
+
+        // The same modes as mix-blend-<mode>, except for the one that only that has.
+        if (name.StartsWith("blend-", StringComparison.Ordinal) && name != "blend-plus-lighter" &&
+            KeywordUtilities.TryGetValue("mix-" + name, out var blend))
+        {
+            state.BlendMode = (BitmapBlendingMode)blend[0].Value;
             return true;
         }
 
@@ -146,7 +161,8 @@ public partial class Tw
     {
         var gradient = state.Gradient.ToGradient(getCurrentColor);
         var noImages = state.Layers with { Images = new ValueList<CssImage>() };
-        var signature = (state.Origin, state.IsClippedToContent, SignatureOf(color), isMirrored);
+        var scaling = state.IsBlended ? RenderScalingOf(element) : 1;
+        var signature = (state.Origin, state.IsClippedToContent, state.BlendMode, scaling, SignatureOf(color), isMirrored);
 
         if (state.Source == BackgroundSource.Images)
         {
@@ -192,7 +208,7 @@ public partial class Tw
         // A gradient that fills the element can have the color mixed in, so that a brush of Avalonia itself still draws it.
         if (color is ISolidColorBrush { Color: var solid, Opacity: var opacity } &&
             layers.Images is [CssGradient gradient] && layers.SizeOf(0).IsKeyword &&
-            state is { Origin: ElementBox.PaintedArea, IsClippedToContent: false })
+            state is { Origin: ElementBox.PaintedArea, IsClippedToContent: false, IsBlended: false })
         {
             var backdrop = Color.FromArgb((byte)Math.Round(solid.A * opacity), solid.R, solid.G, solid.B);
             layers = layers with { Images = new ValueList<CssImage>(gradient with { Backdrop = backdrop }) };
@@ -204,7 +220,7 @@ public partial class Tw
             return isMirrored ? Mirror(plain) : plain;
         }
 
-        var painter = new BackgroundPainter(element, layers, state.Origin, state.IsClippedToContent, color, bitmaps, isMirrored);
+        var painter = new BackgroundPainter(element, layers, state, color, bitmaps, isMirrored);
         var brush = new DrawingBrush { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
         brush.SetValue(BackgroundPainterProperty, painter);
         painter.Paint(brush);
@@ -283,8 +299,7 @@ public partial class Tw
     private sealed class BackgroundPainter(
         AvaloniaObject element,
         ImageLayers layers,
-        ElementBox origin,
-        bool isClippedToContent,
+        BackgroundState options,
         IBrush? color,
         Bitmap?[] bitmaps,
         bool isMirrored)
@@ -293,6 +308,7 @@ public partial class Tw
 
         public void Paint(DrawingBrush brush)
         {
+            var (origin, isClippedToContent) = (options.Origin, options.IsClippedToContent);
             var box = new Rect(SizeOf(element));
 
             // Nothing is drawn before layout, so any size will do until then.
@@ -315,11 +331,11 @@ public partial class Tw
             }
 
             _painted = state;
-            var drawings = new DrawingGroup { ClipGeometry = isClippedToContent ? RoundedBox(box, content, corners) : null };
+            var drawings = new List<Drawing>();
 
             if (color is not null)
             {
-                drawings.Children.Add(new GeometryDrawing { Geometry = new RectangleGeometry(canvas), Brush = color });
+                drawings.Add(new GeometryDrawing { Geometry = new RectangleGeometry(canvas), Brush = color });
             }
 
             // The first image is in front, and what is drawn last covers the rest.
@@ -328,14 +344,18 @@ public partial class Tw
                 if ((layers.Images[i] is CssGradient || bitmaps[i] is not null) &&
                     DrawImage(layers.Images[i], bitmaps[i], layers, i, area, canvas) is { } drawing)
                 {
-                    drawings.Children.Add(drawing);
+                    drawings.Add(drawing);
                 }
             }
 
             brush.SourceRect = new RelativeRect(canvas, RelativeUnit.Absolute);
-            brush.Drawing = drawings;
+            var result = new DrawingGroup { ClipGeometry = isClippedToContent ? RoundedBox(box, content, corners) : null };
+            result.Children.AddRange(
+                options.IsBlended && canvas is { Width: > 0, Height: > 0 }
+                    ? [Blend(drawings, canvas, options.BlendMode, RenderScalingOf(element))]
+                    : drawings);
+            brush.Drawing = result;
         }
-
     }
 
     /// <summary>
