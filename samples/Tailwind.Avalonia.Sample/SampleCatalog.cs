@@ -22,6 +22,7 @@ internal static class SampleCatalog
         Page<Backgrounds.Gradients>("Backgrounds", "Gradients"),
         Page<Backgrounds.BackgroundImage>("Backgrounds", "Background image"),
         Page<Backgrounds.BackgroundClip>("Backgrounds", "Background clip"),
+        Page<Backgrounds.BackgroundBlendMode>("Backgrounds", "Background blend mode"),
         Page<Borders.Radius>("Borders", "Radius"),
         Page<Borders.Width>("Borders", "Width"),
         Page<Borders.ColorAndStyle>("Borders", "Color and style"),

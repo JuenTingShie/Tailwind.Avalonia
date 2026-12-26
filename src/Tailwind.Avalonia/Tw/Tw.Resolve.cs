@@ -28,6 +28,7 @@ public partial class Tw
         ItemsAlignment? ItemsAlignment,
         bool IsAbsolute,
         bool IsSticky,
+        bool DependsOnScaling,
         Dictionary<string, RelativeSize> RelativeSizes,
         ClassColors Colors,
         IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> Sources);
@@ -1396,6 +1397,7 @@ public partial class Tw
             itemsAlignment,
             position == "absolute" || srOnly == true,
             position == "sticky" && ((Visual)element).GetVisualParent() is not (Canvas or ScrollContentPresenter),
+            values.ContainsKey(BoxShadowName) || backgroundState is { IsBlended: true },
             relativeSizes,
             classColors,
             surroundings.Sources);

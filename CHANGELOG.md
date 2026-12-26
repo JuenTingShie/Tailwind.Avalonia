@@ -22,6 +22,7 @@ All notable changes to this project are documented in this file.
 - `accent-*`: the color of a CheckBox, RadioButton, ToggleSwitch, Slider and ProgressBar in FluentTheme and Fluent2Theme, also when a parent has the class.
 - `auto-cols-*` and `auto-rows-*`: the size of the columns and rows that a `Grid` adds for its children.
 - `backface-hidden` and `backface-visible`: whether an element is shown while a 3D rotation turns its back to the viewer.
+- `bg-blend-*`: how the images and gradients of a background mix with each other and with its color.
 - `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
 - `col-auto`, `col-start-auto`, `row-auto` and `row-start-auto`: the next free cell.
 - `grayscale`, `brightness-*`, `contrast-*`, `hue-rotate-*`, `invert`, `saturate-*` and `sepia` on an `Image` that shows a bitmap.
