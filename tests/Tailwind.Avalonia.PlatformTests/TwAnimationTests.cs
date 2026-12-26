@@ -342,4 +342,29 @@ public class TwAnimationTests
         Assert.Equal(0.5, border.Opacity);
         window.Close();
     });
+
+    [Theory]
+    [InlineData("animate-spin rotate-45")]
+    [InlineData("animate-spin sm:rotate-45 rotate-12")]
+    public void The_Animation_Goes_On_When_A_Transform_Class_Goes(string before) => HeadlessPlatformFixture.Run(() =>
+    {
+        var (window, border) = ShowAnimated(before);
+
+        Tw.SetClass(border, "animate-spin");
+        RunFrames(border);
+        Assert.IsType<TransformGroup>(border.RenderTransform);
+        Assert.False(border.RenderTransform.Value.IsIdentity);
+
+        // The class can also come while the animation runs.
+        Tw.SetClass(border, before);
+        RunFrames(border);
+        Tw.SetClass(border, "animate-spin");
+        RunFrames(border);
+        Assert.False(border.RenderTransform!.Value.IsIdentity);
+
+        Tw.SetClass(border, "");
+        RunFrames(border);
+        Assert.Null(border.RenderTransform);
+        window.Close();
+    });
 }

@@ -16,6 +16,7 @@ All notable changes to this project are documented in this file.
 - The children of a `Grid` with `grid-cols-*` or `grid-rows-*` move when the app adds, removes or replaces columns or rows while it runs. They stayed where they were until something else changed.
 - A `Grid` with many children that have a class such as `md:col-span-2` no longer holds up the window at the breakpoint. With 2000 children this took several seconds.
 - `accent-*`, `scrollbar-thumb-*` and `scrollbar-track-*` keep their colors when the app gives the control another `Resources` dictionary.
+- `animate-spin`, `animate-ping` and `animate-bounce` start when a class such as `rotate-45` is taken out of the element. They stood still.
 
 ## 12.0.0-preview.5 — 2026-12-26
 
