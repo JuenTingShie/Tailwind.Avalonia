@@ -121,6 +121,7 @@ public partial class Tw
         private object? _placeholderOpacity;
         private UpdateReason _pending;
         private bool _isUpdating;
+        private bool _needsPlacement;
         private string[] _instantProperties = [];
         private TopLevel? _topLevel;
         private bool _isWatchingBounds;
@@ -174,6 +175,17 @@ public partial class Tw
         /// depends on the grid.
         /// </summary>
         public bool SpansAllTracks(string propertyName) => _relativeSizes.ContainsKey(propertyName);
+
+        /// <summary>
+        /// Has the grid around the element give it a cell at the end of the update. Returns false when none is running.
+        /// </summary>
+        public bool DelayPlacement() => _isUpdating && (_needsPlacement = true);
+
+        // A full span and the same number of tracks have an equal value, but not the same place. Likewise, a class can ask for
+        // the row that the grid has already given to the element.
+        private (bool, bool, bool, bool, bool, bool) PlacementClasses =>
+            (SpansAllTracks(GridColumnSpan), SpansAllTracks(GridRowSpan), HasApplied(GridColumnSpan), HasApplied(GridRowSpan),
+                HasApplied(GridColumn), HasApplied(GridRow));
 
         /// <summary>
         /// Brings the element up to date. Writing a value can itself change a state (disabled:hidden moves focus), so
@@ -516,6 +528,7 @@ public partial class Tw
 
             ReleaseScrollOverrides(element);
             var alignSelf = _values.ValueOf(FlexAlignSelf);
+            var placementClasses = PlacementClasses;
             Write(resolved.Values, reassert);
 
             // Avalonia only arranges the panel again, which adds the free space to auto margins a second time.
@@ -540,6 +553,13 @@ public partial class Tw
             SyncItemsAlignment(element, resolved.ItemsAlignment);
             SyncGridPlacer(element, _values);
             element.SetValue(IsAbsoluteProperty, resolved.IsAbsolute);
+
+            if (_needsPlacement || placementClasses != PlacementClasses)
+            {
+                _needsPlacement = false;
+                (element as Visual)?.GetVisualParent()?.GetValue(GridPlacerProperty)?.Place();
+            }
+
             SyncSticky(element, resolved.IsSticky);
             SyncFontSmoothing(element, resolved.FontSmoothing);
             SyncScrollSnap(element);
@@ -552,6 +572,7 @@ public partial class Tw
             }
 
             SyncImageFilter(element, resolved.ImageFilter);
+            _values.ClearHidden();
 
             UpdateParts(resolved.Values, active, reassert);
             SyncPlaceholderOpacity();

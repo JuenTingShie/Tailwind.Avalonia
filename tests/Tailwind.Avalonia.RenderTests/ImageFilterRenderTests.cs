@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Tailwind.Avalonia.RenderTests;
@@ -17,17 +18,21 @@ public class ImageFilterRenderTests
 {
     private const uint Blue = 0xff4080c0;
 
-    private static Bitmap Picture(uint left, uint right)
+    private static WriteableBitmap Picture(uint left, uint right)
     {
         var bitmap = new WriteableBitmap(new PixelSize(20, 20), new Vector(96, 96), PixelFormats.Bgra8888, AlphaFormat.Premul);
+        Fill(bitmap, left, right);
+        return bitmap;
+    }
+
+    private static void Fill(WriteableBitmap bitmap, uint left, uint right)
+    {
         using var buffer = bitmap.Lock();
 
         for (var i = 0; i < 400; i++)
         {
             Marshal.WriteInt32(buffer.Address + (i / 20 * buffer.RowBytes) + (i % 20 * 4), (int)(i % 20 < 10 ? left : right));
         }
-
-        return bitmap;
     }
 
     private static Image CreateImage(string classes, IImage? source = null)
@@ -167,5 +172,113 @@ public class ImageFilterRenderTests
         {
             window.Close();
         }
+    });
+
+    [Theory]
+    [InlineData("grayscale mix-blend-multiply", "grayscale")]
+    [InlineData("grayscale mix-blend-multiply", "")]
+    [InlineData("grayscale mix-blend-multiply", "invert object-cover")]
+    [InlineData("grayscale mix-blend-multiply object-fill", "")]
+    [InlineData("grayscale mix-blend-multiply", "grayscale sm:mix-blend-screen")]
+    public void Blend_Mode_Goes_With_Its_Class(string before, string after) => RenderPlatformFixture.Run(() =>
+    {
+        var image = CreateImage(before);
+        var expected = CreateImage(after);
+        var box = new Border { Child = image, Background = Brushes.Red };
+        var frame = RenderPlatformFixture.Render(box, 20, 20, change: () => Tw.SetClass(image, after));
+
+        Assert.Equal(expected.GetBaseValue(Image.BlendModeProperty), image.GetBaseValue(Image.BlendModeProperty));
+        Assert.Equal(RenderPlatformFixture.Render(new Border { Child = expected, Background = Brushes.Red }, 20, 20)[4, 4], frame[4, 4]);
+
+        box.Child = null;
+        Tw.SetClass(image, "");
+        Assert.Equal(BitmapBlendingMode.Unspecified, image.BlendMode);
+    });
+
+    /// <summary>
+    /// The color after a frame, a change and enough frames to notice it.
+    /// </summary>
+    private static Color ColorAfter(Image image, Action change)
+    {
+        var window = new Window { Width = 20, Height = 20, Background = Brushes.White, Content = new Border { Child = image } };
+        window.Show();
+
+        try
+        {
+            window.CaptureRenderedFrame()?.Dispose();
+            change();
+
+            for (var i = 0; i < 3; i++)
+            {
+                window.CaptureRenderedFrame()?.Dispose();
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            using var bitmap = window.CaptureRenderedFrame()!;
+            return new RenderedFrame(bitmap)[4, 4];
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Picture_That_Is_Written_Again_Is_Filtered_Again(bool isPart) => RenderPlatformFixture.Run(() =>
+    {
+        var bitmap = Picture(Blue, Blue);
+        var image = CreateImage("invert", isPart ? new CroppedBitmap(bitmap, new PixelRect(0, 0, 10, 10)) : bitmap);
+
+        ColorAssert.Near("#00ffff", ColorAfter(image, () =>
+        {
+            Fill(bitmap, 0xffff0000, 0xffff0000);
+            image.InvalidateVisual();
+        }));
+    });
+
+    [Fact]
+    public void Picture_That_Is_Drawn_Again_Is_Filtered_Again() => RenderPlatformFixture.Run(() =>
+    {
+        var target = new RenderTargetBitmap(new PixelSize(20, 20));
+        Draw(Brushes.Blue);
+        var image = CreateImage("invert", target);
+
+        ColorAssert.Near("#00ffff", ColorAfter(image, () =>
+        {
+            Draw(Brushes.Red);
+            image.InvalidateVisual();
+        }));
+
+        void Draw(IBrush brush)
+        {
+            using var context = target.CreateDrawingContext();
+            context.FillRectangle(brush, new Rect(0, 0, 20, 20));
+        }
+    });
+
+    [Fact]
+    public void Picture_That_The_Application_Disposed_Keeps_Its_Last_Look() => RenderPlatformFixture.Run(() =>
+    {
+        var bitmap = Picture(Blue, Blue);
+
+        // A frame that draws the same place again asks whether the bitmap has changed.
+        var image = CreateImage("invert", bitmap);
+        ColorAssert.Near("#bf7f3f", ColorAfter(image, () =>
+        {
+            bitmap.Dispose();
+            ((Border)image.Parent!).Opacity = 0.99;
+        }));
+    });
+
+    [Fact]
+    public void Picture_That_Was_Written_Out_Of_Sight_Is_Filtered_Again() => RenderPlatformFixture.Run(() =>
+    {
+        var bitmap = Picture(Blue, Blue);
+        ColorAssert.Near("#bf7f3f", ColorOf(CreateImage("invert", bitmap)), tolerance: 1);
+
+        Fill(bitmap, 0xffff0000, 0xffff0000);
+        ColorAssert.Near("#00ffff", ColorOf(CreateImage("invert", bitmap)));
     });
 }

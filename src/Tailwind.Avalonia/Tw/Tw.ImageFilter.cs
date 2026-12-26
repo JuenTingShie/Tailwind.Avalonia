@@ -9,6 +9,8 @@ using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Rendering.SceneGraph;
+using Avalonia.Threading;
 
 namespace Tailwind.Avalonia;
 
@@ -179,40 +181,96 @@ public partial class Tw
         }
     }
 
+    private static readonly ConditionalWeakTable<Bitmap, FilteredBitmap> FilteredBitmaps = [];
+
     /// <summary>
-    /// The last filtered copy of a picture, so that an Image with hover:grayscale filters it once.
+    /// The filtered copy of a bitmap for the last filter, so that an Image with hover:grayscale filters it once.
     /// </summary>
-    private static readonly ConditionalWeakTable<Bitmap, FilteredCopy> FilteredCopies = [];
-
-    private sealed record FilteredCopy(ImageFilter Filter, WriteableBitmap Bitmap);
-
-    // shortcut: the whole picture is filtered at its own size, scale it down first when photos of many megapixels are slow
-    private static WriteableBitmap FilterBitmap(Bitmap source, ImageFilter filter)
+    private sealed class FilteredBitmap(Bitmap source)
     {
-        if (FilteredCopies.TryGetValue(source, out var last) && last.Filter == filter)
-        {
-            return last.Bitmap;
-        }
+        private byte[]? _pixels;
+        private (ImageFilter Filter, WriteableBitmap Bitmap)? _last;
 
-        var filtered = new WriteableBitmap(source.PixelSize, source.Dpi, PixelFormats.Bgra8888, AlphaFormat.Premul);
+        /// <summary>
+        /// Whether the application can draw something else into the bitmap.
+        /// </summary>
+        public bool CanChange => source is WriteableBitmap or RenderTargetBitmap;
 
-        using (var buffer = filtered.Lock())
+        /// <summary>
+        /// Counts how often the content of the bitmap was found to be another one.
+        /// </summary>
+        public int Version { get; private set; }
+
+        /// <summary>
+        /// Looks whether the content is still the same. Avalonia does not tell, but comparing is much faster than filtering.
+        /// </summary>
+        public void Refresh()
         {
-            source.CopyPixels(buffer);
-            var steps = filter.ToSteps();
+            if (!CanChange)
+            {
+                return;
+            }
+
+            using var copy = Copy();
+            using var buffer = copy.Lock();
             var row = new byte[buffer.Size.Width * 4];
+            _pixels ??= new byte[row.Length * buffer.Size.Height];
+            var isChanged = false;
 
             for (var y = 0; y < buffer.Size.Height; y++)
             {
-                var address = buffer.Address + (y * buffer.RowBytes);
-                Marshal.Copy(address, row, 0, row.Length);
-                FilterPixels(row, steps);
-                Marshal.Copy(row, 0, address, row.Length);
+                Marshal.Copy(buffer.Address + (y * buffer.RowBytes), row, 0, row.Length);
+                var before = _pixels.AsSpan(y * row.Length, row.Length);
+
+                if (!before.SequenceEqual(row))
+                {
+                    row.CopyTo(before);
+                    isChanged = true;
+                }
+            }
+
+            if (isChanged)
+            {
+                Version++;
+                _last = null;
             }
         }
 
-        FilteredCopies.AddOrUpdate(source, new FilteredCopy(filter, filtered));
-        return filtered;
+        // shortcut: the whole picture is filtered at its own size, scale it down first when photos of many megapixels are slow
+        public WriteableBitmap Show(ImageFilter filter)
+        {
+            if (_last is { } last && last.Filter == filter)
+            {
+                return last.Bitmap;
+            }
+
+            var filtered = Copy();
+
+            using (var buffer = filtered.Lock())
+            {
+                var steps = filter.ToSteps();
+                var row = new byte[buffer.Size.Width * 4];
+
+                for (var y = 0; y < buffer.Size.Height; y++)
+                {
+                    var address = buffer.Address + (y * buffer.RowBytes);
+                    Marshal.Copy(address, row, 0, row.Length);
+                    FilterPixels(row, steps);
+                    Marshal.Copy(row, 0, address, row.Length);
+                }
+            }
+
+            _last = (filter, filtered);
+            return filtered;
+        }
+
+        private WriteableBitmap Copy()
+        {
+            var copy = new WriteableBitmap(source.PixelSize, source.Dpi, PixelFormats.Bgra8888, AlphaFormat.Premul);
+            using var buffer = copy.Lock();
+            source.CopyPixels(buffer);
+            return copy;
+        }
     }
 
     private static void FilterPixels(Span<byte> pixels, Matrix4x4[] steps)
@@ -235,6 +293,35 @@ public partial class Tw
     }
 
     /// <summary>
+    /// Draws nothing, but tells when the picture is drawn once more although nobody asked for it here. An application that
+    /// has written to a bitmap invalidates the Image, which its child is not told.
+    /// </summary>
+    private sealed class RedrawWatcher(Rect bounds, Action redrawn) : ICustomDrawOperation
+    {
+        private bool _isDrawn;
+
+        public Rect Bounds { get; } = bounds;
+
+        public bool HitTest(Point p) => false;
+
+        public bool Equals(ICustomDrawOperation? other) => ReferenceEquals(this, other);
+
+        public void Render(ImmediateDrawingContext context)
+        {
+            if (_isDrawn)
+            {
+                Dispatcher.UIThread.Post(redrawn);
+            }
+
+            _isDrawn = true;
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
+    /// <summary>
     /// Draws the filtered picture of an Image in the place of its own.
     /// </summary>
     private sealed class FilteredPicture : Visual
@@ -245,6 +332,7 @@ public partial class Tw
         private ImageFilter _filter;
         private bool _hasEffect;
         private IDisposable? _hiddenOriginal;
+        private int _drawnVersion;
 
         // Also draws again when the source reports a change, such as another part of a CroppedBitmap.
         static FilteredPicture() => AffectsRender<FilteredPicture>(SourceProperty);
@@ -269,16 +357,30 @@ public partial class Tw
         public void Remove()
         {
             _image.PropertyChanged -= OnImageChanged;
-            _hiddenOriginal?.Dispose();
+            ShowOriginal();
             ChildrenOf(_image).Remove(this);
+        }
+
+        /// <summary>
+        /// Gives the Image its own blend mode back, until the next <see cref="Show"/>.
+        /// </summary>
+        public void ShowOriginal()
+        {
+            _hiddenOriginal?.Dispose();
+            _hiddenOriginal = null;
         }
 
         public override void Render(DrawingContext context)
         {
-            if (_hiddenOriginal is null || Filter(_image.Source) is not { } picture)
+            if (_hiddenOriginal is null || BitmapOf(_image.Source) is not { } bitmap)
             {
                 return;
             }
+
+            var filtered = FilteredBitmaps.GetValue(bitmap, static bitmap => new FilteredBitmap(bitmap));
+            filtered.Refresh();
+            _drawnVersion = filtered.Version;
+            var picture = Replace(_image.Source!, filtered.Show(_filter));
 
             // The same places as in Image.Render.
             var box = new Rect(Bounds.Size);
@@ -290,6 +392,34 @@ public partial class Tw
             using (context.PushRenderOptions(new RenderOptions { BitmapBlendingMode = blendMode }))
             {
                 context.DrawImage(picture, source, target);
+            }
+
+            if (filtered.CanChange)
+            {
+                context.Custom(new RedrawWatcher(target, OnRedrawn));
+            }
+        }
+
+        private void OnRedrawn()
+        {
+            if (_hiddenOriginal is null || BitmapOf(_image.Source) is not { } bitmap || !FilteredBitmaps.TryGetValue(bitmap, out var filtered))
+            {
+                return;
+            }
+
+            try
+            {
+                filtered.Refresh();
+            }
+            catch (ObjectDisposedException)
+            {
+                // The application is done with the bitmap, but the Image still has it.
+                return;
+            }
+
+            if (filtered.Version != _drawnVersion)
+            {
+                InvalidateVisual();
             }
         }
 
@@ -308,7 +438,7 @@ public partial class Tw
         private void Refresh(bool isNewSource)
         {
             var source = _image.Source is PositionedImageSource positioned ? positioned.Inner : _image.Source;
-            var canFilter = source is Bitmap or CroppedBitmap { Source: Bitmap };
+            var canFilter = BitmapOf(source) is not null;
 
             if (isNewSource && !canFilter && source is not null)
             {
@@ -326,8 +456,7 @@ public partial class Tw
             }
             else
             {
-                _hiddenOriginal?.Dispose();
-                _hiddenOriginal = null;
+                ShowOriginal();
             }
 
             SetValue(SourceProperty, source);
@@ -335,12 +464,22 @@ public partial class Tw
             InvalidateVisual();
         }
 
-        private IImage? Filter(IImage? source) => source switch
+        private static Bitmap? BitmapOf(IImage? source) => source switch
         {
-            Bitmap bitmap => FilterBitmap(bitmap, _filter),
-            CroppedBitmap { Source: Bitmap whole } part => new CroppedBitmap(FilterBitmap(whole, _filter), part.SourceRect),
-            PositionedImageSource positioned when Filter(positioned.Inner) is { } inner => positioned.With(inner),
+            Bitmap bitmap => bitmap,
+            CroppedBitmap { Source: Bitmap whole } => whole,
+            PositionedImageSource positioned => BitmapOf(positioned.Inner),
             _ => null,
+        };
+
+        /// <summary>
+        /// The same picture with another bitmap.
+        /// </summary>
+        private static IImage Replace(IImage source, Bitmap bitmap) => source switch
+        {
+            CroppedBitmap part => new CroppedBitmap(bitmap, part.SourceRect),
+            PositionedImageSource positioned => positioned.With(Replace(positioned.Inner, bitmap)),
+            _ => bitmap,
         };
 
         [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_VisualChildren")]

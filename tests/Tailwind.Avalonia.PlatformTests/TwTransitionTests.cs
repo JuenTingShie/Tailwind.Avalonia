@@ -3,6 +3,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
+using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Threading;
 
@@ -490,5 +491,74 @@ public class TwTransitionTests
 
         Assert.Equal(new Point(-96, 10), border.RenderTransform!.Value.Transform(default));
         window.Close();
+    });
+
+    private static void RunFrames(Visual moving, int milliseconds)
+    {
+        for (var end = Environment.TickCount64 + milliseconds; Environment.TickCount64 < end;)
+        {
+            Thread.Sleep(10);
+
+            // The headless clock only goes on while something asks to be drawn.
+            moving.InvalidateVisual();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    // While a transition runs, its value hides the one of the class, and Avalonia does not clear a hidden one.
+    [Theory]
+    [InlineData("transition-colors duration-200", "bg-red-500", "")]
+    [InlineData("transition-colors duration-200", "bg-red-500", "sm:bg-blue-500")]
+    [InlineData("transition-opacity duration-200", "opacity-20", "")]
+    [InlineData("transition-transform duration-200", "rotate-45", "")]
+    [InlineData("transition-[width] duration-200", "w-40", "")]
+    [InlineData("transition-shadow duration-200", "shadow-lg", "")]
+    public void A_Class_Taken_Out_During_Its_Transition_Leaves_Nothing_Behind(string transition, string value, string after) =>
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var border = new Border { Height = 40 };
+            var fresh = new Border { Height = 40 };
+            Tw.SetClass(border, transition);
+            Tw.SetClass(fresh, $"{transition} {after}");
+            var window = LayoutWindow.Show(new StackPanel { Children = { border, fresh } });
+
+            Tw.SetClass(border, $"{transition} {value}");
+            RunFrames(border, 60);
+            Tw.SetClass(border, $"{transition} {after}");
+            RunFrames(border, 400);
+
+            Assert.Equal(fresh.Background?.ToString(), border.Background?.ToString());
+            Assert.Equal((fresh.Opacity, fresh.Width, fresh.BoxShadow), (border.Opacity, border.Width, border.BoxShadow));
+            Assert.Equal(Matrix.Identity, border.RenderTransform?.Value ?? Matrix.Identity);
+            Assert.False(border.IsSet(Border.BackgroundProperty) && after.Length == 0);
+            window.Close();
+        });
+
+    [Theory]
+    [InlineData("opacity-0", "")]
+    [InlineData("sm:opacity-0", "")]
+    [InlineData("sm:opacity-0", "sm:opacity-100")]
+    public void A_Class_Taken_Out_During_Its_Transition_Goes_Back_From_Where_It_Is(string before, string after) => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border { Width = 40, Height = 40 };
+        Tw.SetClass(border, "transition ease-linear duration-1000");
+        var window = LayoutWindow.Show(border);
+        Tw.SetClass(border, "transition ease-linear duration-1000 rotate-90 " + before);
+        RunFrames(border, 200);
+        var (opacity, angle) = (border.Opacity, Angle());
+        Assert.InRange(opacity, 0.3, 0.95);
+
+        Tw.SetClass(border, "transition ease-linear duration-1000 rotate-90 " + after);
+        Assert.InRange(border.Opacity, opacity - 0.05, opacity + 0.05);
+
+        // The other transition goes on.
+        Assert.InRange(Angle(), angle - 1, 60);
+        RunFrames(border, 100);
+        Assert.InRange(border.Opacity, opacity + 0.01, 0.999);
+        Assert.InRange(Angle(), angle, 89);
+        window.Close();
+
+        double Angle() => Math.Atan2(border.RenderTransform!.Value.M12, border.RenderTransform.Value.M11) * 180 / Math.PI;
     });
 }
