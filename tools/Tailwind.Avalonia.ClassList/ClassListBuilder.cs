@@ -62,7 +62,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
         static () => new Border(), static () => new TextBlock(), static () => new TextBox(), static () => new Button(),
         static () => new StackPanel(), static () => new FlexPanel(), static () => new WrapPanel(), static () => new Grid(),
         static () => new Canvas(), static () => new ScrollViewer(), static () => new Image(), static () => new Rectangle(),
-        static () => new ThemeVariantScope(), static () => new Run(),
+        static () => new ThemeVariantScope(), static () => new Run(), static () => new LayoutTransformControl(),
     ];
 
     /// <summary>
@@ -181,6 +181,16 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return $"indent of the first line={ValueText.Format(border.Margin.Left)}";
         }
 
+        if (name.StartsWith("bg-blend-", StringComparison.Ordinal))
+        {
+            return $"Background=images and color mixed with {name["bg-blend-".Length..]}";
+        }
+
+        if (name is "cursor-grab" or "cursor-grabbing" or "cursor-zoom-in" or "cursor-zoom-out" or "cursor-context-menu" or "cursor-cell" or "cursor-vertical-text")
+        {
+            return "Cursor=drawn by Tailwind.Avalonia";
+        }
+
         return (utility, value) switch
         {
             ("bg-clip", "content") => "Background=only behind the content, not under the border and padding",
@@ -243,6 +253,12 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("snap", "mandatory") => "always snaps, as snap-x, snap-y and snap-both do without snap-proximity",
             ("snap", "proximity") => "only snaps to a stop that is close",
             ("snap-align", "none") => "scrolling does not stop at this child",
+            ("grayscale" or "invert" or "sepia", "") => $"Image: {name} of the picture=100%",
+            ("brightness" or "contrast" or "grayscale" or "invert" or "saturate" or "sepia", _) => $"Image: {utility} of the picture={value}%",
+            ("hue-rotate", _) => $"Image: colors turned by {value} degrees",
+            ("-hue-rotate", _) => $"Image: colors turned by -{value} degrees",
+            ("mask", "add" or "intersect" or "subtract" or "exclude") => $"OpacityMask=masks combined with {value}",
+            ("zoom", _) => $"LayoutTransformControl: content and its space at {(value == "0" ? "100" : value)}%",
             ("bg", "none") => "takes back the gradient or image of an earlier class",
             ("bg-origin", _) => $"places the gradient or image in the {value} box",
             ("bg-repeat", "x" or "y") => $"repeats the image along the {value} axis",

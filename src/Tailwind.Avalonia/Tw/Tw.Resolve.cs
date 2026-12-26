@@ -22,11 +22,13 @@ public partial class Tw
         AnimationTiming AnimationTiming,
         Outline? Outline,
         TextRenderingMode? FontSmoothing,
+        ImageFilter? ImageFilter,
         ObjectPosition? ObjectPosition,
         Divider? Divider,
         ItemsAlignment? ItemsAlignment,
         bool IsAbsolute,
         bool IsSticky,
+        bool DependsOnScaling,
         Dictionary<string, RelativeSize> RelativeSizes,
         ClassColors Colors,
         IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> Sources);
@@ -105,6 +107,7 @@ public partial class Tw
         ShadowLayers? textShadowState = null;
         ShadowLayers? dropShadowState = null;
         TextRenderingMode? fontSmoothing = null;
+        ImageFilter? imageFilter = null;
         TransitionState? transitionState = null;
         var widthFill = false;
         var heightFill = false;
@@ -514,6 +517,16 @@ public partial class Tw
                 continue;
             }
 
+            if (TryApplyImageFilterToken(token, ref imageFilter))
+            {
+                if (element is not Image)
+                {
+                    ReportUnsupported(token);
+                }
+
+                continue;
+            }
+
             if (transitionState is null
                 ? TryApplyTransitionToken(token, transitionState = new TransitionState())
                 : TryApplyTransitionToken(token, transitionState))
@@ -652,6 +665,10 @@ public partial class Tw
                     if (assignment.Value == PreferredTheme)
                     {
                         values[assignment.PropertyName] = surroundings.ApplicationTheme();
+                    }
+                    else if (assignment.Value is DrawnCursor cursor)
+                    {
+                        values[assignment.PropertyName] = cursor.ToValue(element);
                     }
                     else if (assignment.Value is RelativeLength relative)
                     {
@@ -1378,11 +1395,14 @@ public partial class Tw
             TimingFrom(transitionState),
             srOnly == true ? null : outlineState?.Resolve(CurrentColor),
             fontSmoothing,
+            imageFilter,
             objectPosition,
             divideState?.Resolve(),
             itemsAlignment,
             position == "absolute" || srOnly == true,
             position == "sticky" && ((Visual)element).GetVisualParent() is not (Canvas or ScrollContentPresenter),
+            values.ContainsKey(BoxShadowName) || backgroundState is { IsBlended: true } || mask.IsBlended ||
+                values.GetValueOrDefault(CursorName) is DeferredValue,
             relativeSizes,
             classColors,
             surroundings.Sources);

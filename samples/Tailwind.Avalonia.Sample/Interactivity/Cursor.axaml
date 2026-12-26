@@ -7,7 +7,7 @@
     <docs:DocsPage
         Section="Interactivity"
         Title="Cursor"
-        Intro="Utilities for choosing the mouse pointer shown over an element. They map to Avalonia&#x27;s Cursor property with the standard cursor shapes."
+        Intro="Utilities for choosing the mouse pointer shown over an element. They map to Avalonia&#x27;s Cursor property with the standard cursor shapes, or shapes drawn by Tailwind.Avalonia where there is none."
         Supported="The class works on every control.&#10;Each system draws the shapes in its own way. On Windows, both ends of an axis have the same double arrow.&#10;On a touch screen there is no pointer to see.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="cursor-default" AxamlStyle="Cursor: Arrow" />
@@ -36,9 +36,16 @@
             <docs:UtilityReferenceRow ClassName="cursor-nw-resize / cursor-nwse-resize" AxamlStyle="Cursor: TopLeftCorner" />
             <docs:UtilityReferenceRow ClassName="cursor-se-resize" AxamlStyle="Cursor: BottomRightCorner" />
             <docs:UtilityReferenceRow ClassName="cursor-sw-resize" AxamlStyle="Cursor: BottomLeftCorner" />
+            <docs:UtilityReferenceRow ClassName="cursor-grab" AxamlStyle="Cursor: drawn by Tailwind.Avalonia" />
+            <docs:UtilityReferenceRow ClassName="cursor-grabbing" AxamlStyle="Cursor: drawn by Tailwind.Avalonia" />
+            <docs:UtilityReferenceRow ClassName="cursor-zoom-in" AxamlStyle="Cursor: drawn by Tailwind.Avalonia" />
+            <docs:UtilityReferenceRow ClassName="cursor-zoom-out" AxamlStyle="Cursor: drawn by Tailwind.Avalonia" />
+            <docs:UtilityReferenceRow ClassName="cursor-context-menu" AxamlStyle="Cursor: drawn by Tailwind.Avalonia" />
+            <docs:UtilityReferenceRow ClassName="cursor-cell" AxamlStyle="Cursor: drawn by Tailwind.Avalonia" />
+            <docs:UtilityReferenceRow ClassName="cursor-vertical-text" AxamlStyle="Cursor: drawn by Tailwind.Avalonia" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="cursor-grab · cursor-grabbing · cursor-zoom-in · cursor-zoom-out · cursor-context-menu · cursor-cell · cursor-vertical-text · cursor-[url(...)]" />
+            <docs:DocsGap Text="cursor-[url(...)]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -169,6 +176,41 @@
                         docs:DocsCode.Show="True"
                         tw:Tw.Class="cursor-nwse-resize w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
                         <TextBlock Text="nwse-resize" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-grab w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="grab" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-grabbing w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="grabbing" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-zoom-in w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="zoom-in" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-zoom-out w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="zoom-out" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-context-menu w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="context-menu" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-cell w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="cell" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="cursor-vertical-text w-36 rounded-lg border border-gray-200 bg-white py-3 dark:border-gray-700 dark:bg-gray-800">
+                        <TextBlock Text="vertical-text" tw:Tw.Class="text-center font-mono text-xs text-gray-900 dark:text-white" />
                     </Border>
                 </WrapPanel>
             </docs:DocsExample>
