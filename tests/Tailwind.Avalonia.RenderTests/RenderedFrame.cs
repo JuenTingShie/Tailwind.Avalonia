@@ -39,6 +39,29 @@ internal sealed class RenderedFrame
             return _isBgra ? Color.FromRgb(third, green, first) : Color.FromRgb(first, green, third);
         }
     }
+
+    /// <summary>
+    /// How many pixels can be seen to differ from those of a frame of the same size.
+    /// </summary>
+    public int CountDifferences(RenderedFrame other)
+    {
+        const int Tolerance = 2;
+        var count = 0;
+
+        for (var pixel = 0; pixel < _pixels.Length; pixel += BytesPerPixel)
+        {
+            for (var channel = pixel; channel < pixel + BytesPerPixel; channel++)
+            {
+                if (Math.Abs(_pixels[channel] - other._pixels[channel]) > Tolerance)
+                {
+                    count++;
+                    break;
+                }
+            }
+        }
+
+        return count;
+    }
 }
 
 internal static class ColorAssert
