@@ -109,7 +109,8 @@ public partial class Tw
                 continue;
             }
 
-            var origin = child.TranslatePoint(default, panel) ?? default;
+            // A sticky child moves along with the offset, and would be a stop at each one.
+            var origin = (child.TranslatePoint(default, panel) ?? default) - (child.GetValue(StickyPlacerProperty)?.Offset ?? default);
             var margin = ScrollMarginOf(child);
             var start = horizontal ? origin.X - margin.Left : origin.Y - margin.Top;
             var end = horizontal ? origin.X + child.Bounds.Width + margin.Right : origin.Y + child.Bounds.Height + margin.Bottom;
