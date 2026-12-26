@@ -302,4 +302,44 @@ public class TwAnimationTests
         Assert.Same(shared, animated.RenderTransform);
         window.Close();
     });
+
+    // The animation hides the value, and Avalonia does not clear a hidden one.
+    [Theory]
+    [InlineData("animate-pulse opacity-50", "")]
+    [InlineData("animate-pulse opacity-50", "animate-pulse")]
+    [InlineData("animate-ping opacity-50", "animate-ping")]
+    [InlineData("animate-pulse opacity-50", "animate-pulse md:opacity-100")]
+    public void A_Class_Taken_Out_During_The_Animation_Leaves_Nothing_Behind(string before, string after) => HeadlessPlatformFixture.Run(() =>
+    {
+        var (window, border) = ShowAnimated(before);
+
+        Tw.SetClass(border, after);
+        RunFrames();
+        Tw.SetClass(border, "");
+        RunFrames();
+
+        Assert.Equal((1, false), (border.Opacity, border.IsSet(Visual.OpacityProperty)));
+        window.Close();
+    });
+
+    [Fact]
+    public void A_Value_Set_During_The_Animation_Is_Kept() => HeadlessPlatformFixture.Run(() =>
+    {
+        var (window, border) = ShowAnimated("animate-pulse opacity-50");
+
+        Tw.SetClass(border, "animate-pulse");
+        border.Opacity = 0.7;
+        Tw.SetClass(border, "");
+        RunFrames();
+        Assert.Equal(0.7, border.Opacity);
+
+        Tw.SetClass(border, "animate-pulse opacity-50");
+        RunFrames();
+        Tw.SetClass(border, "animate-pulse");
+        Tw.SetClass(border, "animate-pulse opacity-50");
+        Tw.SetClass(border, "opacity-50");
+        RunFrames();
+        Assert.Equal(0.5, border.Opacity);
+        window.Close();
+    });
 }

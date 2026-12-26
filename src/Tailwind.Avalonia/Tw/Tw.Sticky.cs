@@ -84,6 +84,11 @@ public partial class Tw
             }
         }
 
+        /// <summary>
+        /// How far the element is from its own place now.
+        /// </summary>
+        public Vector Offset => IsMoved ? _movedSlot!.Value.Position - _slot.Position : default;
+
         private bool IsMoved => _movedSlot is not null && LayoutInformation.GetPreviousArrangeBounds(_element) == _movedSlot;
 
         private void OnLayoutUpdated(object? sender, EventArgs e) => Place();
@@ -108,7 +113,7 @@ public partial class Tw
 
             var isMoved = IsMoved;
             _slot = isMoved ? _slot : current;
-            var before = isMoved ? _movedSlot!.Value.Position - _slot.Position : default;
+            var before = Offset;
             var shift = ShiftOf(_element.Bounds.Translate(-before));
             Rect? moved = shift == default ? null : _slot.Translate(shift + new Vector(StickyMark, StickyMark));
 
