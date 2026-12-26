@@ -17,6 +17,17 @@ public partial class Tw
         Image,
     }
 
+    /// <summary>
+    /// How a mask combines with the ones behind it.
+    /// </summary>
+    private enum MaskComposite
+    {
+        Add,
+        Intersect,
+        Subtract,
+        Exclude,
+    }
+
     private readonly record struct MaskStop(Color Color, CssLength Position);
 
     private readonly record struct MaskGradient(MaskStop From, MaskStop To, bool IsUsed)
@@ -79,10 +90,10 @@ public partial class Tw
         public ImageLayers Layers { get; set; } = ImageLayers.Default;
 
         /// <summary>
-        /// Whether mask-add or mask-intersect says how the masks combine. Gradient classes intersect by default, and the
-        /// images of mask-[...] add up.
+        /// How the masks combine when a class says so. Gradient classes intersect by default, and the images of mask-[...]
+        /// add up.
         /// </summary>
-        public bool? AddsUp { get; set; }
+        public MaskComposite? Composite { get; set; }
 
         /// <summary>
         /// The box that the masks are placed in, from mask-origin-*.
@@ -98,6 +109,11 @@ public partial class Tw
         /// Whether the masks change with the border and padding of the element.
         /// </summary>
         public readonly bool UsesInnerBoxes => (Origin, Clip) != (ElementBox.Border, ElementBox.Border);
+
+        /// <summary>
+        /// Whether the masks are combined pixel by pixel, for the pixel density of the screen.
+        /// </summary>
+        public readonly bool IsBlended => Composite is MaskComposite.Subtract or MaskComposite.Exclude;
     }
 
     private static bool TryApplyMaskToken(string token, ref MaskState state)
@@ -165,8 +181,10 @@ public partial class Tw
             case "radial-closest-corner": SetExtent(RadialExtent.ClosestCorner, ref state); return true;
             case "radial-farthest-side": SetExtent(RadialExtent.FarthestSide, ref state); return true;
             case "radial-farthest-corner": SetExtent(RadialExtent.FarthestCorner, ref state); return true;
-            case "add": state.AddsUp = true; return true;
-            case "intersect": state.AddsUp = false; return true;
+            case "add": state.Composite = MaskComposite.Add; return true;
+            case "intersect": state.Composite = MaskComposite.Intersect; return true;
+            case "subtract": state.Composite = MaskComposite.Subtract; return true;
+            case "exclude": state.Composite = MaskComposite.Exclude; return true;
             case "origin-border": state.Origin = ElementBox.Border; return true;
             case "origin-padding": state.Origin = ElementBox.Padding; return true;
             case "origin-content": state.Origin = ElementBox.Content; return true;
@@ -379,15 +397,19 @@ public partial class Tw
         var clip = BoxOf(element, state.Clip, box, isMirrored);
         var corners = state.Clip == ElementBox.Border ? default : CornersOf(element, isMirrored);
 
+        var scaling = state.IsBlended ? RenderScalingOf(element) : 1;
+
         return new DeferredValue(
-            (state, size, origin, clip, corners, isMirrored),
+            (state, size, origin, clip, corners, isMirrored, scaling),
             () =>
             {
                 var isImage = state.Source == MaskSource.Image;
                 var brushes = isImage
                     ? BuildMaskImages(element, state, box, origin, clip)
                     : BuildMaskGradients(state, box, origin, clip);
-                var mask = brushes is { Count: > 0 } ? CombineMasks(brushes, size, state.AddsUp ?? isImage) : null;
+                var mask = brushes is { Count: > 0 }
+                    ? CombineMasks(brushes, size, state.Composite ?? (isImage ? MaskComposite.Add : MaskComposite.Intersect), scaling)
+                    : null;
 
                 if (mask is not null && state.Clip != ElementBox.Border)
                 {
@@ -416,9 +438,15 @@ public partial class Tw
         var isInvalid = state is { RadialImage: null, Radial.IsUsed: true, RadialShape.IsValid: false };
 
         // In Tailwind a gradient without a class is there as well but hides nothing, so added up, nothing is hidden.
-        return isInvalid || (state.AddsUp == true && layers.Contains(null))
-            ? []
-            : layers.OfType<CssGradient>().Select(Build).OfType<Brush>().ToList();
+        if (isInvalid || (state.Composite == MaskComposite.Add && layers.Contains(null)))
+        {
+            return [];
+        }
+
+        return layers
+            .Select(layer => layer is not null ? Build(layer) : state.IsBlended ? new SolidColorBrush(AvaloniaColors.White) : null)
+            .OfType<Brush>()
+            .ToList();
 
         Brush? Build(CssGradient gradient)
         {
@@ -439,9 +467,9 @@ public partial class Tw
     /// <summary>
     /// Combines masks. By default only what all of them show stays visible (mask-composite: intersect). An element has one
     /// OpacityMask, so the others become the masks of nested drawings inside it. Masks that add up are drawn on top of each
-    /// other.
+    /// other. The first mask is in front, which only matters for mask-subtract.
     /// </summary>
-    private static Brush CombineMasks(List<Brush> brushes, Size size, bool addsUp)
+    private static Brush CombineMasks(List<Brush> brushes, Size size, MaskComposite composite, double scaling)
     {
         if (brushes.Count == 1)
         {
@@ -450,7 +478,13 @@ public partial class Tw
 
         var box = new Rect(size);
 
-        if (addsUp)
+        if (composite is MaskComposite.Subtract or MaskComposite.Exclude)
+        {
+            var mode = composite == MaskComposite.Subtract ? BitmapBlendingMode.SourceOut : BitmapBlendingMode.Xor;
+            return DrawInBox(Blend(brushes.AsEnumerable().Reverse().Select(Fill), box, mode, scaling), box);
+        }
+
+        if (composite == MaskComposite.Add)
         {
             var layers = new DrawingGroup();
             layers.Children.AddRange(brushes.Select(Fill));

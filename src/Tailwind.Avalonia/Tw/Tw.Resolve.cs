@@ -1397,7 +1397,7 @@ public partial class Tw
             itemsAlignment,
             position == "absolute" || srOnly == true,
             position == "sticky" && ((Visual)element).GetVisualParent() is not (Canvas or ScrollContentPresenter),
-            values.ContainsKey(BoxShadowName) || backgroundState is { IsBlended: true },
+            values.ContainsKey(BoxShadowName) || backgroundState is { IsBlended: true } || mask.IsBlended,
             relativeSizes,
             classColors,
             surroundings.Sources);

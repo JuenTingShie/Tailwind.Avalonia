@@ -252,6 +252,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             ("brightness" or "contrast" or "grayscale" or "invert" or "saturate" or "sepia", _) => $"Image: {utility} of the picture={value}%",
             ("hue-rotate", _) => $"Image: colors turned by {value} degrees",
             ("-hue-rotate", _) => $"Image: colors turned by -{value} degrees",
+            ("mask", "add" or "intersect" or "subtract" or "exclude") => $"OpacityMask=masks combined with {value}",
             ("bg", "none") => "takes back the gradient or image of an earlier class",
             ("bg-origin", _) => $"places the gradient or image in the {value} box",
             ("bg-repeat", "x" or "y") => $"repeats the image along the {value} axis",
