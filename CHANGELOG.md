@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file.
 - A class that is taken out while its transition or `animate-pulse` runs leaves nothing behind. A background could stay red, or an element half transparent, for good. The transition now goes back from where it is, also when `hover:` ends halfway; it first ran to its end before.
 - `mix-blend-*` can be taken out or changed by a breakpoint on an `Image` with a color filter. The blend mode stayed.
 - A `ScrollViewer` with `snap-y snap-start` snaps when it has a `sticky` child. The child was a stop at every offset; now it is one only where it would be without `sticky`.
+- `line-clamp-1` with `indent-*` or `tab-*` shows as much of the line as fits. A `TextBlock` without a width was too narrow by the size of the indent or tab, and cut the line off after a few letters.
 
 ## 12.0.0-preview.5 — 2026-12-26
 

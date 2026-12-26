@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
@@ -313,6 +314,28 @@ public class TextFlowRenderTests
         var plain = new TextBlock { Text = "a\tb" };
         var window = ShowAll(400, text, plain);
         Assert.Equal(LineWidths(plain), LineWidths(text));
+        window.Close();
+    });
+
+    // The width that the class adds must also count for the one line that stays, which ends in an ellipsis.
+    [Theory]
+    [InlineData("indent-10", "Hello world\nsecond", 40)]
+    [InlineData("tab-[60px]", "\tHello world\nsecond", 60)]
+    [InlineData("indent-10", "Hello world\nsecond\nthird", 40)]
+    public void A_Clamped_Line_Has_Room_For_What_The_Class_Adds(string classes, string content, double added) => RenderPlatformFixture.Run(() =>
+    {
+        var clamped = With(new TextBlock { HorizontalAlignment = HorizontalAlignment.Left }, classes + " line-clamp-1");
+        clamped.Text = content;
+        var plain = With(new TextBlock { Text = content.TrimStart('\t'), HorizontalAlignment = HorizontalAlignment.Left }, "line-clamp-1");
+        var window = ShowAll(600, clamped, plain);
+
+        Assert.Equal(plain.Bounds.Width + added, clamped.Bounds.Width, 1.0);
+        Assert.Equal(TextTrimming.CharacterEllipsis, clamped.TextTrimming);
+
+        // The other lines come back with their glyphs.
+        Tw.SetClass(clamped, classes);
+        Settle(window);
+        Assert.Equal(content.Count(static character => character == '\n') + 1, clamped.TextLayout.TextLines.Count);
         window.Close();
     });
 }
