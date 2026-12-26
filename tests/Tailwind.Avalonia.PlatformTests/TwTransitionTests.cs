@@ -535,6 +535,24 @@ public class TwTransitionTests
             window.Close();
         });
 
+    [Fact]
+    public void A_Value_Of_The_Application_Stays_When_A_Class_With_The_Same_One_Was_Taken_Out() => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border { Width = 40, Height = 40 };
+        Tw.SetClass(border, "animate-pulse opacity-50");
+        var window = LayoutWindow.Show(border);
+        RunFrames(border, 50);
+
+        Tw.SetClass(border, "animate-pulse");
+        border.Opacity = 0.5;
+        RunFrames(border, 50);
+        Tw.SetClass(border, "");
+        RunFrames(border, 50);
+
+        Assert.Equal(0.5, border.Opacity);
+        window.Close();
+    });
+
     [Theory]
     [InlineData("opacity-0", "")]
     [InlineData("sm:opacity-0", "")]

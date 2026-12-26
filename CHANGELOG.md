@@ -18,7 +18,7 @@ All notable changes to this project are documented in this file.
 - `line-clamp-1` with `indent-*` or `tab-*` shows as much of the line as fits. A `TextBlock` without a width was too narrow by the size of the indent or tab, and cut the line off after a few letters.
 - Several `Image` elements that show one bitmap with different color filters no longer filter it again each time one of them is drawn.
 - The children of a `Grid` with `grid-cols-*` or `grid-rows-*` move when the app adds, removes or replaces columns or rows while it runs. They stayed where they were until something else changed.
-- A `Grid` with many children that have a class such as `md:col-span-2` no longer holds up the window at the breakpoint. With 2000 children this took several seconds.
+- A `Grid` with many children that have a class such as `md:col-span-2` or `@md:col-span-2` no longer holds up the window at the breakpoint or when the container changes. With 2000 children this took several seconds.
 - `accent-*`, `scrollbar-thumb-*` and `scrollbar-track-*` keep their colors when the app gives the control another `Resources` dictionary.
 - `animate-spin`, `animate-ping` and `animate-bounce` start when a class such as `rotate-45` is taken out of the element. They stood still.
 - A mask with `mask-clip-content` or `mask-origin-content` appears when an element gets room for its content, such as after the class is taken out and put back before the first layout. The element stayed without a mask.
