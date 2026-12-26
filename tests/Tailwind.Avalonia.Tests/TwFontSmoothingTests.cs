@@ -45,4 +45,42 @@ public class TwFontSmoothingTests
         button.IsEnabled = true;
         Assert.Equal(TextRenderingMode.Antialias, TextOptions.GetTextRenderingMode(button));
     }
+
+    [Fact]
+    public void Removing_The_Class_Keeps_A_Mode_That_Was_Set_Meanwhile()
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, "antialiased");
+        TextOptions.SetTextRenderingMode(text, TextRenderingMode.Alias);
+        Tw.SetClass(text, "subpixel-antialiased");
+        Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(text));
+        Tw.SetClass(text, "");
+        Assert.Equal(TextRenderingMode.Alias, TextOptions.GetTextRenderingMode(text));
+
+        Tw.SetClass(text, "antialiased");
+        TextOptions.SetTextRenderingMode(text, TextRenderingMode.SubpixelAntialias);
+        Tw.SetClass(text, "");
+        Assert.Equal(TextRenderingMode.SubpixelAntialias, TextOptions.GetTextRenderingMode(text));
+    }
+
+    [Theory]
+    [InlineData(0.7)]
+    [InlineData(1.0)]
+    public void Removing_The_Class_Keeps_A_Placeholder_Opacity_That_Was_Set_Meanwhile(double opacity)
+    {
+        const string Key = "TextControlPlaceholderOpacity";
+        var box = new TextBox();
+        Tw.SetClass(box, "placeholder:text-red-500");
+        Assert.Equal(1.0, box.Resources[Key]);
+
+        box.Resources[Key] = opacity;
+        Tw.SetClass(box, "");
+        Assert.Equal(opacity, box.Resources[Key]);
+
+        box.Resources.Remove(Key);
+        Tw.SetClass(box, "placeholder:text-red-500");
+        Tw.SetClass(box, "");
+        Assert.False(box.Resources.ContainsKey(Key));
+    }
 }

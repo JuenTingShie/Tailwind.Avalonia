@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
@@ -66,13 +67,16 @@ public class TwAnimationTests
         return (window, border);
     }
 
-    private static void RunFrames()
+    private static void RunFrames(Visual? moving = null)
     {
         Dispatcher.UIThread.RunJobs();
 
         for (var i = 0; i < 5; i++)
         {
             Thread.Sleep(30);
+
+            // The headless clock only goes on while something asks to be drawn.
+            moving?.InvalidateVisual();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick(5);
             Dispatcher.UIThread.RunJobs();
         }
@@ -237,4 +241,65 @@ public class TwAnimationTests
             Assert.Null(Tw.GetActiveAnimation(border));
         });
     }
+
+    [Fact]
+    public void A_Transform_Set_During_The_Animation_Is_Kept_When_It_Stops() => HeadlessPlatformFixture.Run(() =>
+    {
+        var (window, border) = ShowAnimated("animate-spin");
+        var own = new ScaleTransform(2, 2);
+
+        border.RenderTransform = own;
+        RunFrames(border);
+        Assert.Same(own, border.RenderTransform);
+
+        Tw.SetClass(border, "");
+        Assert.Same(own, border.RenderTransform);
+        window.Close();
+    });
+
+    [Fact]
+    public void A_Transform_Set_During_The_Animation_Replaces_An_Earlier_One() => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border { Width = 40, Height = 40, RenderTransform = new RotateTransform(10) };
+        Tw.SetClass(border, "animate-spin");
+        var window = new Window { Content = border };
+        window.Show();
+        RunFrames();
+        var own = new ScaleTransform(2, 2);
+
+        border.RenderTransform = own;
+        RunFrames(border);
+        Assert.Same(own, border.RenderTransform);
+
+        Tw.SetClass(border, "");
+        Assert.Same(own, border.RenderTransform);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("animate-spin")]
+    [InlineData("animate-ping")]
+    [InlineData("animate-bounce")]
+    public void Only_The_Element_With_The_Class_Moves_When_A_Transform_Is_Shared(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var shared = new TransformGroup { Children = { new ScaleTransform(), new RotateTransform(), new TranslateTransform(5, 0) } };
+        var animated = new Border { Width = 40, Height = 40, RenderTransform = shared };
+        var other = new Border { Width = 40, Height = 40, RenderTransform = shared };
+        Tw.SetClass(animated, classes);
+        var window = new Window { Content = new StackPanel { Children = { animated, other } } };
+        window.Show();
+        RunFrames();
+
+        Assert.Null(Tw.GetAnimationError(animated));
+        Assert.Equal(Matrix.CreateTranslation(5, 0), other.RenderTransform!.Value);
+        Assert.NotEqual(other.RenderTransform.Value, animated.RenderTransform!.Value);
+
+        // It still follows its own transform.
+        ((TranslateTransform)shared.Children[2]).X = 500;
+        Assert.True(animated.RenderTransform.Value.M31 > 400);
+
+        Tw.SetClass(animated, "");
+        Assert.Same(shared, animated.RenderTransform);
+        window.Close();
+    });
 }

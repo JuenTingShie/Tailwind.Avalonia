@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
+using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -84,7 +85,17 @@ public partial class Tw
     {
         private readonly Visual _visual;
         private CancellationTokenSource? _cancellation;
-        private bool _ownsTransform;
+
+        /// <summary>
+        /// The transform that the animation moves, and the one of the element that is part of it.
+        /// </summary>
+        private TransformGroup? _transform;
+        private Transform? _ownTransform;
+
+        /// <summary>
+        /// Takes <see cref="_transform"/> off again when it lies over a value of the element.
+        /// </summary>
+        private IDisposable? _transformHandle;
 
         public AnimationRunner(Visual visual, string name, AnimationTiming timing, bool isMirrored)
         {
@@ -139,7 +150,11 @@ public partial class Tw
                         return;
                     }
 
-                    _ownsTransform = !_visual.IsSet(Visual.RenderTransformProperty);
+                    if (Name != "pulse")
+                    {
+                        AddTransform();
+                    }
+
                     IsRunning = true;
                     _ = LoopAsync(source.Token);
                 },
@@ -171,11 +186,77 @@ public partial class Tw
             _cancellation?.Dispose();
             _cancellation = null;
 
-            // The transform animator leaves the transform it created behind; remove it if the element had none before.
-            if (_ownsTransform)
+            RemoveTransform();
+        }
+
+        /// <summary>
+        /// Gives the animation a transform of its own. Avalonia would animate the one of the element otherwise, which
+        /// other elements can share.
+        /// </summary>
+        private void AddTransform()
+        {
+            var own = _visual.RenderTransform;
+
+            // Avalonia does not animate an element with rotate-* or another transform of this kind.
+            if (own is not (null or Transform))
+            {
+                return;
+            }
+
+            _transform = new TransformGroup { Children = { new ScaleTransform(), new RotateTransform(), new TranslateTransform() } };
+
+            if (!_visual.IsSet(Visual.RenderTransformProperty))
+            {
+                // A local value, so that one the application sets later replaces it.
+                _visual.RenderTransform = _transform;
+                return;
+            }
+
+            _ownTransform = own as Transform;
+
+            if (_ownTransform is not null)
+            {
+                _transform.Children.Add(_ownTransform);
+            }
+
+            _transformHandle = _visual.SetValue(Visual.RenderTransformProperty, _transform, BindingPriority.Animation);
+            _transform.Changed += OnTransformChanged;
+        }
+
+        // Avalonia does not report a new value under the one of the animation, so this looks for it at each step.
+        private void OnTransformChanged(object? sender, EventArgs e)
+        {
+            if (_visual.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault() != _ownTransform)
+            {
+                RemoveTransform();
+            }
+        }
+
+        private void RemoveTransform()
+        {
+            if (_transform is not { } transform)
+            {
+                return;
+            }
+
+            _transform = null;
+            transform.Changed -= OnTransformChanged;
+
+            if (_transformHandle is not null)
+            {
+                _transformHandle.Dispose();
+                _transformHandle = null;
+            }
+            else if (_visual.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault() == transform)
             {
                 _visual.ClearValue(Visual.RenderTransformProperty);
-                _ownsTransform = false;
+            }
+
+            // It would keep the group alive.
+            if (_ownTransform is not null)
+            {
+                transform.Children.Remove(_ownTransform);
+                _ownTransform = null;
             }
         }
     }
@@ -221,7 +302,7 @@ public partial class Tw
         }
 
         // Transform sub-properties (RotateTransform.Angle, ScaleTransform.ScaleX, ...) are animated by Avalonia's
-        // TransformAnimator, which creates the matching transform on RenderTransform while the animation runs.
+        // TransformAnimator, which finds the matching transform in the group that AnimationRunner puts on RenderTransform.
         static Setter Rotate(double angle) => new(RotateTransform.AngleProperty, angle);
         static Setter ScaleX(double value) => new(ScaleTransform.ScaleXProperty, value);
         static Setter ScaleY(double value) => new(ScaleTransform.ScaleYProperty, value);

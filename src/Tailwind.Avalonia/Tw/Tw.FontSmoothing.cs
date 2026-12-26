@@ -6,11 +6,11 @@ namespace Tailwind.Avalonia;
 public partial class Tw
 {
     /// <summary>
-    /// The text rendering mode that the element had before antialiased or subpixel-antialiased replaced it. TextOptions
-    /// is not an Avalonia property, so there is no local value to clear.
+    /// The text rendering mode that the element had before antialiased or subpixel-antialiased replaced it, and the one
+    /// of the class. TextOptions is not an Avalonia property, so there is no local value to clear.
     /// </summary>
-    private static readonly AttachedProperty<TextRenderingMode?> OwnTextRenderingModeProperty =
-        AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, TextRenderingMode?>("OwnTextRenderingMode");
+    private static readonly AttachedProperty<(TextRenderingMode Own, TextRenderingMode Applied)?> ReplacedTextRenderingModeProperty =
+        AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, (TextRenderingMode Own, TextRenderingMode Applied)?>("ReplacedTextRenderingMode");
 
     private static bool TryParseFontSmoothingUtility(string token, out TextRenderingMode mode)
     {
@@ -31,16 +31,18 @@ public partial class Tw
             return;
         }
 
-        var own = element.GetValue(OwnTextRenderingModeProperty);
+        var replaced = element.GetValue(ReplacedTextRenderingModeProperty);
 
-        if (mode is null && own is null)
+        if (mode is null && replaced is null)
         {
             return;
         }
 
+        // Another mode than the one of the class is from the application, which set it in the meantime.
         var current = TextOptions.GetTextRenderingMode(visual);
-        var next = mode ?? own!.Value;
-        element.SetValue(OwnTextRenderingModeProperty, mode is null ? null : own ?? current);
+        var own = replaced is { } before && before.Applied == current ? before.Own : current;
+        var next = mode ?? own;
+        element.SetValue(ReplacedTextRenderingModeProperty, mode is null ? null : (own, next));
 
         // Setting it draws the element again, even when it is the same.
         if (next != current)

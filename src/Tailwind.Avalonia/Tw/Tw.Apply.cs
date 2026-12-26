@@ -118,7 +118,7 @@ public partial class Tw
         private MaskState _mask;
         private ConditionTracker? _tracker;
         private TemplateParts? _parts;
-        private bool _hasPlaceholderOpacity;
+        private object? _placeholderOpacity;
         private UpdateReason _pending;
         private bool _isUpdating;
         private string[] _instantProperties = [];
@@ -562,20 +562,25 @@ public partial class Tw
             const string Key = "TextControlPlaceholderOpacity";
             var isNeeded = _values.Contains("PlaceholderForeground");
 
-            if (isNeeded == _hasPlaceholderOpacity || element is not StyledElement styled)
+            if (isNeeded == (_placeholderOpacity is not null) || element is not StyledElement styled)
             {
                 return;
             }
 
             if (!isNeeded)
             {
-                styled.Resources.Remove(Key);
-                _hasPlaceholderOpacity = false;
+                // Another object is from the application, even when the number is the same.
+                if (styled.Resources.TryGetValue(Key, out var current) && ReferenceEquals(current, _placeholderOpacity))
+                {
+                    styled.Resources.Remove(Key);
+                }
+
+                _placeholderOpacity = null;
             }
             else if (!styled.Resources.ContainsKey(Key))
             {
-                styled.Resources.Add(Key, 1.0);
-                _hasPlaceholderOpacity = true;
+                _placeholderOpacity = 1.0;
+                styled.Resources.Add(Key, _placeholderOpacity);
             }
         }
 

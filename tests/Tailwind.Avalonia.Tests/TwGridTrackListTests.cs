@@ -148,4 +148,35 @@ public class TwGridTrackListTests
 
     private static string Describe(IEnumerable<(GridLength Size, double Min)> tracks) =>
         string.Join(',', tracks.Select(track => FormattableString.Invariant($"{track.Size} {track.Min}")));
+
+    [Fact]
+    public void Removing_The_Class_Keeps_Tracks_That_The_Application_Added()
+    {
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("50,*"), RowDefinitions = new RowDefinitions("60") };
+        Tw.SetClass(grid, "grid-cols-3 grid-rows-2");
+        grid.ColumnDefinitions.Insert(0, new ColumnDefinition(new GridLength(7)));
+        grid.RowDefinitions.Add(new RowDefinition(new GridLength(8)));
+
+        Tw.SetClass(grid, "grid-cols-4 grid-rows-2");
+        Assert.Equal("7,1*,1*,1*,1*", grid.ColumnDefinitions.ToString());
+
+        Tw.SetClass(grid, null);
+        Assert.Equal("7,50,1*", grid.ColumnDefinitions.ToString());
+        Assert.Equal("60,8", grid.RowDefinitions.ToString());
+    }
+
+    [Fact]
+    public void Removing_The_Class_Keeps_Definitions_That_Replaced_Its_Own()
+    {
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("50,*"), RowDefinitions = new RowDefinitions("60") };
+        Tw.SetClass(grid, "grid-cols-3 grid-rows-2");
+        grid.ColumnDefinitions = new ColumnDefinitions("1,2");
+        grid.RowDefinitions.Clear();
+        grid.RowDefinitions.Add(new RowDefinition(new GridLength(9)));
+
+        Tw.SetClass(grid, null);
+
+        Assert.Equal("1,2", grid.ColumnDefinitions.ToString());
+        Assert.Equal("9", grid.RowDefinitions.ToString());
+    }
 }

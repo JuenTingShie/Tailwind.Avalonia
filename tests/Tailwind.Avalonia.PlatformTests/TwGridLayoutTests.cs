@@ -122,4 +122,34 @@ public class TwGridLayoutTests
         Assert.Equal(2, Grid.GetColumnSpan(button));
         window.Close();
     });
+
+    [Fact]
+    public void Resized_Columns_Keep_Their_Width_When_The_Grid_Or_The_Breakpoint_Changes() => HeadlessPlatformFixture.Run(() =>
+    {
+        var grid = new Grid();
+        Tw.SetClass(grid, "grid-cols-1 md:grid-cols-[25%_1fr_10%]");
+        var parent = new Border { Width = 400, Child = grid };
+        var window = LayoutWindow.Show(parent);
+        window.Width = 1000;
+        LayoutWindow.Settle(window);
+        Assert.Equal([100, 260, 40], WidthsOf(grid));
+
+        // As a GridSplitter does.
+        grid.ColumnDefinitions[0].Width = new GridLength(150);
+        grid.ColumnDefinitions[1].MinWidth = 20;
+        parent.Width = 800;
+        LayoutWindow.Settle(window);
+        Assert.Equal([150, 570, 80], WidthsOf(grid));
+
+        Tw.SetClass(grid, "grid-cols-1 md:grid-cols-[25%_1fr_10%] p-0");
+        window.Width = 500;
+        LayoutWindow.Settle(window);
+        Assert.Single(grid.ColumnDefinitions);
+
+        window.Width = 1000;
+        LayoutWindow.Settle(window);
+        Assert.Equal([150, 570, 80], WidthsOf(grid));
+        Assert.Equal(20, grid.ColumnDefinitions[1].MinWidth);
+        window.Close();
+    });
 }
