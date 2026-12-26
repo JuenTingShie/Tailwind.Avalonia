@@ -21,6 +21,13 @@ public class TwCursorTests
     [InlineData("cursor-none")]
     [InlineData("cursor-ew-resize")]
     [InlineData("cursor-ns-resize")]
+    [InlineData("cursor-grab")]
+    [InlineData("cursor-grabbing")]
+    [InlineData("cursor-zoom-in")]
+    [InlineData("cursor-zoom-out")]
+    [InlineData("cursor-context-menu")]
+    [InlineData("cursor-cell")]
+    [InlineData("cursor-vertical-text")]
     public void SetClass_Applies_Cursor_When_Platform_Provides_Factory(string className)
     {
         HeadlessPlatformFixture.Run(() =>
