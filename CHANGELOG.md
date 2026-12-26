@@ -37,6 +37,7 @@ All notable changes to this project are documented in this file.
 - `sticky` in a ScrollViewer, with `top-*`, `right-*`, `bottom-*`, `left-*` and `inset-*`: the element stays in sight while its parent does. `static` undoes it.
 - `tab-*`: the width of a tab.
 - `whitespace-pre-line`: shows several spaces as one and keeps the line breaks. `Text` stays as it is.
+- `zoom-*` on a `LayoutTransformControl`: shows the content larger or smaller, together with the space it takes.
 
 ### Fixed
 

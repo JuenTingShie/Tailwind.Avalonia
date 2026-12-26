@@ -68,6 +68,7 @@ internal static class SampleCatalog
         Page<Transforms.Translate>("Transforms", "Translate"),
         Page<Transforms.Skew>("Transforms", "Skew"),
         Page<Transforms.Transform>("Transforms", "Transform"),
+        Page<Transforms.Zoom>("Transforms", "Zoom"),
         Page<Interactivity.PseudoClassVariants>("Interactivity", "Pseudo-class variants"),
         Page<Interactivity.MoreVariants>("Interactivity", "More variants"),
         Page<Interactivity.StructuralVariants>("Interactivity", "Structural variants"),
