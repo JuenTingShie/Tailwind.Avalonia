@@ -219,4 +219,33 @@ public class TwScrollSnapBehaviorTests
             window.Close();
         });
     }
+
+    // A header that is in sight at every offset would be the nearest stop each time.
+    [Theory]
+    [InlineData("sticky top-0", 140, 130)]
+    [InlineData("sticky top-0", 10, 0)]
+    [InlineData("sticky top-0 snap-start snap-always", 10, 0)]
+    public void A_Sticky_Child_Is_A_Stop_At_Its_Own_Place(string header, double from, double expected) => HeadlessPlatformFixture.Run(() =>
+    {
+        HeadlessPlatformFixture.UseTheme();
+        var first = new Border { Height = 30 };
+        Tw.SetClass(first, header);
+        var panel = new StackPanel { Children = { first } };
+
+        for (var i = 0; i < 6; i++)
+        {
+            panel.Children.Add(new Border { Height = 100 });
+        }
+
+        var viewer = new ScrollViewer { Height = 200, Content = panel };
+        Tw.SetClass(viewer, "snap-y snap-start");
+        var window = LayoutWindow.Show(viewer, height: 200);
+
+        viewer.Offset = new Vector(0, from);
+        LayoutWindow.Settle(window);
+        Tw.SnapScrollViewer(viewer);
+
+        Assert.Equal(expected, viewer.Offset.Y, 1);
+        window.Close();
+    });
 }
