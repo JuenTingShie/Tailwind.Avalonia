@@ -41,6 +41,7 @@ All notable changes to this project are documented in this file.
   - Other elements with the same transform no longer move along.
   - The animation adds to the transform instead of replacing a part of it: `animate-ping` on an element with a `ScaleTransform` of 0.5 goes from 0.5 to 1, not from 1 to 2.
 - Classes work in an application published with NativeAOT. Most of them, such as `bg-*`, `p-*` and `w-*`, were ignored there.
+- Snap points that the app sets on a ScrollViewer no longer make it scroll to a child when it has any class, such as `bg-white`. Only `snap-x`, `snap-y`, `snap-both` and `snap-proximity` do that.
 
 ## 12.0.0-preview.4 — 2026-12-25
 
