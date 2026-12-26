@@ -178,6 +178,16 @@ public class TwScrollSnapBehaviorTests
             WaitForTimers();
             Assert.Equal(0, viewer.Offset.X);
             Assert.Equal(global::Avalonia.Controls.Primitives.SnapPointsType.Mandatory, viewer.HorizontalSnapPointsType);
+
+            Tw.SetClass(viewer, "");
+            viewer.Offset = new Vector(150, 0);
+            WaitForTimers();
+            Assert.Equal(150, viewer.Offset.X);
+
+            Tw.SetClass(viewer, "snap-x");
+            viewer.Offset = new Vector(151, 0);
+            WaitForTimers();
+            Assert.Equal(0, viewer.Offset.X);
             window.Close();
         });
     }

@@ -59,6 +59,9 @@ public class TwGridAutoPlacementTests
     [InlineData("grid-cols-3", "|hidden|", "0,0 0,0 1,0")]
     [InlineData("grid-cols-3", "|absolute|", "0,0 0,0 1,0")]
     [InlineData("grid-cols-2 md:grid-cols-3", "||", "0,0 1,0 2,0")]
+    [InlineData("grid-cols-4", "col-start-2 md:col-end-4|", "1,0 3,0")]
+    [InlineData("grid-cols-4", "col-end-4 md:col-start-2|", "1,0 3,0")]
+    [InlineData("grid-cols-4", "col-span-2 md:col-start-2|", "1,0 3,0")]
     [InlineData("gap-4", "||", "0,0 0,0 0,0")]
     public void Gives_Every_Child_A_Cell(string grid, string children, string cells) => HeadlessPlatformFixture.Run(() =>
     {
@@ -115,6 +118,26 @@ public class TwGridAutoPlacementTests
         var window = LayoutWindow.Show(new Border { Width = 200, Height = 400, Child = grid });
 
         Assert.Equal(new ColumnDefinitions(columns).Select(static column => column.Width), ColumnsOf(grid));
+        window.Close();
+    });
+
+    [Fact]
+    public void Follows_The_Children_When_The_Class_Comes_Back() => HeadlessPlatformFixture.Run(() =>
+    {
+        var moving = Child();
+        var grid = GridWith("grid-cols-2", Child(), Child(), moving);
+        var other = GridWith("grid-cols-3", Child(), Child());
+        var window = LayoutWindow.Show(new StackPanel { Children = { grid, other } });
+
+        Tw.SetClass(grid, "gap-4");
+        Tw.SetClass(grid, "grid-cols-2");
+        Assert.Equal("0,0 1,0 0,1", CellsOf(grid));
+
+        grid.Children.Remove(moving);
+        other.Children.Add(moving);
+        grid.Children.Insert(0, Child("col-span-2"));
+        Assert.Equal("0,0 0,1 1,1", CellsOf(grid));
+        Assert.Equal("0,0 1,0 2,0", CellsOf(other));
         window.Close();
     });
 
