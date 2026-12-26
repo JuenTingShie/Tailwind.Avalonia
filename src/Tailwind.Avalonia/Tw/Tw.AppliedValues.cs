@@ -1,7 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Diagnostics;
 using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
@@ -54,6 +56,11 @@ public partial class Tw
         private readonly Dictionary<string, AppliedValue> _applied = new(StringComparer.Ordinal);
         private readonly Dictionary<object, object?> _created = [];
         private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Values that were taken back while an animation hid them. They are still on the element.
+        /// </summary>
+        private readonly Dictionary<AvaloniaProperty, object?> _hidden = [];
 
         /// <summary>
         /// The columns and rows of each class, so that sizes the user changed are still there when a breakpoint returns.
@@ -156,6 +163,11 @@ public partial class Tw
                 return false;
             }
 
+            if (!asTrigger)
+            {
+                ForgetHidden(property);
+            }
+
             // The new value goes in before the old one is taken out, so the property changes once and a transition runs
             // straight from the old value to the new one.
             var handle = element.SetValue(property, value, asTrigger ? BindingPriority.StyleTrigger : BindingPriority.LocalValue);
@@ -166,7 +178,7 @@ public partial class Tw
             }
             else if (hasCurrent && asTrigger)
             {
-                element.ClearValue(property);
+                TakeBack(property, current.Value, null);
             }
 
             _applied[propertyName] = new AppliedValue(raw, value, asTrigger, handle);
@@ -184,13 +196,97 @@ public partial class Tw
             {
                 RestoreGridLayout(propertyName, current.Value as ReplacedDefinitions);
             }
-            else if (current.Handle is { } handle)
-            {
-                handle.Dispose();
-            }
             else if (FindKeywordProperty(element.GetType(), propertyName) is { } property)
             {
-                element.ClearValue(property);
+                TakeBack(property, current.Value, current.Handle);
+            }
+        }
+
+        /// <summary>
+        /// Takes a value off the element, a local one when there is no handle. Avalonia ignores that while a transition or an
+        /// animation gives the property its value: a local value would stay for good and another one until the end.
+        /// </summary>
+        private void TakeBack(AvaloniaProperty property, object? value, IDisposable? handle)
+        {
+            if (IsAnimated(property) &&
+                element is Animatable { Transitions: { } transitions } animatable &&
+                transitions.Any(IsForProperty))
+            {
+                var shown = element.GetValue(property);
+                var others = new Transitions();
+                others.AddRange(transitions.Where(transition => !IsForProperty(transition)));
+
+                // Without its transition for a moment, the property can take the value that shows now. The transition then
+                // goes back from there.
+                using (animatable.SetValue(Animatable.TransitionsProperty, others, BindingPriority.Animation))
+                {
+                    if (!IsAnimated(property))
+                    {
+                        value = shown;
+                        var shownHandle = element.SetValue(property, shown, handle is null ? BindingPriority.LocalValue : BindingPriority.StyleTrigger);
+                        handle?.Dispose();
+                        handle = shownHandle;
+                    }
+                }
+            }
+
+            if (handle is not null)
+            {
+                handle.Dispose();
+                return;
+            }
+
+            var isHidden = IsAnimated(property);
+            element.ClearValue(property);
+
+            if (isHidden)
+            {
+                if (_hidden.Count == 0)
+                {
+                    element.PropertyChanged += OnPropertyChanged;
+                }
+
+                _hidden[property] = value;
+            }
+
+            bool IsForProperty(ITransition transition) => (transition as TransitionBase)?.Property == property;
+        }
+
+        private bool IsAnimated(AvaloniaProperty property) => element.GetDiagnostic(property).Priority == BindingPriority.Animation;
+
+        /// <summary>
+        /// Clears what an animation hid until now.
+        /// </summary>
+        public void ClearHidden()
+        {
+            foreach (var (property, value) in _hidden.ToArray())
+            {
+                if (!IsAnimated(property))
+                {
+                    ForgetHidden(property);
+
+                    // Another value is from the application.
+                    if (Equals(element.GetValue(property), value))
+                    {
+                        element.ClearValue(property);
+                    }
+                }
+            }
+        }
+
+        private void ForgetHidden(AvaloniaProperty property)
+        {
+            if (_hidden.Remove(property) && _hidden.Count == 0)
+            {
+                element.PropertyChanged -= OnPropertyChanged;
+            }
+        }
+
+        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Priority != BindingPriority.Animation && _hidden.ContainsKey(e.Property))
+            {
+                ClearHidden();
             }
         }
 
