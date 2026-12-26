@@ -197,7 +197,11 @@ public partial class Tw
                 e.Property == Grid.ColumnSpanProperty || e.Property == Grid.RowSpanProperty ||
                 e.Property == Visual.IsVisibleProperty || e.Property == IsAbsoluteProperty || e.Property == Flex.OrderProperty)
             {
-                Place();
+                // The classes are asked for the span as well, and they are only up to date when all their values are written.
+                if (((Control)sender!).GetValue(ElementStateProperty) is not { } state || !state.DelayPlacement())
+                {
+                    Place();
+                }
             }
         }
 
@@ -209,7 +213,7 @@ public partial class Tw
             child.ClearValue(AutomaticCellProperty);
         }
 
-        private void Place()
+        public void Place()
         {
             // While AXAML creates the grid, its children and their properties come one by one.
             if (_isPlacing || _settings is not { } settings || !_grid.IsInitialized)

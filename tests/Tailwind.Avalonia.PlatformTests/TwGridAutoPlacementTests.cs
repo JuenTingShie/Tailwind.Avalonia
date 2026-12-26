@@ -260,4 +260,67 @@ public class TwGridAutoPlacementTests
         Assert.Equal("0,0 1,0 0,1", CellsOf(grid!));
         window.Close();
     });
+
+    // The cells must be those of a grid that had the later classes from the start.
+    [Theory]
+    [InlineData("grid-cols-3", "col-span-full", "")]
+    [InlineData("grid-cols-3", "col-span-full", "col-span-1")]
+    [InlineData("grid-cols-3", "col-span-full", "col-span-2")]
+    [InlineData("grid-cols-3", "col-span-full", "col-span-3")]
+    [InlineData("grid-cols-3", "", "col-span-full")]
+    [InlineData("grid-cols-3", "", "col-span-5")]
+    [InlineData("grid-cols-3", "col-span-5", "")]
+    [InlineData("grid-cols-3", "col-span-2 row-start-2", "col-start-2")]
+    [InlineData("grid-cols-2", "", "col-start-2")]
+    [InlineData("grid-cols-2 grid-flow-dense", "", "row-start-1")]
+    [InlineData("grid-cols-1", "", "row-start-2")]
+    [InlineData("grid-rows-3 grid-flow-col", "row-span-full", "")]
+    [InlineData("grid-rows-3 grid-flow-col", "row-span-full", "row-span-2")]
+    public void Follows_A_Span_That_Changes(string classes, string before, string after) => HeadlessPlatformFixture.Run(() =>
+    {
+        var child = Child(before);
+        var grid = GridWith(classes, Child(), child, Child(), Child());
+        var expected = GridWith(classes, Child(), Child(after), Child(), Child());
+        var window = LayoutWindow.Show(new StackPanel { Children = { grid, expected } });
+
+        Tw.SetClass(child, after);
+        LayoutWindow.Settle(window);
+
+        Assert.Equal(CellsOf(expected), CellsOf(grid));
+        Assert.Equal(ColumnsOf(expected), ColumnsOf(grid));
+        Assert.Equal(RowsOf(expected), RowsOf(grid));
+        window.Close();
+    });
+
+    // Both spans are 2, but only the full one has to start in the first column.
+    [Fact]
+    public void Follows_A_Full_Span_That_Becomes_An_Equal_Number() => HeadlessPlatformFixture.Run(() =>
+    {
+        var child = Child("col-span-full");
+        var grid = GridWith("grid-cols-2", Child("col-4 row-3"), Child(), child);
+        var window = LayoutWindow.Show(grid);
+        Assert.Equal("3,2 0,0 0,1", CellsOf(grid));
+
+        Tw.SetClass(child, "col-span-2");
+        LayoutWindow.Settle(window);
+        Assert.Equal("3,2 0,0 1,0", CellsOf(grid));
+        window.Close();
+    });
+
+    [Fact]
+    public void Follows_A_Full_Span_That_Ends_At_A_Breakpoint() => HeadlessPlatformFixture.Run(() =>
+    {
+        var grid = GridWith("grid-cols-3", Child(), Child("col-span-full md:col-span-1"), Child());
+        var window = LayoutWindow.Show(grid, width: 500);
+        Assert.Equal("0,0 0,1 0,2", CellsOf(grid));
+
+        window.Width = 900;
+        LayoutWindow.Settle(window);
+        Assert.Equal("0,0 1,0 2,0", CellsOf(grid));
+
+        window.Width = 500;
+        LayoutWindow.Settle(window);
+        Assert.Equal("0,0 0,1 0,2", CellsOf(grid));
+        window.Close();
+    });
 }
