@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
 - Taking out or changing a class such as `col-span-full`, `row-span-full`, `col-span-5` or `row-start-2` while the app runs moves the children of a `Grid` to the same cells as if the class had never been there, also at a breakpoint as in `col-span-full md:col-span-1`. The cells could stay as they were before the change.
 - `grayscale`, `invert` and the other color filters follow a `WriteableBitmap` or `RenderTargetBitmap` that the app draws into again, such as the picture of a camera. They kept showing the first content. As without a filter, call `InvalidateVisual()` on the `Image` after drawing.
 - A class that is taken out while its transition or `animate-pulse` runs leaves nothing behind. A background could stay red, or an element half transparent, for good. The transition now goes back from where it is, also when `hover:` ends halfway; it first ran to its end before.
+- `mix-blend-*` can be taken out or changed by a breakpoint on an `Image` with a color filter. The blend mode stayed.
 
 ## 12.0.0-preview.5 — 2026-12-26
 
