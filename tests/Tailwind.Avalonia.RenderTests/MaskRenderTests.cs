@@ -448,4 +448,33 @@ public class MaskRenderTests
 
         Assert.Equal(Enumerable.Range(0, Width).Where(static x => x % 40 < 20), VisibleColumns(frame, 50));
     });
+
+    [Fact]
+    public void Mask_That_Has_No_Room_Before_Layout_Is_There_Afterwards() => RenderPlatformFixture.Run(() =>
+    {
+        const string Classes = "p-4 mask-l-from-50% mask-clip-content";
+        var box = new Border { Background = Brushes.Red };
+        Tw.SetClass(box, "p-4");
+        Tw.SetClass(box, Classes);
+
+        var (frame, fresh) = (RenderPlatformFixture.Render(box, Width, Height), RenderMask(Classes));
+
+        for (var x = 0; x < Width; x += 5)
+        {
+            Assert.Equal(fresh[x, 50], frame[x, 50]);
+        }
+
+        Assert.False(IsVisible(frame, 5, 50));
+    });
+
+    [Fact]
+    public void Mask_Comes_Back_When_The_Element_Grows_Again() => RenderPlatformFixture.Run(() =>
+    {
+        var box = new Border { Background = Brushes.Red, Width = 20 };
+        Tw.SetClass(box, "p-4 mask-l-from-50% mask-clip-content");
+        var frame = RenderPlatformFixture.Render(new Panel { Children = { box } }, Width, Height, change: () => box.Width = Width);
+
+        Assert.False(IsVisible(frame, 5, 50));
+        Assert.True(IsVisible(frame, 180, 50));
+    });
 }

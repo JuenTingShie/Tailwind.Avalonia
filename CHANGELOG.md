@@ -17,6 +17,7 @@ All notable changes to this project are documented in this file.
 - A `Grid` with many children that have a class such as `md:col-span-2` no longer holds up the window at the breakpoint. With 2000 children this took several seconds.
 - `accent-*`, `scrollbar-thumb-*` and `scrollbar-track-*` keep their colors when the app gives the control another `Resources` dictionary.
 - `animate-spin`, `animate-ping` and `animate-bounce` start when a class such as `rotate-45` is taken out of the element. They stood still.
+- A mask with `mask-clip-content` or `mask-origin-content` appears when an element gets room for its content, such as after the class is taken out and put back before the first layout. The element stayed without a mask.
 
 ## 12.0.0-preview.5 — 2026-12-26
 
