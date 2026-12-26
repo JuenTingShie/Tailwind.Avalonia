@@ -1,0 +1,78 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Transforms.Zoom">
+    <docs:DocsPage
+        Section="Transforms"
+        Title="Zoom"
+        Intro="Utilities for showing content larger or smaller together with the space it takes. They map to LayoutTransformControl.LayoutTransform."
+        Supported="The class is for a LayoutTransformControl, and changes what is inside it.&#10;Align the control, for example with self-start, when its parent is larger. Avalonia moves smaller content of a stretched one to the bottom right.&#10;scale-* works on every control, but the element keeps its space and can cover its neighbors.&#10;As in browsers, zoom-0 changes nothing. transition-* does not animate the zoom.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="zoom-&lt;number&gt;" AxamlStyle="ScaleTransform, number in percent" />
+            <docs:UtilityReferenceRow ClassName="zoom-[1.75] / zoom-[80%]" AxamlStyle="ScaleTransform, custom value" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="zoom-(&lt;custom-property&gt;) · other controls" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="zoom-&lt;number&gt; makes room for the content at its new size.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="zoom-75">
+                        <LayoutTransformControl docs:DocsCode.Show="True" tw:Tw.Class="zoom-75">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="size-24 object-cover" />
+                        </LayoutTransformControl>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="zoom-100">
+                        <LayoutTransformControl docs:DocsCode.Show="True" tw:Tw.Class="zoom-100">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="size-24 object-cover" />
+                        </LayoutTransformControl>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="zoom-125">
+                        <LayoutTransformControl docs:DocsCode.Show="True" tw:Tw.Class="zoom-125">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="size-24 object-cover" />
+                        </LayoutTransformControl>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a number or a percentage.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="zoom-[0.6]">
+                        <LayoutTransformControl docs:DocsCode.Show="True" tw:Tw.Class="zoom-[0.6]">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="size-24 object-cover" />
+                        </LayoutTransformControl>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="zoom-[110%]">
+                        <LayoutTransformControl docs:DocsCode.Show="True" tw:Tw.Class="zoom-[110%]">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="size-24 object-cover" />
+                        </LayoutTransformControl>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

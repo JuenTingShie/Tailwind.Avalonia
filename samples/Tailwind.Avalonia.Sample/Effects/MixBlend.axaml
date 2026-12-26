@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Mix blend mode"
         Intro="Utilities for how the picture of an Image mixes with what is behind it. They set Image.BlendMode."
-        Supported="The class is for an Image. Avalonia cannot blend other controls.">
+        Supported="The class is for an Image. Avalonia cannot blend other controls. To mix the image and the color of one background, use bg-blend-*.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="mix-blend-normal" AxamlStyle="Image.BlendMode: SourceOver" />
             <docs:UtilityReferenceRow ClassName="mix-blend-multiply" AxamlStyle="Image.BlendMode: Multiply" />
@@ -29,7 +29,7 @@
             <docs:UtilityReferenceRow ClassName="mix-blend-plus-lighter" AxamlStyle="Image.BlendMode: Plus" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="mix-blend-plus-darker · bg-blend-multiply" />
+            <docs:DocsGap Text="mix-blend-plus-darker" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

@@ -296,7 +296,7 @@ public partial class Tw
         Add("pointer-events-auto", "IsHitTestVisible", true);
 
         void AddCursor(string token, StandardCursorType type) =>
-            table[token] = [new KeywordAssignment("Cursor", (Func<object>)(() => new Cursor(type)))];
+            Add(token, CursorName, (Func<object>)(() => new Cursor(type)));
 
         AddCursor("cursor-auto", StandardCursorType.Arrow);
         AddCursor("cursor-default", StandardCursorType.Arrow);
@@ -329,6 +329,15 @@ public partial class Tw
         // Avalonia has no diagonal cursor with two arrows. On Windows its corner cursors look like one.
         AddCursor("cursor-nesw-resize", StandardCursorType.TopRightCorner);
         AddCursor("cursor-nwse-resize", StandardCursorType.TopLeftCorner);
+
+        // Avalonia has no standard cursor for these.
+        Add("cursor-grab", CursorName, new DrawnCursor(CursorShape.OpenHand));
+        Add("cursor-grabbing", CursorName, new DrawnCursor(CursorShape.ClosedHand));
+        Add("cursor-zoom-in", CursorName, new DrawnCursor(CursorShape.ZoomIn));
+        Add("cursor-zoom-out", CursorName, new DrawnCursor(CursorShape.ZoomOut));
+        Add("cursor-context-menu", CursorName, new DrawnCursor(CursorShape.ContextMenu));
+        Add("cursor-cell", CursorName, new DrawnCursor(CursorShape.Cell));
+        Add("cursor-vertical-text", CursorName, new DrawnCursor(CursorShape.VerticalText));
         table["truncate"] =
         [
             new KeywordAssignment("TextTrimming", TextTrimming.CharacterEllipsis),
@@ -386,6 +395,14 @@ public partial class Tw
             strokeThickness >= 0)
         {
             assignments = [new KeywordAssignment("StrokeThickness", strokeThickness)];
+            return true;
+        }
+
+        // zoom-<number> is a percentage, and zoom-[<value>] a number or a percentage. As in browsers, 0 is not zoomed.
+        if (TryStripPrefix(token, "zoom-", out var zoom) && TryParseAmount(zoom, out var factor))
+        {
+            factor = factor == 0 ? 1 : factor;
+            assignments = [new KeywordAssignment("LayoutTransform", new DeferredValue(("zoom", factor), () => new ScaleTransform(factor, factor)))];
             return true;
         }
 

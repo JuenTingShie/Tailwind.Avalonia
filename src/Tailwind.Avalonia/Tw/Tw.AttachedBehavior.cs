@@ -30,7 +30,7 @@ public partial class Tw
     {
         if (sender is Visual visual)
         {
-            visual.GetValue(ElementStateProperty)?.RescaleShadow();
+            visual.GetValue(ElementStateProperty)?.Rescale();
             visual.GetValue(ElementStateProperty)?.RefreshRelativeSizes();
             ReapplyIfNeeded(visual, isAttaching: true);
         }

@@ -127,6 +127,7 @@ public partial class Tw
         private PerspectiveWatcher? _perspectiveWatcher;
         private Dictionary<string, RelativeSize> _relativeSizes = [];
         private bool _isWatchingLayout;
+        private bool _dependsOnScaling;
         private IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> _sources =
             new HashSet<(AvaloniaObject Element, AvaloniaProperty Property)>();
 
@@ -206,11 +207,11 @@ public partial class Tw
         }
 
         /// <summary>
-        /// Fits the shadow to the pixel density of the window that the element is in now.
+        /// Fits the shadow, and what is drawn pixel by pixel, to the pixel density of the window that the element is in now.
         /// </summary>
-        public void RescaleShadow()
+        public void Rescale()
         {
-            if (_values.Contains(BoxShadowName))
+            if (_dependsOnScaling)
             {
                 UpdateInstantly(BoxShadowName);
             }
@@ -373,11 +374,11 @@ public partial class Tw
             _topLevel = null;
         }
 
-        private void OnScalingChanged(object? sender, EventArgs e) => RescaleShadow();
+        private void OnScalingChanged(object? sender, EventArgs e) => Rescale();
 
         private void WatchTopLevel()
         {
-            var topLevel = _values.Contains(BoxShadowName) ? TopLevel.GetTopLevel(element as Visual) : null;
+            var topLevel = _dependsOnScaling ? TopLevel.GetTopLevel(element as Visual) : null;
 
             if (topLevel != _topLevel)
             {
@@ -527,6 +528,7 @@ public partial class Tw
             _mask = resolved.Mask;
             _relativeSizes = resolved.RelativeSizes;
             WatchSources(resolved.Sources);
+            _dependsOnScaling = resolved.DependsOnScaling;
             WatchTopLevel();
             WatchBounds();
             WatchPerspective();
@@ -548,6 +550,8 @@ public partial class Tw
             {
                 SyncObjectPosition(element, resolved.ObjectPosition);
             }
+
+            SyncImageFilter(element, resolved.ImageFilter);
 
             UpdateParts(resolved.Values, active, reassert);
             SyncPlaceholderOpacity();

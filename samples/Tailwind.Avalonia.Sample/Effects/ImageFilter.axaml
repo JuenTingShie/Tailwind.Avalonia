@@ -1,0 +1,308 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:Tailwind.Avalonia.Sample.Docs"
+    xmlns:tw="using:Tailwind.Avalonia"
+    x:Class="Tailwind.Avalonia.Sample.Effects.ImageFilter">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Image filters"
+        Intro="Utilities for changing the colors of the picture in an Image, such as grayscale and brightness."
+        Supported="The classes are for an Image whose Source is a bitmap. The Source of the Image stays the same: a changed copy is drawn in its place.&#10;The classes work together. As in CSS, the order is always brightness, contrast, grayscale, hue-rotate, invert, saturate, sepia.&#10;transition-* does not animate them.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="brightness-&lt;number&gt;" AxamlStyle="0 is black, 100 the picture as it is, 200 twice as bright" />
+            <docs:UtilityReferenceRow ClassName="contrast-&lt;number&gt;" AxamlStyle="0 is gray, 100 the picture as it is" />
+            <docs:UtilityReferenceRow ClassName="grayscale / grayscale-&lt;0-100&gt;" AxamlStyle="how much of the color is taken out" />
+            <docs:UtilityReferenceRow ClassName="hue-rotate-&lt;deg&gt; / -hue-rotate-&lt;deg&gt;" AxamlStyle="turns every color around the color wheel" />
+            <docs:UtilityReferenceRow ClassName="invert / invert-&lt;0-100&gt;" AxamlStyle="how much of the picture is turned into its negative" />
+            <docs:UtilityReferenceRow ClassName="saturate-&lt;number&gt;" AxamlStyle="0 is without color, 100 the picture as it is" />
+            <docs:UtilityReferenceRow ClassName="sepia / sepia-&lt;0-100&gt;" AxamlStyle="how brown the picture gets" />
+            <docs:UtilityReferenceRow ClassName="brightness-[1.75] / hue-rotate-[0.25turn]" AxamlStyle="custom value" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="filter · filter-none · filter-[...] · grayscale-(&lt;custom-property&gt;) · other controls · vector pictures" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Brightness"
+            Summary="brightness-&lt;number&gt; makes a picture darker or brighter.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="brightness-50">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="brightness-50 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="brightness-100">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="brightness-100 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="brightness-125">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="brightness-125 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="brightness-200">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="brightness-200 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Contrast"
+            Summary="contrast-&lt;number&gt; brings light and dark closer together or further apart.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="contrast-50">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="contrast-50 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="contrast-100">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="contrast-100 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="contrast-125">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="contrast-125 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="contrast-200">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="contrast-200 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Grayscale"
+            Summary="grayscale takes out the color, and a number only a part of it.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="grayscale-0">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="grayscale-0 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="grayscale-25">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="grayscale-25 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="grayscale-50">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="grayscale-50 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="grayscale">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="grayscale size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Hue rotate"
+            Summary="hue-rotate-&lt;number&gt; turns the colors by that many degrees. A minus in front turns them the other way.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="hue-rotate-15">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="hue-rotate-15 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="hue-rotate-90">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="hue-rotate-90 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="hue-rotate-180">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="hue-rotate-180 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="-hue-rotate-60">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="-hue-rotate-60 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Invert"
+            Summary="invert shows the negative of a picture.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="invert-0">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="invert-0 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="invert-25">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="invert-25 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="invert">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="invert size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Saturate"
+            Summary="saturate-&lt;number&gt; makes the colors weaker or stronger.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="saturate-50">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="saturate-50 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="saturate-100">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="saturate-100 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="saturate-150">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="saturate-150 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="saturate-200">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="saturate-200 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Sepia"
+            Summary="sepia makes a picture look like an old photo.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="sepia-0">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="sepia-0 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="sepia-50">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="sepia-50 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="sepia">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="sepia size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using several filters"
+            Summary="Every class changes the picture a bit more.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="contrast-125 grayscale">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="contrast-125 grayscale size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="sepia brightness-110 saturate-150">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="sepia brightness-110 saturate-150 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a number or a percentage, and an angle for hue-rotate.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="brightness-[1.75]">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="brightness-[1.75] size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="grayscale-[60%]">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="grayscale-[60%] size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="hue-rotate-[0.25turn]">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="hue-rotate-[0.25turn] size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on hover"
+            Summary="Hover over or tap the picture to see its colors.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="grayscale hover:grayscale-0">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://Tailwind.Avalonia.Sample/Assets/photo.png"
+                            tw:Tw.Class="grayscale hover:grayscale-0 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

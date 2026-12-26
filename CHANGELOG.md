@@ -22,10 +22,14 @@ All notable changes to this project are documented in this file.
 - `accent-*`: the color of a CheckBox, RadioButton, ToggleSwitch, Slider and ProgressBar in FluentTheme and Fluent2Theme, also when a parent has the class.
 - `auto-cols-*` and `auto-rows-*`: the size of the columns and rows that a `Grid` adds for its children.
 - `backface-hidden` and `backface-visible`: whether an element is shown while a 3D rotation turns its back to the viewer.
+- `bg-blend-*`: how the images and gradients of a background mix with each other and with its color.
 - `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
 - `col-auto`, `col-start-auto`, `row-auto` and `row-start-auto`: the next free cell.
+- `cursor-grab`, `cursor-grabbing`, `cursor-zoom-in`, `cursor-zoom-out`, `cursor-context-menu`, `cursor-cell` and `cursor-vertical-text`.
+- `grayscale`, `brightness-*`, `contrast-*`, `hue-rotate-*`, `invert`, `saturate-*` and `sepia` on an `Image` that shows a bitmap.
 - `grid-flow-row`, `grid-flow-col`, `grid-flow-dense`, `grid-flow-row-dense` and `grid-flow-col-dense`: the order in which the cells of a `Grid` are filled.
 - `indent-*` and `-indent-*`: start the first line of a text further in or out.
+- `mask-subtract` and `mask-exclude`: cut one mask out of another, or hide where they overlap.
 - `order-*` on a child of a `Grid`: when it is placed.
 - `scrollbar-thumb-*` and `scrollbar-track-*`: the colors of scroll bars in FluentTheme and Fluent2Theme.
 - `snap-start`, `snap-center`, `snap-end` and the new `snap-align-none` on a child of the scrolling panel, where they decide for that child. On a ScrollViewer they still count for every child.
@@ -33,6 +37,7 @@ All notable changes to this project are documented in this file.
 - `sticky` in a ScrollViewer, with `top-*`, `right-*`, `bottom-*`, `left-*` and `inset-*`: the element stays in sight while its parent does. `static` undoes it.
 - `tab-*`: the width of a tab.
 - `whitespace-pre-line`: shows several spaces as one and keeps the line breaks. `Text` stays as it is.
+- `zoom-*` on a `LayoutTransformControl`: shows the content larger or smaller, together with the space it takes.
 
 ### Fixed
 

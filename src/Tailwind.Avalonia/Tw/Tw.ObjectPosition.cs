@@ -406,6 +406,8 @@ public partial class Tw
 
         public Size Size => Inner.Size;
 
+        public PositionedImageSource With(IImage inner) => new(inner, _owner, _position);
+
         public void Draw(DrawingContext context, Rect sourceRect, Rect destRect)
         {
             if (TryPlaceCroppedImage(
