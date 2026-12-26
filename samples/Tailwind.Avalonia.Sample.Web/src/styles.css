@@ -61,6 +61,37 @@
     .token-UtilityClass { @apply text-sky-300; }
     .token-about { @apply -mx-0.5 rounded-sm bg-sky-300/15 px-0.5; }
 
+    /* The text area is on top of the colored code and shows only its caret and selection, so both have the same size. */
+    .editor {
+        @apply grid min-h-full w-max min-w-full font-mono text-base/6 wide:text-sm/6;
+
+        > * { @apply [grid-area:1/1] m-0 min-w-0 border-0 py-4 pr-4 pl-12 whitespace-pre; }
+        textarea { @apply resize-none overflow-hidden bg-transparent text-transparent caret-gray-950 outline-none selection:bg-sky-500/25 selection:text-transparent dark:caret-white; }
+        pre { @apply text-gray-950 [counter-reset:line] dark:text-gray-50; }
+
+        .line {
+            @apply relative min-h-lh;
+
+            &::before {
+                @apply absolute right-full mr-4 whitespace-nowrap text-xs/6 text-gray-400 dark:text-gray-500;
+                counter-increment: line;
+                content: counter(line);
+            }
+        }
+
+        .line-error { @apply bg-red-500/10; }
+        .no-effect { @apply underline decoration-red-500 decoration-wavy underline-offset-4; }
+    }
+
+    /* The code of the playground is on a light surface in the light theme. */
+    .editor:not([data-theme="dark"] *) {
+        .token-Punctuation { @apply text-gray-500; }
+        .token-Element { @apply text-pink-700; }
+        .token-Attribute { @apply text-gray-700; }
+        .token-Value, .token-UtilityClass { @apply text-sky-700; }
+        .token-MarkupExtension { @apply text-violet-700; }
+    }
+
     /* The parts of README.md on the first page. */
     .readme {
         p, ol, ul, pre { @apply mt-4; }

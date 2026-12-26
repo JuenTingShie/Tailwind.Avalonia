@@ -1,6 +1,8 @@
 // Shows live Avalonia examples in the .stage elements of a page. Avalonia draws into a few views. A view moves from one
 // example to the next while the reader scrolls, because a browser allows only about 16 WebGL canvases.
 
+import { startDotnet } from './dotnet'
+
 /** The methods of Program.cs in samples/Tailwind.Avalonia.Sample.Browser. */
 interface Avalonia {
     CreateView(view: number, host: HTMLElement): void
@@ -74,7 +76,7 @@ export function openPage(main: HTMLElement) {
         resized.observe(stage)
     }
 
-    if (!started) {
+    if (!started && main.querySelector('.stage')) {
         started = true
         start().catch(error => {
             console.error(error)
@@ -89,37 +91,11 @@ export function setDark(value: boolean) {
 }
 
 async function start() {
-    // The version keeps the browser from taking the file of an earlier deployment out of its cache.
-    const { dotnet } = await import(/* @vite-ignore */ `${import.meta.env.BASE_URL.replace(/\/$/, '')}/_framework/dotnet.js?v=${import.meta.env.DOTNET_VERSION}`)
-    const { getAssemblyExports, getConfig, runMain } = await dotnet.withResourceLoader(download).create()
-    const assembly = getConfig().mainAssemblyName
-    await runMain(assembly)
-    const program = (await getAssemblyExports(assembly)).Tailwind.Avalonia.Sample.Browser.Program as Avalonia
+    const exports = await startDotnet(`_framework/dotnet.js?v=${import.meta.env.DOTNET_VERSION}`, size => showStatus(`Loading the live examples… ${size}`))
+    const program = exports.Tailwind.Avalonia.Sample.Browser.Program as Avalonia
     program.SetTheme(dark)
     avalonia = program
     void showWaiting()
-}
-
-let received = 0
-
-// Loads the large files, to say how far the download is. Returning undefined leaves a file to .NET.
-function download(type: string, _name: string, url: string, integrity: string) {
-    return type === 'assembly' || type === 'dotnetwasm' ? fetch(url, { integrity }).then(countBytes) : undefined
-}
-
-function countBytes(response: Response) {
-    if (!response.ok || !response.body) {
-        return response
-    }
-
-    const counter = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
-        transform(chunk, controller) {
-            received += chunk.byteLength
-            showStatus(`Loading the live examples… ${(received / 1e6).toFixed(1)} MB`)
-            controller.enqueue(chunk)
-        },
-    })
-    return new Response(response.body.pipeThrough(counter), response)
 }
 
 function showStatus(text: string) {

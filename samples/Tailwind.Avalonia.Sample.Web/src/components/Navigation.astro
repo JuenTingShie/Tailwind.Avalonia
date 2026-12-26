@@ -1,5 +1,5 @@
 ---
-import { homeUrl, pages, urlOf } from '../data/pages'
+import { homeUrl, pages, playgroundUrl, urlOf } from '../data/pages'
 import SearchIcon from './SearchIcon.astro'
 
 const sections = [...Map.groupBy(pages, page => page.section)]
@@ -27,6 +27,7 @@ const linkClass =
                 <kbd class="font-sans max-wide:hidden">Ctrl K</kbd>
             </button>
             <a href={homeUrl} class="text-sm/6 text-gray-950 max-wide:hidden dark:text-white">Docs</a>
+            <a href={playgroundUrl} class="text-sm/6 text-gray-950 max-wide:hidden dark:text-white">Playground</a>
             <fieldset id="theme" class="flex rounded-full bg-gray-950/5 p-0.5 dark:bg-white/10">
                 <legend class="sr-only">Theme</legend>
                 {
@@ -55,11 +56,12 @@ const linkClass =
     <div id="backdrop" class="fixed inset-0 z-10 hidden bg-gray-950/50 in-[.menu-open]:max-wide:block"></div>
     <aside
         id="sidebar"
-        class="fixed top-(--header) bottom-0 left-0 z-20 w-72 overflow-y-auto overscroll-contain bg-white p-6 max-wide:not-in-[.menu-open]:invisible dark:bg-gray-950"
+        class="fixed top-(--header) bottom-0 left-0 z-20 w-72 overflow-y-auto overscroll-contain bg-white p-6 max-wide:not-in-[.menu-open]:invisible wide:in-data-fill:invisible dark:bg-gray-950"
     >
         <nav aria-label="Samples" class="space-y-10">
             <ul class="border-l border-gray-950/10 dark:border-white/10">
                 <li><a id="start" href={homeUrl} class={linkClass}>Getting started</a></li>
+                <li><a href={playgroundUrl} class={linkClass}>Playground</a></li>
             </ul>
             {
                 sections.map(([section, items]) => (
