@@ -31,7 +31,7 @@ When you upgrade from preview.4, check Breaking and Changed first: they list wha
 - `bg-blend-*`: how the images and gradients of a background mix with each other and with its color.
 - `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
 - `col-auto`, `col-start-auto`, `row-auto` and `row-start-auto`: the next free cell.
-- `cursor-grab`, `cursor-grabbing`, `cursor-zoom-in`, `cursor-zoom-out`, `cursor-context-menu`, `cursor-cell` and `cursor-vertical-text`.
+- `cursor-grab`, `cursor-grabbing`, `cursor-zoom-in`, `cursor-zoom-out`, `cursor-context-menu`, `cursor-cell` and `cursor-vertical-text`. Avalonia has no standard cursor for these, so Tailwind.Avalonia draws them: they do not match the look of the system and do not follow the cursor theme of the user.
 - `grayscale`, `brightness-*`, `contrast-*`, `hue-rotate-*`, `invert`, `saturate-*` and `sepia` on an `Image` that shows a bitmap.
 - `grid-flow-row`, `grid-flow-col`, `grid-flow-dense`, `grid-flow-row-dense` and `grid-flow-col-dense`: the order in which the cells of a `Grid` are filled.
 - `indent-*` and `-indent-*`: start the first line of a text further in or out.

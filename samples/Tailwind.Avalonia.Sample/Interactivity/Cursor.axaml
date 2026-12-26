@@ -8,7 +8,7 @@
         Section="Interactivity"
         Title="Cursor"
         Intro="Utilities for choosing the mouse pointer shown over an element. They map to Avalonia&#x27;s Cursor property with the standard cursor shapes, or shapes drawn by Tailwind.Avalonia where there is none."
-        Supported="The class works on every control.&#10;Each system draws the shapes in its own way. On Windows, both ends of an axis have the same double arrow.&#10;On a touch screen there is no pointer to see.">
+        Supported="The class works on every control.&#10;Each system draws the standard shapes in its own way. On Windows, both ends of an axis have the same double arrow.&#10;Avalonia has no standard shape for grab, grabbing, zoom-in, zoom-out, context-menu, cell and vertical-text, so Tailwind.Avalonia draws them. They do not match the look of the system and do not follow the cursor theme of the user.&#10;On a touch screen there is no pointer to see.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="cursor-default" AxamlStyle="Cursor: Arrow" />
             <docs:UtilityReferenceRow ClassName="cursor-pointer" AxamlStyle="Cursor: Hand" />
