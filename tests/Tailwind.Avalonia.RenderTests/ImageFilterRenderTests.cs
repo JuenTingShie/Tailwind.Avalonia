@@ -282,6 +282,34 @@ public class ImageFilterRenderTests
         ColorAssert.Near("#00ffff", ColorOf(CreateImage("invert", bitmap)));
     });
 
+    // All pixels were compared each time that something moved on top of the picture.
+    [Fact]
+    public void Picture_That_Can_Change_Costs_Nothing_While_It_Stays_The_Same() => RenderPlatformFixture.Run(() =>
+    {
+        var image = CreateImage("invert", new WriteableBitmap(new PixelSize(4000, 3000), new Vector(96, 96), PixelFormats.Bgra8888, AlphaFormat.Premul));
+        var moving = new Border { Width = 5, Height = 5, Background = Brushes.Red };
+        var window = new Window { Width = 20, Height = 20, Content = new Panel { Children = { image, moving } } };
+        window.Show();
+
+        try
+        {
+            window.CaptureRenderedFrame()?.Dispose();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+
+            for (var i = 0; i < 20; i++)
+            {
+                moving.InvalidateVisual();
+                window.CaptureRenderedFrame()?.Dispose();
+            }
+
+            Assert.True(watch.ElapsedMilliseconds < 150, $"20 frames took {watch.ElapsedMilliseconds} ms.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
     [Fact]
     public void Each_Filter_Of_A_Shared_Bitmap_Is_Kept() => RenderPlatformFixture.Run(() =>
     {
