@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Styling;
+using Avalonia.Threading;
 
 namespace Tailwind.Avalonia;
 
@@ -38,8 +39,8 @@ public partial class Tw
     /// <summary>
     /// The resources that the classes added to a control.
     /// </summary>
-    private static readonly AttachedProperty<ResourceDictionary?> ThemeColorsProperty =
-        AvaloniaProperty.RegisterAttached<Tw, Control, ResourceDictionary?>("ThemeColors");
+    private static readonly AttachedProperty<ThemeColors?> ThemeColorsProperty =
+        AvaloniaProperty.RegisterAttached<Tw, Control, ThemeColors?>("ThemeColors");
 
     /// <summary>
     /// The value of accent-auto, which leaves the color to the theme inside an element that has another one. It has a class
@@ -163,20 +164,61 @@ public partial class Tw
     /// </summary>
     private static void SetThemeColors(Control control, ResourceDictionary? resources)
     {
-        var merged = control.Resources.MergedDictionaries;
+        control.GetValue(ThemeColorsProperty)?.Dispose();
+        control.SetValue(ThemeColorsProperty, resources is null ? null : new ThemeColors(control, resources));
+    }
 
-        if (control.GetValue(ThemeColorsProperty) is { } before)
+    /// <summary>
+    /// Resources in a control, also when the application gives it another dictionary.
+    /// </summary>
+    private sealed class ThemeColors : IDisposable
+    {
+        private readonly Control _control;
+        private readonly ResourceDictionary _colors;
+        private IResourceDictionary? _owner;
+        private bool _isDisposed;
+
+        public ThemeColors(Control control, ResourceDictionary colors)
         {
-            merged.Remove(before);
+            _control = control;
+            _colors = colors;
+            Merge();
+            control.ResourcesChanged += OnResourcesChanged;
         }
 
-        if (resources is not null)
+        public void Dispose()
         {
+            _isDisposed = true;
+            _control.ResourcesChanged -= OnResourcesChanged;
+            _owner?.MergedDictionaries.Remove(_colors);
+            _owner = null;
+        }
+
+        private void OnResourcesChanged(object? sender, ResourcesChangedEventArgs e)
+        {
+            // Avalonia reports that the old dictionary goes before the control has the new one, and nothing after that when
+            // the new one is empty.
+            if (_owner is not null && (_control.Resources != _owner || _owner.Owner != _control))
+            {
+                Dispatcher.UIThread.Post(Merge, DispatcherPriority.Send);
+            }
+        }
+
+        private void Merge()
+        {
+            var resources = _control.Resources;
+
+            if (_isDisposed || resources == _owner)
+            {
+                return;
+            }
+
+            _owner?.MergedDictionaries.Remove(_colors);
+            _owner = resources;
+
             // First, because the last one wins and the application can have merged in some as well.
-            merged.Insert(0, resources);
+            resources.MergedDictionaries.Insert(0, _colors);
         }
-
-        control.SetValue(ThemeColorsProperty, resources);
     }
 
     /// <summary>
