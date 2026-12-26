@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <InvariantTimezone>true</InvariantTimezone>
+    <WasmBuildNative>true</WasmBuildNative>
+    <!-- Keeps the text of exceptions, which is what the reader gets to see. -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <!-- Loading AXAML is not safe with trimming. The assemblies it needs are kept as a whole below. -->
+    <NoWarn>$(NoWarn);IL2026;IL2075</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Browser" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.2" />
+  </ItemGroup>
+
+  <!-- AXAML that is typed can name anything in these, so nothing in them can be left out. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Avalonia.Base" />
+    <TrimmerRootAssembly Include="Avalonia.Controls" />
+    <TrimmerRootAssembly Include="Avalonia.Markup" />
+    <TrimmerRootAssembly Include="Avalonia.Markup.Xaml" />
+    <TrimmerRootAssembly Include="Avalonia.Markup.Xaml.Loader" />
+    <TrimmerRootAssembly Include="Avalonia.Themes.Fluent" />
+    <TrimmerRootAssembly Include="Tailwind.Avalonia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tailwind.Avalonia.Sample\Tailwind.Avalonia.Sample.csproj" />
+  </ItemGroup>
+</Project>

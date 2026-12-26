@@ -1,0 +1,23 @@
+---
+import '@fontsource-variable/inter/wght.css'
+import '../../styles.css'
+
+// The page in the frame of the playground. In a document of its own, classes such as md: follow the width of the preview.
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Preview · Tailwind.Avalonia</title>
+    </head>
+    <body class="bg-white font-sans text-gray-500 dark:bg-[#10141e] dark:text-gray-400">
+        <p id="status" class="absolute p-6 text-sm tabular-nums">Loading the preview…</p>
+        <div id="app" class="h-dvh"></div>
+        <script>
+            import '../../scripts/preview'
+        </script>
+    </body>
+</html>

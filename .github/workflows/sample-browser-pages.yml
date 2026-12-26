@@ -9,6 +9,7 @@ on:
       - 'global.json'
       - 'src/Tailwind.Avalonia/**'
       - 'samples/Tailwind.Avalonia.Sample.Browser/**'
+      - 'samples/Tailwind.Avalonia.Sample.Playground/**'
       - 'samples/Tailwind.Avalonia.Sample.Web/**'
       - 'samples/Tailwind.Avalonia.Sample/**'
       - 'tools/Tailwind.Avalonia.SampleExport/**'

@@ -1,0 +1,104 @@
+import { expect, type Page } from '@playwright/test'
+import { colorAt, showExample, test } from './site'
+
+const code = (page: Page) => page.getByRole('textbox', { name: 'AXAML' })
+const findings = (page: Page) => page.locator('#findings li')
+
+/** The color in the upper left corner of the preview. */
+async function corner(page: Page) {
+    const box = (await page.locator('iframe').boundingBox())!
+    return colorAt(page, box.x + 20, box.y + 20)
+}
+
+test('the preview follows the code, which stays in the browser', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/playground/')
+    const sample = await code(page).inputValue()
+    await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] dark:bg-[#0000ff]" />')
+    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+
+    await page.locator('#theme [value="dark"]').check({ force: true })
+    await expect.poll(() => corner(page)).toEqual([0, 0, 255])
+    await page.reload()
+    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([0, 0, 255])
+
+    await page.getByRole('button', { name: 'Reset' }).click()
+    await expect(code(page)).toHaveValue(sample)
+    await expect.poll(() => corner(page)).toEqual([16, 20, 30])
+    await page.keyboard.press('Control+z')
+    await expect(code(page)).toHaveValue(/#ff0000/)
+})
+
+test('md: follows the width of the preview and not of the window', async ({ page }) => {
+    await page.goto('/playground/')
+    await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] md:bg-[#0000ff]" />')
+    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+})
+
+test('classes without effect and mistakes are marked', async ({ page }) => {
+    await page.goto('/playground/')
+    await code(page).fill('<StackPanel>\n    <Border tw:Tw.Class="h-4 fill-red-500 hover:nonsense" />\n    <Path tw:Tw.Class="fill-red-500" />\n</StackPanel>')
+    await expect(findings(page)).toHaveText(['Line 2: fill-red-500 has no effect', 'Line 2: hover:nonsense has no effect'], { timeout: 60_000 })
+    await expect(page.locator('.no-effect')).toHaveText(['fill-red-500', 'hover:nonsense'])
+
+    // The marks move along while the preview has not answered yet.
+    await code(page).evaluate((element: HTMLTextAreaElement) => {
+        element.setRangeText('\n', 0, 0)
+        element.dispatchEvent(new InputEvent('input'))
+    })
+    expect(await page.locator('.no-effect').allTextContents()).toEqual(['fill-red-500', 'hover:nonsense'])
+
+    await code(page).fill('<Border>\n    <Nothing />\n</Border>')
+    await expect(findings(page)).toHaveText([/^Line 2: Unable to resolve type Nothing/])
+    await expect(page.locator('.line-error')).toHaveText('    <Nothing />')
+    await code(page).fill('<Border>')
+    await expect(findings(page)).toHaveText([/^The 'Border' start tag .* the end of the code\.$/])
+    await code(page).fill('<UserControl xmlns="https://github.com/avaloniaui"\n    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="App.View" />')
+    await expect(findings(page)).toHaveCount(0)
+})
+
+test('long lines scroll sideways inside the editor', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/playground/')
+    await code(page).fill(`<Border tw:Tw.Class="${'p-4 '.repeat(60)}nonsense" />`)
+    await expect(page.locator('.no-effect')).toHaveText('nonsense', { timeout: 60_000 })
+    const sizes = await page.locator('.editor').evaluate(editor => {
+        const [colored, text] = [editor.querySelector('pre')!, editor.querySelector('textarea')!]
+        return {
+            lineHeight: editor.querySelector('.line')!.clientHeight,
+            sameWidth: colored.offsetWidth === text.offsetWidth && text.scrollWidth <= text.clientWidth,
+            page: document.documentElement.scrollWidth,
+        }
+    })
+    expect(sizes).toEqual({ lineHeight: 24, sameWidth: true, page: 390 })
+
+    // The editor follows the caret to the end of the line and back.
+    const scrolled = () => page.locator('.editor').evaluate(editor => editor.parentElement!.scrollLeft)
+    await code(page).press('Home')
+    await expect.poll(scrolled).toBe(0)
+    await code(page).press('End')
+    await expect(page.locator('.no-effect')).toBeInViewport()
+    await page.keyboard.type(' ')
+    expect(await scrolled()).toBeGreaterThan(1000)
+})
+
+test('its download is only for the playground, and the other pages work after it', async ({ page }) => {
+    const apps = new Set<string>()
+    page.on('request', request => {
+        const [app] = /(_playground\/)?_framework\/dotnet\.js/.exec(request.url()) ?? []
+        if (app) {
+            apps.add(app)
+        }
+    })
+    await page.goto('/spacing/padding/')
+    await showExample(page)
+    expect([...apps]).toEqual(['_framework/dotnet.js'])
+
+    await page.locator('header').getByRole('link', { name: 'Playground' }).click()
+    await code(page).fill('<Border tw:Tw.Class="nonsense" />')
+    await expect(findings(page)).toHaveCount(1, { timeout: 60_000 })
+    expect(apps.size).toBe(2)
+
+    await page.goBack()
+    await showExample(page)
+})

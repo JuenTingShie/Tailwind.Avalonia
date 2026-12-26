@@ -1,0 +1,46 @@
+---
+import { pages, playgroundUrl } from '../../data/pages'
+import Layout from '../../layouts/Layout.astro'
+
+const card = pages.find(page => page.address === 'examples/card')!.sections[0]!.blocks[0]!.example!
+const lines = card.snippets[0]!.map(token => token.text).join('').split('\n')
+const code = ['<Border tw:Tw.Class="px-4 py-12">', ...lines.map(line => `    ${line}`), '</Border>'].join('\n')
+---
+
+<Layout title="Playground" description="Try the Tailwind CSS classes of Tailwind.Avalonia in your browser." fill>
+    <main id="playground" class="flex h-full flex-col wide:flex-row">
+        <h1 class="sr-only">Playground</h1>
+        <section aria-label="Code" class="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div class="flex h-11 shrink-0 items-center justify-between border-b border-gray-950/5 px-4 text-sm/6 dark:border-white/10">
+                <label for="code" class="font-medium text-gray-950 dark:text-white">AXAML</label>
+                <button
+                    type="button"
+                    id="reset"
+                    class="cursor-pointer rounded-md px-2 py-1 text-xs/5 text-gray-600 inset-ring inset-ring-gray-950/10 hover:text-gray-950 dark:text-gray-300 dark:inset-ring-white/10 dark:hover:text-white"
+                >
+                    Reset
+                </button>
+            </div>
+            <div class="min-h-0 flex-1 scroll-pl-12 overflow-auto">
+                <div class="editor">
+                    <pre aria-hidden="true"></pre>
+                    <textarea id="code" data-sample={code} spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="findings"></textarea>
+                </div>
+            </div>
+            <ul
+                id="findings"
+                role="status"
+                class="max-h-32 shrink-0 overflow-y-auto border-t border-gray-950/5 px-4 py-2 font-mono text-xs/5 wrap-anywhere text-red-700 empty:hidden dark:border-white/10 dark:text-red-400"
+            >
+            </ul>
+        </section>
+        <iframe
+            src={`${playgroundUrl}preview/`}
+            title="Preview"
+            class="min-h-0 min-w-0 flex-1 border-gray-950/5 max-wide:border-t wide:border-l dark:border-white/10"
+        ></iframe>
+    </main>
+    <script>
+        import '../../scripts/playground'
+    </script>
+</Layout>
