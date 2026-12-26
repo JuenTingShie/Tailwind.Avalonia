@@ -549,6 +549,8 @@ public partial class Tw
                 SyncObjectPosition(element, resolved.ObjectPosition);
             }
 
+            SyncImageFilter(element, resolved.ImageFilter);
+
             UpdateParts(resolved.Values, active, reassert);
             SyncPlaceholderOpacity();
         }

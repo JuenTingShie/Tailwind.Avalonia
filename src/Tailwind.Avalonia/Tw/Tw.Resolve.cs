@@ -22,6 +22,7 @@ public partial class Tw
         AnimationTiming AnimationTiming,
         Outline? Outline,
         TextRenderingMode? FontSmoothing,
+        ImageFilter? ImageFilter,
         ObjectPosition? ObjectPosition,
         Divider? Divider,
         ItemsAlignment? ItemsAlignment,
@@ -105,6 +106,7 @@ public partial class Tw
         ShadowLayers? textShadowState = null;
         ShadowLayers? dropShadowState = null;
         TextRenderingMode? fontSmoothing = null;
+        ImageFilter? imageFilter = null;
         TransitionState? transitionState = null;
         var widthFill = false;
         var heightFill = false;
@@ -507,6 +509,16 @@ public partial class Tw
                 fontSmoothing = renderingMode;
 
                 if (element is not Visual)
+                {
+                    ReportUnsupported(token);
+                }
+
+                continue;
+            }
+
+            if (TryApplyImageFilterToken(token, ref imageFilter))
+            {
+                if (element is not Image)
                 {
                     ReportUnsupported(token);
                 }
@@ -1378,6 +1390,7 @@ public partial class Tw
             TimingFrom(transitionState),
             srOnly == true ? null : outlineState?.Resolve(CurrentColor),
             fontSmoothing,
+            imageFilter,
             objectPosition,
             divideState?.Resolve(),
             itemsAlignment,

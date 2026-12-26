@@ -91,6 +91,7 @@ internal static class SampleCatalog
         Page<Effects.MixBlend>("Effects", "Mix blend mode"),
         Page<Effects.Mask>("Effects", "Mask"),
         Page<Effects.Blur>("Effects", "Blur"),
+        Page<Effects.ImageFilter>("Effects", "Image filters"),
         Page<Effects.BackdropBlur>("Effects", "Backdrop blur"),
         Page<Effects.DropShadow>("Effects", "Drop shadow"),
         Page<Effects.Transitions>("Effects", "Transitions"),
