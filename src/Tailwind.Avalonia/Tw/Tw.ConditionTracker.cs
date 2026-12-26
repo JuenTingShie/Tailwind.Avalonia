@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -56,7 +57,7 @@ public partial class Tw
         private StyledElement? _themeSource;
         private Application? _application;
         private IPlatformSettings? _platform;
-        private TopLevel? _viewport;
+        private ViewportWatcher? _viewport;
 
         /// <summary>
         /// Null until the element is in a window. No breakpoint applies then.
@@ -211,23 +212,24 @@ public partial class Tw
 
             if (ancestor is TopLevel topLevel)
             {
-                _viewport = topLevel;
-                _viewportSize = topLevel.ClientSize;
-                topLevel.PropertyChanged += OnViewportPropertyChanged;
+                _viewport = ViewportWatcher.Of(topLevel);
+                _viewportSize = _viewport.Size;
+                _viewport.Changed += OnViewportChanged;
             }
         }
 
         private void ForgetViewport()
         {
-            _viewport?.PropertyChanged -= OnViewportPropertyChanged;
+            _viewport?.Changed -= OnViewportChanged;
             _viewport = null;
         }
 
-        private void OnViewportPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        private void OnViewportChanged()
         {
-            if (e.Property == TopLevel.ClientSizeProperty)
+            // The change of another element can have taken this one out of the window.
+            if (_viewport is not null)
             {
-                _viewportSize = _viewport!.ClientSize;
+                _viewportSize = _viewport.Size;
                 Refresh();
             }
         }
@@ -317,6 +319,36 @@ public partial class Tw
             ConditionKind.ContainerMaxWidth or ConditionKind.ContainerMinWidth => _containers!.WidthOf(condition.Marker) is not null,
             _ => true,
         };
+    }
+
+    /// <summary>
+    /// Tells every element with a breakpoint in a window about its new size, as one change.
+    /// </summary>
+    private sealed class ViewportWatcher
+    {
+        private static readonly ConditionalWeakTable<TopLevel, ViewportWatcher> Watchers = [];
+
+        private readonly TopLevel _topLevel;
+
+        private ViewportWatcher(TopLevel topLevel)
+        {
+            _topLevel = topLevel;
+            topLevel.PropertyChanged += OnPropertyChanged;
+        }
+
+        public event Action? Changed;
+
+        public Size Size => _topLevel.ClientSize;
+
+        public static ViewportWatcher Of(TopLevel topLevel) => Watchers.GetValue(topLevel, static topLevel => new ViewportWatcher(topLevel));
+
+        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == TopLevel.ClientSizeProperty)
+            {
+                GridPlacer.PlaceAfter(() => Changed?.Invoke());
+            }
+        }
     }
 
     /// <summary>

@@ -379,4 +379,20 @@ public class TwGridAutoPlacementTests
 
         string[] Rows() => [.. grid.RowDefinitions.Select(static row => row.Height.ToString())];
     });
+
+    // Each child looked for the cells of all others at a breakpoint.
+    [Fact]
+    public void Many_Children_Pass_A_Breakpoint_Quickly() => HeadlessPlatformFixture.Run(() =>
+    {
+        var grid = GridWith("grid-cols-4", [.. Enumerable.Range(0, 2000).Select(static _ => Child("md:col-span-2"))]);
+        var window = LayoutWindow.Show(grid, width: 500);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        window.Width = 900;
+        LayoutWindow.Settle(window);
+
+        Assert.True(watch.ElapsedMilliseconds < 1500, $"It took {watch.ElapsedMilliseconds} ms.");
+        Assert.Equal((2, 999), (Grid.GetColumn(grid.Children[^1]), Grid.GetRow(grid.Children[^1])));
+        window.Close();
+    });
 }
