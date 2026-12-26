@@ -2,6 +2,7 @@ using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -197,4 +198,25 @@ public class TwScrollSnapBehaviorTests
             null,
             [id, inertia],
             null)!;
+
+    [Theory]
+    [InlineData("bg-white", 150)]
+    [InlineData("snap-y", 150)]
+    [InlineData("snap-x", 192)]
+    [InlineData("snap-proximity", 192)]
+    public void Only_A_Snap_Class_Moves_The_Offset(string classes, double expected)
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var (window, viewer) = Build("");
+            viewer.HorizontalSnapPointsType = SnapPointsType.Mandatory;
+            Tw.SetClass(viewer, classes);
+            viewer.Offset = new Vector(150, 0);
+
+            Tw.SnapScrollViewer(viewer);
+
+            Assert.Equal(expected, viewer.Offset.X, 1);
+            window.Close();
+        });
+    }
 }
