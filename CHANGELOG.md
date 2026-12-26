@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
 - A `ScrollViewer` with `snap-y snap-start` snaps when it has a `sticky` child. The child was a stop at every offset; now it is one only where it would be without `sticky`.
 - `line-clamp-1` with `indent-*` or `tab-*` shows as much of the line as fits. A `TextBlock` without a width was too narrow by the size of the indent or tab, and cut the line off after a few letters.
 - Several `Image` elements that show one bitmap with different color filters no longer filter it again each time one of them is drawn.
+- The children of a `Grid` with `grid-cols-*` or `grid-rows-*` move when the app adds, removes or replaces columns or rows while it runs. They stayed where they were until something else changed.
 
 ## 12.0.0-preview.5 — 2026-12-26
 

@@ -323,4 +323,60 @@ public class TwGridAutoPlacementTests
         Assert.Equal("0,0 0,1 0,2", CellsOf(grid));
         window.Close();
     });
+
+    [Fact]
+    public void Follows_Tracks_That_The_Application_Adds() => HeadlessPlatformFixture.Run(() =>
+    {
+        var grid = GridWith("grid-cols-2", Child(), Child(), Child(), Child());
+        var window = LayoutWindow.Show(grid);
+        Assert.Equal("0,0 1,0 0,1 1,1", CellsOf(grid));
+
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        LayoutWindow.Settle(window);
+        Assert.Equal("0,0 1,0 2,0 0,1", CellsOf(grid));
+
+        grid.ColumnDefinitions.RemoveAt(2);
+        LayoutWindow.Settle(window);
+        Assert.Equal("0,0 1,0 0,1 1,1", CellsOf(grid));
+
+        Tw.SetClass(grid, "grid-rows-2 grid-flow-col");
+        LayoutWindow.Settle(window);
+        grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        LayoutWindow.Settle(window);
+        Assert.Equal("0,0 0,1 0,2 1,0", CellsOf(grid));
+        window.Close();
+    });
+
+    // The rows for the children are always after the ones of the application.
+    [Fact]
+    public void Added_Rows_Stay_Last_When_The_Application_Changes_Its_Own() => HeadlessPlatformFixture.Run(() =>
+    {
+        var grid = GridWith("grid-cols-2", Child(), Child(), Child(), Child(), Child());
+        var window = LayoutWindow.Show(grid);
+        Assert.Equal(["Auto", "Auto", "Auto"], Rows());
+
+        grid.RowDefinitions.Add(new RowDefinition(new GridLength(30)));
+        LayoutWindow.Settle(window);
+        Assert.Equal(["30", "Auto", "Auto"], Rows());
+
+        grid.RowDefinitions.Clear();
+        LayoutWindow.Settle(window);
+        Assert.Equal(["Auto", "Auto", "Auto"], Rows());
+
+        grid.RowDefinitions = new RowDefinitions("10,20,30");
+        LayoutWindow.Settle(window);
+        Assert.Equal(["10", "20", "30"], Rows());
+
+        grid.ColumnDefinitions = new ColumnDefinitions("*,*,*");
+        LayoutWindow.Settle(window);
+        Assert.Equal("0,0 1,0 2,0 0,1 1,1", CellsOf(grid));
+        Assert.Equal(["10", "20", "30"], Rows());
+
+        grid.ColumnDefinitions.RemoveAt(0);
+        LayoutWindow.Settle(window);
+        Assert.Equal("0,0 1,0 0,1 1,1 0,2", CellsOf(grid));
+        window.Close();
+
+        string[] Rows() => [.. grid.RowDefinitions.Select(static row => row.Height.ToString())];
+    });
 }

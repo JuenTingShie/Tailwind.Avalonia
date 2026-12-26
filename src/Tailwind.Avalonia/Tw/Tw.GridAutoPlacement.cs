@@ -138,6 +138,8 @@ public partial class Tw
         private RowDefinition[] _addedRows = [];
         private GridTrackList _addedColumnSizes = new([]);
         private GridTrackList _addedRowSizes = new([]);
+        private ColumnDefinitions? _columns;
+        private RowDefinitions? _rows;
         private bool _isPlacing;
 
         public GridPlacer(Grid grid)
@@ -145,6 +147,8 @@ public partial class Tw
             _grid = grid;
             grid.Children.CollectionChanged += OnChildrenChanged;
             grid.Initialized += OnInitialized;
+            grid.LayoutUpdated += OnLayoutUpdated;
+            WatchTracks(grid.ColumnDefinitions, grid.RowDefinitions);
         }
 
         public int CountAdded(bool isColumn) => isColumn ? _addedColumns.Length : _addedRows.Length;
@@ -163,17 +167,21 @@ public partial class Tw
         /// </summary>
         public void RemoveAddedTracks()
         {
+            // Nothing is placed until the next settings.
+            _settings = null;
             _grid.ColumnDefinitions.RemoveAll(_addedColumns);
             _grid.RowDefinitions.RemoveAll(_addedRows);
             (_addedColumns, _addedRows) = ([], []);
             (_addedColumnSizes, _addedRowSizes) = (new([]), new([]));
-            _settings = null;
         }
 
         public void Dispose()
         {
+            _settings = null;
             _grid.Children.CollectionChanged -= OnChildrenChanged;
             _grid.Initialized -= OnInitialized;
+            _grid.LayoutUpdated -= OnLayoutUpdated;
+            WatchTracks(null, null);
 
             foreach (var child in _children.ToArray())
             {
@@ -190,6 +198,27 @@ public partial class Tw
         private void OnInitialized(object? sender, EventArgs e) => Place();
 
         private void OnChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e) => Place();
+
+        // A Grid does not tell when the application gives it another collection.
+        private void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            if (_columns != _grid.ColumnDefinitions || _rows != _grid.RowDefinitions)
+            {
+                WatchTracks(_grid.ColumnDefinitions, _grid.RowDefinitions);
+                Place();
+            }
+        }
+
+        private void WatchTracks(ColumnDefinitions? columns, RowDefinitions? rows)
+        {
+            _columns?.CollectionChanged -= OnTracksChanged;
+            _rows?.CollectionChanged -= OnTracksChanged;
+            (_columns, _rows) = (columns, rows);
+            columns?.CollectionChanged += OnTracksChanged;
+            rows?.CollectionChanged += OnTracksChanged;
+        }
+
+        private void OnTracksChanged(object? sender, NotifyCollectionChangedEventArgs e) => Place();
 
         private void OnChildPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
@@ -246,6 +275,14 @@ public partial class Tw
 
         private void Place(GridAutoPlacement settings)
         {
+            // The application can have added a track after the added ones, or taken those out.
+            if (!_grid.ColumnDefinitions.TakeLast(_addedColumns.Length).SequenceEqual(_addedColumns) ||
+                !_grid.RowDefinitions.TakeLast(_addedRows.Length).SequenceEqual(_addedRows))
+            {
+                RemoveAddedTracks();
+                _settings = settings;
+            }
+
             var columns = CountOwnTracks(_grid, isColumn: true);
             var rows = CountOwnTracks(_grid, isColumn: false);
             var isColumnFlow = settings.Flow.IsColumn;
