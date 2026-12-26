@@ -186,6 +186,11 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return $"Background=images and color mixed with {name["bg-blend-".Length..]}";
         }
 
+        if (name is "cursor-grab" or "cursor-grabbing" or "cursor-zoom-in" or "cursor-zoom-out" or "cursor-context-menu" or "cursor-cell" or "cursor-vertical-text")
+        {
+            return "Cursor=drawn by Tailwind.Avalonia";
+        }
+
         return (utility, value) switch
         {
             ("bg-clip", "content") => "Background=only behind the content, not under the border and padding",

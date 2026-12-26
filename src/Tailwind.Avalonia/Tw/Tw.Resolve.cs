@@ -666,6 +666,10 @@ public partial class Tw
                     {
                         values[assignment.PropertyName] = surroundings.ApplicationTheme();
                     }
+                    else if (assignment.Value is DrawnCursor cursor)
+                    {
+                        values[assignment.PropertyName] = cursor.ToValue(element);
+                    }
                     else if (assignment.Value is RelativeLength relative)
                     {
                         values[assignment.PropertyName] = Measure(assignment.PropertyName, relative);
@@ -1397,7 +1401,8 @@ public partial class Tw
             itemsAlignment,
             position == "absolute" || srOnly == true,
             position == "sticky" && ((Visual)element).GetVisualParent() is not (Canvas or ScrollContentPresenter),
-            values.ContainsKey(BoxShadowName) || backgroundState is { IsBlended: true } || mask.IsBlended,
+            values.ContainsKey(BoxShadowName) || backgroundState is { IsBlended: true } || mask.IsBlended ||
+                values.GetValueOrDefault(CursorName) is DeferredValue,
             relativeSizes,
             classColors,
             surroundings.Sources);
