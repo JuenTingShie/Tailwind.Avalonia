@@ -289,6 +289,45 @@ public class MaskRenderTests
         AssertAlpha(0, frame, 90, 80);
     });
 
+    // The dot is in front of the left half. The numbers are the alpha inside the dot, left of the middle and right of it.
+    [Theory]
+    [InlineData("mask-subtract", 0, 1, 0)]
+    [InlineData("mask-exclude", 0, 1, 1)]
+    [InlineData("mask-intersect", 1, 0, 0)]
+    [InlineData("mask-add", 1, 1, 1)]
+    public void Images_In_Brackets_Combine(string classes, double both, double dotOnly, double halfOnly) => RenderPlatformFixture.Run(() =>
+    {
+        const string Images =
+            "mask-[radial-gradient(circle_at_100px_50px,black_20px,transparent_20px),linear-gradient(90deg,black_50%,transparent_50%)] ";
+
+        foreach (var scaling in new[] { 1, 3 })
+        {
+            var box = new Border { Background = Brushes.Red };
+            Tw.SetClass(box, Images + classes);
+            var frame = RenderPlatformFixture.Render(box, Width, Height, scaling);
+
+            AssertAlpha(both, frame, 90 * scaling, 50 * scaling);
+            AssertAlpha(dotOnly, frame, 110 * scaling, 50 * scaling);
+            AssertAlpha(halfOnly, frame, 20 * scaling, 50 * scaling);
+            AssertAlpha(0, frame, 180 * scaling, 50 * scaling);
+        }
+    });
+
+    [Fact]
+    public void Gradients_Without_A_Class_Count_As_Opaque() => RenderPlatformFixture.Run(() =>
+    {
+        // Left, right, bottom and top edge, then radial and conic, with the first in front. Alone, every one is taken away
+        // from the opaque one behind it, and the two edges are the fourth and third from the back.
+        var right = RenderMask("mask-subtract mask-r-from-50% mask-r-to-50%");
+        AssertAlpha(0, right, 50, 50);
+        AssertAlpha(1, right, 150, 50);
+
+        var dot = RenderMask("mask-subtract mask-linear-90 mask-linear-from-50% mask-linear-to-50% mask-circle mask-radial-[20px] mask-radial-from-100%");
+        AssertAlpha(1, dot, 50, 50);
+        AssertAlpha(1, dot, 95, 50);
+        AssertAlpha(0, dot, 105, 50);
+    });
+
     [Fact]
     public void Image_Repeats_With_Space_Or_Rounded() => RenderPlatformFixture.Run(() =>
     {

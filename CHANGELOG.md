@@ -28,6 +28,7 @@ All notable changes to this project are documented in this file.
 - `grayscale`, `brightness-*`, `contrast-*`, `hue-rotate-*`, `invert`, `saturate-*` and `sepia` on an `Image` that shows a bitmap.
 - `grid-flow-row`, `grid-flow-col`, `grid-flow-dense`, `grid-flow-row-dense` and `grid-flow-col-dense`: the order in which the cells of a `Grid` are filled.
 - `indent-*` and `-indent-*`: start the first line of a text further in or out.
+- `mask-subtract` and `mask-exclude`: cut one mask out of another, or hide where they overlap.
 - `order-*` on a child of a `Grid`: when it is placed.
 - `scrollbar-thumb-*` and `scrollbar-track-*`: the colors of scroll bars in FluentTheme and Fluent2Theme.
 - `snap-start`, `snap-center`, `snap-end` and the new `snap-align-none` on a child of the scrolling panel, where they decide for that child. On a ScrollViewer they still count for every child.
