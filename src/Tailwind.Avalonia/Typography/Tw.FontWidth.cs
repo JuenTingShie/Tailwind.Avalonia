@@ -35,7 +35,8 @@ public partial class Tw
     /// <summary>
     /// The nine widths that Avalonia and font files have names for, from narrow to wide, in percent as CSS defines them.
     /// </summary>
-    private static readonly (double Percent, FontStretch Stretch)[] NamedFontWidths =
+    // A property, because KeywordUtilities needs it, and the order in which fields of different files are set is not defined.
+    private static (double Percent, FontStretch Stretch)[] NamedFontWidths =>
     [
         (50, FontStretch.UltraCondensed),
         (62.5, FontStretch.ExtraCondensed),
