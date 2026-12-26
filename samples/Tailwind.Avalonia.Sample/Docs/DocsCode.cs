@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -27,6 +28,8 @@ public static partial class DocsCode
     {
         SourceProperty.Changed.AddClassHandler<Image>(static (image, _) =>
             image.Source = GetSource(image) is { } address ? new Bitmap(AssetLoader.Open(new Uri(address))) : null);
+        DataProperty.Changed.AddClassHandler<Path>(static (path, _) =>
+            path.Data = GetData(path) is { } data ? Geometry.Parse(data) : null);
     }
 
     /// <summary>
@@ -35,6 +38,13 @@ public static partial class DocsCode
     /// </summary>
     [GeneratedAttachedProperty]
     public static partial string? GetSource(Image image);
+
+    /// <summary>
+    /// The shape of a <see cref="Path"/>. Use it instead of Data, which does not keep the text that the code has to show.
+    /// It is printed last, like <see cref="SourceProperty"/>.
+    /// </summary>
+    [GeneratedAttachedProperty]
+    public static partial string? GetData(Path path);
 
     /// <summary>
     /// Also prints the direct children that carry tw:Tw.Class, so that they do not each need a mark.
@@ -109,6 +119,11 @@ public static partial class DocsCode
             Append("Source", source);
         }
 
+        if (element is Path path && GetData(path) is { } data)
+        {
+            Append("Data", data);
+        }
+
         var showChildren = GetShowChildren(element);
         var children = element is ILogical logical
             ? logical.LogicalChildren.OfType<AvaloniaObject>()
@@ -166,6 +181,8 @@ public static partial class DocsCode
         CornerRadius { IsUniform: true } radius => Format(radius.TopLeft),
         ISolidColorBrush brush => brush.Color.ToString(),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? string.Empty,
+        _ => value.ToString() is { } text && text != value.GetType().ToString()
+            ? text
+            : throw new ArgumentException($"{value.GetType()} has no text for the code."),
     };
 }
