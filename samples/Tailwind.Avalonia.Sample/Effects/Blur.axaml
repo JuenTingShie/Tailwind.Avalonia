@@ -8,7 +8,7 @@
         Section="Effects"
         Title="Blur"
         Intro="Utilities for blurring an element. They map to Avalonia&#x27;s BlurEffect on Visual.Effect."
-        Supported="The class blurs the element and everything inside, as strongly as in CSS. To blur what is behind it, use backdrop-blur-*.&#10;An element has one effect, so the last of blur-*, drop-shadow-* and text-shadow-* wins.&#10;Other CSS filters, such as grayscale and brightness, do not exist in Avalonia.">
+        Supported="The class blurs the element and everything inside, as strongly as in CSS. To blur what is behind it, use backdrop-blur-*.&#10;An element has one effect, so the last of blur-*, drop-shadow-* and text-shadow-* wins.&#10;grayscale, brightness-* and the other filters are for an Image. They work together with blur-*.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="blur-sm" AxamlStyle="BlurEffect, as strong as blur(8px)" />
             <docs:UtilityReferenceRow ClassName="blur-xs" AxamlStyle="blur(4px)" />
@@ -21,7 +21,7 @@
             <docs:UtilityReferenceRow ClassName="blur-[&lt;px&gt;]" AxamlStyle="arbitrary radius" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="grayscale · brightness · contrast · sepia · hue-rotate · invert · saturate · blur-(&lt;custom-property&gt;)" />
+            <docs:DocsGap Text="blur-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

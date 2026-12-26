@@ -24,6 +24,7 @@ All notable changes to this project are documented in this file.
 - `backface-hidden` and `backface-visible`: whether an element is shown while a 3D rotation turns its back to the viewer.
 - `break-all`, `break-keep` and `break-normal`: break a line after every letter, or only at spaces in Chinese, Japanese and Korean.
 - `col-auto`, `col-start-auto`, `row-auto` and `row-start-auto`: the next free cell.
+- `grayscale`, `brightness-*`, `contrast-*`, `hue-rotate-*`, `invert`, `saturate-*` and `sepia` on an `Image` that shows a bitmap.
 - `grid-flow-row`, `grid-flow-col`, `grid-flow-dense`, `grid-flow-row-dense` and `grid-flow-col-dense`: the order in which the cells of a `Grid` are filled.
 - `indent-*` and `-indent-*`: start the first line of a text further in or out.
 - `order-*` on a child of a `Grid`: when it is placed.
