@@ -61,12 +61,13 @@
     .token-UtilityClass { @apply text-sky-300; }
     .token-about { @apply -mx-0.5 rounded-sm bg-sky-300/15 px-0.5; }
 
-    /* The text area is on top of the colored code and shows only its caret and selection, so both have the same size. */
+    /* The text area is on top of the colored code and shows only its caret and selection, so both have the same size. It is
+       relative because the lines are, and would take its clicks and taps otherwise. */
     .editor {
         @apply grid min-h-full w-max min-w-full font-mono text-base/6 wide:text-sm/6;
 
         > * { @apply [grid-area:1/1] m-0 min-w-0 border-0 py-4 pr-4 pl-12 whitespace-pre; }
-        textarea { @apply resize-none overflow-hidden bg-transparent text-transparent caret-gray-950 outline-none selection:bg-sky-500/25 selection:text-transparent dark:caret-white; }
+        textarea { @apply relative resize-none overflow-hidden bg-transparent text-transparent caret-gray-950 outline-none selection:bg-sky-500/25 selection:text-transparent dark:caret-white; }
         pre { @apply text-gray-950 [counter-reset:line] dark:text-gray-50; }
 
         .line {
