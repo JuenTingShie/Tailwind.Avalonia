@@ -572,6 +572,7 @@ public partial class Tw
             }
 
             SyncImageFilter(element, resolved.ImageFilter);
+            _values.ClearHidden();
 
             UpdateParts(resolved.Values, active, reassert);
             SyncPlaceholderOpacity();
