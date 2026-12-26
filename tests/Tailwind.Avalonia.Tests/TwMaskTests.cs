@@ -16,6 +16,12 @@ public class TwMaskTests
         return border;
     }
 
+    /// <summary>
+    /// The gradient that a mask of only one gradient draws on the box of the element.
+    /// </summary>
+    private static IBrush? GradientOf(Border border) =>
+        Assert.IsType<GeometryDrawing>(Assert.IsType<DrawingBrush>(border.OpacityMask).Drawing).Brush;
+
     private static void AssertStops(IBrush? mask, params (Color Color, double Offset)[] expected)
     {
         var stops = Assert.IsAssignableFrom<GradientBrush>(mask).GradientStops;
@@ -34,7 +40,7 @@ public class TwMaskTests
     [InlineData("mask-linear-[0.25turn]", 0, 0.5, 1, 0.5)]
     public void Linear_Mask_Has_The_Direction_Of_The_Class(string classes, double x1, double y1, double x2, double y2)
     {
-        var brush = Assert.IsType<LinearGradientBrush>(WithClass(classes).OpacityMask);
+        var brush = Assert.IsType<LinearGradientBrush>(GradientOf(WithClass(classes)));
 
         Assert.Equal(x1, brush.StartPoint.Point.X, Precision);
         Assert.Equal(y1, brush.StartPoint.Point.Y, Precision);
@@ -51,12 +57,12 @@ public class TwMaskTests
     [InlineData("mask-radial-from-60% mask-radial-to-80%", 0.6, 0.8)]
     [InlineData("mask-conic-from-75% mask-conic-to-75%", 0.75, 0.75)]
     public void Stops_Run_From_Black_To_Transparent(string classes, double from, double to) =>
-        AssertStops(WithClass(classes).OpacityMask, (AvaloniaColors.Black, from), (Color.FromArgb(0, 0, 0, 0), to));
+        AssertStops(GradientOf(WithClass(classes)), (AvaloniaColors.Black, from), (Color.FromArgb(0, 0, 0, 0), to));
 
     [Fact]
     public void Stop_Colors_Can_Be_Set() =>
         AssertStops(
-            WithClass("mask-b-from-transparent mask-b-to-black/50").OpacityMask,
+            GradientOf(WithClass("mask-b-from-transparent mask-b-to-black/50")),
             (Color.FromArgb(0, 0, 0, 0), 0),
             (Color.FromArgb(128, 0, 0, 0), 1));
 
@@ -65,7 +71,7 @@ public class TwMaskTests
     [InlineData("mask-conic-90 mask-conic-from-0%")]
     [InlineData("mask-conic-[0.25turn]")]
     public void Conic_Mask_Starts_At_The_Angle(string classes) =>
-        Assert.Equal(90, Assert.IsType<ConicGradientBrush>(WithClass(classes).OpacityMask).Angle, Precision);
+        Assert.Equal(90, Assert.IsType<ConicGradientBrush>(GradientOf(WithClass(classes))).Angle, Precision);
 
     [Theory]
     [InlineData("mask-radial-at-center", 0.5, 0.5)]
@@ -80,7 +86,7 @@ public class TwMaskTests
     [InlineData("mask-radial-at-[30%_70%]", 0.3, 0.7)]
     public void Radial_Mask_Has_The_Center_Of_The_Class(string position, double x, double y)
     {
-        var brush = Assert.IsType<RadialGradientBrush>(WithClass(position + " mask-radial-from-50%").OpacityMask);
+        var brush = Assert.IsType<RadialGradientBrush>(GradientOf(WithClass(position + " mask-radial-from-50%")));
 
         Assert.Equal(new RelativePoint(x, y, RelativeUnit.Relative), brush.Center);
         Assert.Equal(brush.Center, brush.GradientOrigin);
@@ -117,13 +123,13 @@ public class TwMaskTests
     [InlineData("mask-b-from-50% mask-radial-from-80%")]
     [InlineData("mask-linear-45 mask-conic-90")]
     public void Several_Gradients_Become_One_Drawing(string classes) =>
-        Assert.IsType<DrawingBrush>(WithClass(classes).OpacityMask);
+        Assert.IsType<DrawingGroup>(Assert.IsType<DrawingBrush>(WithClass(classes).OpacityMask).Drawing);
 
     [Fact]
     public void An_Angle_Replaces_The_Edges_And_The_Other_Way_Around()
     {
-        Assert.IsType<LinearGradientBrush>(WithClass("mask-x-from-50% mask-linear-90").OpacityMask);
-        Assert.IsType<DrawingBrush>(WithClass("mask-linear-90 mask-x-from-50%").OpacityMask);
+        Assert.IsType<LinearGradientBrush>(GradientOf(WithClass("mask-x-from-50% mask-linear-90")));
+        Assert.IsType<DrawingGroup>(Assert.IsType<DrawingBrush>(WithClass("mask-linear-90 mask-x-from-50%").OpacityMask).Drawing);
     }
 
     [Fact]
@@ -132,10 +138,10 @@ public class TwMaskTests
         var border = WithClass("mask-b-from-50% hover:mask-b-from-20%");
 
         ((IPseudoClasses)border.Classes).Set(":pointerover", true);
-        AssertStops(border.OpacityMask, (AvaloniaColors.Black, 0.2), (Color.FromArgb(0, 0, 0, 0), 1));
+        AssertStops(GradientOf(border), (AvaloniaColors.Black, 0.2), (Color.FromArgb(0, 0, 0, 0), 1));
 
         ((IPseudoClasses)border.Classes).Set(":pointerover", false);
-        AssertStops(border.OpacityMask, (AvaloniaColors.Black, 0.5), (Color.FromArgb(0, 0, 0, 0), 1));
+        AssertStops(GradientOf(border), (AvaloniaColors.Black, 0.5), (Color.FromArgb(0, 0, 0, 0), 1));
 
         Tw.SetClass(border, "mask-b-from-50% hover:mask-none");
         ((IPseudoClasses)border.Classes).Set(":pointerover", true);

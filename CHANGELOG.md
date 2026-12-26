@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- An element with a `mask-*` class no longer shows its shadow, or content that sticks out of it, as in CSS. To keep a shadow, put it on an element around the masked one.
+
 ### Fixed
 
 - Taking out or changing a class such as `col-span-full`, `row-span-full`, `col-span-5` or `row-start-2` while the app runs moves the children of a `Grid` to the same cells as if the class had never been there, also at a breakpoint as in `col-span-full md:col-span-1`. The cells could stay as they were before the change.
@@ -18,6 +22,7 @@ All notable changes to this project are documented in this file.
 - `accent-*`, `scrollbar-thumb-*` and `scrollbar-track-*` keep their colors when the app gives the control another `Resources` dictionary.
 - `animate-spin`, `animate-ping` and `animate-bounce` start when a class such as `rotate-45` is taken out of the element. They stood still.
 - A mask with `mask-clip-content` or `mask-origin-content` appears when an element gets room for its content, such as after the class is taken out and put back before the first layout. The element stayed without a mask.
+- A `mask-*` class stays on the box of an element that also has a shadow or content that sticks out of it. The mask was moved and stretched, with `shadow-lg` by 22 px to the left.
 
 ## 12.0.0-preview.5 — 2026-12-26
 

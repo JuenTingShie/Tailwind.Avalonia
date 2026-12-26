@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Layout;
@@ -476,5 +477,51 @@ public class MaskRenderTests
 
         Assert.False(IsVisible(frame, 5, 50));
         Assert.True(IsVisible(frame, 180, 50));
+    });
+
+    // Avalonia lays a mask over everything that the element draws. In CSS it is on the box of the element, and hides the rest.
+    [Theory]
+    [InlineData("mask-l-from-50%")]
+    [InlineData("mask-b-from-50%")]
+    [InlineData("mask-radial-from-50%")]
+    [InlineData("mask-conic-90 mask-conic-from-25%")]
+    [InlineData("mask-l-from-50% mask-b-from-50%")]
+    [InlineData("p-4 mask-l-from-50% mask-clip-content")]
+    [InlineData("mask-subtract mask-l-from-50% mask-linear-90 mask-radial-from-50%")]
+    [InlineData(Image + "mask-no-repeat")]
+    public void Shadow_And_Overflow_Do_Not_Move_The_Mask(string classes) => RenderPlatformFixture.Run(() =>
+    {
+        foreach (var scaling in new[] { 1, 1.5, 3 })
+        {
+            foreach (var direction in new[] { FlowDirection.LeftToRight, FlowDirection.RightToLeft })
+            {
+                var plain = Render(classes, isOverflowing: false);
+
+                foreach (var other in new[] { Render(classes + " shadow-lg", isOverflowing: false), Render(classes + " shadow-lg", isOverflowing: true) })
+                {
+                    for (var y = 0; y < (int)(Height * scaling); y += 3)
+                    {
+                        for (var x = 0; x < (int)(Width * scaling); x += 3)
+                        {
+                            var (expected, actual) = (plain[x, y].G, other[x, y].G);
+                            Assert.True(Math.Abs(expected - actual) <= Tolerance, $"{direction} at {scaling}: {actual} instead of {expected} at {x}, {y}.");
+                        }
+                    }
+                }
+
+                RenderedFrame Render(string all, bool isOverflowing)
+                {
+                    var box = new Border { Background = Brushes.Red, Width = 120, Height = 60 };
+
+                    if (isOverflowing)
+                    {
+                        box.Child = new Border { Background = Brushes.Red, Margin = new Thickness(-30, 10, 40, 10) };
+                    }
+
+                    Tw.SetClass(box, all);
+                    return RenderPlatformFixture.Render(new Panel { Children = { box }, FlowDirection = direction }, Width, Height, scaling);
+                }
+            }
+        }
     });
 }
