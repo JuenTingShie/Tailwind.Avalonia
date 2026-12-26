@@ -28,9 +28,12 @@ public partial class Tw
     private const double SnapProximity = 1.0 / 3;
 
     /// <summary>
-    /// Whether an axis snaps, also when snap-proximity keeps Avalonia from doing it.
+    /// Whether a class makes an axis snap, also when snap-proximity keeps Avalonia from doing it. Snap points that the
+    /// application set itself are left to Avalonia, unless snap-proximity turns them off there.
     /// </summary>
     private static bool Snaps(ScrollViewer viewer, StyledProperty<SnapPointsType> axis) =>
+        (viewer.GetValue(SnapsWhenCloseProperty) ||
+            viewer.GetValue(ElementStateProperty)?.HasApplied($"ScrollViewer.{axis.Name}") == true) &&
         viewer.GetBaseValue(axis).GetValueOrDefault() != SnapPointsType.None;
 
     private static void SyncScrollSnap(AvaloniaObject element)
