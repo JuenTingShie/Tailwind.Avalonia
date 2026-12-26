@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Tailwind.Avalonia.Sample.Docs;
+using Path = Avalonia.Controls.Shapes.Path;
 
 namespace Tailwind.Avalonia.Sample.Tests;
 
@@ -118,6 +120,31 @@ public class DocsCodeTests
 
             Assert.Equal(new Size(200, 100), image.Source?.Size);
             Assert.Equal("<Image Source=\"avares://Tailwind.Avalonia.Sample/Assets/shapes.png\" />", DocsCode.Build(image));
+        });
+    }
+
+    [Fact]
+    public void Data_Sets_The_Shape_And_Prints_Its_Text()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var path = new Path();
+            DocsCode.SetData(path, "M0,0 L8,0 L8,4 Z");
+
+            Assert.Equal(new Size(8, 4), path.Data?.Bounds.Size);
+            Assert.Equal("<Path Data=\"M0,0 L8,0 L8,4 Z\" />", DocsCode.Build(path));
+        });
+    }
+
+    [Fact]
+    public void Build_Rejects_A_Value_That_Has_No_Text()
+    {
+        SampleHeadless.Run(() =>
+        {
+            var path = new Path { Data = Geometry.Parse("M0,0 L8,0 L8,4 Z") };
+            DocsCode.SetAttributes(path, "Data");
+
+            Assert.Throws<ArgumentException>(() => DocsCode.Build(path));
         });
     }
 

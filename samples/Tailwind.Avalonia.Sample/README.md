@@ -48,7 +48,7 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
 - **Nested code.** A marked element inside another marked one is printed inside it, with the panels between them.
   Mark the parent and the children when the classes need both, such as `flex-1` in a `FlexPanel` or `divide-y`.
 - **Pictures.** Give a marked `Image` its picture with `docs:DocsCode.Source="avares://..."` instead of `Source`, so
-  that the code can show the address.
+  that the code can show the address. `docs:DocsCode.Data` does the same for the shape of a `Path`.
 - **Supported** holds a few short points for people who use the classes, one per line (`&#10;`). Leave out what the table
   says already, and how the library works inside.
 - **Gaps** list Tailwind forms the parser rejects, separated by ` · `; short prose goes in parentheses.

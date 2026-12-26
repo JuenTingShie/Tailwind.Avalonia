@@ -107,10 +107,10 @@
                     tw:Tw.Class="mt-4 size-10 animate-bounce rounded-full border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
                     <Path
                         docs:DocsCode.Show="True"
-                        docs:DocsCode.Attributes="Data,StrokeLineCap,StrokeJoin"
+                        docs:DocsCode.Attributes="StrokeLineCap,StrokeJoin"
                         StrokeLineCap="Round"
                         StrokeJoin="Round"
-                        Data="M6,0 L6,14 M0,8 L6,14 L12,8"
+                        docs:DocsCode.Data="M6,0 L6,14 M0,8 L6,14 L12,8"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         tw:Tw.Class="stroke-violet-500 stroke-2" />
