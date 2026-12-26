@@ -55,6 +55,11 @@ public partial class Tw
         private readonly Dictionary<object, object?> _created = [];
         private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
+        /// <summary>
+        /// The columns and rows of each class, so that sizes the user changed are still there when a breakpoint returns.
+        /// </summary>
+        private readonly Dictionary<(string PropertyName, GridTrackList Tracks), GridDefinitions> _definitions = [];
+
         private readonly record struct AppliedValue(object Raw, object? Value, bool IsTrigger, IDisposable? Handle);
 
         public IReadOnlyCollection<string> Names => _applied.Keys;
@@ -70,6 +75,14 @@ public partial class Tw
         {
             _created.Clear();
             _reported.Clear();
+
+            foreach (var (key, definitions) in _definitions.ToArray())
+            {
+                if ((ValueOf(key.PropertyName) as ReplacedDefinitions)?.Shown != definitions)
+                {
+                    _definitions.Remove(key);
+                }
+            }
         }
 
         /// <summary>
@@ -116,7 +129,7 @@ public partial class Tw
 
             if (IsGridLayout(propertyName))
             {
-                return SetGridLayout(propertyName, raw, isSame, hasCurrent ? current.Value : null);
+                return SetGridLayout(propertyName, raw, isSame, current.Value as ReplacedDefinitions);
             }
 
             if (!TryFindProperty(propertyName, raw, out var property))
@@ -169,7 +182,7 @@ public partial class Tw
 
             if (IsGridLayout(propertyName))
             {
-                RestoreGridLayout(propertyName, current.Value);
+                RestoreGridLayout(propertyName, current.Value as ReplacedDefinitions);
             }
             else if (current.Handle is { } handle)
             {
@@ -243,7 +256,7 @@ public partial class Tw
 
         // Tracks are not an Avalonia property. The grid's own definitions are set aside and put back afterwards. The
         // collection itself stays, because Grid only notices changes inside it and not that it was swapped back.
-        private bool SetGridLayout(string propertyName, object raw, bool isSame, object? original)
+        private bool SetGridLayout(string propertyName, object raw, bool isSame, ReplacedDefinitions? before)
         {
             // Non-Grid elements ignore the token silently, consistent with other layout-only utilities.
             if (element is not Grid grid)
@@ -263,52 +276,72 @@ public partial class Tw
                 return true;
             }
 
-            var tracks = ((GridTrackList)raw).Tracks;
-            grid.GetValue(GridPlacerProperty)?.RemoveAddedTracks();
+            var tracks = (GridTrackList)raw;
 
-            if (propertyName == GridColumnDefinitions)
+            if (_definitions.TryGetValue((propertyName, tracks.Source), out var shown))
             {
-                original ??= grid.ColumnDefinitions.ToArray();
-                InvalidateCells(grid);
-                Replace(grid.ColumnDefinitions, tracks.Select(ColumnOf));
+                shown.Resize(tracks);
             }
             else
             {
-                original ??= grid.RowDefinitions.ToArray();
-                InvalidateCells(grid);
-                Replace(grid.RowDefinitions, tracks.Select(RowOf));
+                shown = new GridDefinitions(tracks, isColumn: propertyName == GridColumnDefinitions);
+                _definitions.Add((propertyName, tracks.Source), shown);
             }
 
-            _applied[propertyName] = new AppliedValue(raw, original, false, null);
+            var own = ReplaceDefinitions(grid, propertyName, before, shown);
+            _applied[propertyName] = new AppliedValue(raw, new ReplacedDefinitions(own, shown), false, null);
             return true;
         }
 
-        private void RestoreGridLayout(string propertyName, object? original)
+        private void RestoreGridLayout(string propertyName, ReplacedDefinitions? before)
         {
-            if (propertyName is not (GridColumnDefinitions or GridRowDefinitions))
+            if (before is not null)
             {
-                return;
-            }
-
-            var grid = (Grid)element;
-            grid.GetValue(GridPlacerProperty)?.RemoveAddedTracks();
-            InvalidateCells(grid);
-
-            if (propertyName == GridColumnDefinitions)
-            {
-                Replace(grid.ColumnDefinitions, (ColumnDefinition[])original!);
-            }
-            else
-            {
-                Replace(grid.RowDefinitions, (RowDefinition[])original!);
+                ReplaceDefinitions((Grid)element, propertyName, before, null);
             }
         }
 
-        private static void Replace<T>(DefinitionList<T> definitions, IEnumerable<T> replacement)
+        /// <summary>
+        /// Shows other columns or rows, or the ones of the grid itself for null, and returns those of the grid itself.
+        /// </summary>
+        private static DefinitionBase[] ReplaceDefinitions(Grid grid, string propertyName, ReplacedDefinitions? before, GridDefinitions? shown)
+        {
+            grid.GetValue(GridPlacerProperty)?.RemoveAddedTracks();
+            InvalidateCells(grid);
+
+            return propertyName == GridColumnDefinitions
+                ? Replace(grid.ColumnDefinitions, before, shown)
+                : Replace(grid.RowDefinitions, before, shown);
+        }
+
+        private static DefinitionBase[] Replace<T>(DefinitionList<T> definitions, ReplacedDefinitions? before, GridDefinitions? shown)
             where T : DefinitionBase
         {
+            DefinitionBase[] current = [.. definitions];
+
+            // Without any column of the class left, the application replaced them all.
+            if (before is null || (before.Shown.Definitions.Length > 0 && !before.Shown.Definitions.Intersect(current).Any()))
+            {
+                before = new ReplacedDefinitions(current, new GridDefinitions(new GridTrackList([]), isColumn: false));
+                current = [];
+            }
+
+            if (before.Shown == shown)
+            {
+                return before.Own;
+            }
+
+            var next = shown?.Definitions ?? before.Own;
             definitions.Clear();
-            definitions.AddRange(replacement);
+            definitions.AddRange(next.Cast<T>());
+
+            // The ones that the application added in the meantime stay where they are.
+            foreach (var added in current.Except(before.Shown.Definitions).Except(next))
+            {
+                definitions.Insert(Math.Min(Array.IndexOf(current, added), definitions.Count), (T)added);
+            }
+
+            return before.Own;
         }
     }
 }
