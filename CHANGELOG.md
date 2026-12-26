@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file.
 - `line-clamp-1` with `indent-*` or `tab-*` shows as much of the line as fits. A `TextBlock` without a width was too narrow by the size of the indent or tab, and cut the line off after a few letters.
 - Several `Image` elements that show one bitmap with different color filters no longer filter it again each time one of them is drawn.
 - The children of a `Grid` with `grid-cols-*` or `grid-rows-*` move when the app adds, removes or replaces columns or rows while it runs. They stayed where they were until something else changed.
+- A `Grid` with many children that have a class such as `md:col-span-2` no longer holds up the window at the breakpoint. With 2000 children this took several seconds.
 
 ## 12.0.0-preview.5 — 2026-12-26
 

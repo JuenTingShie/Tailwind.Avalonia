@@ -142,6 +142,12 @@ public partial class Tw
         private RowDefinitions? _rows;
         private bool _isPlacing;
 
+        /// <summary>
+        /// The ones that wait until a change has reached every element.
+        /// </summary>
+        [ThreadStatic]
+        private static HashSet<GridPlacer>? _waiting;
+
         public GridPlacer(Grid grid)
         {
             _grid = grid;
@@ -149,6 +155,34 @@ public partial class Tw
             grid.Initialized += OnInitialized;
             grid.LayoutUpdated += OnLayoutUpdated;
             WatchTracks(grid.ColumnDefinitions, grid.RowDefinitions);
+        }
+
+        /// <summary>
+        /// Makes a change that can concern many children of a grid, and gives them their cells once at the end.
+        /// </summary>
+        public static void PlaceAfter(Action change)
+        {
+            if (_waiting is not null)
+            {
+                change();
+                return;
+            }
+
+            var waiting = _waiting = [];
+
+            try
+            {
+                change();
+            }
+            finally
+            {
+                _waiting = null;
+
+                foreach (var placer in waiting)
+                {
+                    placer.Place();
+                }
+            }
         }
 
         public int CountAdded(bool isColumn) => isColumn ? _addedColumns.Length : _addedRows.Length;
@@ -247,6 +281,12 @@ public partial class Tw
             // While AXAML creates the grid, its children and their properties come one by one.
             if (_isPlacing || _settings is not { } settings || !_grid.IsInitialized)
             {
+                return;
+            }
+
+            if (_waiting is not null)
+            {
+                _waiting.Add(this);
                 return;
             }
 
