@@ -2,19 +2,25 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 12.0.0-preview.5 — 2026-12-26
+
+When you upgrade from preview.4, check Breaking and Changed first: they list what can look or behave differently without a change to your classes. A class under Added that was ignored before, such as `absolute`, `sticky`, `order-2` in a `Grid` or `grayscale`, now has an effect where your app already uses it.
 
 ### Breaking
 
 - In a `Grid` with `grid-cols-*` or `grid-rows-*`, children without a column or row go into the next free cell, as in CSS, and rows are added when they run out. They were all in the first cell before.
   - Children that should lie on top of each other need the same cell, such as `col-1 row-1`, or `absolute`.
-  - A child with only a column, such as `col-2` or `Grid.Column="1"`, goes to the next row that is free there. Its row was the first one before. Set the row as well to keep it.
+  - A child with only a column, such as `col-2` or `Grid.Column="1"`, goes to the next row that is free there. Its row was the first one before. Set the row as well to keep it. The same goes for a child with only a row.
   - A `Grid` without these classes, and children with both a column and a row, stay as they are.
 
 ### Changed
 
 - `col-start-*`, `row-start-*` and spans past the last track of such a `Grid` add the missing tracks. They ended at the last one before.
 - `col-span-full` and `row-span-full` set the number of tracks of the `Grid` instead of 1000.
+- `animate-spin`, `animate-ping` and `animate-bounce` add to the `Transform` of an element instead of replacing a part of it. `animate-ping` on an element with a `ScaleTransform` of 0.5 goes from 0.5 to 1; it went from 1 to 2 before. Remove the `Transform` for the old look.
+- A ScrollViewer with snap points that the app sets no longer settles on a child after the mouse wheel when it has a class such as `bg-white` or `snap-center`. Add `snap-x`, `snap-y` or `snap-both` to get that back.
+- A column or row of `grid-cols-*` or `grid-rows-*` that was resized, such as with a `GridSplitter`, keeps that size when the `Grid` gets another size or a breakpoint changes. It went back to the size in the class before.
+- The package is marked as trimmable. An application that trims only marked assemblies (`TrimMode` `partial`) now trims this one too.
 
 ### Added
 
@@ -41,14 +47,10 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
-- `animate-spin`, `animate-ping` and `animate-bounce` leave the `RenderTransform` of the app alone.
-  - One that is set while the animation runs is still there when the class is removed.
-  - Other elements with the same transform no longer move along.
-  - The animation adds to the transform instead of replacing a part of it: `animate-ping` on an element with a `ScaleTransform` of 0.5 goes from 0.5 to 1, not from 1 to 2.
+- `animate-spin`, `animate-ping` and `animate-bounce` keep a `RenderTransform` that the app sets while the animation runs, and no longer move other elements with the same transform.
 - `antialiased`, `subpixel-antialiased` and `placeholder:text-*` keep a text rendering mode or placeholder opacity that the app sets while the class is there.
 - Classes work in an application published with NativeAOT. Most of them, such as `bg-*`, `p-*` and `w-*`, were ignored there.
-- `grid-cols-*` and `grid-rows-*` keep the columns and rows that the app adds while the class is there, and the sizes that a `GridSplitter` gives them when the size of the `Grid` or the breakpoint changes.
-- Snap points that the app sets on a ScrollViewer no longer make it scroll to a child when it has any class, such as `bg-white`. Only `snap-x`, `snap-y`, `snap-both` and `snap-proximity` do that.
+- `grid-cols-*` and `grid-rows-*` keep the columns and rows that the app adds while the class is there.
 
 ## 12.0.0-preview.4 — 2026-12-25
 
