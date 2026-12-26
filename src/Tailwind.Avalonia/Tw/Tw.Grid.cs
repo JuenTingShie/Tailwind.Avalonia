@@ -56,14 +56,19 @@ public partial class Tw
     /// The tracks of one grid-cols-* or grid-rows-* class. Two lists are equal when their tracks are, so an unchanged
     /// class leaves the definitions of the grid alone.
     /// </summary>
-    private sealed class GridTrackList(GridTrack[] tracks) : IEquatable<GridTrackList>
+    private sealed class GridTrackList(GridTrack[] tracks, GridTrackList? source = null) : IEquatable<GridTrackList>
     {
         public GridTrack[] Tracks { get; } = tracks;
+
+        /// <summary>
+        /// The list as it is in the class, with its percentages.
+        /// </summary>
+        public GridTrackList Source => source ?? this;
 
         public bool HasParts => Array.Exists(Tracks, static track => track.Parts != default);
 
         public GridTrackList Resolve(Layoutable grid, double gridSize) =>
-            new(Array.ConvertAll(Tracks, track => track.Resolve(grid, gridSize)));
+            new(Array.ConvertAll(Tracks, track => track.Resolve(grid, gridSize)), this);
 
         public bool Equals(GridTrackList? other) => other is not null && Tracks.AsSpan().SequenceEqual(other.Tracks);
 
@@ -323,6 +328,49 @@ public partial class Tw
     private static ColumnDefinition ColumnOf(GridTrack track) => new(track.Size) { MinWidth = track.Min, MaxWidth = track.Max };
 
     private static RowDefinition RowOf(GridTrack track) => new(track.Size) { MinHeight = track.Min, MaxHeight = track.Max };
+
+    /// <summary>
+    /// The columns or rows of one class in one grid.
+    /// </summary>
+    private sealed class GridDefinitions(GridTrackList tracks, bool isColumn)
+    {
+        private GridTrack[] _sizes = tracks.Tracks;
+
+        public DefinitionBase[] Definitions { get; } =
+            Array.ConvertAll(tracks.Tracks, track => isColumn ? (DefinitionBase)ColumnOf(track) : RowOf(track));
+
+        /// <summary>
+        /// Gives them the size of the class, except for those that got another one since, such as from a GridSplitter.
+        /// </summary>
+        public void Resize(GridTrackList current)
+        {
+            for (var index = 0; index < Definitions.Length; index++)
+            {
+                var (before, after) = (_sizes[index], current.Tracks[index]);
+
+                if (before == after)
+                {
+                    continue;
+                }
+
+                if (Definitions[index] is ColumnDefinition column && column.Width == before.Size)
+                {
+                    (column.Width, column.MinWidth, column.MaxWidth) = (after.Size, after.Min, after.Max);
+                }
+                else if (Definitions[index] is RowDefinition row && row.Height == before.Size)
+                {
+                    (row.Height, row.MinHeight, row.MaxHeight) = (after.Size, after.Min, after.Max);
+                }
+            }
+
+            _sizes = current.Tracks;
+        }
+    }
+
+    /// <summary>
+    /// What a grid shows instead of its own columns or rows.
+    /// </summary>
+    private sealed record ReplacedDefinitions(DefinitionBase[] Own, GridDefinitions Shown);
 
     // A grid remembers whether each cell is in a fixed, an auto or a star track, and does not notice when other
     // definitions replace the ones it has. It does when the unit of a definition changes.
