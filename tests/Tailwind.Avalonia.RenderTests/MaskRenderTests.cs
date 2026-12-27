@@ -524,4 +524,25 @@ public class MaskRenderTests
             }
         }
     });
+
+    [Theory]
+    [InlineData("p-4 mask-radial-from-30% mask-clip-content", "mask-r-from-50%")]
+    [InlineData("p-4 border-4 mask-l-from-50% mask-clip-content", "mask-b-from-20%")]
+    [InlineData("p-4 mask-l-from-50% mask-clip-content", "mask-r-from-50% mask-clip-padding border-4")]
+    [InlineData("p-4 mask-l-from-50% mask-clip-content", "")]
+    public void Another_Mask_Replaces_One_That_Followed_The_Padding(string before, string after) => RenderPlatformFixture.Run(() =>
+    {
+        var box = new Border { Background = Brushes.Red };
+        Tw.SetClass(box, before);
+        var frame = RenderPlatformFixture.Render(box, Width, Height, change: () => Tw.SetClass(box, after));
+        var fresh = RenderMask(after);
+
+        for (var y = 0; y < Height; y += 5)
+        {
+            for (var x = 0; x < Width; x += 5)
+            {
+                Assert.Equal(fresh[x, y], frame[x, y]);
+            }
+        }
+    });
 }
