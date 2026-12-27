@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -317,4 +319,67 @@ public class TwTextTransformTests
         Assert.Equal("one  two", Shown(text));
         window.Close();
     });
+
+    /// <summary>
+    /// Avalonia keeps every value below a local one until it is taken off, so each of them would be there for good.
+    /// </summary>
+    [Theory]
+    [InlineData("uppercase")]
+    [InlineData("lowercase")]
+    [InlineData("capitalize")]
+    [InlineData("indent-4")]
+    public void Form_Controls_Keep_No_Value_For_Each_Change(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        foreach (var control in new Control[] { new Button(), new TextBox(), new ComboBox() })
+        {
+            Toggle(1);
+            var first = CountOfValues(control);
+            Toggle(20);
+            Assert.Equal(first, CountOfValues(control));
+
+            void Toggle(int times)
+            {
+                for (var i = 0; i < times; i++)
+                {
+                    Tw.SetClass(control, "disabled:" + classes);
+                    control.IsEnabled = false;
+                    control.IsEnabled = true;
+                    Tw.SetClass(control, classes);
+                    Tw.SetClass(control, null);
+                }
+            }
+        }
+    });
+
+    [Theory]
+    [InlineData("uppercase", "PLAIN", "plain")]
+    [InlineData("indent-4", "plain", "plain")]
+    public void A_Form_Control_Stays_Apart_From_Its_Parent_After_Its_Own_Class(string classes, string own, string expected) => HeadlessPlatformFixture.Run(() =>
+    {
+        var button = new Button { Content = "plain" };
+        var panel = new StackPanel { Children = { button } };
+        var window = LayoutWindow.Show(panel);
+
+        for (var i = 0; i < 3; i++)
+        {
+            Tw.SetClass(button, classes);
+            LayoutWindow.Settle(window);
+            Assert.Equal(own, Shown(TextIn(button)));
+            Tw.SetClass(button, null);
+
+            Tw.SetClass(panel, classes);
+            LayoutWindow.Settle(window);
+            Assert.Equal(expected, Shown(TextIn(button)));
+            Tw.SetClass(panel, null);
+        }
+
+        window.Close();
+    });
+
+    private static int CountOfValues(AvaloniaObject element)
+    {
+        const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+        var store = typeof(AvaloniaObject).GetField("_values", fields)!.GetValue(element)!;
+        return ((ICollection)store.GetType().GetField("_frames", fields)!.GetValue(store)!).Count;
+    }
 }

@@ -3,6 +3,8 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
+using Avalonia.Data;
+using Avalonia.Diagnostics;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -538,6 +540,62 @@ public class TwTransitionTests
             Assert.False(border.IsSet(Border.BackgroundProperty) && after.Length == 0);
             window.Close();
         });
+
+    [Theory]
+    [InlineData("opacity-20", 60)]
+    [InlineData("opacity-20", 400)]
+    [InlineData("disabled:opacity-20", 60)]
+    [InlineData("disabled:opacity-20", 400)]
+    public void A_Current_Value_Comes_Back_When_The_Property_Has_A_Transition(string value, int milliseconds) => HeadlessPlatformFixture.Run(() =>
+    {
+        const string transition = "transition-opacity duration-200";
+        var border = new Border { Width = 40, Height = 40, IsEnabled = false };
+        border.SetCurrentValue(Visual.OpacityProperty, 0.7);
+        Tw.SetClass(border, transition);
+        var window = LayoutWindow.Show(border);
+
+        for (var i = 0; i < 2; i++)
+        {
+            Tw.SetClass(border, $"{transition} {value}");
+            RunFrames(border, milliseconds);
+            Assert.InRange(border.Opacity, 0.19, 0.69);
+
+            // At once, because the transitions of Avalonia do not know such a value and would go to 1.
+            Tw.SetClass(border, transition);
+            Assert.Equal(0.7, border.Opacity);
+            RunFrames(border, 50);
+            Assert.Equal(0.7, border.Opacity);
+        }
+
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("opacity-20")]
+    [InlineData("disabled:opacity-20")]
+    public void A_Current_Value_Comes_Back_During_An_Animation(string value) => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border { Width = 40, Height = 40, IsEnabled = false };
+        border.SetCurrentValue(Visual.OpacityProperty, 0.7);
+        Tw.SetClass(border, value);
+        var window = LayoutWindow.Show(border);
+
+        Tw.SetClass(border, $"animate-pulse {value}");
+        RunFrames(border, 50);
+        Tw.SetClass(border, "animate-pulse");
+        RunFrames(border, 50);
+        Tw.SetClass(border, null);
+        RunFrames(border, 50);
+        Assert.Equal(0.7, border.Opacity);
+        Assert.NotEqual(BindingPriority.LocalValue, border.GetDiagnostic(Visual.OpacityProperty).Priority);
+
+        // It is not a local value now, so a class with a variant still has an effect.
+        Tw.SetClass(border, "disabled:opacity-50");
+        Assert.Equal(0.5, border.Opacity);
+        Tw.SetClass(border, null);
+        Assert.Equal(0.7, border.Opacity);
+        window.Close();
+    });
 
     [Fact]
     public void A_Value_Of_The_Application_Stays_When_A_Class_With_The_Same_One_Was_Taken_Out() => HeadlessPlatformFixture.Run(() =>
