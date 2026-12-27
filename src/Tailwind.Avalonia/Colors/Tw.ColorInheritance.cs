@@ -81,6 +81,24 @@ public partial class Tw
             return element.GetValue(TextElement.FontSizeProperty);
         }
 
+        /// <summary>
+        /// The font of the element, for lines whose place depends on it.
+        /// </summary>
+        public Typeface CurrentTypeface()
+        {
+            return new Typeface(
+                Read(TextElement.FontFamilyProperty),
+                Read(TextElement.FontStyleProperty),
+                Read(TextElement.FontWeightProperty),
+                Read(TextElement.FontStretchProperty));
+
+            T Read<T>(StyledProperty<T> property)
+            {
+                Sources.Add((element, property));
+                return element.GetValue(property);
+            }
+        }
+
         public Orientation CurrentOrientation() => ReadOwn("Orientation", Orientation.Vertical);
 
         public double InheritedFontSize() => ReadFromTextParent(TextElement.FontSizeProperty);

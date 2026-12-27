@@ -149,4 +149,50 @@ public class TextEffectRenderTests
         Assert.NotEmpty(RowsWith(Render("Wave", "text-black subpixel-antialiased").Frame, FrameSize, IsColored));
         Assert.Empty(RowsWith(Render("Wave", "text-black antialiased").Frame, FrameSize, IsColored));
     });
+
+    // The place of the waves follows from the font, which can change after the classes or together with them.
+    [Theory]
+    [InlineData("underline")]
+    [InlineData("overline")]
+    public void Wavy_Follows_The_Font(string line) => RenderPlatformFixture.Run(() =>
+    {
+        var classes = $"text-[40px] decoration-wavy {line}";
+        var place = PlaceIn(FontFamily.Default);
+        var other = FontManager.Current.SystemFonts.FirstOrDefault(font => Math.Abs(PlaceIn(font) - place) > 1);
+        Assert.SkipWhen(other is null, "All installed fonts have their lines in the same place.");
+
+        var text = new TextBlock();
+        Tw.SetClass(text, classes);
+        Assert.Equal(place, PlaceOf(text));
+        text.FontFamily = other;
+        Assert.Equal(PlaceIn(other), PlaceOf(text));
+
+        // Text inside an element has its font.
+        var child = new TextBlock();
+        Tw.SetClass(child, classes);
+        var parent = new ContentControl { Content = child };
+        RenderPlatformFixture.Render(parent, FrameSize, FrameSize, change: () => parent.FontFamily = other);
+        Assert.Equal(PlaceIn(other), PlaceOf(child));
+
+        foreach (var font in new[] { "font-mono", "font-serif", "font-bold", "italic" })
+        {
+            var changing = new TextBlock();
+            Tw.SetClass(changing, $"{font} {classes}");
+            var fresh = new TextBlock { FontFamily = changing.FontFamily, FontWeight = changing.FontWeight, FontStyle = changing.FontStyle };
+            Tw.SetClass(fresh, classes);
+            Assert.Equal(PlaceOf(fresh), PlaceOf(changing));
+
+            Tw.SetClass(changing, classes);
+            Assert.Equal(place, PlaceOf(changing));
+        }
+
+        double PlaceIn(FontFamily font)
+        {
+            var block = new TextBlock { FontFamily = font };
+            Tw.SetClass(block, classes);
+            return PlaceOf(block);
+        }
+
+        static double PlaceOf(TextBlock block) => block.TextDecorations![0].StrokeOffset;
+    });
 }

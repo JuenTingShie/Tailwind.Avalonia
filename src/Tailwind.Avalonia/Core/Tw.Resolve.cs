@@ -1163,7 +1163,7 @@ public partial class Tw
                 : (double?)null;
 
             var waves = decorationStyle == "wavy" && textDecorationLocations.Count > 0
-                ? PlaceWaves(element, textDecorationLocations, decorationThickness!.Value, underlineOffset, EffectiveFontSize())
+                ? PlaceWaves(surroundings.CurrentTypeface(), textDecorationLocations, decorationThickness!.Value, underlineOffset, EffectiveFontSize())
                 : null;
 
             var signature = (
