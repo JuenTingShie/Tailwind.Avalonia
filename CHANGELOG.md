@@ -26,6 +26,7 @@ All notable changes to this project are documented in this file.
 - Sides of a border without a color class, as with `border-l-red-500` or `border-dashed`, have the color of the theme or style on a `TextBox`, `Button` or `CheckBox` too, also after a switch between light and dark. They had the color of the text.
 - A `mask-*` class that replaces one with `mask-clip-content` or `mask-origin-content` shows when the padding goes at the same time. The old mask stayed.
 - `decoration-wavy` moves the line when the font changes, and has it in the right place next to a class such as `font-mono`.
+- A value or binding that the app set on the element itself is there again when a class for the same property is taken out, such as `Background="Lime"` after `bg-red-500`. The property was empty before, and a `TwoWay` binding wrote that to its source. A value that the app sets while the class is there stays too.
 - `uppercase`, `indent-*`, `break-all`, `whitespace-*` and similar classes on a `TextBlock` with runs still work after it left the window and came back, as when tabs change.
 
 ## 12.0.0-preview.5 — 2026-12-26
