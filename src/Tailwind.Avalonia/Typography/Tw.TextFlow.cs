@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data;
 using Avalonia.Media.TextFormatting;
 using Tailwind.Avalonia.Spacing;
 
@@ -49,6 +48,9 @@ public partial class Tw
     private static readonly AttachedProperty<double> TextIndentProperty =
         AvaloniaProperty.RegisterAttached<Tw, Control, double>(TextIndentName, inherits: true);
 
+    private static readonly AttachedProperty<bool> StopsTextIndentProperty =
+        AvaloniaProperty.RegisterAttached<Tw, Control, bool>("StopsTextIndent");
+
     private static readonly AttachedProperty<TabWidth?> TabWidthProperty =
         AvaloniaProperty.RegisterAttached<Tw, Control, TabWidth?>(TabWidthName, inherits: true);
 
@@ -81,14 +83,9 @@ public partial class Tw
         WordBreakProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
         TabWidthProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
         TextIndentProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
-        TextIndentProperty.Changed.AddClassHandler<Control>((control, e) =>
-        {
-            // Browsers do not hand text-indent on to them either.
-            if (IsFormControl(control) && e.GetNewValue<double>() != 0)
-            {
-                control.SetValue(TextIndentProperty, 0, BindingPriority.Style);
-            }
-        });
+
+        // Browsers do not hand text-indent on to them either.
+        TextIndentProperty.Changed.AddClassHandler<Control>((control, _) => StopAtFormControl(control, TextIndentProperty, 0, StopsTextIndentProperty));
     }
 
     private static bool HasTextFlow(TextBlock text) => text.GetValue(CollapsesSpacesProperty) || ChangesGlyphs(text);

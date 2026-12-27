@@ -28,6 +28,8 @@ All notable changes to this project are documented in this file.
 - `decoration-wavy` moves the line when the font changes, and has it in the right place next to a class such as `font-mono`.
 - A value or binding that the app set on the element itself is there again when a class for the same property is taken out, such as `Background="Lime"` after `bg-red-500`. The property was empty before, and a `TwoWay` binding wrote that to its source. A value that the app sets while the class is there stays too.
 - `uppercase`, `indent-*`, `break-all`, `whitespace-*` and similar classes on a `TextBlock` with runs still work after it left the window and came back, as when tabs change.
+- `uppercase`, `lowercase`, `capitalize` and `indent-*` on a `Button`, `TextBox` or `ComboBox` no longer use a little more memory each time they take effect, as with `hover:uppercase`. It was only freed together with the control.
+- A value that the app or a control set with `SetCurrentValue` is there again when a class for the same property is taken out or its state ends, as with `hover:w-40`. The property went back to its style or default. The value comes back at once, also with `transition-*`.
 
 ## 12.0.0-preview.5 — 2026-12-26
 
