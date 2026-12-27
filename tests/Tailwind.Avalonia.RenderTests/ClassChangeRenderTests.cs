@@ -75,6 +75,13 @@ public class ClassChangeRenderTests
             "bg-current text-sky-500",
             "bg-clip-text text-transparent bg-linear-to-r from-red-500 to-blue-500",
         ],
+        ["TextBlock with runs"] =
+        [
+            "uppercase",
+            "whitespace-pre-line capitalize",
+            "indent-4",
+            "break-all w-10",
+        ],
         ["Image with a drawing"] =
         [
             "object-none object-bottom",
@@ -307,28 +314,11 @@ public class ClassChangeRenderTests
         AssertSame(DrawNewWithOtherContent(element, ""), stage, "after the classes went from the other content");
     });
 
-    [Theory]
-    [InlineData("uppercase")]
-    [InlineData("whitespace-pre-line capitalize")]
-    [InlineData("indent-4")]
-    [InlineData("break-all w-10")]
-    public void Runs_Can_Change_While_The_Classes_Stay(string classes) => RenderPlatformFixture.Run(() =>
-    {
-        const string Element = "TextBlock with runs";
-        using var stage = new Stage(Element, classes);
-        stage.Draw();
-        ChangeContent(stage.Element);
-        AssertSame(DrawNewWithOtherContent(Element, classes), stage, "after its runs changed");
-        Tw.SetClass(stage.Element, "");
-        AssertSame(DrawNewWithOtherContent(Element, ""), stage, "after the classes went");
-        Tw.SetClass(stage.Element, classes);
-        AssertSame(DrawNewWithOtherContent(Element, classes), stage, "after the classes came again");
-    });
-
     // Going through the list in both directions replaces classes for the same thing and for different ones.
     [Theory]
     [InlineData("Border")]
     [InlineData("TextBlock")]
+    [InlineData("TextBlock with runs")]
     [InlineData("Image")]
     [InlineData("Image with a drawing")]
     [InlineData("Grid")]
