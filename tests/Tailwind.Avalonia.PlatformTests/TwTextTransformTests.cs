@@ -285,4 +285,36 @@ public class TwTextTransformTests
         Assert.Equal("wide", Shown(text));
         window.Close();
     });
+
+    // Avalonia makes the text of runs anew when their styles may have changed, and tells nobody.
+    [Theory]
+    [InlineData("uppercase", "ONE  TWO")]
+    [InlineData("whitespace-pre-line", "one \u2060two")]
+    public void Runs_Stay_Changed_When_Styles_Are_Applied_Again(string classes, string expected) => HeadlessPlatformFixture.Run(() =>
+    {
+        var text = With(new TextBlock { Inlines = [new Run("one  "), new Span { Inlines = [new Run("two")] }] }, classes);
+        var panel = new StackPanel { Children = { text } };
+        var window = LayoutWindow.Show(panel);
+        var shown = Shown(text);
+        Assert.Equal(expected.Replace("\u2060", ""), shown.Replace("\u2060", ""));
+
+        panel.Children.Remove(text);
+        LayoutWindow.Settle(window);
+        panel.Children.Add(text);
+        LayoutWindow.Settle(window);
+        Assert.Equal(shown, Shown(text));
+
+        window.Styles.Add(new Style(static x => x.OfType<Run>()) { Setters = { new Setter(TextElement.FontSizeProperty, 30d) } });
+        LayoutWindow.Settle(window);
+        Assert.Equal(shown, Shown(text));
+
+        window.Styles.Add(new Style(static x => x.OfType<Button>()));
+        LayoutWindow.Settle(window);
+        Assert.Equal(shown, Shown(text));
+
+        Tw.SetClass(text, null);
+        LayoutWindow.Settle(window);
+        Assert.Equal("one  two", Shown(text));
+        window.Close();
+    });
 }
