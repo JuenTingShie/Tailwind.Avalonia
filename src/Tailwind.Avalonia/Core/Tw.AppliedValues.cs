@@ -203,6 +203,42 @@ public partial class Tw
         }
 
         /// <summary>
+        /// Looks which brush the element has under a drawn border. A style or theme can have set it after the classes, and
+        /// Avalonia only tells that while the drawn one is away. Returns whether it is another one now.
+        /// </summary>
+        public bool RefreshOwnBorderBrush()
+        {
+            if (!_applied.TryGetValue(BorderBrushName, out var current) ||
+                PainterOf(current.Value) is not { IsOwnBrushLocal: false } painter ||
+                FindKeywordProperty(element.GetType(), BorderBrushName) is not { } property ||
+                !ReferenceEquals(element.GetValue(property), current.Value) ||
+                IsAnimated(property))
+            {
+                return false;
+            }
+
+            // This is not a change of the border, so it must not animate.
+            using var _ = (element as Animatable)?.SetValue(Animatable.TransitionsProperty, null, BindingPriority.Animation);
+
+            if (current.Handle is null)
+            {
+                element.ClearValue(property);
+            }
+            else
+            {
+                current.Handle.Dispose();
+            }
+
+            var before = painter.OwnBrush;
+            painter.OwnBrush = element.GetValue(property) as IBrush;
+            _applied[BorderBrushName] = current with
+            {
+                Handle = element.SetValue(property, current.Value, current.IsTrigger ? BindingPriority.StyleTrigger : BindingPriority.LocalValue),
+            };
+            return !IsSameValue(before, painter.OwnBrush);
+        }
+
+        /// <summary>
         /// Takes a value off the element, a local one when there is no handle. Avalonia ignores that while a transition or an
         /// animation gives the property its value: a local value would stay for good and another one until the end.
         /// </summary>

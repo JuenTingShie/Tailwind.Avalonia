@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -99,15 +101,17 @@ public class TwBorderPaintTests
     public void Ignores_What_Tailwind_Does_Not_Have(string classes) => HeadlessPlatformFixture.Run(() =>
         Assert.Null(With(new Border(), classes).BorderBrush));
 
-    private static IEnumerable<IPen> PensOf(DrawingBrush brush)
+    private static IEnumerable<IPen> PensOf(DrawingBrush brush) => DrawingsOf(brush).Select(static drawing => drawing.Pen).OfType<IPen>();
+
+    private static IEnumerable<GeometryDrawing> DrawingsOf(DrawingBrush brush)
     {
         var open = new Stack<Drawing>([brush.Drawing!]);
 
         while (open.TryPop(out var drawing))
         {
-            if (drawing is GeometryDrawing { Pen: { } pen })
+            if (drawing is GeometryDrawing geometry)
             {
-                yield return pen;
+                yield return geometry;
             }
 
             foreach (var child in (drawing as DrawingGroup)?.Children ?? [])
@@ -116,4 +120,63 @@ public class TwBorderPaintTests
             }
         }
     }
+
+    private static bool HasColor(IBrush? border, IBrush? color) => DrawingsOf(Assert.IsType<DrawingBrush>(border))
+        .Select(static drawing => drawing.Pen?.Brush ?? drawing.Brush)
+        .Any(brush => brush == color || (brush is ISolidColorBrush actual && color is ISolidColorBrush expected && actual.Color == expected.Color));
+
+    // The theme sets its color after the classes are there. A TextBox gets it with its template, a Border from a style.
+    [Theory]
+    [InlineData("border-2 border-l-red-500")]
+    [InlineData("border-2 border-dashed")]
+    [InlineData("border-2 sm:border-l-red-500")]
+    [InlineData("border-2 border-l-red-500 transition")]
+    public void Other_Sides_Have_The_Color_Of_The_Theme(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        HeadlessPlatformFixture.UseTheme();
+        var plain = new TextBox();
+        TemplatedControl[] controls = [With(new TextBox(), classes), With(new CheckBox { Background = Brushes.White }, classes)];
+        var box = With(new Border(), classes);
+        var panel = new StackPanel { Children = { plain, box } };
+        panel.Children.AddRange(controls);
+        panel.Styles.Add(new Style(static x => x.OfType<Border>()) { Setters = { new Setter(Border.BorderBrushProperty, Brushes.Lime) } });
+        panel.Styles.Add(new Style(static x => x.OfType<CheckBox>()) { Setters = { new Setter(TemplatedControl.BorderBrushProperty, Brushes.Blue) } });
+        var window = LayoutWindow.Show(panel);
+
+        Assert.True(HasColor(controls[0].BorderBrush, plain.BorderBrush));
+        Assert.True(HasColor(controls[1].BorderBrush, Brushes.Blue));
+        Assert.True(HasColor(box.BorderBrush, Brushes.Lime));
+        Assert.False(HasColor(box.BorderBrush, Brushes.Black));
+
+        // Another theme has another color.
+        window.RequestedThemeVariant = ThemeVariant.Dark;
+        LayoutWindow.Settle(window);
+        Assert.True(HasColor(controls[0].BorderBrush, plain.BorderBrush));
+
+        Tw.SetClass(controls[0], null);
+        Tw.SetClass(box, null);
+        LayoutWindow.Settle(window);
+        Assert.Equal(plain.BorderBrush, controls[0].BorderBrush);
+        Assert.Equal(Brushes.Lime, box.BorderBrush);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("border-2 border-l-red-500")]
+    [InlineData("border-2 sm:border-dashed")]
+    public void Other_Sides_Keep_The_Color_Of_The_Application(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var box = With(new Border { BorderBrush = Brushes.Lime }, classes);
+        var panel = new StackPanel { Children = { box } };
+        panel.Styles.Add(new Style(static x => x.OfType<Border>()) { Setters = { new Setter(Border.BorderBrushProperty, Brushes.Blue) } });
+        var window = LayoutWindow.Show(panel);
+
+        window.RequestedThemeVariant = ThemeVariant.Dark;
+        panel.Children.Remove(box);
+        panel.Children.Add(box);
+        Tw.SetClass(box, classes + " rounded-lg");
+        LayoutWindow.Settle(window);
+        Assert.True(box.BorderBrush == Brushes.Lime || HasColor(box.BorderBrush, Brushes.Lime));
+        window.Close();
+    });
 }

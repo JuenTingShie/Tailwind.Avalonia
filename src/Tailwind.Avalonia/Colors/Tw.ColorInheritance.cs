@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -97,6 +98,15 @@ public partial class Tw
                 Sources.Add((element, property));
                 return element.GetValue(property);
             }
+        }
+
+        /// <summary>
+        /// The brush that the application or the theme gave the border.
+        /// </summary>
+        public IBrush? OwnBorderBrush()
+        {
+            Sources.Add((element, ThemeVariantScope.ActualThemeVariantProperty));
+            return OwnBorderBrushOf(element);
         }
 
         public Orientation CurrentOrientation() => ReadOwn("Orientation", Orientation.Vertical);
