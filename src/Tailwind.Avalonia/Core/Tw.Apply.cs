@@ -140,6 +140,11 @@ public partial class Tw
         public bool HasOtherSides => _usesSides && _sides != CurrentSides();
 
         /// <summary>
+        /// Whether the border is drawn, in part with the color that the element has without its classes.
+        /// </summary>
+        public bool HasDrawnBorder => PainterOf(_values.ValueOf(BorderBrushName)) is not null;
+
+        /// <summary>
         /// The classes that this element looks at, sorted into layers.
         /// </summary>
         public ClassToken[] Tokens => _tokens;
@@ -326,7 +331,10 @@ public partial class Tw
         {
             if (_sources.Contains(((AvaloniaObject)sender!, e.Property)))
             {
-                Update(UpdateReason.StateChanged);
+                // Another theme can have another color for the border, which a drawn one hides.
+                Update(e.Property == ThemeVariantScope.ActualThemeVariantProperty && sender == element
+                    ? UpdateReason.SurroundingsChanged
+                    : UpdateReason.StateChanged);
             }
         }
 
@@ -519,6 +527,12 @@ public partial class Tw
 
             if (reassert)
             {
+                if (_values.RefreshOwnBorderBrush())
+                {
+                    // The theme sets its color, which is not a change to animate.
+                    _instantProperties = [.. _instantProperties, BorderBrushName];
+                }
+
                 FindVariantProperties(log);
             }
 
