@@ -151,6 +151,9 @@ public class TwStickyTests
         Tw.SetClass(header, "top-1");
         Assert.Equal(0, header.Bounds.Y);
         Assert.Equal(0, header.ZIndex);
+
+        Tw.SetClass(header, "sticky top-0");
+        Assert.Equal(0, PlaceAt(window, viewer, header, 0, 80).Y);
         window.Close();
     });
 

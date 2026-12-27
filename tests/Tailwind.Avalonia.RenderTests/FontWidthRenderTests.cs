@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 
 namespace Tailwind.Avalonia.RenderTests;
@@ -59,10 +60,28 @@ public class FontWidthRenderTests
 
         bold.FontWeight = FontWeight.Normal;
         Assert.Equal(FontVariationSettings.Parse("wdth=90, wght=400"), bold.FontVariations);
+        run.FontWeight = FontWeight.Bold;
+        Assert.Equal(FontVariationSettings.Parse("wdth=90, wght=700"), run.FontVariations);
 
         Tw.SetClass(parent, null);
         Assert.Null(bold.FontVariations);
         Assert.Null(run.FontVariations);
+    });
+
+    // The part of a TextBox that draws its text.
+    [Fact]
+    public void Text_Of_A_TextBox_Follows_The_Width_And_The_Weight() => Run(() =>
+    {
+        var text = new TextPresenter { Text = "a" };
+        var parent = With(new ContentControl { FontFamily = VariableFont, Content = text }, "font-stretch-90%");
+        RenderPlatformFixture.Render(parent, 200, 200);
+        Assert.Equal(FontVariationSettings.Parse("wdth=90, wght=400"), text.GetValue(TextElement.FontVariationsProperty));
+
+        parent.FontWeight = FontWeight.Bold;
+        Assert.Equal(FontVariationSettings.Parse("wdth=90, wght=700"), text.GetValue(TextElement.FontVariationsProperty));
+
+        Tw.SetClass(parent, "font-stretch-80%");
+        Assert.Equal(FontVariationSettings.Parse("wdth=80, wght=700"), text.GetValue(TextElement.FontVariationsProperty));
     });
 
     [Fact]

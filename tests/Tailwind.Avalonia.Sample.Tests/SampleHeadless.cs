@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Logging;
+using Avalonia.Threading;
 
 [assembly: AssemblyFixture(typeof(Tailwind.Avalonia.Sample.Tests.SampleHeadless))]
 
@@ -26,7 +27,17 @@ public sealed class SampleHeadless : IDisposable
     {
         lock (RunLock)
         {
-            Session.Dispatch(action, CancellationToken.None).GetAwaiter().GetResult();
+            Session.Dispatch(
+                () =>
+                {
+                    action();
+
+                    // What is left to do for an opened page, such as filtering its pictures, otherwise counts as cleaning up.
+                    // Avalonia gives up on that after 5 seconds, which a busy computer needs, and then raises no Loaded event
+                    // in any later test.
+                    Dispatcher.UIThread.RunJobs();
+                },
+                CancellationToken.None).GetAwaiter().GetResult();
         }
     }
 
