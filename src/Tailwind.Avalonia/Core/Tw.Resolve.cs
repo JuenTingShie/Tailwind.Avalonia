@@ -1163,7 +1163,7 @@ public partial class Tw
                 : (double?)null;
 
             var waves = decorationStyle == "wavy" && textDecorationLocations.Count > 0
-                ? PlaceWaves(element, textDecorationLocations, decorationThickness!.Value, underlineOffset, EffectiveFontSize())
+                ? PlaceWaves(surroundings.CurrentTypeface(), textDecorationLocations, decorationThickness!.Value, underlineOffset, EffectiveFontSize())
                 : null;
 
             var signature = (
@@ -1213,7 +1213,7 @@ public partial class Tw
             }
 
             // Without a color class a side keeps the color that the application or the theme gave the border.
-            var own = OwnBorderBrushOf(element);
+            var own = surroundings.OwnBorderBrush();
 
             if (brushes is not { Left: not null, Top: not null, Right: not null, Bottom: not null })
             {

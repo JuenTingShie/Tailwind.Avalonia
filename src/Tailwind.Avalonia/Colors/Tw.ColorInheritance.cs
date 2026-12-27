@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -79,6 +80,33 @@ public partial class Tw
             // Also an element without text inherits a font size, which its padding in em uses.
             Sources.Add((element, TextElement.FontSizeProperty));
             return element.GetValue(TextElement.FontSizeProperty);
+        }
+
+        /// <summary>
+        /// The font of the element, for lines whose place depends on it.
+        /// </summary>
+        public Typeface CurrentTypeface()
+        {
+            return new Typeface(
+                Read(TextElement.FontFamilyProperty),
+                Read(TextElement.FontStyleProperty),
+                Read(TextElement.FontWeightProperty),
+                Read(TextElement.FontStretchProperty));
+
+            T Read<T>(StyledProperty<T> property)
+            {
+                Sources.Add((element, property));
+                return element.GetValue(property);
+            }
+        }
+
+        /// <summary>
+        /// The brush that the application or the theme gave the border.
+        /// </summary>
+        public IBrush? OwnBorderBrush()
+        {
+            Sources.Add((element, ThemeVariantScope.ActualThemeVariantProperty));
+            return OwnBorderBrushOf(element);
         }
 
         public Orientation CurrentOrientation() => ReadOwn("Orientation", Orientation.Vertical);

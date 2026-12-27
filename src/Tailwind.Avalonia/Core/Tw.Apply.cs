@@ -140,6 +140,11 @@ public partial class Tw
         public bool HasOtherSides => _usesSides && _sides != CurrentSides();
 
         /// <summary>
+        /// Whether the border is drawn, in part with the color that the element has without its classes.
+        /// </summary>
+        public bool HasDrawnBorder => PainterOf(_values.ValueOf(BorderBrushName)) is not null;
+
+        /// <summary>
         /// The classes that this element looks at, sorted into layers.
         /// </summary>
         public ClassToken[] Tokens => _tokens;
@@ -326,7 +331,10 @@ public partial class Tw
         {
             if (_sources.Contains(((AvaloniaObject)sender!, e.Property)))
             {
-                Update(UpdateReason.StateChanged);
+                // Another theme can have another color for the border, which a drawn one hides.
+                Update(e.Property == ThemeVariantScope.ActualThemeVariantProperty && sender == element
+                    ? UpdateReason.SurroundingsChanged
+                    : UpdateReason.StateChanged);
             }
         }
 
@@ -519,6 +527,12 @@ public partial class Tw
 
             if (reassert)
             {
+                if (_values.RefreshOwnBorderBrush())
+                {
+                    // The theme sets its color, which is not a change to animate.
+                    _instantProperties = [.. _instantProperties, BorderBrushName];
+                }
+
                 FindVariantProperties(log);
             }
 
@@ -534,6 +548,11 @@ public partial class Tw
             ReleaseScrollOverrides(element);
             var alignSelf = _values.ValueOf(FlexAlignSelf);
             var placementClasses = PlacementClasses;
+
+            // Both before the values, some of which they depend on: the padding changes the mask, and the font the place of
+            // wavy lines.
+            _mask = resolved.Mask;
+            WatchSources(resolved.Sources);
             Write(resolved.Values, reassert);
 
             // Avalonia only arranges the panel again, which adds the free space to auto margins a second time.
@@ -543,9 +562,7 @@ public partial class Tw
             }
 
             ApplyScrollOverrides(element);
-            _mask = resolved.Mask;
             _relativeSizes = resolved.RelativeSizes;
-            WatchSources(resolved.Sources);
             _dependsOnScaling = resolved.DependsOnScaling;
             WatchTopLevel();
             WatchBounds();
