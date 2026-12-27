@@ -535,8 +535,10 @@ public partial class Tw
             var alignSelf = _values.ValueOf(FlexAlignSelf);
             var placementClasses = PlacementClasses;
 
-            // Before the values, because a new padding changes the mask.
+            // Both before the values, some of which they depend on: the padding changes the mask, and the font the place of
+            // wavy lines.
             _mask = resolved.Mask;
+            WatchSources(resolved.Sources);
             Write(resolved.Values, reassert);
 
             // Avalonia only arranges the panel again, which adds the free space to auto margins a second time.
@@ -547,7 +549,6 @@ public partial class Tw
 
             ApplyScrollOverrides(element);
             _relativeSizes = resolved.RelativeSizes;
-            WatchSources(resolved.Sources);
             _dependsOnScaling = resolved.DependsOnScaling;
             WatchTopLevel();
             WatchBounds();
