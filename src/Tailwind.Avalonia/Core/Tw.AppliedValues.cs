@@ -67,7 +67,24 @@ public partial class Tw
         /// </summary>
         private readonly Dictionary<(string PropertyName, GridTrackList Tracks), GridDefinitions> _definitions = [];
 
-        private readonly record struct AppliedValue(object Raw, object? Value, bool IsTrigger, IDisposable? Handle);
+        /// <summary>
+        /// The values of the application that were put back last. An animation can hide them from the next class.
+        /// </summary>
+        private readonly Dictionary<AvaloniaProperty, OwnValue> _restored = [];
+
+        /// <summary>
+        /// A value that the application set on the element itself, which a local value takes the place of.
+        /// </summary>
+        private sealed record OwnValue(object? Value);
+
+        /// <param name="Raw">The value as the class list has it.</param>
+        /// <param name="Value">The value that was written.</param>
+        /// <param name="IsTrigger">Whether it is not a local value.</param>
+        /// <param name="Handle">Takes it off again, when it is not a local value.</param>
+        /// <param name="Shown">What the property had right after, which can differ when the element corrects values.</param>
+        /// <param name="Own">What to put back when the class goes.</param>
+        private readonly record struct AppliedValue(
+            object Raw, object? Value, bool IsTrigger, IDisposable? Handle, object? Shown = null, OwnValue? Own = null);
 
         public IReadOnlyCollection<string> Names => _applied.Keys;
 
@@ -163,8 +180,11 @@ public partial class Tw
                 return false;
             }
 
+            OwnValue? own = null;
+
             if (!asTrigger)
             {
+                own = hasCurrent && !current.IsTrigger && !IsReplaced(property, current) ? current.Own : FindOwnValue(property);
                 ForgetHidden(property);
             }
 
@@ -178,10 +198,10 @@ public partial class Tw
             }
             else if (hasCurrent && asTrigger)
             {
-                TakeBack(property, current.Value, null);
+                TakeBack(property, current);
             }
 
-            _applied[propertyName] = new AppliedValue(raw, value, asTrigger, handle);
+            _applied[propertyName] = new AppliedValue(raw, value, asTrigger, handle, IsAnimated(property) ? value : element.GetValue(property), own);
             return true;
         }
 
@@ -198,7 +218,7 @@ public partial class Tw
             }
             else if (FindKeywordProperty(element.GetType(), propertyName) is { } property)
             {
-                TakeBack(property, current.Value, current.Handle);
+                TakeBack(property, current);
             }
         }
 
@@ -209,7 +229,8 @@ public partial class Tw
         public bool RefreshOwnBorderBrush()
         {
             if (!_applied.TryGetValue(BorderBrushName, out var current) ||
-                PainterOf(current.Value) is not { IsOwnBrushLocal: false } painter ||
+                current.Own is not null ||
+                PainterOf(current.Value) is not { } painter ||
                 FindKeywordProperty(element.GetType(), BorderBrushName) is not { } property ||
                 !ReferenceEquals(element.GetValue(property), current.Value) ||
                 IsAnimated(property))
@@ -242,9 +263,17 @@ public partial class Tw
         /// Takes a value off the element, a local one when there is no handle. Avalonia ignores that while a transition or an
         /// animation gives the property its value: a local value would stay for good and another one until the end.
         /// </summary>
-        private void TakeBack(AvaloniaProperty property, object? value, IDisposable? handle)
+        private void TakeBack(AvaloniaProperty property, AppliedValue applied)
         {
-            if (IsAnimated(property) &&
+            var (value, handle) = (applied.Value, applied.Handle);
+
+            if (handle is null && IsReplaced(property, applied))
+            {
+                return;
+            }
+
+            if (applied.Own is null &&
+                IsAnimated(property) &&
                 element is Animatable { Transitions: { } transitions } animatable &&
                 transitions.Any(IsForProperty))
             {
@@ -277,6 +306,13 @@ public partial class Tw
                 return;
             }
 
+            if (applied.Own is { } own)
+            {
+                _restored[property] = own;
+                element.SetValue(property, own.Value);
+                return;
+            }
+
             var isHidden = IsAnimated(property);
             element.ClearValue(property);
 
@@ -295,6 +331,33 @@ public partial class Tw
             }
 
             bool IsForProperty(ITransition transition) => (transition as TransitionBase)?.Property == property;
+        }
+
+        /// <summary>
+        /// Whether the application has set or cleared the property since the class wrote its local value.
+        /// </summary>
+        private bool IsReplaced(AvaloniaProperty property, AppliedValue applied) =>
+            !IsAnimated(property) &&
+            (element.GetDiagnostic(property).Priority != BindingPriority.LocalValue || !Equals(element.GetValue(property), applied.Shown));
+
+        /// <summary>
+        /// The local value of the application, or null when there is none.
+        /// </summary>
+        // shortcut: when a class comes for the first time while an animation runs on its property, the value is not found
+        // and is lost. Upgrade when Avalonia tells the priority of the value under an animation.
+        private OwnValue? FindOwnValue(AvaloniaProperty property)
+        {
+            if (_hidden.ContainsKey(property))
+            {
+                return null;
+            }
+
+            return element.GetDiagnostic(property).Priority switch
+            {
+                BindingPriority.LocalValue => new OwnValue(element.GetValue(property)),
+                BindingPriority.Animation => _restored.GetValueOrDefault(property),
+                _ => null,
+            };
         }
 
         private bool IsAnimated(AvaloniaProperty property) => element.GetDiagnostic(property).Priority == BindingPriority.Animation;
