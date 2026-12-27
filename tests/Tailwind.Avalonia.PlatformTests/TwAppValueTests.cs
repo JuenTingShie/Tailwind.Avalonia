@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Diagnostics;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace Tailwind.Avalonia.PlatformTests;
 
@@ -135,5 +137,96 @@ public class TwAppValueTests
         Assert.NotSame(own, box.Transitions);
         Tw.SetClass(box, null);
         Assert.Same(own, box.Transitions);
+    });
+
+    [Theory]
+    [InlineData("w-40", "")]
+    [InlineData("w-40", null)]
+    [InlineData("disabled:w-40", "")]
+    [InlineData("w-40 disabled:w-60", "w-20", "disabled:w-40", "w-40", null)]
+    [InlineData("transition-all w-40", "transition-all disabled:w-60", "transition-all")]
+    [InlineData("transition-all disabled:w-60", "transition-all w-40", "transition-all")]
+    public void A_Current_Value_Comes_Back(params string?[] classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var box = new Border { IsEnabled = false };
+        box.SetCurrentValue(Layoutable.WidthProperty, 70);
+        var window = LayoutWindow.Show(new StackPanel { Children = { box } });
+
+        for (var i = 0; i < 2; i++)
+        {
+            foreach (var list in classes)
+            {
+                Tw.SetClass(box, list);
+                LayoutWindow.Settle(window);
+            }
+
+            Tw.SetClass(box, null);
+            Assert.Equal(70, box.Width);
+            Assert.NotEqual(BindingPriority.LocalValue, box.GetDiagnostic(Layoutable.WidthProperty).Priority);
+        }
+
+        window.Close();
+    });
+
+    [Fact]
+    public void A_Current_Value_Comes_Back_After_Each_State() => HeadlessPlatformFixture.Run(() =>
+    {
+        var box = new Border();
+        box.SetCurrentValue(Layoutable.WidthProperty, 70);
+        Tw.SetClass(box, "disabled:w-40");
+
+        for (var i = 0; i < 3; i++)
+        {
+            box.IsEnabled = false;
+            Assert.Equal(160, box.Width);
+            box.IsEnabled = true;
+            Assert.Equal(70, box.Width);
+        }
+
+        // One that is set while the class counts stays too.
+        box.IsEnabled = false;
+        box.SetCurrentValue(Layoutable.WidthProperty, 90);
+        box.IsEnabled = true;
+        Assert.Equal(90, box.Width);
+
+        box.IsEnabled = false;
+        box.Width = 80;
+        box.IsEnabled = true;
+        Assert.Equal(80, box.Width);
+    });
+
+    [Theory]
+    [InlineData("w-40")]
+    [InlineData("disabled:w-40")]
+    public void A_Current_Value_Over_A_Style_Comes_Back(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var box = new Border { IsEnabled = false };
+        var window = LayoutWindow.Show(new StackPanel { Children = { box } });
+        window.Styles.Add(new Style(static x => x.OfType<Border>()) { Setters = { new Setter(Layoutable.WidthProperty, 50d) } });
+        LayoutWindow.Settle(window);
+        box.SetCurrentValue(Layoutable.WidthProperty, 70);
+
+        Tw.SetClass(box, classes);
+        Assert.Equal(160, box.Width);
+        Tw.SetClass(box, null);
+        Assert.Equal(70, box.Width);
+
+        // It is not a local value now, so another style still changes it.
+        window.Styles.Add(new Style(static x => x.OfType<Border>()) { Setters = { new Setter(Layoutable.WidthProperty, 60d) } });
+        LayoutWindow.Settle(window);
+        Assert.Equal(60, box.Width);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("w-40")]
+    [InlineData("disabled:w-40")]
+    public void A_Class_Without_An_Own_Value_Leaves_Nothing(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var box = new Border { IsEnabled = false };
+        Tw.SetClass(box, classes);
+        Tw.SetClass(box, null);
+        Assert.Equal((double.NaN, false), (box.Width, box.IsSet(Layoutable.WidthProperty)));
+        Assert.False(box.GetDiagnostic(Layoutable.WidthProperty).IsOverriddenCurrentValue);
     });
 }

@@ -60,7 +60,7 @@ public partial class Tw
         /// <summary>
         /// What is on the element in place of values that were taken back while an animation hid them.
         /// </summary>
-        private readonly Dictionary<AvaloniaProperty, object?> _hidden = [];
+        private readonly Dictionary<AvaloniaProperty, OwnValue> _hidden = [];
 
         /// <summary>
         /// The columns and rows of each class, so that sizes the user changed are still there when a breakpoint returns.
@@ -73,9 +73,11 @@ public partial class Tw
         private readonly Dictionary<AvaloniaProperty, OwnValue> _restored = [];
 
         /// <summary>
-        /// A value that the application set on the element itself, which a local value takes the place of.
+        /// A value that the application set on the element itself, which the value of a class takes the place of.
         /// </summary>
-        private sealed record OwnValue(object? Value);
+        /// <param name="Value">The value.</param>
+        /// <param name="IsCurrent">Whether it is from SetCurrentValue, without a local value. Avalonia drops it for any other value.</param>
+        private sealed record OwnValue(object? Value, bool IsCurrent = false);
 
         /// <param name="Raw">The value as the class list has it.</param>
         /// <param name="Value">The value that was written.</param>
@@ -180,12 +182,16 @@ public partial class Tw
                 return false;
             }
 
-            OwnValue? own = null;
+            var own = hasCurrent ? FindOwnValue(property, current) : FindOwnValue(property);
 
             if (!asTrigger)
             {
-                own = hasCurrent && !current.IsTrigger && !IsReplaced(property, current) ? current.Own : FindOwnValue(property);
                 ForgetHidden(property);
+            }
+            else if (own is { IsCurrent: false })
+            {
+                // A local value stays on the element, above this one.
+                own = null;
             }
 
             // The new value goes in before the old one is taken out, so the property changes once and a transition runs
@@ -198,7 +204,7 @@ public partial class Tw
             }
             else if (hasCurrent && asTrigger)
             {
-                TakeBack(property, current);
+                TakeBack(property, own is null ? current : current with { Own = null });
             }
 
             _applied[propertyName] = new AppliedValue(raw, value, asTrigger, handle, IsAnimated(property) ? value : element.GetValue(property), own);
@@ -272,20 +278,26 @@ public partial class Tw
                 return;
             }
 
-            if (applied.Own is null &&
-                IsAnimated(property) &&
-                element is Animatable { Transitions: { } transitions } animatable &&
-                transitions.Any(IsForProperty))
+            if (property == Image.BlendModeProperty && element.GetValue(FilteredPictureProperty) is { } picture)
+            {
+                picture.ShowOriginal();
+            }
+
+            if (FindOwnValue(property, applied) is { IsCurrent: true } current)
+            {
+                RestoreCurrentValue(property, handle, current);
+                return;
+            }
+
+            if (applied.Own is null && IsAnimated(property))
             {
                 var shown = element.GetValue(property);
-                var others = new Transitions();
-                others.AddRange(transitions.Where(transition => !IsForProperty(transition)));
 
                 // Without its transition for a moment, the property can take the value that shows now. The transition then
                 // goes back from there.
-                using (animatable.SetValue(Animatable.TransitionsProperty, others, BindingPriority.Animation))
+                using (var suspended = SuspendTransitions(property))
                 {
-                    if (!IsAnimated(property))
+                    if (suspended is not null && !IsAnimated(property))
                     {
                         value = shown;
                         var shownHandle = element.SetValue(property, shown, handle is null ? BindingPriority.LocalValue : BindingPriority.StyleTrigger);
@@ -293,11 +305,6 @@ public partial class Tw
                         handle = shownHandle;
                     }
                 }
-            }
-
-            if (property == Image.BlendModeProperty && element.GetValue(FilteredPictureProperty) is { } picture)
-            {
-                picture.ShowOriginal();
             }
 
             if (handle is not null)
@@ -319,18 +326,72 @@ public partial class Tw
             if (isHidden)
             {
                 // With another value in its place, the same one is from the application if it comes back.
-                value = new AvaloniaObject().GetValue(property);
-                element.SetValue(property, value);
+                Hide(property, new OwnValue(new AvaloniaObject().GetValue(property)));
+            }
+        }
 
-                if (_hidden.Count == 0)
-                {
-                    element.PropertyChanged += OnPropertyChanged;
-                }
+        /// <summary>
+        /// Puts a value on the element for as long as an animation runs.
+        /// </summary>
+        private void Hide(AvaloniaProperty property, OwnValue own)
+        {
+            element.SetValue(property, own.Value);
 
-                _hidden[property] = value;
+            if (_hidden.Count == 0)
+            {
+                element.PropertyChanged += OnPropertyChanged;
             }
 
+            _hidden[property] = own;
+        }
+
+        /// <summary>
+        /// Takes the transitions of the property off until the result is disposed. Null when it has none.
+        /// </summary>
+        private IDisposable? SuspendTransitions(AvaloniaProperty property)
+        {
+            if (element is not Animatable { Transitions: { } transitions } animatable || !transitions.Any(IsForProperty))
+            {
+                return null;
+            }
+
+            var others = new Transitions();
+            others.AddRange(transitions.Where(transition => !IsForProperty(transition)));
+            return animatable.SetValue(Animatable.TransitionsProperty, others, BindingPriority.Animation);
+
             bool IsForProperty(ITransition transition) => (transition as TransitionBase)?.Property == property;
+        }
+
+        /// <summary>
+        /// Takes a value off the element like <see cref="TakeBack"/>, and puts one from SetCurrentValue in its place. That
+        /// happens at once, because a transition would go to the value of the styles instead.
+        /// </summary>
+        private void RestoreCurrentValue(AvaloniaProperty property, IDisposable? handle, OwnValue own)
+        {
+            using var _ = SuspendTransitions(property);
+            _restored[property] = own;
+
+            if (handle is null)
+            {
+                element.ClearValue(property);
+            }
+            else
+            {
+                handle.Dispose();
+            }
+
+            switch (element.GetDiagnostic(property).Priority)
+            {
+                case BindingPriority.LocalValue:
+                    // The application has set it in the meantime.
+                    break;
+                case BindingPriority.Animation:
+                    Hide(property, own);
+                    break;
+                default:
+                    element.SetCurrentValue(property, own.Value);
+                    break;
+            }
         }
 
         /// <summary>
@@ -341,21 +402,40 @@ public partial class Tw
             (element.GetDiagnostic(property).Priority != BindingPriority.LocalValue || !Equals(element.GetValue(property), applied.Shown));
 
         /// <summary>
-        /// The local value of the application, or null when there is none.
+        /// The value of the application now that a class has written one, or null when there is none.
+        /// </summary>
+        private OwnValue? FindOwnValue(AvaloniaProperty property, AppliedValue applied)
+        {
+            if (!applied.IsTrigger)
+            {
+                return IsReplaced(property, applied) ? FindOwnValue(property) : applied.Own;
+            }
+
+            var found = FindOwnValue(property);
+
+            // Under an animation, one from SetCurrentValue would be from before this class.
+            return !IsAnimated(property) ? found ?? applied.Own : applied.Own ?? (found is { IsCurrent: true } ? null : found);
+        }
+
+        /// <summary>
+        /// The value of the application, or null when there is none.
         /// </summary>
         // shortcut: when a class comes for the first time while an animation runs on its property, the value is not found
         // and is lost. Upgrade when Avalonia tells the priority of the value under an animation.
         private OwnValue? FindOwnValue(AvaloniaProperty property)
         {
-            if (_hidden.ContainsKey(property))
+            if (_hidden.TryGetValue(property, out var hidden))
             {
-                return null;
+                return hidden.IsCurrent ? hidden : null;
             }
 
-            return element.GetDiagnostic(property).Priority switch
+            var shown = element.GetDiagnostic(property);
+
+            return shown.Priority switch
             {
                 BindingPriority.LocalValue => new OwnValue(element.GetValue(property)),
                 BindingPriority.Animation => _restored.GetValueOrDefault(property),
+                _ when shown.IsOverriddenCurrentValue => new OwnValue(element.GetValue(property), IsCurrent: true),
                 _ => null,
             };
         }
@@ -367,16 +447,23 @@ public partial class Tw
         /// </summary>
         public void ClearHidden()
         {
-            foreach (var (property, value) in _hidden.ToArray())
+            foreach (var (property, own) in _hidden.ToArray())
             {
                 if (!IsAnimated(property))
                 {
                     ForgetHidden(property);
 
                     // Another value is from the application.
-                    if (Equals(element.GetValue(property), value))
+                    if (Equals(element.GetValue(property), own.Value))
                     {
+                        using var _ = own.IsCurrent ? SuspendTransitions(property) : null;
                         element.ClearValue(property);
+
+                        // A class that came in the meantime has it as the value to put back.
+                        if (own.IsCurrent && element.GetDiagnostic(property).Priority != BindingPriority.StyleTrigger)
+                        {
+                            element.SetCurrentValue(property, own.Value);
+                        }
                     }
                 }
             }
