@@ -23,6 +23,9 @@ public partial class Tw
     private static readonly AttachedProperty<TextCase> TextCaseProperty =
         AvaloniaProperty.RegisterAttached<Tw, StyledElement, TextCase>(TextCaseName, inherits: true);
 
+    private static readonly AttachedProperty<bool> StopsTextCaseProperty =
+        AvaloniaProperty.RegisterAttached<Tw, Control, bool>("StopsTextCase");
+
     private static readonly AttachedProperty<PreparedText?> PreparedTextProperty =
         AvaloniaProperty.RegisterAttached<Tw, TextBlock, PreparedText?>("PreparedText");
 
@@ -39,7 +42,7 @@ public partial class Tw
 
     private static void RegisterTextCaseHandlers()
     {
-        TextCaseProperty.Changed.AddClassHandler<Control>(StopTextCaseAtFormControl);
+        TextCaseProperty.Changed.AddClassHandler<Control>((control, _) => StopAtFormControl(control, TextCaseProperty, TextCase.Normal, StopsTextCaseProperty));
         TextCaseProperty.Changed.AddClassHandler<TextBlock>((text, _) => PrepareText(text));
         TextCaseProperty.Changed.AddClassHandler<Inline>((inline, _) => PrepareTextAround(inline));
 
@@ -56,12 +59,14 @@ public partial class Tw
     /// <summary>
     /// Browsers do not hand text-transform on to buttons and fields, only a class on the control itself counts there.
     /// </summary>
-    private static void StopTextCaseAtFormControl(Control control, AvaloniaPropertyChangedEventArgs e)
+    private static void StopAtFormControl<T>(Control control, StyledProperty<T> property, T initial, StyledProperty<bool> isStopped)
     {
-        // Set below the priority of a class, so it is there again when the class goes away.
-        if (IsFormControl(control) && e.GetNewValue<TextCase>() != TextCase.Normal)
+        // Set below the priority of a class, so it is there again when the class goes away. Once is enough, because
+        // Avalonia adds another value each time and keeps them all.
+        if (IsFormControl(control) && !control.GetValue(isStopped))
         {
-            control.SetValue(TextCaseProperty, TextCase.Normal, BindingPriority.Style);
+            control.SetValue(isStopped, true);
+            control.SetValue(property, initial, BindingPriority.Style);
         }
     }
 
