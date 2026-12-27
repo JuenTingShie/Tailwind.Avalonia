@@ -8,7 +8,7 @@
         Section="Borders"
         Title="Color and style"
         Intro="Utilities for the color of single sides of a border and for dashed, dotted and double lines. Avalonia draws a border as one solid line in one color, so these classes draw it as a BorderBrush of their own."
-        Supported="border-&lt;color&gt; colors every side, and border-t-&lt;color&gt; and the like one side. A side without a color uses the text color.&#10;The style, such as border-dashed, is always for the whole border.&#10;The background reaches halfway into the gaps of a dashed border. bg-clip-border fills them.">
+        Supported="border-&lt;color&gt; colors every side, and border-t-&lt;color&gt; and the like one side. A side without a color class keeps the color from the app or the theme, and uses the text color if there is none.&#10;The style, such as border-dashed, is always for the whole border.&#10;The background reaches halfway into the gaps of a dashed border. bg-clip-border fills them.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="border-&lt;color&gt;" AxamlStyle="BorderBrush: every side" />
             <docs:UtilityReferenceRow ClassName="border-t-&lt;color&gt; / border-r-&lt;color&gt; / border-b-&lt;color&gt; / border-l-&lt;color&gt;" AxamlStyle="BorderBrush: one side" />
