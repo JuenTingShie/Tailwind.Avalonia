@@ -1,7 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using Avalonia;
-using Avalonia.Data;
-using Avalonia.Diagnostics;
 using Avalonia.Media;
 
 namespace Tailwind.Avalonia;
@@ -96,10 +94,7 @@ public partial class Tw
 
     private static DrawingBrush BuildBorderBrush(AvaloniaObject element, FourSides<IBrush?> brushes, string? style, IBrush? ownBrush)
     {
-        var property = FindKeywordProperty(element.GetType(), BorderBrushName)!;
-        var isOwnBrushLocal = PainterOf(element.GetValue(property))?.IsOwnBrushLocal ??
-            element.GetDiagnostic(property).Priority is BindingPriority.LocalValue or BindingPriority.Animation;
-        var painter = new BorderPainter(element, brushes, style, ownBrush, isOwnBrushLocal);
+        var painter = new BorderPainter(element, brushes, style, ownBrush);
         var brush = new DrawingBrush { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
         brush.SetValue(BorderPainterProperty, painter);
         painter.Paint(brush);
@@ -147,7 +142,7 @@ public partial class Tw
     /// <summary>
     /// Draws a border as a picture of the whole element, of which Avalonia shows the part where the border is.
     /// </summary>
-    private sealed class BorderPainter(AvaloniaObject element, FourSides<IBrush?> brushes, string? style, IBrush? ownBrush, bool isOwnBrushLocal)
+    private sealed class BorderPainter(AvaloniaObject element, FourSides<IBrush?> brushes, string? style, IBrush? ownBrush)
     {
         private (Size Size, Thickness Width, CornerRadius Corners)? _painted;
 
@@ -157,12 +152,6 @@ public partial class Tw
         /// The brush that the element has without its classes.
         /// </summary>
         public IBrush? OwnBrush { get; set; } = ownBrush;
-
-        /// <summary>
-        /// Whether the application set that brush on the element itself. The drawn one then took its place, and this is the
-        /// only record of it.
-        /// </summary>
-        public bool IsOwnBrushLocal { get; } = isOwnBrushLocal;
 
         public void Paint(DrawingBrush brush)
         {
