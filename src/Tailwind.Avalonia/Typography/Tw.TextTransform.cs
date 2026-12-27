@@ -200,6 +200,7 @@ public partial class Tw
         private readonly TextBlock _text;
         private readonly List<Inline> _inlines = [];
         private readonly List<InlineCollection> _collections = [];
+        private TextRun[]? _runs;
         private bool _isReported;
 
         public PreparedText(TextBlock text)
@@ -264,6 +265,7 @@ public partial class Tw
 
                     TextBlockMembers.InvalidateTextLayout(_text);
                     TextBlockMembers.TextRuns(_text) = runs;
+                    _runs = runs;
                 }
                 else if (_text is SelectableTextBlock)
                 {
@@ -323,6 +325,11 @@ public partial class Tw
             _collections.Add(inlines);
             inlines.Invalidated += OnInlinesChanged;
 
+            if (inlines.Count > 0)
+            {
+                _text.LayoutUpdated += OnLayoutUpdated;
+            }
+
             foreach (var inline in FlattenInlines(inlines))
             {
                 _inlines.Add(inline);
@@ -338,10 +345,22 @@ public partial class Tw
 
         private void StopWatchingInlines()
         {
+            _runs = null;
+            _text.LayoutUpdated -= OnLayoutUpdated;
             _collections.ForEach(inlines => inlines.Invalidated -= OnInlinesChanged);
             _collections.Clear();
             _inlines.ForEach(inline => inline.PropertyChanged -= OnPropertyChanged);
             _inlines.Clear();
+        }
+
+        // When the styles of an inline may have changed, such as in another window, the TextBlock makes its runs again and
+        // has no event for it.
+        private void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            if (_runs is not null && TextBlockMembers.TextRuns(_text) != _runs)
+            {
+                Update();
+            }
         }
 
         // Both come after the TextBlock has dropped the glyphs.

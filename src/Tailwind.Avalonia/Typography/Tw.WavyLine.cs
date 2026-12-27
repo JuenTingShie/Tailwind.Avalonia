@@ -1,5 +1,4 @@
 using Avalonia;
-using Avalonia.Controls.Documents;
 using Avalonia.Media;
 
 namespace Tailwind.Avalonia;
@@ -27,18 +26,12 @@ public partial class Tw
     /// again at another point.
     /// </summary>
     private static double[] PlaceWaves(
-        AvaloniaObject element,
+        Typeface typeface,
         List<TextDecorationLocation> locations,
         double thickness,
         double? underlineOffset,
         double fontSize)
     {
-        var typeface = new Typeface(
-            element.GetValue(TextElement.FontFamilyProperty),
-            element.GetValue(TextElement.FontStyleProperty),
-            element.GetValue(TextElement.FontWeightProperty),
-            element.GetValue(TextElement.FontStretchProperty));
-
         // Without an application there are no fonts either.
         if (Application.Current is null || !FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphs))
         {

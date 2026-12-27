@@ -49,7 +49,7 @@ public partial class Tw
         var tokens = state.Tokens;
 
         // Styles that were applied on attach have the same priority as a variant's values and win when they come later.
-        if (state.HasOtherSides || (isAttaching && (state.HasVariants || NeedsSelfAlignmentUpdate(visual, tokens) || tokens.Any(AlignsInParent))))
+        if (state.HasOtherSides || (isAttaching && (state.HasVariants || state.HasDrawnBorder || NeedsSelfAlignmentUpdate(visual, tokens) || tokens.Any(AlignsInParent))))
         {
             state.Update(UpdateReason.SurroundingsChanged);
         }
