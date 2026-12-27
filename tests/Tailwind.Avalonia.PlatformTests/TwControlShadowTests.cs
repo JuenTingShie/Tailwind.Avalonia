@@ -58,6 +58,13 @@ public class TwControlShadowTests
     {
         var control = (Control)Activator.CreateInstance(type)!;
 
+        static bool[] ClipsAround(Control part, Control control) =>
+            [.. part.GetVisualAncestors().TakeWhile(ancestor => ancestor != control).Select(static ancestor => ancestor.ClipToBounds)];
+
+        bool[] themed = [];
+        var plain = (Control)Activator.CreateInstance(type)!;
+        Show(plain, "p-4", part => themed = ClipsAround(part, plain));
+
         Show(control, "shadow-lg ring-2 ring-red-500", part =>
         {
             Assert.Equal(ShadowOfBorder("shadow-lg ring-2 ring-red-500"), ShadowOf(part));
@@ -69,6 +76,7 @@ public class TwControlShadowTests
 
             Assert.Equal(default, ShadowOf(part));
             Assert.True(control.ClipToBounds);
+            Assert.Equal(themed, ClipsAround(part, control));
         });
     });
 

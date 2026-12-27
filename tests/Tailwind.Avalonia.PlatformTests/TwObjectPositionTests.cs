@@ -407,6 +407,9 @@ public class TwObjectPositionTests
             Tw.SetClass(image, string.Empty);
             Assert.Same(recording, image.Source);
             Assert.Equal(VerticalAlignment.Stretch, image.VerticalAlignment);
+
+            Tw.SetClass(image, "object-bottom");
+            Assert.NotSame(recording, image.Source);
         });
     }
 

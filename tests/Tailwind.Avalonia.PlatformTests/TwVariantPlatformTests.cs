@@ -457,6 +457,9 @@ public class TwVariantPlatformTests
 
             Tw.SetClass(control, "");
             Assert.Equal(themed, placeholder.Opacity);
+
+            Tw.SetClass(control, "placeholder:text-rose-400");
+            Assert.Equal(1, placeholder.Opacity);
         });
     });
 
@@ -466,6 +469,40 @@ public class TwVariantPlatformTests
             part => part.Name is "PART_ContentPresenter" or "PART_BorderElement" && part.TemplatedParent == control);
         return part.GetValue(AvaloniaPropertyRegistry.Instance.FindRegistered(part, property)!);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("hover:p-4")]
+    public void The_Theme_Shows_Its_Hover_Color_Again_Without_The_Classes(string later) => HeadlessPlatformFixture.Run(() =>
+    {
+        var plain = new Button();
+        var button = With<Button>("bg-slate-500 border-slate-500 hover:bg-sky-500 hover:border-sky-500");
+        Show(new StackPanel { Children = { plain, button } }, _ =>
+        {
+            Set(plain, Hover);
+            Set(button, Hover);
+            Assert.Equal(Named("sky-500"), ColorOf((IBrush?)PartValue(button, "Background")));
+
+            Tw.SetClass(button, later);
+            Assert.Equal(PartValue(plain, "Background"), PartValue(button, "Background"));
+            Assert.Equal(PartValue(plain, "BorderBrush"), PartValue(button, "BorderBrush"));
+        });
+    });
+
+    [Theory]
+    [InlineData("bg-red-500 hover:bg-sky-500")]
+    [InlineData("bg-red-500 disabled:bg-sky-500")]
+    public void Classes_Look_The_Same_Before_And_After_The_Control_Is_Disabled(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var early = With<Button>(classes);
+        var late = new Button();
+        Show(new StackPanel { Children = { early, late } }, _ =>
+        {
+            early.IsEnabled = late.IsEnabled = false;
+            Tw.SetClass(late, classes);
+            Assert.Equal(ColorOf((IBrush?)PartValue(early, "Background")), ColorOf((IBrush?)PartValue(late, "Background")));
+        });
+    });
 
     [Fact]
     public void Application_Style_On_A_Template_Part_Does_Not_Win() => HeadlessPlatformFixture.Run(() =>

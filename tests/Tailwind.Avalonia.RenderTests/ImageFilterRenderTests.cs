@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
@@ -121,6 +122,32 @@ public class ImageFilterRenderTests
             image.Source = Picture(0xffff0000, 0xffff0000);
             Tw.SetClass(image, "invert");
         })[4, 4]);
+    });
+
+    [Fact]
+    public void Only_The_Picture_Can_Change_Later() => RenderPlatformFixture.Run(() =>
+    {
+        var image = CreateImage("invert");
+        var square = new GeometryDrawing { Geometry = new RectangleGeometry(new Rect(0, 0, 20, 20)), Brush = Brushes.Red };
+
+        ColorAssert.Near("#00ffff", ColorAfter(image, () => image.Source = Picture(0xffff0000, 0xffff0000)));
+        ((Border)image.Parent!).Child = null;
+        ColorAssert.Near("#ff0000", ColorAfter(image, () => image.Source = new DrawingImage(square)));
+        ((Border)image.Parent!).Child = null;
+        ColorAssert.Near("#bf7f3f", ColorAfter(image, () => image.Source = Picture(Blue, Blue)), tolerance: 1);
+    });
+
+    // With both, the picture would be too dark.
+    [Fact]
+    public void Original_Is_Hidden_Again_When_The_Filter_Comes_Back() => RenderPlatformFixture.Run(() =>
+    {
+        var image = CreateImage("invert", Picture(0x80000000, 0x80000000));
+
+        ColorAssert.Near("#ffffff", ColorAfter(image, () =>
+        {
+            Tw.SetClass(image, "invert-0");
+            Tw.SetClass(image, "invert");
+        }), tolerance: 1);
     });
 
     [Fact]
@@ -280,6 +307,50 @@ public class ImageFilterRenderTests
 
         Fill(bitmap, 0xffff0000, 0xffff0000);
         ColorAssert.Near("#00ffff", ColorOf(CreateImage("invert", bitmap)));
+    });
+
+    // Nothing public tells whether the application has written to a bitmap, so the library reads a counter inside Avalonia.
+    // When this fails after an upgrade of Avalonia, the counter is gone or counts something else.
+    [Fact]
+    public void Avalonia_Still_Counts_What_Is_Written_To_A_Bitmap() => RenderPlatformFixture.Run(() =>
+    {
+        var versionOf = typeof(Tw)
+            .GetNestedType("BitmapMembers", BindingFlags.NonPublic)!
+            .GetMethod("VersionOf")!
+            .CreateDelegate<Func<Bitmap, int>>();
+
+        var written = Picture(Blue, Blue);
+        var before = versionOf(written);
+        Fill(written, 0xffff0000, 0xffff0000);
+        Assert.True(versionOf(written) > before, "Writing to a WriteableBitmap is not counted.");
+
+        // One more or none for reading, which the library takes into account.
+        before = versionOf(written);
+        using (var copy = new WriteableBitmap(written.PixelSize, written.Dpi, PixelFormats.Bgra8888, AlphaFormat.Premul))
+        using (var buffer = copy.Lock())
+        {
+            written.CopyPixels(buffer);
+        }
+
+        Assert.InRange(versionOf(written) - before, 0, 1);
+
+        var drawn = new RenderTargetBitmap(new PixelSize(20, 20));
+        before = versionOf(drawn);
+
+        using (var context = drawn.CreateDrawingContext())
+        {
+            context.FillRectangle(Brushes.Red, new Rect(0, 0, 20, 20));
+        }
+
+        Assert.True(versionOf(drawn) > before, "Drawing into a RenderTargetBitmap is not counted.");
+
+        // Otherwise the picture would be filtered again for every frame.
+        foreach (var bitmap in new Bitmap[] { written, drawn })
+        {
+            before = versionOf(bitmap);
+            ColorOf(CreateImage("", bitmap));
+            Assert.Equal(before, versionOf(bitmap));
+        }
     });
 
     // All pixels were compared each time that something moved on top of the picture.
