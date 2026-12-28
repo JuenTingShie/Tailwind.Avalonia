@@ -17,8 +17,10 @@ The major version follows Avalonia.
 ## Installation
 
 ```shell
-dotnet add package Tw.Class --version 12.0.0-preview.6
+dotnet add package TwClass --version 12.0.0-preview.7
 ```
+
+The package has the same name as the namespace, `TwClass` without a dot.
 
 The same package is attached to its [GitHub release](https://github.com/JuenTingShie/Tw.Class/releases). To install it from there, for example when nuget.org does not have that version:
 
@@ -40,7 +42,7 @@ The package works in applications published with trimming or NativeAOT, without 
 
 ## Usage
 
-Add the namespace, which is `TwClass` without a dot, and set `tw:Tw.Class` on any control:
+Add the namespace `TwClass` and set `tw:Tw.Class` on any control:
 
 ```xml
 <Window
