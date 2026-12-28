@@ -16,39 +16,25 @@ The major version follows Avalonia.
 
 ## Installation
 
-The library was called Tailwind.Avalonia up to 12.0.0-preview.5. The next version, 12.0.0-preview.6, is the first one called Tw.Class, and it is not out yet.
+```shell
+dotnet add package Tw.Class --version 12.0.0-preview.6
+```
 
-Until then, preview.5 is distributed through [GitHub Releases](https://github.com/JuenTingShie/Tw.Class/releases), not nuget.org. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
+The same package is attached to its [GitHub release](https://github.com/JuenTingShie/Tw.Class/releases). To install it from there, for example when nuget.org does not have that version:
 
-1. Download the `.nupkg` file from a release into a folder of your solution, such as `packages`.
-2. Add that folder as a package source in a `nuget.config` next to your solution. The source mapping makes sure `Tailwind.Avalonia` only ever comes from that folder:
+1. Download the `.nupkg` file into a folder of your solution, such as `packages`.
+2. Add that folder as a package source in a `nuget.config` next to your solution, and run the command above:
 
    ```xml
    <?xml version="1.0" encoding="utf-8"?>
    <configuration>
      <packageSources>
-       <clear />
-       <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
        <add key="local" value="./packages" />
      </packageSources>
-     <packageSourceMapping>
-       <packageSource key="nuget.org">
-         <package pattern="*" />
-       </packageSource>
-       <packageSource key="local">
-         <package pattern="Tailwind.Avalonia" />
-       </packageSource>
-     </packageSourceMapping>
    </configuration>
    ```
 
-3. Add the package to your project:
-
-   ```shell
-   dotnet add package Tailwind.Avalonia --version 12.0.0-preview.5
-   ```
-
-With preview.5, write `using:Tailwind.Avalonia` where the examples have `using:TwClass`.
+Up to 12.0.0-preview.5 the library was called Tailwind.Avalonia. The [changelog](https://github.com/JuenTingShie/Tw.Class/blob/main/CHANGELOG.md) lists what to change when you upgrade. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
 
 The package works in applications published with trimming or NativeAOT, without extra settings.
 

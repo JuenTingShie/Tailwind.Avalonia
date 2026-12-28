@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageId>Tw.Class</PackageId>
-    <Version>12.0.0-preview.5</Version>
+    <Version>12.0.0-preview.6</Version>
     <Authors>JuenTingShie</Authors>
     <Description>Tailwind CSS v4.3 utility classes for apps built with Avalonia 12, set in AXAML with tw:Tw.Class. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc. Avalonia is a registered trademark of AvaloniaUI OÜ.</Description>
     <PackageTags>avalonia;tailwind;tailwindcss;styles;utility-classes;xaml</PackageTags>
