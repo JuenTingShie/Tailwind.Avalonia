@@ -1,0 +1,15 @@
+<Application
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="TailwindCSS.Avalonia.Sample.App"
+    RequestedThemeVariant="Default">
+    <Application.Styles>
+        <FluentTheme />
+        <!-- Shared docs design system: every page picks these up from here
+             rather than repeating a StyleInclude of its own. -->
+        <StyleInclude
+            Source="avares://TailwindCSS.Avalonia.Sample/Docs/DocsStyles.axaml" />
+        <StyleInclude
+            Source="avares://TailwindCSS.Avalonia.Sample/Docs/DocsControls.axaml" />
+    </Application.Styles>
+</Application>

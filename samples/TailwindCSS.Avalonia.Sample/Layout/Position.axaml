@@ -1,0 +1,231 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Layout.Position">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Position"
+        Intro="Utilities for placing an element at an offset from its container&#x27;s edges. They map to the attached properties of Avalonia&#x27;s Canvas, or to the Margin and alignment in a Panel or Grid. With sticky they keep an element in sight while a ScrollViewer scrolls."
+        Supported="The element must be a direct child of a Canvas, have the class absolute and be a direct child of a Panel or Grid, or have the class sticky inside a ScrollViewer. The parent does not need relative.&#10;In a Panel or Grid an absolute element still counts for the size of the parent, so one that does not fit makes the parent larger.&#10;left-4 is 16px from the left. left-1/2 and left-[10%] are a part of the parent and follow its size. A minus in front gives a negative offset.&#10;inset-s-* and inset-e-* are the start and end side, which swap in a right-to-left layout.&#10;Two opposite sides stretch the element in a Panel or Grid, but not in a Canvas.&#10;A sticky element stays inside its parent, so put a heading and its rows into a panel of their own. In a Grid it stays inside its cell. It needs top-*, right-*, bottom-* or left-*, and lies above the elements next to it.&#10;sticky does nothing in a Canvas or directly in the ScrollViewer.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="absolute" AxamlStyle="places the element in a Panel or Grid by its offsets" />
+            <docs:UtilityReferenceRow ClassName="sticky" AxamlStyle="stays in sight in a ScrollViewer, at the distance of its offsets" />
+            <docs:UtilityReferenceRow ClassName="static" AxamlStyle="takes back absolute, sticky and the offsets" />
+            <docs:UtilityReferenceRow ClassName="top-&lt;n&gt; / right-&lt;n&gt; / bottom-&lt;n&gt; / left-&lt;n&gt;" AxamlStyle="Canvas.Top / Right / Bottom / Left = n * 4px" />
+            <docs:UtilityReferenceRow ClassName="-top-&lt;n&gt;" AxamlStyle="negative offset" />
+            <docs:UtilityReferenceRow ClassName="inset-&lt;n&gt;" AxamlStyle="all four Canvas sides" />
+            <docs:UtilityReferenceRow ClassName="inset-x-&lt;n&gt;" AxamlStyle="Canvas.Left and Canvas.Right" />
+            <docs:UtilityReferenceRow ClassName="inset-y-&lt;n&gt;" AxamlStyle="Canvas.Top and Canvas.Bottom" />
+            <docs:UtilityReferenceRow ClassName="left-&lt;fraction&gt;" AxamlStyle="Canvas.Left: part of the width of the Canvas (also top-, right-, bottom-, inset-)" />
+            <docs:UtilityReferenceRow ClassName="left-full" AxamlStyle="Canvas.Left: the width of the Canvas" />
+            <docs:UtilityReferenceRow ClassName="left-[10%]" AxamlStyle="Canvas.Left: part of the width of the Canvas" />
+            <docs:UtilityReferenceRow ClassName="inset-s-&lt;n&gt; / inset-e-&lt;n&gt;" AxamlStyle="Canvas.Left / Canvas.Right; the other way round in RTL" />
+            <docs:UtilityReferenceRow ClassName="inset-bs-&lt;n&gt; / inset-be-&lt;n&gt;" AxamlStyle="Canvas.Top / Canvas.Bottom" />
+            <docs:UtilityReferenceRow ClassName="top-auto" AxamlStyle="Canvas.Top: not set (also the other sides and inset-)" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="relative / fixed" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="top-&lt;number&gt;, right-&lt;number&gt;, bottom-&lt;number&gt; and left-&lt;number&gt; place a child of a Canvas at a distance from its sides. The size stays as it is, also with inset-0.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="3" ColumnSpacing="12" RowSpacing="16">
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 left-0 size-12 rounded-lg bg-purple-500"
+                                Text="01" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 left-0 h-12 w-24 rounded-lg bg-purple-500"
+                                Text="02" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 right-0 size-12 rounded-lg bg-purple-500"
+                                Text="03" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 left-0 h-24 w-12 rounded-lg bg-purple-500"
+                                Text="04" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="inset-0 size-24 rounded-lg bg-purple-500" Text="05" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="top-0 right-0 h-24 w-12 rounded-lg bg-purple-500"
+                                Text="06" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="bottom-0 left-0 size-12 rounded-lg bg-purple-500"
+                                Text="07" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="bottom-0 left-0 h-12 w-24 rounded-lg bg-purple-500"
+                                Text="08" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-24">
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="right-0 bottom-0 size-12 rounded-lg bg-purple-500"
+                                Text="09" />
+                        </Canvas>
+                    </docs:DocsHatch>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="In a Panel or Grid"
+            Summary="absolute places a child of a Panel or Grid at its offsets, on top of the other children. inset-0 makes it as large as the parent.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Panel docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="absolute inset-0 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="absolute right-2 bottom-2 size-12 rounded-lg bg-pink-500"
+                            Text="02" />
+                    </Panel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Sticky positioning elements"
+            Summary="sticky with top-0 keeps a heading at the top of the ScrollViewer until its group has scrolled away. Scroll the list to see it.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="h-72 w-full max-w-80 overflow-y-auto bg-white dark:bg-gray-900">
+                    <StackPanel docs:DocsCode.Show="True">
+                        <StackPanel docs:DocsCode.Show="True">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="sticky top-0 border-y border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
+                                <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="A" tw:Tw.Class="text-sm font-semibold text-gray-900 dark:text-gray-200" />
+                            </Border>
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ada" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Amir" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Anneke" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Arlo" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                        </StackPanel>
+                        <StackPanel docs:DocsCode.Show="True">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="sticky top-0 border-y border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
+                                <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="B" tw:Tw.Class="text-sm font-semibold text-gray-900 dark:text-gray-200" />
+                            </Border>
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Bea" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Bo" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Bram" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Britt" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                        </StackPanel>
+                        <StackPanel docs:DocsCode.Show="True">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="sticky top-0 border-y border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
+                                <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="C" tw:Tw.Class="text-sm font-semibold text-gray-900 dark:text-gray-200" />
+                            </Border>
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Carys" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Chidi" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Cleo" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Cyrus" tw:Tw.Class="px-4 py-3 text-sm text-gray-900 dark:text-gray-200" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using negative values"
+            Summary="A minus sign moves a child out of the Canvas.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="-top-4 -left-4 size-14 rounded-lg bg-purple-500" />
+                    </Canvas>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a fraction or percentage"
+            Summary="left-1/2 and top-1/2 put the corner of a child in the middle. -translate-1/2 moves it back by half of its own size.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="top-1/2 left-1/2 size-14 -translate-1/2 rounded-lg bg-sky-500"
+                            Text="01" />
+                    </Canvas>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using logical properties"
+            Summary="inset-s-&lt;number&gt; is the side where a line starts, so it follows the FlowDirection of the child.">
+            <docs:DocsExample>
+                <docs:DirectionCompare>
+                    <docs:DirectionCompare.LeftToRight>
+                        <docs:DocsHatch>
+                            <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="FlowDirection"
+                                    FlowDirection="LeftToRight"
+                                    tw:Tw.Class="inset-s-0 top-0 size-14 rounded-lg bg-purple-500" />
+                            </Canvas>
+                        </docs:DocsHatch>
+                    </docs:DirectionCompare.LeftToRight>
+                    <docs:DirectionCompare.RightToLeft>
+                        <docs:DocsHatch>
+                            <Canvas docs:DocsCode.Show="True" tw:Tw.Class="size-32">
+                                <docs:DocsTile
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="FlowDirection"
+                                    FlowDirection="RightToLeft"
+                                    tw:Tw.Class="inset-s-0 top-0 size-14 rounded-lg bg-purple-500" />
+                            </Canvas>
+                        </docs:DocsHatch>
+                    </docs:DirectionCompare.RightToLeft>
+                </docs:DirectionCompare>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

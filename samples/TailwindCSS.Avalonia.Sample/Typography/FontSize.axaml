@@ -1,0 +1,157 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Typography.FontSize">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Font size"
+        Intro="Utilities for controlling the font size of an element. Recognized size tokens set FontSize, while palette tokens like text-sky-300 keep targeting Foreground on the same tw:Tw.Class surface."
+        Supported="Each size from text-xs to text-9xl also sets a line height that fits. Change it with leading-* or with text-sm/6.&#10;Brackets take an exact size (text-[14px]) or a part of the parent's font size (text-[120%]) and leave the line height alone."
+        CollapsedRowCount="5"
+        GapsTitle="Not available">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="text-xs" AxamlStyle="FontSize=&quot;12&quot; LineHeight=&quot;16&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-sm" AxamlStyle="FontSize=&quot;14&quot; LineHeight=&quot;20&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-base" AxamlStyle="FontSize=&quot;16&quot; LineHeight=&quot;24&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-lg" AxamlStyle="FontSize=&quot;18&quot; LineHeight=&quot;28&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-xl" AxamlStyle="FontSize=&quot;20&quot; LineHeight=&quot;28&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-2xl" AxamlStyle="FontSize=&quot;24&quot; LineHeight=&quot;32&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-3xl" AxamlStyle="FontSize=&quot;30&quot; LineHeight=&quot;36&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-4xl" AxamlStyle="FontSize=&quot;36&quot; LineHeight=&quot;40&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-5xl" AxamlStyle="FontSize=&quot;48&quot; LineHeight=&quot;48&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-6xl" AxamlStyle="FontSize=&quot;60&quot; LineHeight=&quot;60&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-7xl" AxamlStyle="FontSize=&quot;72&quot; LineHeight=&quot;72&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-8xl" AxamlStyle="FontSize=&quot;96&quot; LineHeight=&quot;96&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-9xl" AxamlStyle="FontSize=&quot;128&quot; LineHeight=&quot;128&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-[&lt;value&gt;]" AxamlStyle="FontSize=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-&lt;size&gt;/&lt;number&gt;" AxamlStyle="FontSize and LineHeight = number * 4px (text-sm/6)" />
+            <docs:UtilityReferenceRow ClassName="text-&lt;size&gt;/[&lt;value&gt;]" AxamlStyle="FontSize and LineHeight: px, rem, or a unitless / em multiplier" />
+            <docs:UtilityReferenceRow ClassName="text-[120%]" AxamlStyle="FontSize: 1.2 x the font size of the parent" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="text-(length:&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Use utilities like text-sm and text-lg to set the font size of an element.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-sm" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-base" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-base font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-lg" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-xl" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-xl font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-2xl" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-2xl font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the line-height"
+            Summary="A slash sets the line height too: text-sm/6 is 14px text on a 24px line. Brackets take any value, where a unitless or em value multiplies the font size. A later leading-* class still overrides it.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-sm/6" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="text-sm/6 text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-sm/7" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="text-sm/7 text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-sm/8" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="text-sm/8 text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="text-[14px] takes an exact size, and text-[120%] a part of the font size of the parent.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-[14px]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-[14px] font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-[120%]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-[120%] font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Responsive design"
+            Summary="A breakpoint like md: applies a size only from that window width up.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="text-sm md:text-xl font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

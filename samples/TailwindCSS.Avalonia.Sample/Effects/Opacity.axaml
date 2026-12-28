@@ -1,0 +1,113 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Effects.Opacity">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Opacity"
+        Intro="Utilities for controlling the opacity of an element. opacity-&lt;0-100&gt; maps directly to Avalonia's Opacity property, expressed as the token's value divided by 100."
+        Supported="A number is a percentage: opacity-50 is half transparent. It counts for the element and everything inside.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="opacity-&lt;0-100&gt;" AxamlStyle="Opacity=&quot;&lt;value / 100&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="hover:opacity-&lt;0-100&gt;" AxamlStyle="Opacity=&quot;&lt;value / 100&gt;&quot; while :pointerover" />
+            <docs:UtilityReferenceRow ClassName="active:opacity-&lt;0-100&gt;" AxamlStyle="Opacity=&quot;&lt;value / 100&gt;&quot; while :pressed" />
+            <docs:UtilityReferenceRow ClassName="focus:opacity-&lt;0-100&gt;" AxamlStyle="Opacity=&quot;&lt;value / 100&gt;&quot; while :focus" />
+            <docs:UtilityReferenceRow ClassName="opacity-[&lt;fraction&gt;]" AxamlStyle="Opacity: the fraction (.67) or percentage (35%) in brackets" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="opacity-52.5 · opacity-150 · opacity-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="opacity-&lt;number&gt; makes an element and everything inside see-through. The number is a percentage.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="opacity-100">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button A"
+                            tw:Tw.Class="opacity-100 bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="opacity-75">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button B"
+                            tw:Tw.Class="opacity-75 bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="opacity-50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button C"
+                            tw:Tw.Class="opacity-50 bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="opacity-25">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button D"
+                            tw:Tw.Class="opacity-25 bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying conditionally"
+            Summary="Put a state in front to change the opacity while it applies. Hover over, press or focus the buttons.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="hover:opacity-50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="hover:opacity-50 bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="active:opacity-50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="active:opacity-50 bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="focus:opacity-50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="focus:opacity-50 bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a fraction from 0 to 1 or a percentage.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="opacity-[.67]">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="opacity-[.67] bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="opacity-[35%]">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="opacity-[35%] bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

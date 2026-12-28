@@ -1,0 +1,146 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Typography.LetterSpacingLineHeight">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Tracking and leading"
+        Intro="Utilities for letter spacing (tracking-*) and line height (leading-*). They map to Avalonia&#x27;s TextBlock LetterSpacing and LineHeight properties."
+        Supported="tracking-* sets the space between letters and leading-* the height of a line.&#10;leading-6 is 24px, a step of 4px each. Brackets take an exact size: tracking-[3px].&#10;Names such as tracking-wide depend on the font size. Set the size in the same class list, because a later change of it is not followed.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="tracking-tighter" AxamlStyle="LetterSpacing: -0.05em" />
+            <docs:UtilityReferenceRow ClassName="tracking-tight" AxamlStyle="LetterSpacing: -0.025em" />
+            <docs:UtilityReferenceRow ClassName="tracking-normal" AxamlStyle="LetterSpacing: 0" />
+            <docs:UtilityReferenceRow ClassName="tracking-wide" AxamlStyle="LetterSpacing: 0.025em" />
+            <docs:UtilityReferenceRow ClassName="tracking-wider" AxamlStyle="LetterSpacing: 0.05em" />
+            <docs:UtilityReferenceRow ClassName="tracking-widest" AxamlStyle="LetterSpacing: 0.1em" />
+            <docs:UtilityReferenceRow ClassName="tracking-[3px]" AxamlStyle="LetterSpacing: 3px" />
+            <docs:UtilityReferenceRow ClassName="-tracking-[2px]" AxamlStyle="LetterSpacing: -2px" />
+            <docs:UtilityReferenceRow ClassName="-tracking-wide" AxamlStyle="LetterSpacing: -0.025em" />
+            <docs:UtilityReferenceRow ClassName="leading-none" AxamlStyle="LineHeight: 1 x font size" />
+            <docs:UtilityReferenceRow ClassName="leading-6" AxamlStyle="LineHeight: 24px" />
+            <docs:UtilityReferenceRow ClassName="leading-[18px]" AxamlStyle="LineHeight: 18px" />
+            <docs:UtilityReferenceRow ClassName="leading-[&lt;number&gt;]" AxamlStyle="LineHeight: number x font size (leading-[1.5])" />
+            <docs:UtilityReferenceRow ClassName="leading-[&lt;n&gt;em]" AxamlStyle="LineHeight: n x font size" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Letter spacing"
+            Summary="Use utilities like tracking-tight and tracking-wide to set the space between letters.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-tight" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="tracking-tight text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-normal" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="tracking-normal text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-wide" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="tracking-wide text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using negative values"
+            Summary="A minus sign in front makes the value negative, as in -tracking-wide.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="-tracking-wide text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Line height"
+            Summary="leading-&lt;number&gt; uses the spacing scale: leading-6 is 24px.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-6" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-6 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-7" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-7 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-8" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-8 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing the leading"
+            Summary="leading-none makes a line as high as the font size.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="leading-none text-2xl font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take an exact value, such as tracking-[3px]. In leading-[1.5] a number without a unit multiplies the font size, as in CSS.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-[3px]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="tracking-[3px] text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-[1.5]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-[1.5] text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

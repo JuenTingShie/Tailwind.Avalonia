@@ -1,0 +1,249 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Typography.TextDecoration">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Text decoration"
+        Intro="Utilities for underlining, overlining or striking through text. They map to Avalonia&#x27;s TextDecorations property."
+        Supported="underline, overline and line-through can be combined. no-underline removes them all.&#10;The classes work on a TextBlock.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="underline" AxamlStyle="TextDecorations: Underline" />
+            <docs:UtilityReferenceRow ClassName="overline" AxamlStyle="TextDecorations: Overline" />
+            <docs:UtilityReferenceRow ClassName="line-through" AxamlStyle="TextDecorations: Strikethrough" />
+            <docs:UtilityReferenceRow ClassName="no-underline" AxamlStyle="TextDecorations: none" />
+            <docs:UtilityReferenceRow ClassName="decoration-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeThickness (px)" />
+            <docs:UtilityReferenceRow ClassName="decoration-[&lt;px&gt;]" AxamlStyle="TextDecoration.StrokeThickness (px)" />
+            <docs:UtilityReferenceRow ClassName="decoration-&lt;color&gt;" AxamlStyle="TextDecoration.Stroke" />
+            <docs:UtilityReferenceRow ClassName="decoration-current" AxamlStyle="the text color (default)" />
+            <docs:UtilityReferenceRow ClassName="decoration-inherit" AxamlStyle="the decoration-* color of the text around a Run" />
+            <docs:UtilityReferenceRow ClassName="underline-offset-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeOffset (px)" />
+            <docs:UtilityReferenceRow ClassName="-underline-offset-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeOffset (negative px)" />
+            <docs:UtilityReferenceRow ClassName="decoration-solid / dotted / dashed" AxamlStyle="TextDecoration.StrokeDashArray" />
+            <docs:UtilityReferenceRow ClassName="decoration-double" AxamlStyle="two TextDecorations" />
+            <docs:UtilityReferenceRow ClassName="decoration-wavy" AxamlStyle="TextDecorations: dots that form waves" />
+            <docs:UtilityReferenceRow ClassName="decoration-auto / underline-offset-auto" AxamlStyle="font recommended metrics" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="decoration-(&lt;custom-property&gt;) · underline-offset-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Underlining text"
+            Summary="underline draws a line below the text.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="underline text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding an overline to text"
+            Summary="overline draws a line above the text.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="overline text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding a line through text"
+            Summary="line-through strikes the text out.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="line-through text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing a line from text"
+            Summary="no-underline takes away every line.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="underline no-underline text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on hover"
+            Summary="Hover over or tap the text: hover: underlines it.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="hover:underline text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the color"
+            Summary="decoration-&lt;color&gt; gives the line its own color. A number behind it, as in decoration-pink-500/30, makes it transparent.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap"
+                    tw:Tw.Class="max-w-xs text-sm/6 text-gray-700 dark:text-gray-300"><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="We build boats at " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="underline decoration-sky-500 decoration-2 font-semibold"
+    Text="North Harbor" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=", repair " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="underline decoration-pink-500 decoration-2 font-semibold"
+    Text="old engines" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" and teach " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="underline decoration-indigo-500 decoration-2 font-semibold"
+    Text="sailing" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" in the summer." /></TextBlock>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the style"
+            Summary="decoration-solid, decoration-double, decoration-dotted, decoration-dashed and decoration-wavy change how the line is drawn.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-solid" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-solid underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-double" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-double underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-dotted" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-dotted underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-dashed" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-dashed underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-wavy" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-wavy underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the thickness"
+            Summary="decoration-&lt;number&gt; sets the thickness of the line in pixels.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-1" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-1 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-2" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-2 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-4" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-4 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the underline offset"
+            Summary="underline-offset-&lt;number&gt; moves the line away from the text.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="underline-offset-1" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="underline-offset-1 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="underline-offset-2" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="underline-offset-2 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="underline-offset-4" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="underline-offset-4 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="underline-offset-8" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="underline-offset-8 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

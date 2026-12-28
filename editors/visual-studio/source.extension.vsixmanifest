@@ -3,8 +3,8 @@
   <Metadata>
     <Identity Id="TwClass.VisualStudio" Version="0.1.0" Language="en-US" Publisher="JuenTingShie" />
     <DisplayName>Tw.Class IntelliSense</DisplayName>
-    <Description xml:space="preserve">Completes utility classes in tw:Tw.Class, with the properties they set and color previews. Works with Avalonia projects that use the Tailwind.Avalonia package. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc.</Description>
-    <MoreInfo>https://github.com/JuenTingShie/Tailwind.Avalonia</MoreInfo>
+    <Description xml:space="preserve">Completes utility classes in tw:Tw.Class, with the properties they set and color previews. Works with Avalonia projects that use the TailwindCSS.Avalonia package. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc.</Description>
+    <MoreInfo>https://github.com/JuenTingShie/TailwindCSS.Avalonia</MoreInfo>
     <License>LICENSE.txt</License>
     <Tags>avalonia, axaml, xaml, tailwind, tailwindcss</Tags>
   </Metadata>

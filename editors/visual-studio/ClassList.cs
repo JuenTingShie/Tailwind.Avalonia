@@ -8,7 +8,7 @@ using Newtonsoft.Json.Linq;
 namespace TwClass.VisualStudio;
 
 /// <summary>
-/// The content of classes.json, written by tools/Tailwind.Avalonia.ClassList.
+/// The content of classes.json, written by tools/TailwindCSS.Avalonia.ClassList.
 /// </summary>
 internal sealed class ClassList
 {

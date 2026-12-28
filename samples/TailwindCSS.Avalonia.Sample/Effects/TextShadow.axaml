@@ -1,0 +1,161 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Effects.TextShadow">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Text shadow"
+        Intro="Utilities for a shadow behind the letters of a text. They map to Avalonia&#x27;s DropShadowEffect on Visual.Effect."
+        Supported="The class is for a TextBlock.&#10;Avalonia draws one shadow per element, so shadows with several layers are combined into one that looks similar.&#10;The shadow follows everything that the TextBlock draws, so give a background to its parent.&#10;blur-* and drop-shadow-* use the same effect, and the last class wins.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="text-shadow-2xs" AxamlStyle="DropShadowEffect, like text-shadow: 0 1px 0" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-xs" AxamlStyle="like 0 1px 1px" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-sm" AxamlStyle="three layers up to 0 2px 2px" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-md" AxamlStyle="three layers up to 0 2px 4px" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-lg" AxamlStyle="three layers up to 0 4px 8px" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-none" AxamlStyle="no shadow" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-lg/&lt;opacity&gt;" AxamlStyle="DropShadowEffect.Opacity" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-&lt;color&gt;" AxamlStyle="DropShadowEffect.Color" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="DropShadowEffect.Color and Opacity" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-current" AxamlStyle="the text color" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-inherit" AxamlStyle="the text shadow color of the parent" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-[2px_2px_4px_red]" AxamlStyle="DropShadowEffect with these offsets, blur and color" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="text-shadow-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="text-shadow-&lt;size&gt; puts a shadow behind a text.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="24">
+                    <docs:DocsCaptioned Caption="text-shadow-2xs">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-2xs text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-shadow-xs">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-xs text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-shadow-sm">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-sm text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-shadow-md">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-md text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-shadow-lg">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-lg text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A number after the slash is the strength of the shadow in percent.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="24">
+                    <docs:DocsCaptioned Caption="text-shadow-lg">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-lg text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-shadow-lg/30">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-lg/30 text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-shadow-lg/60">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-lg/60 text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the shadow color"
+            Summary="text-shadow-&lt;color&gt; needs a size next to it.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="text-shadow-sky-100">
+                        <Button docs:DocsCode.Show="True" tw:Tw.Class="bg-sky-300 text-sky-950 rounded-md px-4 py-2 text-sm font-semibold">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="Book a demo"
+                                tw:Tw.Class="text-shadow-2xs text-shadow-sky-100" />
+                        </Button>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-shadow-red-500/60">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Sold out"
+                            tw:Tw.Class="text-shadow-lg text-shadow-red-500/60 text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a shadow as in CSS, with _ for a space.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="text-shadow-[2px_2px_4px_red]">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-[2px_2px_4px_red] text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing a text shadow"
+            Summary="text-shadow-none removes it, here while the pointer is over the text.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="hover:text-shadow-none">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-lg hover:text-shadow-none text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

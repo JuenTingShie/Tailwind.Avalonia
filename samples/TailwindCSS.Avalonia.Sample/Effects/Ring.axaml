@@ -1,0 +1,154 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Effects.Ring">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Ring"
+        Intro="Utilities for drawing an outline ring around an element. They are built on Avalonia&#x27;s BoxShadow, so a neighbor can cover them. outline-* draws above its neighbors instead."
+        Supported="ring is 1px and ring-2 is 2px. ring-&lt;color&gt; needs one of these next to it; without a color the ring has the text color.&#10;The ring takes no space, so a neighbor can cover it. inset-ring is drawn inside the element.&#10;It is for a Border, and also shows on a Button or TextBox.&#10;It does not show together with bg-clip-padding or with borders of different widths, such as border-t-2.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="ring" AxamlStyle="BoxShadow: spread 1px" />
+            <docs:UtilityReferenceRow ClassName="ring-&lt;number&gt;" AxamlStyle="BoxShadow: spread number px" />
+            <docs:UtilityReferenceRow ClassName="ring-[&lt;px&gt;]" AxamlStyle="arbitrary width" />
+            <docs:UtilityReferenceRow ClassName="ring-&lt;color&gt;" AxamlStyle="ring color, default currentColor" />
+            <docs:UtilityReferenceRow ClassName="ring-inherit" AxamlStyle="the ring color of the parent" />
+            <docs:UtilityReferenceRow ClassName="inset-ring" AxamlStyle="BoxShadow: inset, spread 1px" />
+            <docs:UtilityReferenceRow ClassName="inset-ring-&lt;number&gt;" AxamlStyle="BoxShadow: inset, spread number px" />
+            <docs:UtilityReferenceRow ClassName="inset-ring-&lt;color&gt;" AxamlStyle="inset ring color, default currentColor" />
+            <docs:UtilityReferenceRow ClassName="inset-ring-inherit" AxamlStyle="the inset ring color of the parent" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="ring-inset · ring-offset-*" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Adding a ring"
+            Summary="ring and ring-&lt;number&gt; draw a solid line around an element. It takes no space.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="ring">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="ring border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ring-2">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="ring-2 border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ring-4">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="ring-4 border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the ring color"
+            Summary="ring-&lt;color&gt; needs a width next to it. Without a color the ring has the color of the text.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="ring-blue-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="ring-2 ring-blue-500 border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ring-blue-500/50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="ring-2 ring-blue-500/50 border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding an inset ring"
+            Summary="inset-ring and inset-ring-&lt;number&gt; draw the line inside the element.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="inset-ring">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="inset-ring border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="inset-ring-2">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="inset-ring-2 border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="inset-ring-4">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="inset-ring-4 border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the inset ring color"
+            Summary="inset-ring-&lt;color&gt; needs a width next to it as well.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="inset-ring-blue-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="inset-ring-2 inset-ring-blue-500 border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="inset-ring-blue-500/50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="inset-ring-2 inset-ring-blue-500/50 border-0 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Together with a shadow"
+            Summary="A ring and a shadow can be on the same element, and a TextBox can carry both.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="ring-2 shadow-xl">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="ring-2 ring-sky-500 shadow-xl size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="focus:ring-2">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Click here"
+                            tw:Tw.Class="w-48 rounded-md focus:ring-2 focus:ring-sky-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

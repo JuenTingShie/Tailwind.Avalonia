@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PROJECT: src/Tailwind.Avalonia/Tailwind.Avalonia.csproj
+      PROJECT: src/TailwindCSS.Avalonia/TailwindCSS.Avalonia.csproj
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -44,16 +44,16 @@ jobs:
           fi
 
       - name: Run tests
-        run: dotnet test tests/Tailwind.Avalonia.Tests/Tailwind.Avalonia.Tests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.Tests/TailwindCSS.Avalonia.Tests.csproj -c Release
 
       - name: Run platform tests
-        run: dotnet test tests/Tailwind.Avalonia.PlatformTests/Tailwind.Avalonia.PlatformTests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.PlatformTests/TailwindCSS.Avalonia.PlatformTests.csproj -c Release
 
       - name: Run render tests
-        run: dotnet test tests/Tailwind.Avalonia.RenderTests/Tailwind.Avalonia.RenderTests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.RenderTests/TailwindCSS.Avalonia.RenderTests.csproj -c Release
 
       - name: Run sample tests
-        run: dotnet test tests/Tailwind.Avalonia.Sample.Tests/Tailwind.Avalonia.Sample.Tests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.Sample.Tests/TailwindCSS.Avalonia.Sample.Tests.csproj -c Release
 
       - name: Pack
         run: dotnet pack "$PROJECT" -c Release -o artifacts

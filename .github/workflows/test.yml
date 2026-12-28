@@ -7,12 +7,12 @@ on:
     paths:
       - '.editorconfig'
       - '.github/workflows/test.yml'
-      - 'Tailwind.Avalonia.slnx'
+      - 'TailwindCSS.Avalonia.slnx'
       - 'global.json'
-      - 'src/Tailwind.Avalonia/**'
+      - 'src/TailwindCSS.Avalonia/**'
       - 'samples/**'
       - 'tests/**'
-      - 'tools/Tailwind.Avalonia.SampleExport/**'
+      - 'tools/TailwindCSS.Avalonia.SampleExport/**'
   workflow_dispatch:
 
 # A new commit makes the older run of the same pull request pointless. Manual runs never cancel each other.
@@ -35,7 +35,7 @@ jobs:
           workloads: wasm-tools
 
       - name: Check code style
-        run: dotnet format Tailwind.Avalonia.slnx --severity warn --verify-no-changes
+        run: dotnet format TailwindCSS.Avalonia.slnx --severity warn --verify-no-changes
 
   test:
     runs-on: ubuntu-latest
@@ -50,28 +50,28 @@ jobs:
           global-json-file: global.json
 
       - name: Run tests
-        run: dotnet test tests/Tailwind.Avalonia.Tests/Tailwind.Avalonia.Tests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.Tests/TailwindCSS.Avalonia.Tests.csproj -c Release
 
       - name: Run platform tests
-        run: dotnet test tests/Tailwind.Avalonia.PlatformTests/Tailwind.Avalonia.PlatformTests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.PlatformTests/TailwindCSS.Avalonia.PlatformTests.csproj -c Release
 
       - name: Run platform tests with Fluent2Theme
-        run: dotnet test tests/Tailwind.Avalonia.PlatformTests/Tailwind.Avalonia.PlatformTests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.PlatformTests/TailwindCSS.Avalonia.PlatformTests.csproj -c Release
         env:
           TEST_THEME: Fluent2
 
       - name: Run render tests
-        run: dotnet test tests/Tailwind.Avalonia.RenderTests/Tailwind.Avalonia.RenderTests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.RenderTests/TailwindCSS.Avalonia.RenderTests.csproj -c Release
 
       - name: Run sample tests
-        run: dotnet test tests/Tailwind.Avalonia.Sample.Tests/Tailwind.Avalonia.Sample.Tests.csproj -c Release
+        run: dotnet test tests/TailwindCSS.Avalonia.Sample.Tests/TailwindCSS.Avalonia.Sample.Tests.csproj -c Release
 
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: samples/Tailwind.Avalonia.Sample.Web
+        working-directory: samples/TailwindCSS.Avalonia.Sample.Web
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1

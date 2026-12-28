@@ -1,0 +1,213 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Typography.FontVariantNumeric">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Font variant numeric"
+        Intro="Utilities for numeric glyph variants. They map to OpenType features on FontFeatures."
+        Supported="The classes can be combined, and normal-nums turns all of them off.&#10;A variant only shows when the font has it.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="tabular-nums" AxamlStyle="tnum" />
+            <docs:UtilityReferenceRow ClassName="proportional-nums" AxamlStyle="pnum" />
+            <docs:UtilityReferenceRow ClassName="lining-nums" AxamlStyle="lnum" />
+            <docs:UtilityReferenceRow ClassName="oldstyle-nums" AxamlStyle="onum" />
+            <docs:UtilityReferenceRow ClassName="slashed-zero" AxamlStyle="zero" />
+            <docs:UtilityReferenceRow ClassName="ordinal" AxamlStyle="ordn" />
+            <docs:UtilityReferenceRow ClassName="diagonal-fractions" AxamlStyle="frac" />
+            <docs:UtilityReferenceRow ClassName="stacked-fractions" AxamlStyle="afrc" />
+            <docs:UtilityReferenceRow ClassName="normal-nums" AxamlStyle="reset" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="font-variant-caps · font-variant-ligatures" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Using ordinal glyphs"
+            Summary="ordinal raises the letters behind a number, when the font has them.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="1st"
+                        tw:Tw.Class="ordinal text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using slashed zeroes"
+            Summary="slashed-zero puts a line through the 0, so that it does not look like an O.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="0"
+                        tw:Tw.Class="slashed-zero text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using lining figures"
+            Summary="lining-nums keeps all figures at the same height. oldstyle-nums gives them different heights and needs a font that has such figures, such as Calibri; the font of this page has none.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="1234567890"
+                        tw:Tw.Class="lining-nums text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using proportional figures"
+            Summary="proportional-nums gives every figure the width it needs.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="12121"
+                        tw:Tw.Class="proportional-nums text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="90909"
+                        tw:Tw.Class="proportional-nums text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using tabular figures"
+            Summary="tabular-nums gives every figure the same width, so that columns line up.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="12121"
+                        tw:Tw.Class="tabular-nums text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="90909"
+                        tw:Tw.Class="tabular-nums text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using diagonal fractions"
+            Summary="diagonal-fractions turns numbers with a slash into fractions.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="1/2 3/4 5/6"
+                        tw:Tw.Class="diagonal-fractions text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using stacked fractions"
+            Summary="stacked-fractions puts the numbers above each other, when the font has them.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="1/2 3/4 5/6"
+                        tw:Tw.Class="stacked-fractions text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Stacking multiple utilities"
+            Summary="The classes work together: slashed-zero and tabular-nums make a clear column of amounts.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72 divide-y divide-gray-200 dark:divide-gray-700">
+                    <Border tw:Tw.Class="py-3">
+                        <Panel>
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="Subtotal"
+                                tw:Tw.Class="text-sm text-gray-900 dark:text-white" />
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="$100.00"
+                                tw:Tw.Class="slashed-zero tabular-nums text-right text-sm text-gray-900 dark:text-white"
+                                HorizontalAlignment="Right" />
+                        </Panel>
+                    </Border>
+                    <Border tw:Tw.Class="py-3">
+                        <Panel>
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="Tax"
+                                tw:Tw.Class="text-sm text-gray-900 dark:text-white" />
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="$14.50"
+                                tw:Tw.Class="slashed-zero tabular-nums text-right text-sm text-gray-900 dark:text-white"
+                                HorizontalAlignment="Right" />
+                        </Panel>
+                    </Border>
+                    <Border tw:Tw.Class="py-3">
+                        <Panel>
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="Total"
+                                tw:Tw.Class="text-sm text-gray-900 dark:text-white" />
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="$114.50"
+                                tw:Tw.Class="slashed-zero tabular-nums font-semibold text-right text-sm text-gray-900 dark:text-white"
+                                HorizontalAlignment="Right" />
+                        </Panel>
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Resetting numeric font variants"
+            Summary="normal-nums turns all of them off.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="0"
+                        tw:Tw.Class="slashed-zero normal-nums text-lg text-gray-900 dark:text-white"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

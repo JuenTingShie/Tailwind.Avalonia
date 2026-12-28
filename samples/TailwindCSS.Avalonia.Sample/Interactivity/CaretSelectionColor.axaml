@@ -1,0 +1,62 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Interactivity.CaretSelectionColor">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Caret and selection color"
+        Intro="Utilities for coloring the text caret and the text selection. caret-* maps to CaretBrush, and the selection: variant maps to SelectionBrush and SelectionForegroundBrush."
+        Supported="caret-&lt;color&gt; colors the text cursor of a TextBox.&#10;selection:bg-&lt;color&gt; and selection:text-&lt;color&gt; color the selected text of a TextBox or SelectableTextBlock.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="caret-&lt;color&gt;" AxamlStyle="CaretBrush" />
+            <docs:UtilityReferenceRow ClassName="caret-current" AxamlStyle="CaretBrush: the text color" />
+            <docs:UtilityReferenceRow ClassName="selection:bg-&lt;color&gt;" AxamlStyle="SelectionBrush" />
+            <docs:UtilityReferenceRow ClassName="selection:text-&lt;color&gt;" AxamlStyle="SelectionForegroundBrush" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="accent-* · caret-inherit · caret color on non-text controls · selection: with non-color utilities" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Setting the caret color"
+            Summary="caret-&lt;color&gt; changes the color of the text cursor. Click into the box.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText,AcceptsReturn"
+                    HorizontalAlignment="Center"
+                    PlaceholderText="Write something"
+                    AcceptsReturn="True"
+                    tw:Tw.Class="h-20 w-72 rounded-md caret-pink-500" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the selection color"
+            Summary="selection:bg-&lt;color&gt; and selection:text-&lt;color&gt; change the color of selected text. Select a part of it.">
+            <docs:DocsExample>
+                <SelectableTextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Text"
+                    HorizontalAlignment="Center"
+                    Text="So we rowed out before sunrise. The sea was flat, the gulls were still asleep, and nobody said a word until the first net came up."
+                    tw:Tw.Class="max-w-96 text-wrap leading-7 text-gray-900 dark:text-white selection:bg-fuchsia-300 selection:text-fuchsia-900" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the current color"
+            Summary="current stands for the color of the text.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Text"
+                    HorizontalAlignment="Center"
+                    Text="Violet text"
+                    tw:Tw.Class="w-72 rounded-md text-violet-600 caret-current selection:bg-current/30 dark:text-violet-400" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

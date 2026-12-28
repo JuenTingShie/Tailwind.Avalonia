@@ -1,0 +1,55 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Backgrounds.BackgroundClip">
+    <docs:DocsPage
+        Section="Backgrounds"
+        Title="Background clip"
+        Intro="Utilities for how far the background of an element reaches. They map to Avalonia&#x27;s BackgroundSizing, and bg-clip-text to the Foreground."
+        Supported="bg-clip-border draws the background under the border as well, bg-clip-padding stops at the inner edge, and bg-clip-content fills only the content. Without a class it stops in the middle of the border.&#10;bg-clip-text colors the letters with the background. Use it on a TextBlock together with text-transparent.&#10;Unlike in CSS, a gradient spans each line of text, not the whole element.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="bg-clip-border" AxamlStyle="BackgroundSizing: OuterBorderEdge" />
+            <docs:UtilityReferenceRow ClassName="bg-clip-padding" AxamlStyle="BackgroundSizing: InnerBorderEdge" />
+            <docs:UtilityReferenceRow ClassName="bg-clip-content" AxamlStyle="Background that leaves out BorderThickness and Padding" />
+            <docs:UtilityReferenceRow ClassName="bg-clip-text" AxamlStyle="Foreground: the background brush, with text-transparent" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="bg-clip-border, bg-clip-padding and bg-clip-content say how far the background reaches.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-clip-border">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-clip-border size-28 border-4 border-dashed border-indigo-300 bg-indigo-500 p-4" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-clip-padding">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-clip-padding size-28 border-4 border-dashed border-indigo-300 bg-indigo-500 p-4" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-clip-content">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-clip-content size-28 border-4 border-dashed border-indigo-300 bg-indigo-500 p-4" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Cropping to text"
+            Summary="bg-clip-text shows the background in the letters only.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    Text="Hello world"
+                    tw:Tw.Class="bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text text-5xl font-extrabold text-transparent" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,49 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Interactivity.PlaceholderColor">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Placeholder color"
+        Intro="The placeholder: variant styles a text box&#x27;s placeholder. placeholder:text-&lt;color&gt; sets TextBox.PlaceholderForeground."
+        Supported="placeholder:text-&lt;color&gt; is for a TextBox, and only takes text colors.&#10;The theme also makes placeholders half transparent, so the color looks paler unless you set the resource TextControlPlaceholderOpacity to 1, as this sample does.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="placeholder:text-&lt;color&gt;" AxamlStyle="TextBox.PlaceholderForeground" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="placeholder:italic · placeholder: with non-color utilities" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="placeholder:text-&lt;color&gt; changes the color of the placeholder.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="no class">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="placeholder:text-pink-600 dark:placeholder:text-pink-400">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="placeholder:text-pink-600 dark:placeholder:text-pink-400 w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="placeholder:text-sky-600 dark:placeholder:text-sky-400">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="placeholder:text-sky-600 dark:placeholder:text-sky-400 w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

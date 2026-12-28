@@ -1,0 +1,227 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Effects.Transitions">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Transitions"
+        Intro="Utilities for animating a property change instead of applying it instantly. They create Avalonia Transitions for the element."
+        Supported="transition animates the usual changes, and transition-colors, transition-opacity, transition-transform and transition-shadow only one kind.&#10;The default is 150ms with ease-in-out. duration-*, delay-* and ease-* change that, but only next to a transition-* class.&#10;transition-[width,background-color] takes the names of CSS properties. All sides of a margin, padding or border animate together.&#10;A size cannot animate from or to auto, as in CSS.&#10;It animates every change, for example by hover: or from code.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="transition / transition-all" AxamlStyle="colors, opacity, transform and shadow" />
+            <docs:UtilityReferenceRow ClassName="transition-colors" AxamlStyle="Background, Foreground, BorderBrush" />
+            <docs:UtilityReferenceRow ClassName="transition-opacity" AxamlStyle="Opacity" />
+            <docs:UtilityReferenceRow ClassName="transition-transform" AxamlStyle="RenderTransform" />
+            <docs:UtilityReferenceRow ClassName="transition-shadow" AxamlStyle="BoxShadow" />
+            <docs:UtilityReferenceRow ClassName="transition-[width,height]" AxamlStyle="the Avalonia properties for these CSS properties" />
+            <docs:UtilityReferenceRow ClassName="transition-none" AxamlStyle="no transitions" />
+            <docs:UtilityReferenceRow ClassName="duration-&lt;ms&gt;" AxamlStyle="length, default 150ms" />
+            <docs:UtilityReferenceRow ClassName="duration-initial" AxamlStyle="back to 150ms" />
+            <docs:UtilityReferenceRow ClassName="delay-&lt;ms&gt;" AxamlStyle="start delay" />
+            <docs:UtilityReferenceRow ClassName="ease-linear / in / out / in-out" AxamlStyle="easing" />
+            <docs:UtilityReferenceRow ClassName="ease-[cubic-bezier(0.95,0.05,0.795,0.035)]" AxamlStyle="SplineEasing" />
+            <docs:UtilityReferenceRow ClassName="ease-[linear(0,0.25_75%,1)]" AxamlStyle="straight lines between points" />
+            <docs:UtilityReferenceRow ClassName="ease-[steps(4)]" AxamlStyle="easing in steps; also start, end and jump-*" />
+            <docs:UtilityReferenceRow ClassName="ease-initial" AxamlStyle="back to ease-in-out" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="transition-behavior · motion-safe: / motion-reduce:" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="transition makes a change of color, opacity, shadow or transform take a moment. Hover over or tap the button.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="transition delay-150 duration-300 ease-in-out bg-blue-500 hover:-translate-y-1 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the duration"
+            Summary="duration-&lt;number&gt; is the time in milliseconds.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="duration-150">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button A"
+                            tw:Tw.Class="transition duration-150 bg-fuchsia-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="duration-300">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button B"
+                            tw:Tw.Class="transition duration-300 bg-fuchsia-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="duration-700">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button C"
+                            tw:Tw.Class="transition duration-700 bg-fuchsia-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding a delay"
+            Summary="delay-&lt;number&gt; waits before the change starts.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="delay-150">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button A"
+                            tw:Tw.Class="transition duration-300 delay-150 bg-blue-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="delay-300">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button B"
+                            tw:Tw.Class="transition duration-300 delay-300 bg-blue-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="delay-700">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button C"
+                            tw:Tw.Class="transition duration-300 delay-700 bg-blue-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the easing"
+            Summary="ease-&lt;name&gt; says how the speed changes on the way.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="ease-in">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button A"
+                            tw:Tw.Class="transition duration-300 ease-in bg-sky-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ease-out">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button B"
+                            tw:Tw.Class="transition duration-300 ease-out bg-sky-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ease-in-out">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button C"
+                            tw:Tw.Class="transition duration-300 ease-in-out bg-sky-500 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom easing"
+            Summary="Brackets take the easing functions of CSS.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="24">
+                    <docs:DocsCaptioned Caption="ease-[cubic-bezier(0.68,-0.6,0.32,1.6)]">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-transform duration-500 ease-[cubic-bezier(0.68,-0.6,0.32,1.6)] hover:translate-x-10 bg-sky-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ease-[linear(0,1.2_40%,0.9_70%,1)]">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-transform duration-500 ease-[linear(0,1.2_40%,0.9_70%,1)] hover:translate-x-10 bg-sky-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ease-[steps(4)]">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-transform duration-500 ease-[steps(4)] hover:translate-x-10 bg-sky-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Choosing what changes"
+            Summary="transition-colors, transition-opacity, transition-transform and transition-shadow only animate one kind. Everything else jumps.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="transition-colors">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-colors duration-500 bg-violet-500 hover:bg-pink-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="transition-opacity">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-opacity duration-500 hover:opacity-40 bg-violet-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="transition-none">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-none bg-violet-500 hover:bg-pink-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Any property"
+            Summary="Brackets name properties that the other classes leave out. Hover over or tap the boxes.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="24">
+                    <docs:DocsCaptioned Caption="transition-[width]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transition-[width] duration-500 hover:w-64 h-12 w-48 rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="transition-[border-radius,background-color]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transition-[border-radius,background-color] duration-500 hover:rounded-3xl hover:bg-pink-500 h-12 w-48 rounded-none bg-sky-500" />
+                    </docs:DocsCaptioned>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Back to the default timing"
+            Summary="duration-initial and ease-initial take back duration-* and ease-*. This box grows in 150ms and takes a second to shrink again.">
+            <docs:DocsExample>
+                <docs:DocsCaptioned Caption="hover:duration-initial hover:ease-initial">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="transition-[width] duration-1000 ease-linear hover:w-64 hover:duration-initial hover:ease-initial h-12 w-48 rounded-lg mx-auto bg-sky-500" />
+                </docs:DocsCaptioned>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

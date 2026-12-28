@@ -1,0 +1,263 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Transforms.Translate">
+    <docs:DocsPage
+        Section="Transforms"
+        Title="Translate"
+        Intro="Utilities for moving an element. They map to Avalonia&#x27;s RenderTransform."
+        Supported="A number is a step of 4px: translate-x-4 is 16px. A minus in front moves the other way.&#10;translate-x-1/2 and translate-x-[10%] are a part of the element's own size.&#10;The space that the element takes up does not change, and a rotation on the same element does not turn the direction.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="translate-x-&lt;n&gt;" AxamlStyle="move horizontally by n * 4px" />
+            <docs:UtilityReferenceRow ClassName="translate-y-&lt;n&gt;" AxamlStyle="move vertically by n * 4px" />
+            <docs:UtilityReferenceRow ClassName="-translate-x-&lt;n&gt;" AxamlStyle="move left" />
+            <docs:UtilityReferenceRow ClassName="translate-&lt;n&gt;" AxamlStyle="move on both axes" />
+            <docs:UtilityReferenceRow ClassName="translate-x-[&lt;px&gt;]" AxamlStyle="arbitrary pixels" />
+            <docs:UtilityReferenceRow ClassName="translate-x-&lt;fraction&gt;" AxamlStyle="move by a part of its own width (also translate-, translate-y-)" />
+            <docs:UtilityReferenceRow ClassName="translate-y-full" AxamlStyle="move by its own height" />
+            <docs:UtilityReferenceRow ClassName="translate-x-[10%]" AxamlStyle="move by a part of its own width" />
+            <docs:UtilityReferenceRow ClassName="translate-z-&lt;n&gt;" AxamlStyle="move towards the viewer, seen in a perspective" />
+            <docs:UtilityReferenceRow ClassName="translate-none" AxamlStyle="undo translate-*" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="translate-&lt;number&gt; moves an element to the right and down. A minus sign moves it to the left and up. The space it takes up stays where it was.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="-translate-6">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-translate-6 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-2">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-2 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-8">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-8 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a percentage"
+            Summary="A fraction is a part of the size of the element.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="-translate-1/4">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-translate-1/4 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-1/6">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-1/6 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-1/2">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-1/2 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Translating on the x-axis"
+            Summary="translate-x-&lt;number&gt; only moves from side to side.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="-translate-x-4">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-translate-x-4 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-x-2">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-x-2 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-x-1/2">
+                        <Border Padding="12">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-x-1/2 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Translating on the y-axis"
+            Summary="translate-y-&lt;number&gt; only moves up and down.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="-translate-y-4">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="-translate-y-4 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-y-2">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-y-2 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-y-1/2">
+                        <Border Padding="24,24,24,40">
+                            <Panel>
+                                <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                                    <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                                <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-y-1/2 overflow-hidden rounded-lg">
+                                    <Image
+                                        docs:DocsCode.Show="True"
+                                        docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                        tw:Tw.Class="size-20 object-cover" />
+                                </Border>
+                            </Panel>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Undoing a translation"
+            Summary="translate-none puts the element back, here while the pointer is over it.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" Padding="16">
+                    <Panel>
+                        <Border Opacity="0.25" IsHitTestVisible="False" tw:Tw.Class="overflow-hidden rounded-lg">
+                            <Image Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png" tw:Tw.Class="size-20 object-cover" />
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="translate-6 transition hover:translate-none overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://TailwindCSS.Avalonia.Sample/Assets/photo.png"
+                                tw:Tw.Class="size-20 object-cover" />
+                        </Border>
+                    </Panel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,70 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Typography.FontFamily">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Font family"
+        Intro="Utilities for choosing the typeface. font-sans, font-serif and font-mono map to FontFamily fallback stacks."
+        Supported="font-sans, font-serif and font-mono use the first font of a list that is installed. font-sans also finds the Inter font of WithInterFont().&#10;font-[&lt;name&gt;] takes any installed font or one of your application by its avares:// address. Write _ for a space and commas between alternatives.&#10;An application in the browser cannot use installed fonts and has to bring its own.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="font-sans" AxamlStyle="FontFamily: Inter, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif" />
+            <docs:UtilityReferenceRow ClassName="font-serif" AxamlStyle="FontFamily: Georgia, Cambria, Times New Roman, Times, serif" />
+            <docs:UtilityReferenceRow ClassName="font-mono" AxamlStyle="FontFamily: Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, monospace" />
+            <docs:UtilityReferenceRow ClassName="font-[Open_Sans]" AxamlStyle="FontFamily: Open Sans" />
+            <docs:UtilityReferenceRow ClassName="font-[Open_Sans,serif]" AxamlStyle="FontFamily: Open Sans, then the font-serif stack" />
+            <docs:UtilityReferenceRow ClassName="font-[avares://MyApp/Assets/Fonts#Nunito]" AxamlStyle="FontFamily: Nunito from the assets of the application" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="font-(--var) · theme font tokens" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="font-sans, font-serif and font-mono need a font of their stack that is installed or that the application brings along. A web browser has no installed fonts for Avalonia, so this sample brings Inter with WithInterFont() and Gelasio as the font for the name serif in FontFamilyMappings.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-sans" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-sans text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-serif" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-serif text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-mono" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-mono text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="The address of a font file in the assets of the application gives the same font everywhere. A font that does not exist falls back to the next one in the list.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="font-[avares://TailwindCSS.Avalonia.Sample/Assets/Fonts#Archivo] text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

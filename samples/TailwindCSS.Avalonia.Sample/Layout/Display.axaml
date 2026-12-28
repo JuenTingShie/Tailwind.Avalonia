@@ -1,0 +1,93 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Layout.Display">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Display"
+        Intro="Utilities for showing and hiding elements. hidden maps to Avalonia&#x27;s IsVisible property."
+        Supported="hidden removes the element from the layout, and block shows it again.&#10;invisible hides it but keeps its space.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="hidden" AxamlStyle="IsVisible: false" />
+            <docs:UtilityReferenceRow ClassName="block" AxamlStyle="IsVisible: true" />
+            <docs:UtilityReferenceRow ClassName="invisible" AxamlStyle="Opacity: 0; IsHitTestVisible: false (keeps its layout space)" />
+            <docs:UtilityReferenceRow ClassName="visible" AxamlStyle="undoes invisible" />
+            <docs:UtilityReferenceRow ClassName="sr-only" AxamlStyle="Width and Height: 1; Margin: -1; empty Clip (stays in the automation tree)" />
+            <docs:UtilityReferenceRow ClassName="not-sr-only" AxamlStyle="undoes sr-only" />
+            <docs:UtilityReferenceRow ClassName="collapse" AxamlStyle="the same as invisible" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="flex · grid · inline · inline-block · contents" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Hidden"
+            Summary="hidden removes an element. It takes no space.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="hidden size-14 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-purple-500" Text="03" />
+                    </StackPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Block"
+            Summary="block shows an element again, here one that is hidden in a window narrower than 640.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-4">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="hidden sm:block size-14 rounded-lg bg-fuchsia-500"
+                            Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="03" />
+                    </StackPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Making elements invisible"
+            Summary="invisible hides an element but keeps its place. It wins over opacity-* and pointer-events-* in the same list, and visible undoes it.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-cyan-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="invisible col-2 h-14 rounded-lg bg-cyan-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-cyan-500" Text="03" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Screen-reader only"
+            Summary="sr-only hides an element on the screen but not from screen readers, and not-sr-only undoes it. Press Tab from the first button to see another one while it has the focus.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                    <Button Content="First" />
+                    <Button
+                        docs:DocsCode.Show="True"
+                        Content="Skip to content"
+                        tw:Tw.Class="sr-only focus:not-sr-only focus:px-3 focus:py-1" />
+                    <Button Content="Last" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

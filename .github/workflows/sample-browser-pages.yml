@@ -7,12 +7,12 @@ on:
     paths:
       - 'README.md'
       - 'global.json'
-      - 'src/Tailwind.Avalonia/**'
-      - 'samples/Tailwind.Avalonia.Sample.Browser/**'
-      - 'samples/Tailwind.Avalonia.Sample.Playground/**'
-      - 'samples/Tailwind.Avalonia.Sample.Web/**'
-      - 'samples/Tailwind.Avalonia.Sample/**'
-      - 'tools/Tailwind.Avalonia.SampleExport/**'
+      - 'src/TailwindCSS.Avalonia/**'
+      - 'samples/TailwindCSS.Avalonia.Sample.Browser/**'
+      - 'samples/TailwindCSS.Avalonia.Sample.Playground/**'
+      - 'samples/TailwindCSS.Avalonia.Sample.Web/**'
+      - 'samples/TailwindCSS.Avalonia.Sample/**'
+      - 'tools/TailwindCSS.Avalonia.SampleExport/**'
   workflow_dispatch:
 
 permissions:
@@ -48,7 +48,7 @@ jobs:
         uses: actions/configure-pages@v6.0.0
 
       - name: Build the site
-        working-directory: samples/Tailwind.Avalonia.Sample.Web
+        working-directory: samples/TailwindCSS.Avalonia.Sample.Web
         env:
           ORIGIN: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
@@ -60,7 +60,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5.0.1
         with:
-          path: samples/Tailwind.Avalonia.Sample.Web/dist
+          path: samples/TailwindCSS.Avalonia.Sample.Web/dist
 
   deploy:
     needs: build

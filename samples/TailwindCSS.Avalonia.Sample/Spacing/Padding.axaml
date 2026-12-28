@@ -1,0 +1,135 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TailwindCSS.Avalonia.Sample.Docs"
+    xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base"
+    xmlns:tw="using:TailwindCSS.Avalonia"
+    x:Class="TailwindCSS.Avalonia.Sample.Spacing.Padding">
+    <docs:DocsPage
+        Section="Spacing"
+        Title="Padding"
+        Intro="Utilities for controlling an element&apos;s padding. They set Avalonia&#x27;s Padding."
+        Supported="A number is a step of 4px, in quarters: p-4 is 16px and p-0.5 is 2px.&#10;Brackets take an exact size, such as p-[12px], or a part of the parent's width, such as p-[10%].&#10;ps-* and pe-* are the start and end side, which swap in a right-to-left layout.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="p-&lt;number&gt;" AxamlStyle="Padding=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="p-[&lt;value&gt;]" AxamlStyle="Padding=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="p-[10%]" AxamlStyle="Padding: part of the width in the parent (also for one side or axis)" />
+            <docs:UtilityReferenceRow ClassName="px-&lt;number&gt;" AxamlStyle="Padding=&quot;&lt;number&gt;,0,&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="px-[&lt;value&gt;]" AxamlStyle="Padding=&quot;&lt;value&gt;,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="py-&lt;number&gt;" AxamlStyle="Padding=&quot;0,&lt;number&gt;,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="py-[&lt;value&gt;]" AxamlStyle="Padding=&quot;0,&lt;value&gt;,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="pt-&lt;number&gt;" AxamlStyle="Padding=&quot;0,&lt;number&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="pt-[&lt;value&gt;]" AxamlStyle="Padding=&quot;0,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="pr-&lt;number&gt;" AxamlStyle="Padding=&quot;0,0,&lt;number&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="pr-[&lt;value&gt;]" AxamlStyle="Padding=&quot;0,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="pb-&lt;number&gt;" AxamlStyle="Padding=&quot;0,0,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="pb-[&lt;value&gt;]" AxamlStyle="Padding=&quot;0,0,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="pl-&lt;number&gt;" AxamlStyle="Padding=&quot;&lt;number&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="pl-[&lt;value&gt;]" AxamlStyle="Padding=&quot;&lt;value&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="ps-&lt;number&gt;" AxamlStyle="Padding=&quot;&lt;number&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="ps-[&lt;value&gt;]" AxamlStyle="Padding=&quot;&lt;value&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="pe-&lt;number&gt;" AxamlStyle="Padding=&quot;0,0,&lt;number&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="pe-[&lt;value&gt;]" AxamlStyle="Padding=&quot;0,0,&lt;value&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
+            <docs:UtilityReferenceRow ClassName="pbs-&lt;number&gt;" AxamlStyle="Padding=&quot;0,&lt;number&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="pbs-[&lt;value&gt;]" AxamlStyle="Padding=&quot;0,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="pbe-&lt;number&gt;" AxamlStyle="Padding=&quot;0,0,0,&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="pbe-[&lt;value&gt;]" AxamlStyle="Padding=&quot;0,0,0,&lt;value&gt;&quot;" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="p-(&lt;custom-property&gt;) · px-(&lt;custom-property&gt;) · py-(&lt;custom-property&gt;) · pt-(&lt;custom-property&gt;) · pr-(&lt;custom-property&gt;) · pb-(&lt;custom-property&gt;) · pl-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Use p-&lt;number&gt; utilities like p-4 and p-8 to control padding on all sides of an element.">
+            <docs:DocsExample>
+                <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="p-8" Color="#8E51FF" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding padding to one side"
+            Summary="Use pt-&lt;number&gt;, pr-&lt;number&gt;, pb-&lt;number&gt;, and pl-&lt;number&gt; utilities like pt-6 and pr-4 to control padding on one side of an element.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="pt-6" Color="#AD46FF" />
+                    <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="pr-4" Color="#AD46FF" />
+                    <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="pb-8" Color="#AD46FF" />
+                    <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="pl-2" Color="#AD46FF" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding horizontal padding"
+            Summary="px-&lt;number&gt; utilities like px-4 and px-8 set the left and right side together.">
+            <docs:DocsExample>
+                <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="px-8" Color="#615FFF" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding vertical padding"
+            Summary="py-&lt;number&gt; utilities like py-4 and py-8 set the upper and lower side together.">
+            <docs:DocsExample>
+                <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="py-8" Color="#F6339A" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using logical properties"
+            Summary="ps-&lt;number&gt; and pe-&lt;number&gt; set the side where a line starts and the one where it ends, so they swap with FlowDirection. pl-* and pr-* stay on the left and right.">
+            <StackPanel>
+                <docs:DocsExample>
+                    <docs:DirectionCompare>
+                        <docs:DirectionCompare.LeftToRight>
+                            <StackPanel Spacing="32">
+                                <docs:PaddingSpecimen
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="FlowDirection"
+                                    tw:Tw.Class="ps-8"
+                                    Color="#615FFF"
+                                    FlowDirection="LeftToRight" />
+                                <docs:PaddingSpecimen
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="FlowDirection"
+                                    tw:Tw.Class="pe-8"
+                                    Color="#615FFF"
+                                    FlowDirection="LeftToRight" />
+                            </StackPanel>
+                        </docs:DirectionCompare.LeftToRight>
+                        <docs:DirectionCompare.RightToLeft>
+                            <StackPanel Spacing="32">
+                                <docs:PaddingSpecimen
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="FlowDirection"
+                                    tw:Tw.Class="ps-8"
+                                    Color="#615FFF"
+                                    FlowDirection="RightToLeft" />
+                                <docs:PaddingSpecimen
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="FlowDirection"
+                                    tw:Tw.Class="pe-8"
+                                    Color="#615FFF"
+                                    FlowDirection="RightToLeft" />
+                            </StackPanel>
+                        </docs:DirectionCompare.RightToLeft>
+                    </docs:DirectionCompare>
+                </docs:DocsExample>
+                <docs:DocsNote Body="pbs-&lt;number&gt; and pbe-&lt;number&gt; set the upper and lower side in both directions." />
+            </StackPanel>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take an exact size, such as p-[5px], or a part of the width of the parent, such as p-[10%].">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="p-[5px]" Color="#8E51FF" />
+                    <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="px-[20px] py-[10px]" Color="#8E51FF" />
+                    <docs:PaddingSpecimen docs:DocsCode.Show="True" tw:Tw.Class="p-[10%]" Color="#8E51FF" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
