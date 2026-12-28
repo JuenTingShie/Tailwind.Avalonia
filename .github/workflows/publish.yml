@@ -1,0 +1,36 @@
+name: Publish to nuget.org
+
+# Runs when a draft made by release.yml is published by hand.
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+  # nuget.org gives out a key for one hour to this workflow, so the repository stores none.
+  # Its trusted publishing policy names this file.
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the package from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release download "$TAG" --pattern "Tw.Class.${TAG#v}.nupkg" --dir artifacts
+
+      - name: Get a temporary key from nuget.org
+        id: login
+        uses: NuGet/login@v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push the package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
