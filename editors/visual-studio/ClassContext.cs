@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-namespace Tailwind.Avalonia.VisualStudio;
+namespace TwClass.VisualStudio;
 
 /// <summary>
 /// The class at the caret: its variants, the part of the name before the caret, and how many characters of the name

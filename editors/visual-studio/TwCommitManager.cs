@@ -7,7 +7,7 @@ using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 
-namespace Tailwind.Avalonia.VisualStudio;
+namespace TwClass.VisualStudio;
 
 /// <summary>
 /// Opens the list of classes after a variant is chosen. <see cref="TwKeyFilter"/> decides which keys choose an item.
@@ -34,7 +34,7 @@ internal sealed class TwCommitManager : IAsyncCompletionCommitManager
         // A variant needs a class after it, so its list opens right away.
         buffer.Replace(session.ApplicableToSpan.GetSpan(buffer.CurrentSnapshot), item.InsertText);
 #pragma warning disable VSSDK007 // Nothing has to wait for the next list, and FileAndForget reports a failure.
-        ThreadHelper.JoinableTaskFactory.RunAsync(() => OpenNextListAsync(session.TextView)).FileAndForget("tailwind-avalonia/open-list");
+        ThreadHelper.JoinableTaskFactory.RunAsync(() => OpenNextListAsync(session.TextView)).FileAndForget("tw-class/open-list");
 #pragma warning restore VSSDK007
         return CommitResult.Handled;
     }

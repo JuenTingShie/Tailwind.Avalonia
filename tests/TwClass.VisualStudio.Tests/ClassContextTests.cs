@@ -2,7 +2,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 
-namespace Tailwind.Avalonia.VisualStudio.Tests;
+namespace TwClass.VisualStudio.Tests;
 
 public class ClassContextTests
 {
