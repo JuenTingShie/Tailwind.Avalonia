@@ -53,6 +53,8 @@ A popup, such as the context menu of a `TextBox`, cannot leave its example box.
 ## How the playground works
 
 - `/playground/` shows AXAML that the reader can change. The code is only kept in the `localStorage` of the browser.
+- The reader can put the preview above, below, left or right of the code. `localStorage` keeps the choice too. Without one the
+  preview is on the right in a wide window and below in a narrow one.
 - The preview is a page of its own in a frame, so that classes such as `md:` follow its width. It has its own .NET app, because
   loading AXAML needs all of Avalonia without trimming. Only this page downloads it.
 - `Show` in `Program.cs` of [`Tailwind.Avalonia.Sample.Playground`](../Tailwind.Avalonia.Sample.Playground) returns the mistakes in

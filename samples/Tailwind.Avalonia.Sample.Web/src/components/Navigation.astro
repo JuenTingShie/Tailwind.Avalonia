@@ -1,12 +1,13 @@
 ---
 import { homeUrl, pages, playgroundUrl, urlOf } from '../data/pages'
+import Choice from './Choice.astro'
 import SearchIcon from './SearchIcon.astro'
 
 const sections = [...Map.groupBy(pages, page => page.section)]
 const themes = [
-    ['system', 'System', 'M4 5h16v11H4zM9 20h6m-3-4v4'],
-    ['light', 'Light', 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'],
-    ['dark', 'Dark', 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z'],
+    ['system', 'System theme', 'M4 5h16v11H4zM9 20h6m-3-4v4'],
+    ['light', 'Light theme', 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'],
+    ['dark', 'Dark theme', 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z'],
 ]
 const linkClass =
     '-ml-px block border-l border-transparent pl-4 text-base/8 text-gray-600 hover:border-gray-950/25 hover:text-gray-950 aria-[current=page]:border-gray-950 aria-[current=page]:font-semibold aria-[current=page]:text-gray-950 wide:text-sm/6 dark:text-gray-300 dark:hover:border-white/25 dark:hover:text-white dark:aria-[current=page]:border-white dark:aria-[current=page]:text-white'
@@ -28,22 +29,7 @@ const linkClass =
             </button>
             <a href={homeUrl} class="text-sm/6 text-gray-950 max-wide:hidden dark:text-white">Docs</a>
             <a href={playgroundUrl} class="text-sm/6 text-gray-950 max-wide:hidden dark:text-white">Playground</a>
-            <fieldset id="theme" class="flex rounded-full bg-gray-950/5 p-0.5 dark:bg-white/10">
-                <legend class="sr-only">Theme</legend>
-                {
-                    themes.map(([value, label, path]) => (
-                        <label
-                            title={`${label} theme`}
-                            class="cursor-pointer rounded-full p-1.5 text-gray-950 has-checked:bg-white has-checked:ring has-checked:ring-gray-950/10 has-focus-visible:outline-2 has-focus-visible:outline-sky-400 dark:text-white dark:has-checked:bg-gray-700 dark:has-checked:ring-transparent"
-                        >
-                            <input type="radio" name="theme" value={value} class="sr-only" aria-label={`${label} theme`} />
-                            <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d={path} />
-                            </svg>
-                        </label>
-                    ))
-                }
-            </fieldset>
+            <Choice name="theme" legend="Theme" options={themes} />
             <a href="https://github.com/JuenTingShie/Tailwind.Avalonia" class="text-sm/6 text-gray-950 dark:text-white">GitHub</a>
         </div>
         <div class="flex h-14 items-center gap-5 border-t border-gray-950/5 px-4 text-sm/6 wide:hidden dark:border-white/10">

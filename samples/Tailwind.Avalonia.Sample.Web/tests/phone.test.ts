@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { colorAt, scrollTop, showExample, test } from './site'
+import { colorAt, scrollTop, showExample, side, sideOf, test } from './site'
 
 test('draws in the full resolution of the screen', async ({ page }) => {
     await page.goto('/backgrounds/gradients/')
@@ -64,6 +64,18 @@ test('a tap shows hover: until the next one', async ({ page }) => {
     await expect.poll(() => colorAt(page, x, y)).toEqual([97, 95, 255])
     await page.getByRole('heading', { level: 3 }).first().tap()
     await expect.poll(() => colorAt(page, x, y)).toEqual(before)
+})
+
+test('the preview of the playground is below the code until a tap on another side', async ({ page }) => {
+    await page.goto('/playground/')
+    await expect(side(page, 'below')).toBeChecked()
+    expect(await sideOf(page)).toBe('below')
+
+    for (const name of ['above', 'left', 'right', 'below']) {
+        await page.locator(`#side label:has([value="${name}"])`).tap()
+        expect(await sideOf(page)).toBe(name)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    }
 })
 
 test('a tap in the playground moves the caret, and a swipe scrolls its code sideways', async ({ page, context }) => {
