@@ -13,7 +13,7 @@ Completion for `tw:Tw.Class="..."` in `.axaml` files. Both extensions show the s
 Run this after adding or changing a utility in the library. CI fails when the list is out of date.
 
 ```shell
-dotnet run --project tools/Tailwind.Avalonia.ClassList
+dotnet run --project tools/TwClass.ClassList
 ```
 
 The tool sets every class of Tailwind CSS on real controls and writes the ones the library accepts to `class-list/classes.json`, with the properties they set. Nothing has to be listed by hand.

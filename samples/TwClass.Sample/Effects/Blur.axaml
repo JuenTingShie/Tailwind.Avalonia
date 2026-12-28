@@ -1,0 +1,90 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.Blur">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Blur"
+        Intro="Utilities for blurring an element. They map to Avalonia&#x27;s BlurEffect on Visual.Effect."
+        Supported="The class blurs the element and everything inside, as strongly as in CSS. To blur what is behind it, use backdrop-blur-*.&#10;An element has one effect, so the last of blur-*, drop-shadow-* and text-shadow-* wins.&#10;grayscale, brightness-* and the other filters are for an Image. They work together with blur-*.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="blur-sm" AxamlStyle="BlurEffect, as strong as blur(8px)" />
+            <docs:UtilityReferenceRow ClassName="blur-xs" AxamlStyle="blur(4px)" />
+            <docs:UtilityReferenceRow ClassName="blur-md" AxamlStyle="blur(12px)" />
+            <docs:UtilityReferenceRow ClassName="blur-lg" AxamlStyle="blur(16px)" />
+            <docs:UtilityReferenceRow ClassName="blur-xl" AxamlStyle="blur(24px)" />
+            <docs:UtilityReferenceRow ClassName="blur-2xl" AxamlStyle="blur(40px)" />
+            <docs:UtilityReferenceRow ClassName="blur-3xl" AxamlStyle="blur(64px)" />
+            <docs:UtilityReferenceRow ClassName="blur-none" AxamlStyle="blur(0px)" />
+            <docs:UtilityReferenceRow ClassName="blur-[&lt;px&gt;]" AxamlStyle="arbitrary radius" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="blur-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="blur-&lt;size&gt; blurs an element and everything inside.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="blur-none">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="blur-none size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="blur-sm">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="blur-sm size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="blur-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="blur-lg size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="blur-2xl">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="blur-2xl size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a length.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="blur-[2px]">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="blur-[2px] size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on hover"
+            Summary="Hover over or tap the picture to see it clearly.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="blur-sm hover:blur-none">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="blur-sm hover:blur-none size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

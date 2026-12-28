@@ -1,0 +1,103 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.TextAlign">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Text align"
+        Intro="Utilities for controlling the horizontal alignment of text. text-left, text-center, text-right, text-justify, text-start, and text-end map directly to Avalonia's TextAlignment property."
+        Supported="The text needs more room than it takes up, so stretch the control or give it a width.&#10;The class works on a TextBlock, a TextBox and other controls with a text alignment.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="text-left" AxamlStyle="TextAlignment=&quot;Left&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-center" AxamlStyle="TextAlignment=&quot;Center&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-right" AxamlStyle="TextAlignment=&quot;Right&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-justify" AxamlStyle="TextAlignment=&quot;Justify&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-start" AxamlStyle="TextAlignment=&quot;Start&quot;" />
+            <docs:UtilityReferenceRow ClassName="text-end" AxamlStyle="TextAlignment=&quot;End&quot;" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="text-justify-all" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Left aligning text"
+            Summary="text-left lines the text up on the left.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap"
+                    tw:Tw.Class="text-left max-w-md text-sm/6 text-gray-900 dark:text-white"
+                    Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across." />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Right aligning text"
+            Summary="text-right lines the text up on the right.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap"
+                    tw:Tw.Class="text-right max-w-md text-sm/6 text-gray-900 dark:text-white"
+                    Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across." />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Centering text"
+            Summary="text-center puts every line in the middle.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap"
+                    tw:Tw.Class="text-center max-w-md text-sm/6 text-gray-900 dark:text-white"
+                    Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across." />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Justifying text"
+            Summary="text-justify widens the spaces, so that both edges line up.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap"
+                    tw:Tw.Class="text-justify max-w-md text-sm/6 text-gray-900 dark:text-white"
+                    Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across." />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using logical properties"
+            Summary="text-start and text-end follow the direction of the text.">
+            <docs:DocsExample>
+                <docs:DirectionCompare>
+                    <docs:DirectionCompare.LeftToRight>
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="FlowDirection"
+                            FlowDirection="LeftToRight"
+                            TextWrapping="Wrap"
+                            tw:Tw.Class="w-36 text-end text-sm/6 text-gray-900 dark:text-white"
+                            Text="The end of a line is on the right here." />
+                    </docs:DirectionCompare.LeftToRight>
+                    <docs:DirectionCompare.RightToLeft>
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="FlowDirection"
+                            FlowDirection="RightToLeft"
+                            TextWrapping="Wrap"
+                            tw:Tw.Class="w-36 text-end text-sm/6 text-gray-900 dark:text-white"
+                            Text="The end of a line is on the left here." />
+                    </docs:DirectionCompare.RightToLeft>
+                </docs:DirectionCompare>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

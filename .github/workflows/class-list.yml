@@ -9,7 +9,7 @@ on:
       - '.github/workflows/class-list.yml'
       - 'editors/class-list/**'
       - 'global.json'
-      - 'src/Tailwind.Avalonia/**'
+      - 'src/TwClass/**'
       - 'tools/**'
   workflow_dispatch:
 
@@ -31,7 +31,7 @@ jobs:
           global-json-file: global.json
 
       - name: Check that the class list is up to date
-        run: dotnet run --project tools/Tailwind.Avalonia.ClassList -c Release -- --check
+        run: dotnet run --project tools/TwClass.ClassList -c Release -- --check
 
       - name: Check code style
-        run: dotnet format tools/Tailwind.Avalonia.ClassList/Tailwind.Avalonia.ClassList.csproj --severity warn --verify-no-changes
+        run: dotnet format tools/TwClass.ClassList/TwClass.ClassList.csproj --severity warn --verify-no-changes

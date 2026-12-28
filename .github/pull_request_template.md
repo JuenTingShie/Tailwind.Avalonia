@@ -35,11 +35,11 @@ None
 
 | Check | Result |
 | --- | --- |
-| `Tailwind.Avalonia.Tests` | |
-| `Tailwind.Avalonia.PlatformTests` | |
-| `Tailwind.Avalonia.RenderTests` | |
-| `Tailwind.Avalonia.Sample.Tests` | |
-| `samples/Tailwind.Avalonia.Sample.Web` | |
+| `TwClass.Tests` | |
+| `TwClass.PlatformTests` | |
+| `TwClass.RenderTests` | |
+| `TwClass.Sample.Tests` | |
+| `samples/TwClass.Sample.Web` | |
 | `TwClass.VisualStudio.Tests` | |
 | `editors/vscode` | |
 | Code style check | |

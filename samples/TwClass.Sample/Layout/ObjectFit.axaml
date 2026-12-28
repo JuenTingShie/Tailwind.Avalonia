@@ -1,0 +1,95 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.ObjectFit">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Object fit"
+        Intro="Utilities for controlling how an Image is resized inside its box. They map to Image.Stretch (and StretchDirection for scale-down)."
+        Supported="The classes are for an Image, or another control with a Stretch property.&#10;object-scale-down only ever makes the image smaller.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="object-contain" AxamlStyle="Stretch: Uniform" />
+            <docs:UtilityReferenceRow ClassName="object-cover" AxamlStyle="Stretch: UniformToFill" />
+            <docs:UtilityReferenceRow ClassName="object-fill" AxamlStyle="Stretch: Fill" />
+            <docs:UtilityReferenceRow ClassName="object-none" AxamlStyle="Stretch: None" />
+            <docs:UtilityReferenceRow ClassName="object-scale-down" AxamlStyle="Stretch: Uniform, StretchDirection: DownOnly" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Resizing to cover"
+            Summary="object-cover fills the box and cuts off what is too much.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-cover" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Containing within"
+            Summary="object-contain shows the whole picture inside the box.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-contain" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Stretching to fit"
+            Summary="object-fill stretches the picture to the shape of the box.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-fill" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scaling down"
+            Summary="object-scale-down shows the picture in its own size, or smaller when the box is smaller.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-scale-down" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the original size"
+            Summary="object-none always shows the picture in its own size.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="h-48 w-60">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-48 w-60 overflow-hidden rounded-lg">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="object-none" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

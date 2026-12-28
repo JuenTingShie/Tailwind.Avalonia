@@ -1,0 +1,67 @@
+# TwClass.Sample.Web
+
+The [sample site](https://tw-class.sating.cc/). Its text, code and navigation are plain HTML, made with
+[Astro](https://astro.build), TypeScript and Tailwind CSS. Only the example boxes are Avalonia with `tw:Tw.Class`.
+
+The text on the pages is not written here. The installation steps on the first page come from the README of the repository.
+The AXAML pages in [`TwClass.Sample`](../TwClass.Sample/README.md)
+stay the single source, for the desktop app and for this site.
+
+## Requirements
+
+- .NET 10 SDK with the `wasm-tools` workload: `dotnet workload install wasm-tools`
+- Node.js 22.23.4 or later
+
+## Run locally
+
+```sh
+npm ci
+npm run avalonia
+npm run dev
+```
+
+Run `npm run avalonia` again after a change to the library or to a sample page. It takes about two minutes and does three things:
+
+- it publishes `TwClass.Sample.Browser`, which draws the examples, into `public/`;
+- it publishes `TwClass.Sample.Playground`, the preview of the playground, into `public/_playground/`;
+- it runs `tools/TwClass.SampleExport`, which writes the text, the code and the height of every example to
+  `src/data/pages.json`.
+
+The results are left out of git.
+
+## Build and test
+
+```sh
+npm run build
+npm test
+```
+
+`npm run build` checks the types and writes the site to `dist/`. `npm test` opens that build in Chrome with Playwright, as a
+desktop window and as a phone that is 390 px wide with 3 pixels per point. It shows every example of every page in both.
+
+## How the examples work
+
+- .NET starts once. Moving to another page replaces only the HTML, while the app keeps running.
+- An example gets one of a few Avalonia views while it is near the visible part of the page, and gives it back afterwards.
+- The page keeps the space of each example free from the start, so nothing moves when Avalonia is ready.
+- The wheel and a swipe over an example scroll the page, unless something in the example can scroll.
+- A tap on an example leaves the mouse there, so that `hover:` can be seen on a phone.
+- An example with a class that looks at the window, such as `md:` or `h-[20vh]`, gets a view as large as the window.
+
+A popup, such as the context menu of a `TextBox`, cannot leave its example box.
+
+## How the playground works
+
+- `/playground/` shows AXAML that the reader can change. The code is only kept in the `localStorage` of the browser.
+- The reader can put the preview above, below, left or right of the code. `localStorage` keeps the choice too. Without one the
+  preview is on the right in a wide window and below in a narrow one.
+- The preview is a page of its own in a frame, so that classes such as `md:` follow its width. It has its own .NET app, because
+  loading AXAML needs all of Avalonia without trimming. Only this page downloads it.
+- `Show` in `Program.cs` of [`TwClass.Sample.Playground`](../TwClass.Sample.Playground) returns the mistakes in
+  the AXAML, or the classes without effect, which Tw.Class logs.
+- Code without `xmlns` on its first element goes into a `StackPanel` with the usual namespaces. A whole file works too.
+
+## GitHub Pages
+
+`.github/workflows/sample-browser-pages.yml` builds and publishes the site on every push to `main` that changes it. Links to
+the earlier site, such as `/#layout/flex-items`, lead to the matching page.

@@ -6,7 +6,7 @@ type ClassEntry = [name: string, detail: string, color?: string];
 /** [name, the class prefixes it works with, or nothing when it works with every class] */
 type VariantEntry = [name: string, prefixes?: string[]];
 
-/** The content of classes.json, written by tools/Tailwind.Avalonia.ClassList. */
+/** The content of classes.json, written by tools/TwClass.ClassList. */
 export interface ClassList {
   tailwind: string;
   variants: VariantEntry[];
