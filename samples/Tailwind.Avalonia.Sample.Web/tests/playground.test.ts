@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { colorAt, showExample, test } from './site'
+import { colorAt, showExample, side, sideOf, test } from './site'
 
 const code = (page: Page) => page.getByRole('textbox', { name: 'AXAML' })
 const findings = (page: Page) => page.locator('#findings li')
@@ -33,6 +33,44 @@ test('md: follows the width of the preview and not of the window', async ({ page
     await page.goto('/playground/')
     await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] md:bg-[#0000ff]" />')
     await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+})
+
+test('the preview can be on each side of the code, which stays in the browser', async ({ page }) => {
+    await page.goto('/playground/')
+    await expect(side(page, 'right')).toBeChecked()
+    expect(await sideOf(page)).toBe('right')
+
+    // Without a choice it follows the width of the window.
+    await page.setViewportSize({ width: 900, height: 900 })
+    await expect(side(page, 'below')).toBeChecked()
+    expect(await sideOf(page)).toBe('below')
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await expect(side(page, 'right')).toBeChecked()
+
+    // The preview keeps running, and md: follows its new width.
+    await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] md:bg-[#0000ff]" />')
+    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+
+    for (const [name, color] of [['above', [0, 0, 255]], ['left', [255, 0, 0]], ['below', [0, 0, 255]], ['right', [255, 0, 0]]] as const) {
+        await side(page, name).check({ force: true })
+        expect(await sideOf(page)).toBe(name)
+        await expect.poll(() => corner(page)).toEqual(color)
+    }
+
+    await side(page, 'left').check({ force: true })
+    await page.reload()
+    await expect(side(page, 'left')).toBeChecked()
+    expect(await sideOf(page)).toBe('left')
+    await page.setViewportSize({ width: 900, height: 900 })
+    expect(await sideOf(page)).toBe('left')
+
+    // Also after another page of the site.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.locator('header').getByRole('link', { name: 'Docs' }).click()
+    await expect(page).not.toHaveTitle(/^Playground/)
+    await page.locator('header').getByRole('link', { name: 'Playground' }).click()
+    await expect(side(page, 'left')).toBeChecked()
+    expect(await sideOf(page)).toBe('left')
 })
 
 test('classes without effect and mistakes are marked', async ({ page }) => {

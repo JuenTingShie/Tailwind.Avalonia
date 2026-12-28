@@ -42,3 +42,20 @@ export async function colorAt(page: Page, x: number, y: number) {
 }
 
 export const scrollTop = (page: Page) => page.evaluate(() => Math.round(scrollY))
+
+/** The button that puts the preview of the playground on a side of the code. */
+export const side = (page: Page, name: string) => page.locator(`#side [value="${name}"]`)
+
+/** The side of the code where the preview of the playground is. Both fill the page together. */
+export async function sideOf(page: Page) {
+    const code = (await page.locator('main section').boundingBox())!
+    const preview = (await page.locator('iframe').boundingBox())!
+    const near = (a: number, b: number) => Math.abs(a - b) < 0.1
+    const sides = {
+        above: near(preview.y + preview.height, code.y),
+        below: near(code.y + code.height, preview.y),
+        left: near(preview.x + preview.width, code.x),
+        right: near(code.x + code.width, preview.x),
+    }
+    return Object.entries(sides).filter(([, isThere]) => isThere).map(([name]) => name).join()
+}
