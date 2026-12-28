@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
-namespace Tailwind.Avalonia.VisualStudio;
+namespace TwClass.VisualStudio;
 
 /// <summary>
 /// The content of classes.json, written by tools/Tailwind.Avalonia.ClassList.

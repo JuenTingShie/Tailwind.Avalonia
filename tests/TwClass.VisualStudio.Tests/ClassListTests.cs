@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace Tailwind.Avalonia.VisualStudio.Tests;
+namespace TwClass.VisualStudio.Tests;
 
 public class ClassListTests
 {

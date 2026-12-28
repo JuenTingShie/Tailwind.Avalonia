@@ -2,7 +2,7 @@ using System;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 
-namespace Tailwind.Avalonia.VisualStudio;
+namespace TwClass.VisualStudio;
 
 /// <summary>
 /// Which editors this extension takes part in.

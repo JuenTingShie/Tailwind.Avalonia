@@ -26,7 +26,7 @@
     <Project
        Path="tests/Tailwind.Avalonia.Sample.Tests/Tailwind.Avalonia.Sample.Tests.csproj"/>
     <Project
-       Path="tests/Tailwind.Avalonia.VisualStudio.Tests/Tailwind.Avalonia.VisualStudio.Tests.csproj"/>
+       Path="tests/TwClass.VisualStudio.Tests/TwClass.VisualStudio.Tests.csproj"/>
   </Folder>
   <Folder
      Name="/tools/">

@@ -9,7 +9,7 @@ using Microsoft.VisualStudio.Language.StandardClassification;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Adornments;
 
-namespace Tailwind.Avalonia.VisualStudio;
+namespace TwClass.VisualStudio;
 
 /// <summary>
 /// Offers the classes of Tailwind.Avalonia inside tw:Tw.Class, and nothing anywhere else.

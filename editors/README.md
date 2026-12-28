@@ -6,7 +6,7 @@ Completion for `tw:Tw.Class="..."` in `.axaml` files. Both extensions show the s
 | --------------- | ---------------------------------------------------------------------------------------------- |
 | `class-list`    | The class list, and the test cases both extensions share for finding the class at the caret    |
 | `vscode`        | Extension for Visual Studio Code (TypeScript)                                                  |
-| `visual-studio` | Extension for Visual Studio 2026 (C#). Its tests are in `tests/Tailwind.Avalonia.VisualStudio.Tests` |
+| `visual-studio` | Extension for Visual Studio 2026 (C#). Its tests are in `tests/TwClass.VisualStudio.Tests` |
 
 ## Updating the class list
 
@@ -29,14 +29,14 @@ npm test
 npm run package
 ```
 
-The last command writes `tailwind-avalonia-<version>.vsix`. Install it with `code --install-extension <file>`.
+The last command writes `tw-class-intellisense-<version>.vsix`. Install it with `code --install-extension <file>`.
 
 ## Visual Studio 2026
 
 Build on Windows from a Developer PowerShell:
 
 ```shell
-msbuild editors/visual-studio/Tailwind.Avalonia.VisualStudio.csproj -restore -p:Configuration=Release
+msbuild editors/visual-studio/TwClass.VisualStudio.csproj -restore -p:Configuration=Release
 ```
 
-This writes `editors/visual-studio/bin/Release/net472/Tailwind.Avalonia.VisualStudio.vsix`. Close Visual Studio and open the file to install it.
+This writes `editors/visual-studio/bin/Release/net472/TwClass.VisualStudio.vsix`. Close Visual Studio and open the file to install it.

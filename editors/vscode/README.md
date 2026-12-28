@@ -1,4 +1,4 @@
-# Tailwind.Avalonia IntelliSense
+# Tw.Class IntelliSense
 
 Completes Tailwind classes in `tw:Tw.Class="..."` of `.axaml` files, for projects that use [Tailwind.Avalonia](https://github.com/JuenTingShie/Tailwind.Avalonia).
 

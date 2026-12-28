@@ -4,10 +4,10 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Utilities;
 
-namespace Tailwind.Avalonia.VisualStudio;
+namespace TwClass.VisualStudio;
 
 [Export(typeof(IAsyncCompletionCommitManagerProvider))]
-[Name("Tailwind.Avalonia class commit")]
+[Name("Tw.Class commit")]
 [ContentType(AxamlFile.ContentType)]
 internal sealed class TwCommitManagerProvider : IAsyncCompletionCommitManagerProvider
 {

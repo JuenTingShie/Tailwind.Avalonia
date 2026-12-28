@@ -6,10 +6,10 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Utilities;
 
-namespace Tailwind.Avalonia.VisualStudio;
+namespace TwClass.VisualStudio;
 
 [Export(typeof(IAsyncCompletionSourceProvider))]
-[Name("Tailwind.Avalonia class completion")]
+[Name("Tw.Class completion")]
 [ContentType(AxamlFile.ContentType)]
 internal sealed class TwCompletionSourceProvider : IAsyncCompletionSourceProvider
 {
