@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 12.0.0-preview.6 — 2026-12-29
+
+The library has a new name in this version. When you upgrade from preview.5, follow the steps under Breaking: the app does not build before that. The classes stay the same.
 
 ### Breaking
 
