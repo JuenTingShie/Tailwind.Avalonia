@@ -44,6 +44,13 @@ test('the menu opens, and closes for a page, also the open one', async ({ page }
     }
 })
 
+test('the header fits on the screen', async ({ page }) => {
+    await page.goto('/')
+    const github = (await page.locator('header').getByRole('link', { name: 'GitHub', exact: true }).boundingBox())!
+
+    expect(github.x + github.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
+})
+
 test('long code scrolls in its box and not with the page', async ({ page }) => {
     await page.goto('/examples/form/')
     const code = page.locator('.code pre').first()
