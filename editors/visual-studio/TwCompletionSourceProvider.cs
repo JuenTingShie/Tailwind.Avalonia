@@ -9,7 +9,7 @@ using Microsoft.VisualStudio.Utilities;
 namespace TwClass.VisualStudio;
 
 [Export(typeof(IAsyncCompletionSourceProvider))]
-[Name("Tw.Class completion")]
+[Name("TwClass completion")]
 [ContentType(AxamlFile.ContentType)]
 internal sealed class TwCompletionSourceProvider : IAsyncCompletionSourceProvider
 {

@@ -186,13 +186,13 @@ internal static partial class Program
     private readonly record struct Warning(AvaloniaObject Element, string Template, string? Subject);
 
     /// <summary>
-    /// Collects what Tw.Class logs about classes that it ignores.
+    /// Collects what TwClass logs about classes that it ignores.
     /// </summary>
     private sealed class WarningSink : ILogSink
     {
         public List<Warning> Entries { get; } = [];
 
-        public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning && area == "Tw.Class";
+        public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning && area == "TwClass";
 
         public void Log(LogEventLevel level, string area, object? source, string messageTemplate) =>
             Log(level, area, source, messageTemplate, []);

@@ -12,7 +12,7 @@ using Microsoft.VisualStudio.Text.Adornments;
 namespace TwClass.VisualStudio;
 
 /// <summary>
-/// Offers the classes of Tw.Class inside tw:Tw.Class, and nothing anywhere else.
+/// Offers the classes of TwClass inside tw:Tw.Class, and nothing anywhere else.
 /// </summary>
 internal sealed class TwCompletionSource : IAsyncCompletionSource
 {

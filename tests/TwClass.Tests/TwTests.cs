@@ -751,7 +751,7 @@ public class TwTests
             }
         }
 
-        public bool IsEnabled(LogEventLevel level, string area) => area == "Tw.Class";
+        public bool IsEnabled(LogEventLevel level, string area) => area == "TwClass";
 
         public void Log(LogEventLevel level, string area, object? source, string messageTemplate)
         {

@@ -1,4 +1,4 @@
-# Tw.Class sample
+# TwClass sample
 
 The sample is a docs site: one page per utility family, grouped into sections. It runs on desktop
 (`TwClass.Sample.Desktop`) and is the source of the [sample site](../TwClass.Sample.Web/README.md),

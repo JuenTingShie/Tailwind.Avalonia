@@ -1,5 +1,5 @@
 // Writes every class and variant that Tailwind CSS itself knows to candidates.json. The class list tool then asks
-// Tw.Class which of them it supports.
+// TwClass which of them it supports.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { __unstable__loadDesignSystem as loadDesignSystem } from 'tailwindcss';

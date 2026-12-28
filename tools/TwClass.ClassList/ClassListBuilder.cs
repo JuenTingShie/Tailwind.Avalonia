@@ -12,7 +12,7 @@ using Avalonia.Media;
 namespace TwClass.ClassList;
 
 /// <summary>
-/// Sets every candidate on real controls and keeps the ones Tw.Class accepts. Must run on the UI thread.
+/// Sets every candidate on real controls and keeps the ones TwClass accepts. Must run on the UI thread.
 /// </summary>
 internal sealed class ClassListBuilder(Candidates candidates)
 {
@@ -188,7 +188,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
         if (name is "cursor-grab" or "cursor-grabbing" or "cursor-zoom-in" or "cursor-zoom-out" or "cursor-context-menu" or "cursor-cell" or "cursor-vertical-text")
         {
-            return "Cursor=drawn by Tw.Class";
+            return "Cursor=drawn by TwClass";
         }
 
         return (utility, value) switch

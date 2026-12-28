@@ -9,7 +9,7 @@
     d:DesignWidth="1440"
     d:DesignHeight="920"
     x:Class="TwClass.Sample.MainWindow"
-    Title="Tw.Class Docs Sample"
+    Title="TwClass Docs Sample"
     Width="1440"
     Height="920"
     SizeToContent="Manual"

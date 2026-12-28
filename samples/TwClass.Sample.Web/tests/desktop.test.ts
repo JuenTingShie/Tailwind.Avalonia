@@ -5,7 +5,7 @@ test('text and code are there without Avalonia', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
     await page.goto('/backgrounds/gradients/')
 
-    await expect(page).toHaveTitle('Gradients · Tw.Class')
+    await expect(page).toHaveTitle('Gradients · TwClass')
     await expect(page.getByRole('heading', { name: 'Adding a radial gradient' })).toBeVisible()
     await expect(page.locator('.code').first()).toContainText('<Border tw:Tw.Class="')
 })

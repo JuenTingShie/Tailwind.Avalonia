@@ -9,8 +9,8 @@
     <Description>Tailwind CSS v4.3 utility classes for apps built with Avalonia 12, set in AXAML with tw:Tw.Class. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc. Avalonia is a registered trademark of AvaloniaUI OÜ.</Description>
     <PackageTags>avalonia;tailwind;tailwindcss;styles;utility-classes;xaml</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/JuenTingShie/Tw.Class</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/JuenTingShie/Tw.Class</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/JuenTingShie/TwClass</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JuenTingShie/TwClass</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsPackable>true</IsPackable>

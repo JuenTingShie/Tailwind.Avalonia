@@ -3,7 +3,7 @@ using Avalonia;
 using Avalonia.Headless;
 using TwClass.ClassList;
 
-// Writes the class list the editor extensions use: every Tailwind class that Tw.Class supports.
+// Writes the class list the editor extensions use: every Tailwind class that TwClass supports.
 // Usage: dotnet run --project tools/TwClass.ClassList [-- --check]
 // --check changes nothing and fails when the committed list is out of date.
 
