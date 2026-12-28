@@ -22,7 +22,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release download "$TAG" --pattern "Tw.Class.${TAG#v}.nupkg" --dir artifacts
+        run: gh release download "$TAG" --pattern "TwClass.${TAG#v}.nupkg" --dir artifacts
 
       - name: Get a temporary key from nuget.org
         id: login

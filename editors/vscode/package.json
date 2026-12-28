@@ -1,7 +1,7 @@
 {
   "name": "tw-class-intellisense",
   "displayName": "Tw.Class IntelliSense",
-  "description": "Completes utility classes in tw:Tw.Class, with the properties they set and color previews. Works with Avalonia projects that use the Tw.Class package. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc.",
+  "description": "Completes utility classes in tw:Tw.Class, with the properties they set and color previews. Works with Avalonia projects that use the TwClass package. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc.",
   "version": "0.1.0",
   "publisher": "JuenTingShie",
   "license": "MIT",
