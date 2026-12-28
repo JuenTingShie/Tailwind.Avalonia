@@ -10,3 +10,5 @@ Completes Tailwind classes in `tw:Tw.Class="..."` of `.axaml` files, for project
 It works next to the Avalonia extension, which keeps completing controls and properties.
 
 Arbitrary values such as `w-[120px]` work in TailwindCSS.Avalonia but are not suggested.
+
+An unofficial extension by JuenTingShie. Avalonia is a registered trademark of AvaloniaUI OÜ. Tailwind is a trademark of Tailwind Labs Inc. This project is not affiliated with or endorsed by either.
