@@ -1,0 +1,28 @@
+---
+interface Props {
+    /** The id of the control and the name of its options. */
+    name: string
+    legend: string
+    /** The value, the label and the path of the icon of each option. */
+    options: string[][]
+}
+
+const { name, legend, options } = Astro.props
+---
+
+<fieldset id={name} class="flex rounded-full bg-gray-950/5 p-0.5 dark:bg-white/10">
+    <legend class="sr-only">{legend}</legend>
+    {
+        options.map(([value, label, path]) => (
+            <label
+                title={label}
+                class="cursor-pointer rounded-full p-1.5 text-gray-950 has-checked:bg-white has-checked:ring has-checked:ring-gray-950/10 has-focus-visible:outline-2 has-focus-visible:outline-sky-400 dark:text-white dark:has-checked:bg-gray-700 dark:has-checked:ring-transparent"
+            >
+                <input type="radio" name={name} value={value} autocomplete="off" class="sr-only" aria-label={label} />
+                <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d={path} />
+                </svg>
+            </label>
+        ))
+    }
+</fieldset>
