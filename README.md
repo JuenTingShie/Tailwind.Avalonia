@@ -1,6 +1,8 @@
 # Tw.Class
 
-Tailwind-style utility classes for Avalonia, applied via `tw:Tw.Class="..."` on any `AvaloniaObject`.
+by JuenTingShie
+
+An unofficial library of Tailwind CSS utility classes for Avalonia®, applied via `tw:Tw.Class="..."` on any `AvaloniaObject`.
 
 [Live sample](https://tw-class.sating.cc/) · [Changelog](https://github.com/JuenTingShie/Tw.Class/blob/main/CHANGELOG.md)
 
@@ -9,15 +11,17 @@ Tailwind-style utility classes for Avalonia, applied via `tw:Tw.Class="..."` on 
 The major version follows Avalonia.
 
 | Tw.Class | Avalonia        | Tailwind CSS | .NET |
-| ----------------- | --------------- | ------------ | ---- |
-| 12.0.x            | 12.2.2 or later | v4.3         | 10   |
+| -------- | --------------- | ------------ | ---- |
+| 12.0.x   | 12.2.2 or later | v4.3         | 10   |
 
 ## Installation
 
-The package is distributed through [GitHub Releases](https://github.com/JuenTingShie/Tw.Class/releases), not nuget.org. The `Tw.Class` package on nuget.org is a different, unrelated project.
+The library was called Tailwind.Avalonia up to 12.0.0-preview.5. The next version, 12.0.0-preview.6, is the first one called Tw.Class, and it is not out yet.
+
+Until then, preview.5 is distributed through [GitHub Releases](https://github.com/JuenTingShie/Tw.Class/releases), not nuget.org. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
 
 1. Download the `.nupkg` file from a release into a folder of your solution, such as `packages`.
-2. Add that folder as a package source in a `nuget.config` next to your solution. The source mapping makes sure `Tw.Class` only ever comes from that folder:
+2. Add that folder as a package source in a `nuget.config` next to your solution. The source mapping makes sure `Tailwind.Avalonia` only ever comes from that folder:
 
    ```xml
    <?xml version="1.0" encoding="utf-8"?>
@@ -32,7 +36,7 @@ The package is distributed through [GitHub Releases](https://github.com/JuenTing
          <package pattern="*" />
        </packageSource>
        <packageSource key="local">
-         <package pattern="Tw.Class" />
+         <package pattern="Tailwind.Avalonia" />
        </packageSource>
      </packageSourceMapping>
    </configuration>
@@ -41,14 +45,16 @@ The package is distributed through [GitHub Releases](https://github.com/JuenTing
 3. Add the package to your project:
 
    ```shell
-   dotnet add package Tw.Class --version 12.0.0-preview.5
+   dotnet add package Tailwind.Avalonia --version 12.0.0-preview.5
    ```
+
+With preview.5, write `using:Tailwind.Avalonia` where the examples have `using:TwClass`.
 
 The package works in applications published with trimming or NativeAOT, without extra settings.
 
 ## Usage
 
-Add the namespace and set `tw:Tw.Class` on any control:
+Add the namespace, which is `TwClass` without a dot, and set `tw:Tw.Class` on any control:
 
 ```xml
 <Window
@@ -522,3 +528,7 @@ Limits:
 ## License
 
 [MIT](https://github.com/JuenTingShie/Tw.Class/blob/main/LICENSE). The license also applies to every earlier commit and version of this repository, including those published before the LICENSE file was added.
+
+## Trademarks
+
+Avalonia is a registered trademark of AvaloniaUI OÜ. Tailwind is a trademark of Tailwind Labs Inc. This project is not affiliated with or endorsed by either.

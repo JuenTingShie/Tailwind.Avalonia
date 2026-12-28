@@ -49,7 +49,7 @@ test('links of the earlier site still work', async ({ page }) => {
 test('the first page has the steps of the README and a live example', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#sidebar [aria-current]')).toHaveText('Getting started')
-    await expect(page.locator('.readme').first()).toContainText('dotnet add package Tw.Class')
+    await expect(page.locator('.readme').first()).toContainText('dotnet add package Tailwind.Avalonia')
     await expect(page.locator('header').getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//)
     await showExample(page)
 
