@@ -1,0 +1,174 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.BoxShadow">
+    <docs:DocsPage
+        Section="Effects"
+        Title="Box shadow"
+        Intro="Utilities for adding an elevation shadow to an element. The shadow-* scale follows Tailwind v4 and maps onto Avalonia's BoxShadow property, so multi-layer shadows become multiple BoxShadow layers."
+        Supported="The class is for a Border. A Button, TextBox or ListBoxItem shows the shadow too.&#10;shadow-&lt;color&gt; needs a size class next to it, and shadow-lg/50 changes the strength.&#10;Brackets take one or more shadows as in CSS, with _ for a space."
+        CollapsedRowCount="4">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="shadow-2xs" AxamlStyle="BoxShadow, as soft as box-shadow: 0 1px" />
+            <docs:UtilityReferenceRow ClassName="shadow-xs" AxamlStyle="box-shadow: 0 1px 2px 0" />
+            <docs:UtilityReferenceRow ClassName="shadow-sm" AxamlStyle="box-shadow: 0 1px 3px 0, 0 1px 2px -1px" />
+            <docs:UtilityReferenceRow ClassName="shadow-md" AxamlStyle="box-shadow: 0 4px 6px -1px, 0 2px 4px -2px" />
+            <docs:UtilityReferenceRow ClassName="shadow-lg" AxamlStyle="box-shadow: 0 10px 15px -3px, 0 4px 6px -4px" />
+            <docs:UtilityReferenceRow ClassName="shadow-xl" AxamlStyle="box-shadow: 0 20px 25px -5px, 0 8px 10px -6px" />
+            <docs:UtilityReferenceRow ClassName="shadow-2xl" AxamlStyle="box-shadow: 0 25px 50px -12px" />
+            <docs:UtilityReferenceRow ClassName="shadow-none" AxamlStyle="BoxShadow=&quot;none&quot;" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-2xs" AxamlStyle="box-shadow: inset 0 1px" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-xs" AxamlStyle="box-shadow: inset 0 1px 1px" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-sm" AxamlStyle="box-shadow: inset 0 2px 4px" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-none" AxamlStyle="removes the inset layer" />
+            <docs:UtilityReferenceRow ClassName="shadow-&lt;color&gt;" AxamlStyle="BoxShadow color of every outer layer" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-&lt;color&gt;" AxamlStyle="BoxShadow color of the inset layer" />
+            <docs:UtilityReferenceRow ClassName="shadow-inherit" AxamlStyle="the shadow color of the parent" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-inherit" AxamlStyle="the inset shadow color of the parent" />
+            <docs:UtilityReferenceRow ClassName="shadow-lg/50" AxamlStyle="opacity of every layer" />
+            <docs:UtilityReferenceRow ClassName="shadow-[0_35px_35px_rgba(0,0,0,0.25)]" AxamlStyle="BoxShadow with these offsets, blur, spread and color" />
+            <docs:UtilityReferenceRow ClassName="inset-shadow-[0_2px_3px_red]" AxamlStyle="the same inside the box" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="shadow (bare) · shadow-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="shadow-&lt;size&gt; puts a shadow behind an element.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="shadow-md">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="shadow-md size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="shadow-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="shadow-lg size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="shadow-xl">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="shadow-xl size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A number after the slash is the strength of the shadow in percent.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="shadow-xl">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="shadow-xl size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="shadow-xl/20">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="shadow-xl/20 size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="shadow-xl/30">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="shadow-xl/30 size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the shadow color"
+            Summary="shadow-&lt;color&gt; needs a size next to it.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="shadow-cyan-500/50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="shadow-lg shadow-cyan-500/50 bg-cyan-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="shadow-blue-500/50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="shadow-lg shadow-blue-500/50 bg-blue-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="shadow-indigo-500/50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Subscribe"
+                            tw:Tw.Class="shadow-lg shadow-indigo-500/50 bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding an inset shadow"
+            Summary="inset-shadow-&lt;size&gt; draws the shadow inside the element.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="inset-shadow-2xs">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-shadow-2xs size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="inset-shadow-xs">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-shadow-xs size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="inset-shadow-sm">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-shadow-sm size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the inset shadow color"
+            Summary="inset-shadow-&lt;color&gt; needs a size next to it as well.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="inset-shadow-indigo-500">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inset-shadow-sm inset-shadow-indigo-500 size-20 rounded-lg bg-indigo-200" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="inset-shadow-indigo-500/50">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inset-shadow-sm inset-shadow-indigo-500/50 size-20 rounded-lg bg-indigo-200" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take shadows as in CSS, with _ for a space.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="shadow-[0_20px_20px_rgba(0,0,0,0.25)]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="shadow-[0_20px_20px_rgba(0,0,0,0.25)] size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="inset-shadow-[0_2px_3px_red]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inset-shadow-[0_2px_3px_red] size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing a box shadow"
+            Summary="shadow-none removes the shadow, for example in the dark theme with dark:shadow-none.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="shadow-none">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="border border-dashed border-gray-300 dark:border-gray-600 shadow-none size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

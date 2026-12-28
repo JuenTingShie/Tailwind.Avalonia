@@ -1,0 +1,15 @@
+<Application
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="TwClass.Sample.App"
+    RequestedThemeVariant="Default">
+    <Application.Styles>
+        <FluentTheme />
+        <!-- Shared docs design system: every page picks these up from here
+             rather than repeating a StyleInclude of its own. -->
+        <StyleInclude
+            Source="avares://TwClass.Sample/Docs/DocsStyles.axaml" />
+        <StyleInclude
+            Source="avares://TwClass.Sample/Docs/DocsControls.axaml" />
+    </Application.Styles>
+</Application>

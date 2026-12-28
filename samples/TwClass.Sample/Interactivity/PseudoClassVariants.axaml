@@ -1,0 +1,104 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.PseudoClassVariants">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Pseudo-class variants"
+        Intro="Prefix any utility with hover:, active:, or focus: to apply it only while the control is in that state."
+        Supported="hover:, active: and focus: work in front of every class.&#10;A variant adds to the other classes: p-4 hover:pt-8 only changes the top.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="hover:&lt;utility&gt;" AxamlStyle=":pointerover" />
+            <docs:UtilityReferenceRow ClassName="active:&lt;utility&gt;" AxamlStyle=":pressed" />
+            <docs:UtilityReferenceRow ClassName="focus:&lt;utility&gt;" AxamlStyle=":focus" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Hover, focus and active"
+            Summary="Put a state in front of a class, and the class only applies during that state. Hover over the button, press it and focus it with the Tab key.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-violet-500 hover:bg-violet-600 active:bg-violet-700 focus:ring-2 focus:ring-violet-300 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="hover:"
+            Summary="hover: applies while the pointer is over the element.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-sky-500 hover:bg-sky-700 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="active:"
+            Summary="active: applies while the button is pressed.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-emerald-600 active:bg-emerald-800 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="focus:"
+            Summary="focus: applies while the control has the focus. Click into the box.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText"
+                    HorizontalAlignment="Center"
+                    PlaceholderText="Your name"
+                    tw:Tw.Class="w-64 rounded-md focus:border-2 focus:border-sky-500" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Any utility"
+            Summary="Every class can have a state in front, together with a transition.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 shadow-md transition duration-300 hover:scale-105 hover:shadow-xl hover:ring-2 hover:ring-sky-500">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Harbor tour" tw:Tw.Class="font-semibold text-gray-900 dark:text-white" />
+                        <TextBlock Text="Every day at ten and at two." tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Limits"
+            Summary="Where a variant cannot change what you see.">
+            <StackPanel>
+                <StackPanel Spacing="12">
+                    <docs:DocsNote
+                        Title="A value set in XAML wins"
+                        Body="A variant does not override a value or binding set on the element itself. With Width=&quot;100&quot;, hover:w-40 has no effect; use w-25 hover:w-40 instead." />
+                    <docs:DocsNote
+                        Title="Theme template parts"
+                        Body="Themes draw some states on parts inside the control. Variants reach PART_ContentPresenter and PART_BorderElement, which covers buttons, list items and text boxes, but not parts with other names, such as the box of a CheckBox." />
+                    <docs:DocsNote
+                        Title="Styles added later"
+                        Body="A style added while the app is running can hide a variant's value until the element's state changes or it is attached again." />
+                </StackPanel>
+            </StackPanel>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

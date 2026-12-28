@@ -1,0 +1,148 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.ColorScheme">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="Color scheme"
+        Intro="Utilities for choosing the light or dark theme of a subtree. scheme-* sets RequestedThemeVariant."
+        Supported="Put the class on a ThemeVariantScope or a Window. Everything inside, including dark:, follows it.&#10;scheme-light-dark takes the theme of the application, and scheme-normal the theme around the element.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="scheme-light" AxamlStyle="RequestedThemeVariant: Light" />
+            <docs:UtilityReferenceRow ClassName="scheme-dark" AxamlStyle="RequestedThemeVariant: Dark" />
+            <docs:UtilityReferenceRow ClassName="scheme-normal" AxamlStyle="RequestedThemeVariant: Default" />
+            <docs:UtilityReferenceRow ClassName="scheme-light-dark" AxamlStyle="RequestedThemeVariant: the theme of the application" />
+            <docs:UtilityReferenceRow ClassName="scheme-only-light" AxamlStyle="same as scheme-light" />
+            <docs:UtilityReferenceRow ClassName="scheme-only-dark" AxamlStyle="same as scheme-dark" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="scheme-&lt;name&gt; on a ThemeVariantScope chooses the theme of everything inside. scheme-light-dark follows the theme of the application.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="scheme-light">
+                        <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-light">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                                <CheckBox
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Content,IsChecked"
+                                    Content="Remember me"
+                                    IsChecked="True" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="scheme-dark">
+                        <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-dark">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                                <CheckBox
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Content,IsChecked"
+                                    Content="Remember me"
+                                    IsChecked="True" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="scheme-light-dark">
+                        <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-light-dark">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                                <CheckBox
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Content,IsChecked"
+                                    Content="Remember me"
+                                    IsChecked="True" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying in dark mode"
+            Summary="Next to a scheme-* class, dark: looks at the theme around the element. This one is always the other way around.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="scheme-dark dark:scheme-light">
+                        <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-dark dark:scheme-light">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                                <CheckBox
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Content,IsChecked"
+                                    Content="Remember me"
+                                    IsChecked="True" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Going back to the theme around it"
+            Summary="scheme-normal takes the theme of the elements around it, here a dark one.">
+            <docs:DocsExample>
+                <ThemeVariantScope docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="scheme-dark">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-xl bg-gray-900 p-6">
+                        <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-normal">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                                <CheckBox
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Content,IsChecked"
+                                    Content="Remember me"
+                                    IsChecked="True" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </Border>
+                </ThemeVariantScope>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Only one scheme"
+            Summary="scheme-only-light and scheme-only-dark do the same as scheme-light and scheme-dark.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="scheme-only-light">
+                        <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-only-light">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                                <CheckBox
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Content,IsChecked"
+                                    Content="Remember me"
+                                    IsChecked="True" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="scheme-only-dark">
+                        <ThemeVariantScope docs:DocsCode.Show="True" tw:Tw.Class="scheme-only-dark">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                                <CheckBox
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Content,IsChecked"
+                                    Content="Remember me"
+                                    IsChecked="True" />
+                            </Border>
+                        </ThemeVariantScope>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

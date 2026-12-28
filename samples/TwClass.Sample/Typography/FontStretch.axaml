@@ -1,0 +1,104 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.FontStretch">
+    <docs:DocsPage
+        Section="Typography"
+        Title="Font stretch"
+        Intro="Utilities for the width of the typeface. font-stretch-* map to the FontStretch property."
+        Supported="Use a name such as font-stretch-condensed or a percentage.&#10;A variable font, such as Bahnschrift on Windows, shows the exact percentage. A font without narrow or wide letters does not change.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="font-stretch-ultra-condensed" AxamlStyle="FontStretch: UltraCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-extra-condensed" AxamlStyle="FontStretch: ExtraCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-condensed" AxamlStyle="FontStretch: Condensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-semi-condensed" AxamlStyle="FontStretch: SemiCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-normal" AxamlStyle="FontStretch: Normal" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-semi-expanded" AxamlStyle="FontStretch: SemiExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-expanded" AxamlStyle="FontStretch: Expanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-extra-expanded" AxamlStyle="FontStretch: ExtraExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-ultra-expanded" AxamlStyle="FontStretch: UltraExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-50%" AxamlStyle="FontStretch: UltraCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-[62.5%]" AxamlStyle="FontStretch: ExtraCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-75%" AxamlStyle="FontStretch: Condensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-[87.5%]" AxamlStyle="FontStretch: SemiCondensed" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-100%" AxamlStyle="FontStretch: Normal" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-[112.5%]" AxamlStyle="FontStretch: SemiExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-125%" AxamlStyle="FontStretch: Expanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-150%" AxamlStyle="FontStretch: ExtraExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-200%" AxamlStyle="FontStretch: UltraExpanded" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-90%" AxamlStyle="FontStretch: SemiCondensed; 90% in a variable font" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-[66.66%]" AxamlStyle="FontStretch: ExtraCondensed; 66.66% in a variable font" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="font-stretch-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Use utilities like font-stretch-condensed and font-stretch-expanded to choose a width of the font. These lines use Archivo, which this sample ships in three widths. Inter has one width only.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32" TextElement.FontFamily="avares://TwClass.Sample/Assets/Fonts#Archivo">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-condensed" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-condensed text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-normal" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-normal text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-expanded" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-expanded text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using percentages"
+            Summary="font-stretch-&lt;percentage&gt; takes a width in numbers. The font picks its nearest face.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32" TextElement.FontFamily="avares://TwClass.Sample/Assets/Fonts#Archivo">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-75%" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-75% text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-100%" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-100% text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-stretch-125%" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-stretch-125% text-lg text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,456 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.ScrollSnap">
+    <docs:DocsPage
+        Section="Layout"
+        Title="Scroll snap"
+        Intro="Utilities for snapping scroll positions. They map to the ScrollViewer snap point settings."
+        Supported="Put the classes on a ScrollViewer whose content is a Panel. It stops at the children of the panel, after a swipe, the wheel and the scroll bar.&#10;snap-start, snap-center, snap-end and snap-align-none belong on the children. On the ScrollViewer they count for every child without a class of its own.&#10;snap-x, snap-y and snap-both always snap, unless snap-proximity is there. In a browser they need snap-mandatory for that.&#10;snap-always keeps a fast swipe from passing a child.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="snap-x" AxamlStyle="ScrollViewer.HorizontalSnapPointsType: Mandatory" />
+            <docs:UtilityReferenceRow ClassName="snap-y" AxamlStyle="ScrollViewer.VerticalSnapPointsType: Mandatory" />
+            <docs:UtilityReferenceRow ClassName="snap-both" AxamlStyle="both axes: Mandatory" />
+            <docs:UtilityReferenceRow ClassName="snap-mandatory" AxamlStyle="always snaps, as snap-x, snap-y and snap-both do here; undoes snap-proximity" />
+            <docs:UtilityReferenceRow ClassName="snap-proximity" AxamlStyle="only snaps to a stop that is close" />
+            <docs:UtilityReferenceRow ClassName="snap-none" AxamlStyle="both axes: None" />
+            <docs:UtilityReferenceRow ClassName="snap-start" AxamlStyle="SnapPointsAlignment: Near" />
+            <docs:UtilityReferenceRow ClassName="snap-center" AxamlStyle="SnapPointsAlignment: Center" />
+            <docs:UtilityReferenceRow ClassName="snap-end" AxamlStyle="SnapPointsAlignment: Far" />
+            <docs:UtilityReferenceRow ClassName="snap-align-none" AxamlStyle="no stop at this child" />
+            <docs:UtilityReferenceRow ClassName="snap-always" AxamlStyle="MandatorySingle on each axis that snaps" />
+            <docs:UtilityReferenceRow ClassName="snap-normal" AxamlStyle="undoes snap-always" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Horizontal scroll snapping"
+            Summary="snap-x stops the scrolling at a child. In a browser it needs snap-mandatory to always do so. Scroll with Shift and the wheel, the scroll bar or a swipe.">
+            <docs:DocsExample>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Center" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 ml-24"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Snapping when close"
+            Summary="With snap-proximity the scrolling only snaps when a stop is less than a third of the visible part away.">
+            <docs:DocsExample>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Center" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 ml-24"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-proximity overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-128 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-128 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-128 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-128 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-128 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-128 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Leaving out a child"
+            Summary="The scrolling does not stop at a child with snap-align-none. Here that is the second picture.">
+            <docs:DocsExample>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Center" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 ml-24"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-align-none h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-center h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Snapping to the start"
+            Summary="snap-start lines a child up with the left or upper edge. On the ScrollViewer the class counts for every child without one of its own.">
+            <docs:DocsExample>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Left" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 ml-2"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-start h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-start h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-start h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-start h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-start h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-start h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Snapping to the end"
+            Summary="snap-end lines a child up with the right or lower edge.">
+            <docs:DocsExample>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Right" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 mr-2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-end h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-end h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-end h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-end h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-end h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="snap-end h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Forcing snap position stops"
+            Summary="With snap-always a fast swipe cannot pass a picture.">
+            <docs:DocsExample>
+                <Panel>
+                    <Border tw:Tw.Class="w-px bg-indigo-400" HorizontalAlignment="Center" />
+                    <Border
+                        tw:Tw.Class="rounded-md bg-indigo-50 px-1.5 ring-1 ring-indigo-400 dark:bg-indigo-950 ml-24"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top">
+                        <TextBlock Text="snap point" tw:Tw.Class="text-xs/5 font-medium text-indigo-600 dark:text-indigo-300" />
+                    </Border>
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-center snap-always overflow-x-auto pt-10 pb-4">
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation"
+                            Orientation="Horizontal"
+                            tw:Tw.Class="gap-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-40 w-72 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="object-cover" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Vertical scroll snapping"
+            Summary="snap-y does the same from top to bottom.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="snap-y snap-start h-56 w-72 overflow-y-auto">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-violet-500" Text="07" />
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Snapping on both axes"
+            Summary="snap-both does it in both directions.">
+            <docs:DocsExample>
+                <ScrollViewer
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="snap-both snap-center h-56 w-72 overflow-auto">
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-4 grid-rows-4 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-28 w-40 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 h-28 w-40 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-28 w-40 rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-4 h-28 w-40 rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 h-28 w-40 rounded-lg bg-sky-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-2 h-28 w-40 rounded-lg bg-sky-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-3 h-28 w-40 rounded-lg bg-sky-500" Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-2 col-4 h-28 w-40 rounded-lg bg-sky-500" Text="08" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 h-28 w-40 rounded-lg bg-sky-500" Text="09" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-2 h-28 w-40 rounded-lg bg-sky-500" Text="10" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-3 h-28 w-40 rounded-lg bg-sky-500" Text="11" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-3 col-4 h-28 w-40 rounded-lg bg-sky-500" Text="12" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 h-28 w-40 rounded-lg bg-sky-500" Text="13" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-2 h-28 w-40 rounded-lg bg-sky-500" Text="14" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-3 h-28 w-40 rounded-lg bg-sky-500" Text="15" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-4 col-4 h-28 w-40 rounded-lg bg-sky-500" Text="16" />
+                    </Grid>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Turning snapping off"
+            Summary="snap-none lets the scrolling stop anywhere, for example against a class in a style.">
+            <docs:DocsExample>
+                <ScrollViewer docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="snap-none h-56 w-72 overflow-y-auto">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-20 rounded-lg bg-pink-500" Text="07" />
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

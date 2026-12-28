@@ -1,20 +1,24 @@
-# Tailwind.Avalonia
+# Tw.Class
 
-Tailwind-style utility classes for Avalonia, applied via `tw:Tw.Class="..."` on any `AvaloniaObject`.
+by JuenTingShie
 
-[Live sample](http://tailwind-avalonia.sating.cc/) · [Changelog](https://github.com/JuenTingShie/Tailwind.Avalonia/blob/main/CHANGELOG.md)
+An unofficial library of Tailwind CSS utility classes for Avalonia®, applied via `tw:Tw.Class="..."` on any `AvaloniaObject`.
+
+[Live sample](https://tw-class.sating.cc/) · [Changelog](https://github.com/JuenTingShie/Tw.Class/blob/main/CHANGELOG.md)
 
 ## Versions
 
 The major version follows Avalonia.
 
-| Tailwind.Avalonia | Avalonia        | Tailwind CSS | .NET |
-| ----------------- | --------------- | ------------ | ---- |
-| 12.0.x            | 12.2.2 or later | v4.3         | 10   |
+| Tw.Class | Avalonia        | Tailwind CSS | .NET |
+| -------- | --------------- | ------------ | ---- |
+| 12.0.x   | 12.2.2 or later | v4.3         | 10   |
 
 ## Installation
 
-The package is distributed through [GitHub Releases](https://github.com/JuenTingShie/Tailwind.Avalonia/releases), not nuget.org. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
+The library was called Tailwind.Avalonia up to 12.0.0-preview.5. The next version, 12.0.0-preview.6, is the first one called Tw.Class, and it is not out yet.
+
+Until then, preview.5 is distributed through [GitHub Releases](https://github.com/JuenTingShie/Tw.Class/releases), not nuget.org. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
 
 1. Download the `.nupkg` file from a release into a folder of your solution, such as `packages`.
 2. Add that folder as a package source in a `nuget.config` next to your solution. The source mapping makes sure `Tailwind.Avalonia` only ever comes from that folder:
@@ -44,17 +48,19 @@ The package is distributed through [GitHub Releases](https://github.com/JuenTing
    dotnet add package Tailwind.Avalonia --version 12.0.0-preview.5
    ```
 
+With preview.5, write `using:Tailwind.Avalonia` where the examples have `using:TwClass`.
+
 The package works in applications published with trimming or NativeAOT, without extra settings.
 
 ## Usage
 
-Add the namespace and set `tw:Tw.Class` on any control:
+Add the namespace, which is `TwClass` without a dot, and set `tw:Tw.Class` on any control:
 
 ```xml
 <Window
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:tw="using:Tailwind.Avalonia"
+    xmlns:tw="using:TwClass"
     x:Class="MyApp.MainWindow">
     <Border tw:Tw.Class="m-4 p-6 rounded-lg bg-slate-800 shadow-md">
         <StackPanel tw:Tw.Class="flex-col gap-3">
@@ -65,11 +71,11 @@ Add the namespace and set `tw:Tw.Class` on any control:
 </Window>
 ```
 
-Classes that are not recognized, or that the control has no matching property for, are ignored and logged as a warning under the `Tailwind.Avalonia` log area.
+Classes that are not recognized, or that the control has no matching property for, are ignored and logged as a warning under the `Tw.Class` log area.
 
 ## Editor completion
 
-Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/Tailwind.Avalonia/tree/main/editors) to build and install them.
+Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/Tw.Class/tree/main/editors) to build and install them.
 
 ## Utility coverage
 
@@ -413,7 +419,7 @@ Both follow the layout: they are looked up again after every change of the windo
 | appearance        |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | caret-color       |     ✅      | TextBox only; `caret-current`. **No equivalent:** `caret-inherit`, because nothing around a TextBox has a caret color                                                                                                                                                                                                                                                                                                                                                            |
 | color-scheme      |     ✅      | RequestedThemeVariant; effective on ThemeVariantScope or Window. `scheme-light-dark` follows the theme of the application, and `scheme-normal` the one around the element. `scheme-only-light` and `scheme-only-dark` equal `scheme-light` and `scheme-dark`, because Avalonia never changes the colors by itself                                                                                                                                                                |
-| cursor            |     ✅      | Every named cursor. Tailwind.Avalonia draws `grab`, `grabbing`, `zoom-in`, `zoom-out`, `context-menu`, `cell` and `vertical-text`, which have no standard cursor in Avalonia. They do not match the look of the system and do not follow the cursor theme of the user. The platform picks the look of the others: `nesw-resize` and `nwse-resize` are double arrows on Windows only, and macOS shows a crosshair for every corner cursor. **No equivalent:** `cursor-[url(...)]` |
+| cursor            |     ✅      | Every named cursor. Tw.Class draws `grab`, `grabbing`, `zoom-in`, `zoom-out`, `context-menu`, `cell` and `vertical-text`, which have no standard cursor in Avalonia. They do not match the look of the system and do not follow the cursor theme of the user. The platform picks the look of the others: `nesw-resize` and `nwse-resize` are double arrows on Windows only, and macOS shows a crosshair for every corner cursor. **No equivalent:** `cursor-[url(...)]` |
 | field-sizing      |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | pointer-events    |     ✅      | All platforms                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | resize            |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -521,4 +527,8 @@ Limits:
 
 ## License
 
-[MIT](https://github.com/JuenTingShie/Tailwind.Avalonia/blob/main/LICENSE). The license also applies to every earlier commit and version of this repository, including those published before the LICENSE file was added.
+[MIT](https://github.com/JuenTingShie/Tw.Class/blob/main/LICENSE). The license also applies to every earlier commit and version of this repository, including those published before the LICENSE file was added.
+
+## Trademarks
+
+Avalonia is a registered trademark of AvaloniaUI OÜ. Tailwind is a trademark of Tailwind Labs Inc. This project is not affiliated with or endorsed by either.

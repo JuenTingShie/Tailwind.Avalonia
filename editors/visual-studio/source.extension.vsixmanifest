@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="Tailwind.Avalonia.VisualStudio" Version="0.1.0" Language="en-US" Publisher="JuenTingShie" />
-    <DisplayName>Tailwind.Avalonia IntelliSense</DisplayName>
-    <Description xml:space="preserve">Completes the Tailwind classes of Tailwind.Avalonia in tw:Tw.Class, with the Avalonia properties they set and color previews.</Description>
-    <MoreInfo>https://github.com/JuenTingShie/Tailwind.Avalonia</MoreInfo>
+    <Identity Id="TwClass.VisualStudio" Version="0.1.0" Language="en-US" Publisher="JuenTingShie" />
+    <DisplayName>Tw.Class IntelliSense</DisplayName>
+    <Description xml:space="preserve">Completes utility classes in tw:Tw.Class, with the properties they set and color previews. Works with Avalonia projects that use the Tw.Class package. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc.</Description>
+    <MoreInfo>https://github.com/JuenTingShie/Tw.Class</MoreInfo>
     <License>LICENSE.txt</License>
     <Tags>avalonia, axaml, xaml, tailwind, tailwindcss</Tags>
   </Metadata>

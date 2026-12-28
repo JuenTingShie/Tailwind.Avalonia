@@ -1,4 +1,4 @@
-namespace Tailwind.Avalonia.VisualStudio;
+namespace TwClass.VisualStudio;
 
 /// <summary>
 /// Something that can stand at the caret: a class name, or a variant with its colon.

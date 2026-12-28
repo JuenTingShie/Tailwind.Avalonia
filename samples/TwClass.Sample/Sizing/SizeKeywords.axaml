@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.SizeKeywords">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="Size keywords"
+        Intro="Keyword sizes for width and height: full, auto, size-* and none. They map to Width, Height, MaxWidth, MaxHeight and the alignment properties."
+        Supported="w-full and h-full stretch the element to fill its parent, and w-auto and h-auto remove a size.&#10;w-fit, h-fit and size-fit make it only as large as its content.&#10;size-* sets width and height at once: size-10, size-1/2.&#10;The last class for the same property wins, so w-48 after w-full gives a fixed width.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="w-full / h-full" AxamlStyle="Stretch alignment, Width/Height auto" />
+            <docs:UtilityReferenceRow ClassName="w-auto / h-auto" AxamlStyle="Width/Height: auto" />
+            <docs:UtilityReferenceRow ClassName="size-&lt;n&gt;" AxamlStyle="Width and Height: n * 4px" />
+            <docs:UtilityReferenceRow ClassName="size-auto" AxamlStyle="Width and Height: auto" />
+            <docs:UtilityReferenceRow ClassName="max-w-none / max-h-none" AxamlStyle="MaxWidth/MaxHeight: unlimited" />
+            <docs:UtilityReferenceRow ClassName="size-&lt;fraction&gt;" AxamlStyle="Width and Height: part of the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="size-dvw" AxamlStyle="Width and Height: width of the window (also dvh, lvw, lvh, svw, svh)" />
+            <docs:UtilityReferenceRow ClassName="size-full" AxamlStyle="Width and Height: stretch" />
+            <docs:UtilityReferenceRow ClassName="max-w-full / max-h-full" AxamlStyle="MaxWidth/MaxHeight: unlimited (already held to the parent)" />
+            <docs:UtilityReferenceRow ClassName="w-fit / h-fit / size-fit" AxamlStyle="Width/Height: auto, aligned to the start" />
+            <docs:UtilityReferenceRow ClassName="h-min / h-max" AxamlStyle="the same as h-fit" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="w-min / w-max · size-min / size-max" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Full, fixed and auto"
+            Summary="w-full fills the parent, w-48 has a fixed width, and w-auto takes back a width that came before it.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-72 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-full h-10 rounded-lg bg-indigo-500" Text="w-full" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-48 h-10 rounded-lg bg-indigo-500" Text="w-48" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="w-48 w-auto h-10 rounded-lg bg-indigo-500"
+                            Text="w-48 w-auto" />
+                    </StackPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Fitting the content"
+            Summary="w-fit is as wide as what is inside.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="w-72">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-fit h-10 rounded-lg bg-indigo-500" Text="w-fit" />
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting both"
+            Summary="size-&lt;number&gt; sets the width and the height.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="size-8">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-8 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="size-12">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="size-16">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-16 rounded-lg bg-indigo-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Filling the parent"
+            Summary="size-full stretches in both directions.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="h-32 w-72 p-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-full rounded-lg bg-indigo-500" Text="size-full" />
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

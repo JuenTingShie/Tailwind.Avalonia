@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackageId>Tw.Class</PackageId>
+    <Version>12.0.0-preview.5</Version>
+    <Authors>JuenTingShie</Authors>
+    <Description>Tailwind CSS v4.3 utility classes for apps built with Avalonia 12, set in AXAML with tw:Tw.Class. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc. Avalonia is a registered trademark of AvaloniaUI OÜ.</Description>
+    <PackageTags>avalonia;tailwind;tailwindcss;styles;utility-classes;xaml</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/JuenTingShie/Tw.Class</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JuenTingShie/Tw.Class</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>TwClass.Tests</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>TwClass.Sample</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>TwClass.PlatformTests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

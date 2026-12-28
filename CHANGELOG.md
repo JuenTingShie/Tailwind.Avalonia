@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Breaking
+
+- The library is now called Tw.Class; it was Tailwind.Avalonia. The classes, `Tw.Class` and the `tw:` prefix are the same. To upgrade:
+  1. Replace the package `Tailwind.Avalonia` with `Tw.Class`, also in the source mapping of a `nuget.config`. The package `Tailwind.Avalonia` on nuget.org is a different, unrelated project.
+  2. Replace `using:Tailwind.Avalonia` with `using:TwClass` in every `.axaml` file, and `using Tailwind.Avalonia;` with `using TwClass;` in C#. The namespace has no dot.
+  3. If the app filters its log by area, change the area `Tailwind.Avalonia` to `Tw.Class`. Nothing warns you when this is missed.
+  4. If a trimming setting such as `TrimmerRootAssembly` names `Tailwind.Avalonia`, change it to `TwClass`.
+- The extensions for Visual Studio and Visual Studio Code are now called Tw.Class IntelliSense and have new identifiers. Uninstall the old one before you install the new one.
+
 ### Changed
 
 - An element with a `mask-*` class no longer shows its shadow, or content that sticks out of it, as in CSS. To keep a shadow, put it on an element around the masked one.

@@ -1,13 +1,13 @@
 {
-  "name": "tailwind-avalonia",
-  "displayName": "Tailwind.Avalonia IntelliSense",
-  "description": "Completes the Tailwind classes of Tailwind.Avalonia in tw:Tw.Class, with the Avalonia properties they set and color previews.",
+  "name": "tw-class-intellisense",
+  "displayName": "Tw.Class IntelliSense",
+  "description": "Completes utility classes in tw:Tw.Class, with the properties they set and color previews. Works with Avalonia projects that use the Tw.Class package. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc.",
   "version": "0.1.0",
   "publisher": "JuenTingShie",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JuenTingShie/Tailwind.Avalonia.git",
+    "url": "https://github.com/JuenTingShie/Tw.Class.git",
     "directory": "editors/vscode"
   },
   "categories": [

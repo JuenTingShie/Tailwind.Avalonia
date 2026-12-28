@@ -1,0 +1,18 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:TwClass.Sample"
+    xmlns:tw="using:TwClass"
+    mc:Ignorable="d"
+    d:DesignWidth="1440"
+    d:DesignHeight="920"
+    x:Class="TwClass.Sample.MainWindow"
+    Title="Tw.Class Docs Sample"
+    Width="1440"
+    Height="920"
+    SizeToContent="Manual"
+    tw:Tw.Class="bg-slate-950">
+    <local:SampleShell />
+</Window>
