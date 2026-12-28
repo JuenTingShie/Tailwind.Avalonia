@@ -122,7 +122,9 @@ test('long lines scroll sideways inside the editor', async ({ page }) => {
 
 test('a click places the caret and a drag selects text', async ({ page }) => {
     await page.goto('/playground/')
-    await code(page).fill('<Border>\n    <TextBlock Text="Hello" />\n</Border>')
+    await code(page).fill('<Border>\n    <TextBlock Text="Hello" tw:Tw.Class="nonsense" />\n</Border>')
+    // The answer of the preview draws the code again, which could take a token away between finding and measuring it.
+    await expect(findings(page)).toHaveCount(1, { timeout: 60_000 })
     const text = (await page.locator('.token-Element', { hasText: 'TextBlock' }).boundingBox())!
     const y = text.y + text.height / 2
     const selected = () => code(page).evaluate((element: HTMLTextAreaElement) => element.value.slice(element.selectionStart, element.selectionEnd))
