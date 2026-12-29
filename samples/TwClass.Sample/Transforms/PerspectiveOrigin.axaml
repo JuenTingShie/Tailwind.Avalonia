@@ -1,0 +1,79 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Transforms.PerspectiveOrigin">
+    <docs:DocsPage
+        Section="Transforms"
+        Title="perspective-origin"
+        Intro="Utilities for the point from which the viewer looks at children that are rotated in 3D."
+        Supported="The class goes on the parent, next to a perspective-* class.&#10;Without it the viewer looks at the center of the parent.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="perspective-origin-center" AxamlStyle="viewpoint in the center" />
+            <docs:UtilityReferenceRow ClassName="perspective-origin-&lt;side&gt;" AxamlStyle="top, right, bottom, left and the corners" />
+            <docs:UtilityReferenceRow ClassName="perspective-origin-[25%_75%]" AxamlStyle="two percentages or two lengths" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="perspective-origin-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="perspective-origin-&lt;position&gt; moves the viewer to the side, up or down.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="perspective-origin-top-left">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-top-left p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="perspective-origin-center">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-center p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="perspective-origin-bottom-right">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-bottom-right p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take percentages and lengths.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="perspective-origin-[100%_0%]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near perspective-origin-[100%_0%] p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="rotate-x-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

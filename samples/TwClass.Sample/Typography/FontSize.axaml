@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.FontSize">
     <docs:DocsPage
         Section="Typography"
-        Title="Font size"
+        Title="font-size"
         Intro="Utilities for controlling the font size of an element. Recognized size tokens set FontSize, while palette tokens like text-sky-300 keep targeting Foreground on the same tw:Tw.Class surface."
         Supported="Each size from text-xs to text-9xl also sets a line height that fits. Change it with leading-* or with text-sm/6.&#10;Brackets take an exact size (text-[14px]) or a part of the parent's font size (text-[120%]) and leave the line height alone."
         CollapsedRowCount="5"

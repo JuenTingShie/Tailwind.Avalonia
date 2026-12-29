@@ -1,0 +1,67 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.GridRow">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="grid-row"
+        Intro="Utilities for the row of a child in a Grid, and for how many rows it covers. They map to Avalonia's Grid.Row and Grid.RowSpan."
+        Supported="The classes name the lines between the rows, counted from 1 as in CSS. Negative lines count from the end.&#10;To put children on top of each other, give them the same row and column or use absolute.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="row-start-&lt;n&gt;" AxamlStyle="Grid.Row: n - 1" />
+            <docs:UtilityReferenceRow ClassName="row-span-&lt;n&gt;" AxamlStyle="Grid.RowSpan: n" />
+            <docs:UtilityReferenceRow ClassName="row-span-full" AxamlStyle="Grid.RowSpan: all rows" />
+            <docs:UtilityReferenceRow ClassName="row-&lt;n&gt;" AxamlStyle="Grid.Row: n - 1" />
+            <docs:UtilityReferenceRow ClassName="row-end-&lt;n&gt;" AxamlStyle="up to line n, together with a start or span class" />
+            <docs:UtilityReferenceRow ClassName="-row-end-&lt;n&gt;" AxamlStyle="up to line n from the end (also -row-start-, -row-)" />
+            <docs:UtilityReferenceRow ClassName="row-end-auto" AxamlStyle="takes row-end- back" />
+            <docs:UtilityReferenceRow ClassName="row-start-auto" AxamlStyle="takes row-start- back" />
+            <docs:UtilityReferenceRow ClassName="row-auto" AxamlStyle="the next free cell, one row high" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="row-(&lt;custom-property&gt;) · row-span-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Spanning rows"
+            Summary="row-span-&lt;number&gt; makes a child as high as several rows.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-48 grid-cols-3 grid-rows-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-span-3  rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="col-start-2 col-span-2  rounded-lg bg-fuchsia-300"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-start-2 row-span-2 col-start-2 col-span-2  rounded-lg bg-fuchsia-500"
+                            Text="03" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Starting and ending rows"
+            Summary="row-start-&lt;number&gt; and row-end-&lt;number&gt; name the lines between the rows.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-48 grid-cols-3 grid-rows-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="row-start-2 row-span-2  rounded-lg bg-blue-500" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-end-3 row-span-2 col-2  rounded-lg bg-blue-500"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-start-1 row-end-4 col-3  rounded-lg bg-blue-500"
+                            Text="03" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

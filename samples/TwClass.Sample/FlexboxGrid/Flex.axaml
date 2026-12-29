@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.Flex">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="flex"
+        Intro="Utilities for how a child of a FlexPanel both grows and shrinks. They map to Avalonia's Flex.Grow, Flex.Shrink and Flex.Basis."
+        Supported="The classes are for the direct children of a FlexPanel.&#10;grow, shrink and basis-* win over flex-*, whatever the order.&#10;The panel needs a limited size in its direction. In a ScrollViewer or StackPanel without one, flex-1 children collapse, and a percentage in basis-* throws an exception.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="flex-&lt;number&gt;" AxamlStyle="Flex.Grow: &lt;number&gt;, Flex.Shrink: 1, Flex.Basis: 0" />
+            <docs:UtilityReferenceRow ClassName="flex-1/2" AxamlStyle="Flex.Grow: 1, Flex.Shrink: 1, Flex.Basis: 50%" />
+            <docs:UtilityReferenceRow ClassName="flex-auto" AxamlStyle="Flex.Grow: 1, Flex.Shrink: 1, Flex.Basis: Auto" />
+            <docs:UtilityReferenceRow ClassName="flex-initial" AxamlStyle="Flex.Grow: 0, Flex.Shrink: 1, Flex.Basis: Auto" />
+            <docs:UtilityReferenceRow ClassName="flex-none" AxamlStyle="Flex.Grow: 0, Flex.Shrink: 0, Flex.Basis: Auto" />
+            <docs:UtilityReferenceRow ClassName="flex-[&lt;value&gt;]" AxamlStyle="the CSS flex shorthand, such as flex-[3_1_auto]" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="flex-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="flex-&lt;number&gt; shares out the space: a child with flex-1 grows and shrinks from nothing. Leave out w-*, because a fixed width wins.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-14 flex-none h-14 rounded-lg bg-pink-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-14 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-14 rounded-lg bg-pink-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Initial"
+            Summary="flex-initial lets a child shrink but not grow.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-14 flex-none h-14 rounded-lg bg-blue-300" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="basis-64 flex-initial h-14 rounded-lg bg-blue-500"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="basis-32 flex-initial h-14 rounded-lg bg-blue-500"
+                            Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Auto"
+            Summary="flex-auto lets a child grow and shrink and starts from its basis.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-14 flex-none h-14 rounded-lg bg-violet-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-64 flex-auto h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-32 flex-auto h-14 rounded-lg bg-violet-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="None"
+            Summary="flex-none keeps the width of a child.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-14 flex-none h-14 rounded-lg bg-indigo-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-32 flex-none h-14 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-14 rounded-lg bg-indigo-300" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

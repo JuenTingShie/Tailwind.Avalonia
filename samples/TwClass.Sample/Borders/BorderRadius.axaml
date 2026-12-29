@@ -1,0 +1,185 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Borders.BorderRadius">
+    <docs:DocsPage
+        Section="Borders"
+        Title="border-radius"
+        Intro="Utilities for controlling the border radius of an element. rounded-* folds a fixed named scale, physical sides, physical corners, and bracket arbitrary values into Avalonia's CornerRadius."
+        Supported="Sizes go from rounded-xs to rounded-4xl, and rounded-full makes a pill or a circle. Brackets take an exact size.&#10;Name a side (rounded-t-lg) or a corner (rounded-tl-lg) to round only a part. rounded-s-* and rounded-e-* swap in a right-to-left layout.&#10;A percentage is a part of the shorter side, because corners in Avalonia are always round.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="rounded-none" AxamlStyle="CornerRadius=&quot;0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-xs" AxamlStyle="CornerRadius=&quot;2&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-sm" AxamlStyle="CornerRadius=&quot;4&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-md" AxamlStyle="CornerRadius=&quot;6&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-lg" AxamlStyle="CornerRadius=&quot;8&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-xl" AxamlStyle="CornerRadius=&quot;12&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-2xl" AxamlStyle="CornerRadius=&quot;16&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-3xl" AxamlStyle="CornerRadius=&quot;24&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-4xl" AxamlStyle="CornerRadius=&quot;32&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-full" AxamlStyle="CornerRadius=&quot;9999&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-t-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;&lt;v&gt;,&lt;v&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-t-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;&lt;value&gt;,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-r-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;0,&lt;v&gt;,&lt;v&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-r-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;0,&lt;value&gt;,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-b-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;0,0,&lt;v&gt;,&lt;v&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-b-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;0,0,&lt;value&gt;,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-l-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;&lt;v&gt;,0,0,&lt;v&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-l-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;&lt;value&gt;,0,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-tl-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;&lt;v&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-tl-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;&lt;value&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-tr-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;0,&lt;v&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-tr-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;0,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-br-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;0,0,&lt;v&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-br-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;0,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-bl-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;0,0,0,&lt;v&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-bl-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;0,0,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="rounded-[&lt;percentage&gt;]" AxamlStyle="CornerRadius: part of the shorter side" />
+            <docs:UtilityReferenceRow ClassName="rounded-s-&lt;name&gt; / rounded-e-&lt;name&gt;" AxamlStyle="CornerRadius at the start or end of the text" />
+            <docs:UtilityReferenceRow ClassName="rounded-ss-&lt;name&gt; / rounded-se-&lt;name&gt;" AxamlStyle="CornerRadius at the top, start or end" />
+            <docs:UtilityReferenceRow ClassName="rounded-es-&lt;name&gt; / rounded-ee-&lt;name&gt;" AxamlStyle="CornerRadius at the bottom, start or end" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="rounded-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Use rounded-sm, rounded-md, rounded-lg, or rounded-xl to apply different border radius sizes to an element.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="rounded-sm">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-sm size-20 bg-purple-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-md">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-md size-20 bg-purple-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg size-20 bg-purple-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-xl">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-xl size-20 bg-purple-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Rounding sides separately"
+            Summary="rounded-t-&lt;name&gt;, rounded-r-&lt;name&gt;, rounded-b-&lt;name&gt; and rounded-l-&lt;name&gt; round the two corners of one side.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="rounded-t-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-t-lg size-20 bg-blue-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-r-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-r-lg size-20 bg-blue-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-b-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-b-lg size-20 bg-blue-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-l-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-l-lg size-20 bg-blue-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Rounding corners separately"
+            Summary="rounded-tl-&lt;name&gt;, rounded-tr-&lt;name&gt;, rounded-br-&lt;name&gt; and rounded-bl-&lt;name&gt; round one corner.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="rounded-tl-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-tl-lg size-20 bg-pink-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-tr-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-tr-lg size-20 bg-pink-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-br-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-br-lg size-20 bg-pink-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-bl-lg">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-bl-lg size-20 bg-pink-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using logical properties"
+            Summary="rounded-s-*, rounded-e-*, rounded-ss-*, rounded-se-*, rounded-es-* and rounded-ee-* round the corners at the start or end of a line of text. With FlowDirection=&quot;RightToLeft&quot; the start is on the right.">
+            <docs:DocsExample>
+                <docs:DirectionCompare>
+                    <docs:DirectionCompare.LeftToRight>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="FlowDirection"
+                            FlowDirection="LeftToRight"
+                            tw:Tw.Class="rounded-s-lg size-20 bg-blue-500"
+                            HorizontalAlignment="Center" />
+                    </docs:DirectionCompare.LeftToRight>
+                    <docs:DirectionCompare.RightToLeft>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="FlowDirection"
+                            FlowDirection="RightToLeft"
+                            tw:Tw.Class="rounded-s-lg size-20 bg-blue-500"
+                            HorizontalAlignment="Center" />
+                    </docs:DirectionCompare.RightToLeft>
+                </docs:DirectionCompare>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Creating pill buttons"
+            Summary="rounded-full rounds the ends of a button completely.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="rounded-full">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Save changes"
+                            tw:Tw.Class="rounded-full bg-cyan-500 px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing the border radius"
+            Summary="rounded-none removes the radius that a control gets from its theme.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="rounded-none">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Save changes"
+                            tw:Tw.Class="rounded-none bg-sky-500 px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take an exact size, such as rounded-[6px], or a part of the shorter side, such as rounded-[25%].">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="rounded-[6px]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-[6px] size-20 bg-violet-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-[25%]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-[25%] size-20 bg-violet-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-[25%]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-[25%] h-20 w-32 bg-violet-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,90 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.ScrollbarWidth">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="scrollbar-width"
+        Intro="Utilities for hiding the scroll bars of an element. They map to the scroll bars of a ScrollViewer."
+        Supported="scrollbar-none hides the bars. The wheel, a swipe and the keys still scroll.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="scrollbar-none" AxamlStyle="ScrollViewer scroll bars: Hidden, on each axis that scrolls" />
+            <docs:UtilityReferenceRow ClassName="scrollbar-auto" AxamlStyle="undoes scrollbar-none" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="scrollbar-thin" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="scrollbar-none hides the bars. The content still scrolls.">
+            <docs:DocsExample>
+                <Border
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl bg-white border border-gray-200 dark:border-gray-700 dark:bg-gray-800 overflow-hidden">
+                    <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="overflow-y-auto scrollbar-none h-56 w-72">
+                        <StackPanel tw:Tw.Class="divide-y divide-gray-200 dark:divide-gray-700">
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-sky-500">
+                                        <docs:DocsChip Text="ML" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-violet-500">
+                                        <docs:DocsChip Text="JW" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Engineer" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-pink-500">
+                                        <docs:DocsChip Text="AN" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Navigator" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-emerald-500">
+                                        <docs:DocsChip Text="RS" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Ravi Shah" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Cook" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border tw:Tw.Class="p-4">
+                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                    <Border tw:Tw.Class="size-12 rounded-full bg-amber-500">
+                                        <docs:DocsChip Text="LB" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Lena Brandt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                        <TextBlock Text="Deckhand" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

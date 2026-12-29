@@ -1,0 +1,39 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.GridAutoColumns">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="grid-auto-columns"
+        Intro="Utilities for the width of the columns that a Grid adds on its own."
+        Supported="The classes work together with grid-flow-col, which adds columns when the rows are full.&#10;Columns from grid-cols-* keep their size.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="auto-cols-auto / auto-cols-max" AxamlStyle="added columns: Auto" />
+            <docs:UtilityReferenceRow ClassName="auto-cols-fr" AxamlStyle="added columns: *" />
+            <docs:UtilityReferenceRow ClassName="auto-cols-[&lt;value&gt;]" AxamlStyle="added columns: CSS track list, repeated" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="auto-cols-min" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="auto-cols-&lt;value&gt; sets the width of added columns. Several sizes in brackets take turns, here a narrow and a wide one.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-flow-col auto-cols-[80px_1fr] grid-rows-2 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="07" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

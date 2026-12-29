@@ -1,0 +1,80 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Backgrounds.BackgroundRepeat">
+    <docs:DocsPage
+        Section="Backgrounds"
+        Title="background-repeat"
+        Intro="Utilities for repeating the picture behind an element. They map to the TileMode of its brush."
+        Supported="The classes work for images and for gradients.&#10;Without a class the picture repeats in both directions.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="bg-repeat" AxamlStyle="TileMode: Tile at natural size (default)" />
+            <docs:UtilityReferenceRow ClassName="bg-no-repeat" AxamlStyle="TileMode: None" />
+            <docs:UtilityReferenceRow ClassName="bg-repeat-x / bg-repeat-y" AxamlStyle="tiles along one axis" />
+            <docs:UtilityReferenceRow ClassName="bg-repeat-round" AxamlStyle="stretches the tiles so that a whole number fits" />
+            <docs:UtilityReferenceRow ClassName="bg-repeat-space" AxamlStyle="puts the left over space between the tiles" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="bg-repeat repeats the picture in both directions.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="bg-repeat bg-[url(avares://TwClass.Sample/Assets/clouds.png)] h-48" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Repeating horizontally"
+            Summary="bg-repeat-x repeats the picture from left to right only.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="bg-repeat-x bg-center bg-[url(avares://TwClass.Sample/Assets/clouds.png)] h-48" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Repeating vertically"
+            Summary="bg-repeat-y repeats the picture from top to bottom only.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="bg-repeat-y bg-center bg-[url(avares://TwClass.Sample/Assets/clouds.png)] h-48" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Preventing clipping"
+            Summary="bg-repeat-space shows whole pictures only and leaves space between them.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="bg-repeat-space bg-[url(avares://TwClass.Sample/Assets/clouds.png)] h-48" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Preventing clipping and gaps"
+            Summary="bg-repeat-round stretches the pictures, so that a whole number of them fits.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="bg-repeat-round bg-[url(avares://TwClass.Sample/Assets/clouds.png)] h-48" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Disabling repeating"
+            Summary="bg-no-repeat shows the picture once.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    tw:Tw.Class="bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/clouds.png)] h-48" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

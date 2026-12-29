@@ -1,0 +1,75 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.ScrollMargin">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="scroll-margin"
+        Intro="Utilities for the space that stays free around an element when it is scrolled into view, for example below a header that covers the top of the list."
+        Supported="The class goes on the element that is scrolled to.&#10;They only change where scrolling stops when an element is brought into view, gets the focus, is selected in a ListBox, or is reached by a snap class.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="scroll-m-&lt;number&gt; / scroll-m-px / scroll-m-[&lt;value&gt;]" AxamlStyle="space around the element, every side" />
+            <docs:UtilityReferenceRow ClassName="scroll-mx-&lt;number&gt; / scroll-my-&lt;number&gt;" AxamlStyle="left and right, or top and bottom" />
+            <docs:UtilityReferenceRow ClassName="scroll-mt-&lt;number&gt; / scroll-mr-&lt;number&gt; / scroll-mb-&lt;number&gt; / scroll-ml-&lt;number&gt;" AxamlStyle="one side" />
+            <docs:UtilityReferenceRow ClassName="scroll-ms-&lt;number&gt; / scroll-me-&lt;number&gt;" AxamlStyle="the inline start or end, by flow direction" />
+            <docs:UtilityReferenceRow ClassName="scroll-mbs-&lt;number&gt; / scroll-mbe-&lt;number&gt;" AxamlStyle="the top or bottom side" />
+            <docs:UtilityReferenceRow ClassName="-scroll-m-&lt;number&gt;" AxamlStyle="a negative margin, also for each side" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="scroll-m-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="scroll-ml-&lt;number&gt; on a child keeps that much space free beside it when the scrolling stops there.">
+            <docs:DocsExample>
+                <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="snap-x snap-mandatory snap-start overflow-x-auto pb-4">
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-6">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="scroll-ml-6 h-40 w-72 overflow-hidden rounded-lg">
+                            <Image
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                tw:Tw.Class="object-cover" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

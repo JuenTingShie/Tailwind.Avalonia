@@ -1,0 +1,54 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Filters.FilterHueRotate">
+    <docs:DocsPage
+        Section="Filters"
+        Title="filter: hue-rotate()"
+        Intro="Utilities for turning the colors of a picture around the color wheel."
+        Supported="The class is for an Image whose Source is a bitmap. The Source of the Image stays the same: a changed copy is drawn in its place.&#10;It works together with the other filters, and transition-* does not animate it.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="hue-rotate-&lt;deg&gt; / -hue-rotate-&lt;deg&gt;" AxamlStyle="turns every color around the color wheel" />
+            <docs:UtilityReferenceRow ClassName="brightness-[1.75] / hue-rotate-[0.25turn]" AxamlStyle="custom value" />
+            <docs:UtilityReferenceRow ClassName="hue-rotate-[0.25turn]" AxamlStyle="custom value" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="hue-rotate-(&lt;custom-property&gt;) · other controls · vector pictures" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="hue-rotate-&lt;number&gt; turns the colors by that many degrees. A minus in front turns them the other way.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="hue-rotate-15">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="hue-rotate-15 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="hue-rotate-90">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="hue-rotate-90 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="hue-rotate-180">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="hue-rotate-180 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="-hue-rotate-60">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="-hue-rotate-60 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

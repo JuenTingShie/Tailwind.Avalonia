@@ -1,0 +1,15 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.WillChange">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="will-change"
+        Intro="Tailwind has these classes for telling the browser which property is about to change. TwClass does not support them, because Avalonia needs no such hint.">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="will-change-auto · will-change-scroll · will-change-contents · will-change-transform · will-change-[top]" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

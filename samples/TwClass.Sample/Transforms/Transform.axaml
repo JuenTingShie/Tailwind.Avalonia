@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Transforms.Transform">
     <docs:DocsPage
         Section="Transforms"
-        Title="Transform"
+        Title="transform"
         Intro="Utilities for writing a transform out as in CSS. They map to Avalonia&#x27;s RenderTransform."
         Supported="transform-[...] takes the CSS transform functions, with _ for a space. The first function is the outermost one, so the order matters.&#10;Angles need a unit. A percentage in a translation is a part of the element's own size.&#10;translate-*, scale-* and rotate-* are added to it. skew-*, rotate-x-*, rotate-y-* and rotate-z-* replace it, and the last class wins.">
         <docs:DocsPage.Utilities>

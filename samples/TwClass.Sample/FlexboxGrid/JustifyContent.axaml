@@ -1,0 +1,106 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.JustifyContent">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="justify-content"
+        Intro="Utilities for how the children of a FlexPanel are placed along its direction. They map to FlexPanel.JustifyContent."
+        Supported="The classes are for a FlexPanel. justify-start, justify-center, justify-end and justify-between also work on a WrapPanel.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="justify-start / end / center / between / around / evenly" AxamlStyle="FlexPanel.JustifyContent" />
+            <docs:UtilityReferenceRow ClassName="justify-start / end / center / between" AxamlStyle="WrapPanel.ItemsAlignment" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="justify-baseline · justify-center-safe · justify-end-safe" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Start"
+            Summary="justify-start places the children at the start of the row.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-start">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Center"
+            Summary="justify-center places them in the middle.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-center">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="04" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="End"
+            Summary="justify-end places them at the end.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-end">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-pink-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-pink-500" Text="04" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Space between"
+            Summary="justify-between puts the free space between the children.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-between">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-cyan-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-cyan-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-cyan-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Space around"
+            Summary="justify-around puts the same space on both sides of every child.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-around">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-purple-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Space evenly"
+            Summary="justify-evenly makes all gaps the same, also at the ends.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 justify-evenly">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-indigo-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-indigo-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

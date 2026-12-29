@@ -6,11 +6,11 @@ import Note from '../../components/Note.astro'
 import Pager from '../../components/Pager.astro'
 import Prose from '../../components/Prose.astro'
 import UtilityTable from '../../components/UtilityTable.astro'
-import { pages, type Page } from '../../data/pages'
+import { homeAddress, isLive, pages, type Page } from '../../data/pages'
 import Layout from '../../layouts/Layout.astro'
 
 export const getStaticPaths = (() =>
-    pages.map(page => {
+    pages.filter(page => page.address !== homeAddress).map(page => {
         const [section, name] = page.address.split('/')
         return { params: { section, page: name }, props: { page } }
     })) satisfies GetStaticPaths
@@ -26,10 +26,13 @@ const idOf = (heading: string) =>
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
 const notes = page.supported?.split('\n') ?? []
+// Some pages only explain.
+const hasExamples = page.sections.some(({ blocks }) => blocks.some(({ example }) => example && isLive(example)))
+const SectionHeading = hasExamples ? 'h3' : 'h2'
 const contents = [
     ...(page.utilities.length > 0 ? [{ id: 'quick-reference', text: 'Quick reference', level: 2 }] : []),
-    { id: 'examples', text: 'Examples', level: 2 },
-    ...page.sections.flatMap(({ heading }) => (heading ? [{ id: idOf(heading), text: heading, level: 3 }] : [])),
+    ...(hasExamples ? [{ id: 'examples', text: 'Examples', level: 2 }] : []),
+    ...page.sections.flatMap(({ heading }) => (heading ? [{ id: idOf(heading), text: heading, level: hasExamples ? 3 : 2 }] : [])),
     ...(notes.length > 0 ? [{ id: 'notes', text: page.supportedTitle, level: 2 }] : []),
     ...(page.gaps.length > 0 ? [{ id: 'gaps', text: page.gapsTitle, level: 2 }] : []),
 ]
@@ -37,8 +40,8 @@ const heading2 = 'mt-16 mono-label text-gray-700 dark:text-gray-300'
 ---
 
 <Layout title={page.title} description={page.intro}>
-    <div class="toc:grid toc:grid-cols-[minmax(0,1fr)_18rem]">
-        <main data-address={page.address} class="max-w-3xl min-w-0 px-4 pt-8 pb-24 text-sm/7 wide:px-12 wide:pt-10">
+    <div class="page-columns">
+        <main data-address={page.address} class="min-w-0 pt-8 pb-24 text-sm/7 wide:pt-10">
             <p class="mono-label text-gray-500 dark:text-gray-400">{page.section}</p>
             <h1 class="mt-2 text-3xl font-medium tracking-tight text-gray-950 dark:text-white">{page.title}</h1>
             {page.intro && <p class="mt-6 text-base/7"><Prose text={page.intro} /></p>}
@@ -49,11 +52,11 @@ const heading2 = 'mt-16 mono-label text-gray-700 dark:text-gray-300'
                     </section>
                 )
             }
-            <h2 class={heading2} id="examples">Examples</h2>
+            {hasExamples && <h2 class={heading2} id="examples">Examples</h2>}
             {
                 page.sections.map(({ heading, summary, blocks }, index) => (
-                    <section class={index === 0 ? 'mt-6' : 'mt-16'} id={heading ? idOf(heading) : undefined}>
-                        {heading && <h3 class="text-base/7 font-semibold text-gray-950 dark:text-white">{heading}</h3>}
+                    <section class={index === 0 ? (hasExamples ? 'mt-6' : 'mt-12') : 'mt-16'} id={heading ? idOf(heading) : undefined}>
+                        {heading && <SectionHeading class="text-base/7 font-semibold text-gray-950 dark:text-white">{heading}</SectionHeading>}
                         {summary && <p class="mt-4"><Prose text={summary} /></p>}
                         <div class="mt-6 space-y-6">
                             {blocks.map(({ title, text, example }) => (example ? <Example example={example} page={page} /> : <Note title={title} text={text} />))}

@@ -1,0 +1,46 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.TextWrap">
+    <docs:DocsPage
+        Section="Typography"
+        Title="text-wrap"
+        Intro="Utilities for whether text continues on the next line. They map to Avalonia's TextWrapping."
+        Supported="The TextBlock needs a limited width, such as w-64.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="text-wrap" AxamlStyle="TextWrapping: Wrap" />
+            <docs:UtilityReferenceRow ClassName="text-nowrap" AxamlStyle="TextWrapping: NoWrap" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="text-balance · text-pretty" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Allowing text to wrap"
+            Summary="text-wrap continues on the next line.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-80 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="text-wrap text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor sign spells out Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogoch in full, and visitors stop to read it aloud." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Preventing text from wrapping"
+            Summary="text-nowrap keeps the text on one line, even when it runs over the edge.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="w-80 border-x border-pink-400/40">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="text-nowrap text-sm/7 text-gray-900 dark:text-white"
+                        Text="The harbor sign spells out Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogoch in full, and visitors stop to read it aloud." />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

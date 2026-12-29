@@ -1,0 +1,77 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Borders.BorderStyle">
+    <docs:DocsPage
+        Section="Borders"
+        Title="border-style"
+        Intro="Utilities for dashed, dotted and double borders. Avalonia draws a border as a solid line, so these classes make a BorderBrush of their own."
+        Supported="The style, such as border-dashed, is always for the whole border.&#10;The background reaches halfway into the gaps of a dashed border. bg-clip-border fills them.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="border-solid" AxamlStyle="BorderBrush: a solid line (default)" />
+            <docs:UtilityReferenceRow ClassName="border-dashed" AxamlStyle="BorderBrush: a dashed line" />
+            <docs:UtilityReferenceRow ClassName="border-dotted" AxamlStyle="BorderBrush: a dotted line" />
+            <docs:UtilityReferenceRow ClassName="border-double" AxamlStyle="BorderBrush: two lines, each a third of the width" />
+            <docs:UtilityReferenceRow ClassName="border-none / border-hidden" AxamlStyle="BorderThickness: 0" />
+            <docs:UtilityReferenceRow ClassName="divide-solid / divide-dashed / divide-dotted / divide-double" AxamlStyle="every child but the last: the style of its border" />
+            <docs:UtilityReferenceRow ClassName="divide-none" AxamlStyle="every child but the last: no divider" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="border-solid, border-dashed, border-dotted and border-double change how the line is drawn.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="border-solid">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-solid rounded-lg border-2 border-indigo-500 px-4 py-2">
+                            <TextBlock Text="Button A" tw:Tw.Class="text-sm font-semibold text-gray-700 dark:text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-dashed">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-dashed rounded-lg border-2 border-indigo-500 px-4 py-2">
+                            <TextBlock Text="Button A" tw:Tw.Class="text-sm font-semibold text-gray-700 dark:text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-dotted">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-dotted rounded-lg border-2 border-indigo-500 px-4 py-2">
+                            <TextBlock Text="Button A" tw:Tw.Class="text-sm font-semibold text-gray-700 dark:text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="border-double">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="border-double rounded-lg border-4 border-indigo-500 px-4 py-2">
+                            <TextBlock Text="Button A" tw:Tw.Class="text-sm font-semibold text-gray-700 dark:text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the divider style"
+            Summary="divide-dashed and its relatives give the lines between children a style.">
+            <docs:DocsExample>
+                <Panel HorizontalAlignment="Center">
+                    <Border tw:Tw.Class="border border-dashed border-gray-300 dark:border-gray-600" IsHitTestVisible="False" />
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.ShowChildren="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="divide-x-4 divide-dashed divide-indigo-500">
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="01" HorizontalAlignment="Center" />
+                        </Border>
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="02" HorizontalAlignment="Center" />
+                        </Border>
+                        <Border docs:DocsCode.ShowChildren="True" tw:Tw.Class="px-10 py-4">
+                            <TextBlock Classes="docs-caption" Text="03" HorizontalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

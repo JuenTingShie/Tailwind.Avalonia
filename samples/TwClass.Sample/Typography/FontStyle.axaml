@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.FontStyle">
     <docs:DocsPage
         Section="Typography"
-        Title="Font style"
+        Title="font-style"
         Intro="Utilities for setting the style of text. italic and not-italic map to Avalonia&#x27;s FontStyle property."
         Supported="italic slants the text and not-italic makes it upright again.&#10;A font without its own italic letters is slanted by Avalonia.">
         <docs:DocsPage.Utilities>

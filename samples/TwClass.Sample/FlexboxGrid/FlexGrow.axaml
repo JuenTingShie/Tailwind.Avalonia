@@ -1,0 +1,48 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.FlexGrow">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="flex-grow"
+        Intro="Utilities for how much of the free space a child of a FlexPanel takes. They map to Avalonia's Flex.Grow."
+        Supported="The classes are for the direct children of a FlexPanel.&#10;grow-* wins over flex-*, whatever the order.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="grow" AxamlStyle="Flex.Grow: 1" />
+            <docs:UtilityReferenceRow ClassName="grow-&lt;number&gt;" AxamlStyle="Flex.Grow" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="grow-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Allowing items to grow"
+            Summary="grow lets a child fill the space that is left.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 flex-none h-14 rounded-lg bg-sky-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="grow h-14 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 flex-none h-14 rounded-lg bg-sky-300" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Growing items based on factor"
+            Summary="grow-&lt;number&gt; says how large the share of a child is.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="grow-3 h-14 rounded-lg bg-indigo-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="grow-7 h-14 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="grow-3 h-14 rounded-lg bg-indigo-300" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.WhiteSpace">
     <docs:DocsPage
         Section="Typography"
-        Title="White space"
+        Title="white-space"
         Intro="Utilities for controlling whether text wraps and keeps its spaces and newlines. They map to Avalonia&#x27;s TextWrapping property."
         Supported="Avalonia never collapses spaces and line breaks, so whitespace-normal and whitespace-nowrap keep them too, unlike in Tailwind. Only whitespace-pre-line collapses spaces; the Text of the control stays as it is.&#10;In a SelectableTextBlock, whitespace-pre-line needs the text in a Run.&#10;Write a line break inside a Text attribute as &amp;#10;, because XML turns a plain one into a space.">
         <docs:DocsPage.Utilities>

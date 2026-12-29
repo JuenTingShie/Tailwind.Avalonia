@@ -1,0 +1,15 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.BreakAfter">
+    <docs:DocsPage
+        Section="Layout"
+        Title="break-after"
+        Intro="Tailwind has these classes for starting a new page or column after an element. TwClass does not support them, because Avalonia does not break content into pages or columns.">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="break-after-auto · break-after-avoid · break-after-all · break-after-avoid-page · break-after-page · break-after-left · break-after-right · break-after-column" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

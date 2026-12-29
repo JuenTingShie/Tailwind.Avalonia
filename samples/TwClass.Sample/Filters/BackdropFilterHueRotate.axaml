@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Filters.BackdropFilterHueRotate">
+    <docs:DocsPage
+        Section="Filters"
+        Title="backdrop-filter: hue-rotate()"
+        Intro="Tailwind has these classes for turning the colors behind an element around the color wheel. TwClass does not support them, because the only thing Avalonia can do with what is behind an element is to blur it."
+        Supported="For a picture, put hue-rotate-* on the Image itself."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="backdrop-hue-rotate-15 · -backdrop-hue-rotate-15 · backdrop-hue-rotate-[3.142rad]" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

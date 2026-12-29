@@ -6,17 +6,14 @@
     x:Class="TwClass.Sample.Layout.Display">
     <docs:DocsPage
         Section="Layout"
-        Title="Display"
-        Intro="Utilities for showing and hiding elements. hidden maps to Avalonia&#x27;s IsVisible property."
-        Supported="hidden removes the element from the layout, and block shows it again.&#10;invisible hides it but keeps its space.">
+        Title="display"
+        Intro="Utilities for showing and hiding elements. hidden maps to Avalonia's IsVisible property."
+        Supported="hidden removes the element from the layout, and block shows it again.&#10;The other display classes choose a layout. In Avalonia that is the job of the panel: use a FlexPanel, Grid, StackPanel or WrapPanel.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="hidden" AxamlStyle="IsVisible: false" />
             <docs:UtilityReferenceRow ClassName="block" AxamlStyle="IsVisible: true" />
-            <docs:UtilityReferenceRow ClassName="invisible" AxamlStyle="Opacity: 0; IsHitTestVisible: false (keeps its layout space)" />
-            <docs:UtilityReferenceRow ClassName="visible" AxamlStyle="undoes invisible" />
             <docs:UtilityReferenceRow ClassName="sr-only" AxamlStyle="Width and Height: 1; Margin: -1; empty Clip (stays in the automation tree)" />
             <docs:UtilityReferenceRow ClassName="not-sr-only" AxamlStyle="undoes sr-only" />
-            <docs:UtilityReferenceRow ClassName="collapse" AxamlStyle="the same as invisible" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="flex · grid · inline · inline-block · contents" />
@@ -57,20 +54,6 @@
                         <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="02" />
                         <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="03" />
                     </StackPanel>
-                </docs:DocsHatch>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
-            Heading="Making elements invisible"
-            Summary="invisible hides an element but keeps its place. It wins over opacity-* and pointer-events-* in the same list, and visible undoes it.">
-            <docs:DocsExample>
-                <docs:DocsHatch>
-                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 gap-4">
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-cyan-500" Text="01" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="invisible col-2 h-14 rounded-lg bg-cyan-500" Text="02" />
-                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-cyan-500" Text="03" />
-                    </Grid>
                 </docs:DocsHatch>
             </docs:DocsExample>
         </docs:DocsSection>

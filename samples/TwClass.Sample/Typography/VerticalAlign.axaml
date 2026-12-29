@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.VerticalAlign">
     <docs:DocsPage
         Section="Typography"
-        Title="Vertical align"
+        Title="vertical-align"
         Intro="Utilities for controlling where an inline sits in its line of text. They map to the BaselineAlignment property of Avalonia&#x27;s inlines."
         Supported="Put the class on a Run or an InlineUIContainer inside a TextBlock. To align a control in its parent, use self-*.&#10;Avalonia knows the top, middle and bottom of a line, so align-super equals align-top and align-sub equals align-bottom.&#10;On a Span, Bold or Italic the class changes nothing.">
         <docs:DocsPage.Utilities>

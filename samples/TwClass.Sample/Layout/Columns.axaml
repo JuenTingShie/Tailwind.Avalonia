@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.Columns">
+    <docs:DocsPage
+        Section="Layout"
+        Title="columns"
+        Intro="Tailwind has these classes for spreading text over several columns, as in a newspaper. TwClass does not support them, because Avalonia cannot break text or a panel into columns."
+        Supported="For a fixed number of columns with content that you divide yourself, use a Grid with grid-cols-3."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="columns-1 · columns-3 · columns-xs · columns-auto · columns-[30vw]" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

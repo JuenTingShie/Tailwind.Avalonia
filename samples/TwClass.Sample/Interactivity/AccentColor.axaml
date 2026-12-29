@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Interactivity.AccentColor">
     <docs:DocsPage
         Section="Interactivity"
-        Title="Accent color"
+        Title="accent-color"
         Intro="Utilities for the color of controls that the theme draws. They set the resources that FluentTheme and Fluent2Theme look up for it."
         Supported="The classes work on a CheckBox, RadioButton, ToggleSwitch, Slider and ProgressBar, and on everything around them.&#10;They need FluentTheme or Fluent2Theme. Another theme that uses other resources ignores them.&#10;The check mark turns black or white, whichever is easier to see. The color is the same when the pointer is over the control.&#10;A resource that you set on the control yourself wins.">
         <docs:DocsPage.Utilities>

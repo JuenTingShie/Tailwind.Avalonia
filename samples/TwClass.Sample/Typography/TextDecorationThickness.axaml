@@ -1,0 +1,54 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.TextDecorationThickness">
+    <docs:DocsPage
+        Section="Typography"
+        Title="text-decoration-thickness"
+        Intro="Utilities for the thickness of a line at text. They map to TextDecoration.StrokeThickness."
+        Supported="The classes need underline, overline or line-through next to them.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="decoration-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeThickness (px)" />
+            <docs:UtilityReferenceRow ClassName="decoration-[&lt;px&gt;]" AxamlStyle="TextDecoration.StrokeThickness (px)" />
+            <docs:UtilityReferenceRow ClassName="decoration-auto" AxamlStyle="the thickness that the font recommends" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="decoration-(length:&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="decoration-&lt;number&gt; sets the thickness of the line in pixels.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-1" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-1 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-2" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-2 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="decoration-4" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="decoration-4 underline text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

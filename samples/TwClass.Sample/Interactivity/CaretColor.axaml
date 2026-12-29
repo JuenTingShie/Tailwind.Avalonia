@@ -1,0 +1,47 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.CaretColor">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="caret-color"
+        Intro="Utilities for the color of the text cursor. They map to the CaretBrush of a TextBox."
+        Supported="caret-&lt;color&gt; colors the text cursor of a TextBox.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="caret-&lt;color&gt;" AxamlStyle="CaretBrush" />
+            <docs:UtilityReferenceRow ClassName="caret-current" AxamlStyle="CaretBrush: the text color" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="caret-inherit · caret color on non-text controls" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="caret-&lt;color&gt; changes the color of the text cursor. Click into the box.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText,AcceptsReturn"
+                    HorizontalAlignment="Center"
+                    PlaceholderText="Write something"
+                    AcceptsReturn="True"
+                    tw:Tw.Class="h-20 w-72 rounded-md caret-pink-500" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the current color"
+            Summary="current stands for the color of the text.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Text"
+                    HorizontalAlignment="Center"
+                    Text="Violet text"
+                    tw:Tw.Class="w-72 rounded-md text-violet-600 caret-current selection:bg-current/30 dark:text-violet-400" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

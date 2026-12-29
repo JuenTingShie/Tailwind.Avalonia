@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.FontVariantNumeric">
     <docs:DocsPage
         Section="Typography"
-        Title="Font variant numeric"
+        Title="font-variant-numeric"
         Intro="Utilities for numeric glyph variants. They map to OpenType features on FontFeatures."
         Supported="The classes can be combined, and normal-nums turns all of them off.&#10;A variant only shows when the font has it.">
         <docs:DocsPage.Utilities>

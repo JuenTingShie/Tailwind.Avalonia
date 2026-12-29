@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.LineHeight">
+    <docs:DocsPage
+        Section="Typography"
+        Title="line-height"
+        Intro="Utilities for the height of a line of text. They map to the LineHeight property of Avalonia's TextBlock."
+        Supported="leading-6 is 24px, a step of 4px each. Brackets take an exact size.&#10;text-sm/6 sets the font size and the line height at once.&#10;leading-none and leading-[1.5] depend on the font size. Set the size in the same class list, because a later change of it is not followed.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="leading-none" AxamlStyle="LineHeight: 1 x font size" />
+            <docs:UtilityReferenceRow ClassName="leading-6" AxamlStyle="LineHeight: 24px" />
+            <docs:UtilityReferenceRow ClassName="leading-[18px]" AxamlStyle="LineHeight: 18px" />
+            <docs:UtilityReferenceRow ClassName="leading-[&lt;number&gt;]" AxamlStyle="LineHeight: number x font size (leading-[1.5])" />
+            <docs:UtilityReferenceRow ClassName="leading-[&lt;n&gt;em]" AxamlStyle="LineHeight: n x font size" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="leading-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="leading-&lt;number&gt; uses the spacing scale: leading-6 is 24px.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-6" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-6 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-7" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-7 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-8" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-8 text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing the leading"
+            Summary="leading-none makes a line as high as the font size.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="leading-none text-2xl font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="In leading-[1.5] a number without a unit multiplies the font size, as in CSS.">
+            <docs:DocsExample>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-[1.5]" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-[1.5] text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

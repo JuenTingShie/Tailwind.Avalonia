@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -31,7 +32,7 @@ public static class AxamlSnippetFormatter
 
     /// <summary>
     /// Formats a single-root AXAML element snippet, falling back to a trimmed copy of
-    /// the input when the snippet cannot be parsed as XML.
+    /// the input for every other snippet.
     /// </summary>
     public static string Format(string snippet)
     {
@@ -53,9 +54,8 @@ public static class AxamlSnippetFormatter
             return trimmed;
         }
 
-        var element = root.Elements().FirstOrDefault();
-
-        if (element is null)
+        // Several elements, or namespaces that are what the snippet is about, stay as they were written.
+        if (root.Elements().ToList() is not [var element] || trimmed.Contains("xmlns:tw=", StringComparison.Ordinal))
         {
             return trimmed;
         }

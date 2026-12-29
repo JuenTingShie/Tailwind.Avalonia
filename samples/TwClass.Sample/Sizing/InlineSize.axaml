@@ -1,0 +1,167 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.InlineSize">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="inline-size"
+        Intro="Utilities for the size of an element along a line of text. They set Avalonia's Width, like w-*."
+        Supported="In a browser, inline-size follows the direction in which text is written. Text in Avalonia is always written in horizontal lines, so the classes do the same as w-*.&#10;The values are those of w-*, such as names, parts of the parent and sizes in brackets.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="inline-&lt;number&gt;" AxamlStyle="Width=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="inline-[&lt;value&gt;]" AxamlStyle="Width=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="inline-md" AxamlStyle="Width: 448 (container sizes 3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="inline-&lt;fraction&gt;" AxamlStyle="Width: part of the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="inline-screen" AxamlStyle="Width: width of the window" />
+            <docs:UtilityReferenceRow ClassName="inline-full" AxamlStyle="HorizontalAlignment: Stretch; Width: auto" />
+            <docs:UtilityReferenceRow ClassName="inline-auto" AxamlStyle="Width: auto" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="inline-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="inline-&lt;number&gt; sets the size on the same scale as w-&lt;number&gt;.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-72 h-8 rounded-lg bg-blue-500"
+                        Text="inline-72"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-64 h-8 rounded-lg bg-blue-500"
+                        Text="inline-64"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-56 h-8 rounded-lg bg-blue-500"
+                        Text="inline-56"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-48 h-8 rounded-lg bg-blue-500"
+                        Text="inline-48"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-40 h-8 rounded-lg bg-blue-500"
+                        Text="inline-40"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-32 h-8 rounded-lg bg-blue-500"
+                        Text="inline-32"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-24 h-8 rounded-lg bg-blue-500"
+                        Text="inline-24"
+                        HorizontalAlignment="Left" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a percentage"
+            Summary="A fraction is a part of the space in the parent and follows it when it changes.">
+            <docs:DocsExample>
+                <StackPanel Spacing="16">
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-[48%] h-8 rounded-lg bg-violet-500"
+                            Text="48%"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-1/2 h-8 rounded-lg bg-violet-500"
+                            Text="inline-1/2"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-[38%] h-8 rounded-lg bg-violet-500"
+                            Text="38%"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-3/5 h-8 rounded-lg bg-violet-500"
+                            Text="inline-3/5"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-[31%] h-8 rounded-lg bg-violet-500"
+                            Text="31%"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-2/3 h-8 rounded-lg bg-violet-500"
+                            Text="inline-2/3"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-[23%] h-8 rounded-lg bg-violet-500"
+                            Text="23%"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-3/4 h-8 rounded-lg bg-violet-500"
+                            Text="inline-3/4"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <Panel>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-[18%] h-8 rounded-lg bg-violet-500"
+                            Text="18%"
+                            HorizontalAlignment="Left" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="inline-4/5 h-8 rounded-lg bg-violet-500"
+                            Text="inline-4/5"
+                            HorizontalAlignment="Right" />
+                    </Panel>
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-full h-8 rounded-lg bg-violet-500"
+                        Text="inline-full"
+                        HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take an exact size.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-[100px] h-8 rounded-lg bg-violet-500"
+                        Text="100px"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-[12.5rem] h-8 rounded-lg bg-violet-500"
+                        Text="12.5rem"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="inline-[20em] h-8 rounded-lg bg-violet-500"
+                        Text="20em"
+                        HorizontalAlignment="Left" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,53 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Filters.FilterSaturate">
+    <docs:DocsPage
+        Section="Filters"
+        Title="filter: saturate()"
+        Intro="Utilities for making the colors of a picture weaker or stronger."
+        Supported="The class is for an Image whose Source is a bitmap. The Source of the Image stays the same: a changed copy is drawn in its place.&#10;It works together with the other filters, and transition-* does not animate it.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="saturate-&lt;number&gt;" AxamlStyle="0 is without color, 100 the picture as it is" />
+            <docs:UtilityReferenceRow ClassName="saturate-[.25]" AxamlStyle="custom value" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="saturate-(&lt;custom-property&gt;) · other controls · vector pictures" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="saturate-&lt;number&gt; makes the colors weaker or stronger.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="saturate-50">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="saturate-50 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="saturate-100">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="saturate-100 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="saturate-150">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="saturate-150 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="saturate-200">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="saturate-200 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

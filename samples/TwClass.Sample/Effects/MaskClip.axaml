@@ -1,0 +1,43 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.MaskClip">
+    <docs:DocsPage
+        Section="Effects"
+        Title="mask-clip"
+        Intro="Utilities for the box outside of which nothing of a masked element is visible."
+        Supported="The class needs a mask next to it, such as mask-radial-from-50% or mask-[url(avares://Assembly/Assets/file.png)].">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="mask-clip-border / mask-clip-padding / mask-clip-content" AxamlStyle="box outside of which nothing is visible" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mask-no-clip · mask-clip-fill · mask-clip-stroke · mask-clip-view" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="mask-clip-&lt;box&gt; hides everything outside the border, the padding or the content.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-clip-border">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-clip-border mask-linear-[black,black] border-8 border-indigo-300 bg-clip-padding bg-indigo-500 p-4 size-28" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-clip-padding">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-clip-padding mask-linear-[black,black] border-8 border-indigo-300 bg-clip-padding bg-indigo-500 p-4 size-28" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-clip-content">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-clip-content mask-linear-[black,black] border-8 border-indigo-300 bg-clip-padding bg-indigo-500 p-4 size-28" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

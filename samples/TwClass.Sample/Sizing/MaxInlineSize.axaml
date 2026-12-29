@@ -1,0 +1,95 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.MaxInlineSize">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="max-inline-size"
+        Intro="Utilities for the largest size of an element along a line of text. They set Avalonia's MaxWidth, like max-w-*."
+        Supported="In a browser, max-inline-size follows the direction in which text is written. Text in Avalonia is always written in horizontal lines, so the classes do the same as max-w-*.&#10;The values are those of max-w-*, such as names, parts of the parent and sizes in brackets.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="max-inline-&lt;number&gt;" AxamlStyle="MaxWidth=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-inline-[&lt;value&gt;]" AxamlStyle="MaxWidth=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-inline-md" AxamlStyle="MaxWidth: 448 (3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="max-inline-&lt;fraction&gt;" AxamlStyle="MaxWidth: part of the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="max-inline-none" AxamlStyle="MaxWidth: unlimited" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="max-inline-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="max-inline-&lt;number&gt; keeps an element from getting wider. Every bar would fill the striped space without it.">
+            <docs:DocsExample>
+                <StackPanel Spacing="16">
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-inline-72 h-8 rounded-lg bg-blue-500"
+                            Text="max-inline-72"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-inline-64 h-8 rounded-lg bg-blue-500"
+                            Text="max-inline-64"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-inline-56 h-8 rounded-lg bg-blue-500"
+                            Text="max-inline-56"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-inline-48 h-8 rounded-lg bg-blue-500"
+                            Text="max-inline-48"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-inline-40 h-8 rounded-lg bg-blue-500"
+                            Text="max-inline-40"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-inline-32 h-8 rounded-lg bg-blue-500"
+                            Text="max-inline-32"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-inline-24 h-8 rounded-lg bg-blue-500"
+                            Text="max-inline-24"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

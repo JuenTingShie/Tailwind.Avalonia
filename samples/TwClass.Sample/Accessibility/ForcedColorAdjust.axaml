@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Accessibility.ForcedColorAdjust">
+    <docs:DocsPage
+        Section="Accessibility"
+        Title="forced-color-adjust"
+        Intro="Tailwind has these classes for keeping the colors of an element when the system forces its own. TwClass does not support them, because Avalonia does not replace the colors of an app."
+        Supported="contrast-more: applies a class while the system asks for high contrast. The page Hover, focus, and other states shows it."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="forced-color-adjust-auto · forced-color-adjust-none" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

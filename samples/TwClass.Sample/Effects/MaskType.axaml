@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.MaskType">
+    <docs:DocsPage
+        Section="Effects"
+        Title="mask-type"
+        Intro="Tailwind has these classes for how an SVG mask element is read. TwClass does not support them, because Avalonia has no such element, and always uses the transparency of a mask."
+        Supported="The page mask-image shows the masks that work."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mask-type-alpha · mask-type-luminance" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

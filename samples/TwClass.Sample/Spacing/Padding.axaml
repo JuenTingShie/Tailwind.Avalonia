@@ -7,7 +7,7 @@
     x:Class="TwClass.Sample.Spacing.Padding">
     <docs:DocsPage
         Section="Spacing"
-        Title="Padding"
+        Title="padding"
         Intro="Utilities for controlling an element&apos;s padding. They set Avalonia&#x27;s Padding."
         Supported="A number is a step of 4px, in quarters: p-4 is 16px and p-0.5 is 2px.&#10;Brackets take an exact size, such as p-[12px], or a part of the parent's width, such as p-[10%].&#10;ps-* and pe-* are the start and end side, which swap in a right-to-left layout.">
         <docs:DocsPage.Utilities>

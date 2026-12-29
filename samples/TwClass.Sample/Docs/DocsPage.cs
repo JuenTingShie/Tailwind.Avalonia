@@ -167,21 +167,28 @@ public partial class DocsPage : TemplatedControl
         var root = new StackPanel { Spacing = 52 };
 
         AddPart(root, "Quick reference", reference);
-        AddPart(root, "Examples", examples);
+        // Pages that only explain have headings of their own.
+        AddPart(root, DocsBlocks.Live(this).Count > 0 ? "Examples" : null, examples);
         AddPart(root, "Notes", notes);
         return root;
     }
 
-    private static void AddPart(Panel root, string label, Panel content)
+    private static void AddPart(Panel root, string? label, Panel content)
     {
-        if (content.Children.Count > 0)
+        if (content.Children.Count == 0)
         {
-            root.Children.Add(new StackPanel
-            {
-                Spacing = 22,
-                Children = { new TextBlock { Classes = { "docs-eyebrow" }, Text = label }, content },
-            });
+            return;
         }
+
+        var part = new StackPanel { Spacing = 22 };
+
+        if (label is not null)
+        {
+            part.Children.Add(new TextBlock { Classes = { "docs-eyebrow" }, Text = label });
+        }
+
+        part.Children.Add(content);
+        root.Children.Add(part);
     }
 
     private Control BuildGaps()

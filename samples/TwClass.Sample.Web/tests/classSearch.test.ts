@@ -14,13 +14,15 @@ for (const [query, address] of [
     ['-mt-4', 'spacing/margin'],
     ['w-1/2', 'sizing/width'],
     ['text-2xl', 'typography/font-size'],
-    ['text-red-500', 'typography/colors'],
-    ['border-t-2', 'borders/width'],
-    ['items-center', 'layout/items-alignment'],
+    ['text-red-500', 'typography/color'],
+    ['border-t-2', 'borders/border-width'],
+    ['items-center', 'flexbox-grid/align-items'],
     ['cursor-nesw-resize', 'interactivity/cursor'],
-    ['bg-linear-45', 'backgrounds/gradients'],
+    ['bg-linear-45', 'backgrounds/background-image'],
     ['text-sm/6', 'typography/font-size'],
-    ['hover:bg-sky-700', 'interactivity/pseudo-class-variants'],
+    ['hover:bg-sky-700', 'core-concepts/hover-focus-and-other-states'],
+    ['blur-sm', 'filters/filter-blur'],
+    ['backdrop-blur-sm', 'filters/backdrop-filter-blur'],
 ]) {
     test(`${query} finds ${address}`, () => {
         const found = findPages(classes, query!)
@@ -33,11 +35,13 @@ for (const query of ['nonsense', 'nonsense:p-4', ':']) {
 }
 
 for (const [query, address] of [
-    ['Foreground', 'typography/colors'],
-    ['text color', 'typography/colors'],
+    ['Foreground', 'typography/color'],
+    ['text color', 'typography/color'],
     ['font bold', 'typography/font-weight'],
-    ['button', 'interactivity/pseudo-class-variants'],
+    ['button', 'core-concepts/hover-focus-and-other-states'],
     ['rounded corners', 'examples/card'],
+    ['float-left', 'layout/float'],
+    ['select-none', 'interactivity/user-select'],
 ]) {
     test(`the words ${query} find ${address}`, () => {
         const found = findPagesByWords(words, query!)

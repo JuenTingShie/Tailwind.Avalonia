@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Tables.BorderSpacing">
+    <docs:DocsPage
+        Section="Tables"
+        Title="border-spacing"
+        Intro="Tailwind has these classes for the space between the borders of table cells. TwClass does not support them, because Avalonia has no tables like those of HTML."
+        Supported="In a Grid, gap-2, gap-x-2 and gap-y-2 set the space between the cells."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="border-spacing-2 · border-spacing-x-2 · border-spacing-y-2 · border-spacing-[7px]" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

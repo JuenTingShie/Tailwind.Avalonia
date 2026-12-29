@@ -1,0 +1,81 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.CoreConcepts.AddingCustomStyles">
+    <docs:DocsPage
+        Section="Core concepts"
+        Title="Adding custom styles"
+        Intro="What to do when the classes of Tailwind are not enough: theme variables, values in brackets, and styles of Avalonia."
+        Supported="A value or binding on the element itself wins over a variant for the same property: Width=&quot;100&quot; with hover:w-40 stays 100.">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Directives in a stylesheet" Text="@utility · @layer · @apply" />
+            <docs:DocsGap Title="Properties of your own" Text="[mask-type:luminance] · bg-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Colors, sizes and breakpoints that you use often go into the theme. The page Theme variables shows all of them.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --color-brand: #0af;
+        --breakpoint-3xl: 120rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using arbitrary values"
+            Summary="For a value that you need once, write it in brackets.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-[180px] rounded-[10px] bg-[#bada55] p-[18px]">
+                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Your own values" tw:Tw.Class="text-[13px] text-gray-900" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Arbitrary variants"
+            Summary="Brackets with &amp; in front of a class take a selector of your own, such as a style class of Avalonia.">
+            <docs:DocsExample>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="16">
+                    <Border docs:DocsCode.Show="True" docs:DocsCode.Attributes="Classes" Classes="late" tw:Tw.Class="size-20 rounded-lg bg-sky-500 [&amp;.late]:bg-red-500" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-sky-500 [&amp;.late]:bg-red-500" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Handling whitespace"
+            Summary="A class cannot have a space, so write _ for it inside brackets.">
+            <docs:DocsExample>
+                <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_80px_1fr] gap-4">
+                    <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="01" />
+                    <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="02" />
+                    <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="03" />
+                </Grid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using styles of Avalonia"
+            Summary="A Style can set tw:Tw.Class, so that many controls share the same classes. Classes on a control itself replace those of the style.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Window.Styles>
+    <Style Selector="Border.card">
+        <Setter Property="tw:Tw.Class" Value="rounded-lg bg-white p-6 shadow-xl" />
+    </Style>
+</Window.Styles>
+
+<Border Classes="card" />]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

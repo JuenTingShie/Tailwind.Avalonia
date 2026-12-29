@@ -1,0 +1,46 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.Order">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="order"
+        Intro="Utilities for showing the children of a FlexPanel in another order than in the code. They map to Avalonia's Flex.Order."
+        Supported="The classes are for the direct children of a FlexPanel.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="order-&lt;number&gt;" AxamlStyle="Flex.Order" />
+            <docs:UtilityReferenceRow ClassName="-order-&lt;number&gt;" AxamlStyle="Flex.Order, negated" />
+            <docs:UtilityReferenceRow ClassName="order-first" AxamlStyle="Flex.Order: -9999" />
+            <docs:UtilityReferenceRow ClassName="order-last" AxamlStyle="Flex.Order: 9999" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="order-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Explicitly setting a sort order"
+            Summary="order-&lt;number&gt; changes the order on the screen. The numbers follow the order in the code.">
+            <docs:DocsExample>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="justify-between">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-3 size-14 rounded-lg bg-sky-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-1 size-14 rounded-lg bg-sky-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-2 size-14 rounded-lg bg-sky-500" Text="03" />
+                </FlexPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Ordering items first or last"
+            Summary="order-first and order-last move a child to one of the ends.">
+            <docs:DocsExample>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="justify-between">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-last size-14 rounded-lg bg-fuchsia-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="order-first size-14 rounded-lg bg-fuchsia-500" Text="03" />
+                </FlexPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

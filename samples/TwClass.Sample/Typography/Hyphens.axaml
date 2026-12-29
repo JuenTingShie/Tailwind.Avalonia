@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.Hyphens">
+    <docs:DocsPage
+        Section="Typography"
+        Title="hyphens"
+        Intro="Tailwind has these classes for dividing words with a hyphen at the end of a line. TwClass does not support them, because Avalonia does not divide words with hyphens."
+        Supported="break-all and wrap-anywhere break long words without a hyphen."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="hyphens-none · hyphens-manual · hyphens-auto" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

@@ -33,16 +33,16 @@ public class SampleShellNavigationTests
             var (window, shell) = Open();
             Assert.Equal(SampleCatalog.Pages.Count, PageEntries(shell).Count);
 
-            shell.NavigationSearch.Text = "ring";
+            shell.NavigationSearch.Text = "box-sh";
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            Assert.Equal(["Ring"], PageEntries(shell));
-            Assert.Contains(shell.NavigationList.Items.OfType<object>(), i => i is SampleNavigationHeading { Header: "Effects" });
+            Assert.Equal(["box-shadow"], PageEntries(shell));
+            Assert.Contains(shell.NavigationList.Items.OfType<object>(), i => i is SampleNavigationHeading { Name: "Effects" });
 
             shell.NavigationSearch.Focus();
             window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
             window.UpdateLayout();
-            Assert.Equal("Ring", shell.CurrentPageText.Text);
+            Assert.Equal("box-shadow", shell.CurrentPageText.Text);
 
             window.Close();
         });
@@ -56,7 +56,7 @@ public class SampleShellNavigationTests
             var (window, shell) = Open();
             shell.NavigationSearch.Text = "p-4";
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(["Padding"], PageEntries(shell));
+            Assert.Equal(["padding"], PageEntries(shell));
             window.Close();
         });
     }

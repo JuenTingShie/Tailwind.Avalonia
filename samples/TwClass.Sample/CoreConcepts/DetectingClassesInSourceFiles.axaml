@@ -1,0 +1,36 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.CoreConcepts.DetectingClassesInSourceFiles">
+    <docs:DocsPage
+        Section="Core concepts"
+        Title="Detecting classes in source files"
+        Intro="Tailwind reads your source files to find out which classes it has to write into a stylesheet. TwClass has no stylesheet: it reads tw:Tw.Class while the app runs, so there is nothing to detect."
+        Supported="A class does not have to be written out in your files. Names that are put together in code work as well.&#10;The same goes for an app that is published with trimming or NativeAOT.&#10;A name that TwClass does not know is left out and logged as a warning in the log area TwClass.">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Directives in a stylesheet" Text="@source · @source not · @source inline()" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Dynamic class names"
+            Summary="In Tailwind such a class would be missing from the stylesheet. Here it works.">
+            <docs:DocsExample CodeLabel="C#">
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[Tw.SetClass(border, $"bg-{color}-600");]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Classes from a binding"
+            Summary="tw:Tw.Class takes a binding, and the control follows when the text changes.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Border tw:Tw.Class="{Binding CardClasses}" />]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,80 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.MinWidth">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="min-width"
+        Intro="Utilities for the smallest width that an element can have. They map to Avalonia's MinWidth."
+        Supported="A number is a step of 4px: min-w-24 is 96px. Names go from min-w-3xs (256px) to min-w-7xl (1280px).&#10;min-w-1/2 and min-w-[50%] are a part of the space in the parent, min-w-screen of the window.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="min-w-&lt;number&gt;" AxamlStyle="MinWidth=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-w-[&lt;value&gt;]" AxamlStyle="MinWidth=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-w-md" AxamlStyle="MinWidth: 448 (3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="min-w-&lt;fraction&gt;" AxamlStyle="MinWidth: part of the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="min-w-full" AxamlStyle="MinWidth: the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="min-w-screen" AxamlStyle="MinWidth: width of the window" />
+            <docs:UtilityReferenceRow ClassName="min-w-auto" AxamlStyle="MinWidth: 0" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="min-w-min · min-w-max · min-w-fit" />
+            <docs:DocsGap Title="Custom properties" Text="min-w-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="min-w-&lt;number&gt; keeps an element from getting narrower. Every bar sets Width=&quot;80&quot;, which is the striped part.">
+            <docs:DocsExample>
+                <Panel HorizontalAlignment="Center">
+                    <docs:DocsHatch HorizontalAlignment="Left" Width="80" />
+                    <StackPanel Spacing="16" Margin="0,16">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-80 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-80"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-64 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-64"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-48 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-48"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-40 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-40"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-32 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-32"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="min-w-24 h-8 rounded-lg bg-sky-500"
+                            Text="min-w-24"
+                            HorizontalAlignment="Left"
+                            Width="80" />
+                    </StackPanel>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

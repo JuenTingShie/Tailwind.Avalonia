@@ -1,0 +1,65 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.GettingStarted.EditorSetup">
+    <docs:DocsPage
+        Section="Getting started"
+        Title="Editor setup"
+        Intro="There are extensions for Visual Studio 2026 and Visual Studio Code. They suggest the classes that TwClass supports and work next to the Avalonia extensions."
+        Supported="The theme comes from the AXAML file closest to the open one that has tw:Tw.Theme, usually App.axaml. A theme that is set in C# is not read.&#10;Values of your own in brackets, such as w-[120px], work but are not suggested.&#10;In Visual Studio the suggestions follow a change of the theme after App.axaml is saved.">
+        <docs:DocsSection
+            Heading="Suggestions for classes"
+            Summary="In tw:Tw.Class the list shows every supported class.">
+            <docs:DocsNote
+                Title="What the list shows"
+                Body="Each class comes with the Avalonia properties that it sets, such as Padding=16 for p-4, and colors with a preview.&#10;After a variant such as hover: or dark: the list goes on with the classes.&#10;Theme variables of your own are in the list too: --color-brand adds bg-brand." />
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Suggestions for the theme"
+            Summary="In tw:Tw.Theme the extensions complete the names and values of the variables, and underline mistakes.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --color-brand: #0af;
+        --breakpoint-3xl: 120rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Visual Studio Code"
+            Summary="Build the extension from the source code of TwClass, and install the .vsix file it writes with code --install-extension.">
+            <docs:DocsExample CodeLabel="Shell">
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[cd editors/vscode
+npm ci
+npm run package]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Visual Studio 2026"
+            Summary="Build on Windows in a Developer PowerShell. Close Visual Studio and open the .vsix file in editors/visual-studio/bin/Release/net472 to install it.">
+            <docs:DocsExample CodeLabel="Shell">
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[msbuild editors/visual-studio/TwClass.VisualStudio.csproj -restore -p:Configuration=Release]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Checking the theme when you build"
+            Summary="This needs no extension: the package brings the check along.">
+            <docs:DocsNote
+                Title="Mistakes in the theme"
+                Body="The build warns about a mistake in tw:Tw.Theme with the file and the line, under the number TWCLASS001. A theme in C# is checked when the app runs, and mistakes go to the log." />
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

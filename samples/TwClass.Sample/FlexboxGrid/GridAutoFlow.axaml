@@ -1,0 +1,52 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.GridAutoFlow">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="grid-auto-flow"
+        Intro="Utilities for the order in which the children fill the cells of a Grid."
+        Supported="With one of the classes for the Grid, children go into the next free cell and rows are added when they run out. Grid.Column and Grid.Row in AXAML win.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="grid-flow-row" AxamlStyle="fills row by row (default)" />
+            <docs:UtilityReferenceRow ClassName="grid-flow-col" AxamlStyle="fills column by column" />
+            <docs:UtilityReferenceRow ClassName="grid-flow-dense / grid-flow-row-dense / grid-flow-col-dense" AxamlStyle="also goes back to fill gaps" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="grid-flow-row-dense puts a later child into a cell that a wide one left empty. Here 03 goes next to 01.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-flow-row-dense grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-span-2 h-14 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-span-2 h-14 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-pink-300" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-pink-300" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-pink-300" Text="05" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Filling column by column"
+            Summary="grid-flow-col goes down the rows first and adds columns as needed. auto-cols-fr makes these the same width.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-flow-col auto-cols-fr grid-rows-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="07" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,43 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.MaskOrigin">
+    <docs:DocsPage
+        Section="Effects"
+        Title="mask-origin"
+        Intro="Utilities for the box in which the mask of an element is placed."
+        Supported="The class needs a mask next to it, such as mask-radial-from-50% or mask-[url(avares://Assembly/Assets/file.png)].">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="mask-origin-border / mask-origin-padding / mask-origin-content" AxamlStyle="box that the masks are placed in" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mask-origin-fill · mask-origin-stroke · mask-origin-view" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="mask-origin-&lt;box&gt; says which box the mask is laid out in.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-origin-border">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-origin-border mask-r-from-0% mask-no-repeat border-8 border-indigo-300 bg-clip-padding bg-indigo-500 p-4 size-28" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-origin-padding">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-origin-padding mask-r-from-0% mask-no-repeat border-8 border-indigo-300 bg-clip-padding bg-indigo-500 p-4 size-28" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-origin-content">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="mask-origin-content mask-r-from-0% mask-no-repeat border-8 border-indigo-300 bg-clip-padding bg-indigo-500 p-4 size-28" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

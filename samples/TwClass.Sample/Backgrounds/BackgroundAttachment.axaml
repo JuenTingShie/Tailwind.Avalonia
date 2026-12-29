@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Backgrounds.BackgroundAttachment">
+    <docs:DocsPage
+        Section="Backgrounds"
+        Title="background-attachment"
+        Intro="Tailwind has these classes for whether a background picture moves when the content scrolls. TwClass does not support them, because a background in Avalonia always belongs to its element."
+        Supported="Put the picture behind the ScrollViewer to keep it in place, or on the content inside to let it move along."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="bg-fixed · bg-local · bg-scroll" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

@@ -87,5 +87,5 @@ The playground and HTML to AXAML have two parts, made with `Panes.astro` and `pa
 
 ## GitHub Pages
 
-`.github/workflows/sample-browser-pages.yml` builds and publishes the site on every push to `main` that changes it. Links to
-the earlier site, such as `/#layout/flex-items`, lead to the matching page.
+`.github/workflows/sample-browser-pages.yml` builds and publishes the site on every push to `main` that changes it. An
+address that does not exist, also one of the earlier site, leads to the first page (`src/pages/404.astro`).

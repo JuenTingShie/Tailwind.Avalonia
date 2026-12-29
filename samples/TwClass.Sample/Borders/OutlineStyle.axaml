@@ -1,0 +1,67 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Borders.OutlineStyle">
+    <docs:DocsPage
+        Section="Borders"
+        Title="outline-style"
+        Intro="Utilities for how an outline is drawn, or for removing it."
+        Supported="A style alone is enough for an outline. outline-2 and the like set its width.&#10;outline-none also removes the frame that the theme shows around a control with keyboard focus.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="outline-solid" AxamlStyle="solid line, the default" />
+            <docs:UtilityReferenceRow ClassName="outline-dashed" AxamlStyle="dashed line" />
+            <docs:UtilityReferenceRow ClassName="outline-dotted" AxamlStyle="round dots" />
+            <docs:UtilityReferenceRow ClassName="outline-double" AxamlStyle="two lines, each a third of the width" />
+            <docs:UtilityReferenceRow ClassName="outline-none" AxamlStyle="no outline and no focus adorner" />
+            <docs:UtilityReferenceRow ClassName="outline-hidden" AxamlStyle="same as outline-none" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="outline-solid, outline-dashed, outline-dotted and outline-double change how the line is drawn.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="outline-solid">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="outline-solid outline-3 outline-offset-2 outline-indigo-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="outline-dashed">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="outline-dashed outline-3 outline-offset-2 outline-indigo-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="outline-dotted">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="outline-dotted outline-3 outline-offset-2 outline-indigo-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="outline-double">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button D"
+                            tw:Tw.Class="outline-double outline-3 outline-offset-2 outline-indigo-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing the outline"
+            Summary="outline-none removes the focus frame of the theme. Show the focus in another way then: here the border changes.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText"
+                    PlaceholderText="Your full name"
+                    tw:Tw.Class="w-72 rounded-none border-0 border-b-2 border-gray-300 outline-none focus:border-indigo-600 dark:border-gray-600"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

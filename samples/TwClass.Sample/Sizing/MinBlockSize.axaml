@@ -1,0 +1,82 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.MinBlockSize">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="min-block-size"
+        Intro="Utilities for the smallest size of an element across the lines of text. They set Avalonia's MinHeight, like min-h-*."
+        Supported="In a browser, min-block-size follows the direction in which text is written. Text in Avalonia is always written in horizontal lines, so the classes do the same as min-h-*.&#10;The values are those of min-h-*, such as names, parts of the parent and sizes in brackets.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="min-block-&lt;number&gt;" AxamlStyle="MinHeight=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-block-[&lt;value&gt;]" AxamlStyle="MinHeight=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-block-&lt;fraction&gt;" AxamlStyle="MinHeight: part of the height of the parent" />
+            <docs:UtilityReferenceRow ClassName="min-block-full" AxamlStyle="MinHeight: the height of the parent" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="min-block-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="min-block-&lt;number&gt; keeps an element from getting lower. Every bar sets Height=&quot;80&quot;, which is the striped part.">
+            <docs:DocsExample>
+                <Panel HorizontalAlignment="Center">
+                    <docs:DocsHatch Height="80" VerticalAlignment="Bottom" />
+                    <StackPanel Orientation="Horizontal" Spacing="16" Margin="16,0">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-block-80 w-8 rounded-lg bg-blue-500"
+                            Text="80"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-block-64 w-8 rounded-lg bg-blue-500"
+                            Text="64"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-block-48 w-8 rounded-lg bg-blue-500"
+                            Text="48"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-block-40 w-8 rounded-lg bg-blue-500"
+                            Text="40"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-block-32 w-8 rounded-lg bg-blue-500"
+                            Text="32"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-block-24 w-8 rounded-lg bg-blue-500"
+                            Text="24"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                    </StackPanel>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

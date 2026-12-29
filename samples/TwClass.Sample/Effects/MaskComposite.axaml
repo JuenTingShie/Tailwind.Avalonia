@@ -1,0 +1,55 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.MaskComposite">
+    <docs:DocsPage
+        Section="Effects"
+        Title="mask-composite"
+        Intro="Utilities for how several masks on one element work together."
+        Supported="Without a class, several masks show only what all of them show.&#10;mask-add shows what any of them shows, mask-subtract cuts the masks behind out of the first one, and mask-exclude hides where two overlap.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="mask-clip-border / mask-clip-padding / mask-clip-content" AxamlStyle="box outside of which nothing is visible" />
+            <docs:UtilityReferenceRow ClassName="mask-origin-border / mask-origin-padding / mask-origin-content" AxamlStyle="box that the masks are placed in" />
+            <docs:UtilityReferenceRow ClassName="mask-add / mask-subtract / mask-intersect / mask-exclude" AxamlStyle="how several masks combine" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Two round masks overlap. mask-subtract cuts the second out of the first, and mask-exclude hides where both are.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-add">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-add mask-[radial-gradient(circle_32px_at_35%_50%,black_98%,transparent),radial-gradient(circle_32px_at_65%_50%,black_98%,transparent)] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-subtract">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-subtract mask-[radial-gradient(circle_32px_at_35%_50%,black_98%,transparent),radial-gradient(circle_32px_at_65%_50%,black_98%,transparent)] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-intersect">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-intersect mask-[radial-gradient(circle_32px_at_35%_50%,black_98%,transparent),radial-gradient(circle_32px_at_65%_50%,black_98%,transparent)] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-exclude">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-exclude mask-[radial-gradient(circle_32px_at_35%_50%,black_98%,transparent),radial-gradient(circle_32px_at_65%_50%,black_98%,transparent)] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

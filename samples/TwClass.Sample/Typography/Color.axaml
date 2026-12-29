@@ -1,0 +1,105 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.Color">
+    <docs:DocsPage
+        Section="Typography"
+        Title="color"
+        Intro="Utilities for the color of text. They map to Avalonia's Foreground."
+        Supported="The classes take the Tailwind palette, and /50 makes a color half transparent.&#10;Brackets take a hex value, a CSS name or a CSS color function such as rgb(), hsl() or oklch().&#10;Children take the color over from their parent.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="text-&lt;color&gt;" AxamlStyle="Foreground: palette color" />
+            <docs:UtilityReferenceRow ClassName="text-[#&lt;hex&gt;]" AxamlStyle="Foreground: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="text-[#&lt;hex&gt;]/&lt;opacity&gt;" AxamlStyle="Foreground: the bracketed color with opacity" />
+            <docs:UtilityReferenceRow ClassName="text-[&lt;name&gt;]" AxamlStyle="Foreground: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="text-current" AxamlStyle="Foreground: the text color of the parent" />
+            <docs:UtilityReferenceRow ClassName="text-inherit" AxamlStyle="Foreground: the text color of the parent" />
+            <docs:UtilityReferenceRow ClassName="text-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="Foreground: palette color with opacity" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="text-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Use text-&lt;color&gt; utilities like text-blue-600 to set the color of the text.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="text-blue-600 dark:text-sky-400 text-lg font-medium"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A number behind the color makes it transparent, as in text-blue-600/75.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-blue-600/100 dark:text-sky-400/100 text-lg font-medium"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-blue-600/75 dark:text-sky-400/75 text-lg font-medium"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-blue-600/50 dark:text-sky-400/50 text-lg font-medium"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        tw:Tw.Class="text-blue-600/25 dark:text-sky-400/25 text-lg font-medium"
+                        HorizontalAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a hex value, a name or a color function.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Center"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        TextWrapping="Wrap"
+                        tw:Tw.Class="text-[#c2410c] dark:text-[#fdba74] text-lg font-medium" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        HorizontalAlignment="Center"
+                        Text="The quick brown fox jumps over the lazy dog."
+                        TextWrapping="Wrap"
+                        tw:Tw.Class="text-[teal] dark:text-[turquoise] text-lg font-medium" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on hover"
+            Summary="Hover over or tap the text: hover: gives it another color.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Text"
+                    HorizontalAlignment="Center"
+                    Text="Read the timetable"
+                    tw:Tw.Class="text-lg font-medium text-gray-900 hover:text-blue-600 dark:text-white dark:hover:text-sky-400" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -62,7 +62,7 @@ public class TwAnimationTests
         Tw.SetClass(border, classes);
         var window = new Window { Content = border };
         window.Show();
-        RunFrames();
+        RunFrames(border);
 
         return (window, border);
     }

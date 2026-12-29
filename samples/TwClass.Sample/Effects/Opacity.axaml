@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Effects.Opacity">
     <docs:DocsPage
         Section="Effects"
-        Title="Opacity"
+        Title="opacity"
         Intro="Utilities for controlling the opacity of an element. opacity-&lt;0-100&gt; maps directly to Avalonia's Opacity property, expressed as the token's value divided by 100."
         Supported="A number is a percentage: opacity-50 is half transparent. It counts for the element and everything inside.">
         <docs:DocsPage.Utilities>

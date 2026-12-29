@@ -62,6 +62,8 @@ internal static class Program
             page.Address,
             page.Section,
             page.Title,
+            page.Name,
+            page.Parent is not null,
             docs.Intro,
             docs.SupportedTitle,
             docs.Supported,
@@ -101,6 +103,12 @@ internal static class Program
     // The site keeps this much space free until Avalonia is there, so that nothing below the example moves.
     private static int MeasureHeight(SamplePage page, int number, Size windowSize, double stageWidth, bool compact)
     {
+        // Only code.
+        if (number < 0)
+        {
+            return 0;
+        }
+
         var height = 0;
         var view = page.Create();
         var stage = new DocsStage(view, DocsBlocks.Live(DocsBlocks.PageOf(view))[number])
@@ -131,6 +139,8 @@ internal sealed record PageData(
     string Address,
     string Section,
     string Title,
+    string Name,
+    bool IsNested,
     string? Intro,
     string SupportedTitle,
     string? Supported,
@@ -155,7 +165,7 @@ internal sealed record SectionData(string? Heading, string? Summary, List<BlockD
 internal sealed record BlockData(string? Title, List<string> Text, ExampleData? Example);
 
 /// <param name="Number">
-/// The number of the example on its page.
+/// The number of the example on its page, or -1 when it is only code.
 /// </param>
 /// <param name="UsesWindow">
 /// Whether the example looks at the size of the window.

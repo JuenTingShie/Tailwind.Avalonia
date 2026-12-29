@@ -126,7 +126,7 @@ internal static partial class SampleClassIndex
     /// The words of the title and of the table with the classes and what they set, and the controls in the examples.
     /// </param>
     /// <param name="Text">
-    /// Further words, from the descriptions.
+    /// Further words, from the descriptions and from the classes that do not work.
     /// </param>
     internal sealed record PageWords(IReadOnlyList<string> Reference, IReadOnlyList<string> Text);
 
@@ -134,7 +134,7 @@ internal static partial class SampleClassIndex
     [GeneratedRegex(@"\b(?:Section|Title|ClassName|AxamlStyle)=""([^""]*)""|<([A-Z]\w*)[\s>]")]
     private static partial Regex ReferenceText();
 
-    [GeneratedRegex(@"\b(?:Intro|Supported|Heading|Summary)=""([^""]*)""")]
+    [GeneratedRegex(@"\b(?:Intro|Supported|Heading|Summary)=""([^""]*)""|<docs:DocsGap\s[^>]*?\bText=""([^""]*)""")]
     private static partial Regex PageText();
 
     [GeneratedRegex("[A-Za-z0-9]+")]

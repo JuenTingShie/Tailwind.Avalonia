@@ -25,7 +25,7 @@ public class SampleFontWeightTests
 
             try
             {
-                var view = shell.Navigate("Typography", "Font weight");
+                var view = shell.Navigate("Typography", "font-weight");
                 window.UpdateLayout();
                 var scale = view.GetVisualDescendants().OfType<DocsExample>().First();
 

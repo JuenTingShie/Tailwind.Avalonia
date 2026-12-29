@@ -1,0 +1,109 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.AlignItems">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="align-items"
+        Intro="Utilities for how the children of a panel are placed across its direction. They map to FlexPanel.AlignItems, or to the alignment of each child."
+        Supported="In a Grid the classes align the children vertically. In a StackPanel or WrapPanel they align them across its direction.&#10;A child with an alignment of its own keeps it.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="items-start / end / center / stretch" AxamlStyle="FlexPanel.AlignItems" />
+            <docs:UtilityReferenceRow ClassName="items-start / end / center / stretch" AxamlStyle="in other panels, every child: VerticalAlignment; in a vertical StackPanel HorizontalAlignment" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="items-baseline · items-baseline-last · items-center-safe · items-end-safe" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Stretch"
+            Summary="items-stretch makes all children as high as the row.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 items-stretch">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-4 rounded-lg bg-cyan-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-12 rounded-lg bg-cyan-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-8 rounded-lg bg-cyan-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Start"
+            Summary="items-start places the children at the top of the row.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 items-start">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-4 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-12 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-8 rounded-lg bg-pink-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Center"
+            Summary="items-center places them in the middle.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 items-center">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-4 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-12 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-8 rounded-lg bg-violet-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="End"
+            Summary="items-end places them at the bottom.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4 items-end">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-4 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-12 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 py-8 rounded-lg bg-sky-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="In a Grid"
+            Summary="items-start, items-center and items-end place the children at the top, in the middle or at the bottom of their cells.">
+            <docs:DocsExample>
+                <Panel>
+                    <Grid IsHitTestVisible="False" tw:Tw.Class="grid-cols-3 gap-4">
+                        <docs:DocsHatch Grid.Column="0" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="1" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="2" tw:Tw.Class="h-24" />
+                    </Grid>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-24 grid-cols-3 gap-4 items-center">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-1 min-w-14 min-h-14 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-2 min-w-14 min-h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 min-w-14 min-h-14 rounded-lg bg-violet-500" Text="03" />
+                    </Grid>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="In a StackPanel"
+            Summary="A vertical StackPanel aligns its children from left to right, and a horizontal one from top to bottom.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="items-center gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-24 h-10 rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-48 h-10 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-32 h-10 rounded-lg bg-fuchsia-500" Text="03" />
+                    </StackPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Tables.BorderCollapse">
+    <docs:DocsPage
+        Section="Tables"
+        Title="border-collapse"
+        Intro="Tailwind has these classes for whether the cells of a table share their borders. TwClass does not support them, because Avalonia has no tables like those of HTML."
+        Supported="In a Grid, divide-y on a StackPanel of rows, or border-b on each cell, draws a single line between rows."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="border-collapse · border-separate" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

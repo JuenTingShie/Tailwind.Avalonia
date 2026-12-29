@@ -1,0 +1,115 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.PlaceContent">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="place-content"
+        Intro="Utilities for placing the content of a FlexPanel in both directions at once. They map to FlexPanel.JustifyContent and FlexPanel.AlignContent."
+        Supported="The classes are for a FlexPanel with flex-wrap. Each one is short for justify-* and content-* with the same name.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="place-content-start / end / center / between / around / evenly / stretch" AxamlStyle="FlexPanel.JustifyContent + AlignContent" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="place-content-baseline · place-content-center-safe · place-content-end-safe" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Start"
+            Summary="place-content-start puts the children at the start, at the top.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 place-content-start">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-purple-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-purple-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-purple-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Center"
+            Summary="place-content-center puts them in the middle.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 place-content-center">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-sky-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="End"
+            Summary="place-content-end puts them at the end, at the bottom.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 place-content-end">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-pink-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-pink-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-pink-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-pink-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-pink-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Space between"
+            Summary="place-content-between puts the free space between the children and between the lines.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 place-content-between">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-violet-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-violet-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Space around"
+            Summary="place-content-around puts the same space around every child and every line.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 place-content-around">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-blue-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-blue-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-blue-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-blue-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-blue-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Space evenly"
+            Summary="place-content-evenly makes all gaps the same.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="h-56 flex-wrap gap-4 place-content-evenly">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-indigo-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-indigo-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-indigo-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 basis-1/4 rounded-lg bg-indigo-500" Text="05" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

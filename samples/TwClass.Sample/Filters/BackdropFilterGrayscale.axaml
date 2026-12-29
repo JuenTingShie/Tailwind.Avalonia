@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Filters.BackdropFilterGrayscale">
+    <docs:DocsPage
+        Section="Filters"
+        Title="backdrop-filter: grayscale()"
+        Intro="Tailwind has these classes for taking the color out of what is behind an element. TwClass does not support them, because the only thing Avalonia can do with what is behind an element is to blur it."
+        Supported="For a picture, put grayscale-* on the Image itself."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="backdrop-grayscale · backdrop-grayscale-50 · backdrop-grayscale-[0.5]" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

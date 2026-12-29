@@ -1,0 +1,50 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.GettingStarted.Installation">
+    <docs:DocsPage
+        Section="Getting started"
+        Title="Installation"
+        Intro="Write tw:Tw.Class=&quot;p-4 rounded-lg bg-sky-600&quot; on any control and it gets the matching Avalonia properties. The class names are those of Tailwind CSS v4.3."
+        Supported="Classes that TwClass does not know, or that the control has no property for, are left out and logged as a warning in the log area TwClass.&#10;The page Editor setup shows how to get suggestions while you type.">
+        <docs:DocsSection
+            Heading="Installing the package"
+            Summary="TwClass is on nuget.org. Run this in the folder of your project.">
+            <docs:DocsExample CodeLabel="Shell">
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[dotnet add package TwClass --prerelease]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding the namespace"
+            Summary="Add xmlns:tw to the root element of an AXAML file.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tw="using:TwClass"
+    x:Class="MyApp.MainWindow">
+</Window>]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the classes"
+            Summary="Set tw:Tw.Class on any control, with a space between the classes.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="p-6 rounded-lg bg-slate-800 shadow-md">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-col gap-3">
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Hello" tw:Tw.Class="text-xl font-bold text-white" />
+                        <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Click me" tw:Tw.Class="bg-sky-600 hover:bg-sky-500 text-white" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

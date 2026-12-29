@@ -1,11 +1,11 @@
-import { expect } from '@playwright/test'
+import { expect, test as anyTest } from '@playwright/test'
 import { addresses, colorAt, scrollTop, showExample, test } from './site'
 
 test('text and code are there without Avalonia', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
-    await page.goto('/backgrounds/gradients/')
+    await page.goto('/backgrounds/background-image/')
 
-    await expect(page).toHaveTitle('Gradients · TwClass')
+    await expect(page).toHaveTitle('background-image · TwClass')
     await expect(page.getByRole('heading', { name: 'Adding a radial gradient' })).toBeVisible()
     await expect(page.locator('.code').first()).toContainText('<Border tw:Tw.Class="')
 })
@@ -14,15 +14,15 @@ test('pages open without loading .NET again, also when going back', async ({ pag
     await page.goto('/spacing/padding/')
     await showExample(page)
 
-    await page.getByRole('link', { name: 'Next: Margin' }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Margin')
+    await page.getByRole('link', { name: 'Next: margin' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('margin')
     await showExample(page, 6)
     await showExample(page)
 
     await page.goBack()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Padding')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('padding')
     await showExample(page)
-    await expect(page.locator('#sidebar [aria-current]')).toHaveText('Padding')
+    await expect(page.locator('#sidebar [aria-current]')).toHaveText('padding')
 })
 
 // The server lets browsers keep scripts for a day. One of an earlier deployment asks for files that are gone.
@@ -41,33 +41,76 @@ test('the scripts of .NET and Avalonia have an address of their own for each ver
     expect(scripts.filter(url => !url.search && !/\.[a-z0-9]{10}\.js$/.test(url.pathname)).map(String)).toEqual([])
 })
 
-test('links of the earlier site still work', async ({ page }) => {
-    await page.goto('/#layout/flex-items')
-    await expect(page).toHaveURL('/layout/flex-items/')
+// Without the check for errors, because the browser reports the missing page as one.
+anyTest('an address that does not exist leads to the first page', async ({ page }) => {
+    for (const address of ['/layout/flex-items/', '/nonsense', '/filters/filter-blur/nonsense/']) {
+        await page.goto(address)
+        await expect(page).toHaveURL('/')
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tailwind CSS classes for Avalonia')
+    }
+})
+
+test('the parts of filter and backdrop-filter stand below them', async ({ page }) => {
+    await page.goto('/filters/backdrop-filter-blur/')
+    const sidebar = page.locator('#sidebar')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('backdrop-filter: blur()')
+    await expect(sidebar.locator('[aria-current]')).toHaveText('blur')
+    const left = (name: string) => sidebar.getByRole('link', { name, exact: true }).last().evaluate(element => parseFloat(getComputedStyle(element).paddingLeft))
+    expect(await left('sepia')).toBeGreaterThan(await left('backdrop-filter'))
+})
+
+test('a page about something that is not there says why', async ({ page }) => {
+    await page.goto('/layout/float/')
+    await expect(page.locator('main')).toContainText('TwClass does not support them')
+    await expect(page.locator('main h2')).toHaveText(['What to use instead', 'Not available'])
+    await expect(page.locator('.stage')).toHaveCount(0)
 })
 
 test('the first page has the steps of the README and a live example', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('#sidebar [aria-current]')).toHaveText('Getting started')
+    await expect(page.locator('#sidebar [aria-current]')).toHaveText('Installation')
     await expect(page.locator('.readme').first()).toContainText('dotnet add package TwClass')
     await expect(page.locator('header').getByRole('link', { name: 'NuGet', exact: true })).toHaveAttribute('href', 'https://www.nuget.org/packages/TwClass')
     await expect(page.locator('header').getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//)
     await showExample(page)
 
-    await page.locator('#classes ~ ul').getByRole('link', { name: 'Padding', exact: true }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Padding')
+    await page.locator('#classes ~ ul').getByRole('link', { name: 'padding', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('padding')
     await showExample(page)
 })
 
 test('the classes come first, then the examples', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 })
-    await page.goto('/layout/position/')
+    await page.goto('/layout/top-right-bottom-left/')
     await expect(page.locator('main h2, main table')).toHaveText([/^\s*Class/, 'Examples', 'Good to know', 'Not available'])
 
     const contents = page.getByRole('navigation', { name: 'On this page' })
     await contents.getByRole('link', { name: 'Using logical properties' }).click()
     await expect(page.getByRole('heading', { name: 'Using logical properties' })).toBeInViewport()
     await expect(contents.locator('[aria-current]')).toHaveText('Using logical properties')
+})
+
+test('a wide window is filled, with the text in the middle', async ({ page }) => {
+    for (const address of ['/', '/spacing/padding/']) {
+        await page.goto(address)
+
+        for (const width of [1280, 1536, 1920, 2560]) {
+            await page.setViewportSize({ width, height: 900 })
+            const places = await page.evaluate(() => {
+                const place = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+                const [columns, main, footer] = [place('.page-columns'), place('main'), place('footer p')]
+                const [left, right] = [place('.hatched'), place('.hatched:last-child')]
+                return {
+                    unused: document.documentElement.clientWidth - right.right,
+                    offCenter: columns.left - left.right - (right.left - columns.right),
+                    text: main.width,
+                    footer: footer.left - main.left,
+                }
+            })
+
+            expect(places).toEqual({ unused: 0, offCenter: 0, text: width === 1280 ? 560 : 672, footer: 0 })
+        }
+    }
 })
 
 test('the wheel over an example scrolls the page, but first what can scroll in the example', async ({ page }) => {
@@ -89,7 +132,7 @@ test('the wheel over an example scrolls the page, but first what can scroll in t
 
 test('the theme reaches the examples and stays', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
-    await page.goto('/backgrounds/gradients/')
+    await page.goto('/backgrounds/background-image/')
     const corner = async () => {
         const box = (await (await showExample(page)).boundingBox())!
         return colorAt(page, box.x + 40, box.y + 10)
@@ -101,8 +144,8 @@ test('the theme reaches the examples and stays', async ({ page }) => {
 
     await page.reload()
     await expect.poll(corner, { timeout: 60_000 }).toEqual([16, 20, 30])
-    await page.getByRole('link', { name: 'Margin', exact: true }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Margin')
+    await page.getByRole('link', { name: 'margin', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('margin')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
     await page.locator('#theme [value="system"]').check({ force: true })
@@ -117,7 +160,7 @@ test('the search finds pages and classes', async ({ page }) => {
     await page.keyboard.press('Control+k')
 
     await page.keyboard.type('p-4')
-    await expect(visible).toHaveText([/^\s*Padding/])
+    await expect(visible).toHaveText([/^\s*padding/])
     await page.keyboard.press('Escape')
     await expect(visible).toHaveCount(0)
     await page.getByRole('button', { name: 'Search' }).click()
@@ -125,15 +168,15 @@ test('the search finds pages and classes', async ({ page }) => {
     await page.keyboard.type('nonsense')
     await expect(page.getByText('No matching pages')).toBeVisible()
     await page.locator('#search').fill('text color')
-    await expect(visible.filter({ hasText: 'Colors' })).toBeVisible()
-    await expect(visible.filter({ hasText: 'Aspect ratio' })).toHaveCount(0)
-    await page.locator('#search').fill('flex it')
+    await expect(visible.and(page.locator('[data-address="typography/color"]'))).toBeVisible()
+    await expect(visible.filter({ hasText: 'aspect-ratio' })).toHaveCount(0)
+    await page.locator('#search').fill('flex-b')
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL('/layout/flex-items/')
+    await expect(page).toHaveURL('/flexbox-grid/flex-basis/')
 })
 
 test('md: in an example follows the window', async ({ page }) => {
-    await page.goto('/interactivity/responsive-design/')
+    await page.goto('/core-concepts/responsive-design/')
     const stage = await showExample(page)
     const height = async (width: number) => {
         await page.setViewportSize({ width, height: 900 })
@@ -160,7 +203,7 @@ test('code can be copied', async ({ page, context }) => {
 })
 
 test('the class table opens and closes', async ({ page }) => {
-    await page.goto('/backgrounds/gradients/')
+    await page.goto('/backgrounds/background-image/')
     const row = page.getByRole('cell', { name: 'bg-none', exact: true })
     const bottom = async () => {
         const [cell, table] = [(await row.boundingBox())!, (await page.locator('.utilities').boundingBox())!]

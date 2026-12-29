@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.TextTransform">
     <docs:DocsPage
         Section="Typography"
-        Title="Text transform"
+        Title="text-transform"
         Intro="Utilities for the capitalization of text. They change what a TextBlock shows, and its Text stays as it is."
         Supported="Only the display changes; the Text of the control stays as it is.&#10;The class works on a TextBlock and on everything around it, but a Button, TextBox or ComboBox only follows its own class.&#10;It does not change text in a TextBox or the Text of a SelectableTextBlock. Put that text into a Run instead.">
         <docs:DocsPage.Utilities>

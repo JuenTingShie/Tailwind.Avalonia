@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.WordBreak">
     <docs:DocsPage
         Section="Typography"
-        Title="Word break"
+        Title="word-break"
         Intro="Utilities for controlling whether a line may break between the letters of a word. They change how a TextBlock breaks its lines, and its Text stays as it is."
         Supported="The classes work on a TextBlock and on everything around it. On a TextBlock they also turn wrapping on, unless whitespace-nowrap, whitespace-pre, text-nowrap or truncate is there too.&#10;With break-keep, a word that is too long for the line still breaks. Add wrap-normal to let it overflow.&#10;They have no effect on a TextBox or a SelectableTextBlock.&#10;There is no example of break-keep below, because the font of these pages has no Chinese, Japanese or Korean letters.">
         <docs:DocsPage.Utilities>

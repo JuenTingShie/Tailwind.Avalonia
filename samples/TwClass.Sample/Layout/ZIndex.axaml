@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Layout.ZIndex">
     <docs:DocsPage
         Section="Layout"
-        Title="Z-index"
+        Title="z-index"
         Intro="Utilities for controlling the stacking order of overlapping elements. They map to Avalonia&#x27;s Visual.ZIndex property."
         Supported="The element with the higher value is drawn on top. It only counts among the children of the same parent.&#10;z-auto goes back to 0.">
         <docs:DocsPage.Utilities>

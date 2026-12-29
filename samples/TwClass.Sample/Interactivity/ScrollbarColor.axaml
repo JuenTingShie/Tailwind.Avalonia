@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Interactivity.ScrollbarColor">
     <docs:DocsPage
         Section="Interactivity"
-        Title="Scrollbar color"
+        Title="scrollbar-color"
         Intro="Utilities for the colors of scroll bars. They set the resources that FluentTheme and Fluent2Theme look up for them."
         Supported="The classes work on a ScrollViewer and on everything around it, and on controls that scroll, such as a ListBox.&#10;They need FluentTheme or Fluent2Theme. Another theme that uses other resources ignores them.&#10;When only one of the two colors is set, the other is transparent. The buttons at the ends keep the colors of the theme.&#10;The theme only shows the track while the scroll bar is wide: when the pointer is over it, or always with AllowAutoHide=False.">
         <docs:DocsPage.Utilities>

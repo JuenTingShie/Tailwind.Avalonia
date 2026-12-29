@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Layout.ObjectFit">
     <docs:DocsPage
         Section="Layout"
-        Title="Object fit"
+        Title="object-fit"
         Intro="Utilities for controlling how an Image is resized inside its box. They map to Image.Stretch (and StretchDirection for scale-down)."
         Supported="The classes are for an Image, or another control with a Stretch property.&#10;object-scale-down only ever makes the image smaller.">
         <docs:DocsPage.Utilities>

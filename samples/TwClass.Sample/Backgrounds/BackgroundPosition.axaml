@@ -1,0 +1,87 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Backgrounds.BackgroundPosition">
+    <docs:DocsPage
+        Section="Backgrounds"
+        Title="background-position"
+        Intro="Utilities for where the picture behind an element is. They map to AlignmentX and AlignmentY of its brush."
+        Supported="The classes work for images and for gradients.&#10;Without a class the picture starts at the top left.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="bg-center / top / bottom / left / right" AxamlStyle="AlignmentX / AlignmentY" />
+            <docs:UtilityReferenceRow ClassName="bg-top-left / top-right / bottom-left / bottom-right" AxamlStyle="AlignmentX + AlignmentY" />
+            <docs:UtilityReferenceRow ClassName="bg-position-[center_top_1rem]" AxamlStyle="position of the image" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="bg-position-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="bg-center, bg-top-left and the other classes move the picture to a side or corner.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="3" ColumnSpacing="32" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="bg-top-left">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-top-left bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-top">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-top bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-top-right">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-top-right bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-left">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-left bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-center">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-center bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-right">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-right bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-bottom-left">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-bottom-left bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-bottom">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-bottom bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-bottom-right">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-bottom-right bg-size-[40px] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] size-24 rounded-lg border border-gray-200 dark:border-gray-700" />
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="bg-position-[&lt;value&gt;] takes lengths and percentages, with _ for a space.">
+            <docs:DocsExample>
+                <docs:DocsHatch HorizontalAlignment="Center" tw:Tw.Class="w-72 h-40">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="bg-size-[auto_100px] bg-position-[center_top_1rem] bg-no-repeat bg-[url(avares://TwClass.Sample/Assets/clouds.png)] rounded-lg" />
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

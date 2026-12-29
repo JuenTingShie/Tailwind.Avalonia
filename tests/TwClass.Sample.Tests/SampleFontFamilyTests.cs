@@ -44,7 +44,7 @@ public class SampleFontFamilyTests
 
             try
             {
-                var view = shell.Navigate("Typography", "Font family");
+                var view = shell.Navigate("Typography", "font-family");
                 window.UpdateLayout();
 
                 foreach (var line in view.GetVisualDescendants().OfType<DocsExample>().ElementAt(example).GetVisualDescendants().OfType<TextBlock>())

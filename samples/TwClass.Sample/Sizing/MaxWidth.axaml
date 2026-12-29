@@ -1,0 +1,99 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.MaxWidth">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="max-width"
+        Intro="Utilities for the largest width that an element can have. They map to Avalonia's MaxWidth."
+        Supported="A number is a step of 4px: max-w-24 is 96px. Names go from max-w-3xs (256px) to max-w-7xl (1280px).&#10;max-w-1/2 and max-w-[50%] are a part of the space in the parent, max-w-screen of the window.&#10;container fills the parent up to the largest breakpoint that fits in the window.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="max-w-&lt;number&gt;" AxamlStyle="MaxWidth=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-w-[&lt;value&gt;]" AxamlStyle="MaxWidth=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-w-md" AxamlStyle="MaxWidth: 448 (3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="max-w-&lt;fraction&gt;" AxamlStyle="MaxWidth: part of the space in the parent" />
+            <docs:UtilityReferenceRow ClassName="max-w-screen" AxamlStyle="MaxWidth: width of the window" />
+            <docs:UtilityReferenceRow ClassName="max-w-full" AxamlStyle="MaxWidth: unlimited (already held to the parent)" />
+            <docs:UtilityReferenceRow ClassName="max-w-none" AxamlStyle="MaxWidth: unlimited" />
+            <docs:UtilityReferenceRow ClassName="container" AxamlStyle="Width: 100%; MaxWidth: 640, 768, 1024, 1280 or 1536, by the width of the window" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="max-w-min · max-w-max · max-w-fit" />
+            <docs:DocsGap Title="Custom properties" Text="max-w-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="max-w-&lt;number&gt; keeps an element from getting wider. Every bar would fill the striped space without it.">
+            <docs:DocsExample>
+                <StackPanel Spacing="16">
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-72 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-72"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-64 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-64"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-56 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-56"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-48 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-48"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-40 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-40"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-32 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-32"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Width"
+                            tw:Tw.Class="max-w-24 h-8 rounded-lg bg-blue-500"
+                            Text="max-w-24"
+                            HorizontalAlignment="Left"
+                            Width="440" />
+                    </docs:DocsHatch>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

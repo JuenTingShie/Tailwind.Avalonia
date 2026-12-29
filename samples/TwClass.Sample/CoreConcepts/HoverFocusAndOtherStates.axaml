@@ -1,0 +1,1105 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.CoreConcepts.HoverFocusAndOtherStates">
+    <docs:DocsPage
+        Section="Core concepts"
+        Title="Hover, focus, and other states"
+        Intro="Put a variant such as hover: or focus: in front of any class to apply it only in that state."
+        Supported="hover:, active: and focus: work in front of every class.&#10;A variant adds to the other classes: p-4 hover:pt-8 only changes the top.&#10;focus-visible: is for keyboard focus only, and focus-within: also counts what is inside the control.&#10;When several states apply at once, the later one of this order wins: checked, focus-within, hover, focus, focus-visible, active, enabled, disabled.&#10;The variants look at the place of an element among its siblings, counted from 1.&#10;nth-[2n+1] works as :nth-child() in CSS. The of-type variants only count controls of the same type.&#10;group-hover: follows an element around this one that has the class group. peer-checked: follows an earlier sibling with the class peer.&#10;in-* looks at any element around this one, and has-* at everything inside it. has-[Button] asks for a type of control.&#10;All of them take any state, such as hover, checked or nth-3. Names tell several groups apart: group/item.&#10;required: follows AutomationProperties.IsRequiredForForm, and invalid: the errors of data validation.&#10;optional: and valid: are for controls that can be filled in. read-only: applies to everything that cannot be edited, as in CSS.&#10;data-active: applies with Classes=&quot;data-active&quot;, and data-[size=large]: with Classes=&quot;data-size=large&quot;.&#10;*: styles every child, **: everything inside, and [&amp;_Button]: only the buttons inside.&#10;not-* turns any other variant around.&#10;portrait: and landscape: follow the shape of the window, and contrast-more: the high contrast setting of the system.&#10;placeholder:text-&lt;color&gt; is for a TextBox, and only takes text colors.&#10;The theme also makes placeholders half transparent, so the color looks paler unless you set the resource TextControlPlaceholderOpacity to 1, as this sample does.&#10;selection:bg-&lt;color&gt; and selection:text-&lt;color&gt; color the selected text of a TextBox or SelectableTextBlock."
+        CollapsedRowCount="4">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="hover:&lt;utility&gt;" AxamlStyle=":pointerover" />
+            <docs:UtilityReferenceRow ClassName="active:&lt;utility&gt;" AxamlStyle=":pressed" />
+            <docs:UtilityReferenceRow ClassName="focus:&lt;utility&gt;" AxamlStyle=":focus" />
+            <docs:UtilityReferenceRow ClassName="disabled:&lt;utility&gt;" AxamlStyle=":disabled" />
+            <docs:UtilityReferenceRow ClassName="enabled:&lt;utility&gt;" AxamlStyle=":not(:disabled)" />
+            <docs:UtilityReferenceRow ClassName="checked:&lt;utility&gt;" AxamlStyle=":checked" />
+            <docs:UtilityReferenceRow ClassName="focus-visible:&lt;utility&gt;" AxamlStyle=":focus-visible" />
+            <docs:UtilityReferenceRow ClassName="focus-within:&lt;utility&gt;" AxamlStyle=":focus-within" />
+            <docs:UtilityReferenceRow ClassName="&lt;utility&gt;!" AxamlStyle="wins over every class without !" />
+            <docs:UtilityReferenceRow ClassName="first:&lt;utility&gt;" AxamlStyle=":nth-child(1)" />
+            <docs:UtilityReferenceRow ClassName="last:&lt;utility&gt;" AxamlStyle=":nth-last-child(1)" />
+            <docs:UtilityReferenceRow ClassName="odd:&lt;utility&gt;" AxamlStyle=":nth-child(2n+1)" />
+            <docs:UtilityReferenceRow ClassName="even:&lt;utility&gt;" AxamlStyle=":nth-child(2n)" />
+            <docs:UtilityReferenceRow ClassName="only:&lt;utility&gt;" AxamlStyle="no other siblings" />
+            <docs:UtilityReferenceRow ClassName="nth-&lt;n&gt;:&lt;utility&gt;" AxamlStyle=":nth-child(n)" />
+            <docs:UtilityReferenceRow ClassName="nth-[2n+1]:&lt;utility&gt;" AxamlStyle=":nth-child(2n+1)" />
+            <docs:UtilityReferenceRow ClassName="nth-last-&lt;n&gt;:&lt;utility&gt;" AxamlStyle=":nth-last-child(n)" />
+            <docs:UtilityReferenceRow ClassName="first-of-type:&lt;utility&gt;" AxamlStyle="first of its control type" />
+            <docs:UtilityReferenceRow ClassName="last-of-type:&lt;utility&gt;" AxamlStyle="last of its control type" />
+            <docs:UtilityReferenceRow ClassName="only-of-type:&lt;utility&gt;" AxamlStyle="the only one of its control type" />
+            <docs:UtilityReferenceRow ClassName="nth-of-type-&lt;n&gt;:&lt;utility&gt;" AxamlStyle="n-th of its control type" />
+            <docs:UtilityReferenceRow ClassName="nth-last-of-type-&lt;n&gt;:&lt;utility&gt;" AxamlStyle="n-th of its control type from the end" />
+            <docs:UtilityReferenceRow ClassName="empty:&lt;utility&gt;" AxamlStyle="no children, Content, Text or items" />
+            <docs:UtilityReferenceRow ClassName="required:&lt;utility&gt;" AxamlStyle="AutomationProperties.IsRequiredForForm is set" />
+            <docs:UtilityReferenceRow ClassName="optional:&lt;utility&gt;" AxamlStyle="a control to fill in that is not required" />
+            <docs:UtilityReferenceRow ClassName="invalid:&lt;utility&gt;" AxamlStyle="DataValidationErrors.HasErrors" />
+            <docs:UtilityReferenceRow ClassName="valid:&lt;utility&gt;" AxamlStyle="a control to fill in without errors" />
+            <docs:UtilityReferenceRow ClassName="placeholder-shown:&lt;utility&gt;" AxamlStyle="no text yet, so PlaceholderText shows" />
+            <docs:UtilityReferenceRow ClassName="indeterminate:&lt;utility&gt;" AxamlStyle=":indeterminate" />
+            <docs:UtilityReferenceRow ClassName="read-only:&lt;utility&gt;" AxamlStyle="cannot be edited: IsReadOnly, disabled or not a text box" />
+            <docs:UtilityReferenceRow ClassName="in-range:&lt;utility&gt;" AxamlStyle="NumericUpDown.Value is inside Minimum and Maximum" />
+            <docs:UtilityReferenceRow ClassName="out-of-range:&lt;utility&gt;" AxamlStyle="NumericUpDown.Value is outside Minimum and Maximum" />
+            <docs:UtilityReferenceRow ClassName="default:&lt;utility&gt;" AxamlStyle="Button.IsDefault" />
+            <docs:UtilityReferenceRow ClassName="open:&lt;utility&gt;" AxamlStyle=":expanded, :open, :dropdownopen or :flyout-open" />
+            <docs:UtilityReferenceRow ClassName="visited:&lt;utility&gt;" AxamlStyle=":visited (HyperlinkButton)" />
+            <docs:UtilityReferenceRow ClassName="group" AxamlStyle="marks an element for group-*" />
+            <docs:UtilityReferenceRow ClassName="group-hover:&lt;utility&gt;" AxamlStyle="an element around this one is hovered (also the other states)" />
+            <docs:UtilityReferenceRow ClassName="group-hover/item:&lt;utility&gt;" AxamlStyle="only looks at group/item" />
+            <docs:UtilityReferenceRow ClassName="peer" AxamlStyle="marks an element for peer-*" />
+            <docs:UtilityReferenceRow ClassName="peer-checked:&lt;utility&gt;" AxamlStyle="an earlier sibling is checked (also the other states)" />
+            <docs:UtilityReferenceRow ClassName="peer-checked/item:&lt;utility&gt;" AxamlStyle="only looks at peer/item" />
+            <docs:UtilityReferenceRow ClassName="in-focus:&lt;utility&gt;" AxamlStyle="any element around this one has the focus" />
+            <docs:UtilityReferenceRow ClassName="has-checked:&lt;utility&gt;" AxamlStyle="something inside is checked" />
+            <docs:UtilityReferenceRow ClassName="has-[Button]:&lt;utility&gt;" AxamlStyle="there is a Button inside" />
+            <docs:UtilityReferenceRow ClassName="group-has-checked:&lt;utility&gt;" AxamlStyle="something inside the group is checked" />
+            <docs:UtilityReferenceRow ClassName="peer-has-checked:&lt;utility&gt;" AxamlStyle="something inside the peer is checked" />
+            <docs:UtilityReferenceRow ClassName="placeholder:text-&lt;color&gt;" AxamlStyle="TextBox.PlaceholderForeground" />
+            <docs:UtilityReferenceRow ClassName="selection:bg-&lt;color&gt;" AxamlStyle="SelectionBrush" />
+            <docs:UtilityReferenceRow ClassName="selection:text-&lt;color&gt;" AxamlStyle="SelectionForegroundBrush" />
+            <docs:UtilityReferenceRow ClassName="portrait:&lt;utility&gt;" AxamlStyle="the window is at least as high as it is wide" />
+            <docs:UtilityReferenceRow ClassName="landscape:&lt;utility&gt;" AxamlStyle="the window is wider than it is high" />
+            <docs:UtilityReferenceRow ClassName="contrast-more:&lt;utility&gt;" AxamlStyle="PlatformSettings: ContrastPreference is High" />
+            <docs:UtilityReferenceRow ClassName="ltr:&lt;utility&gt;" AxamlStyle="FlowDirection=&quot;LeftToRight&quot;" />
+            <docs:UtilityReferenceRow ClassName="rtl:&lt;utility&gt;" AxamlStyle="FlowDirection=&quot;RightToLeft&quot;" />
+            <docs:UtilityReferenceRow ClassName="starting:&lt;utility&gt;" AxamlStyle="not loaded yet, or hidden" />
+            <docs:UtilityReferenceRow ClassName="data-active:&lt;utility&gt;" AxamlStyle="Classes=&quot;data-active&quot;" />
+            <docs:UtilityReferenceRow ClassName="data-[size=large]:&lt;utility&gt;" AxamlStyle="Classes=&quot;data-size=large&quot;" />
+            <docs:UtilityReferenceRow ClassName="aria-selected:&lt;utility&gt;" AxamlStyle=":selected" />
+            <docs:UtilityReferenceRow ClassName="aria-checked:&lt;utility&gt;" AxamlStyle=":checked" />
+            <docs:UtilityReferenceRow ClassName="aria-expanded:&lt;utility&gt;" AxamlStyle=":expanded, :open, :dropdownopen or :flyout-open" />
+            <docs:UtilityReferenceRow ClassName="aria-pressed:&lt;utility&gt;" AxamlStyle=":checked on a ToggleButton" />
+            <docs:UtilityReferenceRow ClassName="aria-disabled:&lt;utility&gt;" AxamlStyle=":disabled" />
+            <docs:UtilityReferenceRow ClassName="aria-readonly:&lt;utility&gt;" AxamlStyle="IsReadOnly" />
+            <docs:UtilityReferenceRow ClassName="aria-required:&lt;utility&gt;" AxamlStyle="AutomationProperties.IsRequiredForForm" />
+            <docs:UtilityReferenceRow ClassName="aria-hidden:&lt;utility&gt;" AxamlStyle="AutomationProperties.AccessibilityView=&quot;Raw&quot;" />
+            <docs:UtilityReferenceRow ClassName="[&amp;.is-dragging]:&lt;utility&gt;" AxamlStyle="Classes=&quot;is-dragging&quot;" />
+            <docs:UtilityReferenceRow ClassName="not-hover:&lt;utility&gt;" AxamlStyle="not :pointerover (also the other variants)" />
+            <docs:UtilityReferenceRow ClassName="*:&lt;utility&gt;" AxamlStyle="every child" />
+            <docs:UtilityReferenceRow ClassName="**:&lt;utility&gt;" AxamlStyle="everything inside" />
+            <docs:UtilityReferenceRow ClassName="[&amp;_Button]:&lt;utility&gt;" AxamlStyle="every Button inside" />
+            <docs:UtilityReferenceRow ClassName="[&amp;&gt;Button]:&lt;utility&gt;" AxamlStyle="every child that is a Button" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="States" Text="user-valid: · user-invalid: · autofill: · inert: · target: · aria-busy:" />
+            <docs:DocsGap Title="Parts of an element" Text="before: · after: · marker: · placeholder:italic · selection:font-bold" />
+            <docs:DocsGap Title="Selectors" Text="nth-[2n+1_of_li]: · group-[.is-open_&amp;]: · has-group-hover: · [&amp;+Button]: · [&amp;_ListBox_Button]:" />
+            <docs:DocsGap Title="Settings and media" Text="motion-safe: · motion-reduce: · contrast-less: · forced-colors: · inverted-colors: · pointer-coarse: · print: · noscript: · supports-[display:grid]:" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Hover, focus and active"
+            Summary="Put a state in front of a class, and the class only applies during that state. Hover over the button, press it and focus it with the Tab key.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-violet-500 hover:bg-violet-600 active:bg-violet-700 focus:ring-2 focus:ring-violet-300 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="hover:"
+            Summary="hover: applies while the pointer is over the element.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-sky-500 hover:bg-sky-700 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="active:"
+            Summary="active: applies while the button is pressed.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-emerald-600 active:bg-emerald-800 rounded-full px-5 py-2 text-sm font-semibold text-white"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="focus:"
+            Summary="focus: applies while the control has the focus. Click into the box.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText"
+                    HorizontalAlignment="Center"
+                    PlaceholderText="Your name"
+                    tw:Tw.Class="w-64 rounded-md focus:border-2 focus:border-sky-500" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Focus visible"
+            Summary="focus-visible: applies when the keyboard has moved the focus here. Press Tab.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="bg-indigo-600 focus-visible:bg-amber-600 text-white rounded-md px-4 py-2 text-sm font-semibold"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Focus within"
+            Summary="focus-within: applies to an element while something inside has the focus. Click one of the boxes.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-4 focus-within:ring-2 focus-within:ring-sky-500">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-60 gap-3">
+                        <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="PlaceholderText" PlaceholderText="First name" />
+                        <TextBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="PlaceholderText" PlaceholderText="Last name" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="First and last"
+            Summary="first: and last: look at the place of an element. Here they take away the space above the first row and below the last one.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-72">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="py-4 first:pt-0 last:pb-0 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-sky-500">
+                                    <docs:DocsChip Text="ML" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="py-4 first:pt-0 last:pb-0 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-violet-500">
+                                    <docs:DocsChip Text="JW" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Engineer" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="py-4 first:pt-0 last:pb-0 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-pink-500">
+                                    <docs:DocsChip Text="AN" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Navigator" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="py-4 first:pt-0 last:pb-0 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-emerald-500">
+                                    <docs:DocsChip Text="RS" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Ravi Shah" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Cook" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Odd and even"
+            Summary="odd: and even: give every second row another color.">
+            <docs:DocsExample>
+                <Border HorizontalAlignment="Center" tw:Tw.Class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="w-72">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Captain" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Engineer" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Navigator" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Ravi Shah" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Cook" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="px-4 py-3 odd:bg-white even:bg-gray-100 dark:odd:bg-gray-900 dark:even:bg-gray-800">
+                            <Grid tw:Tw.Class="grid-cols-2">
+                                <TextBlock Text="Lena Brandt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock Text="Deckhand" tw:Tw.Class="col-2 text-sm text-gray-500 dark:text-gray-400" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Any position"
+            Summary="nth-&lt;number&gt;:, nth-[2n]: and nth-last-&lt;number&gt;: count from the start or from the end. The third box is pink, every second one is round and the last one is amber.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Orientation"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="gap-2">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="01" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="02" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="03" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="04" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="05" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-11 rounded-lg bg-sky-500 nth-3:bg-pink-500 nth-[2n]:rounded-full nth-last-1:bg-amber-500"
+                        Text="06" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Only child"
+            Summary="only: applies to an element without siblings.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-2">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-11 w-20 rounded-lg bg-indigo-500 only:bg-emerald-600"
+                            Text="01" />
+                    </StackPanel>
+                    <StackPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Orientation"
+                        Orientation="Horizontal"
+                        tw:Tw.Class="gap-2">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-11 w-20 rounded-lg bg-indigo-500 only:bg-emerald-600"
+                            Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-11 w-20 rounded-lg bg-indigo-500 only:bg-emerald-600"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="h-11 w-20 rounded-lg bg-indigo-500 only:bg-emerald-600"
+                            Text="03" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Empty"
+            Summary="empty: applies to an element with nothing inside. Here the box in the middle is hidden.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Orientation"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="gap-2">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-violet-500 px-4 py-3 empty:hidden">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Sails"
+                            tw:Tw.Class="text-sm font-semibold text-white" />
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-violet-500 px-4 py-3 empty:hidden" />
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-violet-500 px-4 py-3 empty:hidden">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Ropes"
+                            tw:Tw.Class="text-sm font-semibold text-white" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Required and optional"
+            Summary="required: applies to a control with AutomationProperties.IsRequiredForForm. With placeholder-shown: the box is only red while it is empty.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-4">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Name (required)" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="AutomationProperties.IsRequiredForForm,PlaceholderText"
+                            AutomationProperties.IsRequiredForForm="True"
+                            PlaceholderText="Your name"
+                            tw:Tw.Class="rounded-md border-2 border-gray-300 dark:border-gray-600 required:placeholder-shown:border-pink-500" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Phone (optional)" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Your number"
+                            tw:Tw.Class="rounded-md border-2 border-gray-300 dark:border-gray-600 required:placeholder-shown:border-pink-500" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Disabled"
+            Summary="disabled: applies to a control that cannot be used. Both buttons have the same classes.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="enabled">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Save changes"
+                            tw:Tw.Class="bg-sky-500 disabled:bg-gray-300 disabled:text-gray-600 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="IsEnabled=&quot;False&quot;">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content,IsEnabled"
+                            Content="Save changes"
+                            IsEnabled="False"
+                            tw:Tw.Class="bg-sky-500 disabled:bg-gray-300 disabled:text-gray-600 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Enabled"
+            Summary="enabled: is the opposite. Put it in front of hover: to leave a disabled control alone.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <Button
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content"
+                        Content="Enabled"
+                        tw:Tw.Class="bg-gray-300 text-gray-900 enabled:bg-emerald-600 enabled:text-white enabled:hover:bg-emerald-700 rounded-md px-4 py-2 text-sm font-semibold" />
+                    <Button
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Content,IsEnabled"
+                        Content="Disabled"
+                        IsEnabled="False"
+                        tw:Tw.Class="bg-gray-300 text-gray-900 enabled:bg-emerald-600 enabled:text-white enabled:hover:bg-emerald-700 rounded-md px-4 py-2 text-sm font-semibold" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Checked"
+            Summary="checked: applies to a check box, radio button or toggle button that is on.">
+            <docs:DocsExample>
+                <ToggleButton
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    HorizontalAlignment="Center"
+                    Content="Notifications"
+                    tw:Tw.Class="bg-gray-200 text-gray-900 checked:bg-indigo-600 checked:text-white rounded-md px-4 py-2 text-sm font-semibold" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Indeterminate"
+            Summary="indeterminate: applies to a check box that is neither on nor off. Click it to go through its three states.">
+            <docs:DocsExample>
+                <CheckBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content,IsThreeState,IsChecked"
+                    HorizontalAlignment="Center"
+                    Content="Select all"
+                    IsChecked="{x:Null}"
+                    IsThreeState="True"
+                    tw:Tw.Class="indeterminate:opacity-60 checked:font-bold" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Placeholder shown"
+            Summary="placeholder-shown: applies until something is typed.">
+            <docs:DocsExample>
+                <TextBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="PlaceholderText"
+                    HorizontalAlignment="Center"
+                    PlaceholderText="Type here"
+                    tw:Tw.Class="w-72 rounded-md border-2 border-emerald-500 placeholder-shown:border-gray-300 dark:placeholder-shown:border-gray-600" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="In and out of range"
+            Summary="out-of-range: applies when the number is too small or too large. This box takes 0 to 10.">
+            <docs:DocsExample>
+                <NumericUpDown
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="ClipValueToMinMax,Minimum,Maximum,Value"
+                    HorizontalAlignment="Center"
+                    ClipValueToMinMax="False"
+                    Minimum="0"
+                    Maximum="10"
+                    Value="12"
+                    tw:Tw.Class="w-40 rounded-md border-2 in-range:border-emerald-500 out-of-range:border-pink-500" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Read-only"
+            Summary="read-only: applies to a box that cannot be edited.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-3">
+                    <TextBox
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="Can be edited"
+                        tw:Tw.Class="rounded-md read-only:italic read-only:opacity-60" />
+                    <TextBox
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="IsReadOnly,Text"
+                        IsReadOnly="True"
+                        Text="Read-only"
+                        tw:Tw.Class="rounded-md read-only:italic read-only:opacity-60" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Styling based on descendants"
+            Summary="has-checked: applies to an element when a control inside is checked. Choose a way to pay.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-2">
+                    <TextBlock Text="Payment method" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-lg px-4 py-2 has-checked:bg-indigo-50 has-checked:ring-1 has-checked:ring-indigo-200 dark:has-checked:bg-indigo-950 dark:has-checked:ring-indigo-800">
+                        <RadioButton
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content,GroupName,IsChecked"
+                            Content="Credit card"
+                            GroupName="pay"
+                            IsChecked="True" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-lg px-4 py-2 has-checked:bg-indigo-50 has-checked:ring-1 has-checked:ring-indigo-200 dark:has-checked:bg-indigo-950 dark:has-checked:ring-indigo-800">
+                        <RadioButton
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content,GroupName"
+                            Content="Bank transfer"
+                            GroupName="pay" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-lg px-4 py-2 has-checked:bg-indigo-50 has-checked:ring-1 has-checked:ring-indigo-200 dark:has-checked:bg-indigo-950 dark:has-checked:ring-indigo-800">
+                        <RadioButton
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content,GroupName"
+                            Content="Cash on board"
+                            GroupName="pay" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="not-*"
+            Summary="not-* turns a state around. Every row but the last has a line, and the rows are pale while the pointer is somewhere else.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="w-60 *:border-gray-300 *:p-3 *:not-last:border-b *:not-hover:opacity-60 dark:*:border-gray-600">
+                    <Border docs:DocsCode.Show="True">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Apples"
+                            tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border docs:DocsCode.Show="True">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Pears"
+                            tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border docs:DocsCode.Show="True">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Plums"
+                            tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Styling based on parent state"
+            Summary="Put group on an element and group-hover: on what is inside. Hover anywhere over the card.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="group max-w-80 rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 shadow-md hover:bg-sky-500 dark:hover:bg-sky-600">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-2">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="New trip"
+                            tw:Tw.Class="text-sm font-semibold text-gray-900 group-hover:text-white dark:text-white" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Plan a trip from one of the ready-made routes."
+                            tw:Tw.Class="text-sm text-wrap text-gray-500 group-hover:text-white dark:text-gray-400" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Differentiating nested groups"
+            Summary="A name tells several groups apart. Hover over a row to see its button, and over the button to underline the text.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" tw:Tw.Class="w-72">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="group/item rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-white/5">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto]">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-sky-500">
+                                    <docs:DocsChip Text="ML" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Mara Lindt" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Captain" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="group/edit col-2 self-center rounded-full px-3 py-1 opacity-0 group-hover/item:opacity-100 hover:bg-gray-200 dark:hover:bg-white/10">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Call"
+                                    tw:Tw.Class="text-sm text-gray-900 dark:text-white group-hover/edit:underline" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="group/item rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-white/5">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto]">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-violet-500">
+                                    <docs:DocsChip Text="JW" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Jonas Weir" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Engineer" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="group/edit col-2 self-center rounded-full px-3 py-1 opacity-0 group-hover/item:opacity-100 hover:bg-gray-200 dark:hover:bg-white/10">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Call"
+                                    tw:Tw.Class="text-sm text-gray-900 dark:text-white group-hover/edit:underline" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="group/item rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-white/5">
+                        <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[1fr_auto]">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border tw:Tw.Class="size-10 rounded-full bg-pink-500">
+                                    <docs:DocsChip Text="AN" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Ada Novak" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                    <TextBlock Text="Navigator" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="group/edit col-2 self-center rounded-full px-3 py-1 opacity-0 group-hover/item:opacity-100 hover:bg-gray-200 dark:hover:bg-white/10">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Call"
+                                    tw:Tw.Class="text-sm text-gray-900 dark:text-white group-hover/edit:underline" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Implicit groups"
+            Summary="in-* looks at every element around this one, so it needs no group class. It fits states that only one of them has, such as data-active.">
+            <docs:DocsExample>
+                <Border
+                    Classes="data-active"
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Classes"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-4">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="Inside an active card"
+                        tw:Tw.Class="text-sm text-gray-500 in-data-active:font-semibold in-data-active:text-sky-600 dark:in-data-active:text-sky-400" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Styling based on sibling state"
+            Summary="Put peer on an element and peer-checked: on one that comes after it. Check the box.">
+            <docs:DocsExample>
+                <StackPanel docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-3">
+                    <CheckBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Send me updates" tw:Tw.Class="peer" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="invisible rounded-lg bg-emerald-100 p-4 peer-checked:visible dark:bg-emerald-900">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="You get one message a week."
+                            tw:Tw.Class="text-sm text-emerald-900 dark:text-emerald-100" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Placeholder text"
+            Summary="placeholder:text-&lt;color&gt; changes the color of the placeholder.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="32" LineSpacing="32">
+                    <docs:DocsCaptioned Caption="no class">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="placeholder:text-pink-600 dark:placeholder:text-pink-400">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="placeholder:text-pink-600 dark:placeholder:text-pink-400 w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="placeholder:text-sky-600 dark:placeholder:text-sky-400">
+                        <TextBox
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="PlaceholderText"
+                            PlaceholderText="Search for a boat"
+                            tw:Tw.Class="placeholder:text-sky-600 dark:placeholder:text-sky-400 w-56 rounded-md" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Selected text"
+            Summary="selection:bg-&lt;color&gt; and selection:text-&lt;color&gt; change the color of selected text. Select a part of it.">
+            <docs:DocsExample>
+                <SelectableTextBlock
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Text"
+                    HorizontalAlignment="Center"
+                    Text="So we rowed out before sunrise. The sea was flat, the gulls were still asleep, and nobody said a word until the first net came up."
+                    tw:Tw.Class="max-w-96 text-wrap leading-7 text-gray-900 dark:text-white selection:bg-fuchsia-300 selection:text-fuchsia-900" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Contrast"
+            Summary="contrast-more: applies while a high contrast theme is on in the system.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Continue"
+                    tw:Tw.Class="rounded-md px-4 py-2 text-sm font-semibold bg-sky-600 text-white contrast-more:border-2 contrast-more:border-black"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Portrait and landscape"
+            Summary="portrait: applies while the window is higher than wide, and landscape: while it is wider. On a phone, turn it.">
+            <docs:DocsExample>
+                <Panel docs:DocsCode.Show="True" HorizontalAlignment="Center">
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 portrait:hidden">
+                        <TextBlock Text="The window is wider than high." tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 landscape:hidden">
+                        <TextBlock Text="The window is higher than wide." tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Starting style"
+            Summary="starting: is the look that a transition starts from when an element appears. Check the box.">
+            <docs:DocsExample>
+                <StackPanel docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-72 gap-3">
+                    <CheckBox docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Show the message" tw:Tw.Class="peer" />
+                    <Border
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="invisible rounded-lg bg-emerald-600 p-4 transition duration-500 peer-checked:visible starting:-translate-x-8 starting:opacity-0">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Saved."
+                            tw:Tw.Class="text-sm font-semibold text-white" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="ARIA states"
+            Summary="aria-selected:, aria-checked: and the like read the state of the control itself. Select another row.">
+            <docs:DocsExample>
+                <ListBox
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="SelectedIndex"
+                    HorizontalAlignment="Center"
+                    SelectedIndex="0"
+                    tw:Tw.Class="w-60 *:aria-selected:font-bold *:aria-selected:text-white">
+                    <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Inbox" />
+                    <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Drafts" />
+                    <ListBoxItem docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" Content="Sent" />
+                </ListBox>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Data attributes"
+            Summary="data-active: applies when Classes has data-active, and data-[size=large]: when it has data-size=large. Both boxes have the same tw:Tw.Class.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="data-active data-size=large">
+                        <Border
+                            Classes="data-active data-size=large"
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Classes"
+                            tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-3 data-active:border-violet-500 data-[size=large]:p-8">
+                            <TextBlock Text="Harbor" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="no data classes">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-3 data-active:border-violet-500 data-[size=large]:p-8">
+                            <TextBlock Text="Harbor" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="RTL support"
+            Summary="ltr: and rtl: follow the FlowDirection of the element.">
+            <docs:DocsExample>
+                <docs:DirectionCompare>
+                    <docs:DirectionCompare.LeftToRight>
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation,FlowDirection"
+                            Orientation="Horizontal"
+                            FlowDirection="LeftToRight"
+                            HorizontalAlignment="Center">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-full bg-sky-500">
+                                <docs:DocsChip Text="ML" />
+                            </Border>
+                            <StackPanel docs:DocsCode.Show="True" VerticalAlignment="Center" tw:Tw.Class="ltr:ml-3 rtl:mr-3">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Mara Lindt"
+                                    tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Captain"
+                                    tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                            </StackPanel>
+                        </StackPanel>
+                    </docs:DirectionCompare.LeftToRight>
+                    <docs:DirectionCompare.RightToLeft>
+                        <StackPanel
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Orientation,FlowDirection"
+                            Orientation="Horizontal"
+                            FlowDirection="RightToLeft"
+                            HorizontalAlignment="Center">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-12 rounded-full bg-sky-500">
+                                <docs:DocsChip Text="ML" />
+                            </Border>
+                            <StackPanel docs:DocsCode.Show="True" VerticalAlignment="Center" tw:Tw.Class="ltr:ml-3 rtl:mr-3">
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Mara Lindt"
+                                    tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                                <TextBlock
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Attributes="Text"
+                                    Text="Captain"
+                                    tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                            </StackPanel>
+                        </StackPanel>
+                    </docs:DirectionCompare.RightToLeft>
+                </docs:DirectionCompare>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Open and closed"
+            Summary="open: applies to an Expander or ComboBox that is open.">
+            <docs:DocsExample>
+                <Expander
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Header"
+                    HorizontalAlignment="Center"
+                    Header="Which boats can I rent?"
+                    tw:Tw.Class="w-72 opacity-60 open:opacity-100">
+                    <TextBlock
+                        Text="All boats up to eight meters, with or without a skipper."
+                        tw:Tw.Class="text-sm text-wrap text-gray-500 dark:text-gray-400" />
+                </Expander>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Styling direct children"
+            Summary="*: on a panel gives a class to every child, and **: to everything inside.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
+                    <TextBlock Text="Topics" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    <WrapPanel
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="ItemSpacing,LineSpacing"
+                        ItemSpacing="8"
+                        LineSpacing="8"
+                        tw:Tw.Class="max-w-72 *:rounded-full *:border *:border-sky-100 *:bg-sky-50 *:px-3 *:py-0.5 **:text-sky-700 dark:**:text-sky-300 dark:*:border-sky-500/15 dark:*:bg-sky-500/10">
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Sails" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Engines" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Ropes" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Maps" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Weather" />
+                        </Border>
+                        <Border docs:DocsCode.Show="True">
+                            <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Safety" />
+                        </Border>
+                    </WrapPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Styling what is inside"
+            Summary="[&amp;_Border]: reaches every Border inside, and [&amp;_.new]: everything with the style class new.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="w-60 gap-3 [&amp;_Border]:rounded-lg [&amp;_Border]:bg-sky-100 [&amp;_Border]:p-3 [&amp;_.new]:border-2 [&amp;_.new]:border-sky-500 dark:[&amp;_Border]:bg-sky-950">
+                    <Border docs:DocsCode.Show="True">
+                        <TextBlock Text="Harbor map" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                    <Border Classes="new" docs:DocsCode.Show="True" docs:DocsCode.Attributes="Classes">
+                        <TextBlock Text="Tide table (new)" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                    </Border>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using arbitrary variants"
+            Summary="Brackets take a selector of your own. This class applies while the element has the style class is-dragging.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="is-dragging">
+                        <Border
+                            Classes="is-dragging"
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Classes"
+                            tw:Tw.Class="rounded-lg bg-indigo-500 px-5 py-3 [&amp;.is-dragging]:rotate-6 [&amp;.is-dragging]:bg-pink-500">
+                            <TextBlock Text="Card" tw:Tw.Class="text-sm font-semibold text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="no class">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="rounded-lg bg-indigo-500 px-5 py-3 [&amp;.is-dragging]:rotate-6 [&amp;.is-dragging]:bg-pink-500">
+                            <TextBlock Text="Card" tw:Tw.Class="text-sm font-semibold text-white" />
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Stacking variants"
+            Summary="Several states in front of one class must all apply. Switch the button on and hover over it for the darkest color.">
+            <docs:DocsExample>
+                <ToggleButton
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    HorizontalAlignment="Center"
+                    Content="Notifications"
+                    tw:Tw.Class="bg-gray-200 text-gray-900 checked:bg-emerald-600 checked:text-white checked:hover:bg-emerald-800 rounded-md px-4 py-2 text-sm font-semibold" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Any utility"
+            Summary="Every class can have a state in front, together with a transition.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-6 shadow-md transition duration-300 hover:scale-105 hover:shadow-xl hover:ring-2 hover:ring-sky-500">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Harbor tour" tw:Tw.Class="font-semibold text-gray-900 dark:text-white" />
+                        <TextBlock Text="Every day at ten and at two." tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the important modifier"
+            Summary="A ! at the end lets a class win over all others. The second button keeps its color.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-sky-600">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Hover here"
+                            tw:Tw.Class="bg-sky-600 hover:bg-pink-600 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-600!">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Hover here"
+                            tw:Tw.Class="bg-sky-600! hover:bg-pink-600 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Limits"
+            Summary="Where a variant cannot change what you see.">
+            <StackPanel>
+                <StackPanel Spacing="12">
+                    <docs:DocsNote
+                        Title="A value set in XAML wins"
+                        Body="A variant does not override a value or binding set on the element itself. With Width=&quot;100&quot;, hover:w-40 has no effect; use w-25 hover:w-40 instead." />
+                    <docs:DocsNote
+                        Title="Theme template parts"
+                        Body="Themes draw some states on parts inside the control. Variants reach PART_ContentPresenter and PART_BorderElement, which covers buttons, list items and text boxes, but not parts with other names, such as the box of a CheckBox." />
+                    <docs:DocsNote
+                        Title="Styles added later"
+                        Body="A style added while the app is running can hide a variant's value until the element's state changes or it is attached again." />
+                </StackPanel>
+            </StackPanel>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

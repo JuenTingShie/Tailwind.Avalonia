@@ -333,6 +333,13 @@
                 Property="FontWeight"
                 Value="SemiBold" />
         </Style>
+        <!-- A page below another one, such as blur below filter. -->
+        <Style
+            Selector="ListBox.shell-nav ListBoxItem.nav-nested">
+            <Setter
+                Property="Padding"
+                Value="28,8,12,8" />
+        </Style>
         <!-- Section headings sit in the same list but cannot be selected. -->
         <Style
             Selector="ListBox.shell-nav ListBoxItem.nav-header">
@@ -440,7 +447,7 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock
-                                        Text="{ReflectionBinding Header}"
+                                        Text="{ReflectionBinding Name}"
                                         TextWrapping="Wrap" />
                                 </DataTemplate>
                             </ListBox.ItemTemplate>

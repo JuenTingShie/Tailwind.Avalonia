@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Layout.AspectRatio">
     <docs:DocsPage
         Section="Layout"
-        Title="Aspect ratio"
+        Title="aspect-ratio"
         Intro="Utilities for the ratio between the width and the height of an element. Avalonia has no such property, so one side is set to follow the other."
         Supported="The height follows the width. With a height of its own, the width follows the height instead.&#10;When both are set, the ratio has no effect.&#10;Unlike in CSS, content that is too high does not make the element higher.">
         <docs:DocsPage.Utilities>

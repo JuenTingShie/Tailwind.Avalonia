@@ -1,0 +1,348 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.MaskImage">
+    <docs:DocsPage
+        Section="Effects"
+        Title="mask-image"
+        Intro="Utilities that hide part of an element with a gradient or an image. They map to Avalonia's Visual.OpacityMask."
+        Supported="A mask works on every control. It also hides what is inside, and the shadow of the control.&#10;mask-t-*, mask-r-*, mask-b-* and mask-l-* fade one edge. mask-linear-*, mask-radial-* and mask-conic-* cover the whole element.&#10;from-* and to-* say where the fading starts and ends.&#10;mask-[url(avares://Assembly/Assets/file.png)] uses the transparency of an image.&#10;transition-* does not animate a mask."
+        CollapsedRowCount="4">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="mask-t-from-&lt;0-100&gt;% / mask-t-to-&lt;0-100&gt;%" AxamlStyle="fade towards the top" />
+            <docs:UtilityReferenceRow ClassName="mask-r-from-&lt;0-100&gt;%" AxamlStyle="fade towards the right" />
+            <docs:UtilityReferenceRow ClassName="mask-b-from-&lt;0-100&gt;%" AxamlStyle="fade towards the bottom" />
+            <docs:UtilityReferenceRow ClassName="mask-l-from-&lt;0-100&gt;%" AxamlStyle="fade towards the left" />
+            <docs:UtilityReferenceRow ClassName="mask-x-from-&lt;0-100&gt;%" AxamlStyle="fade towards the left and right" />
+            <docs:UtilityReferenceRow ClassName="mask-y-from-&lt;0-100&gt;%" AxamlStyle="fade towards the top and bottom" />
+            <docs:UtilityReferenceRow ClassName="mask-b-from-&lt;number&gt;" AxamlStyle="GradientStop.Offset, number × 4px" />
+            <docs:UtilityReferenceRow ClassName="mask-b-from-[&lt;px&gt;]" AxamlStyle="GradientStop.Offset, in pixels" />
+            <docs:UtilityReferenceRow ClassName="mask-b-from-&lt;color&gt;" AxamlStyle="GradientStop.Color; only its opacity matters" />
+            <docs:UtilityReferenceRow ClassName="mask-linear-&lt;deg&gt;" AxamlStyle="LinearGradientBrush at an angle" />
+            <docs:UtilityReferenceRow ClassName="-mask-linear-&lt;deg&gt;" AxamlStyle="LinearGradientBrush at a negative angle" />
+            <docs:UtilityReferenceRow ClassName="mask-linear-from-&lt;0-100&gt;%" AxamlStyle="first GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-linear-to-&lt;0-100&gt;%" AxamlStyle="last GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-from-&lt;0-100&gt;%" AxamlStyle="RadialGradientBrush, first GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-to-&lt;0-100&gt;%" AxamlStyle="RadialGradientBrush, last GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-circle / mask-ellipse" AxamlStyle="shape of the radial mask" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-closest-side / -closest-corner / -farthest-side / -farthest-corner" AxamlStyle="RadiusX and RadiusY" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-[50%_90%]" AxamlStyle="RadiusX and RadiusY; one length for a circle" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-at-top-left" AxamlStyle="RadialGradientBrush.Center; all nine positions" />
+            <docs:UtilityReferenceRow ClassName="mask-radial-at-[30%_30%]" AxamlStyle="RadialGradientBrush.Center" />
+            <docs:UtilityReferenceRow ClassName="mask-conic-&lt;deg&gt;" AxamlStyle="ConicGradientBrush.Angle" />
+            <docs:UtilityReferenceRow ClassName="mask-conic-from-&lt;0-100&gt;%" AxamlStyle="ConicGradientBrush, first GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-conic-to-&lt;0-100&gt;%" AxamlStyle="ConicGradientBrush, last GradientStop.Offset" />
+            <docs:UtilityReferenceRow ClassName="mask-[url(avares://...)]" AxamlStyle="ImageBrush.Source (avares:// resources only)" />
+            <docs:UtilityReferenceRow ClassName="mask-none" AxamlStyle="no mask" />
+            <docs:UtilityReferenceRow ClassName="mask-linear-[70deg,transparent_10%,black,transparent_80%]" AxamlStyle="LinearGradientBrush with its own colors; also radial and conic" />
+            <docs:UtilityReferenceRow ClassName="mask-[linear-gradient(black,transparent)]" AxamlStyle="one or more gradients or images" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mask-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Masking edges"
+            Summary="mask-t-, mask-r-, mask-b- and mask-l- fade out one edge. from-&lt;number&gt;% says where the fade starts and to-&lt;number&gt;% where it ends.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-t-from-50%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-t-from-50% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-r-from-30%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-r-from-30% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-l-from-50% mask-l-to-90%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-l-from-50% mask-l-to-90% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-b-from-20% mask-b-to-80%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-b-from-20% mask-b-to-80% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Masking the x- and y-axis"
+            Summary="mask-x- and mask-y- fade out two opposite edges.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-x-from-70% mask-x-to-90%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-x-from-70% mask-x-to-90% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-y-from-70% mask-y-to-90%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-y-from-70% mask-y-to-90% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding an angled mask"
+            Summary="mask-linear-&lt;number&gt; fades at an angle. 0 points up, and larger angles turn clockwise.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-linear-50">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-linear-50 mask-linear-from-60% mask-linear-to-80% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="-mask-linear-50">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="-mask-linear-50 mask-linear-from-60% mask-linear-to-80% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding a radial mask"
+            Summary="mask-radial-from-&lt;number&gt;% and mask-radial-to-&lt;number&gt;% fade from the middle to the edges.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-radial-from-40% mask-radial-to-70%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-from-40% mask-radial-to-70% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-circle">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-circle mask-radial-closest-side mask-radial-from-90% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the radial position"
+            Summary="mask-radial-at-&lt;position&gt; moves the middle of the mask.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="3" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-radial-at-top-left">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-top-left mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-at-top">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-top mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-at-top-right">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-top-right mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-at-left">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-left mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-at-center">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-center mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-at-right">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-right mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-at-bottom-left">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-bottom-left mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-at-bottom">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-bottom mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-at-bottom-right">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-at-bottom-right mask-radial-from-60% mask-radial-[100%_100%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the radial size"
+            Summary="These classes say how far the mask reaches.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-radial-closest-side">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-closest-side mask-radial-from-100% mask-radial-at-[30%_30%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-closest-corner">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-closest-corner mask-radial-from-100% mask-radial-at-[30%_30%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-farthest-side">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-farthest-side mask-radial-from-100% mask-radial-at-[30%_30%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-radial-farthest-corner">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-radial-farthest-corner mask-radial-from-100% mask-radial-at-[30%_30%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding a conic mask"
+            Summary="A conic mask runs around the middle, which makes a chart like this one.">
+            <docs:DocsExample>
+                <Border
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800 p-4">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <Panel docs:DocsCode.Show="True">
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="size-14 rounded-full border-4 border-gray-300 dark:border-gray-600" />
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-conic-from-75% mask-conic-to-75% size-14 rounded-full border-4 border-amber-500" />
+                        </Panel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Water tank: 75%" tw:Tw.Class="text-sm font-medium text-gray-900 dark:text-white" />
+                            <TextBlock Text="150 of 200 liters left" tw:Tw.Class="text-sm text-gray-500 dark:text-gray-400" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Combining masks"
+            Summary="Every mask hides a bit more.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-r-from-80% mask-b-from-80%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-r-from-80% mask-b-from-80% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-b-from-50% mask-radial-from-80%">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-b-from-50% mask-radial-[50%_90%] mask-radial-from-80% bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using an image"
+            Summary="The see-through parts of the picture hide the element.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="1" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-[url(…)]">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-no-repeat mask-center bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take the gradients of CSS.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-linear-[70deg,transparent_10%,black,transparent_80%]">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-linear-[70deg,transparent_10%,black,transparent_80%] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="two gradients in mask-[…]">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[radial-gradient(circle_30px,black_90%,transparent),linear-gradient(90deg,transparent_60%,black)] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

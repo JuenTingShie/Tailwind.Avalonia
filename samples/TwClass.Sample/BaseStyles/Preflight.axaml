@@ -1,0 +1,13 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.BaseStyles.Preflight">
+    <docs:DocsPage
+        Section="Base styles"
+        Title="Preflight"
+        Intro="Preflight is a stylesheet of Tailwind that takes away the differences between browsers. An Avalonia app looks the same everywhere without one, so TwClass has none and adds no styles of its own."
+        Supported="Controls keep the look of the Avalonia theme of your app, such as the padding and background of a Button.&#10;A class wins over the theme: p-0, border-0 or bg-transparent take away what you do not want.&#10;Text has no margin in Avalonia, so there is nothing to reset for it. An Image keeps its proportions, and object-fill and the like change that."
+        SupportedTitle="What this means for your app" />
+</UserControl>

@@ -1,0 +1,95 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.MaxHeight">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="max-height"
+        Intro="Utilities for the largest height that an element can have. They map to Avalonia's MaxHeight."
+        Supported="A number is a step of 4px: max-h-24 is 96px.&#10;max-h-1/2 and max-h-[50%] are a part of the height of the parent, max-h-screen of the window.&#10;max-h-lh is the height of one line of text.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="max-h-&lt;number&gt;" AxamlStyle="MaxHeight=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-h-[&lt;value&gt;]" AxamlStyle="MaxHeight=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-h-&lt;fraction&gt;" AxamlStyle="MaxHeight: part of the height of the parent" />
+            <docs:UtilityReferenceRow ClassName="max-h-screen" AxamlStyle="MaxHeight: height of the window" />
+            <docs:UtilityReferenceRow ClassName="max-h-lh" AxamlStyle="MaxHeight: one line of text" />
+            <docs:UtilityReferenceRow ClassName="max-h-full" AxamlStyle="MaxHeight: unlimited (already held to the parent)" />
+            <docs:UtilityReferenceRow ClassName="max-h-none" AxamlStyle="MaxHeight: unlimited" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="max-h-fit" />
+            <docs:DocsGap Title="Custom properties" Text="max-h-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="max-h-&lt;number&gt; keeps an element from getting higher. Every bar would fill the striped space without it.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16" Height="384">
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-80 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-80"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-64 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-64"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-48 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-48"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-40 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-40"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-32 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-32"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-h-24 w-8 rounded-lg bg-blue-500"
+                            Text="max-h-24"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

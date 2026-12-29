@@ -6,23 +6,25 @@ namespace TwClass.Sample.Tests;
 public class SampleClassSearchTests
 {
     [Theory]
-    [InlineData("p-4", "Padding")]
-    [InlineData("p-", "Padding")]
-    [InlineData("P-4", "Padding")]
-    [InlineData("px-[12px]", "Padding")]
-    [InlineData("-mt-4", "Margin")]
-    [InlineData("w-1/2", "Width")]
-    [InlineData("text-2xl", "Font size")]
-    [InlineData("text-red-500", "Colors")]
-    [InlineData("border-t-2", "Width")]
-    [InlineData("items-center", "Items alignment")]
-    [InlineData("overflow-x-hidden", "Overflow")]
-    [InlineData("cursor-nesw-resize", "Cursor")]
-    [InlineData("bg-linear-45", "Gradients")]
-    [InlineData("bg-linear-to-br", "Gradients")]
-    [InlineData("text-sm/6", "Font size")]
+    [InlineData("p-4", "padding")]
+    [InlineData("p-", "padding")]
+    [InlineData("P-4", "padding")]
+    [InlineData("px-[12px]", "padding")]
+    [InlineData("-mt-4", "margin")]
+    [InlineData("w-1/2", "width")]
+    [InlineData("text-2xl", "font-size")]
+    [InlineData("text-red-500", "color")]
+    [InlineData("border-t-2", "border-width")]
+    [InlineData("items-center", "align-items")]
+    [InlineData("overflow-x-hidden", "overflow")]
+    [InlineData("cursor-nesw-resize", "cursor")]
+    [InlineData("bg-linear-45", "background-image")]
+    [InlineData("bg-linear-to-br", "background-image")]
+    [InlineData("text-sm/6", "font-size")]
     [InlineData("dark:bg-black", "Dark mode")]
-    [InlineData("hover:bg-sky-700", "Pseudo-class variants")]
+    [InlineData("hover:bg-sky-700", "Hover, focus, and other states")]
+    [InlineData("blur-sm", "filter: blur()")]
+    [InlineData("backdrop-blur-sm", "backdrop-filter: blur()")]
     public void A_Class_Finds_Its_Page_First(string query, string title)
     {
         var pages = SampleClassIndex.Find(query);
@@ -37,11 +39,13 @@ public class SampleClassSearchTests
     public void Other_Text_Finds_Nothing(string query) => Assert.Empty(SampleClassIndex.Find(query));
 
     [Theory]
-    [InlineData("Foreground", "Colors")]
-    [InlineData("text color", "Colors")]
-    [InlineData("font bold", "Font weight")]
-    [InlineData("button", "Pseudo-class variants")]
+    [InlineData("Foreground", "color")]
+    [InlineData("text color", "color")]
+    [InlineData("font bold", "font-weight")]
+    [InlineData("button", "Hover, focus, and other states")]
     [InlineData("rounded corners", "Card")]
+    [InlineData("float-left", "float")]
+    [InlineData("select-none", "user-select")]
     public void Words_Find_Pages_About_Them(string query, string title)
     {
         var pages = SampleClassIndex.FindWords(query);

@@ -1,0 +1,60 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Borders.OutlineWidth">
+    <docs:DocsPage
+        Section="Borders"
+        Title="outline-width"
+        Intro="Utilities for a line around an element that takes no space. Avalonia has no outline property, so the line is drawn in the AdornerLayer of the window."
+        Supported="It takes no space, follows the rounded corners, and is drawn above the neighbors. A parent that clips cuts it off.&#10;It also replaces the frame that the theme shows around a control with keyboard focus.&#10;transition-* does not animate it.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="outline" AxamlStyle="1px" />
+            <docs:UtilityReferenceRow ClassName="outline-&lt;number&gt;" AxamlStyle="number px" />
+            <docs:UtilityReferenceRow ClassName="outline-[&lt;px&gt;]" AxamlStyle="arbitrary width" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="outline-(length:--my-width)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Use outline or outline-&lt;number&gt; utilities like outline-2 and outline-4 to set the width. Without a color the outline uses the text color.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="outline">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="outline outline-offset-2 outline-blue-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="outline-2">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="outline-2 outline-offset-2 outline-blue-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="outline-4">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="outline-4 outline-offset-2 outline-blue-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on focus"
+            Summary="Press Tab to move to the button. focus-visible: replaces the focus frame of the theme.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    Content="Save changes"
+                    tw:Tw.Class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

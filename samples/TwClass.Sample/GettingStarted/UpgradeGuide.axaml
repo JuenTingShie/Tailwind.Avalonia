@@ -1,0 +1,68 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.GettingStarted.UpgradeGuide">
+    <docs:DocsPage
+        Section="Getting started"
+        Title="Upgrade guide"
+        Intro="The library was called Tailwind.Avalonia up to preview.5 and Tw.Class in preview.6. These steps bring an app to TwClass. The classes and tw:Tw.Class stay the same."
+        Supported="The changelog in the repository lists everything else that changed in each version.&#10;The package Tailwind.Avalonia on nuget.org is a different project.">
+        <docs:DocsSection
+            Heading="Changing the package"
+            Summary="Remove the old package and add the new one. Change the name in the source mapping of a nuget.config as well.">
+            <StackPanel Spacing="12">
+                <docs:DocsExample CodeLabel="Shell">
+                    <docs:DocsExample.Snippets>
+                        <x:String xml:space="preserve"><![CDATA[dotnet remove package Tailwind.Avalonia
+dotnet add package TwClass --prerelease]]></x:String>
+                    </docs:DocsExample.Snippets>
+                </docs:DocsExample>
+                <docs:DocsNote
+                    Title="From preview.6"
+                    Body="The package to remove is Tw.Class." />
+            </StackPanel>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the namespace"
+            Summary="From preview.5 or earlier, replace the namespace in every AXAML file and in C#. It has no dot. In preview.6 it already had this name.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<!-- before -->
+xmlns:tw="using:Tailwind.Avalonia"
+
+<!-- after -->
+xmlns:tw="using:TwClass"]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the log area"
+            Summary="Only for an app that filters its log by area.">
+            <docs:DocsNote
+                Title="New name"
+                Body="The area is now TwClass. Nothing warns you when this is missed." />
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing trimming settings"
+            Summary="Only for a project that names the library in a setting such as TrimmerRootAssembly.">
+            <docs:DocsExample CodeLabel="Project file">
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<TrimmerRootAssembly Include="TwClass" />]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the editor extension"
+            Summary="Extensions from preview.5 or earlier have another identifier.">
+            <docs:DocsNote
+                Title="Remove the old one first"
+                Body="Uninstall the old extension before you install the one called TwClass IntelliSense. From preview.6 a new build replaces the old one." />
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -1,0 +1,47 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Filters.FilterInvert">
+    <docs:DocsPage
+        Section="Filters"
+        Title="filter: invert()"
+        Intro="Utilities for turning a picture into its negative."
+        Supported="The class is for an Image whose Source is a bitmap. The Source of the Image stays the same: a changed copy is drawn in its place.&#10;It works together with the other filters, and transition-* does not animate it.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="invert / invert-&lt;0-100&gt;" AxamlStyle="how much of the picture is turned into its negative" />
+            <docs:UtilityReferenceRow ClassName="invert-[.25]" AxamlStyle="custom value" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="invert-(&lt;custom-property&gt;) · other controls · vector pictures" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="invert shows the negative of a picture.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="40" LineSpacing="40">
+                    <docs:DocsCaptioned Caption="invert-0">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="invert-0 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="invert-25">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="invert-25 size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="invert">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="invert size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -43,7 +43,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '')
             fill ? (
                 <div class="h-dvh pt-(--header)"><slot /></div>
             ) : (
-                <div class="pt-(--header) wide:grid wide:min-h-dvh wide:grid-cols-[18rem_2.5rem_minmax(0,67rem)_2.5rem]">
+                <div class="pt-(--header) wide:grid wide:min-h-dvh wide:grid-cols-[18rem_2.5rem_minmax(0,1fr)_2.5rem]">
                     <div class="hatched max-wide:hidden wide:col-start-2"></div>
                     <div class="flex min-w-0 flex-col">
                         <div class="grow"><slot /></div>

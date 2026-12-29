@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.Content">
+    <docs:DocsPage
+        Section="Typography"
+        Title="content"
+        Intro="Tailwind has these classes for the text of the before and after pseudo-elements. TwClass does not support them, because controls in Avalonia have no such parts."
+        Supported="Add a TextBlock before or after the element."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="content-none · content-['Hello'] · before:content-['Hello']" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

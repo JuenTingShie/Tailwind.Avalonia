@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Tables.CaptionSide">
+    <docs:DocsPage
+        Section="Tables"
+        Title="caption-side"
+        Intro="Tailwind has these classes for whether the caption of a table is above or below it. TwClass does not support them, because Avalonia has no tables like those of HTML."
+        Supported="Put a TextBlock above or below the Grid."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="caption-top · caption-bottom" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

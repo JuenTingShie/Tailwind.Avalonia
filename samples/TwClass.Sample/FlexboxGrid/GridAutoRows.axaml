@@ -1,0 +1,37 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.GridAutoRows">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="grid-auto-rows"
+        Intro="Utilities for the height of the rows that a Grid adds on its own."
+        Supported="Added rows are as high as their content. A single one fills the Grid; auto-rows-* sets the size.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="auto-rows-auto / auto-rows-min / auto-rows-max" AxamlStyle="added rows: Auto" />
+            <docs:UtilityReferenceRow ClassName="auto-rows-fr" AxamlStyle="added rows: *" />
+            <docs:UtilityReferenceRow ClassName="auto-rows-[&lt;value&gt;]" AxamlStyle="added rows: CSS track list, repeated" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="auto-rows-&lt;value&gt; sets the height of the rows that a Grid adds. Several sizes in brackets take turns.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="auto-rows-[56px_96px] grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-blue-500" Text="08" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

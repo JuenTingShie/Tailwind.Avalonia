@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Transforms.Scale">
     <docs:DocsPage
         Section="Transforms"
-        Title="Scale"
+        Title="scale"
         Intro="Utilities for scaling an element. They map to Avalonia&#x27;s RenderTransform."
         Supported="A number is a percentage: scale-150 is one and a half times the size. A minus in front mirrors the element.&#10;origin-* chooses the point that stays in place, which is the center by default.&#10;The space that the element takes up does not change.">
         <docs:DocsPage.Utilities>
@@ -326,6 +326,45 @@
                         </Border>
                     </Panel>
                 </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Scaling on the z-axis"
+            Summary="scale-z-&lt;number&gt; makes a turned child deeper or flatter.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="scale-z-0">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-0 rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="scale-z-100">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-100 rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="scale-z-200">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="scale-z-200 rotate-y-45 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

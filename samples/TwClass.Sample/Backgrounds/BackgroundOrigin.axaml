@@ -1,0 +1,40 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Backgrounds.BackgroundOrigin">
+    <docs:DocsPage
+        Section="Backgrounds"
+        Title="background-origin"
+        Intro="Utilities for the box in which the picture behind an element is placed."
+        Supported="The classes work for images and for gradients.&#10;Without a class the picture starts at the inner edge of the border.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="bg-origin-border / bg-origin-padding / bg-origin-content" AxamlStyle="box that the image is placed in" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="The picture starts at the outer edge of the border, at its inner edge or at the content.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-origin-border">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-origin-border bg-[url(avares://TwClass.Sample/Assets/clouds.png)] bg-no-repeat size-28 border-8 border-indigo-500/40 p-4" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-origin-padding">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-origin-padding bg-[url(avares://TwClass.Sample/Assets/clouds.png)] bg-no-repeat size-28 border-8 border-indigo-500/40 p-4" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-origin-content">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="bg-origin-content bg-[url(avares://TwClass.Sample/Assets/clouds.png)] bg-no-repeat size-28 border-8 border-indigo-500/40 p-4" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

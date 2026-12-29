@@ -1,0 +1,53 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.GettingStarted.Compatibility">
+    <docs:DocsPage
+        Section="Getting started"
+        Title="Compatibility"
+        Intro="What TwClass needs, and where it runs.">
+        <docs:DocsSection
+            Heading="Versions"
+            Summary="The first number of the version is that of Avalonia.">
+            <docs:DocsNote
+                Title="TwClass 12.0.x"
+                Body="It needs Avalonia 12.2.2 or later and .NET 10, and has the classes of Tailwind CSS v4.3." />
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Platforms"
+            Summary="The classes set properties of Avalonia itself.">
+            <docs:DocsNote
+                Title="Desktop, browser and mobile"
+                Body="The same classes work on all of them, because TwClass has no code for a single platform." />
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Trimming and NativeAOT"
+            Summary="Both work without extra settings.">
+            <docs:DocsExample CodeLabel="Shell">
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[dotnet publish -c Release -r win-x64 -p:PublishAot=true]]></x:String>
+                </docs:DocsExample.Snippets>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Themes"
+            Summary="The classes work together with the Avalonia theme of your app.">
+            <docs:DocsNote
+                Title="What a theme keeps"
+                Body="A class wins over the style of the theme. The theme keeps its own look for a control that is disabled, checked, selected or invalid, unless there is a class for that state, such as disabled:bg-slate-300." />
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Differences from the browser"
+            Summary="Avalonia lays out and draws in its own way, so some classes of Tailwind have no counterpart.">
+            <docs:DocsNote
+                Title="Where to look"
+                Body="Every page lists under Not available which classes do not work. Pages for features that are missing as a whole say why." />
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>
