@@ -2,6 +2,8 @@
 
 by JuenTingShie
 
+[![NuGet version](https://img.shields.io/nuget/vpre/TwClass)](https://www.nuget.org/packages/TwClass)
+
 An unofficial library of Tailwind CSS utility classes for Avalonia®, applied via `tw:Tw.Class="..."` on any `AvaloniaObject`.
 
 [Live sample](https://tw-class.sating.cc/) · [Changelog](https://github.com/JuenTingShie/TwClass/blob/main/CHANGELOG.md)
@@ -16,25 +18,13 @@ The major version follows Avalonia.
 
 ## Installation
 
+TwClass is on [nuget.org](https://www.nuget.org/packages/TwClass):
+
 ```shell
 dotnet add package TwClass --version 12.0.0-preview.7
 ```
 
-The package has the same name as the namespace, `TwClass` without a dot.
-
-The same package is attached to its [GitHub release](https://github.com/JuenTingShie/TwClass/releases). To install it from there, for example when nuget.org does not have that version:
-
-1. Download the `.nupkg` file into a folder of your solution, such as `packages`.
-2. Add that folder as a package source in a `nuget.config` next to your solution, and run the command above:
-
-   ```xml
-   <?xml version="1.0" encoding="utf-8"?>
-   <configuration>
-     <packageSources>
-       <add key="local" value="./packages" />
-     </packageSources>
-   </configuration>
-   ```
+The package has the same name as the namespace, `TwClass` without a dot. If you cannot use nuget.org, download the `.nupkg` file from the [GitHub release](https://github.com/JuenTingShie/TwClass/releases) and install it from a [local folder](https://learn.microsoft.com/nuget/hosting-packages/local-feeds).
 
 Up to 12.0.0-preview.5 the library was called Tailwind.Avalonia. The [changelog](https://github.com/JuenTingShie/TwClass/blob/main/CHANGELOG.md) lists what to change when you upgrade. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
 
