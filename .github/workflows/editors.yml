@@ -9,6 +9,7 @@ on:
       - 'editors/**'
       - 'global.json'
       - 'src/TwClass/Colors/**'
+      - 'src/TwClass/Core/class-order.txt'
       - 'src/TwClass/Spacing/**'
       - 'src/TwClass/Theme/**'
       - 'src/TwClass.Analyzers/**'

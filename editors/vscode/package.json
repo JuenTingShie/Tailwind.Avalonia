@@ -29,6 +29,28 @@
     "onLanguage:AXAML"
   ],
   "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "twclass.sortClasses",
+        "title": "Sort Tailwind Classes",
+        "category": "TwClass",
+        "enablement": "resourceExtname == .axaml"
+      }
+    ],
+    "configuration": {
+      "title": "TwClass IntelliSense",
+      "properties": {
+        "twclass.sort.maxLength": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 0,
+          "scope": "language-overridable",
+          "markdownDescription": "Sorting puts the classes of each variant (`hover:`, `dark:`) on a line of their own when all classes together have more characters than this. `0` always keeps them on one line."
+        }
+      }
+    }
+  },
   "files": [
     "out",
     "LICENSE"
