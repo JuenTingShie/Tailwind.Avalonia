@@ -32,13 +32,13 @@ internal sealed class TwCompletionSourceProvider : IAsyncCompletionSourceProvide
 
     public IAsyncCompletionSource? GetOrCreate(ITextView textView) =>
         AxamlFile.IsOpenIn(textView, _documents)
-            ? textView.Properties.GetOrCreateSingletonProperty(() => new TwCompletionSource(_swatches))
+            ? textView.Properties.GetOrCreateSingletonProperty(() => new TwCompletionSource(_swatches, AxamlFile.GetPath(textView.TextDataModel.DocumentBuffer, _documents)!))
             : null;
 
     private void HandleCompletionTriggered(object sender, CompletionTriggeredEventArgs args)
     {
         if (AxamlFile.IsOpenIn(args.TextView, _documents) &&
-            TwCompletionSource.FindContext(args.TextView.Caret.Position.BufferPosition) is not null &&
+            TwCompletionSource.TakesPartAt(args.TextView.Caret.Position.BufferPosition) &&
             _adapters.GetViewAdapter(args.TextView) is { } adapter)
         {
             TwKeyFilter.Attach(adapter, args.CompletionSession);

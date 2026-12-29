@@ -20,6 +20,20 @@
   <ItemGroup>
     <EmbeddedResource Include="..\class-list\classes.json" LogicalName="classes.json" />
   </ItemGroup>
+  <!-- The library reads a theme with the same code. Color.cs stands in for Avalonia. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\TwClass\Theme\ThemeVariables.cs" Link="Shared\ThemeVariables.cs" />
+    <Compile Include="..\..\src\TwClass\Colors\TailwindColorPalette.cs" Link="Shared\TailwindColorPalette.cs" />
+    <Compile Include="..\..\src\TwClass\Colors\TailwindCssColorParser.cs" Link="Shared\TailwindCssColorParser.cs" />
+    <Compile Include="..\..\src\TwClass\Spacing\SpacingScale.cs" Link="Shared\SpacingScale.cs" />
+    <Compile Include="..\..\src\TwClass.Analyzers\Color.cs" Link="Shared\Color.cs" />
+    <Compile Include="..\..\src\TwClass.Analyzers\Polyfills.cs" Link="Shared\Polyfills.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Linq" />
+  </ItemGroup>
   <!-- The package needs the license with a .txt extension. -->
   <Target Name="AddLicense" BeforeTargets="BeforeBuild">
     <Copy SourceFiles="..\..\LICENSE" DestinationFiles="$(IntermediateOutputPath)LICENSE.txt" />

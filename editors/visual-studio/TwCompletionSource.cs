@@ -12,48 +12,56 @@ using Microsoft.VisualStudio.Text.Adornments;
 namespace TwClass.VisualStudio;
 
 /// <summary>
-/// Offers the classes of TwClass inside tw:Tw.Class, and nothing anywhere else.
+/// Offers the classes of TwClass inside tw:Tw.Class, the theme variables inside tw:Tw.Theme, and nothing anywhere else.
 /// </summary>
 internal sealed class TwCompletionSource : IAsyncCompletionSource
 {
     private static readonly ImageElement ClassIcon = new(KnownMonikers.ConstantPublic.ToImageId(), "Class");
     private static readonly ImageElement VariantIcon = new(KnownMonikers.Namespace.ToImageId(), "Variant");
 
+    private static readonly ImageElement VariableIcon = new(KnownMonikers.Property.ToImageId(), "Theme variable");
+
     private readonly ColorSwatches _swatches;
+    private readonly string _path;
 
     /// <summary>
-    /// The last list and the variants it is for, so typing the next class does not build thousands of items again.
+    /// The last list with the class list and variants it is for, so typing the next class does not build thousands of items
+    /// again.
     /// </summary>
-    private (string Variants, ImmutableArray<CompletionItem> Items)? _last;
+    private (ClassList List, string Variants, ImmutableArray<CompletionItem> Items)? _last;
 
-    public TwCompletionSource(ColorSwatches swatches) => _swatches = swatches;
-
-    /// <summary>
-    /// The class at the caret, or null when the caret is somewhere else.
-    /// </summary>
-    public static ClassContext? FindContext(SnapshotPoint caret)
+    public TwCompletionSource(ColorSwatches swatches, string path)
     {
-        var line = caret.GetContainingLine();
-
-        return ClassContext.Find(
-            caret.Snapshot.GetText(0, caret.Position), caret.Snapshot.GetText(caret.Position, line.End.Position - caret.Position));
+        _swatches = swatches;
+        _path = path;
     }
 
     /// <summary>
-    /// Whether an item is a variant, which needs a class after it.
+    /// Whether a class or a part of a theme goes at the caret.
     /// </summary>
-    public static bool IsVariant(CompletionItem item) =>
-        item.Properties.TryGetProperty<Suggestion>(typeof(Suggestion), out var suggestion) && suggestion.IsVariant;
+    public static bool TakesPartAt(SnapshotPoint caret) => FindContext(caret) is not (null, null);
+
+    /// <summary>
+    /// Whether something has to follow an item, as a class after a variant.
+    /// </summary>
+    public static bool IsOpen(CompletionItem item) =>
+        item.Properties.TryGetProperty<Suggestion>(typeof(Suggestion), out var suggestion) && suggestion.IsOpen;
 
     public CompletionStartData InitializeCompletion(CompletionTrigger trigger, SnapshotPoint triggerLocation, CancellationToken token)
     {
-        if (FindContext(triggerLocation) is not { } context)
+        var (partial, after) = FindContext(triggerLocation) switch
+        {
+            ({ } inClass, _) => (inClass.Partial, inClass.After),
+            (_, { } inTheme) => (inTheme.Partial, inTheme.After),
+            _ => (null, 0),
+        };
+
+        if (partial is null)
         {
             return CompletionStartData.DoesNotParticipateInCompletion;
         }
 
-        var span = new SnapshotSpan(
-            triggerLocation.Snapshot, triggerLocation.Position - context.Partial.Length, context.Partial.Length + context.After);
+        var span = new SnapshotSpan(triggerLocation.Snapshot, triggerLocation.Position - partial.Length, partial.Length + after);
 
         return new CompletionStartData(CompletionParticipation.ProvidesItems, span);
     }
@@ -65,21 +73,44 @@ internal sealed class TwCompletionSource : IAsyncCompletionSource
         SnapshotSpan applicableToSpan,
         CancellationToken token)
     {
-        if (FindContext(triggerLocation) is not { } context)
+        var (inClass, inTheme) = FindContext(triggerLocation);
+
+        if (inClass is null && inTheme is null)
         {
             return CompletionContext.Empty;
         }
 
-        var variants = string.Join(":", context.Variants);
+        var (theme, list) = ThemeFiles.Shared.Find(_path, triggerLocation.Snapshot.GetText(), token);
 
-        if (_last is { } last && last.Variants == variants)
+        if (inClass is null)
         {
-            return new CompletionContext(last.Items);
+            return new CompletionContext(await CreateItemsAsync(list.SuggestForTheme(inTheme!, theme), token));
         }
 
-        await _swatches.LoadAsync(token);
+        var variants = string.Join(":", inClass.Variants);
 
-        var suggestions = ClassList.Embedded.Suggest(context.Variants);
+        if (_last is not { } last || last.List != list || last.Variants != variants)
+        {
+            last = (list, variants, await CreateItemsAsync(list.Suggest(inClass.Variants), token));
+            _last = last;
+        }
+
+        return new CompletionContext(last.Items);
+    }
+
+    private static (ClassContext? InClass, ThemeContext? InTheme) FindContext(SnapshotPoint caret)
+    {
+        var line = caret.GetContainingLine();
+        var before = caret.Snapshot.GetText(0, caret.Position);
+        var after = caret.Snapshot.GetText(caret.Position, line.End.Position - caret.Position);
+        var inClass = ClassContext.Find(before, after);
+
+        return (inClass, inClass is null ? ThemeContext.Find(before, after) : null);
+    }
+
+    private async Task<ImmutableArray<CompletionItem>> CreateItemsAsync(IReadOnlyList<Suggestion> suggestions, CancellationToken token)
+    {
+        await _swatches.LoadAsync(suggestions.Select(static item => item.Color).OfType<string>(), token);
         var items = ImmutableArray.CreateBuilder<CompletionItem>(suggestions.Count);
 
         foreach (var suggestion in suggestions)
@@ -99,8 +130,7 @@ internal sealed class TwCompletionSource : IAsyncCompletionSource
             items.Add(item);
         }
 
-        _last = (variants, items.MoveToImmutable());
-        return new CompletionContext(_last.Value.Items);
+        return items.MoveToImmutable();
     }
 
     public Task<object?> GetDescriptionAsync(IAsyncCompletionSession session, CompletionItem item, CancellationToken token)
@@ -123,6 +153,7 @@ internal sealed class TwCompletionSource : IAsyncCompletionSource
             return VariantIcon;
         }
 
-        return suggestion.Color is { } color ? _swatches.Get(color) ?? ClassIcon : ClassIcon;
+        var icon = suggestion.Text.StartsWith("--", StringComparison.Ordinal) ? VariableIcon : ClassIcon;
+        return suggestion.Color is { } color ? _swatches.Get(color) ?? icon : icon;
     }
 }

@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file.
 
 - Theme variables, like `@theme` in Tailwind: `tw:Tw.Theme` on the `Application` sets your own colors, spacing, breakpoints and container sizes (`--color-brand: #0af; --spacing: 5px; --breakpoint-3xl: 120rem;`), and `initial` takes those of the default theme away. `Tw.SetTheme` changes them while the app runs. The other namespaces are not there yet.
 - The build warns about a mistake in `tw:Tw.Theme` with the file and the line (`TWCLASS001`), such as a color that does not exist. The package brings the check along; there is nothing to set up.
+- The extensions for Visual Studio and Visual Studio Code know the theme of the app: `--color-brand: #0af;` in `tw:Tw.Theme` adds `bg-brand` with its color to the list, and `--breakpoint-3xl: 120rem;` adds `3xl:`. In `tw:Tw.Theme` itself they complete the names and values, and underline mistakes. They read AXAML files only, not a theme that is set in C#. In Visual Studio the classes follow after `App.axaml` is saved.
 
 ### Fixed
 

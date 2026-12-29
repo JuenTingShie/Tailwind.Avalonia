@@ -1,6 +1,5 @@
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.ComponentModel.Composition;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -17,7 +16,7 @@ using Microsoft.VisualStudio.Text.Adornments;
 namespace TwClass.VisualStudio;
 
 /// <summary>
-/// A small square icon for each color of the class list.
+/// A small square icon for each color of the class list and of the themes.
 /// </summary>
 [Export]
 [PartCreationPolicy(CreationPolicy.Shared)]
@@ -38,42 +37,41 @@ internal sealed class ColorSwatches
     /// </summary>
     private static readonly Rect KeepColorsPixel = new(ImageSize - 1, 0, 1, 1);
 
-    private readonly Dictionary<string, ImageElement> _icons = [];
+    private readonly ConcurrentDictionary<string, ImageElement> _icons = new();
 
     /// <summary>
     /// Visual Studio drops a custom image when nothing holds its handle any more.
     /// </summary>
     private readonly List<IImageHandle> _handles = [];
 
-    private bool _isLoaded;
-
     /// <summary>
-    /// Creates the icons once. Does nothing after the first call.
+    /// Creates the icons that do not exist yet.
     /// </summary>
-    public async Task LoadAsync(CancellationToken token)
+    public async Task LoadAsync(IEnumerable<string> colors, CancellationToken token)
     {
-        if (_isLoaded)
+        var missing = colors.Distinct().Where(color => !_icons.ContainsKey(color)).ToArray();
+
+        if (missing.Length == 0)
         {
             return;
         }
 
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(token);
 
-        if (_isLoaded || Package.GetGlobalService(typeof(SVsImageService)) is not IVsImageService2 images)
+        if (Package.GetGlobalService(typeof(SVsImageService)) is not IVsImageService2 images)
         {
             return;
         }
 
         var outline = new Pen(new SolidColorBrush(Color.FromArgb(0x80, 0x80, 0x80, 0x80)), 1);
 
-        foreach (var color in ClassList.Embedded.Suggest([]).Select(static item => item.Color).OfType<string>().Distinct())
+        // Another list can have made some of them in the meantime.
+        foreach (var color in missing.Where(color => !_icons.ContainsKey(color)))
         {
             var handle = images.AddCustomImage(WpfPropertyValue.CreateBitmapObject(Draw(ParseColor(color), outline)));
             _handles.Add(handle);
             _icons[color] = new ImageElement(handle.Moniker.ToImageId(), color);
         }
-
-        _isLoaded = true;
     }
 
     public ImageElement? Get(string color) => _icons.TryGetValue(color, out var icon) ? icon : null;
