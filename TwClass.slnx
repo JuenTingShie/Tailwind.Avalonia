@@ -14,11 +14,15 @@
      Name="/src/">
     <Project
        Path="src/TwClass/TwClass.csproj"/>
+    <Project
+       Path="src/TwClass.Analyzers/TwClass.Analyzers.csproj"/>
   </Folder>
   <Folder
      Name="/tests/">
     <Project
        Path="tests/TwClass.Tests/TwClass.Tests.csproj"/>
+    <Project
+       Path="tests/TwClass.Analyzers.Tests/TwClass.Analyzers.Tests.csproj"/>
     <Project
        Path="tests/TwClass.PlatformTests/TwClass.PlatformTests.csproj"/>
     <Project

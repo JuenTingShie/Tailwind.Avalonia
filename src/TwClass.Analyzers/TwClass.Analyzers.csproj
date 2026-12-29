@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Compilers and Visual Studio load analyzers for this framework only. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <!-- RS2008: the changelog says what is new. -->
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- The library reads a theme with the same code. Avalonia is not there during a build: Color.cs stands in for it. -->
+  <ItemGroup>
+    <Compile Include="..\TwClass\Theme\ThemeVariables.cs" Link="Shared\ThemeVariables.cs" />
+    <Compile Include="..\TwClass\Colors\TailwindColorPalette.cs" Link="Shared\TailwindColorPalette.cs" />
+    <Compile Include="..\TwClass\Colors\TailwindCssColorParser.cs" Link="Shared\TailwindCssColorParser.cs" />
+    <Compile Include="..\TwClass\Spacing\SpacingScale.cs" Link="Shared\SpacingScale.cs" />
+  </ItemGroup>
+</Project>

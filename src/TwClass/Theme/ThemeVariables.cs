@@ -7,6 +7,11 @@ using TwClass.Spacing;
 namespace TwClass.Theme;
 
 /// <summary>
+/// Takes a mistake in the text of a theme, and which part of the text it is about.
+/// </summary>
+internal delegate void ThemeProblemHandler(string message, int start, int length);
+
+/// <summary>
 /// The theme variables that decide which classes and variants there are, and what they mean. Lengths are in pixels.
 /// </summary>
 internal sealed class ThemeVariables
@@ -91,11 +96,11 @@ internal sealed class ThemeVariables
 
     /// <summary>
     /// Reads the content of an @theme block on top of Tailwind's default theme. A mistake is reported, and the variable
-    /// keeps the value that it had before.
+    /// keeps the value that it had before. TwClass.Analyzers compiles this file too, to report mistakes during the build.
     /// </summary>
-    public static ThemeVariables Parse(string? css, Action<string> report)
+    public static ThemeVariables Parse(string? css, ThemeProblemHandler report)
     {
-        if (string.IsNullOrWhiteSpace(css))
+        if (css is null || css.Trim().Length == 0)
         {
             return new ThemeVariables(Defaults);
         }
@@ -103,20 +108,27 @@ internal sealed class ThemeVariables
         var values = new Dictionary<string, object>(Defaults, StringComparer.Ordinal);
 
         // References are looked up at the end, so that they see the last value of a variable.
-        var references = new Dictionary<string, string>(StringComparer.Ordinal);
+        var references = new Dictionary<string, (string Target, TextPart Part)>(StringComparer.Ordinal);
 
         foreach (var declaration in SplitDeclarations(css, report))
         {
-            var colon = declaration.IndexOf(':');
-            var name = (colon < 0 ? declaration : declaration[..colon]).Trim();
+            var colon = declaration.Text.IndexOf(':');
 
             if (colon < 0)
             {
-                report($"'{declaration}' has no colon between the name and the value.");
+                Report($"'{declaration.Text}' has no colon between the name and the value.", declaration);
+                continue;
             }
-            else if (IsKnownName(name, report))
+
+            var name = declaration.Slice(0, colon);
+
+            if (FindMistakeInName(name.Text) is { } mistake)
             {
-                Declare(name, declaration[(colon + 1)..].Trim());
+                Report(mistake, name);
+            }
+            else
+            {
+                Declare(name.Text, declaration.Slice(colon + 1, declaration.Text.Length));
             }
         }
 
@@ -130,13 +142,17 @@ internal sealed class ThemeVariables
 
         return new ThemeVariables(values);
 
-        void Declare(string name, string value)
+        void Report(string message, TextPart part) => report(message, part.Start, part.Text.Length);
+
+        void Declare(string name, TextPart part)
         {
+            var value = part.Text;
+
             if (name.EndsWith('*'))
             {
                 if (value != Initial)
                 {
-                    report($"'{name}' only takes the value initial, not '{value}'.");
+                    Report($"'{name}' only takes the value initial, not '{value}'.", part);
                     return;
                 }
 
@@ -152,7 +168,7 @@ internal sealed class ThemeVariables
             }
             else if (TryGetReference(value, out var target))
             {
-                references[name] = target;
+                references[name] = (target, part);
             }
             else if (TryParseValue(name, value, out var parsed))
             {
@@ -161,42 +177,44 @@ internal sealed class ThemeVariables
             }
             else if (value.Contains("--", StringComparison.Ordinal) && value.Contains(':'))
             {
-                report($"'{name}' has no semicolon after its value.");
+                Report($"'{name}' has no semicolon after its value.", part);
             }
             else
             {
-                report(IsColor(name)
-                    ? $"'{value}' is not a color that '{name}' can have."
-                    : $"'{value}' is not a length that '{name}' can have. Use px or rem.");
+                Report(
+                    IsColor(name)
+                        ? $"'{value}' is not a color that '{name}' can have."
+                        : $"'{value}' is not a length that '{name}' can have. Use px or rem.",
+                    part);
             }
         }
 
         bool TryFollow(string name, [NotNullWhen(true)] out object? value)
         {
             var visited = new HashSet<string>(StringComparer.Ordinal) { name };
-            var target = references[name];
+            var (target, part) = references[name];
 
             while (references.TryGetValue(target, out var next))
             {
                 if (!visited.Add(target))
                 {
-                    report($"'{name}' refers to itself.");
+                    Report($"'{name}' refers to itself.", part);
                     value = null;
                     return false;
                 }
 
-                target = next;
+                target = next.Target;
             }
 
             if (!values.TryGetValue(target, out value))
             {
-                report($"'{name}' refers to '{target}', which the theme does not have.");
+                Report($"'{name}' refers to '{target}', which the theme does not have.", part);
                 return false;
             }
 
             if ((value is Color) != IsColor(name))
             {
-                report($"'{name}' refers to '{target}', which is {(value is Color ? "a color" : "a length")}.");
+                Report($"'{name}' refers to '{target}', which is {(value is Color ? "a color" : "a length")}.", part);
                 return false;
             }
 
@@ -214,36 +232,28 @@ internal sealed class ThemeVariables
         }
     }
 
-    private static bool IsKnownName(string name, Action<string> report)
+    private static string? FindMistakeInName(string name)
     {
         if (!name.StartsWith("--", StringComparison.Ordinal))
         {
-            report($"'{name}' does not start with '--'.");
-            return false;
+            return $"'{name}' does not start with '--'.";
         }
 
         if (name is SpacingUnitName or "--*")
         {
-            return true;
+            return null;
         }
 
         if (Array.Find([BreakpointPrefix, ContainerPrefix, ColorPrefix, SpacingPrefix], start => name.StartsWith(start, StringComparison.Ordinal)) is { } known)
         {
             var rest = name[known.Length..];
             var isValid = rest == "*" || IsVariableName(rest.EndsWith("-*", StringComparison.Ordinal) ? rest[..^2] : rest);
-
-            if (!isValid)
-            {
-                report($"'{name}' is not a valid name.");
-            }
-
-            return isValid;
+            return isValid ? null : $"'{name}' is not a valid name.";
         }
 
-        report(Array.Exists(UnsupportedNamespaces, start => name.StartsWith(start, StringComparison.Ordinal))
+        return Array.Exists(UnsupportedNamespaces, start => name.StartsWith(start, StringComparison.Ordinal))
             ? $"'{name}' is not supported yet."
-            : $"'{name}' is not a theme variable of Tailwind.");
-        return false;
+            : $"'{name}' is not a theme variable of Tailwind.";
     }
 
     // Two dashes stand for a part of another variable, such as --text-sm--line-height.
@@ -261,7 +271,7 @@ internal sealed class ThemeVariables
     private static bool TryParseValue(string name, string value, [NotNullWhen(true)] out object? parsed)
     {
         parsed = IsColor(name)
-            ? Tw.TryParseCssColor(value, out var color) ? color : null
+            ? TailwindCssColorParser.TryParse(value, out var color) ? color : null
             : TryParseLength(value, out var pixels) ? pixels : null;
         return parsed is not null;
     }
@@ -278,9 +288,9 @@ internal sealed class ThemeVariables
     }
 
     /// <summary>
-    /// Splits the text at each semicolon outside parentheses, without the comments.
+    /// Splits the text at each semicolon, without the comments.
     /// </summary>
-    private static IEnumerable<string> SplitDeclarations(string css, Action<string> report)
+    private static IEnumerable<TextPart> SplitDeclarations(string css, ThemeProblemHandler report)
     {
         const string commentStart = "/*";
         const string commentEnd = "*/";
@@ -291,13 +301,41 @@ internal sealed class ThemeVariables
 
             if (end < 0)
             {
-                report("A comment has no end.");
+                report("A comment has no end.", start, commentStart.Length);
             }
 
-            css = string.Concat(css.AsSpan(0, start), " ", end < 0 ? [] : css.AsSpan(end + commentEnd.Length));
+            // Spaces keep everything after the comment in its place.
+            var after = end < 0 ? css.Length : end + commentEnd.Length;
+            css = css[..start] + new string(' ', after - start) + css[after..];
         }
 
-        return css.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var position = 0;
+
+        foreach (var text in css.Split(';'))
+        {
+            var part = new TextPart(css, 0).Slice(position, position + text.Length);
+            position += text.Length + 1;
+
+            if (part.Text.Length > 0)
+            {
+                yield return part;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A part of the text of the theme, and where it starts.
+    /// </summary>
+    private readonly record struct TextPart(string Text, int Start)
+    {
+        /// <summary>
+        /// The part between two positions, without the white space around it.
+        /// </summary>
+        public TextPart Slice(int start, int end)
+        {
+            var text = Text[start..end];
+            return new TextPart(text.Trim(), Start + start + text.Length - text.TrimStart().Length);
+        }
     }
 
     private static Dictionary<string, object> CreateDefaults()
