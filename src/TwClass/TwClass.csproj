@@ -3,14 +3,14 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <PackageId>Tw.Class</PackageId>
-    <Version>12.0.0-preview.6</Version>
+    <PackageId>TwClass</PackageId>
+    <Version>12.0.0-preview.7</Version>
     <Authors>JuenTingShie</Authors>
     <Description>Tailwind CSS v4.3 utility classes for apps built with Avalonia 12, set in AXAML with tw:Tw.Class. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc. Avalonia is a registered trademark of AvaloniaUI OÜ.</Description>
     <PackageTags>avalonia;tailwind;tailwindcss;styles;utility-classes;xaml</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/JuenTingShie/Tw.Class</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/JuenTingShie/Tw.Class</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/JuenTingShie/TwClass</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/JuenTingShie/TwClass</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsPackable>true</IsPackable>

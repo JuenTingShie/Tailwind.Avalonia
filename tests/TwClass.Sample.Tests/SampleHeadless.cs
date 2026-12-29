@@ -9,7 +9,7 @@ namespace TwClass.Sample.Tests;
 
 /// <summary>
 /// Boots the real sample <see cref="App"/> (Fluent theme and the docs styles) on the headless
-/// platform once, and records every warning Tw.Class logs so a test can assert a page is clean.
+/// platform once, and records every warning TwClass logs so a test can assert a page is clean.
 /// </summary>
 public sealed class SampleHeadless : IDisposable
 {
@@ -63,7 +63,7 @@ internal sealed class TwWarningSink : ILogSink
 
     public void Clear() => _messages.Clear();
 
-    public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning && area == "Tw.Class";
+    public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning && area == "TwClass";
 
     public void Log(LogEventLevel level, string area, object? source, string messageTemplate)
     {

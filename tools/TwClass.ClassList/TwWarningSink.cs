@@ -3,7 +3,7 @@ using Avalonia.Logging;
 namespace TwClass.ClassList;
 
 /// <summary>
-/// Remembers whether Tw.Class logged a warning, which is how it reports a class it ignored.
+/// Remembers whether TwClass logged a warning, which is how it reports a class it ignored.
 /// </summary>
 internal sealed class TwWarningSink : ILogSink
 {
@@ -11,7 +11,7 @@ internal sealed class TwWarningSink : ILogSink
 
     public void Clear() => HasWarning = false;
 
-    public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning && area == "Tw.Class";
+    public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning && area == "TwClass";
 
     public void Log(LogEventLevel level, string area, object? source, string messageTemplate) =>
         HasWarning |= IsEnabled(level, area);

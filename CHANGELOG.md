@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## 12.0.0-preview.7 — 2026-12-29
+
+Only names change in this version: the library, its package and its namespace are now all called TwClass. The classes and `tw:Tw.Class` stay the same. When you upgrade from preview.5 or earlier, also follow the steps under Breaking of preview.6.
+
+### Breaking
+
+- The package is now called `TwClass`, like its namespace; it was `Tw.Class` in preview.6. nuget.org does not accept the name with the dot. Remove the package `Tw.Class` from your project and add `TwClass`, also in the source mapping of a `nuget.config`.
+- The log area is now `TwClass`; it was `Tw.Class` in preview.6. If the app filters its log by area, change it there. Nothing warns you when this is missed.
+
+### Changed
+
+- The library is now called TwClass, and the extensions for Visual Studio and Visual Studio Code are called TwClass IntelliSense. Their identifiers stay the same, so a new build replaces the one of preview.6.
+
 ## 12.0.0-preview.6 — 2026-12-29
 
 The library has a new name in this version. When you upgrade from preview.5, follow the steps under Breaking: the app does not build before that. The classes stay the same.
@@ -9,9 +22,9 @@ The library has a new name in this version. When you upgrade from preview.5, fol
 ### Breaking
 
 - The library is now called Tw.Class; it was Tailwind.Avalonia. The classes, `Tw.Class` and the `tw:` prefix are the same. To upgrade:
-  1. Replace the package `Tailwind.Avalonia` with `Tw.Class`, also in the source mapping of a `nuget.config`. The package `Tailwind.Avalonia` on nuget.org is a different, unrelated project.
+  1. Replace the package `Tailwind.Avalonia` with `Tw.Class`, also in the source mapping of a `nuget.config`. From preview.7 on, the package is called `TwClass`. The package `Tailwind.Avalonia` on nuget.org is a different, unrelated project.
   2. Replace `using:Tailwind.Avalonia` with `using:TwClass` in every `.axaml` file, and `using Tailwind.Avalonia;` with `using TwClass;` in C#. The namespace has no dot.
-  3. If the app filters its log by area, change the area `Tailwind.Avalonia` to `Tw.Class`. Nothing warns you when this is missed.
+  3. If the app filters its log by area, change the area `Tailwind.Avalonia` to `Tw.Class`. From preview.7 on, the area is called `TwClass`. Nothing warns you when this is missed.
   4. If a trimming setting such as `TrimmerRootAssembly` names `Tailwind.Avalonia`, change it to `TwClass`.
 - The extensions for Visual Studio and Visual Studio Code are now called Tw.Class IntelliSense and have new identifiers. Uninstall the old one before you install the new one.
 

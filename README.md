@@ -1,26 +1,28 @@
-# Tw.Class
+# TwClass
 
 by JuenTingShie
 
 An unofficial library of Tailwind CSS utility classes for Avalonia®, applied via `tw:Tw.Class="..."` on any `AvaloniaObject`.
 
-[Live sample](https://tw-class.sating.cc/) · [Changelog](https://github.com/JuenTingShie/Tw.Class/blob/main/CHANGELOG.md)
+[Live sample](https://tw-class.sating.cc/) · [Changelog](https://github.com/JuenTingShie/TwClass/blob/main/CHANGELOG.md)
 
 ## Versions
 
 The major version follows Avalonia.
 
-| Tw.Class | Avalonia        | Tailwind CSS | .NET |
+| TwClass  | Avalonia        | Tailwind CSS | .NET |
 | -------- | --------------- | ------------ | ---- |
 | 12.0.x   | 12.2.2 or later | v4.3         | 10   |
 
 ## Installation
 
 ```shell
-dotnet add package Tw.Class --version 12.0.0-preview.6
+dotnet add package TwClass --version 12.0.0-preview.7
 ```
 
-The same package is attached to its [GitHub release](https://github.com/JuenTingShie/Tw.Class/releases). To install it from there, for example when nuget.org does not have that version:
+The package has the same name as the namespace, `TwClass` without a dot.
+
+The same package is attached to its [GitHub release](https://github.com/JuenTingShie/TwClass/releases). To install it from there, for example when nuget.org does not have that version:
 
 1. Download the `.nupkg` file into a folder of your solution, such as `packages`.
 2. Add that folder as a package source in a `nuget.config` next to your solution, and run the command above:
@@ -34,13 +36,13 @@ The same package is attached to its [GitHub release](https://github.com/JuenTing
    </configuration>
    ```
 
-Up to 12.0.0-preview.5 the library was called Tailwind.Avalonia. The [changelog](https://github.com/JuenTingShie/Tw.Class/blob/main/CHANGELOG.md) lists what to change when you upgrade. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
+Up to 12.0.0-preview.5 the library was called Tailwind.Avalonia. The [changelog](https://github.com/JuenTingShie/TwClass/blob/main/CHANGELOG.md) lists what to change when you upgrade. The `Tailwind.Avalonia` package on nuget.org is a different, unrelated project.
 
 The package works in applications published with trimming or NativeAOT, without extra settings.
 
 ## Usage
 
-Add the namespace, which is `TwClass` without a dot, and set `tw:Tw.Class` on any control:
+Add the namespace `TwClass` and set `tw:Tw.Class` on any control:
 
 ```xml
 <Window
@@ -57,11 +59,11 @@ Add the namespace, which is `TwClass` without a dot, and set `tw:Tw.Class` on an
 </Window>
 ```
 
-Classes that are not recognized, or that the control has no matching property for, are ignored and logged as a warning under the `Tw.Class` log area.
+Classes that are not recognized, or that the control has no matching property for, are ignored and logged as a warning under the `TwClass` log area.
 
 ## Editor completion
 
-Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/Tw.Class/tree/main/editors) to build and install them.
+Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/TwClass/tree/main/editors) to build and install them.
 
 ## Utility coverage
 
@@ -405,7 +407,7 @@ Both follow the layout: they are looked up again after every change of the windo
 | appearance        |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | caret-color       |     ✅      | TextBox only; `caret-current`. **No equivalent:** `caret-inherit`, because nothing around a TextBox has a caret color                                                                                                                                                                                                                                                                                                                                                            |
 | color-scheme      |     ✅      | RequestedThemeVariant; effective on ThemeVariantScope or Window. `scheme-light-dark` follows the theme of the application, and `scheme-normal` the one around the element. `scheme-only-light` and `scheme-only-dark` equal `scheme-light` and `scheme-dark`, because Avalonia never changes the colors by itself                                                                                                                                                                |
-| cursor            |     ✅      | Every named cursor. Tw.Class draws `grab`, `grabbing`, `zoom-in`, `zoom-out`, `context-menu`, `cell` and `vertical-text`, which have no standard cursor in Avalonia. They do not match the look of the system and do not follow the cursor theme of the user. The platform picks the look of the others: `nesw-resize` and `nwse-resize` are double arrows on Windows only, and macOS shows a crosshair for every corner cursor. **No equivalent:** `cursor-[url(...)]` |
+| cursor            |     ✅      | Every named cursor. TwClass draws `grab`, `grabbing`, `zoom-in`, `zoom-out`, `context-menu`, `cell` and `vertical-text`, which have no standard cursor in Avalonia. They do not match the look of the system and do not follow the cursor theme of the user. The platform picks the look of the others: `nesw-resize` and `nwse-resize` are double arrows on Windows only, and macOS shows a crosshair for every corner cursor. **No equivalent:** `cursor-[url(...)]` |
 | field-sizing      |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | pointer-events    |     ✅      | All platforms                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | resize            |             | **No equivalent**                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -513,7 +515,7 @@ Limits:
 
 ## License
 
-[MIT](https://github.com/JuenTingShie/Tw.Class/blob/main/LICENSE). The license also applies to every earlier commit and version of this repository, including those published before the LICENSE file was added.
+[MIT](https://github.com/JuenTingShie/TwClass/blob/main/LICENSE). The license also applies to every earlier commit and version of this repository, including those published before the LICENSE file was added.
 
 ## Trademarks
 

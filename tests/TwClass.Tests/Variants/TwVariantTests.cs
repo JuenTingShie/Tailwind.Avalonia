@@ -633,7 +633,7 @@ public class TwVariantTests
     {
         public List<object?> FirstValues { get; } = [];
 
-        public bool IsEnabled(LogEventLevel level, string area) => area == "Tw.Class";
+        public bool IsEnabled(LogEventLevel level, string area) => area == "TwClass";
 
         public void Log(LogEventLevel level, string area, object? logSource, string messageTemplate)
         {

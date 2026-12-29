@@ -60,7 +60,7 @@ public partial class SamplePageTests
     }
 
     /// <summary>
-    /// A page in an open window, with the warnings Tw.Class logged while it opened.
+    /// A page in an open window, with the warnings TwClass logged while it opened.
     /// </summary>
     internal sealed record OpenedPage(Control View, IReadOnlyList<string> Warnings);
 

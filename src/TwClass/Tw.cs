@@ -5,7 +5,7 @@ namespace TwClass;
 
 public partial class Tw : AvaloniaObject
 {
-    private const string LogArea = "Tw.Class";
+    private const string LogArea = "TwClass";
 
     public static readonly AttachedProperty<string?> ClassProperty =
         AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, string?>(

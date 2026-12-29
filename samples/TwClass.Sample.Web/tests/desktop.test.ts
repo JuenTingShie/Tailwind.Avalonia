@@ -5,7 +5,7 @@ test('text and code are there without Avalonia', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
     await page.goto('/backgrounds/gradients/')
 
-    await expect(page).toHaveTitle('Gradients · Tw.Class')
+    await expect(page).toHaveTitle('Gradients · TwClass')
     await expect(page.getByRole('heading', { name: 'Adding a radial gradient' })).toBeVisible()
     await expect(page.locator('.code').first()).toContainText('<Border tw:Tw.Class="')
 })
@@ -49,7 +49,7 @@ test('links of the earlier site still work', async ({ page }) => {
 test('the first page has the steps of the README and a live example', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#sidebar [aria-current]')).toHaveText('Getting started')
-    await expect(page.locator('.readme').first()).toContainText('dotnet add package Tw.Class')
+    await expect(page.locator('.readme').first()).toContainText('dotnet add package TwClass')
     await expect(page.locator('header').getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//)
     await showExample(page)
 

@@ -378,7 +378,7 @@
                             <TextBlock
                                 Classes="shell-navLabel"
                                 VerticalAlignment="Center"
-                                Text="Tw.Class" />
+                                Text="TwClass" />
                             <StackPanel
                                 Grid.Column="1"
                                 Orientation="Horizontal"

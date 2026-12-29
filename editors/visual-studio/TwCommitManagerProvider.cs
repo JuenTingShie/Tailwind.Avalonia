@@ -7,7 +7,7 @@ using Microsoft.VisualStudio.Utilities;
 namespace TwClass.VisualStudio;
 
 [Export(typeof(IAsyncCompletionCommitManagerProvider))]
-[Name("Tw.Class commit")]
+[Name("TwClass commit")]
 [ContentType(AxamlFile.ContentType)]
 internal sealed class TwCommitManagerProvider : IAsyncCompletionCommitManagerProvider
 {
