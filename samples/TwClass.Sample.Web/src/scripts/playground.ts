@@ -79,6 +79,7 @@ function open() {
 
         if (!data) {
             isReady = true
+            shown = undefined
             show()
         } else if (shown === code) {
             findings = locate(code, data as string[])

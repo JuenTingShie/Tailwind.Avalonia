@@ -60,6 +60,7 @@ A popup, such as the context menu of a `TextBox`, cannot leave its example box.
 - `Show` in `Program.cs` of [`TwClass.Sample.Playground`](../TwClass.Sample.Playground) returns the mistakes in
   the AXAML, or the classes without effect, which TwClass logs.
 - Code without `xmlns` on its first element goes into a `StackPanel` with the usual namespaces. A whole file works too.
+- An error that stops the preview is shown like a mistake in the code, and the next change starts the preview again.
 
 ## GitHub Pages
 
