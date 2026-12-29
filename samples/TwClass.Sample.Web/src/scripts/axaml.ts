@@ -37,9 +37,22 @@ export function tokenize(code: string): Token[] {
     return tokens
 }
 
-/** Something wrong in the code, from a position up to another one. */
+/** Splits the text of a theme into colored parts, as tokenize does with code. */
+export function tokenizeTheme(theme: string): Token[] {
+    let isValue = false
+
+    return [...theme.matchAll(/(?<comment>\/\*[\s\S]*?(?:\*\/|$))|(?<mark>[:;])|(?<space>\s+)|(?:(?!\/\*)[^\s:;])+/g)].map(({ 0: text, groups }) => {
+        if (groups!['mark']) {
+            isValue = text === ':'
+        }
+
+        return { kind: groups!['space'] ? 'Text' : groups!['mark'] || groups!['comment'] ? 'Punctuation' : isValue ? 'Value' : 'Attribute', text }
+    })
+}
+
+/** Something wrong in the code or the theme, from a position up to another one. */
 export interface Finding {
-    kind: 'error' | 'class'
+    kind: 'error' | 'class' | 'theme'
     line: number
     start: number
     end: number
@@ -78,6 +91,16 @@ export function locate(code: string, findings: string[]): Finding[] {
 
         return []
     }).sort((a, b) => a.line - b.line || a.start - b.start)
+}
+
+/** Finds the places in the theme that the texts from Show are about. */
+export function locateInTheme(theme: string, findings: string[]): Finding[] {
+    return findings.map(finding => {
+        const [, place, length, ...rest] = finding.split('\t')
+        // Nothing is there, as after the colon of "--spacing:;", so the character before is marked.
+        const start = Number(length) > 0 ? Number(place) : Math.max(Number(place) - 1, 0)
+        return { kind: 'theme', line: theme.slice(0, start).split('\n').length, start, end: start + Math.max(Number(length), 1), text: rest.join('\t') }
+    })
 }
 
 /** Moves the findings along with a change of the code. Those in the changed part are left out. */

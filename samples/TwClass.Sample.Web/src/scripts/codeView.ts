@@ -1,12 +1,14 @@
-import { tokenize, type Finding } from './axaml'
+import type { Token } from '../data/pages'
+import type { Finding } from './axaml'
 
 /** Shows code in its colors, one element for each line, with the findings marked. */
-export function color(target: Element, code: string, findings: Finding[]) {
+export function color(target: Element, tokens: Token[], findings: Finding[]) {
     const lines = [newLine()]
     let position = 0
 
-    for (const { kind, text } of tokenize(code)) {
-        const hasEffect = !findings.some(finding => finding.kind === 'class' && finding.start === position)
+    for (const { kind, text } of tokens) {
+        const [start, end] = [position, position + text.length]
+        const hasEffect = !findings.some(finding => finding.kind !== 'error' && finding.start < end && finding.end > start)
 
         text.split('\n').forEach((part, index) => {
             if (index > 0) {
@@ -20,6 +22,8 @@ export function color(target: Element, code: string, findings: Finding[]) {
         })
         position += text.length
     }
+
+    const code = tokens.map(({ text }) => text).join('')
 
     for (const { kind, start } of findings) {
         if (kind === 'error' && start >= 0) {

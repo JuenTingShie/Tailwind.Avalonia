@@ -17,6 +17,7 @@ using Avalonia.Markup.Xaml.Diagnostics;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using TwClass.Sample.Docs;
+using TwClass.Theme;
 
 namespace TwClass.Sample.Playground;
 
@@ -56,15 +57,27 @@ internal static partial class Program
     }
 
     /// <summary>
-    /// Shows the code, or keeps what was there when the code has a mistake.
+    /// Shows the code with a theme, or keeps what was there when the code has a mistake.
     /// </summary>
+    /// <param name="code">The AXAML.</param>
+    /// <param name="theme">The text for <c>tw:Tw.Theme</c>.</param>
     /// <returns>
     /// One text for each finding: its kind (<c>error</c> or <c>class</c>), line, column, and the message or the class
     /// without effect, with a tab between them. The line is 0 when it is not known. The position of a class is that of
-    /// the element that has it.
+    /// the element that has it. A mistake in the theme has the kind <c>theme</c>, its place in the text and its length
+    /// instead of a line and a column.
     /// </returns>
     [JSExport]
-    internal static string[] Show(string code)
+    internal static string[] Show(string code, string theme)
+    {
+        var mistakes = new List<string>();
+        ThemeVariables.Parse(theme, (message, start, length) => mistakes.Add($"theme\t{start}\t{length}\t{message}"));
+        Tw.SetTheme(Application.Current!, theme);
+
+        return [.. mistakes, .. ShowCode(code)];
+    }
+
+    private static string[] ShowCode(string code)
     {
         // There is no class behind the code. The spaces keep the positions.
         code = ClassOfFile().Replace(code, static match => new string(' ', match.Length));

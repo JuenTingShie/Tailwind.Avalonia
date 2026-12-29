@@ -127,7 +127,7 @@ test('a tap in the playground moves the caret, and a swipe scrolls its code side
     }
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 
-    await expect.poll(() => page.locator('.editor').evaluate(editor => editor.parentElement!.scrollLeft)).toBeGreaterThan(100)
+    await expect.poll(() => page.locator('#code-panel .editor').evaluate(editor => editor.parentElement!.scrollLeft)).toBeGreaterThan(100)
     expect(await page.evaluate(() => scrollX)).toBe(0)
 })
 

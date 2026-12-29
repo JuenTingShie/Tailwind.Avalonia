@@ -1,4 +1,4 @@
-import { locate, type Finding } from '../axaml'
+import { locate, tokenize, type Finding } from '../axaml'
 import { color } from '../codeView'
 import { copyText } from '../copy'
 import { startPanes } from '../panes'
@@ -176,12 +176,12 @@ function open() {
             frame.src = frame.dataset['src']!
         } else if (isReady && shown !== result.code) {
             shown = result.code
-            frame.contentWindow!.postMessage(result.code || '<Border />', location.origin)
+            frame.contentWindow!.postMessage({ code: result.code || '<Border />', theme: '' }, location.origin)
         }
     }
 
     function draw() {
-        color(colored, result.code, findings)
+        color(colored, tokenize(result.code), findings)
         const lines: HTMLElement[] = []
 
         if (result.count > MOST_ELEMENTS) {

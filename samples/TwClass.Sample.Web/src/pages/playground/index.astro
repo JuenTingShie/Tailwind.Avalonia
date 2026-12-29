@@ -6,6 +6,13 @@ import Layout from '../../layouts/Layout.astro'
 const card = pages.find(page => page.address === 'examples/card')!.sections[0]!.blocks[0]!.example!
 const lines = card.snippets[0]!.map(token => token.text).join('').split('\n')
 const code = ['<Border tw:Tw.Class="px-4 py-12">', ...lines.map(line => `    ${line}`), '</Border>'].join('\n')
+const theme = `/* Try bg-brand or 3xl:p-8. */
+--color-brand: #0ea5e9;
+--breakpoint-3xl: 120rem;`
+const editors = [
+    { id: 'code', tab: 'Code', label: 'AXAML', sample: code },
+    { id: 'variables', tab: 'Theme', label: 'Theme variables', sample: theme },
+]
 ---
 
 <Layout title="Playground" description="Try the Tailwind CSS classes of TwClass in your browser." fill>
@@ -19,13 +26,34 @@ const code = ['<Border tw:Tw.Class="px-4 py-12">', ...lines.map(line => `    ${l
             Reset
         </button>
         <section slot="first" id="code-part" aria-label="Code" class="flex flex-col">
-            <label for="code" class="sr-only">AXAML</label>
-            <div class="min-h-0 flex-1 scroll-pl-12 overflow-auto">
-                <div class="editor">
-                    <pre aria-hidden="true"></pre>
-                    <textarea id="code" data-sample={code} spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="findings"></textarea>
-                </div>
+            <div role="tablist" aria-label="Code and theme" class="flex shrink-0 gap-4 border-b border-gray-950/5 px-4 dark:border-white/10">
+                {
+                    editors.map(({ id, tab }, index) => (
+                        <button
+                            type="button"
+                            role="tab"
+                            id={`${id}-tab`}
+                            aria-controls={`${id}-panel`}
+                            aria-selected={index === 0 ? 'true' : 'false'}
+                            tabindex={index === 0 ? 0 : -1}
+                            class="-mb-px cursor-pointer border-b border-transparent py-2 text-xs/5 text-gray-600 hover:text-gray-950 aria-selected:border-sky-500 aria-selected:text-gray-950 dark:text-gray-300 dark:hover:text-white dark:aria-selected:text-white"
+                        >
+                            {tab}
+                        </button>
+                    ))
+                }
             </div>
+            {
+                editors.map(({ id, label, sample }, index) => (
+                    <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab`} hidden={index > 0} class="min-h-0 flex-1 scroll-pl-12 overflow-auto">
+                        <label for={id} class="sr-only">{label}</label>
+                        <div class="editor">
+                            <pre aria-hidden="true" />
+                            <textarea id={id} data-sample={sample} spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="findings" />
+                        </div>
+                    </div>
+                ))
+            }
             <ul
                 id="findings"
                 role="status"

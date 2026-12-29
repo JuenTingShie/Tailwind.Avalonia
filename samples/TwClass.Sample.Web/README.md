@@ -62,11 +62,13 @@ The playground and HTML to AXAML have two parts, made with `Panes.astro` and `pa
 
 ## How the playground works
 
-- `/playground/` shows AXAML that the reader can change. The code is only kept in the `localStorage` of the browser.
+- `/playground/` shows AXAML that the reader can change. The code and the theme are only kept in the `localStorage` of the browser.
 - The preview is a page of its own in a frame, so that classes such as `md:` follow its width. It has its own .NET app, because
   loading AXAML needs all of Avalonia without trimming. Only this page downloads it.
 - `Show` in `Program.cs` of [`TwClass.Sample.Playground`](../TwClass.Sample.Playground) returns the mistakes in
   the AXAML, or the classes without effect, which TwClass logs.
+- The tab "Theme" has the text for `tw:Tw.Theme` of the preview. The library reads it too, so its mistakes are the same as in
+  an app.
 - Code without `xmlns` on its first element goes into a `StackPanel` with the usual namespaces. A whole file works too.
 - An error that stops the preview is shown like a mistake in the code, and the next change starts the preview again.
 
