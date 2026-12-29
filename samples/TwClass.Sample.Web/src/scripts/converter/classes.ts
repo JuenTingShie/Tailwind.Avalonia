@@ -303,6 +303,10 @@ export class ClassReader implements Reader {
             }
         }
 
+        if (parent) {
+            look.outer = look.outer.flatMap(name => growing(name, classesOf(parent), names))
+        }
+
         this.#readStyle(element, look, shown)
         look.text = over(textOfTag[tag] ?? [], look.text)
 
@@ -451,4 +455,15 @@ function withOpacity(names: string[]) {
             return rest?.startsWith('opacity-') ? [] : opacity && /^(black|white|[a-z]+-\d+|\[#.*\])$/.test(rest!) ? [`${name}/${opacity}`] : [name]
         })
         : names
+}
+
+/** An item of a column starts from the height of its content, also with flex-1, unless the column has a height. A FlexPanel makes it 0 high. */
+function growing(name: string, column: string[], own: string[]) {
+    const isFree = column.includes('flex-col') && !column.some(other => /^(h|size)-(?!auto|fit|min|max)/.test(split(other)[1])) && !own.some(other => /^(min-h-0|overflow-(y-)?(auto|scroll|hidden))$/.test(split(other)[1]))
+
+    if (!isFree || !/^flex-1$/.test(name)) {
+        return [name]
+    }
+
+    return ['flex-auto', ...column.filter(other => split(other)[1] === 'flex-row').map(other => `${split(other)[0]}flex-1`)]
 }

@@ -277,7 +277,10 @@ export class StyleReader implements Reader {
             style.flexShrink === '0' && outer.push('shrink-0')
             const basis = set['flex-basis']
 
-            if (/^[\d.]+(px|%)$/.test(basis)) {
+            // An item of a column without a height starts from the height of its content. A FlexPanel makes it 0 high.
+            const isFree = /^column/.test(parent.flexDirection) && !pixels(basis) && (this.#set.get(element.parentElement!)?.height ?? 'auto') === 'auto' && style.overflowY === 'visible'
+
+            if (/^[\d.]+(px|%)$/.test(basis) && !isFree) {
                 outer.push(pixels(basis) ? `basis-[${basis}]` : 'basis-0')
             }
 

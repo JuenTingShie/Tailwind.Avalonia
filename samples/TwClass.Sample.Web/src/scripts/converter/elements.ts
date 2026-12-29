@@ -468,7 +468,7 @@ export function convert(root: Element, reader: Reader): Node {
         ]
         const [first] = kids
         const isPlain = kids.length === 1 && first!.name === 'TextBlock' && first!.attributes['Text'] !== undefined && !has(text, /^(underline|line-through|overline)$/)
-        const align = has(look.panel, /^justify-(between|around|evenly)$/) || kids.some(kid => has(kid.classes, /^(grow|flex-1)$/)) ? 'Stretch' : has(text, /^text-(left|start)$/) || (source.localName === 'a' && !has(text, /^text-(center|right|end)$/) && !has(look.panel, /^(justify|items|place-content|place-items)-center$/)) ? 'Left' : has(text, /^text-(right|end)$/) ? 'Right' : 'Center'
+        const align = has(look.panel, /^justify-(between|around|evenly)$/) || kids.some(kid => has(kid.classes, /^(grow|flex-1|flex-auto)$/)) ? 'Stretch' : has(text, /^text-(left|start)$/) || (source.localName === 'a' && !has(text, /^text-(center|right|end)$/) && !has(look.panel, /^(justify|items|place-content|place-items)-center$/)) ? 'Left' : has(text, /^text-(right|end)$/) ? 'Right' : 'Center'
         const fills = look.level === 'block' && !has(outer, /^(w|size|max-w|m[xlrse]|justify-self|self)-/) && source.localName === 'a'
         const attributes = { ...(isPlain ? { Content: first!.attributes['Text']! } : {}), HorizontalContentAlignment: align, ...(fills ? { HorizontalAlignment: 'Stretch' } : {}) }
         // A Button has no use for the alignment, the wrapping and the line height of its text.
@@ -619,7 +619,7 @@ export function convert(root: Element, reader: Reader): Node {
     }
 }
 
-const outerNames = /^-?(m[xytrblse]?|w|h|size|min|max|self|justify-self|grow|shrink|basis|absolute|top|left|right|bottom|inset|flex-1|col|row|order|opacity)(-|$)/
+const outerNames = /^-?(m[xytrblse]?|w|h|size|min|max|self|justify-self|grow|shrink|basis|absolute|top|left|right|bottom|inset|flex-1|flex-auto|col|row|order|opacity)(-|$)/
 const clean = (text: string) => text.replace(/[ \t\n\r\f]+/g, ' ')
 const has = (names: string[], pattern: RegExp) => names.some(name => pattern.test(name.replace(/!$/, '')))
 

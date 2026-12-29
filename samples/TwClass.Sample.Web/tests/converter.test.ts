@@ -56,6 +56,8 @@ const cases: [rule: string, html: string, ...axaml: string[]][] = [
     ['flex', '<div class="flex items-center gap-2 p-2"><p>A</p><p>B</p></div>', '<Border tw:Tw.Class="p-2">', '    <FlexPanel tw:Tw.Class="items-center gap-2">'],
     ['flex from a width on', '<div class="md:flex"><p>A</p><p>B</p></div>', '<FlexPanel tw:Tw.Class="flex-col md:flex-row">'],
     ['shown from a width on', '<div class="hidden md:flex"><p>A</p><p>B</p></div>', '<FlexPanel tw:Tw.Class="hidden md:block">'],
+    ['item that fills a column', '<div class="flex flex-col sm:flex-row"><p class="flex-1">A</p><p>B</p></div>', '    <TextBlock Text="A" tw:Tw.Class="flex-auto sm:flex-1 text-base text-wrap" />'],
+    ['item that fills a column with a height', '<div class="flex h-screen flex-col"><p class="flex-1">A</p><p>B</p></div>', '    <TextBlock Text="A" tw:Tw.Class="flex-1 text-base text-wrap" />'],
     ['grid', '<div class="grid grid-cols-3 gap-4"><p>A</p><p class="col-span-2">B</p></div>', '<Grid tw:Tw.Class="grid-cols-3 gap-4">', '    <TextBlock Text="B" tw:Tw.Class="col-span-2 text-base text-wrap" />'],
     ['width that does not fill', '<div><div class="h-2 w-8 bg-red-500"></div><p>A</p></div>', '    <Border tw:Tw.Class="h-2 w-8 bg-red-500 justify-self-start" />'],
     ['old names', '<div class="rounded shadow flex-shrink-0 bg-black bg-opacity-50">A</div>', '<Border tw:Tw.Class="shrink-0 rounded-sm shadow-sm bg-black/50">'],
@@ -168,6 +170,12 @@ plain('with CSS the styles count and not the classes, and a click picks a part',
     await expect(page.getByText('Original', { exact: true })).toBeHidden()
     await expect(view(page, 'axaml')).toBeChecked()
     await expect(page.locator('#axaml')).toContainText('p-20')
+
+    // Without a height of its own, a column is as high as its content.
+    await css(page).fill('.page { display: flex; flex-direction: column } main { flex: 1 }')
+    await html(page).fill('<div class="page"><main>A</main><p>B</p></div>')
+    await expect(page.locator('#axaml')).toContainText('Text="A" tw:Tw.Class="grow ')
+    await expect(page.locator('#axaml')).not.toContainText('basis')
 })
 
 test('a saved page is taken from its folder, with the style sheets in the order of the page', async ({ page }, testInfo) => {
