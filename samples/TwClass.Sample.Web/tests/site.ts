@@ -33,6 +33,20 @@ export async function showExample(page: Page, number = 0) {
     return stage
 }
 
+/**
+ * Waits until the preview of the playground has answered the code as it is now, so after opening the page and after each
+ * change. Until then the page can draw the code again at any moment.
+ */
+export async function previewDone(page: Page) {
+    // Starting .NET can take long on a busy computer.
+    await expect(page.locator('#playground')).toHaveAttribute('data-state', 'done', { timeout: 60_000 })
+}
+
+export async function openPlayground(page: Page) {
+    await page.goto('/playground/')
+    await previewDone(page)
+}
+
 /** The color of one point of an element, as red, green and blue. */
 export async function colorAt(page: Page, x: number, y: number) {
     const image = (await page.screenshot({ clip: { x, y, width: 1, height: 1 } })).toString('base64')

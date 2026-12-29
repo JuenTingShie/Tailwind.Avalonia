@@ -7,6 +7,8 @@ const drawing = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-s
 export default defineConfig({
     testDir: 'tests',
     timeout: 120_000,
+    // The 5 seconds of Playwright are too short for a build server that also runs another test.
+    expect: { timeout: 30_000 },
     // Drawing without a graphics card keeps the processor busy, so more workers only make every test slower.
     workers: 2,
     fullyParallel: true,

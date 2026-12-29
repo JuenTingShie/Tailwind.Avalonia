@@ -70,6 +70,8 @@ The playground and HTML to AXAML have two parts, made with `Panes.astro` and `pa
 - The tab "Theme" has the text for `tw:Tw.Theme` of the preview. The library reads it too, so its mistakes are the same as in
   an app.
 - Code without `xmlns` on its first element goes into a `StackPanel` with the usual namespaces. A whole file works too.
+- `data-state` on the page is `loading` until the preview has started, `busy` while it has to answer, and `done` once it has
+  answered the code and the theme as they are now. The tests wait for it.
 - An error that stops the preview is shown like a mistake in the code, and the next change starts the preview again.
 
 ## How HTML to AXAML works

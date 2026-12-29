@@ -1,5 +1,5 @@
 import { expect, test as plain, type Page } from '@playwright/test'
-import { colorAt, dragLine, share, showExample, side, sideOf, test } from './site'
+import { colorAt, dragLine, openPlayground, previewDone, share, showExample, side, sideOf, test } from './site'
 
 const code = (page: Page) => page.getByRole('textbox', { name: 'AXAML' })
 const findings = (page: Page) => page.locator('#findings li')
@@ -12,15 +12,16 @@ async function corner(page: Page) {
 
 test('the preview follows the code, which stays in the browser', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
-    await page.goto('/playground/')
+    await openPlayground(page)
     const sample = await code(page).inputValue()
     await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] dark:bg-[#0000ff]" />')
-    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+    await expect.poll(() => corner(page)).toEqual([255, 0, 0])
 
     await page.locator('#theme [value="dark"]').check({ force: true })
     await expect.poll(() => corner(page)).toEqual([0, 0, 255])
     await page.reload()
-    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([0, 0, 255])
+    await previewDone(page)
+    await expect.poll(() => corner(page)).toEqual([0, 0, 255])
 
     await page.getByRole('button', { name: 'Reset' }).click()
     await expect(code(page)).toHaveValue(sample)
@@ -30,13 +31,13 @@ test('the preview follows the code, which stays in the browser', async ({ page }
 })
 
 test('md: follows the width of the preview and not of the window', async ({ page }) => {
-    await page.goto('/playground/')
+    await openPlayground(page)
     await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] md:bg-[#0000ff]" />')
-    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+    await expect.poll(() => corner(page)).toEqual([255, 0, 0])
 })
 
 test('the preview can be on each side of the code, which stays in the browser', async ({ page }) => {
-    await page.goto('/playground/')
+    await openPlayground(page)
     await expect(side(page, 'right')).toBeChecked()
     expect(await sideOf(page)).toBe('right')
 
@@ -49,7 +50,7 @@ test('the preview can be on each side of the code, which stays in the browser', 
 
     // The preview keeps running, and md: follows its new width.
     await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] md:bg-[#0000ff]" />')
-    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+    await expect.poll(() => corner(page)).toEqual([255, 0, 0])
 
     for (const [name, color] of [['above', [0, 0, 255]], ['left', [255, 0, 0]], ['below', [0, 0, 255]], ['right', [255, 0, 0]]] as const) {
         await side(page, name).check({ force: true })
@@ -74,7 +75,7 @@ test('the preview can be on each side of the code, which stays in the browser', 
 })
 
 test('the line between the code and the preview follows the mouse and the keys on every side', async ({ page }) => {
-    await page.goto('/playground/')
+    await openPlayground(page)
     const line = page.getByRole('separator')
     const { x, y, width, height } = (await page.locator('div:has(> #split)').boundingBox())!
 
@@ -107,17 +108,17 @@ test('the line between the code and the preview follows the mouse and the keys o
 })
 
 test('md: follows the line between the code and the preview', async ({ page }) => {
-    await page.goto('/playground/')
+    await openPlayground(page)
     await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] md:bg-[#0000ff]" />')
-    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+    await expect.poll(() => corner(page)).toEqual([255, 0, 0])
     await dragLine(page, 1280 * 0.25, 400)
     await expect.poll(() => corner(page)).toEqual([0, 0, 255])
 })
 
 test('classes without effect and mistakes are marked', async ({ page }) => {
-    await page.goto('/playground/')
+    await openPlayground(page)
     await code(page).fill('<StackPanel>\n    <Border tw:Tw.Class="h-4 fill-red-500 hover:nonsense" />\n    <Path tw:Tw.Class="fill-red-500" />\n</StackPanel>')
-    await expect(findings(page)).toHaveText(['Line 2: fill-red-500 has no effect', 'Line 2: hover:nonsense has no effect'], { timeout: 60_000 })
+    await expect(findings(page)).toHaveText(['Line 2: fill-red-500 has no effect', 'Line 2: hover:nonsense has no effect'])
     await expect(page.locator('.no-effect')).toHaveText(['fill-red-500', 'hover:nonsense'])
 
     // The marks move along while the preview has not answered yet.
@@ -139,10 +140,10 @@ test('classes without effect and mistakes are marked', async ({ page }) => {
 test('the theme is for the classes in the code, and stays in the browser', async ({ page }) => {
     const tab = (name: string) => page.getByRole('tab', { name })
     const theme = page.getByRole('textbox', { name: 'Theme variables' })
-    await page.goto('/playground/')
+    await openPlayground(page)
     await expect(theme).toBeHidden()
     await code(page).fill('<Border tw:Tw.Class="h-screen bg-mine xs:bg-[#00ff00]" />')
-    await expect(findings(page)).toHaveText(['Line 1: bg-mine has no effect', 'Line 1: xs:bg-[#00ff00] has no effect'], { timeout: 60_000 })
+    await expect(findings(page)).toHaveText(['Line 1: bg-mine has no effect', 'Line 1: xs:bg-[#00ff00] has no effect'])
 
     await tab('Theme').click()
     await expect(code(page)).toBeHidden()
@@ -184,27 +185,28 @@ test('the theme is for the classes in the code, and stays in the browser', async
 })
 
 test('the sample of the theme has no mistake, and its classes work in the code', async ({ page }) => {
-    await page.goto('/playground/')
+    await openPlayground(page)
     await code(page).fill('<Border tw:Tw.Class="h-screen bg-brand 3xl:p-8 nonsense" />')
-    await expect(findings(page)).toHaveText(['Line 1: nonsense has no effect'], { timeout: 60_000 })
+    await expect(findings(page)).toHaveText(['Line 1: nonsense has no effect'])
 })
 
 // The error is wanted here.
 plain('the preview starts again after an error that stopped it', async ({ page }) => {
-    await page.goto('/playground/')
+    await openPlayground(page)
     await code(page).fill('<Border tw:Tw.Class="nonsense" />')
-    await expect(findings(page)).toHaveText(['Line 1: nonsense has no effect'], { timeout: 60_000 })
+    await expect(findings(page)).toHaveText(['Line 1: nonsense has no effect'])
     await page.locator('iframe').contentFrame().locator('body').evaluate(() => void Promise.reject(new Error('Infinite layout loop detected')))
     await expect(findings(page)).toHaveText(['The preview stopped: Infinite layout loop detected'])
     await code(page).fill('<Border tw:Tw.Class="other" />')
-    await expect(findings(page)).toHaveText(['Line 1: other has no effect'], { timeout: 60_000 })
+    await previewDone(page)
+    await expect(findings(page)).toHaveText(['Line 1: other has no effect'])
 })
 
 test('long lines scroll sideways inside the editor', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/playground/')
+    await openPlayground(page)
     await code(page).fill(`<Border tw:Tw.Class="${'p-4 '.repeat(60)}nonsense" />`)
-    await expect(page.locator('.no-effect')).toHaveText('nonsense', { timeout: 60_000 })
+    await expect(page.locator('.no-effect')).toHaveText('nonsense')
     const sizes = await page.locator('#code-panel .editor').evaluate(editor => {
         const [colored, text] = [editor.querySelector('pre')!, editor.querySelector('textarea')!]
         return {
@@ -226,10 +228,10 @@ test('long lines scroll sideways inside the editor', async ({ page }) => {
 })
 
 test('a click places the caret and a drag selects text', async ({ page }) => {
-    await page.goto('/playground/')
-    await code(page).fill('<Border>\n    <TextBlock Text="Hello" tw:Tw.Class="nonsense" />\n</Border>')
-    // The answer of the preview draws the code again, which could take a token away between finding and measuring it.
-    await expect(findings(page)).toHaveCount(1, { timeout: 60_000 })
+    await openPlayground(page)
+    await code(page).fill('<Border>\n    <TextBlock Text="Hello" />\n</Border>')
+    // The answer draws the code again, which could take a token away between finding and measuring it.
+    await previewDone(page)
     const text = (await page.locator('.token-Element', { hasText: 'TextBlock' }).boundingBox())!
     const y = text.y + text.height / 2
     const selected = () => code(page).evaluate((element: HTMLTextAreaElement) => element.value.slice(element.selectionStart, element.selectionEnd))
@@ -258,10 +260,9 @@ test('its download is only for the playground, and the other pages work after it
     expect([...apps]).toEqual(['_framework/dotnet.js'])
 
     await page.locator('header').getByRole('link', { name: 'Playground' }).click()
-    // The sample is there as soon as the page listens.
-    await expect(code(page)).not.toHaveValue('')
+    await previewDone(page)
     await code(page).fill('<Border tw:Tw.Class="nonsense" />')
-    await expect(findings(page)).toHaveCount(1, { timeout: 60_000 })
+    await expect(findings(page)).toHaveCount(1)
     expect(apps.size).toBe(2)
 
     await page.goBack()
