@@ -8,12 +8,15 @@ const { classes } = JSON.parse(readFileSync(join(import.meta.dirname, '../dist/s
 /** The addresses of all pages. */
 export const addresses = Object.keys(classes)
 
+/** The trace of Playwright tries to run a script in every frame, also in the one of the converter that allows none. */
+const tracing = /^Blocked script execution in 'about:(blank|srcdoc)'/
+
 /** A test that also fails when a script on the page fails. */
 export const test = base.extend<{ noErrors: void }>({
     noErrors: [async ({ page }, use) => {
         const errors: string[] = []
         page.on('pageerror', error => errors.push(error.message))
-        page.on('console', message => message.type() === 'error' && errors.push(message.text()))
+        page.on('console', message => message.type() === 'error' && !tracing.test(message.text()) && errors.push(message.text()))
         await use()
         expect(errors).toEqual([])
     }, { auto: true }],

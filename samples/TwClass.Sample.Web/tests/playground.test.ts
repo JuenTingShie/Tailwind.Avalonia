@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, test as plain, type Page } from '@playwright/test'
 import { colorAt, showExample, side, sideOf, test } from './site'
 
 const code = (page: Page) => page.getByRole('textbox', { name: 'AXAML' })
@@ -95,6 +95,17 @@ test('classes without effect and mistakes are marked', async ({ page }) => {
     await expect(findings(page)).toHaveCount(0)
 })
 
+// The error is wanted here.
+plain('the preview starts again after an error that stopped it', async ({ page }) => {
+    await page.goto('/playground/')
+    await code(page).fill('<Border tw:Tw.Class="nonsense" />')
+    await expect(findings(page)).toHaveText(['Line 1: nonsense has no effect'], { timeout: 60_000 })
+    await page.locator('iframe').contentFrame().locator('body').evaluate(() => void Promise.reject(new Error('Infinite layout loop detected')))
+    await expect(findings(page)).toHaveText(['The preview stopped: Infinite layout loop detected'])
+    await code(page).fill('<Border tw:Tw.Class="other" />')
+    await expect(findings(page)).toHaveText(['Line 1: other has no effect'], { timeout: 60_000 })
+})
+
 test('long lines scroll sideways inside the editor', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/playground/')
@@ -153,6 +164,8 @@ test('its download is only for the playground, and the other pages work after it
     expect([...apps]).toEqual(['_framework/dotnet.js'])
 
     await page.locator('header').getByRole('link', { name: 'Playground' }).click()
+    // The sample is there as soon as the page listens.
+    await expect(code(page)).not.toHaveValue('')
     await code(page).fill('<Border tw:Tw.Class="nonsense" />')
     await expect(findings(page)).toHaveCount(1, { timeout: 60_000 })
     expect(apps.size).toBe(2)

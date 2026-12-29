@@ -1,0 +1,125 @@
+---
+import { playgroundUrl } from '../../data/pages'
+import Layout from '../../layouts/Layout.astro'
+
+const views = [
+    ['axaml', 'AXAML'],
+    ['preview', 'Preview'],
+    ['original', 'Original'],
+]
+const buttonClass =
+    'cursor-pointer rounded-md px-2 py-1 text-xs/5 text-gray-600 inset-ring inset-ring-gray-950/10 hover:text-gray-950 has-focus-visible:outline-2 has-focus-visible:outline-sky-400 dark:text-gray-300 dark:inset-ring-white/10 dark:hover:text-white'
+const boxClass =
+    'block size-full resize-none overflow-auto bg-transparent px-4 py-3 font-mono text-base/6 text-gray-950 outline-none placeholder:text-gray-500 wide:text-sm/6 dark:text-gray-50 dark:placeholder:text-gray-400'
+---
+
+<Layout title="HTML to AXAML" description="Turn HTML from any page into AXAML for Avalonia with the Tailwind CSS classes of TwClass." fill>
+    <main id="converter" class="group flex h-full flex-col [--share:var(--narrow,50)] wide:flex-row wide:[--share:var(--wide,50)]">
+        <h1 class="sr-only">HTML to AXAML</h1>
+        <section id="input" aria-label="Input" class="flex min-h-0 min-w-0 shrink-0 grow-0 basis-[calc(var(--share)*1%)] flex-col data-drop:bg-sky-500/10">
+            <div class="flex h-11 shrink-0 items-center justify-between border-b border-gray-950/5 px-4 dark:border-white/10">
+                <label for="html" class="text-sm font-semibold text-gray-950 dark:text-white">HTML</label>
+            </div>
+            <div class="min-h-12 flex-1">
+                <textarea
+                    id="html"
+                    class={boxClass}
+                    placeholder="Paste HTML here. To copy it from a page, press F12, right-click an element and choose Copy, then Outer HTML."
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"></textarea>
+            </div>
+            <details id="css-box" class="max-h-3/5 shrink-0 overflow-y-auto border-t border-gray-950/5 dark:border-white/10">
+                <summary class="flex h-11 cursor-pointer items-center gap-2 px-4 text-sm font-semibold text-gray-950 dark:text-white">
+                    <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2 in-open:rotate-90" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+                    CSS <span class="font-normal text-gray-500 dark:text-gray-400">(optional)</span>
+                </summary>
+                <div class="flex items-start justify-between gap-4 px-4 pb-2 text-xs/5">
+                    <p id="css-help">
+                        Only for pages without Tailwind CSS. Save the page with Ctrl+S, then drop its folder here, or paste the CSS.
+                    </p>
+                    <label class={`${buttonClass} shrink-0`}>
+                        Choose files
+                        <input type="file" id="files" accept=".css,.html,.htm" multiple class="sr-only" />
+                    </label>
+                </div>
+                <div class="h-40">
+                    <label for="css" class="sr-only">CSS</label>
+                    <textarea id="css" class={boxClass} placeholder="Paste CSS here." aria-describedby="css-help" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+                </div>
+            </details>
+        </section>
+        <div
+            id="converter-split"
+            role="separator"
+            tabindex="0"
+            aria-label="Size of the input"
+            aria-controls="input"
+            title="Drag to resize, double-click for equal halves"
+            class="group/split relative z-10 h-px shrink-0 cursor-row-resize touch-none bg-gray-950/10 outline-none before:absolute before:inset-x-0 before:-inset-y-2.5 wide:h-auto wide:w-px wide:cursor-col-resize wide:before:-inset-x-1.5 wide:before:inset-y-0 dark:bg-white/15"
+        >
+            <span
+                class="absolute top-1/2 left-1/2 h-1 w-10 -translate-1/2 rounded-full bg-gray-300 group-hover/split:bg-sky-500 group-focus-visible/split:bg-sky-500 group-active/split:bg-sky-500 wide:h-10 wide:w-1 dark:bg-gray-600"
+            ></span>
+        </div>
+        <script is:inline data-astro-rerun>
+            // Before the first paint, so that the parts do not jump. divider.ts takes over later.
+            for (const name of ['wide', 'narrow']) {
+                document.getElementById('converter').style.setProperty(`--${name}`, localStorage.getItem(`converter-split-${name}`) ?? 50)
+            }
+        </script>
+        <section aria-label="Result" class="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div class="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-gray-950/5 px-4 dark:border-white/10">
+                <fieldset class="flex rounded-full bg-gray-950/5 p-0.5 dark:bg-white/10">
+                    <legend class="sr-only">View</legend>
+                    {
+                        views.map(([value, label]) => (
+                            <label
+                                class:list={[
+                                    'cursor-pointer rounded-full px-3 py-0.5 text-xs/5 text-gray-950 has-checked:bg-white has-checked:ring has-checked:ring-gray-950/10 has-focus-visible:outline-2 has-focus-visible:outline-sky-400 dark:text-white dark:has-checked:bg-gray-700 dark:has-checked:ring-transparent',
+                                    value === 'original' && 'hidden group-data-[has-css=true]:block',
+                                ]}
+                            >
+                                <input type="radio" name="view" id={`view-${value}`} value={value} checked={value === 'axaml'} autocomplete="off" class="sr-only" />
+                                {label}
+                            </label>
+                        ))
+                    }
+                </fieldset>
+                <button type="button" id="copy" class={`${buttonClass} not-group-data-[has-result=true]:invisible`}>Copy</button>
+            </div>
+            <div class="grid min-h-0 flex-1 *:[grid-area:1/1] *:min-h-0 *:min-w-0">
+                <div class="overflow-auto not-group-has-[#view-axaml:checked]:invisible" tabindex="0" role="region" aria-label="AXAML">
+                    <p class="px-4 py-3 text-sm/6 text-gray-500 group-data-[has-result=true]:hidden dark:text-gray-400">
+                        The AXAML appears here. Your HTML and CSS stay in this browser.
+                    </p>
+                    <div class="editor not-group-data-[has-result=true]:hidden"><pre><code id="axaml"></code></pre></div>
+                </div>
+                <iframe id="preview" data-src={`${playgroundUrl}preview/?light`} title="Preview" class="size-full bg-white not-group-has-[#view-preview:checked]:invisible"></iframe>
+                <div class="flex flex-col not-group-has-[#view-original:checked]:invisible">
+                    <div class="flex h-9 shrink-0 items-center justify-between gap-4 border-b border-gray-950/5 px-4 text-xs/5 dark:border-white/10">
+                        <p class="truncate">
+                            <span class="group-data-[picked=true]:hidden">Click a part of the page to convert only that.</span>
+                            <span class="not-group-data-[picked=true]:hidden">Only <code id="picked" class="font-mono"></code> is converted.</span>
+                        </p>
+                        <button type="button" id="whole" class="shrink-0 cursor-pointer text-link not-group-data-[picked=true]:hidden">Convert all</button>
+                    </div>
+                    <div class="min-h-0 flex-1 overflow-hidden bg-white">
+                        {/* Without allow-scripts nothing in the page can run. The converter needs allow-same-origin to read its styles. */}
+                        <iframe id="original" title="Original" sandbox="allow-same-origin"></iframe>
+                    </div>
+                </div>
+            </div>
+            <ul
+                id="notes"
+                role="status"
+                class="max-h-32 shrink-0 overflow-y-auto border-t border-gray-950/5 px-4 py-2 font-mono text-xs/5 wrap-anywhere text-gray-600 empty:hidden dark:border-white/10 dark:text-gray-300"
+            >
+            </ul>
+        </section>
+    </main>
+    <script>
+        import '../../scripts/converter/page'
+    </script>
+</Layout>

@@ -1,3 +1,4 @@
+import { copyText } from './copy'
 import { openPage } from './examples'
 import { keepTheme, startTheme } from './theme'
 import { startNavigation, showOpenPage } from './navigation'
@@ -34,7 +35,7 @@ document.addEventListener('click', event => {
     const copy = event.target.closest<HTMLElement>('.copy')
 
     if (copy) {
-        void copyCode(copy)
+        void copyText(copy, copy.closest('.code')!.querySelector('code')!.textContent)
     }
 
     const showAll = event.target.closest<HTMLElement>('.show-all')
@@ -47,17 +48,3 @@ document.addEventListener('click', event => {
         showAll.textContent = expand ? 'Show less' : showAll.dataset['label']!
     }
 })
-
-async function copyCode(button: HTMLElement) {
-    const label = button.dataset['label'] ??= button.textContent.trim()
-    const code = button.closest('.code')!.querySelector('code')!
-
-    try {
-        await navigator.clipboard.writeText(code.textContent)
-        button.textContent = 'Copied'
-    } catch {
-        button.textContent = 'Failed'
-    }
-
-    setTimeout(() => (button.textContent = label), 1500)
-}

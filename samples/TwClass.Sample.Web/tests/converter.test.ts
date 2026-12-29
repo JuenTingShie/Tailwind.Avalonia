@@ -1,0 +1,282 @@
+import { expect, test as plain, type Page } from '@playwright/test'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { join } from 'node:path'
+import { colorAt, test } from './site'
+
+const html = (page: Page) => page.getByRole('textbox', { name: 'HTML' })
+const css = (page: Page) => page.getByRole('textbox', { name: 'CSS', exact: true })
+const notes = (page: Page) => page.locator('#notes li')
+const view = (page: Page, name: string) => page.locator(`#view-${name}`)
+const original = (page: Page) => page.frameLocator('#original')
+
+/** The lines of the AXAML. */
+const lines = (page: Page) => page.locator('#axaml .line').allTextContents()
+
+/** Converts HTML and gives the AXAML. */
+async function convert(page: Page, source: string) {
+    await html(page).fill('')
+    await expect(page.locator('#copy')).toBeHidden()
+    await html(page).fill(source)
+    await expect(page.locator('#copy')).toBeVisible()
+    return lines(page)
+}
+
+async function openCss(page: Page) {
+    await page.locator('#css-box summary').click()
+}
+
+/** Clicks an element of the original page, which is smaller than it says because its frame is scaled. */
+async function pick(page: Page, selector: string) {
+    const frame = page.locator('#original')
+    const outside = (await frame.boundingBox())!
+    const scale = await frame.evaluate(element => Number(getComputedStyle(element).scale))
+    const inside = await original(page).locator(selector).evaluate(element => {
+        const { x, y, width, height } = element.getBoundingClientRect()
+        return [x + width / 2, y + height / 2] as const
+    })
+    await page.mouse.click(outside.x + inside[0] * scale, outside.y + inside[1] * scale)
+}
+
+/** Where the line between the two parts is, from 0 to 1. */
+async function share(page: Page, side: 'width' | 'height') {
+    const [part, whole] = [(await page.locator('#input').boundingBox())!, (await page.locator('#converter').boundingBox())!]
+    return part[side] / whole[side]
+}
+
+/** One small case for each rule: HTML, and AXAML that has to be in the result. */
+const cases: [rule: string, html: string, ...axaml: string[]][] = [
+    ['text', '<p class="text-lg">Hello</p>', '<TextBlock Text="Hello" tw:Tw.Class="text-wrap text-lg" />'],
+    ['classes of the text around', '<div class="text-sm text-red-600"><p class="font-bold">A</p><p>B</p></div>', '    <TextBlock Text="A" tw:Tw.Class="text-wrap text-sm text-red-600 font-bold" />'],
+    ['parts of a text', '<p>One <b>two</b> three</p>', '<TextBlock tw:Tw.Class="text-base text-wrap"><Run Text="One " /><Run Text="two" tw:Tw.Class="font-bold" /><Run Text=" three" /></TextBlock>'],
+    ['line break', '<p>One<br>two</p>', '<TextBlock tw:Tw.Class="text-base text-wrap"><Run Text="One" /><LineBreak /><Run Text="two" /></TextBlock>'],
+    ['escaped text', '<p>&lt;b&gt; "A" &amp; {B}</p>', '<TextBlock Text="&lt;b&gt; &quot;A&quot; &amp; {B}" tw:Tw.Class="text-base text-wrap" />'],
+    ['text with a brace', '<p>{Binding}</p>', '<TextBlock Text="{}{Binding}" tw:Tw.Class="text-base text-wrap" />'],
+    ['box', '<div class="rounded-lg bg-white p-4"><p>A</p><p>B</p></div>', '<Border tw:Tw.Class="rounded-lg bg-white p-4">', '    <StackPanel>'],
+    ['flex', '<div class="flex items-center gap-2 p-2"><p>A</p><p>B</p></div>', '<Border tw:Tw.Class="p-2">', '    <FlexPanel tw:Tw.Class="items-center gap-2">'],
+    ['flex from a width on', '<div class="md:flex"><p>A</p><p>B</p></div>', '<FlexPanel tw:Tw.Class="flex-col md:flex-row">'],
+    ['shown from a width on', '<div class="hidden md:flex"><p>A</p><p>B</p></div>', '<FlexPanel tw:Tw.Class="hidden md:block">'],
+    ['item that fills a column', '<div class="flex flex-col sm:flex-row"><p class="flex-1">A</p><p>B</p></div>', '    <TextBlock Text="A" tw:Tw.Class="flex-auto sm:flex-1 text-base text-wrap" />'],
+    ['item that fills a column with a height', '<div class="flex h-screen flex-col"><p class="flex-1">A</p><p>B</p></div>', '    <TextBlock Text="A" tw:Tw.Class="flex-1 text-base text-wrap" />'],
+    ['grid', '<div class="grid grid-cols-3 gap-4"><p>A</p><p class="col-span-2">B</p></div>', '<Grid tw:Tw.Class="grid-cols-3 gap-4">', '    <TextBlock Text="B" tw:Tw.Class="col-span-2 text-base text-wrap" />'],
+    ['width that does not fill', '<div><div class="h-2 w-8 bg-red-500"></div><p>A</p></div>', '    <Border tw:Tw.Class="h-2 w-8 bg-red-500 justify-self-start" />'],
+    ['old names', '<div class="rounded shadow flex-shrink-0 bg-black bg-opacity-50">A</div>', '<Border tw:Tw.Class="shrink-0 rounded-sm shadow-sm bg-black/50">'],
+    ['border without a color', '<div class="border text-red-500">A</div>', '<Border tw:Tw.Class="border border-red-500">'],
+    ['classes for the children', '<div class="*:text-red-500"><p>A</p><p>B</p></div>', '    <TextBlock Text="A" tw:Tw.Class="text-base text-wrap text-red-500" />'],
+    ['absolute', '<div class="relative p-2">A<i class="absolute top-0 right-0">B</i></div>', '<Border>', '    <Panel>', '        <Border tw:Tw.Class="p-2">', '        <TextBlock Text="B" tw:Tw.Class="absolute top-0 right-0 text-base text-wrap italic" />'],
+    ['style attribute', '<div style="width: 50px; padding: 1rem; background: #ff0000; color: rgb(0 0 255 / 50%)">A</div>', '<Border tw:Tw.Class="w-12.5 pt-4 pr-4 pb-4 pl-4 bg-[#ff0000]">', '    <TextBlock Text="A" tw:Tw.Class="text-base text-wrap text-[#0000ff]/50" />'],
+    ['button', '<button class="rounded-md bg-blue-600 px-3 py-2 text-white">Save</button>', '<Button Content="Save" HorizontalContentAlignment="Center" tw:Tw.Class="rounded-md bg-blue-600 px-3 py-2 text-base text-white" />'],
+    ['button without a box', '<button>Save</button>', '<Button Content="Save" HorizontalContentAlignment="Center" tw:Tw.Class="bg-transparent p-0 rounded-none text-base" />'],
+    ['button with only a picture', '<button aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg></button>', 'AutomationProperties.Name="Close"'],
+    ['link around blocks', '<a href="https://example.com/"><p>A</p><p>B</p></a>', 'NavigateUri="https://example.com/"'],
+    ['link on its own', '<li><a href="/a" class="text-red-500">A</a></li>', '<HyperlinkButton HorizontalContentAlignment="Stretch" tw:Tw.Class="p-0 justify-self-start">', '    <TextBlock Text="A" tw:Tw.Class="text-base text-wrap text-red-500 no-underline" />'],
+    ['text box', '<input type="email" placeholder="Mail" class="w-full">', '<TextBox PlaceholderText="Mail" tw:Tw.Class="w-full text-base" />'],
+    ['number', '<input type="number" min="1" max="9" value="3">', '<NumericUpDown Minimum="1" Maximum="9" Value="3" tw:Tw.Class="text-base" />'],
+    ['check box', '<input type="checkbox" checked>', '<CheckBox IsChecked="True" tw:Tw.Class="p-0" />'],
+    ['radio button', '<input type="radio" name="a">', '<RadioButton GroupName="a" tw:Tw.Class="p-0" />'],
+    ['slider', '<input type="range" min="1" max="5" value="2">', '<Slider Minimum="1" Maximum="5" Value="2" />'],
+    ['date and time', '<div><p><input type="date"></p><p><input type="time"></p></div>', '    <CalendarDatePicker tw:Tw.Class="justify-self-start" />', '    <TimePicker tw:Tw.Class="justify-self-start" />'],
+    ['list to choose from', '<select><option>A</option><option selected>B</option></select>', '<ComboBox SelectedIndex="1" tw:Tw.Class="text-base">', '    <ComboBoxItem Content="B" />'],
+    ['long text', '<textarea rows="4"></textarea>', '<TextBox AcceptsReturn="True" TextWrapping="Wrap" MinLines="4" tw:Tw.Class="text-base" />'],
+    ['details', '<details open><summary>More</summary><p>Text</p></details>', '<Expander HorizontalAlignment="Stretch" IsExpanded="True">', '    <Expander.Header>'],
+    ['group', '<fieldset class="border p-2"><legend>Kind</legend><p>A</p></fieldset>', '<GroupBox Header="Kind" tw:Tw.Class="p-2">'],
+    ['progress', '<progress value="3" max="10"></progress>', '<ProgressBar Value="3" Maximum="10" />'],
+    ['table', '<table class="w-full"><tr><th>A</th><th>B</th></tr><tr><td colspan="2" class="p-2">C</td></tr></table>', '<Grid tw:Tw.Class="w-full grid-cols-2">', '    <Border tw:Tw.Class="col-span-2 p-2">'],
+    ['row without its table', '<tr><td>A</td><td>B</td></tr>', '<Grid tw:Tw.Class="grid-cols-[repeat(2,auto)]">'],
+    ['list with bullets', '<ul class="list-disc"><li>A</li><li>B</li></ul>', '    <TextBlock Text="• A" tw:Tw.Class="text-base text-wrap" />'],
+    ['drawing', '<svg class="size-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16"/><circle cx="12" cy="12" r="5"/></svg>', '<Viewbox tw:Tw.Class="size-6">', '        <Path Data="M4 4h16" tw:Tw.Class="stroke-red-500 stroke-2" />', '        <Ellipse Canvas.Left="6" Canvas.Top="6" Width="12" Height="12" tw:Tw.Class="stroke-red-500 stroke-2" />'],
+    ['picture', '<img src="/cat.png" width="40" height="20" class="rounded-md">', '<Border tw:Tw.Class="w-10 h-5 bg-gray-200 rounded-md" />'],
+]
+
+test('each rule of the converter', async ({ page }) => {
+    await page.goto('/html-to-axaml/')
+
+    for (const [rule, source, ...expected] of cases) {
+        const result = await convert(page, source)
+        for (const part of expected) {
+            expect(result.some(line => line === part || (!/^\s*</.test(part) && line.includes(part))), `${rule}: ${part}\n${result.join('\n')}`).toBe(true)
+        }
+    }
+})
+
+test('what is lost is in the list, the same things once', async ({ page }) => {
+    await page.goto('/html-to-axaml/')
+    await convert(page, '<div class="select-none"><img src="/a.png" alt="Cat"><p>A <a href="/b">b</a> <a href="/c">c</a></p>\n<p class="before:block">D</p></div>')
+    await expect(notes(page)).toHaveText([
+        'Line 2: img: placeholder for /a.png (Cat)',
+        'Line 3: link in text: only its look is converted (2 times)',
+        'Line 4: before: is not converted, because controls have no such part',
+        'Left out, because they make no difference here: select-none',
+    ])
+
+    await convert(page, '<div class="card shadow-lg"><p class="card-title">A</p></div>')
+    await expect(notes(page).first()).toHaveText('Most of these classes are not from Tailwind CSS. Add the CSS of the page to get its look.')
+
+    await html(page).fill('<p>A</p>'.repeat(2001))
+    await expect(notes(page)).toHaveText(['This has 2,002 elements, and the limit is 2,000. Copy a smaller part of the page.'])
+    await expect(page.locator('#copy')).toBeHidden()
+})
+
+const examples = {
+    card: '<div class="max-w-sm rounded-xl bg-[#ff0000] p-6 shadow-lg"><div class="flex items-center gap-4"><svg class="size-10 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M4.5 12.75l6 6 9-13.5"/></svg><div><h3 class="text-lg font-semibold">Title</h3><p>Some <strong>bold</strong> text and a <span class="rounded bg-green-100 px-2">badge</span></p></div></div><div class="mt-6 flex justify-end gap-3"><button class="rounded-md px-3 py-2">Later</button><a href="https://example.com" class="rounded-md bg-indigo-600 px-3 py-2 text-white">Now</a></div></div>',
+    form: '<form class="space-y-4 bg-[#ff0000] p-6"><div><label class="block text-sm">Mail</label><input type="email" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"></div><select class="w-full"><option>A</option></select><label class="flex gap-2"><input type="checkbox"> Remember</label><textarea class="w-full border"></textarea><input type="number"><input type="range"><input type="date"><input type="time"><input list="a"><progress value="1"></progress><details><summary>More</summary>Text</details><button class="w-full bg-blue-600 py-2 text-white">Send</button></form>',
+    table: '<table class="min-w-full divide-y divide-gray-200 bg-[#ff0000]"><thead><tr><th class="px-4 py-2 text-left">A</th><th>B</th></tr></thead><tbody class="divide-y"><tr><td class="px-4 py-2">C</td><td><a href="#" class="inline-block rounded bg-indigo-600 px-4 py-2 text-white">D</a></td></tr></tbody></table>',
+    navigation: '<header class="bg-[#ff0000] shadow"><div class="flex h-16 items-center justify-between px-4"><a href="#" class="text-xl font-bold">Logo</a><nav class="hidden sm:block"><ul class="flex gap-6"><li><a href="#" class="hover:text-gray-500">One</a></li><li><a href="#">Two</a></li></ul></nav><button class="sm:hidden">Menu</button></div></header>',
+}
+
+test('whole examples load in the preview, and all their classes have an effect', async ({ page }) => {
+    // The preview has a light background in the dark theme too.
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/html-to-axaml/')
+    await view(page, 'preview').check({ force: true })
+    const middle = async () => {
+        const box = (await page.locator('#preview').boundingBox())!
+        return [await colorAt(page, box.x + box.width / 2, box.y + 3), await colorAt(page, box.x + box.width / 2, box.y + box.height - 3)]
+    }
+
+    for (const [name, source] of Object.entries(examples)) {
+        await convert(page, source)
+        await expect.poll(middle, { message: name, timeout: 60_000 }).toEqual([[255, 0, 0], [255, 255, 255]])
+        await expect(notes(page).filter({ hasText: /has no effect|Unable|error/i }), name).toHaveCount(0)
+        await convert(page, '<div class="h-screen bg-[#0000ff]"></div>')
+        await expect.poll(middle, { message: name }).toEqual([[0, 0, 255], [0, 0, 255]])
+    }
+
+    await convert(page, '<div class="columns-nonsense p-4"><p class="shadow-nonsense">A</p><p class="shadow-nonsense">B</p></div>')
+    await expect(notes(page)).toContainText(['shadow-nonsense has no effect (2 times)'])
+})
+
+// Chrome reports the scripts of Playwright in this frame, which allows none, as errors.
+plain('with CSS the styles count and not the classes, and a click picks a part', async ({ page }) => {
+    await page.goto('/html-to-axaml/')
+    await expect(page.getByText('Original', { exact: true })).toBeHidden()
+    await openCss(page)
+    await css(page).fill('.card { padding: 16px 13px; background: #fafafa; border: 1px solid red; border-radius: 8px } .card h2 { font-size: 24px; margin: 0 0 10px } .go { display: inline-block; padding: 4px 8px; background: blue; color: white; text-decoration: none; animation: come 1s } .go:hover { background: lime } @keyframes come { from { opacity: 0 } }')
+    await html(page).fill('<div class="card p-20"><h2>Title</h2><a class="go" href="https://example.com/">Go</a></div>')
+    await expect(page.locator('#copy')).toBeVisible()
+    expect((await lines(page))[0]).toBe('<Border tw:Tw.Class="bg-[#fafafa] border border-[#ff0000] rounded-lg py-4 px-[13px]">')
+
+    await page.getByText('Original', { exact: true }).click()
+    await pick(page, '.go')
+    await expect(page.locator('#picked')).toHaveText('<a>')
+    expect(await lines(page)).toEqual([expect.stringMatching(/^<Button Content="Go" .*bg-\[#0000ff\] py-1 px-2 text-base text-white/)])
+    // The link was not followed.
+    await expect(original(page).locator('.card')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Convert all' }).click()
+    await expect(page.locator('#axaml')).toContainText('Title')
+
+    await css(page).fill('')
+    await expect(page.getByText('Original', { exact: true })).toBeHidden()
+    await expect(view(page, 'axaml')).toBeChecked()
+    await expect(page.locator('#axaml')).toContainText('p-20')
+
+    // Without a height of its own, a column is as high as its content.
+    await css(page).fill('.page { display: flex; flex-direction: column } main { flex: 1 }')
+    await html(page).fill('<div class="page"><main>A</main><p>B</p></div>')
+    await expect(page.locator('#axaml')).toContainText('Text="A" tw:Tw.Class="grow ')
+    await expect(page.locator('#axaml')).not.toContainText('basis')
+})
+
+test('a saved page is taken from its folder, with the style sheets in the order of the page', async ({ page }, testInfo) => {
+    const { mkdir, writeFile } = await import('node:fs/promises')
+    const folder = testInfo.outputPath('saved')
+    await mkdir(join(folder, 'page_files', 'more'), { recursive: true })
+    await Promise.all([
+        writeFile(join(folder, 'page.html'), '<!doctype html><html><head><link rel="stylesheet" href="page_files/z.css"><link rel="stylesheet" href="page_files/more/a.css?v=1"><link rel="stylesheet" media="print" href="page_files/print.css"></head><body><p>A</p></body></html>'),
+        writeFile(join(folder, 'page_files', 'z.css'), 'p { color: red }'),
+        writeFile(join(folder, 'page_files', 'more', 'a.css'), 'p { color: blue }'),
+        writeFile(join(folder, 'page_files', 'print.css'), 'p { color: lime }'),
+        writeFile(join(folder, 'page_files', 'script.js'), 'p'),
+    ])
+    await page.goto('/html-to-axaml/')
+    const box = (await html(page).boundingBox())!
+    const session = await page.context().newCDPSession(page)
+    const data = { items: [], files: [folder], dragOperationsMask: 1 }
+
+    for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
+        await session.send('Input.dispatchDragEvent', { type, x: box.x + 50, y: box.y + 50, data })
+    }
+
+    await expect(css(page)).toHaveValue('/* z.css */\np { color: red }\n\n/* a.css */\np { color: blue }\n\n/* print.css */\n@media print {\np { color: lime }\n}')
+    await expect(page.locator('#axaml')).toContainText('text-[#0000ff]')
+})
+
+// Chrome reports everything that it blocks as an error.
+plain('nothing in the pasted page runs or loads', async ({ page }) => {
+    const asked: string[] = []
+    // Chrome also tells about requests that it blocks, so this counts those that arrive.
+    const server = createServer((request, response) => {
+        asked.push(request.url!)
+        response.end()
+    }).listen(0)
+    const outside = `http://localhost:${(server.address() as AddressInfo).port}`
+    await page.goto('/html-to-axaml/')
+    await openCss(page)
+    await css(page).fill(`@import "${outside}/a.css"; @font-face { font-family: x; src: url(${outside}/a.woff) } p { font-family: x } div { background: url(${outside}/b.png) } </style><script>top.ran = 1</script>`)
+    await html(page).fill(`<div onclick="top.ran = 2"><p>Text</p><a href="javascript:top.ran = 9">Link</a><form action="${outside}/j"><button>Send</button></form><script>top.ran = 3</script><img src="${outside}/c.png" onerror="top.ran = 4"><img src="x" onerror="top.ran = 5">
+        <svg onload="top.ran = 6"><script>top.ran = 7</script><image href="${outside}/d.png" /></svg><iframe src="${outside}/e.html"></iframe><iframe srcdoc="<script>top.ran = 8</script>"></iframe>
+        <object data="${outside}/f"></object><video src="${outside}/g.mp4" autoplay></video><link rel="stylesheet" href="${outside}/h.css"><meta http-equiv="refresh" content="0;url=${outside}/i">
+        <details open ontoggle="top.ran = 10"><summary>A</summary></details></div>`)
+    await expect(page.locator('#axaml')).toContainText('Text')
+    await page.getByText('Original', { exact: true }).click()
+    await pick(page, 'a')
+    await expect(page.locator('#picked')).toHaveText('<a>')
+    await pick(page, 'button')
+    await expect(page.locator('#picked')).toHaveText('<button>')
+    // Time for what would come later.
+    await page.waitForTimeout(500)
+    expect(asked).toEqual([])
+    expect(await page.evaluate(() => (window as { ran?: number }).ran)).toBeUndefined()
+
+    // The same without CSS, where the page has no frame.
+    await css(page).fill('')
+    await expect(page.getByText('Original', { exact: true })).toBeHidden()
+    await page.waitForTimeout(500)
+    expect(asked).toEqual([])
+    expect(await page.evaluate(() => (window as { ran?: number }).ran)).toBeUndefined()
+    server.close()
+})
+
+test('the line between the two parts moves with the mouse and the keys, and stays', async ({ page }) => {
+    await page.goto('/html-to-axaml/')
+    const divider = page.getByRole('separator')
+    expect(await share(page, 'width')).toBeCloseTo(0.5, 2)
+    const box = (await divider.boundingBox())!
+    const drag = async (x: number) => {
+        await page.mouse.move((await divider.boundingBox())!.x, box.y + 200)
+        await page.mouse.down()
+        await page.mouse.move(x, box.y + 210, { steps: 5 })
+        await page.mouse.up()
+    }
+
+    // Over the frame of the preview too.
+    await convert(page, '<p>A</p>')
+    await view(page, 'preview').check({ force: true })
+    await drag(1280 * 0.7)
+    expect(await share(page, 'width')).toBeCloseTo(0.7, 2)
+    await drag(5)
+    expect(await share(page, 'width')).toBeCloseTo(0.15, 2)
+    await divider.press('ArrowRight')
+    expect(await share(page, 'width')).toBeCloseTo(0.17, 2)
+    await expect(divider).toHaveAttribute('aria-valuenow', '17')
+
+    await page.reload()
+    expect(await share(page, 'width')).toBeCloseTo(0.17, 2)
+    // Parts below each other have a share of their own.
+    await page.setViewportSize({ width: 900, height: 900 })
+    expect(await share(page, 'height')).toBeCloseTo(0.5, 2)
+    await expect(divider).toHaveAttribute('aria-orientation', 'horizontal')
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await divider.dblclick()
+    expect(await share(page, 'width')).toBeCloseTo(0.5, 2)
+})
+
+test('Copy copies the whole AXAML', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/html-to-axaml/')
+    const code = await convert(page, '<div class="p-4"><p>A</p><p>B</p></div>')
+    await page.locator('#copy').click()
+    await expect(page.locator('#copy')).toHaveText('Copied')
+    expect(await page.evaluate(() => navigator.clipboard.readText().then(text => text.replaceAll('\r', '')))).toBe(code.join('\n'))
+})
