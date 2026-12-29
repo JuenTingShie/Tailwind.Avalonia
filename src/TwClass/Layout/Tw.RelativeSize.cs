@@ -291,6 +291,16 @@ public partial class Tw
     /// </remarks>
     private static double SpaceInParent(Layoutable element, bool isHorizontal)
     {
+        // A FlexPanel measures its children again with their length after growing and shrinking, which can follow from the
+        // percentage.
+        if (element.GetVisualParent() is FlexPanel panel &&
+            isHorizontal == (panel.Direction is FlexDirection.Row or FlexDirection.RowReverse) &&
+            SpaceOf(panel, isHorizontal) is var space &&
+            double.IsFinite(space))
+        {
+            return space;
+        }
+
         var offered = OfferedTo(element, isHorizontal);
 
         // A stack, a canvas and a scroll viewer do not limit their children, but have a size themselves. So does a grid,

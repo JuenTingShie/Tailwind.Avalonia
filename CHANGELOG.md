@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Percentages such as `w-1/2`, `w-full`, `min-w-[50%]` and, with `flex-col`, `h-1/2` are part of the `FlexPanel` around the element, also when the row grows or shrinks its items. Two times `w-1/2 mr-6` in a row stopped the app with "Infinite layout loop detected", and `w-1/2` next to `flex-1` was 0 wide.
 - A `flex-1` item takes up the space that is left after a class such as `hover:w-40` changes the size of the item next to it. It kept its old length.
 
 ## 12.0.0-preview.7 — 2026-12-29
