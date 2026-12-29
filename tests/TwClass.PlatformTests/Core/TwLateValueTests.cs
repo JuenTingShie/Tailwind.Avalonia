@@ -1,8 +1,5 @@
-using System.Diagnostics;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Layout;
-using Avalonia.Threading;
 
 namespace TwClass.PlatformTests.Core;
 
@@ -47,39 +44,25 @@ public class TwLateValueTests
     {
         var text = new TextBlock { Text = "Text" };
         Tw.SetClass(text, "leading-[1.5] transition-[font-size] duration-100 hover:text-[40px]");
-        var window = LayoutWindow.Show(new StackPanel { Children = { text } });
+        var (window, clock) = LayoutWindow.ShowWithClock(new StackPanel { Children = { text } });
         window.FontSize = 20;
-        Wait(text, () => text.FontSize == 20);
-        Assert.Equal(30, text.LineHeight);
+        clock.Advance(100);
+        Assert.Equal((20, 30), (text.FontSize, text.LineHeight));
 
         ((IPseudoClasses)text.Classes).Set(":pointerover", true);
-        Wait(text, () => text.FontSize == 40);
-        Assert.Equal(60, text.LineHeight);
+        clock.Advance(100);
+        Assert.Equal((40, 60), (text.FontSize, text.LineHeight));
 
         // The font size of the element is still on its way back when the class is gone.
         ((IPseudoClasses)text.Classes).Set(":pointerover", false);
-        Wait(text, () => text.FontSize == 20);
-        Assert.Equal(30, text.LineHeight);
+        clock.Advance(100);
+        Assert.Equal((20, 30), (text.FontSize, text.LineHeight));
 
         var changes = 0;
         text.PropertyChanged += (_, _) => changes++;
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        clock.Advance(100);
         LayoutWindow.Settle(window);
         Assert.Equal(0, changes);
         window.Close();
     });
-
-    private static void Wait(Control control, Func<bool> isDone)
-    {
-        for (var timer = Stopwatch.StartNew(); !isDone() && timer.Elapsed < TimeSpan.FromSeconds(5);)
-        {
-            Thread.Sleep(10);
-            // The headless clock only goes on while something asks to be drawn.
-            control.InvalidateVisual();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Dispatcher.UIThread.RunJobs();
-        }
-
-        Assert.True(isDone());
-    }
 }

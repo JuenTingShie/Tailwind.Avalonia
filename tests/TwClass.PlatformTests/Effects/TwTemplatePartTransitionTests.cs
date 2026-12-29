@@ -1,8 +1,6 @@
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -56,28 +54,12 @@ public class TwTemplatePartTransitionTests
         Assert.InRange(actual.B, expected.B - tolerance, expected.B + tolerance);
     }
 
-    private static void WaitForBackground(Control part, Color color)
-    {
-        var timer = Stopwatch.StartNew();
-
-        while (ColorOf(part, "Background") != color && timer.Elapsed < TimeSpan.FromSeconds(10))
-        {
-            Thread.Sleep(10);
-
-            // The headless clock only goes on while something asks to be drawn.
-            part.InvalidateVisual();
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Dispatcher.UIThread.RunJobs();
-        }
-    }
-
-    private static void Show(Control control, string classes, Action<Control> test, bool keepThemeFades = false)
+    private static void Show(Control control, string classes, Action<Control, TestClock> test, bool keepThemeFades = false)
     {
         HeadlessPlatformFixture.UseTheme();
 
         Tw.SetClass(control, classes);
-        var window = LayoutWindow.Show(new StackPanel { Children = { control } });
+        var (window, clock) = LayoutWindow.ShowWithClock(new StackPanel { Children = { control } });
 
         if (!keepThemeFades)
         {
@@ -86,7 +68,7 @@ public class TwTemplatePartTransitionTests
 
         try
         {
-            test(PartOf(control));
+            test(PartOf(control), clock);
         }
         finally
         {
@@ -110,7 +92,7 @@ public class TwTemplatePartTransitionTests
         HeadlessPlatformFixture.Run(() =>
         {
             var control = (Control)Activator.CreateInstance(type)!;
-            Show(control, $"transition-colors {Slow} {utility}-slate-600 {variant}:{utility}-emerald-400", part =>
+            Show(control, $"transition-colors {Slow} {utility}-slate-600 {variant}:{utility}-emerald-400", (part, _) =>
             {
                 AssertNear(Named("slate-600"), ColorOf(part, property));
 
@@ -131,7 +113,7 @@ public class TwTemplatePartTransitionTests
     public void A_Color_Goes_Through_The_Ones_In_Between_And_Arrives() => HeadlessPlatformFixture.Run(() =>
     {
         var button = new Button();
-        Show(button, "transition-colors duration-300 ease-linear bg-slate-600 hover:bg-emerald-400", part =>
+        Show(button, "transition-colors duration-300 ease-linear bg-slate-600 hover:bg-emerald-400", (part, clock) =>
         {
             var seen = new List<Color>();
             part.PropertyChanged += (_, e) =>
@@ -143,7 +125,7 @@ public class TwTemplatePartTransitionTests
             };
 
             Set(button, Hover);
-            WaitForBackground(part, Named("emerald-400"));
+            clock.Advance(1000);
             Assert.Equal(Named("emerald-400"), ColorOf(part, "Background"));
             Assert.Contains(seen, color => color.G > Named("slate-600").G && color.G < Named("emerald-400").G);
         });
@@ -156,10 +138,10 @@ public class TwTemplatePartTransitionTests
     public void A_Fade_Of_The_Theme_Ends_On_The_Color_Of_The_Class(Type type, string state, string variant) => HeadlessPlatformFixture.Run(() =>
     {
         var control = (Control)Activator.CreateInstance(type)!;
-        Show(control, $"bg-slate-600 {variant}:bg-emerald-400", part =>
+        Show(control, $"bg-slate-600 {variant}:bg-emerald-400", (part, clock) =>
         {
             Set(control, state);
-            WaitForBackground(part, Named("emerald-400"));
+            clock.Advance(1000);
             Assert.Equal(Named("emerald-400"), ColorOf(part, "Background"));
         }, keepThemeFades: true);
     });
@@ -168,7 +150,7 @@ public class TwTemplatePartTransitionTests
     public void The_Disabled_Look_Of_The_Theme_Is_Not_Animated() => HeadlessPlatformFixture.Run(() =>
     {
         var button = new Button();
-        Show(button, $"transition-colors {Slow} bg-slate-600", part =>
+        Show(button, $"transition-colors {Slow} bg-slate-600", (part, _) =>
         {
             Set(button, ":disabled");
             Assert.True(button.TryFindResource("ButtonBackgroundDisabled", button.ActualThemeVariant, out var themed));
@@ -180,7 +162,7 @@ public class TwTemplatePartTransitionTests
     public void Corners_And_Border_Width_Move_On_The_Part() => HeadlessPlatformFixture.Run(() =>
     {
         var button = new Button();
-        Show(button, $"transition-[border-radius,border-width] {Slow} border rounded-none hover:border-8 hover:rounded-3xl", part =>
+        Show(button, $"transition-[border-radius,border-width] {Slow} border rounded-none hover:border-8 hover:rounded-3xl", (part, _) =>
         {
             Set(button, Hover);
             Assert.InRange(((Thickness)part.GetValue(PropertyOf(part, "BorderThickness"))!).Left, 1, 1.1);
@@ -192,7 +174,7 @@ public class TwTemplatePartTransitionTests
     public void An_Important_Class_Fades_On_The_Part() => HeadlessPlatformFixture.Run(() =>
     {
         var button = new Button();
-        Show(button, $"transition-colors {Slow} bg-slate-600!", part =>
+        Show(button, $"transition-colors {Slow} bg-slate-600!", (part, _) =>
         {
             Tw.SetClass(button, $"transition-colors {Slow} bg-emerald-400!");
             Dispatcher.UIThread.RunJobs();
@@ -204,7 +186,7 @@ public class TwTemplatePartTransitionTests
     public void A_Value_Set_On_The_Control_Wins_On_The_Part() => HeadlessPlatformFixture.Run(() =>
     {
         var button = new Button { Background = Brushes.Red };
-        Show(button, "hover:bg-emerald-400", part =>
+        Show(button, "hover:bg-emerald-400", (part, _) =>
         {
             Set(button, Hover);
             Assert.Equal(Brushes.Red.Color, ColorOf(button, "Background"));
