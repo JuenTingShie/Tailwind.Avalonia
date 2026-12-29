@@ -135,7 +135,12 @@ public partial class Tw
         }
 
         // As in Tailwind, an underscore stands for a space, which would end the class.
-        var colorValue = token[1..^1].Replace('_', ' ').Trim();
+        return TryParseCssColor(token[1..^1].Replace('_', ' ').Trim(), out color);
+    }
+
+    internal static bool TryParseCssColor(string colorValue, out Color color)
+    {
+        color = default;
 
         if (colorValue.Length == 0)
         {

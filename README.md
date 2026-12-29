@@ -51,6 +51,41 @@ Add the namespace `TwClass` and set `tw:Tw.Class` on any control:
 
 Classes that are not recognized, or that the control has no matching property for, are ignored and logged as a warning under the `TwClass` log area.
 
+## Theme variables
+
+`tw:Tw.Theme` on the `Application` changes what the classes mean, like [`@theme`](https://tailwindcss.com/docs/theme) in Tailwind and with the same names:
+
+```xml
+<Application
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tw="using:TwClass"
+    x:Class="MyApp.App">
+    <tw:Tw.Theme>
+        --breakpoint-3xl: 120rem;
+        --spacing: 5px;
+        --color-brand: #0af;
+    </tw:Tw.Theme>
+</Application>
+```
+
+| Variable | Classes |
+| -------- | ------- |
+| `--color-*` | `bg-brand`, `text-brand` and every other class with a color |
+| `--breakpoint-*` | `3xl:`, `max-3xl:` and `container` |
+| `--container-*` | `@tile:`, `@max-tile:`, `w-tile`, `max-w-tile`, `basis-tile` |
+| `--spacing` | every number: `p-4` is 4 times this value, and also `w-10`, `gap-2` and `leading-6` |
+| `--spacing-*` | `p-gutter`, `gap-gutter`, `w-gutter` |
+
+- The variables add to the default theme of Tailwind. `--color-red-500: initial` takes one away, `--color-*: initial` a whole namespace and `--*: initial` everything. The last one with a name counts.
+- Lengths are in `px` or `rem`, where 1rem is 16px. Colors take what `bg-[...]` takes. `var(--color-brand)` is the value of another variable; it works in the theme only, not in a class.
+- Write a comment as `/* ... */` between the variables. A mistake is skipped and logged as a warning under the `TwClass` log area.
+- `Tw.SetTheme(Application.Current!, "--spacing: 5px;")` replaces the whole theme while the app runs, and `null` goes back to the default theme. Elements that are shown follow at once, others when they are shown again. Call it on the UI thread.
+- To share a theme between apps, keep the text in a `const string` of a library: `tw:Tw.Theme="{x:Static brand:BrandTheme.Variables}"`.
+- Breakpoints are in the order of their width. Tailwind sorts by the unit first when `px` and `rem` are mixed.
+
+**Not yet:** the other namespaces, such as `--radius-*`, `--text-*`, `--font-*`, `--shadow-*` and `--animate-*`.
+
 ## Editor completion
 
 Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/TwClass/tree/main/editors) to build and install them.

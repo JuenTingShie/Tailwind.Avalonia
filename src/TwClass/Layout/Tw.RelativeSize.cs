@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using TwClass.Theme;
 
 namespace TwClass;
 
@@ -339,7 +340,7 @@ public partial class Tw
 
     // The container class makes an element as wide as the largest breakpoint that fits in the window.
     private static double ContainerWidthIn(double viewportWidth) =>
-        Breakpoints.Values.Where(width => width <= viewportWidth).DefaultIfEmpty(double.PositiveInfinity).Max();
+        ThemeVariables.Current.Breakpoints.Values.Where(width => width <= viewportWidth).DefaultIfEmpty(double.PositiveInfinity).Max();
 
     /// <summary>
     /// The height of a line of text: the line height that applies to the element, or else the one its font asks for.

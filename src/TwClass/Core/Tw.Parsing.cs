@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Avalonia.Media;
 using TwClass.Borders;
 using TwClass.Spacing;
+using TwClass.Theme;
 using TwClass.Typography;
 
 namespace TwClass;
@@ -203,15 +204,10 @@ public partial class Tw
                 return true;
             }
 
-            // The container scale (w-md, max-w-7xl) is for widths only: Tailwind has no h-md or size-md.
-            if (isWidth && ContainerScale.TryGetValue(scaleToken, out var containerPixels))
-            {
-                utility = new SizingUtility(descriptor.Target, containerPixels);
-                return true;
-            }
-
-            // Try a scale-table token first (e.g. w-4), then an arbitrary value (e.g. w-[100px]).
-            if (TryParseScaleOrArbitraryPixels(scaleToken, SpacingScale.TryGetPixels, static p => p >= 0, out var pixels))
+            // Try a scale-table token first (e.g. w-4), then an arbitrary value (e.g. w-[100px]). The --container-* sizes
+            // (w-md, max-w-7xl) are for widths only: Tailwind has no h-md or size-md.
+            if (TryParseScaleOrArbitraryPixels(scaleToken, SpacingScale.TryGetPixels, static p => p >= 0, out var pixels) ||
+                (isWidth && ThemeVariables.Current.Containers.TryGetValue(scaleToken, out pixels)))
             {
                 utility = new SizingUtility(descriptor.Target, pixels);
                 return true;
@@ -347,9 +343,15 @@ public partial class Tw
         // font size (text-sky-500/50) is left for the color parser.
         var slash = sizeToken.LastIndexOf('/');
 
+        // As in Tailwind, a color of the theme wins over a size with the same name (--color-base).
+        if (ThemeVariables.Current.Colors.ContainsKey(slash > 0 ? sizeToken[..slash] : sizeToken))
+        {
+            return false;
+        }
+
         if (slash > 0 &&
             TryParseFontSize(sizeToken[..slash], out var size) &&
-            TryParseLineHeightValue(sizeToken[(slash + 1)..], out var lineHeight))
+            TryParseLineHeightValue(sizeToken[(slash + 1)..], SpacingScale.TryGetStep, out var lineHeight))
         {
             utility = new FontSizeUtility(size, lineHeight);
             return true;
@@ -552,12 +554,12 @@ public partial class Tw
             return true;
         }
 
-        return TryParseLineHeightValue(value, out utility);
+        return TryParseLineHeightValue(value, SpacingScale.TryGetPixels, out utility);
     }
 
     // A line height value: a spacing-scale step (6 = 24px), an arbitrary length ([18px], [2rem]) or, as in CSS,
-    // a unitless or em value that multiplies the font size ([1.5], [1.2em]).
-    private static bool TryParseLineHeightValue(string value, out TextMetricUtility utility)
+    // a unitless or em value that multiplies the font size ([1.5], [1.2em]). Only leading-* takes a --spacing-* variable.
+    private static bool TryParseLineHeightValue(string value, ScalePixelLookup steps, out TextMetricUtility utility)
     {
         utility = default;
 
@@ -577,7 +579,7 @@ public partial class Tw
             }
         }
 
-        if (TryParseScaleOrArbitraryPixels(value, SpacingScale.TryGetPixels, static p => p >= 0, out var pixels))
+        if (TryParseScaleOrArbitraryPixels(value, steps, static p => p >= 0, out var pixels))
         {
             utility = new TextMetricUtility(pixels, false);
             return true;

@@ -91,18 +91,6 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Tailwind's default breakpoints (40rem to 96rem) in pixels.
-    /// </summary>
-    private static readonly Dictionary<string, double> Breakpoints = new(StringComparer.Ordinal)
-    {
-        ["sm"] = 640,
-        ["md"] = 768,
-        ["lg"] = 1024,
-        ["xl"] = 1280,
-        ["2xl"] = 1536,
-    };
-
-    /// <summary>
     /// One class: the token as written, the utility without its variants and important modifier, and the layer it is in.
     /// </summary>
     private readonly record struct ClassToken(string Raw, string Utility, ClassLayer Layer);

@@ -371,7 +371,7 @@ public partial class Tw
         static bool TryGetSpacingStep(string step, out double pixels)
         {
             pixels = 0;
-            return char.IsAsciiDigit(step[0]) && SpacingScale.TryGetPixels(step, out pixels);
+            return char.IsAsciiDigit(step[0]) && SpacingScale.TryGetStep(step, out pixels);
         }
     }
 
