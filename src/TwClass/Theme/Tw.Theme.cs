@@ -31,7 +31,7 @@ public partial class Tw
         _themeText = text;
         ThemeVariables.Current = ThemeVariables.Parse(
             text,
-            problem => Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(application, "Tw.Theme: {Problem}", problem));
+            (problem, _, _) => Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(application, "Tw.Theme: {Problem}", problem));
 
         foreach (var (element, state) in ElementStates.ToArray())
         {

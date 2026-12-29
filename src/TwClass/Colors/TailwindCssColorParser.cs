@@ -6,6 +6,128 @@ namespace TwClass.Colors;
 
 internal static class TailwindCssColorParser
 {
+    /// <summary>
+    /// Reads a color as an app writes it: hex, a CSS color function or a CSS name.
+    /// </summary>
+    public static bool TryParse(string colorValue, out Color color)
+    {
+        color = default;
+
+        if (colorValue.Length == 0)
+        {
+            return false;
+        }
+
+        // Try to parse hex color (#rrggbb or #rrggbbaa)
+        if (colorValue.StartsWith('#'))
+        {
+            return TryParseHexColor(colorValue, out color);
+        }
+
+        // Try to parse CSS color functions (rgb, hsl, oklch)
+        if (colorValue.StartsWith("rgb(", StringComparison.OrdinalIgnoreCase) ||
+            colorValue.StartsWith("rgba(", StringComparison.OrdinalIgnoreCase) ||
+            colorValue.StartsWith("hsl(", StringComparison.OrdinalIgnoreCase) ||
+            colorValue.StartsWith("hsla(", StringComparison.OrdinalIgnoreCase) ||
+            colorValue.StartsWith("oklch(", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                color = Parse(colorValue);
+                return true;
+            }
+            // .NET Framework, where the analyzer runs in Visual Studio, throws an OverflowException for 1e999.
+            catch (Exception exception) when (exception is FormatException or OverflowException)
+            {
+                return false;
+            }
+        }
+
+        // Try CSS named colors (red, rebeccapurple, transparent, ...). Restrict to plain ASCII letters so
+        // Color.TryParse is never asked to interpret other syntaxes here.
+        if (IsAsciiLetters(colorValue))
+        {
+            // Avalonia's table differs from CSS for these two: it lacks rebeccapurple and defines
+            // transparent as #00FFFFFF, while CSS defines it as rgba(0, 0, 0, 0).
+            if (colorValue.Equals("transparent", StringComparison.OrdinalIgnoreCase))
+            {
+                color = Color.FromArgb(0, 0, 0, 0);
+                return true;
+            }
+
+            if (colorValue.Equals("rebeccapurple", StringComparison.OrdinalIgnoreCase))
+            {
+                color = Color.FromRgb(0x66, 0x33, 0x99);
+                return true;
+            }
+
+            if (Color.TryParse(colorValue, out color))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsAsciiLetters(string value)
+    {
+        foreach (var ch in value)
+        {
+            if (!char.IsAsciiLetter(ch))
+            {
+                return false;
+            }
+        }
+
+        return value.Length > 0;
+    }
+
+    private static bool TryParseHexColor(string hexColor, out Color color)
+    {
+        color = default;
+
+        // Remove the # prefix
+        if (!hexColor.StartsWith('#'))
+        {
+            return false;
+        }
+
+        var hex = hexColor[1..];
+
+        // Expand shorthand hex notation (#rgb → #rrggbb, #rgba → #rrggbbaa)
+        if (hex.Length == 3 || hex.Length == 4)
+        {
+            var expanded = new char[hex.Length * 2];
+            for (var i = 0; i < hex.Length; i++)
+            {
+                expanded[i * 2] = hex[i];
+                expanded[(i * 2) + 1] = hex[i];
+            }
+            hex = new string(expanded);
+        }
+
+        // Support #rrggbb (6 chars) and #rrggbbaa (8 chars)
+        if (hex.Length != 6 && hex.Length != 8)
+        {
+            return false;
+        }
+
+        foreach (var ch in hex)
+        {
+            if (!char.IsAsciiHexDigit(ch))
+            {
+                return false;
+            }
+        }
+
+        var bytes = Convert.FromHexString(hex);
+        var alpha = bytes.Length == 4 ? bytes[3] : (byte)255;
+
+        color = Color.FromArgb(alpha, bytes[0], bytes[1], bytes[2]);
+        return true;
+    }
+
     public static Color Parse(string cssValue)
     {
         if (cssValue.Length > 0 && cssValue[0] == '#')
@@ -131,7 +253,7 @@ internal static class TailwindCssColorParser
             }
 
             alpha = ParseAlpha(components[3]);
-            components = components[..3];
+            components = [.. components.Take(3)];
         }
 
         return (components, alpha);

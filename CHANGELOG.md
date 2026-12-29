@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Theme variables, like `@theme` in Tailwind: `tw:Tw.Theme` on the `Application` sets your own colors, spacing, breakpoints and container sizes (`--color-brand: #0af; --spacing: 5px; --breakpoint-3xl: 120rem;`), and `initial` takes those of the default theme away. `Tw.SetTheme` changes them while the app runs. The other namespaces are not there yet.
+- The build warns about a mistake in `tw:Tw.Theme` with the file and the line (`TWCLASS001`), such as a color that does not exist. The package brings the check along; there is nothing to set up.
 
 ### Fixed
 

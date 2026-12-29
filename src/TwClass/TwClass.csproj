@@ -23,6 +23,11 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
   </ItemGroup>
+  <!-- The package brings the analyzer along, so that an app sees mistakes in its theme when it builds. -->
+  <ItemGroup>
+    <ProjectReference Include="..\TwClass.Analyzers\TwClass.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="..\TwClass.Analyzers\bin\$(Configuration)\netstandard2.0\TwClass.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
       <_Parameter1>TwClass.Tests</_Parameter1>

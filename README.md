@@ -79,7 +79,8 @@ Classes that are not recognized, or that the control has no matching property fo
 
 - The variables add to the default theme of Tailwind. `--color-red-500: initial` takes one away, `--color-*: initial` a whole namespace and `--*: initial` everything. The last one with a name counts.
 - Lengths are in `px` or `rem`, where 1rem is 16px. Colors take what `bg-[...]` takes. `var(--color-brand)` is the value of another variable; it works in the theme only, not in a class.
-- Write a comment as `/* ... */` between the variables. A mistake is skipped and logged as a warning under the `TwClass` log area.
+- Write a comment as `/* ... */` between the variables.
+- The build warns about a mistake in an AXAML file with its line (`TWCLASS001`), and the app skips the variable and logs a warning under the `TwClass` log area. A theme that is set in C# or comes from `{x:Static}` is only checked while the app runs. `<WarningsAsErrors>$(WarningsAsErrors);TWCLASS001</WarningsAsErrors>` in the project stops the build instead.
 - `Tw.SetTheme(Application.Current!, "--spacing: 5px;")` replaces the whole theme while the app runs, and `null` goes back to the default theme. Elements that are shown follow at once, others when they are shown again. Call it on the UI thread.
 - To share a theme between apps, keep the text in a `const string` of a library: `tw:Tw.Theme="{x:Static brand:BrandTheme.Variables}"`.
 - Breakpoints are in the order of their width. Tailwind sorts by the unit first when `px` and `rem` are mixed.

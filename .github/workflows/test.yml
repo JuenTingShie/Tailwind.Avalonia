@@ -9,7 +9,7 @@ on:
       - '.github/workflows/test.yml'
       - 'TwClass.slnx'
       - 'global.json'
-      - 'src/TwClass/**'
+      - 'src/**'
       - 'samples/**'
       - 'tests/**'
       - 'tools/TwClass.SampleExport/**'
@@ -51,6 +51,9 @@ jobs:
 
       - name: Run tests
         run: dotnet test tests/TwClass.Tests/TwClass.Tests.csproj -c Release
+
+      - name: Run analyzer tests
+        run: dotnet test tests/TwClass.Analyzers.Tests/TwClass.Analyzers.Tests.csproj -c Release
 
       - name: Run platform tests
         run: dotnet test tests/TwClass.PlatformTests/TwClass.PlatformTests.csproj -c Release

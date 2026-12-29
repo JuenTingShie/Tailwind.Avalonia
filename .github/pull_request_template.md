@@ -36,6 +36,7 @@ None
 | Check | Result |
 | --- | --- |
 | `TwClass.Tests` | |
+| `TwClass.Analyzers.Tests` | |
 | `TwClass.PlatformTests` | |
 | `TwClass.RenderTests` | |
 | `TwClass.Sample.Tests` | |
