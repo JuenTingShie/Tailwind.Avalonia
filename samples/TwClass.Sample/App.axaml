@@ -1,8 +1,21 @@
 <Application
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tw="using:TwClass"
     x:Class="TwClass.Sample.App"
     RequestedThemeVariant="Default">
+    <!-- For the page Theme variables. Every page has this theme, so it only adds variables. -->
+    <tw:Tw.Theme>
+        --breakpoint-xs: 30rem;
+        --breakpoint-3xl: 120rem;
+        --spacing-gutter: 1.5rem;
+        --container-tile: 9rem;
+        --color-mint-500: oklch(0.72 0.11 178);
+        --color-midnight: #1e2a4a;
+        --color-lagoon: #0e7490;
+        --color-coral: #c2412d;
+        --color-action: var(--color-mint-500);
+    </tw:Tw.Theme>
     <Application.Styles>
         <FluentTheme />
         <!-- Shared docs design system: every page picks these up from here

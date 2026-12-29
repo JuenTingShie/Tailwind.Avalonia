@@ -84,7 +84,7 @@
 
         <docs:DocsSection
             Heading="Using custom breakpoints"
-            Summary="Brackets take a width of your own.">
+            Summary="Brackets take a width of your own. To give one a name for the whole app, such as 3xl:, set a theme variable: see the page Theme variables.">
             <docs:DocsExample>
                 <Border
                     docs:DocsCode.Show="True"

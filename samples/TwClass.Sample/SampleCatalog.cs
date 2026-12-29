@@ -79,6 +79,7 @@ internal static class SampleCatalog
         Page<Interactivity.ResponsiveDesign>("Interactivity", "Responsive design"),
         Page<Interactivity.ContainerQueries>("Interactivity", "Container queries"),
         Page<Interactivity.DarkMode>("Interactivity", "Dark mode"),
+        Page<Interactivity.ThemeVariables>("Interactivity", "Theme variables"),
         Page<Interactivity.AccentColor>("Interactivity", "Accent color"),
         Page<Interactivity.ScrollbarColor>("Interactivity", "Scrollbar color"),
         Page<Interactivity.Cursor>("Interactivity", "Cursor"),

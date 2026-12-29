@@ -66,6 +66,7 @@ public class SampleStageTests
     [InlineData("md:p-8", true)]
     [InlineData("p-4 dark:lg:p-8", true)]
     [InlineData("max-sm:hidden", true)]
+    [InlineData("3xl:p-8", true)]
     [InlineData("min-[700px]:p-8", true)]
     [InlineData("portrait:p-8", true)]
     [InlineData("h-[20vh]", true)]
