@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Threading;
 
@@ -56,30 +55,16 @@ public class TwAnimationTests
         });
     }
 
-    private static (Window Window, Border Border) ShowAnimated(string classes)
+    private static (Window Window, Border Border, TestClock Clock) ShowAnimated(string classes)
     {
         var border = new Border { Width = 40, Height = 40 };
         Tw.SetClass(border, classes);
         var window = new Window { Content = border };
+        var clock = TestClock.For(window);
         window.Show();
-        RunFrames(border);
+        clock.Advance(150);
 
-        return (window, border);
-    }
-
-    private static void RunFrames(Visual? moving = null)
-    {
-        Dispatcher.UIThread.RunJobs();
-
-        for (var i = 0; i < 5; i++)
-        {
-            Thread.Sleep(30);
-
-            // The headless clock only goes on while something asks to be drawn.
-            moving?.InvalidateVisual();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick(5);
-            Dispatcher.UIThread.RunJobs();
-        }
+        return (window, border, clock);
     }
 
     [Fact]
@@ -87,7 +72,7 @@ public class TwAnimationTests
     {
         HeadlessPlatformFixture.Run(() =>
         {
-            var (window, border) = ShowAnimated("animate-spin");
+            var (window, border, clock) = ShowAnimated("animate-spin");
 
             Assert.True(Tw.IsAnimationRunning(border));
             Assert.Null(Tw.GetAnimationError(border));
@@ -107,10 +92,12 @@ public class TwAnimationTests
     {
         HeadlessPlatformFixture.Run(() =>
         {
-            var (window, border) = ShowAnimated("animate-pulse");
+            var (window, border, clock) = ShowAnimated("animate-pulse");
 
             Assert.Null(Tw.GetAnimationError(border));
-            Assert.True(border.Opacity < 1, $"opacity was {border.Opacity}");
+            // Halfway it is at its weakest.
+            clock.Advance(850);
+            Assert.Equal(0.5, border.Opacity, 3);
 
             Tw.SetClass(border, "");
             Dispatcher.UIThread.RunJobs();
@@ -125,7 +112,7 @@ public class TwAnimationTests
     {
         HeadlessPlatformFixture.Run(() =>
         {
-            var (window, border) = ShowAnimated("animate-pulse");
+            var (window, border, clock) = ShowAnimated("animate-pulse");
             window.Content = null;
             Dispatcher.UIThread.RunJobs();
 
@@ -145,11 +132,11 @@ public class TwAnimationTests
     [InlineData("animate-pulse")]
     public void An_Animation_That_Was_Removed_Does_Not_Come_Back_With_The_Element(string classes) => HeadlessPlatformFixture.Run(() =>
     {
-        var (window, border) = ShowAnimated(classes);
+        var (window, border, clock) = ShowAnimated(classes);
         Tw.SetClass(border, "");
         window.Content = null;
         window.Content = border;
-        RunFrames();
+        clock.Advance(150);
         Assert.Null(border.RenderTransform);
         Assert.False(border.IsAnimating(Visual.OpacityProperty));
         window.Close();
@@ -194,15 +181,15 @@ public class TwAnimationTests
         HeadlessPlatformFixture.Run(() =>
         {
             // Slow enough that it is still in the first half of the turn.
-            var (window, border) = ShowAnimated("animate-spin duration-20000");
+            var (window, border, clock) = ShowAnimated("animate-spin duration-20000");
             Assert.True(TurnOf(border) > 0);
 
             window.FlowDirection = FlowDirection.RightToLeft;
-            RunFrames();
+            clock.Advance(150);
             Assert.True(TurnOf(border) < 0);
 
             window.FlowDirection = FlowDirection.LeftToRight;
-            RunFrames();
+            clock.Advance(150);
             Assert.True(TurnOf(border) > 0);
             window.Close();
         });
@@ -260,11 +247,11 @@ public class TwAnimationTests
     [Fact]
     public void A_Transform_Set_During_The_Animation_Is_Kept_When_It_Stops() => HeadlessPlatformFixture.Run(() =>
     {
-        var (window, border) = ShowAnimated("animate-spin");
+        var (window, border, clock) = ShowAnimated("animate-spin");
         var own = new ScaleTransform(2, 2);
 
         border.RenderTransform = own;
-        RunFrames(border);
+        clock.Advance(150);
         Assert.Same(own, border.RenderTransform);
 
         Tw.SetClass(border, "");
@@ -278,12 +265,13 @@ public class TwAnimationTests
         var border = new Border { Width = 40, Height = 40, RenderTransform = new RotateTransform(10) };
         Tw.SetClass(border, "animate-spin");
         var window = new Window { Content = border };
+        var clock = TestClock.For(window);
         window.Show();
-        RunFrames();
+        clock.Advance(150);
         var own = new ScaleTransform(2, 2);
 
         border.RenderTransform = own;
-        RunFrames(border);
+        clock.Advance(150);
         Assert.Same(own, border.RenderTransform);
 
         Tw.SetClass(border, "");
@@ -302,8 +290,9 @@ public class TwAnimationTests
         var other = new Border { Width = 40, Height = 40, RenderTransform = shared };
         Tw.SetClass(animated, classes);
         var window = new Window { Content = new StackPanel { Children = { animated, other } } };
+        var clock = TestClock.For(window);
         window.Show();
-        RunFrames();
+        clock.Advance(150);
 
         Assert.Null(Tw.GetAnimationError(animated));
         Assert.Equal(Matrix.CreateTranslation(5, 0), other.RenderTransform!.Value);
@@ -326,12 +315,12 @@ public class TwAnimationTests
     [InlineData("animate-pulse opacity-50", "animate-pulse md:opacity-100")]
     public void A_Class_Taken_Out_During_The_Animation_Leaves_Nothing_Behind(string before, string after) => HeadlessPlatformFixture.Run(() =>
     {
-        var (window, border) = ShowAnimated(before);
+        var (window, border, clock) = ShowAnimated(before);
 
         Tw.SetClass(border, after);
-        RunFrames();
+        clock.Advance(150);
         Tw.SetClass(border, "");
-        RunFrames();
+        clock.Advance(150);
 
         Assert.Equal((1, false), (border.Opacity, border.IsSet(Visual.OpacityProperty)));
         window.Close();
@@ -341,12 +330,12 @@ public class TwAnimationTests
     [Fact]
     public void A_Class_Taken_Out_During_The_Animation_Is_Gone_When_The_Element_Leaves() => HeadlessPlatformFixture.Run(() =>
     {
-        var (window, border) = ShowAnimated("animate-pulse opacity-50");
+        var (window, border, clock) = ShowAnimated("animate-pulse opacity-50");
         Tw.SetClass(border, "animate-pulse");
-        RunFrames();
+        clock.Advance(150);
 
         window.Content = null;
-        RunFrames();
+        clock.Advance(150);
 
         Assert.Equal((1, false), (border.Opacity, border.IsSet(Visual.OpacityProperty)));
         window.Close();
@@ -355,20 +344,20 @@ public class TwAnimationTests
     [Fact]
     public void A_Value_Set_During_The_Animation_Is_Kept() => HeadlessPlatformFixture.Run(() =>
     {
-        var (window, border) = ShowAnimated("animate-pulse opacity-50");
+        var (window, border, clock) = ShowAnimated("animate-pulse opacity-50");
 
         Tw.SetClass(border, "animate-pulse");
         border.Opacity = 0.7;
         Tw.SetClass(border, "");
-        RunFrames();
+        clock.Advance(150);
         Assert.Equal(0.7, border.Opacity);
 
         Tw.SetClass(border, "animate-pulse opacity-50");
-        RunFrames();
+        clock.Advance(150);
         Tw.SetClass(border, "animate-pulse");
         Tw.SetClass(border, "animate-pulse opacity-50");
         Tw.SetClass(border, "opacity-50");
-        RunFrames();
+        clock.Advance(150);
         Assert.Equal(0.5, border.Opacity);
         window.Close();
     });
@@ -378,22 +367,22 @@ public class TwAnimationTests
     [InlineData("animate-spin sm:rotate-45 rotate-12")]
     public void The_Animation_Goes_On_When_A_Transform_Class_Goes(string before) => HeadlessPlatformFixture.Run(() =>
     {
-        var (window, border) = ShowAnimated(before);
+        var (window, border, clock) = ShowAnimated(before);
 
         Tw.SetClass(border, "animate-spin");
-        RunFrames(border);
+        clock.Advance(150);
         Assert.IsType<TransformGroup>(border.RenderTransform);
         Assert.False(border.RenderTransform.Value.IsIdentity);
 
         // The class can also come while the animation runs.
         Tw.SetClass(border, before);
-        RunFrames(border);
+        clock.Advance(150);
         Tw.SetClass(border, "animate-spin");
-        RunFrames(border);
+        clock.Advance(150);
         Assert.False(border.RenderTransform!.Value.IsIdentity);
 
         Tw.SetClass(border, "");
-        RunFrames(border);
+        clock.Advance(150);
         Assert.Null(border.RenderTransform);
         window.Close();
     });

@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
-using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Threading;
@@ -306,19 +305,14 @@ public class TwPerspectiveTests
     {
         var (_, child) = Show("", "w-25 h-25 transition-transform duration-1000 ease-linear");
 
+        var clock = TestClock.For((Window)TopLevel.GetTopLevel(child)!);
         Tw.SetClass(child, "w-25 h-25 transition-transform duration-1000 ease-linear rotate-y-180");
 
-        // The animation clock follows real time, so wait until the box has visibly started to turn.
-        for (var i = 0; i < 100 && child.RenderTransform!.Value.M11 is > 0.99; i++)
-        {
-            Thread.Sleep(10);
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Dispatcher.UIThread.RunJobs();
-        }
+        clock.Advance(250);
 
         // Narrower on the way, and neither turned in the plane nor shorter.
         var matrix = child.RenderTransform!.Value;
-        Assert.InRange(matrix.M11, -0.99, 0.99);
+        Assert.Equal(Math.Cos(Math.PI / 4), matrix.M11, 3);
         Assert.Equal(0, matrix.M12, 6);
         Assert.Equal(1, matrix.M22, 6);
     });

@@ -5,7 +5,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Data;
 using Avalonia.Diagnostics;
-using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Threading;
 
@@ -499,19 +498,6 @@ public class TwTransitionTests
         window.Close();
     });
 
-    private static void RunFrames(Visual moving, int milliseconds)
-    {
-        for (var end = Environment.TickCount64 + milliseconds; Environment.TickCount64 < end;)
-        {
-            Thread.Sleep(10);
-
-            // The headless clock only goes on while something asks to be drawn.
-            moving.InvalidateVisual();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Dispatcher.UIThread.RunJobs();
-        }
-    }
-
     // While a transition runs, its value hides the one of the class, and Avalonia does not clear a hidden one.
     [Theory]
     [InlineData("transition-colors duration-200", "bg-red-500", "")]
@@ -527,12 +513,12 @@ public class TwTransitionTests
             var fresh = new Border { Height = 40 };
             Tw.SetClass(border, transition);
             Tw.SetClass(fresh, $"{transition} {after}");
-            var window = LayoutWindow.Show(new StackPanel { Children = { border, fresh } });
+            var (window, clock) = LayoutWindow.ShowWithClock(new StackPanel { Children = { border, fresh } });
 
             Tw.SetClass(border, $"{transition} {value}");
-            RunFrames(border, 60);
+            clock.Advance(60);
             Tw.SetClass(border, $"{transition} {after}");
-            RunFrames(border, 400);
+            clock.Advance(400);
 
             Assert.Equal(fresh.Background?.ToString(), border.Background?.ToString());
             Assert.Equal((fresh.Opacity, fresh.Width, fresh.BoxShadow), (border.Opacity, border.Width, border.BoxShadow));
@@ -552,18 +538,18 @@ public class TwTransitionTests
         var border = new Border { Width = 40, Height = 40, IsEnabled = false };
         border.SetCurrentValue(Visual.OpacityProperty, 0.7);
         Tw.SetClass(border, transition);
-        var window = LayoutWindow.Show(border);
+        var (window, clock) = LayoutWindow.ShowWithClock(border);
 
         for (var i = 0; i < 2; i++)
         {
             Tw.SetClass(border, $"{transition} {value}");
-            RunFrames(border, milliseconds);
+            clock.Advance(milliseconds);
             Assert.InRange(border.Opacity, 0.19, 0.69);
 
             // At once, because the transitions of Avalonia do not know such a value and would go to 1.
             Tw.SetClass(border, transition);
             Assert.Equal(0.7, border.Opacity);
-            RunFrames(border, 50);
+            clock.Advance(50);
             Assert.Equal(0.7, border.Opacity);
         }
 
@@ -578,14 +564,14 @@ public class TwTransitionTests
         var border = new Border { Width = 40, Height = 40, IsEnabled = false };
         border.SetCurrentValue(Visual.OpacityProperty, 0.7);
         Tw.SetClass(border, value);
-        var window = LayoutWindow.Show(border);
+        var (window, clock) = LayoutWindow.ShowWithClock(border);
 
         Tw.SetClass(border, $"animate-pulse {value}");
-        RunFrames(border, 50);
+        clock.Advance(50);
         Tw.SetClass(border, "animate-pulse");
-        RunFrames(border, 50);
+        clock.Advance(50);
         Tw.SetClass(border, null);
-        RunFrames(border, 50);
+        clock.Advance(50);
         Assert.Equal(0.7, border.Opacity);
         Assert.NotEqual(BindingPriority.LocalValue, border.GetDiagnostic(Visual.OpacityProperty).Priority);
 
@@ -602,14 +588,14 @@ public class TwTransitionTests
     {
         var border = new Border { Width = 40, Height = 40 };
         Tw.SetClass(border, "animate-pulse opacity-50");
-        var window = LayoutWindow.Show(border);
-        RunFrames(border, 50);
+        var (window, clock) = LayoutWindow.ShowWithClock(border);
+        clock.Advance(50);
 
         Tw.SetClass(border, "animate-pulse");
         border.Opacity = 0.5;
-        RunFrames(border, 50);
+        clock.Advance(50);
         Tw.SetClass(border, "");
-        RunFrames(border, 50);
+        clock.Advance(50);
 
         Assert.Equal(0.5, border.Opacity);
         window.Close();
@@ -623,9 +609,9 @@ public class TwTransitionTests
     {
         var border = new Border { Width = 40, Height = 40 };
         Tw.SetClass(border, "transition ease-linear duration-1000");
-        var window = LayoutWindow.Show(border);
+        var (window, clock) = LayoutWindow.ShowWithClock(border);
         Tw.SetClass(border, "transition ease-linear duration-1000 rotate-90 " + before);
-        RunFrames(border, 200);
+        clock.Advance(200);
         var (opacity, angle) = (border.Opacity, Angle());
         Assert.InRange(opacity, 0.3, 0.95);
 
@@ -634,7 +620,7 @@ public class TwTransitionTests
 
         // The other transition goes on.
         Assert.InRange(Angle(), angle - 1, 60);
-        RunFrames(border, 100);
+        clock.Advance(100);
         Assert.InRange(border.Opacity, opacity + 0.01, 0.999);
         Assert.InRange(Angle(), angle, 89);
         window.Close();
