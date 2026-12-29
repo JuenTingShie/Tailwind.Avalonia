@@ -4,7 +4,7 @@ import { startDotnet } from './dotnet'
 
 /** The methods of Program.cs in samples/TwClass.Sample.Playground. */
 interface Preview {
-    Show(code: string): string[]
+    Show(code: string, theme: string): string[]
     SetTheme(dark: boolean): void
 }
 
@@ -38,7 +38,7 @@ try {
             // Avalonia does not draw again after an error in its layout. A new start asks for the code again.
             location.reload()
         } else {
-            parent.postMessage(preview!.Show(data), location.origin)
+            parent.postMessage(preview!.Show(data.code, data.theme), location.origin)
         }
     })
     const stop = (message: string) => {

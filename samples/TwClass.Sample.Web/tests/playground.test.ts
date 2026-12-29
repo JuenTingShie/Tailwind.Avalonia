@@ -136,6 +136,59 @@ test('classes without effect and mistakes are marked', async ({ page }) => {
     await expect(findings(page)).toHaveCount(0)
 })
 
+test('the theme is for the classes in the code, and stays in the browser', async ({ page }) => {
+    const tab = (name: string) => page.getByRole('tab', { name })
+    const theme = page.getByRole('textbox', { name: 'Theme variables' })
+    await page.goto('/playground/')
+    await expect(theme).toBeHidden()
+    await code(page).fill('<Border tw:Tw.Class="h-screen bg-mine xs:bg-[#00ff00]" />')
+    await expect(findings(page)).toHaveText(['Line 1: bg-mine has no effect', 'Line 1: xs:bg-[#00ff00] has no effect'], { timeout: 60_000 })
+
+    await tab('Theme').click()
+    await expect(code(page)).toBeHidden()
+    const sample = await theme.inputValue()
+    await theme.fill('--color-mine: #ff0000;\n--breakpoint-xs: 200rem;')
+    await expect(findings(page)).toHaveCount(0)
+    await expect.poll(() => corner(page)).toEqual([255, 0, 0])
+    await theme.fill('--color-mine: #ff0000;\n--breakpoint-xs: 10rem;')
+    await expect.poll(() => corner(page)).toEqual([0, 255, 0])
+
+    // What is right still counts, also while the code has a mistake.
+    await theme.fill('--color-mine: #0000ff;\n--breakpoint-xs: 10em; /* : */ --radius-lg: 1px;\n--spacing:;')
+    await expect(findings(page)).toHaveText([
+        "Theme, line 2: '10em' is not a length that '--breakpoint-xs' can have. Use px or rem.",
+        "Theme, line 2: '--radius-lg' is not supported yet.",
+        "Theme, line 3: '' is not a length that '--spacing' can have. Use px or rem.",
+        'Line 1: xs:bg-[#00ff00] has no effect',
+    ])
+    await expect(page.locator('#variables-panel .no-effect')).toHaveText(['10em', '--radius-lg', ':'])
+    await expect.poll(() => corner(page)).toEqual([0, 0, 255])
+
+    // The arrow keys change the tab, and what is wrong stays in sight.
+    await tab('Theme').press('ArrowLeft')
+    await expect(tab('Code')).toBeFocused()
+    await expect(page.locator('#code-panel .no-effect')).toHaveText('xs:bg-[#00ff00]')
+    await expect(findings(page)).toHaveCount(4)
+    await code(page).fill('<Border')
+    await expect(findings(page)).toHaveCount(4)
+    await expect(findings(page).first()).toHaveText(/^Theme, line 2/)
+
+    await page.reload()
+    await tab('Theme').click()
+    await expect(theme).toHaveValue(/10em/)
+    await page.getByRole('button', { name: 'Reset' }).click()
+    await expect(theme).toHaveValue(sample)
+    await expect(page.locator('#code')).toHaveValue('<Border')
+    await page.keyboard.press('Control+z')
+    await expect(theme).toHaveValue(/10em/)
+})
+
+test('the sample of the theme has no mistake, and its classes work in the code', async ({ page }) => {
+    await page.goto('/playground/')
+    await code(page).fill('<Border tw:Tw.Class="h-screen bg-brand 3xl:p-8 nonsense" />')
+    await expect(findings(page)).toHaveText(['Line 1: nonsense has no effect'], { timeout: 60_000 })
+})
+
 // The error is wanted here.
 plain('the preview starts again after an error that stopped it', async ({ page }) => {
     await page.goto('/playground/')
@@ -152,7 +205,7 @@ test('long lines scroll sideways inside the editor', async ({ page }) => {
     await page.goto('/playground/')
     await code(page).fill(`<Border tw:Tw.Class="${'p-4 '.repeat(60)}nonsense" />`)
     await expect(page.locator('.no-effect')).toHaveText('nonsense', { timeout: 60_000 })
-    const sizes = await page.locator('.editor').evaluate(editor => {
+    const sizes = await page.locator('#code-panel .editor').evaluate(editor => {
         const [colored, text] = [editor.querySelector('pre')!, editor.querySelector('textarea')!]
         return {
             lineHeight: editor.querySelector('.line')!.clientHeight,
@@ -163,7 +216,7 @@ test('long lines scroll sideways inside the editor', async ({ page }) => {
     expect(sizes).toEqual({ lineHeight: 24, sameWidth: true, page: 390 })
 
     // The editor follows the caret to the end of the line and back.
-    const scrolled = () => page.locator('.editor').evaluate(editor => editor.parentElement!.scrollLeft)
+    const scrolled = () => page.locator('#code-panel .editor').evaluate(editor => editor.parentElement!.scrollLeft)
     await code(page).press('Home')
     await expect.poll(scrolled).toBe(0)
     await code(page).press('End')
