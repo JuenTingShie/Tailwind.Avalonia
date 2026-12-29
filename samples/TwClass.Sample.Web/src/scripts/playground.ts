@@ -1,4 +1,5 @@
-import { locate, move, tokenize, type Finding } from './axaml'
+import { locate, move, type Finding } from './axaml'
+import { color } from './codeView'
 
 // The code is only kept in this browser. Without a change of the reader the page shows its sample.
 const STORED = 'playground'
@@ -109,39 +110,4 @@ function describe({ kind, line, text }: Finding) {
     const item = document.createElement('li')
     item.textContent = `${line > 0 ? `Line ${line}: ` : ''}${kind === 'class' ? `${text} has no effect` : text}`
     return item
-}
-
-function color(target: Element, code: string, findings: Finding[]) {
-    const lines = [newLine()]
-    let position = 0
-
-    for (const { kind, text } of tokenize(code)) {
-        const hasEffect = !findings.some(finding => finding.kind === 'class' && finding.start === position)
-
-        text.split('\n').forEach((part, index) => {
-            if (index > 0) {
-                lines.push(newLine())
-            }
-
-            const span = document.createElement('span')
-            span.className = `token-${kind}${hasEffect ? '' : ' no-effect'}`
-            span.textContent = part
-            lines.at(-1)!.append(span)
-        })
-        position += text.length
-    }
-
-    for (const { kind, start } of findings) {
-        if (kind === 'error' && start >= 0) {
-            lines[code.slice(0, start).split('\n').length - 1]!.classList.add('line-error')
-        }
-    }
-
-    target.replaceChildren(...lines)
-}
-
-function newLine() {
-    const line = document.createElement('div')
-    line.className = 'line'
-    return line
 }
