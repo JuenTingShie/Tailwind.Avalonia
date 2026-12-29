@@ -13,18 +13,22 @@ document.addEventListener('astro:page-load', () => {
 })
 
 function open() {
+    const main = document.getElementById('playground')!
     const list = document.getElementById('findings')!
     const frame = document.querySelector('iframe')!
     const closed = new AbortController()
     let shown: { code: string; theme: string } | undefined
     let isReady = false
+    /** How many times the preview got code that it has not answered yet. */
+    let waiting = 0
     let timer: ReturnType<typeof setTimeout> | undefined
 
     // The text is only kept in this browser. Without a change of the reader the page shows its sample.
     const code = startEditor('code', 'playground', tokenize, showSoon)
     const theme = startEditor('variables', 'playground-theme', tokenizeTheme, showSoon)
     const selected = startTabs([code, theme])
-    startPanes(document.getElementById('playground')!, closed.signal)
+    startPanes(main, closed.signal)
+    tellState()
 
     document.getElementById('reset')!.addEventListener('click', () => selected().reset())
 
@@ -36,8 +40,15 @@ function open() {
         if (!data) {
             isReady = true
             shown = undefined
+            waiting = 0
             show()
-        } else if (isShown()) {
+            return
+        }
+
+        // An error that stops the preview comes without a question.
+        waiting = Math.max(waiting - 1, 0)
+
+        if (!waiting && isShown()) {
             const isInTheme = (finding: string) => finding.startsWith('theme\t')
             const answers = data as string[]
             const inTheme = locateInTheme(theme.text(), answers.filter(isInTheme))
@@ -46,6 +57,8 @@ function open() {
             code.mark(inCode)
             list.replaceChildren(...[...inTheme, ...inCode].map(describe))
         }
+
+        tellState()
     }, { signal: closed.signal })
 
     document.addEventListener('astro:before-swap', () => {
@@ -57,16 +70,25 @@ function open() {
         return shown?.code === code.text() && shown.theme === theme.text()
     }
 
+    /** Tells on the page if the preview is still loading, has to answer, or has answered the code as it is now. */
+    function tellState() {
+        main.dataset['state'] = !isReady ? 'loading' : waiting || !isShown() ? 'busy' : 'done'
+    }
+
     function showSoon() {
         clearTimeout(timer)
         timer = setTimeout(show, PAUSE)
+        tellState()
     }
 
     function show() {
         if (isReady && !isShown()) {
             shown = { code: code.text(), theme: theme.text() }
+            waiting++
             frame.contentWindow!.postMessage(shown, location.origin)
         }
+
+        tellState()
     }
 }
 

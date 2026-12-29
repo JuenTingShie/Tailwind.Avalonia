@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { colorAt, scrollTop, showExample, side, sideOf, test } from './site'
+import { colorAt, openPlayground, scrollTop, showExample, side, sideOf, test } from './site'
 
 test('draws in the full resolution of the screen', async ({ page }) => {
     await page.goto('/backgrounds/background-image/')
@@ -99,16 +99,7 @@ for (const [title, address] of [['preview of the playground', '/playground/'], [
 }
 
 test('a tap in the playground moves the caret, and a swipe scrolls its code sideways', async ({ page, context }) => {
-    // The first answer of the preview draws the code again, which could take a token away between finding and measuring it.
-    await page.addInitScript(() =>
-        addEventListener('message', event => {
-            if (event.data) {
-                setTimeout(() => (document.documentElement.dataset['answered'] = 'true'))
-            }
-        })
-    )
-    await page.goto('/playground/')
-    await expect(page.locator('html[data-answered]')).toHaveCount(1, { timeout: 60_000 })
+    await openPlayground(page)
     const code = page.getByRole('textbox', { name: 'AXAML' })
     const line = () => code.evaluate((element: HTMLTextAreaElement) => element.value.slice(0, element.selectionStart).split('\n').length)
 
