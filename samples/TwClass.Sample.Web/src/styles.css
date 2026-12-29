@@ -43,6 +43,11 @@
     background: repeating-linear-gradient(315deg, currentColor 0 1px, transparent 0 50%) fixed 0 0 / 10px 10px;
 }
 
+/* The text in the middle of the page, with room for "On this page" beside it in a wide window. */
+@utility page-columns {
+    @apply mx-auto max-w-2xl px-4 sm:px-6 toc:grid toc:max-w-5xl toc:grid-cols-[minmax(0,1fr)_18rem] toc:gap-x-10 toc:pr-0;
+}
+
 @utility text-link {
     @apply font-semibold text-gray-950 underline decoration-sky-400 underline-offset-3 hover:decoration-2 dark:text-white;
 }

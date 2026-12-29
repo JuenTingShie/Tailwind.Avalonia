@@ -37,8 +37,8 @@ const heading2 = 'mt-16 mono-label text-gray-700 dark:text-gray-300'
 ---
 
 <Layout title={page.title} description={page.intro}>
-    <div class="toc:grid toc:grid-cols-[minmax(0,1fr)_18rem]">
-        <main data-address={page.address} class="max-w-3xl min-w-0 px-4 pt-8 pb-24 text-sm/7 wide:px-12 wide:pt-10">
+    <div class="page-columns">
+        <main data-address={page.address} class="min-w-0 pt-8 pb-24 text-sm/7 wide:pt-10">
             <p class="mono-label text-gray-500 dark:text-gray-400">{page.section}</p>
             <h1 class="mt-2 text-3xl font-medium tracking-tight text-gray-950 dark:text-white">{page.title}</h1>
             {page.intro && <p class="mt-6 text-base/7"><Prose text={page.intro} /></p>}

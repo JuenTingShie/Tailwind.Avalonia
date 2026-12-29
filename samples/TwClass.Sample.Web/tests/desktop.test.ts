@@ -70,6 +70,29 @@ test('the classes come first, then the examples', async ({ page }) => {
     await expect(contents.locator('[aria-current]')).toHaveText('Using logical properties')
 })
 
+test('a wide window is filled, with the text in the middle', async ({ page }) => {
+    for (const address of ['/', '/spacing/padding/']) {
+        await page.goto(address)
+
+        for (const width of [1280, 1536, 1920, 2560]) {
+            await page.setViewportSize({ width, height: 900 })
+            const places = await page.evaluate(() => {
+                const place = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+                const [columns, main, footer] = [place('.page-columns'), place('main'), place('footer p')]
+                const [left, right] = [place('.hatched'), place('.hatched:last-child')]
+                return {
+                    unused: document.documentElement.clientWidth - right.right,
+                    offCenter: columns.left - left.right - (right.left - columns.right),
+                    text: main.width,
+                    footer: footer.left - main.left,
+                }
+            })
+
+            expect(places).toEqual({ unused: 0, offCenter: 0, text: width === 1280 ? 560 : 672, footer: 0 })
+        }
+    }
+})
+
 test('the wheel over an example scrolls the page, but first what can scroll in the example', async ({ page }) => {
     await page.goto('/layout/overflow/')
     const box = (await (await showExample(page, 2)).boundingBox())!
