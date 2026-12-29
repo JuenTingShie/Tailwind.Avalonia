@@ -19,6 +19,7 @@
     <Reference Include="System.ComponentModel.Composition" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\class-list\class-properties.json" LogicalName="class-properties.json" />
     <EmbeddedResource Include="..\class-list\classes.json" LogicalName="classes.json" />
     <EmbeddedResource Include="..\class-list\variant-order.json" LogicalName="variant-order.json" />
     <EmbeddedResource Include="..\..\src\TwClass\Core\class-order.txt" LogicalName="class-order.txt" />

@@ -37,6 +37,8 @@ internal sealed partial class ClassList
 
     private readonly Suggestion[] _classes;
 
+    private readonly Lazy<KnownNames> _names;
+
     /// <summary>
     /// Each variant with the class prefixes it works with, or null when it works with every class.
     /// </summary>
@@ -55,10 +57,16 @@ internal sealed partial class ClassList
     private ClassList(Suggestion[] classes, KeyValuePair<string, string[]?>[] variants, Suggestion[] colors, DefaultVariable[] theme)
     {
         _classes = classes;
+        _names = new Lazy<KnownNames>(() => new KnownNames(classes));
         _variants = variants;
         _colors = colors;
         _theme = theme;
     }
+
+    /// <summary>
+    /// The names of the classes, to look one up.
+    /// </summary>
+    public KnownNames Names => _names.Value;
 
     /// <summary>
     /// The list inside this extension.
