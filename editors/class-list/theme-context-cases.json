@@ -1,0 +1,23 @@
+[
+  { "name": "empty element", "before": "<Application><tw:Tw.Theme>", "after": "</tw:Tw.Theme>", "expected": { "name": null, "partial": "", "after": 0 } },
+  { "name": "name", "before": "<tw:Tw.Theme>\r\n    --col", "after": "</tw:Tw.Theme>", "expected": { "name": null, "partial": "--col", "after": 0 } },
+  { "name": "caret inside a name", "before": "<tw:Tw.Theme>--col", "after": "or-*: initial;", "expected": { "name": null, "partial": "--col", "after": 4 } },
+  { "name": "later name", "before": "<tw:Tw.Theme>--spacing: 5px;\n  --br", "after": "\n</tw:Tw.Theme>", "expected": { "name": null, "partial": "--br", "after": 0 } },
+  { "name": "value", "before": "<tw:Tw.Theme>--color-brand:", "after": "", "expected": { "name": "--color-brand", "partial": "", "after": 0 } },
+  { "name": "value after a space", "before": "<tw:Tw.Theme>--color-brand: var(--color-r", "after": "ed-500); --spacing: 1px;", "expected": { "name": "--color-brand", "partial": "var(--color-r", "after": 7 } },
+  { "name": "attribute", "before": "<Application tw:Tw.Theme=\"--spacing: 5px; --sp", "after": "\">", "expected": { "name": null, "partial": "--sp", "after": 0 } },
+  { "name": "attribute with single quotes", "before": "<Application tw:Tw.Theme = '--spacing: ", "after": "'>", "expected": { "name": "--spacing", "partial": "", "after": 0 } },
+  { "name": "after a line break as an entity", "before": "<Application tw:Tw.Theme=\"--spacing: 5px;&#10;--sp", "after": "\">", "expected": { "name": null, "partial": "--sp", "after": 0 } },
+  { "name": "after a comment", "before": "<tw:Tw.Theme>/* a: b; */ --sp", "after": "", "expected": { "name": null, "partial": "--sp", "after": 0 } },
+  { "name": "after a comment of XML", "before": "<tw:Tw.Theme><!-- <a> -->--sp", "after": "", "expected": { "name": null, "partial": "--sp", "after": 0 } },
+  { "name": "in CDATA", "before": "<tw:Tw.Theme><![CDATA[--sp", "after": "]]>", "expected": { "name": null, "partial": "--sp", "after": 0 } },
+  { "name": "another namespace prefix", "before": "<ui:Tw.Theme>--sp", "after": "", "expected": { "name": null, "partial": "--sp", "after": 0 } },
+  { "name": "in a comment", "before": "<tw:Tw.Theme>/* --sp", "after": " */", "expected": null },
+  { "name": "in a comment of XML", "before": "<!-- <tw:Tw.Theme>--sp", "after": "-->", "expected": null },
+  { "name": "later word of a value", "before": "<tw:Tw.Theme>--color-brand: rgb(1 2", "after": " 3)", "expected": null },
+  { "name": "after the element", "before": "<tw:Tw.Theme>--spacing: 5px;</tw:Tw.Theme>--sp", "after": "", "expected": null },
+  { "name": "after the attribute", "before": "<Application tw:Tw.Theme=\"--spacing: 5px;\" Name=\"--sp", "after": "\"", "expected": null },
+  { "name": "a reference to C#", "before": "<Application tw:Tw.Theme=\"{x:Static br", "after": "}\"", "expected": null },
+  { "name": "another property", "before": "<tw:Tw.Class>--sp", "after": "", "expected": null },
+  { "name": "without a namespace prefix", "before": "<Tw.Theme>--sp", "after": "", "expected": null }
+]

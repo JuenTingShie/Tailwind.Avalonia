@@ -1,6 +1,6 @@
 namespace TwClass.ClassList;
 
 /// <summary>
-/// The finished class list, and what went wrong on the way.
+/// The finished class list, and the line of each class and variant in it.
 /// </summary>
-internal sealed record ClassListResult(string Json, int ClassCount, int VariantCount, IReadOnlyList<string> Warnings);
+internal sealed record ClassListResult(string Json, Dictionary<string, string> Classes, Dictionary<string, string> Variants);

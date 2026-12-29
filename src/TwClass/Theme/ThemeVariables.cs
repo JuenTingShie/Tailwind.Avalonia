@@ -84,6 +84,11 @@ internal sealed class ThemeVariables
     public IReadOnlyDictionary<string, Color> Colors => _colors;
 
     /// <summary>
+    /// The --spacing-* variables, which Tailwind's default theme has none of.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> Spacings => _spacings;
+
+    /// <summary>
     /// What p-1 stands for, or null when the theme has no --spacing.
     /// </summary>
     public double? SpacingUnit { get; }

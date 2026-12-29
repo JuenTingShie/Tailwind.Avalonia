@@ -1,5 +1,5 @@
-// Writes every class and variant that Tailwind CSS itself knows to candidates.json. The class list tool then asks
-// TwClass which of them it supports.
+// Writes every class and variant that Tailwind CSS itself knows to candidates.json, and the theme variables of the
+// namespaces that TwClass has. The class list tool then asks TwClass which of the classes it supports.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { __unstable__loadDesignSystem as loadDesignSystem } from 'tailwindcss';
@@ -27,6 +27,9 @@ const variants = listed.flatMap(({ name, values }) => {
   return expanded.map((value) => nameWith(name, value));
 });
 
-const output = JSON.stringify({ tailwind: version, variants, classes }, null, 1);
+const themeCss = readFileSync(require.resolve('tailwindcss/theme.css'), 'utf8');
+const theme = [...themeCss.matchAll(/^\s*(--(?:breakpoint|color|container|spacing)\b[\w-]*):\s*([^;]+);/gm)].map(([, name, value]) => [name, value]);
+
+const output = JSON.stringify({ tailwind: version, theme, variants, classes }, null, 1);
 writeFileSync(new URL('candidates.json', import.meta.url), `${output}\n`);
 console.log(`Tailwind CSS ${version}: ${classes.length} classes, ${variants.length} variants`);

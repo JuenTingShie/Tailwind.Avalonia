@@ -1,0 +1,18 @@
+[
+  {"name": "new names and values", "text": "--color-brand: #0af; --color-glass: rgb(255 0 0 / 50%); --color-red-500: #123456; --color-lime-500: initial;\n--spacing-gutter: 1.5rem; --spacing-4: 20px; --spacing-both: 8px; --container-both: 7rem; --container-tile: 9rem; --container-md: 500px;\n--breakpoint-3xl: 120rem; --breakpoint-xs: 20rem;", "classes": "^(?!.*(?:from|via|to|text-shadow)-glass$)"},
+  {"name": "another scale and other sizes", "text": "--spacing: 5px; --breakpoint-*: initial; --breakpoint-tablet: 40rem; --container-*: initial; --color-*: initial; --color-black: #000; --color-brand: oklch(0.72 0.11 178);", "classes": "(^|-|@)(4|2\\.5|px|brand|red-500|md|tablet|full|none)$"},
+  {"name": "no spacing", "text": "--spacing-*: initial;", "classes": "-(4|px|full|2xl)$"},
+  {"name": "references", "text": "--color-a: var(--color-b); --color-b: var( --color-red-500 ); --spacing-c: var(--container-md); --breakpoint-d: var(--breakpoint-md);"},
+  {"name": "the last value counts", "text": "--spacing: 1px; --spacing: 2px; --color-a: var(--color-red-500); --color-a: red; --color-b: red; --color-b: var(--color-red-500);"},
+  {"name": "nothing left", "text": "--*: initial;"},
+  {"name": "part of a namespace", "text": "--color-red-*: initial; --color-redwood: red;"},
+  {"name": "comments", "text": "/* one */ --spacing: /* two; */ 5pt; /**/"},
+  {"name": "comment without end", "text": "--spacing: 5px; /* no end"},
+  {"name": "colors", "text": "--color-a: #abc; --color-b: #abcd; --color-c: #AABBCC80; --color-d: rgb(1, 2, 3); --color-e: rgb(10% 20% 30%); --color-f: rgba(1 2 3 / .5); --color-g: rgba(1, 2, 3, 0.25); --color-h: hsl(200deg 50% 40%); --color-i: HSL(-30, 50%, 40%); --color-j: hsla(400 10% 20% / 40%); --color-k: oklch(72% 0.11 178); --color-l: oklch(0.72 30% 178deg / 50%); --color-m: RebeccaPurple; --color-n: transparent; --color-o: Aqua; --color-p: rgb(300 -5 1e2);"},
+  {"name": "wrong colors", "text": "--color-a: #12; --color-b: #12g; --color-c: hsl(1 2 3); --color-d: rgb(1 2); --color-e: oklch(1 2 3 4); --color-f: rgb(1 2 3 4 / 5); --color-g: redd; --color-h: re d; --color-i: rgb(1e999 0 0); --color-j: rgb(a b c); --color-k: oklch(1 2 3; --color-l: 5px; --color-m: rgb(1 2 0x3); --color-n: rgb(1 2 3px); --color-o:;"},
+  {"name": "wrong lengths", "text": "--spacing: 1e3px; --spacing: 5.px; --spacing: .5rem; --spacing: -1px; --spacing: 5 px; --spacing: 5; --spacing: 5PX; --spacing: 0; --spacing: 5pt; --spacing: red; --spacing:; --spacing: px;"},
+  {"name": "wrong names", "text": "spacing: 5px; --colour-brand: #0af; --radius-lg: 5px; --default-font-family: x; --container-ä: 1px; --container-a b: 1px; --breakpoint-: 1px; --: 1px; --color-a--b: red; --color-A_b: red; --spacing-1.5: 2px; --color-*-x: initial; --color: red;"},
+  {"name": "wrong form", "text": "--spacing 5px; --color-*: red; --*: 0; --spacing: 5px\n--color-a: red; : 5px; ;; --color-b: a:b;"},
+  {"name": "wrong references", "text": "--color-a: var(--color-missing); --color-b: var(--color-b); --color-c: var(--color-d); --color-d: var(--color-c); --color-e: var(--spacing); --spacing-f: var(--color-red-500); --color-g: var(x); --color-h: var(--color-red-500, red);"},
+  {"name": "nothing", "text": "  \n "}
+]
