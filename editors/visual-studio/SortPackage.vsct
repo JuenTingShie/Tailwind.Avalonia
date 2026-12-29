@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable">
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+  <Commands package="SortPackage">
+    <Groups>
+      <Group guid="SortCommands" id="EditorGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_CODEWIN" />
+      </Group>
+    </Groups>
+    <Buttons>
+      <!-- Hidden until an AXAML file is open, which loads the package. -->
+      <Button guid="SortCommands" id="SortClasses" priority="0x0100" type="Button">
+        <Parent guid="SortCommands" id="EditorGroup" />
+        <CommandFlag>DefaultInvisible</CommandFlag>
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings>
+          <ButtonText>Sort Tailwind Classes</ButtonText>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+  <CommandPlacements>
+    <!-- Edit > Advanced, next to Format Document. -->
+    <CommandPlacement guid="SortCommands" id="SortClasses" priority="0x0600">
+      <Parent guid="guidStdEditor" id="IDG_VS_EDITOR_ADVANCED_CMDS" />
+    </CommandPlacement>
+  </CommandPlacements>
+  <Symbols>
+    <GuidSymbol name="SortPackage" value="{f0b5c1d4-6d3e-4d0b-9f38-2f1b8a7c5e61}" />
+    <GuidSymbol name="SortCommands" value="{8c0a7f2e-3b57-4c86-a1de-5b9f0d64c713}">
+      <IDSymbol name="EditorGroup" value="0x1000" />
+      <IDSymbol name="SortClasses" value="0x0100" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

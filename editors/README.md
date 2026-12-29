@@ -1,6 +1,6 @@
 # Editor extensions
 
-Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both extensions show the same class list, which is generated from the library. The one for Visual Studio Code also sorts classes.
+Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both extensions show the same class list, which is generated from the library. They also sort classes.
 
 | Folder          | Content                                                                                        |
 | --------------- | ---------------------------------------------------------------------------------------------- |
@@ -42,3 +42,5 @@ msbuild editors/visual-studio/TwClass.VisualStudio.csproj -restore -p:Configurat
 ```
 
 This writes `editors/visual-studio/bin/Release/net472/TwClass.VisualStudio.vsix`. Close Visual Studio and open the file to install it.
+
+"Sort Tailwind Classes" is in the context menu of the editor and in Edit > Advanced. It sorts the selected classes, or the whole file when nothing is selected. Sorting on save and the longest line are in Tools > Options > TwClass > Sorting. Both extensions sort in the same way; see the [README of the one for Visual Studio Code](vscode/README.md#sorting-classes) for the details.

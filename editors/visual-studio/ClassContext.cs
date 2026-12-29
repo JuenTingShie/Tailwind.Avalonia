@@ -82,7 +82,7 @@ internal sealed class ClassContext
     /// <summary>
     /// Splits at the colons, except those inside brackets ([&amp;:hover]:p-4).
     /// </summary>
-    private static List<string> SplitVariants(string token)
+    public static List<string> SplitVariants(string token)
     {
         var parts = new List<string>();
         var start = 0;

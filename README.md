@@ -94,7 +94,7 @@ Classes that are not recognized, or that the control has no matching property fo
 
 ## Editor completion
 
-Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They also complete the variables in `tw:Tw.Theme`, underline mistakes there, and offer the classes that the theme adds, such as `bg-brand`. A theme that is set in C# is not read. The one for Visual Studio Code also sorts classes in the order of Tailwind. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/TwClass/tree/main/editors) to build and install them.
+Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They also complete the variables in `tw:Tw.Theme`, underline mistakes there, and offer the classes that the theme adds, such as `bg-brand`. A theme that is set in C# is not read. They also sort classes in the order of Tailwind. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/TwClass/tree/main/editors) to build and install them.
 
 ## Utility coverage
 
