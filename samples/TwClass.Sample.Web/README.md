@@ -37,7 +37,9 @@ npm test
 ```
 
 `npm run build` checks the types and writes the site to `dist/`. `npm test` opens that build in Chrome with Playwright, as a
-desktop window and as a phone that is 390 px wide with 3 pixels per point. It shows every example of every page in both.
+desktop window and as a phone that is 390 px wide with 3 pixels per point. In both it opens
+every page and shows the examples of one page of each section. With the environment variable `EVERY_EXAMPLE=1` it also shows
+every example of every page, which takes minutes longer. The workflow "Test" does that when it is started by hand.
 
 ## How the examples work
 

@@ -101,3 +101,6 @@ jobs:
 
       - name: Test the site in Chrome
         run: npm test
+        env:
+          # Takes minutes longer, so only when the workflow is started by hand.
+          EVERY_EXAMPLE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
