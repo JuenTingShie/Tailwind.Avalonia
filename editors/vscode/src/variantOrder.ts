@@ -2,7 +2,7 @@ import { indexOfModifier, type OrderData } from './classOrder.ts';
 import type { ThemeVariables } from './themeVariables.ts';
 
 /** A variant as Tailwind compares it. */
-interface Variant {
+export interface Variant {
   /** The place in variant-order.json. A selector such as [&:hover] comes after all others. */
   place: number;
   /** The size of a breakpoint or container in pixels, turned around for max-*, where the widest comes first. */

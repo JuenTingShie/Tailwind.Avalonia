@@ -9,6 +9,7 @@ Completes Tailwind classes in `tw:Tw.Class="..."` of `.axaml` files, for project
 - Knows the theme variables in `tw:Tw.Theme`: `--color-brand: #0af;` adds `bg-brand` with its swatch, and `--breakpoint-3xl: 120rem;` adds `3xl:`.
 - Completes the names and values of theme variables, and underlines mistakes in them.
 - Sorts classes, in the order of Tailwind's Prettier plugin.
+- Underlines classes that have no effect.
 
 It works next to the Avalonia extension, which keeps completing controls and properties.
 
@@ -38,6 +39,12 @@ When the classes have more than 100 characters together, those of each variant g
 - Unknown classes and marks such as `group` come first, and duplicates are taken out.
 - Bindings and the `Setter` of a `Style` are left alone.
 - Sort only with a TwClass newer than 12.0.0-preview.7. Up to that version the last class wins, so another order can change how the app looks.
+
+## Classes without effect
+
+A class gets a line when others with the same variants set all of its properties. In `p-4 p-2` that is `p-2`, and in `size-4 h-6 w-6` it is `size-4`. The message says which classes win. In `p-4 pt-2` both count, so there is no line.
+
+As in Tailwind, the written order does not matter. This also needs a TwClass newer than 12.0.0-preview.7.
 
 ## Limits
 

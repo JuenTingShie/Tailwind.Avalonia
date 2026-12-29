@@ -5,6 +5,7 @@ import { findClassContext } from './classContext.ts';
 import { readOrder, type OrderData } from './classOrder.ts';
 import { sortClassLists } from './classSorter.ts';
 import { suggest, suggestForTheme, type ClassList, type Suggestion } from './classList.ts';
+import { findOverriddenClasses } from './overriddenClasses.ts';
 import { ThemeFiles } from './themeFiles.ts';
 import { findThemeContext, findThemes } from './themeText.ts';
 import { parseTheme } from './themeVariables.ts';
@@ -21,10 +22,10 @@ const sortKind = vscode.CodeActionKind.Source.append('sortTwClasses');
 export function activate(context: vscode.ExtensionContext): void {
   const read = (file: string) => readFileSync(join(__dirname, file), 'utf8');
   const list: ClassList = JSON.parse(read('classes.json'));
-  const order = readOrder(read('class-order.txt'), JSON.parse(read('variant-order.json')), list.colors);
+  const order = readOrder(read('class-order.txt'), JSON.parse(read('variant-order.json')), list.colors, JSON.parse(read('class-properties.json')));
   const themes = new ThemeFiles(list);
   const problems = vscode.languages.createDiagnosticCollection('twclass');
-  const check = (document: vscode.TextDocument) => markProblems(list, problems, document);
+  const check = (document: vscode.TextDocument) => markProblems(list, order, themes, problems, document);
 
   context.subscriptions.push(
     themes,
@@ -32,6 +33,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidOpenTextDocument(check),
     vscode.workspace.onDidChangeTextDocument(({ document }) => check(document)),
     vscode.workspace.onDidCloseTextDocument(({ uri }) => problems.delete(uri)),
+    themes.onDidChange(() => vscode.workspace.textDocuments.forEach(check)),
     vscode.languages.registerCompletionItemProvider(
       axamlFiles,
       { provideCompletionItems: (document, position) => provideItems(themes, document, position) },
@@ -58,22 +60,33 @@ export function activate(context: vscode.ExtensionContext): void {
   void themes.load();
 }
 
-/** Underlines the mistakes in tw:Tw.Theme, which the build reports too. */
-function markProblems(list: ClassList, problems: vscode.DiagnosticCollection, document: vscode.TextDocument): void {
+/** Underlines the mistakes in tw:Tw.Theme, which the build reports too, and the classes without effect. */
+function markProblems(
+  list: ClassList,
+  order: OrderData,
+  themes: ThemeFiles,
+  problems: vscode.DiagnosticCollection,
+  document: vscode.TextDocument,
+): void {
   if (!document.uri.path.endsWith('.axaml')) {
     return;
   }
 
-  const found = findThemes(document.getText()).flatMap((theme) =>
-    parseTheme(list, theme.text).problems.map(({ message, start, length }) => {
+  const axaml = document.getText();
+  const theme = themes.find(document.uri);
+  const mistakes = findThemes(axaml).flatMap((part) =>
+    parseTheme(list, part.text).problems.map(({ message, start, length }) => {
       // Nothing is there, as after the colon of "--spacing:;", so the character before gets the line.
-      const first = theme.start + (length === 0 ? Math.max(start - 1, 0) : start);
-      const range = new vscode.Range(document.positionAt(first), document.positionAt(first + Math.max(length, 1)));
-      const diagnostic = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Warning);
-      diagnostic.source = 'TwClass';
-      return diagnostic;
+      const first = part.start + (length === 0 ? Math.max(start - 1, 0) : start);
+      return { message, start: first, length: Math.max(length, 1) };
     }),
   );
+  const found = [...mistakes, ...findOverriddenClasses(order, theme, axaml)].map(({ message, start, length }) => {
+    const range = new vscode.Range(document.positionAt(start), document.positionAt(start + length));
+    const diagnostic = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Warning);
+    diagnostic.source = 'TwClass';
+    return diagnostic;
+  });
   problems.set(document.uri, found);
 }
 

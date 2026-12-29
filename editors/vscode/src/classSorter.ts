@@ -1,7 +1,7 @@
-import { compareNames, findPlace, type OrderData } from './classOrder.ts';
+import { compareNames, findPattern, type OrderData } from './classOrder.ts';
 import { splitVariants } from './classContext.ts';
 import type { ThemeVariables } from './themeVariables.ts';
-import { compareVariantKeys, parseVariant, toVariantKey } from './variantOrder.ts';
+import { compareVariantKeys, parseVariant, toVariantKey, type Variant } from './variantOrder.ts';
 
 export interface SortOptions {
   /** Longer lists get a line for each variant. Never when it is 0. */
@@ -18,6 +18,22 @@ export interface TextChange {
   text: string;
 }
 
+/** A class of a tw:Tw.Class. */
+export interface ParsedClass {
+  /** The class as it is written in the file, with entities such as &amp;. */
+  raw: string;
+  name: string;
+  /** The variants as they are written, with their colons. */
+  prefix: string;
+  /** The name without its variants and the important modifier. */
+  utility: string;
+  isImportant: boolean;
+  /** The pattern of class-order.txt and its place, or undefined for a class that Tailwind does not know. */
+  pattern: string | undefined;
+  place: number | undefined;
+  variants: Variant[];
+}
+
 const attribute = /\s+([^\s=<>"'/]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/y;
 const tagsAndComments = /<!--.*?(?:-->|$)|<!\[CDATA\[.*?(?:\]\]>|$)|<\?.*?(?:\?>|$)|<[^\s<>/!?"'=]+/gs;
 const spaces = /(?:\s|&#(?:0*(?:9|10|13|32)|x0*(?:9|a|d|20));)+/i;
@@ -30,7 +46,7 @@ export function sortClassLists(data: OrderData, theme: ThemeVariables, axaml: st
   return findClassLists(axaml)
     .filter(({ start, text }) => range === undefined || (start <= range.end && start + text.length >= range.start))
     .map(({ start, text, attributeStart }) => {
-      const lines = sortClasses(data, theme, text.split(spaces).filter((name) => name !== ''));
+      const lines = sortClasses(data, theme, splitClasses(text).map(({ raw }) => raw));
       const single = lines.join(' ');
 
       if (options.maxLength === 0 || single.length <= options.maxLength || lines.length < 2) {
@@ -49,20 +65,13 @@ export function sortClassLists(data: OrderData, theme: ThemeVariables, axaml: st
  * variant has a line of its own after it.
  */
 export function sortClasses(data: OrderData, theme: ThemeVariables, classes: string[]): string[] {
-  const parsed = classes.map((raw) => {
-    const name = decode(raw);
-    const variants = splitVariants(name);
-    const utility = variants.pop()!.replace(/(?<=.)!$/, '');
-    const place = findPlace(data, utility);
-    const known = variants.map((variant) => parseVariant(data, theme, variant)).filter((variant) => variant !== undefined);
-    return { raw, name, place: known.length === variants.length ? place : undefined, variants: toVariantKey(known) };
-  });
+  const parsed = classes.map((raw) => parseClass(data, theme, raw));
 
   // Classes that Tailwind does not know, and marks such as group, come first and stay as they were.
   const unknown = parsed.filter(({ place }) => place === undefined);
   const sorted = parsed
     .filter(({ place }) => place !== undefined)
-    .sort((left, right) => compareVariantKeys(left.variants, right.variants) || left.place! - right.place! || compareNames(left.name, right.name))
+    .sort((left, right) => compareVariantKeys(left.variants, right.variants) || comparePlaces(left, right))
     .filter(({ name }, index, all) => index === 0 || name !== all[index - 1].name);
 
   const lines: string[][] = [unknown.map(({ raw }) => raw)];
@@ -78,8 +87,47 @@ export function sortClasses(data: OrderData, theme: ThemeVariables, classes: str
   return lines.filter((line) => line.length > 0).map((line) => line.join(' '));
 }
 
+export function parseClass(data: OrderData, theme: ThemeVariables, raw: string): ParsedClass {
+  const name = decode(raw);
+  const names = splitVariants(name);
+  const last = names.pop()!;
+  const utility = last.replace(/(?<=.)!$/, '');
+  const known = names.map((variant) => parseVariant(data, theme, variant)).filter((variant) => variant !== undefined);
+  const pattern = known.length === names.length ? findPattern(data, utility) : undefined;
+
+  return {
+    raw,
+    name,
+    prefix: name.slice(0, name.length - last.length),
+    utility,
+    isImportant: utility !== last,
+    pattern,
+    place: pattern === undefined ? undefined : data.places.get(pattern),
+    variants: toVariantKey(known),
+  };
+}
+
+/** Compares two known classes with the same variants. The later one wins when both set the same. */
+export function comparePlaces(left: ParsedClass, right: ParsedClass): number {
+  return left.place! - right.place! || compareNames(left.name, right.name);
+}
+
+/** Splits the text of a tw:Tw.Class into its classes and where each one starts in it. */
+export function splitClasses(text: string): { raw: string; start: number }[] {
+  let position = 0;
+
+  return text
+    .split(spaces)
+    .filter((raw) => raw !== '')
+    .map((raw) => {
+      const start = text.indexOf(raw, position);
+      position = start + raw.length;
+      return { raw, start };
+    });
+}
+
 /** Finds the text of each tw:Tw.Class in the tags of an AXAML file. */
-function findClassLists(axaml: string): { start: number; text: string; attributeStart: number }[] {
+export function findClassLists(axaml: string): { start: number; text: string; attributeStart: number }[] {
   const found = [];
 
   for (const { 0: match, index } of axaml.matchAll(tagsAndComments)) {

@@ -44,7 +44,7 @@ internal static class ClassSorter
                 continue;
             }
 
-            var lines = SortClasses(Spaces.Split(value.Value).Where(static item => item.Length > 0), theme);
+            var lines = SortClasses(SplitClasses(value.Value).Select(static item => item.Raw), theme);
             var text = string.Join(" ", lines);
 
             if (maxLength > 0 && text.Length > maxLength && lines.Count > 1)
@@ -96,9 +96,24 @@ internal static class ClassSorter
     }
 
     /// <summary>
+    /// Splits the text of a tw:Tw.Class into its classes and where each one starts in it.
+    /// </summary>
+    public static IEnumerable<(string Raw, int Start)> SplitClasses(string text)
+    {
+        var position = 0;
+
+        foreach (var raw in Spaces.Split(text).Where(static item => item.Length > 0))
+        {
+            var start = text.IndexOf(raw, position, StringComparison.Ordinal);
+            position = start + raw.Length;
+            yield return (raw, start);
+        }
+    }
+
+    /// <summary>
     /// Finds the name and the value of each tw:Tw.Class in the tags of an AXAML file.
     /// </summary>
-    private static IEnumerable<(Group Name, Group Value)> FindClassLists(string axaml)
+    public static IEnumerable<(Group Name, Group Value)> FindClassLists(string axaml)
     {
         foreach (Match tag in TagsAndComments.Matches(axaml))
         {
@@ -119,64 +134,5 @@ internal static class ClassSorter
                 }
             }
         }
-    }
-
-    private sealed class ParsedClass : IComparable<ParsedClass>
-    {
-        /// <summary>
-        /// The last one of Tailwind's order first. Written twice, a variant counts once.
-        /// </summary>
-        private readonly List<Variant> _variants = [];
-
-        public ParsedClass(string raw, ThemeVariables theme)
-        {
-            Raw = raw;
-            Name = raw.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&quot;", "\"").Replace("&apos;", "'").Replace("&amp;", "&");
-
-            var parts = ClassContext.SplitVariants(Name);
-            var utility = parts[parts.Count - 1];
-            var variants = parts.Take(parts.Count - 1).Select(variant => Variant.Parse(variant, theme)).ToArray();
-
-            // The important modifier (p-4!) does not change the place.
-            utility = utility.Length > 1 && utility.EndsWith("!", StringComparison.Ordinal) ? utility.Substring(0, utility.Length - 1) : utility;
-            Place = variants.Contains(null) ? null : ClassOrder.FindPlace(utility);
-
-            foreach (var variant in variants.OfType<Variant>().OrderByDescending(static variant => variant))
-            {
-                if (_variants.Count == 0 || _variants[_variants.Count - 1].CompareTo(variant) != 0)
-                {
-                    _variants.Add(variant);
-                }
-            }
-        }
-
-        /// <summary>
-        /// The class as it is written in the file, with entities such as &amp;amp;.
-        /// </summary>
-        public string Raw { get; }
-
-        public string Name { get; }
-
-        /// <summary>
-        /// The place in Tailwind's style sheet, or null for an unknown class.
-        /// </summary>
-        public int? Place { get; }
-
-        public bool HasVariants => _variants.Count > 0;
-
-        public int CompareTo(ParsedClass other)
-        {
-            var order = CompareVariants(other);
-            order = order != 0 ? order : Place.GetValueOrDefault().CompareTo(other.Place.GetValueOrDefault());
-            return order != 0 ? order : ClassOrder.CompareNames(Name, other.Name);
-        }
-
-        /// <summary>
-        /// Compares the last variants first, and the next ones when those are the same.
-        /// </summary>
-        public int CompareVariants(ParsedClass other) =>
-            _variants.Zip(other._variants, static (one, two) => one.CompareTo(two)).FirstOrDefault(static order => order != 0) is var order and not 0
-                ? order
-                : _variants.Count - other._variants.Count;
     }
 }

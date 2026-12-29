@@ -8,6 +8,9 @@
 //   bg-[*]       the other arbitrary values
 //   shadow-*/    the same with a modifier (shadow-lg/50), where that changes the place
 // order-cases.json has classes in the right order, for the tests.
+// class-properties.json has the CSS properties that the classes of each pattern set, one line for each group of properties.
+// A class that sets others than the rest of its pattern is there with its name.
+// The editor extensions find out with it which classes have no effect.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { __unstable__loadDesignSystem as loadDesignSystem } from 'tailwindcss';
@@ -144,12 +147,24 @@ for (const [name, key] of keys) {
   }
 }
 
-const cases = [...new Set([...patterns.keys()].flatMap(findCases))];
+const cases = [...new Set([...patterns.keys()].flatMap((pattern) => findExamples(pattern, pickSome)))];
 const places = new Map(designSystem.getClassOrder(cases));
 cases.sort((left, right) => (places.get(left) < places.get(right) ? -1 : 1));
 
 writeFileSync(new URL('../../src/TwClass/Core/class-order.txt', import.meta.url), `${lines.join('\n')}\n`);
 writeFileSync(new URL('order-cases.json', import.meta.url), `${JSON.stringify(cases, null, 1)}\n`);
+
+// Some classes set other properties than the rest of their pattern, such as text-shadow-lg and the colors of text-shadow-*.
+const properties = Map.groupBy(
+  [...patterns.keys()].flatMap((pattern) => {
+    const examples = findExamples(pattern).map((name) => ({ name, names: findProperties(name) }));
+    const common = findMostCommon(examples.map(({ names }) => names));
+    return [{ name: pattern, names: common }, ...examples.filter(({ names }) => names !== common)].filter(({ names }) => names !== undefined);
+  }),
+  ({ names }) => names,
+);
+const groups = [...properties].map(([names, entries]) => JSON.stringify([names, entries.map(({ name }) => name).join(' ')]));
+writeFileSync(new URL('class-properties.json', import.meta.url), `[\n${groups.join(',\n')}\n]\n`);
 console.log(`${lines.length} places, ${patterns.size} patterns, ${cases.length} cases`);
 
 function add(pattern, key) {
@@ -169,7 +184,8 @@ function findKey(name) {
   return patterns.get(findPattern(name));
 }
 
-function findCases(pattern) {
+/** The classes that Tailwind has for a pattern, and some with arbitrary values. */
+function findExamples(pattern, pick = (names) => names) {
   const hasModifier = pattern.endsWith('/');
   const plain = hasModifier ? pattern.slice(0, -1) : pattern;
   const [, prefix, kind] = /^(.*-)(\*|0|\[.\])$/.exec(plain) ?? [];
@@ -177,9 +193,57 @@ function findCases(pattern) {
     prefix === undefined ? [plain, `-${plain}`]
     : kind.startsWith('[') ? samples[kind[1]].map((content) => `${prefix}[${content}]`)
     : [...keys.keys()].filter((name) => name.replace(/^-/, '').startsWith(prefix) && findPattern(name.replace(/^-/, '')) === plain);
-  const known = names.filter((name) => findSortKey(name) === patterns.get(plain));
-  const some = known.length > 4 ? [known[0], known[Math.floor(known.length / 2)], known.at(-1)] : known;
-  return hasModifier ? some.flatMap((name) => [`${name}/50`, `${name}/6`]).filter((name) => findSortKey(name) === patterns.get(pattern)) : some;
+  const known = pick(names.filter((name) => findSortKey(name) === findKey(plain)));
+  return hasModifier ? known.flatMap((name) => [`${name}/50`, `${name}/6`]).filter((name) => findSortKey(name) === patterns.get(pattern)) : known;
+}
+
+function pickSome(names) {
+  return names.length > 4 ? [names[0], names[Math.floor(names.length / 2)], names.at(-1)] : names;
+}
+
+/** The properties that a class sets, each on the element or selector that it is for. Shorthands become the properties they stand for. */
+function findProperties(name) {
+  const [rule] = designSystem.parseCandidate(name).map((candidate) => designSystem.compileAstNodes(candidate)[0]).filter((found) => found !== undefined);
+  const found = new Set();
+  visit(rule.node.nodes, '');
+  return [...found].sort().join(' ');
+
+  function visit(nodes, scope) {
+    for (const node of nodes) {
+      // --tw-sort only tells Tailwind where the class goes.
+      if (node.kind === 'declaration' && node.value !== undefined && node.property !== '--tw-sort') {
+        expand(node.property).forEach((property) => found.add(scope + property));
+      } else if (node.kind === 'rule') {
+        visit(node.nodes, `${scope}${node.selector.replaceAll(' ', '')}|`);
+      } else if (node.kind === 'at-rule' && node.name !== '@property') {
+        // What is inside @supports replaces a simpler value of the same property.
+        visit(node.nodes, node.name === '@supports' ? scope : `${scope}${node.name}${node.params.replaceAll(' ', '')}|`);
+      }
+    }
+  }
+}
+
+function expand(property) {
+  const sides = { inline: ['left', 'right'], block: ['top', 'bottom'], 'block-start': ['top'], 'block-end': ['bottom'], '': ['top', 'right', 'bottom', 'left'] };
+  const [, box, side = '', end = ''] =
+    /^(margin|padding|scroll-margin|scroll-padding|inset|border(?=.*-(?:width|style|color)$))(?:-(inline|block|block-start|block-end))?(-width|-style|-color)?$/.exec(property) ?? [];
+
+  if (box !== undefined) {
+    return sides[side].map((name) => (box === 'inset' ? name : `${box}-${name}${end}`));
+  }
+
+  return {
+    'border-radius': ['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((corner) => `border-${corner}-radius`),
+    flex: ['flex-grow', 'flex-shrink', 'flex-basis'],
+    gap: ['row-gap', 'column-gap'],
+    'grid-column': ['grid-column-start', 'grid-column-end'],
+    'grid-row': ['grid-row-start', 'grid-row-end'],
+    overflow: ['overflow-x', 'overflow-y'],
+    'overscroll-behavior': ['overscroll-behavior-x', 'overscroll-behavior-y'],
+    'place-content': ['align-content', 'justify-content'],
+    'place-items': ['align-items', 'justify-items'],
+    'place-self': ['align-self', 'justify-self'],
+  }[property] ?? [property];
 }
 
 function findPattern(name) {

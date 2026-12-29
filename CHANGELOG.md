@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file.
 - The build warns about a mistake in `tw:Tw.Theme` with the file and the line (`TWCLASS001`), such as a color that does not exist. The package brings the check along; there is nothing to set up.
 - The extensions for Visual Studio and Visual Studio Code know the theme of the app: `--color-brand: #0af;` in `tw:Tw.Theme` adds `bg-brand` with its color to the list, and `--breakpoint-3xl: 120rem;` adds `3xl:`. In `tw:Tw.Theme` itself they complete the names and values, and underline mistakes. They read AXAML files only, not a theme that is set in C#. In Visual Studio the classes follow after `App.axaml` is saved.
 - The extensions for Visual Studio and Visual Studio Code sort classes in the order of Tailwind's Prettier plugin, with the command "Sort Tailwind Classes" or, when you turn it on, on save. A list of more than 100 characters gets a line for each variant.
+- They also underline classes that have no effect, because others with the same variants set all of their properties: `p-2` in `p-4 p-2`, but nothing in `p-4 pt-2`. The message says which classes win.
 
 ### Fixed
 
