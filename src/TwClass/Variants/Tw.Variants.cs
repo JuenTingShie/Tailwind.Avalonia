@@ -5,8 +5,9 @@ namespace TwClass;
 public partial class Tw
 {
     /// <summary>
-    /// The variants and the important modifier of a class. Classes in the same layer override each other in the order in
-    /// which they are written, and every class of a later layer overrides those of an earlier one.
+    /// The variants and the important modifier of a class. Classes in the same layer override each other in the order of
+    /// Tailwind's style sheet (see <see cref="ClassOrder"/>), and every class of a later layer overrides those of an earlier
+    /// one.
     /// </summary>
     private sealed class ClassLayer : IComparable<ClassLayer>, IEquatable<ClassLayer>
     {
@@ -114,15 +115,36 @@ public partial class Tw
 
     /// <summary>
     /// Sorts classes into layers: classes without a variant first, then by variant order, then the important ones.
-    /// Classes in the same layer keep the order in which they are written. Only sr-only and not-sr-only go first in
-    /// theirs, as in Tailwind, so that padding, margin and size classes add to not-sr-only wherever they are written.
+    /// Classes in the same layer are in the order of Tailwind's style sheet, wherever they are written.
     /// </summary>
-    private static ClassToken[] SortIntoLayers(ClassToken[] tokens) =>
-        Array.TrueForAll(tokens, static token => token.Layer == ClassLayer.Base && !IsScreenReaderToken(token))
-            ? tokens
-            : tokens.OrderBy(static token => token.Layer).ThenByDescending(IsScreenReaderToken).ToArray();
+    private static ClassToken[] SortIntoLayers(ClassToken[] tokens)
+    {
+        if (tokens.Length > 1)
+        {
+            Array.Sort(tokens.Select(static token => new ClassPlace(token)).ToArray(), tokens);
+        }
 
-    private static bool IsScreenReaderToken(ClassToken token) => token.Utility is SrOnly or NotSrOnly;
+        return tokens;
+    }
+
+    /// <summary>
+    /// What decides whether a class overrides another one.
+    /// </summary>
+    private readonly struct ClassPlace(ClassToken token) : IComparable<ClassPlace>
+    {
+        private readonly ClassLayer _layer = token.Layer;
+
+        private readonly int _place = ClassOrder.PlaceOf(token.Utility);
+
+        private readonly string _name = token.Raw;
+
+        public int CompareTo(ClassPlace other)
+        {
+            var order = _layer.CompareTo(other._layer);
+            order = order != 0 ? order : _place.CompareTo(other._place);
+            return order != 0 ? order : ClassOrder.CompareNames(_name, other._name);
+        }
+    }
 
     private static ClassToken ParseToken(string token, StyledElement? owner)
     {

@@ -20,7 +20,7 @@ The tool sets every class of Tailwind CSS on real controls and writes the ones t
 
 It also applies each theme of `class-list/theme-cases.json` and writes to `class-list/theme-results.json` which mistakes the library finds and how the class list changes. The extensions apply a theme with code of their own, and their tests compare it with that file.
 
-The Tailwind classes to try are in `class-list/candidates.json`. They only change with the Tailwind version: set the new version in `class-list/package.json`, then run `npm install` and `npm run candidates` in that folder.
+The Tailwind classes to try are in `class-list/candidates.json`. They only change with the Tailwind version: set the new version in `class-list/package.json`, then run `npm install` and `npm run candidates` in that folder. That also writes the order in which the library applies the classes, `src/TwClass/Core/class-order.txt`.
 
 ## Visual Studio Code
 

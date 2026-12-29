@@ -1,0 +1,207 @@
+// Writes the order in which Tailwind CSS puts its classes into the style sheet, which decides which of two classes wins.
+// Every line of class-order.txt is one place in that order. Classes in the same place are sorted by name. A line has:
+//   block        the class with this name
+//   bg-*         every other class that starts with bg-
+//   bg-0         those whose value starts with a digit
+//   bg-[#]       arbitrary colors
+//   bg-[0]       other arbitrary values that start with a number
+//   bg-[*]       the other arbitrary values
+//   shadow-*/    the same with a modifier (shadow-lg/50), where that changes the place
+// order-cases.json has classes in the right order, for the tests.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { __unstable__loadDesignSystem as loadDesignSystem } from 'tailwindcss';
+
+const require = createRequire(import.meta.url);
+const css = readFileSync(require.resolve('tailwindcss/index.css'), 'utf8');
+const designSystem = await loadDesignSystem(css, { base: import.meta.dirname });
+const { classes } = JSON.parse(readFileSync(new URL('candidates.json', import.meta.url), 'utf8'));
+
+// Tailwind also knows some that it leaves out of its list, such as rounded and bg-gradient-to-r.
+const names = new Set([...classes, ...designSystem.utilities.keys('static'), ...designSystem.utilities.keys('functional')]);
+
+const samples = { '#': ['#123456'], 0: ['3px', '3', '0_1px_#123456'], '*': ['url(a.png)', 'inset_0_1px_#123456', 'calc(1px+2px)', 'serif'] };
+
+/** What Tailwind sorts a class by before its name, or undefined when there is no such class. */
+function findSortKey(name) {
+  for (const candidate of designSystem.parseCandidate(name)) {
+    const [rule] = designSystem.compileAstNodes(candidate);
+
+    if (rule !== undefined) {
+      const { order, count } = rule.propertySort;
+      return `${order.join(',')}|${count}`;
+    }
+  }
+
+  return undefined;
+}
+
+/** The comparison of Tailwind's compile.ts: the first property that differs, then the most properties. */
+function compareSortKeys(left, right) {
+  const [leftOrder, leftCount] = parseSortKey(left);
+  const [rightOrder, rightCount] = parseSortKey(right);
+  const index = leftOrder.findIndex((place, at) => place !== rightOrder[at]);
+  const at = index < 0 ? leftOrder.length : index;
+  const [first, second] = [leftOrder[at] ?? Infinity, rightOrder[at] ?? Infinity];
+  return first === second ? rightCount - leftCount : first - second;
+}
+
+function parseSortKey(key) {
+  const [order, count] = key.split('|');
+  return [order === '' ? [] : order.split(',').map(Number), Number(count)];
+}
+
+const keys = new Map([...names].map((name) => [name, findSortKey(name)]).filter(([, key]) => key !== undefined));
+const patterns = new Map();
+const roots = new Map();
+
+for (const [name, key] of keys) {
+  const [candidate] = designSystem.parseCandidate(name);
+  const root = (candidate.root ?? name).replace(/^-/, '');
+
+  if (candidate.kind === 'static' || candidate.value === null) {
+    patterns.set(name.replace(/^-/, ''), key);
+  } else {
+    const values = roots.get(root) ?? new Map();
+    values.set(name.replace(/^-/, '').slice(root.length + 1), key);
+    roots.set(root, values);
+  }
+}
+
+// Some have no value in that list, such as start-4 and transform-[scaleX(2)].
+for (const root of designSystem.utilities.keys('functional').filter((name) => !name.startsWith('-') && !roots.has(name))) {
+  const key = findSortKey(`${root}-4`);
+  roots.set(root, new Map(key === undefined ? [] : [['4', key]]));
+}
+
+for (const [root, values] of roots) {
+  const isDigit = (value) => /^\d/.test(value);
+  const digits = findMostCommon([...values].filter(([value]) => isDigit(value)).map(([, key]) => key));
+  const others = findMostCommon([...values].filter(([value]) => !isDigit(value)).map(([, key]) => key));
+  add(`${root}-*`, others ?? digits);
+
+  if (digits !== undefined && digits !== (others ?? digits)) {
+    add(`${root}-0`, digits);
+  }
+
+  for (const [value, key] of values) {
+    if (key !== findKey(`${root}-${value}`)) {
+      patterns.set(`${root}-${value}`, key);
+    }
+  }
+
+  // Tailwind takes a value that it cannot tell for a color, so a sample that ends up there says nothing.
+  const color = findSortKey(`${root}-red-500`) === undefined ? undefined : findSortKey(`${root}-[#123456]`);
+
+  for (const [kind, contents] of Object.entries(samples)) {
+    const found = kind === '*' && color === undefined ? [findSortKey(`${root}-[serif]`)] : contents.map((content) => findSortKey(`${root}-[${content}]`));
+    const key = kind === '#' ? found[0] : (found.find((other) => other !== undefined && other !== color) ?? found[0]);
+
+    if (key !== undefined) {
+      add(`${root}-[${kind}]`, key);
+    }
+  }
+}
+
+// A modifier that adds a property changes the place. The one of a fraction (w-1/2) and of most colors does not.
+const modified = Map.groupBy(
+  [...keys.keys(), ...[...roots.keys()].flatMap((root) => Object.values(samples).flat().map((content) => `${root}-[${content}]`))]
+    .map((name) => ({ name, key: findSortKey(`${name}/50`) ?? findSortKey(`${name}/6`), pattern: findPattern(name) }))
+    .filter(({ key, pattern }) => key !== undefined && pattern !== undefined),
+  ({ pattern }) => pattern,
+);
+
+for (const [pattern, entries] of modified) {
+  const common = findMostCommon(entries.map(({ key }) => key));
+
+  if (common !== patterns.get(pattern)) {
+    patterns.set(`${pattern}/`, common);
+  }
+
+  for (const { name, key } of entries.filter((entry) => entry.key !== common)) {
+    const kind = Object.keys(samples).find((other) => samples[other].some((content) => name.endsWith(`-[${content}]`)));
+    patterns.set(`${kind === undefined ? name : name.replace(/\[.*/, `[${kind}]`)}/`, key);
+  }
+}
+
+// A name that a wider pattern already puts in the right place is left out.
+for (const [pattern, key] of [...patterns]) {
+  if (!/[*0\]/]$/.test(pattern)) {
+    patterns.delete(pattern);
+
+    if (findKey(pattern) !== key || patterns.has(`${pattern}/`)) {
+      patterns.set(pattern, key);
+    }
+  }
+}
+
+const sorted = [...new Set(patterns.values())].sort(compareSortKeys);
+const lines = sorted.map((key) => [...patterns].filter(([, other]) => other === key).map(([pattern]) => pattern).join(' '));
+
+for (const [name, key] of keys) {
+  if (findKey(name.replace(/^-/, '')) !== key) {
+    throw new Error(`The patterns put ${name} in the wrong place.`);
+  }
+}
+
+const cases = [...new Set([...patterns.keys()].flatMap(findCases))];
+const places = new Map(designSystem.getClassOrder(cases));
+cases.sort((left, right) => (places.get(left) < places.get(right) ? -1 : 1));
+
+writeFileSync(new URL('../../src/TwClass/Core/class-order.txt', import.meta.url), `${lines.join('\n')}\n`);
+writeFileSync(new URL('order-cases.json', import.meta.url), `${JSON.stringify(cases, null, 1)}\n`);
+console.log(`${lines.length} places, ${patterns.size} patterns, ${cases.length} cases`);
+
+function add(pattern, key) {
+  // A pattern that says the same as a wider one is left out.
+  if (key !== undefined && key !== patterns.get(pattern.replace(/(?:0|\[.\])$/, '*'))) {
+    patterns.set(pattern, key);
+  }
+}
+
+function findMostCommon(all) {
+  const counts = Map.groupBy(all, (key) => key);
+  return [...counts].sort(([, left], [, right]) => right.length - left.length)[0]?.[0];
+}
+
+/** Finds the place of a class without a modifier, as the library does. */
+function findKey(name) {
+  return patterns.get(findPattern(name));
+}
+
+function findCases(pattern) {
+  const hasModifier = pattern.endsWith('/');
+  const plain = hasModifier ? pattern.slice(0, -1) : pattern;
+  const [, prefix, kind] = /^(.*-)(\*|0|\[.\])$/.exec(plain) ?? [];
+  const names =
+    prefix === undefined ? [plain, `-${plain}`]
+    : kind.startsWith('[') ? samples[kind[1]].map((content) => `${prefix}[${content}]`)
+    : [...keys.keys()].filter((name) => name.replace(/^-/, '').startsWith(prefix) && findPattern(name.replace(/^-/, '')) === plain);
+  const known = names.filter((name) => findSortKey(name) === patterns.get(plain));
+  const some = known.length > 4 ? [known[0], known[Math.floor(known.length / 2)], known.at(-1)] : known;
+  return hasModifier ? some.flatMap((name) => [`${name}/50`, `${name}/6`]).filter((name) => findSortKey(name) === patterns.get(pattern)) : some;
+}
+
+function findPattern(name) {
+  if (patterns.has(name)) {
+    return name;
+  }
+
+  const kind = Object.keys(samples).find((other) => samples[other].some((content) => name.endsWith(`-[${content}]`)));
+  const plain = name.replace(/-\[.*/, '-');
+
+  if (kind !== undefined && patterns.has(`${plain}[${kind}]`)) {
+    return `${plain}[${kind}]`;
+  }
+
+  for (let dash = plain.lastIndexOf('-'); dash > 0; dash = plain.lastIndexOf('-', dash - 1)) {
+    const prefix = plain.slice(0, dash + 1);
+    const found = [...(/^\d/.test(plain.slice(dash + 1)) ? [`${prefix}0`] : []), `${prefix}*`].find((pattern) => patterns.has(pattern));
+
+    if (found !== undefined) {
+      return found;
+    }
+  }
+
+  return undefined;
+}

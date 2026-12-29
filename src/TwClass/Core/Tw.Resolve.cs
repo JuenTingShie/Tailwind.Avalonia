@@ -65,8 +65,8 @@ public partial class Tw
 
     /// <summary>
     /// Combines utilities into property values without changing the element. The tokens are sorted into layers: base
-    /// utilities first, then one layer per variant, then the important ones (see <see cref="SortIntoLayers"/>). Within a layer the last class
-    /// wins; a later layer also overrides what an earlier one set through a different class.
+    /// utilities first, then one layer per variant, then the important ones (see <see cref="SortIntoLayers"/>). Within a layer the class
+    /// that comes last in Tailwind's style sheet wins; a later layer also overrides what an earlier one set through a different class.
     /// </summary>
     private static ResolvedUtilities Resolve(AvaloniaObject element, IEnumerable<ClassToken> tokens, LogLevel log)
     {
@@ -114,8 +114,6 @@ public partial class Tw
         var widthFit = false;
         var heightFit = false;
         var aspectRatio = default(double);
-        var layerSetsWidth = false;
-        var layerSetsMaxWidth = false;
         var columns = new GridPlacement();
         var rows = new GridPlacement();
         var relativeSizes = new Dictionary<string, RelativeSize>(StringComparer.Ordinal);
@@ -238,7 +236,6 @@ public partial class Tw
                 flexItemState?.BeginLayer();
                 columns.BeginLayer();
                 rows.BeginLayer();
-                layerSetsWidth = layerSetsMaxWidth = false;
             }
 
             // CSS only takes the start of a transition from starting:, so whether the element is shown does not depend on it.
@@ -300,22 +297,12 @@ public partial class Tw
                 continue;
             }
 
-            // Tailwind puts container before every other width in its CSS, so those win in any order.
             if (token == "container")
             {
-                if (!layerSetsWidth)
-                {
-                    width = Measure("Width", new RelativeLength(1, RelativeTo.Parent));
-                    hasWidth = widthFit = true;
-                    widthFill = false;
-                }
-
-                if (!layerSetsMaxWidth)
-                {
-                    maxWidth = Measure("MaxWidth", new RelativeLength(1, RelativeTo.Breakpoint));
-                    hasMaxWidth = true;
-                }
-
+                width = Measure("Width", new RelativeLength(1, RelativeTo.Parent));
+                maxWidth = Measure("MaxWidth", new RelativeLength(1, RelativeTo.Breakpoint));
+                hasWidth = widthFit = hasMaxWidth = true;
+                widthFill = false;
                 continue;
             }
 
@@ -325,7 +312,7 @@ public partial class Tw
                 {
                     case SizingTarget.Width:
                         width = PixelsOf("Width", sizingUtility);
-                        hasWidth = layerSetsWidth = true;
+                        hasWidth = true;
                         widthFill = sizingUtility.Fill;
                         widthFit = sizingUtility.Fit;
                         break;
@@ -333,7 +320,7 @@ public partial class Tw
                     case SizingTarget.Size:
                         width = PixelsOf("Width", sizingUtility);
                         height = PixelsOf("Height", sizingUtility);
-                        hasWidth = layerSetsWidth = true;
+                        hasWidth = true;
                         hasHeight = true;
                         widthFill = heightFill = sizingUtility.Fill;
                         widthFit = heightFit = sizingUtility.Fit;
@@ -346,7 +333,7 @@ public partial class Tw
 
                     case SizingTarget.MaxWidth:
                         maxWidth = PixelsOf("MaxWidth", sizingUtility);
-                        hasMaxWidth = layerSetsMaxWidth = true;
+                        hasMaxWidth = true;
                         break;
 
                     case SizingTarget.Height:
@@ -628,7 +615,7 @@ public partial class Tw
             }
 
             // object-position is one CSS property, so the last object-<position> class wins as a whole. Its alignment
-            // half goes through the keyword values, in token order, so it composes with self-* / justify-self-*.
+            // half goes through the keyword values, in the order of Tailwind, so it composes with self-* / justify-self-*.
             if (TryParseObjectPositionUtility(token, out var objectPositionUtility))
             {
                 objectPosition = objectPositionUtility;

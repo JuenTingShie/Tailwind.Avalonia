@@ -111,7 +111,7 @@ public class TwThemeColorTests
         var inherit = new CheckBox { IsChecked = true };
         var auto = new CheckBox { IsChecked = true };
         var current = new CheckBox { IsChecked = true };
-        Tw.SetClass(inherit, "accent-red-500 accent-inherit");
+        Tw.SetClass(inherit, "accent-amber-500 accent-inherit");
         Tw.SetClass(auto, "accent-auto");
         Tw.SetClass(current, "accent-current text-[#0000ff] hover:accent-[#00ff00]");
         var panel = new StackPanel { Children = { plain, inherit, auto, current } };

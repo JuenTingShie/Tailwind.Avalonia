@@ -9,7 +9,7 @@ public class TwFlexPanelTests
     [InlineData("flex-row-reverse", FlexDirection.RowReverse)]
     [InlineData("flex-col", FlexDirection.Column)]
     [InlineData("flex-col-reverse", FlexDirection.ColumnReverse)]
-    [InlineData("flex-row-reverse flex-col", FlexDirection.Column)]
+    [InlineData("flex-row-reverse flex-col", FlexDirection.RowReverse)]
     public void Direction(string classes, FlexDirection expected)
     {
         var panel = new FlexPanel();
@@ -106,7 +106,7 @@ public class TwFlexPanelTests
     [InlineData("grow-3", 3, 1, "auto")]
     [InlineData("grow-[0.5]", 0.5, 1, "auto")]
     [InlineData("shrink-0", 0, 0, "auto")]
-    [InlineData("shrink-0 shrink", 0, 1, "auto")]
+    [InlineData("shrink-0 shrink", 0, 0, "auto")]
     [InlineData("shrink-[2.5]", 0, 2.5, "auto")]
     [InlineData("flex-1 basis-4 grow-0 shrink-0", 0, 0, "16")]
     [InlineData("basis-4 grow-0 shrink-0 flex-1", 0, 0, "16")]

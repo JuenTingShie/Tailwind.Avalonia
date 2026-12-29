@@ -93,7 +93,7 @@ public class TwItemsAlignmentTests
     {
         var themed = new Button { Width = 20, Height = 10 };
         var classes = With(Box(), "self-end");
-        var auto = With(Box(), "self-end self-auto");
+        var auto = With(Box(), "place-self-end place-self-auto self-auto justify-self-auto");
         var margin = With(Box(), "ml-auto");
         var fit = With(Box(), "w-fit h-fit");
         var full = With(Box(), "w-full");

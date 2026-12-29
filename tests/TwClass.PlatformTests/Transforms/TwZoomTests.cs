@@ -11,7 +11,7 @@ public class TwZoomTests
     [InlineData("zoom-125", 1.25)]
     [InlineData("zoom-[1.75]", 1.75)]
     [InlineData("zoom-[80%]", 0.8)]
-    [InlineData("zoom-150 zoom-100", 1)]
+    [InlineData("zoom-150 zoom-100", 1.5)]
     [InlineData("zoom-0", 1)]
     public void Zoom_Scales_The_Content_And_The_Space_It_Takes(string classes, double factor) => HeadlessPlatformFixture.Run(() =>
     {

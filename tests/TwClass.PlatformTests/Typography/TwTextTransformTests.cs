@@ -41,7 +41,7 @@ public class TwTextTransformTests
     [InlineData("lowercase", "hello big-world, don't 3d")]
     [InlineData("capitalize", "Hello Big-World, Don't 3d")]
     [InlineData("normal-case", "hello big-World, don't 3d")]
-    [InlineData("uppercase normal-case", "hello big-World, don't 3d")]
+    [InlineData("lowercase normal-case", "hello big-World, don't 3d")]
     public void Changes_The_Letters(string classes, string expected) => HeadlessPlatformFixture.Run(() =>
     {
         var text = With(new TextBlock { Text = "hello big-World, don't 3d" }, classes);

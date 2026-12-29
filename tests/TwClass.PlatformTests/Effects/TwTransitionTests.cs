@@ -415,7 +415,7 @@ public class TwTransitionTests
     /// </summary>
     private static void During(Border border, string before, string after, Action test)
     {
-        const string timing = "duration-[1000s] ease-linear";
+        var timing = before.Contains("ease-", StringComparison.Ordinal) ? "duration-[1000s]" : "duration-[1000s] ease-linear";
         Tw.SetClass(border, $"{timing} {before}");
         var window = LayoutWindow.Show(new Canvas { Children = { border } });
 

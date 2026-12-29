@@ -28,15 +28,15 @@ public class TwTextDecorationTests
 
         Tw.SetClass(textBlock, "underline line-through");
 
-        Assert.Equal([TextDecorationLocation.Underline, TextDecorationLocation.Strikethrough], Locations(textBlock));
+        Assert.Equal([TextDecorationLocation.Strikethrough, TextDecorationLocation.Underline], Locations(textBlock));
     }
 
     [Fact]
-    public void SetClass_NoUnderline_Clears_Earlier_Decorations()
+    public void SetClass_NoUnderline_Clears_LineThrough()
     {
         var textBlock = new TextBlock();
 
-        Tw.SetClass(textBlock, "underline line-through no-underline");
+        Tw.SetClass(textBlock, "no-underline line-through");
 
         Assert.Empty(Locations(textBlock));
     }

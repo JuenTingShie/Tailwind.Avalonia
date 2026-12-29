@@ -219,11 +219,11 @@ public class SideRenderTests
 
     [Theory]
     [MemberData(nameof(DirectionPairs))]
-    public void Later_Class_Wins_Between_A_Physical_And_A_Logical_Side(FlowDirection parent, FlowDirection own) =>
+    public void A_Physical_Side_Wins_Over_A_Logical_Side(FlowDirection parent, FlowDirection own) =>
         RenderPlatformFixture.Run(() =>
         {
             var sameSide = own == Rtl ? "e" : "s";
-            AssertSides(Render(Box($"border-l-[20px] border-{sameSide}-0", own), parent), "lime", "lime");
+            AssertSides(Render(Box($"border-l-[20px] border-{sameSide}-0", own), parent), "red", "lime");
             AssertSides(Render(Box($"border-{sameSide}-0 border-l-[20px]", own), parent), "red", "lime");
         });
 

@@ -316,11 +316,11 @@ public class TwTests
     }
 
     [Fact]
-    public void SetClass_Uses_Last_Opacity_Utility()
+    public void SetClass_Uses_One_Opacity_Utility()
     {
         var border = new Border();
 
-        Tw.SetClass(border, "opacity-80 opacity-20");
+        Tw.SetClass(border, "opacity-20 opacity-10");
         border.ApplyStyling();
 
         Assert.Equal(0.2d, border.Opacity);
@@ -339,7 +339,7 @@ public class TwTests
     }
 
     [Fact]
-    public void SetClass_Uses_Last_Sizing_Utility_For_Each_Property()
+    public void SetClass_Uses_One_Sizing_Utility_For_Each_Property()
     {
         var border = new Border();
 
@@ -347,10 +347,10 @@ public class TwTests
 
         Assert.Equal(96d, border.Width);
         Assert.Equal(48d, border.MinWidth);
-        Assert.Equal(128d, border.MaxWidth);
+        Assert.Equal(160d, border.MaxWidth);
         Assert.Equal(48d, border.Height);
         Assert.Equal(24d, border.MinHeight);
-        Assert.Equal(80d, border.MaxHeight);
+        Assert.Equal(96d, border.MaxHeight);
     }
 
     [Fact]
@@ -452,11 +452,11 @@ public class TwTests
     }
 
     [Fact]
-    public void SetClass_Uses_Last_Font_Size_Utility()
+    public void SetClass_Uses_One_Font_Size_Utility()
     {
         var textBlock = new TextBlock();
 
-        Tw.SetClass(textBlock, "text-sm text-2xl text-lg");
+        Tw.SetClass(textBlock, "text-2xl text-lg text-base");
 
         Assert.Equal(18d, textBlock.FontSize);
     }

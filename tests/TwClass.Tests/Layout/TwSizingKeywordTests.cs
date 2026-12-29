@@ -28,14 +28,14 @@ public class TwSizingKeywordTests
     }
 
     [Fact]
-    public void SetClass_Later_Fixed_Width_Overrides_Full()
+    public void SetClass_Full_Wins_Over_A_Fixed_Width()
     {
         var border = new Border { HorizontalAlignment = HorizontalAlignment.Left };
 
         Tw.SetClass(border, "w-full w-40");
 
-        Assert.Equal(160, border.Width);
-        Assert.Equal(HorizontalAlignment.Left, border.HorizontalAlignment);
+        Assert.Equal(double.NaN, border.Width);
+        Assert.Equal(HorizontalAlignment.Stretch, border.HorizontalAlignment);
     }
 
     [Fact]
@@ -189,10 +189,10 @@ public class TwSizingKeywordTests
     }
 
     [Theory]
-    [InlineData("w-md w-20", 80)]
+    [InlineData("w-md w-20", 448)]
     [InlineData("w-20 w-md", 448)]
     [InlineData("w-full w-md", 448)]
-    public void SetClass_Named_Width_Follows_Last_Class_Wins(string classes, double expected)
+    public void SetClass_Named_Width_Follows_The_Order_Of_Tailwind(string classes, double expected)
     {
         var border = new Border();
 

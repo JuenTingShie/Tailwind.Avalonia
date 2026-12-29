@@ -89,7 +89,7 @@ public class BoxShadowRenderTests
 
     [Fact]
     public void Shadow_None_Draws_Nothing() => RenderPlatformFixture.Run(() =>
-        ColorAssert.Near("#ffffff", RenderBox("shadow-xl shadow-none")[100, 155], tolerance: 0));
+        ColorAssert.Near("#ffffff", RenderBox("shadow-lg shadow-none")[100, 155], tolerance: 0));
 
     [Fact]
     public void Ring_Has_The_Exact_Width_And_Color() => RenderPlatformFixture.Run(() =>

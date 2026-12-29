@@ -18,7 +18,7 @@ public class TwBackgroundClipTests
     [Theory]
     [InlineData("bg-clip-border", BackgroundSizing.OuterBorderEdge)]
     [InlineData("bg-clip-padding", BackgroundSizing.InnerBorderEdge)]
-    [InlineData("bg-clip-padding bg-clip-border", BackgroundSizing.OuterBorderEdge)]
+    [InlineData("bg-clip-padding bg-clip-border", BackgroundSizing.InnerBorderEdge)]
     public void Border_And_Padding_Set_BackgroundSizing(string classes, BackgroundSizing expected)
     {
         var border = new Border();
@@ -60,12 +60,12 @@ public class TwBackgroundClipTests
     }
 
     [Fact]
-    public void A_Later_Class_Replaces_Text()
+    public void Text_Wins_Over_The_Border()
     {
         var text = TextWithClass(Gradient + "bg-clip-text bg-clip-border text-transparent");
 
-        Assert.IsType<LinearGradientBrush>(text.Background);
-        Assert.Equal(0, Assert.IsAssignableFrom<ISolidColorBrush>(text.Foreground).Color.A);
+        Assert.Null(text.Background);
+        Assert.IsType<LinearGradientBrush>(text.Foreground);
     }
 
     [Fact]

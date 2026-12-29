@@ -25,11 +25,11 @@ public class TwFontWeightTests
     }
 
     [Fact]
-    public void SetClass_Last_Font_Weight_Wins()
+    public void SetClass_Uses_One_Font_Weight()
     {
         var textBlock = new TextBlock();
 
-        Tw.SetClass(textBlock, "font-light font-bold");
+        Tw.SetClass(textBlock, "font-bold font-black");
 
         Assert.Equal(FontWeight.Bold, textBlock.FontWeight);
     }

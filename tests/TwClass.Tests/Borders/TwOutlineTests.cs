@@ -36,7 +36,7 @@ public class TwOutlineTests
 
     [Theory]
     [InlineData("outline outline-offset-4", 4)]
-    [InlineData("outline-offset-4 outline outline-offset-0", 0)]
+    [InlineData("-outline-offset-4 outline outline-offset-0", 0)]
     [InlineData("outline -outline-offset-2", -2)]
     [InlineData("outline outline-offset-[3px]", 3)]
     [InlineData("outline outline-offset-[-3px]", -3)]

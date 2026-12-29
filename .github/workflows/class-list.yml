@@ -30,6 +30,18 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Check that the classes and their order are up to date with Tailwind
+        working-directory: editors/class-list
+        run: |
+          npm ci --ignore-scripts
+          npm run candidates
+          git diff --exit-code -- . ../../src/TwClass/Core/class-order.txt
+
       - name: Check that the class list is up to date
         run: dotnet run --project tools/TwClass.ClassList -c Release -- --check
 

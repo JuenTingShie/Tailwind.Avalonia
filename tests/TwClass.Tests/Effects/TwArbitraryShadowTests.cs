@@ -37,7 +37,7 @@ public class TwArbitraryShadowTests
     [InlineData("shadow-[0_1px_#ff0000] shadow-[#0000ff]", 0, 1, 0, "#0000ff")]
     [InlineData("shadow-[0_1px_#ff0000]/50", 0, 1, 0, "#80ff0000")]
     [InlineData("shadow-[0_1px_rgb(255_0_0_/_10%)]/50", 0, 1, 0, "#80ff0000")]
-    [InlineData("shadow-lg shadow-[0_1px_#ff0000]", 0, 1, 0, "#ff0000")]
+    [InlineData("shadow-[0_0_#0000ff] shadow-[0_1px_#ff0000]", 0, 1, 0, "#ff0000")]
     public void One_Shadow(string classes, double x, double y, double spread, string color)
     {
         var shadows = ShadowsOf(classes);
@@ -163,12 +163,12 @@ public class TwArbitraryShadowTests
     }
 
     [Theory]
-    [InlineData("text-shadow-[1px_1px_red] drop-shadow-[2px_2px_red]", 2)]
+    [InlineData("text-shadow-[1px_1px_red] drop-shadow-[2px_2px_red]", 1)]
     [InlineData("drop-shadow-[2px_2px_red] text-shadow-[1px_1px_red]", 1)]
     [InlineData("blur-sm drop-shadow-[2px_2px_red]", 2)]
-    [InlineData("drop-shadow-lg drop-shadow-[2px_2px_red]", 2)]
+    [InlineData("drop-shadow-[1px_1px_red] drop-shadow-[2px_2px_red]", 2)]
     [InlineData("drop-shadow-[2px_2px_red] text-shadow-none", 2)]
-    public void Last_Effect_Wins(string classes, double offset) => Assert.Equal(offset, EffectOf(new TextBlock(), classes).OffsetX);
+    public void One_Effect_Wins(string classes, double offset) => Assert.Equal(offset, EffectOf(new TextBlock(), classes).OffsetX);
 
     // A TextBlock clips to its bounds by default, which would cut the shadow off.
     [Fact]
@@ -181,12 +181,12 @@ public class TwArbitraryShadowTests
     }
 
     [Fact]
-    public void Blur_After_A_Drop_Shadow_Wins()
+    public void A_Drop_Shadow_Wins_Over_A_Blur()
     {
         var border = new Border();
         Tw.SetClass(border, "drop-shadow-lg blur-sm");
 
-        Assert.IsType<BlurEffect>(border.Effect);
+        Assert.IsType<DropShadowEffect>(border.Effect);
     }
 
     [Fact]

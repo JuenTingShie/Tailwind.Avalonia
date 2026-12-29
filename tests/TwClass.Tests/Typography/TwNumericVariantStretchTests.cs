@@ -15,7 +15,7 @@ public class TwNumericVariantStretchTests
 
         Tw.SetClass(text, "tabular-nums slashed-zero");
 
-        Assert.Equal(["tnum", "zero"], Tags(text));
+        Assert.Equal(["zero", "tnum"], Tags(text));
     }
 
     [Fact]
@@ -24,7 +24,7 @@ public class TwNumericVariantStretchTests
         var text = new TextBlock();
 
         Tw.SetClass(text, "tabular-nums normal-nums lining-nums");
-        Assert.Equal(["lnum"], Tags(text));
+        Assert.Empty(Tags(text));
 
         Tw.SetClass(text, "");
         Assert.Empty(Tags(text));

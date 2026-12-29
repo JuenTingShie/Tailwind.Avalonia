@@ -15,13 +15,13 @@ public class TwDisplayOverflowTests
     }
 
     [Fact]
-    public void SetClass_Block_Shows_Element_After_Hidden()
+    public void SetClass_Hidden_Wins_Over_Block()
     {
         var border = new Border();
 
         Tw.SetClass(border, "hidden block");
 
-        Assert.True(border.IsVisible);
+        Assert.False(border.IsVisible);
     }
 
     [Fact]

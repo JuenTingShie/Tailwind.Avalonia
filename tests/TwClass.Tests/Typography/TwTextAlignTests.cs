@@ -22,13 +22,13 @@ public class TwTextAlignTests
     }
 
     [Fact]
-    public void SetClass_Last_Text_Alignment_Wins()
+    public void SetClass_Uses_One_Text_Alignment()
     {
         var textBlock = new TextBlock();
 
         Tw.SetClass(textBlock, "text-left text-center");
 
-        Assert.Equal(TextAlignment.Center, textBlock.TextAlignment);
+        Assert.Equal(TextAlignment.Left, textBlock.TextAlignment);
     }
 
     [Fact]

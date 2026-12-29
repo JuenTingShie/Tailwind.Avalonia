@@ -21,6 +21,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\editors\class-list\order-cases.json" LogicalName="order-cases.json" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\TwClass\TwClass.csproj" />
   </ItemGroup>
 </Project>

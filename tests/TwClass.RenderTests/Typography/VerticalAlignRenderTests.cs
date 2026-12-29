@@ -63,7 +63,7 @@ public class VerticalAlignRenderTests
     [Fact]
     public void Baseline_Sits_On_The_Baseline() => RenderPlatformFixture.Run(() =>
     {
-        var placement = Place("align-top align-baseline");
+        var placement = Place("align-baseline");
         Assert.InRange(placement.Bottom, placement.Baseline - 1, placement.Baseline + 1);
     });
 }

@@ -306,15 +306,15 @@ public class TwObjectPositionTests
     }
 
     [Fact]
-    public void The_Last_Position_Class_Wins_As_A_Whole()
+    public void One_Position_Class_Wins_As_A_Whole()
     {
         HeadlessPlatformFixture.Run(() =>
         {
             var image = new Image { Source = new RecordingImage() };
 
-            // object-left after object-top replaces the whole position (left, center), as one CSS property would, so
-            // the vertical alignment object-top assigned is withdrawn.
-            Tw.SetClass(image, "object-top object-left");
+            // object-left replaces the whole position (left, center) of object-bottom, as one CSS property would, so
+            // the vertical alignment object-bottom assigned is withdrawn.
+            Tw.SetClass(image, "object-left object-bottom");
 
             Assert.Equal(HorizontalAlignment.Left, image.HorizontalAlignment);
             Assert.Equal(VerticalAlignment.Stretch, image.VerticalAlignment);
@@ -324,10 +324,10 @@ public class TwObjectPositionTests
     [Theory]
     [InlineData("object-top justify-self-end", HorizontalAlignment.Right, VerticalAlignment.Top)]
     [InlineData("justify-self-end object-top", HorizontalAlignment.Right, VerticalAlignment.Top)]
-    [InlineData("object-left justify-self-end", HorizontalAlignment.Right, VerticalAlignment.Stretch)]
+    [InlineData("object-left justify-self-end", HorizontalAlignment.Left, VerticalAlignment.Stretch)]
     [InlineData("justify-self-end object-left", HorizontalAlignment.Left, VerticalAlignment.Stretch)]
     [InlineData("justify-self-end object-center", HorizontalAlignment.Right, VerticalAlignment.Stretch)]
-    public void Alignment_Composes_With_Self_Alignment_In_Token_Order(
+    public void Alignment_Composes_With_Self_Alignment_In_Any_Order(
         string classes,
         HorizontalAlignment horizontal,
         VerticalAlignment vertical)
@@ -395,7 +395,7 @@ public class TwObjectPositionTests
             Assert.Equal(HorizontalAlignment.Left, image.HorizontalAlignment);
             Assert.Equal(VerticalAlignment.Top, image.VerticalAlignment);
 
-            Tw.SetClass(image, "object-top-left object-center");
+            Tw.SetClass(image, "object-bottom object-center");
             Assert.Same(recording, image.Source);
             Assert.Equal(HorizontalAlignment.Stretch, image.HorizontalAlignment);
             Assert.Equal(VerticalAlignment.Stretch, image.VerticalAlignment);

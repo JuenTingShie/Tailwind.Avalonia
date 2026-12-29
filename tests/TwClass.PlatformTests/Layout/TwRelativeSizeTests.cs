@@ -241,9 +241,9 @@ public class TwRelativeSizeTests
     });
 
     [Fact]
-    public void Last_Class_Wins_Between_Fixed_And_Relative() => HeadlessPlatformFixture.Run(() =>
+    public void One_Class_Wins_Between_Fixed_And_Relative() => HeadlessPlatformFixture.Run(() =>
     {
-        var (relative, fixedSize) = (Item("w-20 w-1/2 h-4"), Item("w-1/2 w-20 h-4"));
+        var (relative, fixedSize) = (Item("w-1/2 w-0 h-4"), Item("w-1/2 w-20 h-4"));
 
         var window = Show(new Canvas { Children = { relative, fixedSize } });
         Assert.Equal((400, 80), (relative.Bounds.Width, fixedSize.Bounds.Width));

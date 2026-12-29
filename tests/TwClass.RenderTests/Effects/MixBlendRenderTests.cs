@@ -18,7 +18,7 @@ public class MixBlendRenderTests
     [InlineData("mix-blend-difference", "#4080c0")]
     [InlineData("mix-blend-exclusion", "#4080c0")]
     [InlineData("mix-blend-plus-lighter", "#4080c0")]
-    [InlineData("mix-blend-screen mix-blend-normal", "#000000")]
+    [InlineData("mix-blend-screen mix-blend-normal", "#4080c0")]
     public void Image_Is_Mixed_With_What_Is_Behind_It(string classes, string expected) => RenderPlatformFixture.Run(() =>
     {
         using var stream = AssetLoader.Open(new Uri("avares://TwClass.RenderTests/Assets/mask.png"));

@@ -62,7 +62,7 @@
                 <TextBlock
                     docs:DocsCode.Show="True"
                     Text="The quick brown fox jumps over the lazy dog."
-                    tw:Tw.Class="underline no-underline text-lg font-medium text-gray-900 dark:text-white"
+                    tw:Tw.Class="no-underline text-lg font-medium text-gray-900 dark:text-white"
                     TextWrapping="Wrap"
                     HorizontalAlignment="Center" />
             </docs:DocsExample>
