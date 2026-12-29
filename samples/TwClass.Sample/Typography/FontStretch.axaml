@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.FontStretch">
     <docs:DocsPage
         Section="Typography"
-        Title="Font stretch"
+        Title="font-stretch"
         Intro="Utilities for the width of the typeface. font-stretch-* map to the FontStretch property."
         Supported="Use a name such as font-stretch-condensed or a percentage.&#10;A variable font, such as Bahnschrift on Windows, shows the exact percentage. A font without narrow or wide letters does not change.">
         <docs:DocsPage.Utilities>

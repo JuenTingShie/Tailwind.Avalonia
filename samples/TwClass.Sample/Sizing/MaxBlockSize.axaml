@@ -1,0 +1,91 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.MaxBlockSize">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="max-block-size"
+        Intro="Utilities for the largest size of an element across the lines of text. They set Avalonia's MaxHeight, like max-h-*."
+        Supported="In a browser, max-block-size follows the direction in which text is written. Text in Avalonia is always written in horizontal lines, so the classes do the same as max-h-*.&#10;The values are those of max-h-*, such as names, parts of the parent and sizes in brackets.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="max-block-&lt;number&gt;" AxamlStyle="MaxHeight=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-block-[&lt;value&gt;]" AxamlStyle="MaxHeight=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-block-&lt;fraction&gt;" AxamlStyle="MaxHeight: part of the height of the parent" />
+            <docs:UtilityReferenceRow ClassName="max-block-none" AxamlStyle="MaxHeight: unlimited" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="max-block-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="max-block-&lt;number&gt; keeps an element from getting higher. Every bar would fill the striped space without it.">
+            <docs:DocsExample>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16" Height="384">
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-block-80 w-8 rounded-lg bg-blue-500"
+                            Text="80"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-block-64 w-8 rounded-lg bg-blue-500"
+                            Text="64"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-block-48 w-8 rounded-lg bg-blue-500"
+                            Text="48"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-block-40 w-8 rounded-lg bg-blue-500"
+                            Text="40"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-block-32 w-8 rounded-lg bg-blue-500"
+                            Text="32"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                    <docs:DocsHatch>
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="max-block-24 w-8 rounded-lg bg-blue-500"
+                            Text="24"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="384" />
+                    </docs:DocsHatch>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

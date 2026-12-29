@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.LineClamp">
     <docs:DocsPage
         Section="Typography"
-        Title="Line clamp"
+        Title="line-clamp"
         Intro="Utilities for limiting how many lines of text are shown. They map to Avalonia&#x27;s MaxLines, TextTrimming and TextWrapping properties."
         Supported="The text wraps, and the last line that fits ends with an ellipsis. line-clamp-none removes the limit.&#10;The TextBlock needs a limited width, such as w-72.">
         <docs:DocsPage.Utilities>

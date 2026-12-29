@@ -1,6 +1,8 @@
 # TwClass sample
 
-The sample is a docs site: one page per utility family, grouped into sections. It runs on desktop
+The sample is a docs site with the same sections and pages as the sidebar of the
+[Tailwind CSS documentation](https://tailwindcss.com/docs), in the same order. The examples of whole screens come after
+them. It runs on desktop
 (`TwClass.Sample.Desktop`) and is the source of the [sample site](../TwClass.Sample.Web/README.md),
 which shows the same text and code as HTML and only the examples with Avalonia.
 
@@ -8,13 +10,15 @@ The side pane lists every page under its section heading. Type in the search box
 Ctrl+K / Cmd+K) to filter by page name, section name or class (`p-4`, `hover:bg-sky-700`). When nothing fits, it looks for the words in the text of the pages
 (`Foreground`, `text color`). Enter opens the first match and Esc clears the
 search. Each page ends with previous / next links in catalog order. The site bundles the Inter font, and
-IBM Plex Mono for class names, so text looks the same as on desktop. The address of a page there is made of the section and the title: `/layout/flex-items/`. Renaming a
-page breaks its link.
+IBM Plex Mono for class names, so text looks the same as on desktop. The address of a page there is made of the section and the title:
+`/flexbox-grid/flex-basis/`. After a page is renamed, its old address leads to the first page.
 
 ## Adding a page
 
 1. Create `<Section>/<Name>.axaml` (+ a code-behind that only calls `InitializeComponent()`).
-2. Add one line to `SampleCatalog.cs`: `Page<Section.Name>("Section", "Title"),`
+2. Add one line to `SampleCatalog.cs`: `Page<Section.Name>("Section", "title"),`
+   The names are those of Tailwind's sidebar. A page below another one, such as `blur` below `filter`, also gets the
+   title of that page: `Page<Filters.FilterBlur>("Filters", "blur", "filter"),`
    Keep a section's pages together; the list order is the navigation order.
 
 A page declares data and examples; `DocsPage` builds the shared layout around them:
@@ -22,7 +26,7 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
 ```xml
 <docs:DocsPage
     Section="Layout"
-    Title="Z-index"
+    Title="z-index"
     Intro="One paragraph on what the family does."
     Supported="What a reader has to know to use the classes.&#10;A second point.">
     <docs:DocsPage.Utilities>
@@ -51,6 +55,10 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
   that the code can show the address. `docs:DocsCode.Data` does the same for the shape of a `Path`.
 - **Supported** holds a few short points for people who use the classes, one per line (`&#10;`). Leave out what the table
   says already, and how the library works inside.
+- **Only code.** A `DocsExample` with `Snippets` and without a preview shows only its code. Set `CodeLabel` when it is
+  not AXAML, such as `C#` or `Shell`.
+- **Not supported at all.** A page for a feature that Avalonia does not have says so and why in `Intro`, lists the classes
+  in `Gaps`, and names what to use instead in `Supported` with `SupportedTitle="What to use instead"`.
 - **Gaps** list Tailwind forms the parser rejects, separated by ` · `; short prose goes in parentheses.
   Use `Title` on a `DocsGap` to group lines.
 - **Diagram helpers** in `Docs/DocsSpecimens.cs`: `DocsTile` (a box with a number or class in it, whose

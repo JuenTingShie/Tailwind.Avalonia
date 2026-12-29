@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Transforms.TransformStyle">
+    <docs:DocsPage
+        Section="Transforms"
+        Title="transform-style"
+        Intro="Tailwind has these classes for whether children keep their own place in 3D space. TwClass does not support them, because elements in Avalonia do not share a 3D space."
+        Supported="Every element can be turned on its own, with rotate-x-45 and the like. The page perspective shows it."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="transform-3d · transform-flat" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

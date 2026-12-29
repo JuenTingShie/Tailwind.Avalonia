@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.FontWeight">
     <docs:DocsPage
         Section="Typography"
-        Title="Font weight"
+        Title="font-weight"
         Intro="Utilities for controlling the font weight of text. The font-* weight keywords map directly to Avalonia&#x27;s FontWeight property."
         Supported="Weights go from font-thin to font-black.&#10;What you see depends on the font: without the exact weight, the closest one is used.">
         <docs:DocsPage.Utilities>

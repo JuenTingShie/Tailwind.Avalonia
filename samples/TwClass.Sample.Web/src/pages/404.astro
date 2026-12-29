@@ -1,0 +1,22 @@
+---
+import { homeUrl } from '../data/pages'
+
+// GitHub Pages answers every address that does not exist with this page.
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="robots" content="noindex" />
+        <meta http-equiv="refresh" content={`0;url=${homeUrl}`} />
+        <title>TwClass</title>
+        <script is:inline define:vars={{ homeUrl }}>
+            // Without an entry of its own, so that Back does not lead here again.
+            location.replace(homeUrl)
+        </script>
+    </head>
+    <body>
+        <a href={homeUrl}>TwClass</a>
+    </body>
+</html>

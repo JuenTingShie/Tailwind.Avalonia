@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Transforms.Skew">
     <docs:DocsPage
         Section="Transforms"
-        Title="Skew"
+        Title="skew"
         Intro="Utilities for skewing an element. They map to Avalonia&#x27;s RenderTransform."
         Supported="A number is an angle in degrees, and a minus in front slants the other way.&#10;skew-* can be combined with rotate-*, scale-* and translate-*. The space that the element takes up does not change.">
         <docs:DocsPage.Utilities>

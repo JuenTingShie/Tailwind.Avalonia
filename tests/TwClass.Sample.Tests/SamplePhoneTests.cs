@@ -32,7 +32,7 @@ public class SamplePhoneTests
     /// <summary>
     /// Pages about text that does not fit, which is cut off on purpose.
     /// </summary>
-    private static readonly string[] PagesWithCutText = ["Text overflow", "White space", "Word break", "Overflow wrap", "Line clamp"];
+    private static readonly string[] PagesWithCutText = ["text-overflow", "text-wrap", "white-space", "word-break", "overflow-wrap", "line-clamp"];
 
     [Theory]
     [MemberData(nameof(SamplePageTests.Pages), MemberType = typeof(SamplePageTests))]
@@ -58,6 +58,12 @@ public class SamplePhoneTests
                 foreach (var example in view.GetVisualDescendants().OfType<DocsExample>())
                 {
                     number++;
+
+                    if (example.Content is null)
+                    {
+                        continue;
+                    }
+
                     var stage = example.GetVisualDescendants().OfType<ScrollViewer>().First();
                     problems.AddRange(FindProblems(stage, page).Distinct().Take(5).Select(problem => $"#{number}: {problem}"));
                 }

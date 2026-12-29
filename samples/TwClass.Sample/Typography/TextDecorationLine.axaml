@@ -1,0 +1,84 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.TextDecorationLine">
+    <docs:DocsPage
+        Section="Typography"
+        Title="text-decoration-line"
+        Intro="Utilities for a line below, above or through text. They map to Avalonia's TextDecorations."
+        Supported="underline, overline and line-through can be combined. no-underline removes them all.&#10;The classes work on a TextBlock.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="underline" AxamlStyle="TextDecorations: Underline" />
+            <docs:UtilityReferenceRow ClassName="overline" AxamlStyle="TextDecorations: Overline" />
+            <docs:UtilityReferenceRow ClassName="line-through" AxamlStyle="TextDecorations: Strikethrough" />
+            <docs:UtilityReferenceRow ClassName="no-underline" AxamlStyle="TextDecorations: none" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Underlining text"
+            Summary="underline draws a line below the text.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="underline text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding an overline to text"
+            Summary="overline draws a line above the text.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="overline text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding a line through text"
+            Summary="line-through strikes the text out.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="line-through text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing a line from text"
+            Summary="no-underline takes away every line.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="underline no-underline text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on hover"
+            Summary="Hover over or tap the text: hover: underlines it.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    Text="The quick brown fox jumps over the lazy dog."
+                    tw:Tw.Class="hover:underline text-lg font-medium text-gray-900 dark:text-white"
+                    TextWrapping="Wrap"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

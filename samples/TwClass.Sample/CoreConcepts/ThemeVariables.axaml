@@ -1,0 +1,223 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.CoreConcepts.ThemeVariables">
+    <docs:DocsPage
+        Section="Core concepts"
+        Title="Theme variables"
+        Intro="Set the colors, spacing, breakpoints and container sizes that the classes of your app use, as with @theme in Tailwind."
+        Supported="Put tw:Tw.Theme on the Application, in App.axaml. It is for the whole app and adds to Tailwind's default theme.&#10;Write each variable as in CSS: two dashes, a colon and a semicolon. Lengths are in px or rem, where 1rem is 16px.&#10;The build warns about a mistake in an AXAML file (TWCLASS001). The app skips it and logs a warning in the log area TwClass.&#10;Inside the text, comments look like in CSS: /* like this */.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="--color-*" AxamlStyle="bg-mint-500, text-mint-500 and every other class with a color" />
+            <docs:UtilityReferenceRow ClassName="--breakpoint-*" AxamlStyle="variants for the window width such as 3xl: and max-3xl:, and the container class" />
+            <docs:UtilityReferenceRow ClassName="--container-*" AxamlStyle="variants for the container width such as @tile:, and sizes such as w-tile, max-w-tile and basis-tile" />
+            <docs:UtilityReferenceRow ClassName="--spacing: &lt;length&gt;" AxamlStyle="what 1 stands for in p-1, m-1, gap-1, w-1, leading-1 and the like" />
+            <docs:UtilityReferenceRow ClassName="--spacing-*" AxamlStyle="names such as p-gutter, gap-gutter and w-gutter" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Other variables" Text="--font-* · --font-weight-* · --text-* · --tracking-* · --leading-* · --tab-size-* · --radius-* · --shadow-* · --inset-shadow-* · --drop-shadow-* · --text-shadow-* · --blur-* · --perspective-* · --zoom-* · --aspect-* · --ease-* · --animate-*" />
+            <docs:DocsGap Title="Variables in a class" Text="bg-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="What are theme variables?"
+            Summary="A theme variable makes new classes. With --color-mint-500 there are bg-mint-500, text-mint-500, border-mint-500 and so on.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --color-mint-500: oklch(0.72 0.11 178);
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-mint-500" Text="" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg border-4 border-mint-500" Text="" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-mint-500/50" Text="" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Relationship to utility classes"
+            Summary="The part after the namespace is the name in the class: --spacing-gutter is for p-gutter, gap-gutter, w-gutter and every other class with a spacing.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --spacing-gutter: 1.5rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <docs:DocsHatch HorizontalAlignment="Center">
+                    <Border docs:DocsCode.Show="True" tw:Tw.Class="p-gutter">
+                        <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-row gap-gutter">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-sky-500" Text="01" />
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-sky-500" Text="02" />
+                        </StackPanel>
+                    </Border>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Relationship to variants"
+            Summary="A breakpoint makes a variant instead. The box is green from a window width of 480 on and blue from 1920 on.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --breakpoint-xs: 30rem;
+        --breakpoint-3xl: 120rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-lg bg-violet-500 p-6 xs:bg-emerald-600 3xl:bg-sky-600">
+                    <TextBlock Text="480 and 1920" tw:Tw.Class="text-sm font-semibold text-white" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Extending the default theme"
+            Summary="A variable with a new name adds to the default theme. All other classes stay as they are.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --container-tile: 9rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 w-tile rounded-lg bg-fuchsia-500" Text="w-tile" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 w-3xs rounded-lg bg-fuchsia-500" Text="w-3xs" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Overriding the default theme"
+            Summary="A variable with a name of the default theme replaces its value. Here sm: and max-sm: change at 480 instead of 640.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --breakpoint-sm: 30rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+                    <docs:DocsCaptioned Caption="Default theme">
+                        <docs:DocsTile tw:Tw.Class="h-10 w-64 rounded-lg bg-gray-500" Text="sm: from 640" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="With the variable">
+                        <docs:DocsTile tw:Tw.Class="h-10 w-48 rounded-lg bg-indigo-500" Text="sm: from 480" />
+                    </docs:DocsCaptioned>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Replacing a whole namespace"
+            Summary="The value initial takes variables away. After --color-*: initial, only the colors that you add exist, and bg-red-500 does nothing.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --color-*: initial;
+        --color-midnight: #1e2a4a;
+        --color-lagoon: #0e7490;
+        --color-coral: #c2412d;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 w-24 rounded-lg bg-midnight" Text="midnight" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 w-24 rounded-lg bg-lagoon" Text="lagoon" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 w-24 rounded-lg bg-coral" Text="coral" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom theme"
+            Summary="--*: initial takes the whole default theme away, so that only your own variables are left. Variables that are not available here keep their default.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --*: initial;
+        --spacing: 4px;
+        --color-white: #fff;
+        --color-midnight: #1e2a4a;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="rounded-lg bg-midnight p-6">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="Night ferry"
+                        tw:Tw.Class="text-white" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Referencing other variables"
+            Summary="var() takes the value of another variable, so that a color has a name for its purpose.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --color-mint-500: oklch(0.72 0.11 178);
+        --color-action: var(--color-mint-500);
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 w-28 rounded-lg bg-action" Text="action" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 w-28 rounded-lg bg-mint-500" Text="mint-500" />
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Sharing across projects"
+            Summary="Several apps can use the same theme.">
+            <docs:DocsNote
+                Title="A string in a library"
+                Body="Keep the text in a class of a shared library, such as public const string Variables = &quot;--color-mint-500: #2bb5a0;&quot; in BrandTheme. Every app then sets tw:Tw.Theme=&quot;{x:Static brand:BrandTheme.Variables}&quot; on its Application." />
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the theme while the app runs"
+            Summary="Everything that is shown follows at once.">
+            <docs:DocsNote
+                Title="In code"
+                Body="Tw.SetTheme(Application.Current!, &quot;--spacing: 5px;&quot;) replaces the whole theme, also the variables from App.axaml. With null, the default theme is back." />
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Default theme variables"
+            Summary="What there is without tw:Tw.Theme. The colors are those of Tailwind, from --color-red-50 to --color-taupe-950, with --color-black and --color-white.">
+            <StackPanel Spacing="16">
+                <docs:DocsNote
+                    Title="Spacing"
+                    Body="--spacing: 0.25rem, which is 4px." />
+                <docs:DocsNote
+                    Title="Breakpoints"
+                    Body="sm 40rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem." />
+                <docs:DocsNote
+                    Title="Containers"
+                    Body="3xs 16rem, 2xs 18rem, xs 20rem, sm 24rem, md 28rem, lg 32rem, xl 36rem, 2xl 42rem, 3xl 48rem, 4xl 56rem, 5xl 64rem, 6xl 72rem, 7xl 80rem." />
+            </StackPanel>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

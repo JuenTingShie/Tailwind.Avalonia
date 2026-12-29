@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.UserSelect">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="user-select"
+        Intro="Tailwind has these classes for whether text can be selected. TwClass does not support them, because that depends on the control in Avalonia."
+        Supported="Use a SelectableTextBlock for text that can be selected, and a TextBlock for text that cannot."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="select-none · select-text · select-all · select-auto" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

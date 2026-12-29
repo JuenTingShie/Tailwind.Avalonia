@@ -23,7 +23,7 @@ public class SampleThemeTests
     /// </summary>
     private const double MinimumReadabilityOfFadedColors = 5;
 
-    private static readonly string[] PagesWithFadedColors = ["Opacity", "Colors"];
+    private static readonly string[] PagesWithFadedColors = ["opacity", "color", "background-color", "Colors"];
 
     public static TheoryData<string, string, bool> PagesInBothThemes()
     {

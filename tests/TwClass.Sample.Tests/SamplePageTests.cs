@@ -122,7 +122,7 @@ public partial class SamplePageTests
                     {
                         foreach (var token in WebUtility.HtmlDecode(match.Groups[1].Value).Split(' ', StringSplitOptions.RemoveEmptyEntries))
                         {
-                            if (!used.Contains(token))
+                            if (!used.Contains(token) && example.Content is not null)
                             {
                                 problems.Add($"example #{index}: '{token}' is in the code but not in the preview");
                             }

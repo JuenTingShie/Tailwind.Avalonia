@@ -102,7 +102,7 @@ public class SampleNarrowLayoutTests
             var shell = new SampleShell();
             var window = new Window { Width = PhoneWidth, Height = 900, Content = shell };
             window.Show();
-            var view = shell.Navigate("Spacing", "Padding");
+            var view = shell.Navigate("Spacing", "padding");
             window.UpdateLayout();
 
             // docs-mobile selectors must match page types derived from UserControl.
@@ -119,7 +119,7 @@ public class SampleNarrowLayoutTests
     {
         SampleHeadless.Run(() =>
         {
-            var view = SamplePageTests.Open("Layout", "Display");
+            var view = SamplePageTests.Open("Layout", "display");
             var cell = view.GetVisualDescendants().OfType<TextBlock>().First(t => t.Classes.Contains("docs-tableClass"));
             Assert.Equal(Dock.Left, DockPanel.GetDock(cell));
             Assert.Equal(24, cell.Margin.Right);

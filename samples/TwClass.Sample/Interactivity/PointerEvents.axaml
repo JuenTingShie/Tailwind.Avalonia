@@ -6,16 +6,13 @@
     x:Class="TwClass.Sample.Interactivity.PointerEvents">
     <docs:DocsPage
         Section="Interactivity"
-        Title="Pointer events"
-        Intro="Utilities for controlling whether an element reacts to the pointer. They map to Avalonia&#x27;s IsHitTestVisible property."
+        Title="pointer-events"
+        Intro="Utilities for controlling whether an element reacts to the pointer. They map to Avalonia's IsHitTestVisible property."
         Supported="With pointer-events-none, clicks and touches go through the element to what is below it.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="pointer-events-none" AxamlStyle="IsHitTestVisible: false" />
             <docs:UtilityReferenceRow ClassName="pointer-events-auto" AxamlStyle="IsHitTestVisible: true" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="select-none" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Ignoring pointer events"

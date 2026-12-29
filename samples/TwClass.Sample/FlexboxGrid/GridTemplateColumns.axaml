@@ -1,0 +1,55 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.GridTemplateColumns">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="grid-template-columns"
+        Intro="Utilities for the columns of a Grid. They map to Avalonia's Grid.ColumnDefinitions, and every child goes into the next free cell."
+        Supported="grid-cols-3 makes three equal columns. Brackets take sizes of your own: grid-cols-[200px_1fr].&#10;With one of the classes for the Grid, children go into the next free cell and rows are added when they run out. Grid.Column and Grid.Row in AXAML win.&#10;An fr column can become smaller than its content; minmax(80px,1fr) prevents that. An auto column does not grow into free space.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="grid-cols-&lt;n&gt;" AxamlStyle="Grid.ColumnDefinitions: n star columns" />
+            <docs:UtilityReferenceRow ClassName="grid-cols-[&lt;value&gt;]" AxamlStyle="Grid.ColumnDefinitions: CSS track list" />
+            <docs:UtilityReferenceRow ClassName="grid-cols-none" AxamlStyle="Grid.ColumnDefinitions: empty" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="grid-cols-subgrid · grid-cols-[min-content]" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Specifying the grid columns"
+            Summary="grid-cols-&lt;number&gt; makes columns of the same width. The children fill them one after the other, and rows are added as needed.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-4 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="07" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="08" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-fuchsia-500" Text="09" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take the sizes of the tracks, with _ for a space: a column of 120px, one that takes the rest and one of up to 100px.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-[120px_1fr_minmax(40px,100px)] gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="03" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

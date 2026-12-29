@@ -6,9 +6,10 @@
     x:Class="TwClass.Sample.Spacing.Margin">
     <docs:DocsPage
         Section="Spacing"
-        Title="Margin"
-        Intro="Utilities for controlling an element&apos;s margin. Margin currently maps the numeric spacing scale, bracket arbitrary values, and negative variants onto Avalonia&apos;s Margin thickness, together with the logical side utilities."
-        Supported="A number is a step of 4px, in quarters: m-4 is 16px. A minus in front makes it negative, as in -mt-8.&#10;mx-auto centers an element that has a width, and ml-auto pushes it to the right.&#10;ms-* and me-* are the start and end side, which swap in a right-to-left layout.">
+        Title="margin"
+        Intro="Utilities for the space around an element. They map to Avalonia's Margin, and space-* to the spacing between the children of a panel."
+        Supported="A number is a step of 4px, in quarters: m-4 is 16px. A minus in front makes it negative, as in -mt-8.&#10;mx-auto centers an element that has a width, and ml-auto pushes it to the right.&#10;ms-* and me-* are the start and end side, which swap in a right-to-left layout.&#10;space-x-* and space-y-* set the space between the children of a StackPanel, WrapPanel or FlexPanel. A negative one makes them overlap."
+        CollapsedRowCount="4">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="m-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="m-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;&quot;" />
@@ -57,9 +58,12 @@
             <docs:UtilityReferenceRow ClassName="-mbe-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,0,-&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="m-auto / mx-auto / my-auto" AxamlStyle="Center (Stretch for mx-auto without a width); Margin: 0" />
             <docs:UtilityReferenceRow ClassName="ml-auto / mr-auto / mt-auto / mb-auto" AxamlStyle="alignment to the opposite side (also ms-, me-, mbs-, mbe-)" />
+            <docs:UtilityReferenceRow ClassName="space-x-&lt;n&gt; / space-y-&lt;n&gt;" AxamlStyle="StackPanel.Spacing along that axis" />
+            <docs:UtilityReferenceRow ClassName="-space-x-&lt;n&gt; / -space-y-&lt;n&gt;" AxamlStyle="negative spacing along that axis" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="m-(&lt;custom-property&gt;) · mx-(&lt;custom-property&gt;) · my-(&lt;custom-property&gt;) · mt-(&lt;custom-property&gt;) · mr-(&lt;custom-property&gt;) · mb-(&lt;custom-property&gt;) · ml-(&lt;custom-property&gt;)" />
+            <docs:DocsGap Text="space-x-reverse · space-y-reverse" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -154,6 +158,40 @@
                     <docs:DocsHatch>
                         <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="mr-auto h-14 w-24 rounded-lg bg-cyan-500" Text="mr-auto" />
                     </docs:DocsHatch>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adding space between children"
+            Summary="space-x-&lt;number&gt; sets the space between the children of a panel. A negative one, as here, moves every child over the one before it.">
+            <docs:DocsExample>
+                <StackPanel
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Orientation"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="-space-x-3">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="01" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="02" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="03" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="04" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="size-14 rounded-full bg-pink-500 ring-2 ring-white dark:ring-gray-900"
+                        Text="05" />
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>

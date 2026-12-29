@@ -1,0 +1,53 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.Gap">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="gap"
+        Intro="Utilities for the space between the children of a panel. They map to Avalonia's spacing properties."
+        Supported="gap-* also works on a Grid. gap-x-* and gap-y-* set one axis, which a StackPanel only has along its direction.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="gap-&lt;n&gt;" AxamlStyle="StackPanel.Spacing / WrapPanel.ItemSpacing+LineSpacing / Grid and FlexPanel ColumnSpacing+RowSpacing" />
+            <docs:UtilityReferenceRow ClassName="gap-x-&lt;n&gt;" AxamlStyle="horizontal spacing" />
+            <docs:UtilityReferenceRow ClassName="gap-y-&lt;n&gt;" AxamlStyle="vertical spacing" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="gap-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="gap-&lt;number&gt; sets the space between rows and columns.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-2 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-violet-500" Text="04" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing row and column gaps independently"
+            Summary="gap-x-&lt;number&gt; and gap-y-&lt;number&gt; set the space between columns and between rows.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 gap-x-8 gap-y-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="06" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

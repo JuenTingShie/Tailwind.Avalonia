@@ -23,10 +23,11 @@ internal static partial class DocsBlocks
     public static IEnumerable<Control> Of(DocsSection section) => section.Content is Control content ? Split(content) : [];
 
     /// <summary>
-    /// The blocks of a page that Avalonia draws, in page order.
+    /// The blocks of a page that Avalonia draws, in page order. An example without a preview only has code.
     /// </summary>
     public static List<Control> Live(DocsPage page) =>
-        [.. page.Examples.OfType<DocsSection>().SelectMany(Of).Where(static block => block is not (DocsNote or TextBlock))];
+        [.. page.Examples.OfType<DocsSection>().SelectMany(Of)
+            .Where(static block => block is not (DocsNote or TextBlock or DocsExample { Content: null }))];
 
     /// <summary>
     /// Whether a class in the block looks at the size of the window, such as <c>md:p-8</c> or <c>h-[20vh]</c>.

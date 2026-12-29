@@ -1,0 +1,92 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.MaskPosition">
+    <docs:DocsPage
+        Section="Effects"
+        Title="mask-position"
+        Intro="Utilities for where the image of a mask is."
+        Supported="The class needs a mask next to it, such as mask-radial-from-50% or mask-[url(avares://Assembly/Assets/file.png)].&#10;The class shows best together with mask-no-repeat.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="mask-center / mask-top-left" AxamlStyle="position of the image; all nine positions" />
+            <docs:UtilityReferenceRow ClassName="mask-position-[10px_20px]" AxamlStyle="position of the image" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mask-position-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="mask-&lt;position&gt; moves a mask that does not repeat.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="3" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-top-left">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-top-left bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-top">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-top bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-top-right">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-top-right bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-left">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-left bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-center">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-center bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-right">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-right bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-bottom-left">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-bottom-left bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-bottom">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-bottom bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-bottom-right">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] mask-no-repeat mask-bottom-right bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-16 w-24" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

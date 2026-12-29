@@ -1,0 +1,116 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Backgrounds.BackgroundColor">
+    <docs:DocsPage
+        Section="Backgrounds"
+        Title="background-color"
+        Intro="Utilities for the background color of an element. They map to Avalonia's Background."
+        Supported="The classes take the Tailwind palette, and /50 makes a color half transparent.&#10;Brackets take a hex value, a CSS name or a CSS color function such as rgb(), hsl() or oklch().">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="bg-&lt;color&gt;" AxamlStyle="Background: palette color" />
+            <docs:UtilityReferenceRow ClassName="bg-[#&lt;hex&gt;]" AxamlStyle="Background: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="bg-[rgb(r,g,b)]" AxamlStyle="Background: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="bg-[hsl(h,s%,l%)]" AxamlStyle="Background: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="bg-[oklch(l%_c_h)]" AxamlStyle="Background: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="bg-[rgb(r,g,b)]/&lt;opacity&gt;" AxamlStyle="Background: the bracketed color with opacity" />
+            <docs:UtilityReferenceRow ClassName="bg-[&lt;name&gt;]" AxamlStyle="Background: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="bg-[&lt;name&gt;]/&lt;opacity&gt;" AxamlStyle="Background: the bracketed color with opacity" />
+            <docs:UtilityReferenceRow ClassName="bg-current" AxamlStyle="Background: the text color" />
+            <docs:UtilityReferenceRow ClassName="bg-inherit" AxamlStyle="Background: the background color of the parent" />
+            <docs:UtilityReferenceRow ClassName="bg-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="Background: palette color with opacity" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="bg-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Use bg-&lt;color&gt; utilities like bg-blue-500 to set the background.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-blue-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="bg-blue-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-cyan-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="bg-cyan-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-pink-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="bg-pink-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A background can be transparent in the same way, as in bg-sky-500/75.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-sky-500/100">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="bg-sky-500/100 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-500/75">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="bg-sky-500/75 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-500/50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="bg-sky-500/50 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a hex value, a name or a color function.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="bg-[#50d71e]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[#50d71e] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[tomato]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[tomato] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[rgb(99,102,241)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[rgb(99,102,241)] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[oklch(70%_0.2_330)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[oklch(70%_0.2_330)] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Applying on hover"
+            Summary="Hover over or tap the button: hover: gives it another color.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    Content="Save changes"
+                    tw:Tw.Class="rounded-md bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-500" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

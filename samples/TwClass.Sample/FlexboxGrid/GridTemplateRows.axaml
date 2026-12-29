@@ -1,0 +1,39 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.GridTemplateRows">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="grid-template-rows"
+        Intro="Utilities for the rows of a Grid. They map to Avalonia's Grid.RowDefinitions."
+        Supported="grid-rows-3 makes three rows of the same height. Brackets take sizes of your own: grid-rows-[80px_1fr].&#10;With one of the classes for the Grid, children go into the next free cell and rows are added when they run out. Grid.Column and Grid.Row in AXAML win.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="grid-rows-&lt;n&gt;" AxamlStyle="Grid.RowDefinitions: n star rows" />
+            <docs:UtilityReferenceRow ClassName="grid-rows-[&lt;value&gt;]" AxamlStyle="Grid.RowDefinitions: CSS track list" />
+            <docs:UtilityReferenceRow ClassName="grid-rows-none" AxamlStyle="Grid.RowDefinitions: empty" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="grid-rows-subgrid" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Specifying the grid rows"
+            Summary="grid-rows-&lt;number&gt; makes rows of the same height. With grid-flow-col the children fill them from top to bottom.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-flow-col auto-cols-fr grid-rows-4 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="07" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

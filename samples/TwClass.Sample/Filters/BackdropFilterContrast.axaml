@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Filters.BackdropFilterContrast">
+    <docs:DocsPage
+        Section="Filters"
+        Title="backdrop-filter: contrast()"
+        Intro="Tailwind has these classes for the contrast of what is behind an element. TwClass does not support them, because the only thing Avalonia can do with what is behind an element is to blur it."
+        Supported="For a picture, put contrast-* on the Image itself."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="backdrop-contrast-50 · backdrop-contrast-[.25]" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

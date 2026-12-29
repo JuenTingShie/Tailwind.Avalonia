@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Transforms.Translate">
     <docs:DocsPage
         Section="Transforms"
-        Title="Translate"
+        Title="translate"
         Intro="Utilities for moving an element. They map to Avalonia&#x27;s RenderTransform."
         Supported="A number is a step of 4px: translate-x-4 is 16px. A minus in front moves the other way.&#10;translate-x-1/2 and translate-x-[10%] are a part of the element's own size.&#10;The space that the element takes up does not change, and a rotation on the same element does not turn the direction.">
         <docs:DocsPage.Utilities>
@@ -257,6 +257,45 @@
                         </Border>
                     </Panel>
                 </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Translating on the z-axis"
+            Summary="translate-z-&lt;number&gt; moves a child towards the viewer, and a minus sign moves it away. It needs a perspective on the parent.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="-translate-z-32">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="-translate-z-32 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-z-4">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-z-4 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="translate-z-16">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="perspective-near p-4">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="translate-z-16 overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-20 object-cover" />
+                            </Border>
+                        </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

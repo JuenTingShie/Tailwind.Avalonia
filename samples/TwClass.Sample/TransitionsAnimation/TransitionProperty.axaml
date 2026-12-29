@@ -1,0 +1,87 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.TransitionsAnimation.TransitionProperty">
+    <docs:DocsPage
+        Section="Transitions &amp; Animation"
+        Title="transition-property"
+        Intro="Utilities for animating a change instead of applying it at once. They create Avalonia Transitions for the element."
+        Supported="transition animates the usual changes, and transition-colors, transition-opacity, transition-transform and transition-shadow only one kind.&#10;The default is 150ms with ease-in-out. duration-*, delay-* and ease-* change that, but only next to a transition-* class.&#10;transition-[width,background-color] takes the names of CSS properties. All sides of a margin, padding or border animate together.&#10;A size cannot animate from or to auto, as in CSS.&#10;It animates every change, for example by hover: or from code.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="transition / transition-all" AxamlStyle="colors, opacity, transform and shadow" />
+            <docs:UtilityReferenceRow ClassName="transition-colors" AxamlStyle="Background, Foreground, BorderBrush" />
+            <docs:UtilityReferenceRow ClassName="transition-opacity" AxamlStyle="Opacity" />
+            <docs:UtilityReferenceRow ClassName="transition-transform" AxamlStyle="RenderTransform" />
+            <docs:UtilityReferenceRow ClassName="transition-shadow" AxamlStyle="BoxShadow" />
+            <docs:UtilityReferenceRow ClassName="transition-[width,height]" AxamlStyle="the Avalonia properties for these CSS properties" />
+            <docs:UtilityReferenceRow ClassName="transition-none" AxamlStyle="no transitions" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="transition-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="transition makes a change of color, opacity, shadow or transform take a moment. Hover over or tap the button.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    docs:DocsCode.Attributes="Content"
+                    Content="Save changes"
+                    tw:Tw.Class="transition delay-150 duration-300 ease-in-out bg-blue-500 hover:-translate-y-1 hover:scale-110 hover:bg-indigo-500 text-white rounded-md px-4 py-2 text-sm font-semibold"
+                    HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Choosing what changes"
+            Summary="transition-colors, transition-opacity, transition-transform and transition-shadow only animate one kind. Everything else jumps.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="transition-colors">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-colors duration-500 bg-violet-500 hover:bg-pink-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="transition-opacity">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-opacity duration-500 hover:opacity-40 bg-violet-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="transition-none">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-none bg-violet-500 hover:bg-pink-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Any property"
+            Summary="Brackets name properties that the other classes leave out. Hover over or tap the boxes.">
+            <docs:DocsExample>
+                <StackPanel HorizontalAlignment="Center" Spacing="24">
+                    <docs:DocsCaptioned Caption="transition-[width]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transition-[width] duration-500 hover:w-64 h-12 w-48 rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="transition-[border-radius,background-color]">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="transition-[border-radius,background-color] duration-500 hover:rounded-3xl hover:bg-pink-500 h-12 w-48 rounded-none bg-sky-500" />
+                    </docs:DocsCaptioned>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

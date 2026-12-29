@@ -1,0 +1,32 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.Visibility">
+    <docs:DocsPage
+        Section="Layout"
+        Title="visibility"
+        Intro="Utilities for hiding an element without removing it from the layout. They map to Avalonia's Opacity and IsHitTestVisible."
+        Supported="invisible hides it but keeps its space.&#10;hidden removes the element from the layout as well.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="invisible" AxamlStyle="Opacity: 0; IsHitTestVisible: false (keeps its layout space)" />
+            <docs:UtilityReferenceRow ClassName="visible" AxamlStyle="undoes invisible" />
+            <docs:UtilityReferenceRow ClassName="collapse" AxamlStyle="the same as invisible" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Making elements invisible"
+            Summary="invisible hides an element but keeps its place. It wins over opacity-* and pointer-events-* in the same list, and visible undoes it.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-cyan-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="invisible col-2 h-14 rounded-lg bg-cyan-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 h-14 rounded-lg bg-cyan-500" Text="03" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

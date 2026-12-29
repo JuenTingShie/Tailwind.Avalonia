@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.MaskMode">
+    <docs:DocsPage
+        Section="Effects"
+        Title="mask-mode"
+        Intro="Tailwind has these classes for whether a mask uses the transparency or the brightness of its image. TwClass does not support them, because Avalonia always uses the transparency."
+        Supported="Use an image with transparent parts. That is what mask-alpha does."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mask-alpha · mask-luminance · mask-match" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

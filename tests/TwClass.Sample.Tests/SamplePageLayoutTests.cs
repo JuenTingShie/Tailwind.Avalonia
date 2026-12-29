@@ -19,16 +19,15 @@ public class SamplePageLayoutTests
         SampleHeadless.Run(() =>
         {
             var view = SamplePageTests.OpenShared(section, page).View;
-            var firstExample = view.GetVisualDescendants().OfType<DocsSection>().Min(example => Top(example, view));
-            var lastExample = view.GetVisualDescendants().OfType<DocsSection>().Max(example => Top(example, view));
+            var examples = view.GetVisualDescendants().OfType<DocsSection>().Select(example => Top(example, view)).ToList();
             var table = view.GetVisualDescendants().OfType<DocsUtilityTable>().SingleOrDefault();
             var notes = view.GetVisualDescendants().OfType<Control>()
                 .Where(control => control is DocsNote && control.FindAncestorOfType<DocsSection>() is null)
                 .Select(control => Top(control, view))
                 .ToList();
 
-            Assert.True(table is null || Top(table, view) < firstExample);
-            Assert.All(notes, top => Assert.True(top > lastExample));
+            Assert.All(examples, top => Assert.True(table is null || Top(table, view) < top));
+            Assert.All(notes, top => Assert.All(examples, example => Assert.True(top > example)));
         });
     }
 
@@ -43,7 +42,8 @@ public class SamplePageLayoutTests
             var window = new Window { Width = width, Height = height, Content = shell };
             window.Show();
             window.SetRenderScaling(scaling);
-            var view = shell.Navigate("Spacing", "Padding");
+            var view = shell.Navigate("Spacing", "padding");
+            window.UpdateLayout();
             var docsPage = view.GetVisualDescendants().OfType<DocsPage>().First();
 
             foreach (var text in new[] { "Padding", "Padding, typography and grouping of every page in a long title that wraps to a second line" })
@@ -64,9 +64,9 @@ public class SamplePageLayoutTests
     }
 
     [Theory]
-    [InlineData("Spacing", "Padding")]
-    [InlineData("Transforms", "Transform")]
-    [InlineData("Layout", "Display")]
+    [InlineData("Spacing", "padding")]
+    [InlineData("Transforms", "transform")]
+    [InlineData("Layout", "display")]
     public void Utility_Table_Lines_Up_Its_Columns(string section, string page)
     {
         SampleHeadless.Run(() =>

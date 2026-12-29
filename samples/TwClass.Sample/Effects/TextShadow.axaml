@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Effects.TextShadow">
     <docs:DocsPage
         Section="Effects"
-        Title="Text shadow"
+        Title="text-shadow"
         Intro="Utilities for a shadow behind the letters of a text. They map to Avalonia&#x27;s DropShadowEffect on Visual.Effect."
         Supported="The class is for a TextBlock.&#10;Avalonia draws one shadow per element, so shadows with several layers are combined into one that looks similar.&#10;The shadow follows everything that the TextBlock draws, so give a background to its parent.&#10;blur-* and drop-shadow-* use the same effect, and the last class wins.">
         <docs:DocsPage.Utilities>

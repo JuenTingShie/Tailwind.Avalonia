@@ -1,0 +1,58 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.FlexWrap">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="flex-wrap"
+        Intro="Utilities for whether the children of a FlexPanel continue on a new line. They map to FlexPanel.Wrap."
+        Supported="The classes are for a FlexPanel.&#10;Children that fill a line exactly already start a new one, so two basis-1/2 children in a wrapping panel land on separate lines.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="flex-wrap / flex-nowrap / flex-wrap-reverse" AxamlStyle="FlexPanel.Wrap" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Don't wrap"
+            Summary="flex-nowrap keeps the children on one line, even when they run over the edge.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-nowrap gap-4 overflow-hidden">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-none w-60 h-14 rounded-lg bg-sky-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-none w-60 h-14 rounded-lg bg-sky-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-none w-60 h-14 rounded-lg bg-sky-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Wrap normally"
+            Summary="flex-wrap continues on a new line.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-wrap gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-indigo-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-indigo-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-indigo-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Wrap reversed"
+            Summary="flex-wrap-reverse puts the new line above.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-wrap-reverse gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-fuchsia-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-fuchsia-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="w-60 h-14 rounded-lg bg-fuchsia-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

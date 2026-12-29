@@ -1,0 +1,106 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.CoreConcepts.StylingWithUtilityClasses">
+    <docs:DocsPage
+        Section="Core concepts"
+        Title="Styling with utility classes"
+        Intro="Build a control's look from small classes that each do one thing, right where the control is."
+        Supported="The classes need no style file and no names of your own, and a change only affects the control that has them.&#10;What a class sets is on its page, in the table at the top.">
+        <docs:DocsSection
+            Heading="Overview"
+            Summary="Here the classes set the padding, the corners, the shadow, the colors and the text. No style is needed.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="max-w-sm rounded-xl bg-white p-6 shadow-lg dark:bg-slate-800">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-1">
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Harbor ferry" tw:Tw.Class="text-xl font-medium text-black dark:text-white" />
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Leaves in 5 minutes" tw:Tw.Class="text-gray-500 dark:text-gray-400" />
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Styling hover and focus states"
+            Summary="A variant in front of a class applies it only in that state.">
+            <docs:DocsExample>
+                <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" HorizontalAlignment="Center" Content="Save changes" tw:Tw.Class="rounded-lg bg-sky-600 px-4 py-2 text-white hover:bg-sky-700 active:bg-sky-800" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Media queries and breakpoints"
+            Summary="md: and the like apply a class from a window width on.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="rounded-lg bg-indigo-500 p-4 md:p-10">
+                    <TextBlock Text="More room from 768px on" tw:Tw.Class="text-white" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Targeting dark mode"
+            Summary="dark: applies a class in the dark theme. Switch the theme of this page to see it.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="rounded-lg bg-white p-6 shadow-md dark:bg-gray-800">
+                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Night service" tw:Tw.Class="font-medium text-gray-900 dark:text-white" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using class composition"
+            Summary="Several classes can work on one property together, such as a shadow and a ring.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="size-24 rounded-lg bg-white shadow-lg ring-2 ring-sky-500 dark:bg-gray-800" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using arbitrary values"
+            Summary="Brackets take a value that the scale does not have.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="h-[70px] w-[210px] rounded-[14px] bg-[#316ff6]" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Complex selectors"
+            Summary="Variants can be stacked, so that a class applies only when all of them do.">
+            <docs:DocsExample>
+                <Button docs:DocsCode.Show="True" docs:DocsCode.Attributes="Content" HorizontalAlignment="Center" Content="Save" tw:Tw.Class="rounded-lg bg-sky-600 px-4 py-2 text-white hover:bg-sky-700 dark:hover:bg-sky-400" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Managing duplication"
+            Summary="When many controls look the same, write the classes once.">
+            <StackPanel Spacing="12">
+                <docs:DocsNote
+                    Title="In a list"
+                    Body="Put the classes into the DataTemplate or ItemTemplate. Every item then has them." />
+                <docs:DocsNote
+                    Title="In several places"
+                    Body="Make a UserControl, or a Style with a Setter for tw:Tw.Class. The page Adding custom styles shows one." />
+            </StackPanel>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Managing style conflicts"
+            Summary="When two classes set the same property, the last one wins.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="size-20 rounded-lg bg-red-500 bg-green-600" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the important modifier"
+            Summary="A ! at the end makes a class win over all classes without one, wherever it is written.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="size-20 rounded-lg bg-red-500! bg-green-600" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

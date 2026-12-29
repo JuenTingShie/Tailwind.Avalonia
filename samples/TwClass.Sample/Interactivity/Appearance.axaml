@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.Appearance">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="appearance"
+        Intro="Tailwind has these classes for taking away the look that a browser gives to a control. TwClass does not support them, because the look of a control comes from the Avalonia theme and not from a browser."
+        Supported="Classes such as border-0, bg-transparent and p-0 take away single parts of the look. For another look as a whole, give the control a ControlTheme."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="appearance-none · appearance-auto" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

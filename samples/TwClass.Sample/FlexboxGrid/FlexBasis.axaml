@@ -1,0 +1,51 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.FlexBasis">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="flex-basis"
+        Intro="Utilities for the size that a child of a FlexPanel starts from, before it grows or shrinks. They map to Avalonia's Flex.Basis."
+        Supported="The classes are for the direct children of a FlexPanel.&#10;basis-* wins over flex-*, whatever the order.&#10;A percentage needs a panel with a limited size. In a ScrollViewer or StackPanel without one it throws an exception.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="basis-&lt;number&gt;" AxamlStyle="Flex.Basis on the spacing scale" />
+            <docs:UtilityReferenceRow ClassName="basis-1/3" AxamlStyle="Flex.Basis: 33.3%" />
+            <docs:UtilityReferenceRow ClassName="basis-full" AxamlStyle="Flex.Basis: 100%" />
+            <docs:UtilityReferenceRow ClassName="basis-auto" AxamlStyle="Flex.Basis: Auto" />
+            <docs:UtilityReferenceRow ClassName="basis-3xs" AxamlStyle="Flex.Basis: 256 (container sizes 3xs to 7xl)" />
+            <docs:UtilityReferenceRow ClassName="basis-[&lt;value&gt;]" AxamlStyle="Flex.Basis" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="basis-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="basis-&lt;number&gt; is the width a child starts from.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-32 h-14 rounded-lg bg-purple-500" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-32 h-14 rounded-lg bg-purple-500" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-64 h-14 rounded-lg bg-purple-500" Text="03" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using percentages"
+            Summary="basis-1/3 and basis-2/3 are parts of the panel.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-1/3 h-14 rounded-lg bg-indigo-400" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="basis-2/3 h-14 rounded-lg bg-indigo-600" Text="02" />
+                    </FlexPanel>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

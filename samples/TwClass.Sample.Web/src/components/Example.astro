@@ -1,5 +1,5 @@
 ---
-import type { Example, Page, Token } from '../data/pages'
+import { isLive, type Example, type Page, type Token } from '../data/pages'
 import { findPages } from '../scripts/classSearch'
 
 interface Props {
@@ -19,19 +19,23 @@ const isAbout = ({ kind, text }: Token) =>
 ---
 
 <figure class="rounded-xl bg-gray-950/5 inset-ring inset-ring-gray-950/5 dark:bg-white/10 dark:inset-ring-white/10">
-    <div class="p-1">
-        <div
-            class="stage rounded-lg bg-white dark:bg-[#10141e] dark:inset-ring dark:inset-ring-white/5"
-            data-example={example.number}
-            data-uses-window={example.usesWindow || undefined}
-            style={`--wide-height:${example.wideHeight}px;--compact-height:${example.compactHeight}px`}
-        >
-            <p class="stage-status p-6 text-sm text-gray-500 tabular-nums dark:text-gray-400">Loading the live example…</p>
-        </div>
-    </div>
+    {
+        isLive(example) && (
+            <div class="p-1">
+                <div
+                    class="stage rounded-lg bg-white dark:bg-[#10141e] dark:inset-ring dark:inset-ring-white/5"
+                    data-example={example.number}
+                    data-uses-window={example.usesWindow || undefined}
+                    style={`--wide-height:${example.wideHeight}px;--compact-height:${example.compactHeight}px`}
+                >
+                    <p class="stage-status p-6 text-sm text-gray-500 tabular-nums dark:text-gray-400">Loading the live example…</p>
+                </div>
+            </div>
+        )
+    }
     {
         example.snippets.length > 0 && (
-            <div class="code group relative rounded-xl bg-gray-950 p-1 text-gray-50 scheme-dark dark:bg-transparent dark:pt-0">
+            <div class="code group relative rounded-xl bg-gray-950 p-1 text-gray-50 scheme-dark dark:bg-transparent dark:not-first:pt-0">
                 <pre class="overflow-x-auto rounded-lg bg-white/10 p-5 font-mono text-sm/5 inset-ring inset-ring-white/10 dark:bg-[#1c1e29]"><code>{parts.map(token => (token.kind === 'Text' ? token.text : <span class:list={[`token-${token.kind}`, isAbout(token) && 'token-about']}>{token.text}</span>))}</code></pre>
                 <button
                     type="button"

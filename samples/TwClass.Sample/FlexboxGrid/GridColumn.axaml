@@ -1,0 +1,73 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.GridColumn">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="grid-column"
+        Intro="Utilities for the column of a child in a Grid, and for how many columns it covers. They map to Avalonia's Grid.Column and Grid.ColumnSpan."
+        Supported="The classes name the lines between the columns, counted from 1 as in CSS. Negative lines count from the end.&#10;To put children on top of each other, give them the same row and column or use absolute.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="col-start-&lt;n&gt;" AxamlStyle="Grid.Column: n - 1" />
+            <docs:UtilityReferenceRow ClassName="col-span-&lt;n&gt;" AxamlStyle="Grid.ColumnSpan: n" />
+            <docs:UtilityReferenceRow ClassName="col-span-full" AxamlStyle="Grid.ColumnSpan: all columns" />
+            <docs:UtilityReferenceRow ClassName="col-&lt;n&gt;" AxamlStyle="Grid.Column: n - 1" />
+            <docs:UtilityReferenceRow ClassName="col-end-&lt;n&gt;" AxamlStyle="up to line n, together with a start or span class" />
+            <docs:UtilityReferenceRow ClassName="-col-end-&lt;n&gt;" AxamlStyle="up to line n from the end (also -col-start-, -col-)" />
+            <docs:UtilityReferenceRow ClassName="col-[1/3]" AxamlStyle="Grid.Column: 0; Grid.ColumnSpan: 2" />
+            <docs:UtilityReferenceRow ClassName="col-end-auto" AxamlStyle="takes col-end- back" />
+            <docs:UtilityReferenceRow ClassName="col-start-auto" AxamlStyle="takes col-start- back" />
+            <docs:UtilityReferenceRow ClassName="col-auto" AxamlStyle="the next free cell, one column wide" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="col-(&lt;custom-property&gt;) · col-span-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Spanning columns"
+            Summary="col-span-&lt;number&gt; makes a child as wide as several columns.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="01" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="03" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-span-2 h-14 rounded-lg bg-indigo-500" Text="04" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="05" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-300" Text="06" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-span-2 h-14 rounded-lg bg-indigo-500" Text="07" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Starting and ending lines"
+            Summary="col-start-&lt;number&gt; and col-end-&lt;number&gt; name the lines between the columns. -col-end-1 is the last one, however many columns there are.">
+            <docs:DocsExample>
+                <docs:DocsHatch>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-6 grid-rows-3 gap-4">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="col-start-2 col-span-4 h-14 rounded-lg bg-sky-500"
+                            Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-2 col-start-1 col-end-3 h-14 rounded-lg bg-sky-500"
+                            Text="02" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-2 col-start-5 col-end-7 h-14 rounded-lg bg-sky-500"
+                            Text="03" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="row-3 col-start-1 -col-end-1 h-14 rounded-lg bg-sky-500"
+                            Text="04" />
+                    </Grid>
+                </docs:DocsHatch>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

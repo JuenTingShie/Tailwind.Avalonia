@@ -17,7 +17,7 @@
     </UserControl.Styles>
     <docs:DocsPage
         Section="Layout"
-        Title="Object position"
+        Title="object-position"
         Intro="Utilities for choosing where an Image&#x27;s bitmap sits inside its box. Avalonia&#x27;s Image always centers the bitmap, so the position is applied per axis with what Avalonia offers."
         Supported="The classes are for an Image. They need object-cover, object-none or another class that leaves something to move.&#10;Where the image is larger than the box, every percentage is exact. Where it is smaller, a percentage becomes 0%, 50% or 100%.&#10;object-[10px_20px] is the distance from the left and the top.&#10;Image.Source holds a wrapper around your image while the class is active; bindings keep working.">
         <docs:DocsPage.Utilities>

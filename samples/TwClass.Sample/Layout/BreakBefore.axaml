@@ -1,0 +1,15 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.BreakBefore">
+    <docs:DocsPage
+        Section="Layout"
+        Title="break-before"
+        Intro="Tailwind has these classes for starting a new page or column before an element. TwClass does not support them, because Avalonia does not break content into pages or columns.">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="break-before-auto · break-before-avoid · break-before-all · break-before-avoid-page · break-before-page · break-before-left · break-before-right · break-before-column" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

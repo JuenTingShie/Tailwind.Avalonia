@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using Avalonia.Styling;
 using TwClass.Sample.Docs;
 
 namespace TwClass.Sample.Tests;
@@ -24,7 +25,8 @@ public class SampleSnippetTests
 
         SampleHeadless.Run(() =>
         {
-            foreach (var example in SamplePageTests.OpenShared(section, page).View.GetLogicalDescendants().OfType<DocsExample>())
+            foreach (var example in SamplePageTests.OpenShared(section, page).View.GetLogicalDescendants().OfType<DocsExample>()
+                .Where(static example => example.CodeLabel == "AXAML"))
             {
                 foreach (var snippet in example.Snippets)
                 {
@@ -44,6 +46,11 @@ public class SampleSnippetTests
         var name = element.Name.LocalName;
 
         if (name.Contains('.'))
+        {
+            return;
+        }
+
+        if (name is nameof(Style) or nameof(Setter))
         {
             return;
         }

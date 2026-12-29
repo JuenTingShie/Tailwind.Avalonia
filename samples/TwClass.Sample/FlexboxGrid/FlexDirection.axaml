@@ -1,0 +1,67 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.FlexDirection">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="flex-direction"
+        Intro="Utilities for the direction in which a panel lays out its children. They map to the Orientation or Direction of the panel."
+        Supported="flex-row and flex-col choose the direction of a StackPanel, WrapPanel or FlexPanel. Only a FlexPanel has the -reverse forms.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="flex-row" AxamlStyle="Orientation: Horizontal" />
+            <docs:UtilityReferenceRow ClassName="flex-col" AxamlStyle="Orientation: Vertical" />
+            <docs:UtilityReferenceRow ClassName="flex-row-reverse" AxamlStyle="FlexPanel.Direction: RowReverse" />
+            <docs:UtilityReferenceRow ClassName="flex-col-reverse" AxamlStyle="FlexPanel.Direction: ColumnReverse" />
+        </docs:DocsPage.Utilities>
+
+        <docs:DocsSection
+            Heading="Row"
+            Summary="flex-row places the children next to each other. A StackPanel, WrapPanel or FlexPanel can carry it.">
+            <docs:DocsExample>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-row gap-4">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-fuchsia-500" Text="03" />
+                </FlexPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Row reversed"
+            Summary="flex-row-reverse starts at the other end. It needs a FlexPanel.">
+            <docs:DocsExample>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-row-reverse gap-4">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="size-14 rounded-lg bg-blue-500" Text="03" />
+                </FlexPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Column"
+            Summary="flex-col places the children below each other.">
+            <docs:DocsExample>
+                <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-col gap-4 mx-auto w-72">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-indigo-500" Text="03" />
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Column reversed"
+            Summary="flex-col-reverse starts at the lower end. It needs a FlexPanel.">
+            <docs:DocsExample>
+                <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="flex-col-reverse gap-4 mx-auto w-72">
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="01" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="02" />
+                    <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-purple-500" Text="03" />
+                </FlexPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

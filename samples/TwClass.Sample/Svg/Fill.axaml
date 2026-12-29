@@ -1,0 +1,63 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Svg.Fill">
+    <docs:DocsPage
+        Section="SVG"
+        Title="fill"
+        Intro="Utilities for the color inside a shape. They map to Avalonia's Shape.Fill."
+        Supported="The classes are for shapes such as Ellipse, Rectangle, Path and Line.&#10;fill-current takes the text color.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="fill-&lt;color&gt;" AxamlStyle="Shape.Fill" />
+            <docs:UtilityReferenceRow ClassName="fill-current" AxamlStyle="Shape.Fill: the text color" />
+            <docs:UtilityReferenceRow ClassName="fill-none" AxamlStyle="transparent brush" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="fill-inherit · fill-(--var)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="Use fill-&lt;color&gt; utilities like fill-blue-500 to paint a shape.">
+            <docs:DocsExample>
+                <Panel HorizontalAlignment="Center">
+                    <Path
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Data="M12,2 A6,6 0 0 0 6,8 V13 L4,17 H20 L18,13 V8 A6,6 0 0 0 12,2 Z M9.5,18.5 A2.5,2.5 0 0 0 14.5,18.5 Z"
+                        tw:Tw.Class="fill-blue-500"
+                        Width="48"
+                        Height="48"
+                        Stretch="Uniform" />
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the current color"
+            Summary="fill-current takes the text color, so the icon in a button follows its hover color.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-md border border-gray-200 bg-white px-4 py-2 text-indigo-600 hover:bg-indigo-600 hover:text-white dark:border-gray-700 dark:bg-gray-800 dark:text-indigo-300">
+                    <StackPanel docs:DocsCode.Show="True" Orientation="Horizontal" tw:Tw.Class="flex-row gap-2">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Data="M12,2 A6,6 0 0 0 6,8 V13 L4,17 H20 L18,13 V8 A6,6 0 0 0 12,2 Z M9.5,18.5 A2.5,2.5 0 0 0 14.5,18.5 Z"
+                            tw:Tw.Class="fill-current"
+                            Width="16"
+                            Height="16"
+                            Stretch="Uniform" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="Remind me"
+                            tw:Tw.Class="text-sm font-semibold" />
+                    </StackPanel>
+                </Button>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

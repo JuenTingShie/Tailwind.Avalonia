@@ -1,0 +1,49 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Typography.TextDecorationColor">
+    <docs:DocsPage
+        Section="Typography"
+        Title="text-decoration-color"
+        Intro="Utilities for the color of a line at text. They map to TextDecoration.Stroke."
+        Supported="The classes need underline, overline or line-through next to them.&#10;Without a color the line has the color of the text.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="decoration-&lt;color&gt;" AxamlStyle="TextDecoration.Stroke" />
+            <docs:UtilityReferenceRow ClassName="decoration-current" AxamlStyle="the text color (default)" />
+            <docs:UtilityReferenceRow ClassName="decoration-inherit" AxamlStyle="the decoration-* color of the text around a Run" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="decoration-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="decoration-&lt;color&gt; gives the line its own color. A number behind it, as in decoration-pink-500/30, makes it transparent.">
+            <docs:DocsExample>
+                <TextBlock
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap"
+                    tw:Tw.Class="max-w-xs text-sm/6 text-gray-700 dark:text-gray-300"><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="We build boats at " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="underline decoration-sky-500 decoration-2 font-semibold"
+    Text="North Harbor" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=", repair " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="underline decoration-pink-500 decoration-2 font-semibold"
+    Text="old engines" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" and teach " /><Run
+    docs:DocsCode.Show="True"
+    docs:DocsCode.Attributes="Text"
+    tw:Tw.Class="underline decoration-indigo-500 decoration-2 font-semibold"
+    Text="sailing" /><Run
+                    docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text=" in the summer." /></TextBlock>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

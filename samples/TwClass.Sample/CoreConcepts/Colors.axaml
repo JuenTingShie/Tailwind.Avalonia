@@ -1,0 +1,570 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.CoreConcepts.Colors">
+    <docs:DocsPage
+        Section="Core concepts"
+        Title="Colors"
+        Intro="The color palette of Tailwind, and how to use it for text, backgrounds, borders and more."
+        Supported="bg-*, text-* and border-* take the Tailwind palette, and /50 makes a color half transparent.&#10;The same names work for every class with a color, such as fill-*, stroke-*, shadow-*, ring-* and from-*.&#10;Brackets take a hex value, a CSS name or a CSS color function such as rgb(), hsl() or oklch()."
+        CollapsedRowCount="4">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="*&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="same property, alpha = opacity / 100" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="bg-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Default color palette"
+            Summary="Every color has eleven steps, from 50, the lightest, to 950, the darkest. black, white and transparent have no steps.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Border tw:Tw.Class="bg-red-50" />]]></x:String>
+                </docs:DocsExample.Snippets>
+                <StackPanel tw:Tw.Class="gap-1">
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="red" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-red-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="orange" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-orange-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="amber" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-amber-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="yellow" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-yellow-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="lime" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-lime-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="green" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-green-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="emerald" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-emerald-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="teal" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-teal-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="cyan" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-cyan-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="sky" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-sky-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="blue" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-blue-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="indigo" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-indigo-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="violet" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-violet-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="purple" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-purple-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="fuchsia" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-fuchsia-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="pink" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-pink-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="rose" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-rose-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="slate" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-slate-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="gray" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-gray-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="zinc" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-zinc-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="neutral" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-neutral-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="stone" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-stone-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="mauve" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mauve-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="olive" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-olive-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="mist" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-mist-950" />
+                        </Grid>
+                    </Grid>
+                    <Grid tw:Tw.Class="grid-cols-[56px_1fr] gap-2">
+                        <TextBlock Classes="docs-caption" Text="taupe" VerticalAlignment="Center" />
+                        <Grid tw:Tw.Class="grid-cols-11 gap-1">
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-50" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-100" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-200" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-300" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-400" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-500" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-600" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-700" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-800" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-900" />
+                            <Border tw:Tw.Class="h-6 rounded-xs bg-taupe-950" />
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using color utilities"
+            Summary="A color name goes behind the class of what it colors, as in bg-blue-500, text-blue-500 or border-blue-500.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-blue-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="bg-blue-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-cyan-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="bg-cyan-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-pink-500">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="bg-pink-500 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Adjusting opacity"
+            Summary="A number after the slash is the opacity in percent, as in bg-sky-500/75.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="bg-sky-500/100">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="bg-sky-500/100 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-500/75">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="bg-sky-500/75 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-500/50">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="bg-sky-500/50 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Targeting dark mode"
+            Summary="dark: in front of a class sets another color for the dark theme.">
+            <docs:DocsExample>
+                <Border
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    tw:Tw.Class="rounded-lg border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
+                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Evening ferry" tw:Tw.Class="font-medium text-gray-900 dark:text-white" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a hex value, a name or a color function.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="24" LineSpacing="24">
+                    <docs:DocsCaptioned Caption="bg-[#50d71e]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[#50d71e] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[tomato]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[tomato] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[rgb(99,102,241)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[rgb(99,102,241)] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-[oklch(70%_0.2_330)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="bg-[oklch(70%_0.2_330)] size-20 rounded-lg" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using the current color"
+            Summary="current is the text color, also when it comes from a parent or a variant. Hover over or tap the button: the border and the background follow.">
+            <docs:DocsExample>
+                <Button
+                    docs:DocsCode.Show="True"
+                    HorizontalAlignment="Center"
+                    Content="Follow the text"
+                    tw:Tw.Class="rounded-md border-2 border-current bg-current/10 px-4 py-2 text-sm font-semibold text-indigo-600 hover:text-pink-600 dark:text-indigo-400 dark:hover:text-pink-400" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Inheriting a color"
+            Summary="inherit takes the color of the parent. Parents without such a color, like the StackPanel for a border, are passed over.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="rounded-lg border-2 border-violet-500 p-4">
+                    <StackPanel docs:DocsCode.Show="True" tw:Tw.Class="gap-2">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-md border-2 border-inherit px-4 py-2">
+                            <TextBlock Classes="docs-caption" Text="border-inherit" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your colors"
+            Summary="Colors of your own are theme variables.">
+            <docs:DocsNote
+                Title="In the theme"
+                Body="--color-brand: #0af; in tw:Tw.Theme makes bg-brand, text-brand and every other class with a color. The page Theme variables shows how." />
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Interactivity.ColorScheme">
     <docs:DocsPage
         Section="Interactivity"
-        Title="Color scheme"
+        Title="color-scheme"
         Intro="Utilities for choosing the light or dark theme of a subtree. scheme-* sets RequestedThemeVariant."
         Supported="Put the class on a ThemeVariantScope or a Window. Everything inside, including dark:, follows it.&#10;scheme-light-dark takes the theme of the application, and scheme-normal the theme around the element.">
         <docs:DocsPage.Utilities>

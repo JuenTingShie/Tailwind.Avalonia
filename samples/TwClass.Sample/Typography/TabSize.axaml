@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.TabSize">
     <docs:DocsPage
         Section="Typography"
-        Title="Tab size"
+        Title="tab-size"
         Intro="Utilities for the width of a tab. They change what a TextBlock shows, and its Text stays as it is."
         Supported="Avalonia has no tab stops, so every tab is as wide as that many spaces. Without a class it is 4 spaces wide.&#10;Write a tab inside a Text attribute as &amp;#9;, because XML turns a plain one into a space.&#10;The classes work on a TextBlock and on everything around it. They have no effect on a TextBox or a SelectableTextBlock.">
         <docs:DocsPage.Utilities>

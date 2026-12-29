@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.FontFamily">
     <docs:DocsPage
         Section="Typography"
-        Title="Font family"
+        Title="font-family"
         Intro="Utilities for choosing the typeface. font-sans, font-serif and font-mono map to FontFamily fallback stacks."
         Supported="font-sans, font-serif and font-mono use the first font of a list that is installed. font-sans also finds the Inter font of WithInterFont().&#10;font-[&lt;name&gt;] takes any installed font or one of your application by its avares:// address. Write _ for a space and commas between alternatives.&#10;An application in the browser cannot use installed fonts and has to bring its own.">
         <docs:DocsPage.Utilities>

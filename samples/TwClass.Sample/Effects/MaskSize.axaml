@@ -1,0 +1,43 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Effects.MaskSize">
+    <docs:DocsPage
+        Section="Effects"
+        Title="mask-size"
+        Intro="Utilities for the size of the image of a mask."
+        Supported="The class needs a mask next to it, such as mask-radial-from-50% or mask-[url(avares://Assembly/Assets/file.png)].&#10;Without a class the image has its own size.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="mask-auto / mask-cover / mask-contain" AxamlStyle="size of the image" />
+            <docs:UtilityReferenceRow ClassName="mask-size-[50%_40px]" AxamlStyle="size of the image" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="mask-size-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="mask-size-[&lt;value&gt;] sets the size, and mask-contain shows the whole image as large as it fits.">
+            <docs:DocsExample>
+                <UniformGrid HorizontalAlignment="Center" Columns="2" ColumnSpacing="12" RowSpacing="24">
+                    <docs:DocsCaptioned Caption="mask-size-[40px]">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-size-[40px] bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="mask-contain mask-no-repeat">
+                        <docs:DocsHatch>
+                            <Border
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="mask-[url(avares://TwClass.Sample/Assets/star.png)] mask-contain mask-no-repeat bg-[url(avares://TwClass.Sample/Assets/photo.png)] bg-cover bg-center h-24 w-36" />
+                        </docs:DocsHatch>
+                    </docs:DocsCaptioned>
+                </UniformGrid>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

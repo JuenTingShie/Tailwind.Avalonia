@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Transforms.Zoom">
     <docs:DocsPage
         Section="Transforms"
-        Title="Zoom"
+        Title="zoom"
         Intro="Utilities for showing content larger or smaller together with the space it takes. They map to LayoutTransformControl.LayoutTransform."
         Supported="The class is for a LayoutTransformControl, and changes what is inside it.&#10;Align the control, for example with self-start, when its parent is larger. Avalonia moves smaller content of a stretched one to the bottom right.&#10;scale-* works on every control, but the element keeps its space and can cover its neighbors.&#10;As in browsers, zoom-0 changes nothing. transition-* does not animate the zoom.">
         <docs:DocsPage.Utilities>

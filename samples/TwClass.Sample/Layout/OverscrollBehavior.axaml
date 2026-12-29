@@ -1,0 +1,57 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.OverscrollBehavior">
+    <docs:DocsPage
+        Section="Layout"
+        Title="overscroll-behavior"
+        Intro="Utilities for what happens when scrolling reaches the end of an element. They map to Avalonia's ScrollViewer.IsScrollChainingEnabled."
+        Supported="Put the class on the inner ScrollViewer. With overscroll-contain the outside stays where it is when the end is reached.&#10;overscroll-none does the same here as overscroll-contain, because Avalonia has no bounce at the end.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="overscroll-auto" AxamlStyle="ScrollViewer.IsScrollChainingEnabled: true" />
+            <docs:UtilityReferenceRow ClassName="overscroll-contain / overscroll-none" AxamlStyle="ScrollViewer.IsScrollChainingEnabled: false" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="overscroll-x-auto · overscroll-x-contain · overscroll-x-none · overscroll-y-auto · overscroll-y-contain · overscroll-y-none" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Preventing parent overscrolling"
+            Summary="Scroll one of the inner lists to its end and go on. On the left the outside scrolls as well, and on the right, with overscroll-contain, it does not.">
+            <docs:DocsExample>
+                <ScrollViewer tw:Tw.Class="h-56 overflow-y-auto">
+                    <StackPanel tw:Tw.Class="gap-4">
+                        <docs:DocsHatch tw:Tw.Class="h-16" />
+                        <WrapPanel HorizontalAlignment="Center" ItemSpacing="32" LineSpacing="32">
+                            <docs:DocsCaptioned Caption="overscroll-auto">
+                                <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="overscroll-auto h-32 w-32 overflow-y-auto">
+                                    <StackPanel tw:Tw.Class="gap-2">
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="01" />
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="02" />
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="03" />
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="04" />
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="05" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </docs:DocsCaptioned>
+                            <docs:DocsCaptioned Caption="overscroll-contain">
+                                <ScrollViewer docs:DocsCode.Show="True" tw:Tw.Class="overscroll-contain h-32 w-32 overflow-y-auto">
+                                    <StackPanel tw:Tw.Class="gap-2">
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-pink-500" Text="01" />
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-pink-500" Text="02" />
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-pink-500" Text="03" />
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-pink-500" Text="04" />
+                                        <docs:DocsTile tw:Tw.Class="h-14 rounded-lg bg-pink-500" Text="05" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </docs:DocsCaptioned>
+                        </WrapPanel>
+                        <docs:DocsHatch tw:Tw.Class="h-32" />
+                    </StackPanel>
+                </ScrollViewer>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

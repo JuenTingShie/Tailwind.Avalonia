@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Sizing.MinHeight">
+    <docs:DocsPage
+        Section="Sizing"
+        Title="min-height"
+        Intro="Utilities for the smallest height that an element can have. They map to Avalonia's MinHeight."
+        Supported="A number is a step of 4px: min-h-24 is 96px.&#10;min-h-1/2 and min-h-[50%] are a part of the height of the parent, min-h-screen of the window.&#10;min-h-lh is the height of one line of text.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="min-h-&lt;number&gt;" AxamlStyle="MinHeight=&quot;&lt;number&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-h-[&lt;value&gt;]" AxamlStyle="MinHeight=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-h-&lt;fraction&gt;" AxamlStyle="MinHeight: part of the height of the parent" />
+            <docs:UtilityReferenceRow ClassName="min-h-full" AxamlStyle="MinHeight: the height of the parent" />
+            <docs:UtilityReferenceRow ClassName="min-h-screen" AxamlStyle="MinHeight: height of the window" />
+            <docs:UtilityReferenceRow ClassName="min-h-lh" AxamlStyle="MinHeight: one line of text" />
+            <docs:UtilityReferenceRow ClassName="min-h-auto" AxamlStyle="MinHeight: 0" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="min-h-fit" />
+            <docs:DocsGap Title="Custom properties" Text="min-h-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="min-h-&lt;number&gt; keeps an element from getting lower. Every bar sets Height=&quot;80&quot;, which is the striped part.">
+            <docs:DocsExample>
+                <Panel HorizontalAlignment="Center">
+                    <docs:DocsHatch Height="80" VerticalAlignment="Bottom" />
+                    <StackPanel Orientation="Horizontal" Spacing="16" Margin="16,0">
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-80 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-80"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-64 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-64"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-48 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-48"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-40 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-40"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-32 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-32"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Height"
+                            tw:Tw.Class="min-h-24 w-8 rounded-lg bg-blue-500"
+                            Text="min-h-24"
+                            IsVertical="True"
+                            VerticalAlignment="Bottom"
+                            Height="80" />
+                    </StackPanel>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

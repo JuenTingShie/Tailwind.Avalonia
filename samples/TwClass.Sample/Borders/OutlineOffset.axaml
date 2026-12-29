@@ -1,0 +1,48 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Borders.OutlineOffset">
+    <docs:DocsPage
+        Section="Borders"
+        Title="outline-offset"
+        Intro="Utilities for the space between an element and its outline."
+        Supported="The outline needs a width or a style, such as outline-2.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="outline-offset-&lt;number&gt;" AxamlStyle="number px between element and outline" />
+            <docs:UtilityReferenceRow ClassName="-outline-offset-&lt;number&gt;" AxamlStyle="moves the outline inwards" />
+            <docs:UtilityReferenceRow ClassName="outline-offset-[&lt;px&gt;]" AxamlStyle="arbitrary offset" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="outline-offset-(--my-offset)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="outline-offset-&lt;number&gt; leaves a gap between the element and its outline. A minus sign, as in -outline-offset-6, moves it inside.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="outline-offset-0">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button A"
+                            tw:Tw.Class="outline-offset-0 outline-2 outline-sky-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="outline-offset-2">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button B"
+                            tw:Tw.Class="outline-offset-2 outline-2 outline-sky-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="outline-offset-4">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button C"
+                            tw:Tw.Class="outline-offset-4 outline-2 outline-sky-500 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 dark:bg-gray-800 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

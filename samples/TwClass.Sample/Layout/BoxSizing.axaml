@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.BoxSizing">
+    <docs:DocsPage
+        Section="Layout"
+        Title="box-sizing"
+        Intro="Tailwind has these classes for whether a width includes the padding and the border. TwClass does not support them, because Avalonia has no such switch."
+        Supported="A Width in Avalonia always includes the padding and the border, as with box-border. Tailwind uses that by default too."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="box-border · box-content" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

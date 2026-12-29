@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.TextAlign">
     <docs:DocsPage
         Section="Typography"
-        Title="Text align"
+        Title="text-align"
         Intro="Utilities for controlling the horizontal alignment of text. text-left, text-center, text-right, text-justify, text-start, and text-end map directly to Avalonia's TextAlignment property."
         Supported="The text needs more room than it takes up, so stretch the control or give it a width.&#10;The class works on a TextBlock, a TextBox and other controls with a text alignment.">
         <docs:DocsPage.Utilities>

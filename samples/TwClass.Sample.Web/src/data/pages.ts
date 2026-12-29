@@ -8,6 +8,7 @@ export interface Token {
 }
 
 export interface Example {
+    /** The number of the example on its page, or -1 when it is only code. */
     number: number
     usesWindow: boolean
     wideHeight: number
@@ -25,7 +26,11 @@ export interface Block {
 export interface Page {
     address: string
     section: string
+    /** Title on its own, such as "filter: blur()". */
     title: string
+    /** Name in the sidebar, such as "blur" below "filter". */
+    name: string
+    isNested: boolean
     intro: string | null
     supportedTitle: string
     supported: string | null
@@ -39,6 +44,9 @@ export interface Page {
     sections: { heading: string | null; summary: string | null; blocks: Block[] }[]
 }
 
+/** Whether Avalonia draws the example. */
+export const isLive = (example: Example) => example.number >= 0
+
 /** Every page in navigation order. */
 export const pages = json as Page[]
 
@@ -50,4 +58,7 @@ export const playgroundUrl = `${base}/playground/`
 
 export const converterUrl = `${base}/html-to-axaml/`
 
-export const urlOf = (page: Page) => `${base}/${page.address}/`
+/** The page that is the home page of the site, with the text of the README. */
+export const homeAddress = 'getting-started/installation'
+
+export const urlOf = (page: Page) => (page.address === homeAddress ? homeUrl : `${base}/${page.address}/`)

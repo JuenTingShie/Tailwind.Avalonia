@@ -78,7 +78,8 @@ export function showOpenPage(path: string) {
         if (link.pathname === path) {
             link.setAttribute('aria-current', 'page')
             keepInView(link)
-            openPageName.textContent = [links.find(({ pathname }) => pathname === path)?.dataset['section'], link.textContent.trim()].filter(Boolean).join(' › ')
+            const page = links.find(({ pathname }) => pathname === path)
+            openPageName.textContent = page ? `${page.dataset['section']} › ${page.dataset['title']}` : link.textContent.trim()
         } else {
             link.removeAttribute('aria-current')
         }

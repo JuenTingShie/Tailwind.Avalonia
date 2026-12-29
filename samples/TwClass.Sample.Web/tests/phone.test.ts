@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import { colorAt, scrollTop, showExample, side, sideOf, test } from './site'
 
 test('draws in the full resolution of the screen', async ({ page }) => {
-    await page.goto('/backgrounds/gradients/')
+    await page.goto('/backgrounds/background-image/')
     const stage = await showExample(page)
 
     const { drawn, wide } = await stage.evaluate(element => ({ drawn: element.querySelector('canvas')!.width, wide: element.clientWidth }))
@@ -10,7 +10,7 @@ test('draws in the full resolution of the screen', async ({ page }) => {
 })
 
 test('a swipe over an example scrolls the page', async ({ page, context }) => {
-    await page.goto('/backgrounds/gradients/')
+    await page.goto('/backgrounds/background-image/')
     const box = (await (await showExample(page)).boundingBox())!
     const before = await scrollTop(page)
     const x = box.x + box.width / 2
@@ -27,7 +27,7 @@ test('a swipe over an example scrolls the page', async ({ page, context }) => {
 })
 
 test('the menu opens, and closes for a page, also the open one', async ({ page }) => {
-    await page.goto('/layout/grid/')
+    await page.goto('/flexbox-grid/grid-template-columns/')
     const sidebar = page.locator('#sidebar')
     await expect(sidebar).toBeHidden()
 
@@ -35,7 +35,7 @@ test('the menu opens, and closes for a page, also the open one', async ({ page }
     await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }))
     await expect(page.getByRole('button', { name: 'Menu' })).toBeInViewport()
 
-    for (const name of ['Grid', 'Rotate']) {
+    for (const name of ['grid-template-columns', 'rotate']) {
         await page.getByRole('button', { name: 'Menu' }).tap()
         await expect(sidebar).toBeVisible()
         await sidebar.getByRole('link', { name, exact: true }).tap()
@@ -54,7 +54,7 @@ test('long code scrolls in its box and not with the page', async ({ page }) => {
 })
 
 test('a tap shows hover: until the next one', async ({ page }) => {
-    await page.goto('/effects/transitions/')
+    await page.goto('/transitions-animation/transition-property/')
     const box = (await (await showExample(page)).boundingBox())!
     // Left of the text of the button.
     const [x, y] = [box.x + box.width / 2 - 54, box.y + box.height / 2]

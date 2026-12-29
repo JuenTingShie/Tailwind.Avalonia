@@ -1,0 +1,136 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Filters.FilterDropShadow">
+    <docs:DocsPage
+        Section="Filters"
+        Title="filter: drop-shadow()"
+        Intro="Utilities for a soft shadow that follows the shape of an element. They map to Avalonia&#x27;s DropShadowEffect on Visual.Effect."
+        Supported="The shadow follows the drawn shape, not the rectangle of the element.&#10;A color needs a size class next to it. Several shadows in brackets are combined into one.&#10;An element has one effect, so the last of blur-*, drop-shadow-* and text-shadow-* wins.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="drop-shadow-xs" AxamlStyle="DropShadowEffect, as soft as drop-shadow(0 1px 1px)" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-sm" AxamlStyle="drop-shadow(0 1px 2px)" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-md" AxamlStyle="drop-shadow(0 3px 3px)" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-lg" AxamlStyle="drop-shadow(0 4px 4px)" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-xl" AxamlStyle="drop-shadow(0 9px 7px)" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-2xl" AxamlStyle="drop-shadow(0 25px 25px)" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-none" AxamlStyle="no shadow" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-lg/&lt;opacity&gt;" AxamlStyle="DropShadowEffect.Opacity" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-&lt;color&gt;" AxamlStyle="DropShadowEffect.Color" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="DropShadowEffect.Color and Opacity" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-current" AxamlStyle="the text color" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-inherit" AxamlStyle="the drop shadow color of the parent" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-[0_35px_35px_rgba(0,0,0,0.25)]" AxamlStyle="DropShadowEffect with these offsets, blur and color" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="drop-shadow (bare) · drop-shadow-(&lt;custom-property&gt;)" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Basic example"
+            Summary="drop-shadow-&lt;size&gt; follows the drawn shape, not the rectangle around it.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="drop-shadow-md">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-md fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="drop-shadow-lg">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-lg fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="drop-shadow-xl">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-xl fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Changing the opacity"
+            Summary="A number after the slash is the strength of the shadow in percent.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="drop-shadow-xl">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-xl fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="drop-shadow-xl/25">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-xl/25 fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="drop-shadow-xl/50">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-xl/50 fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Setting the drop shadow color"
+            Summary="drop-shadow-&lt;color&gt; needs a size next to it.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="drop-shadow-cyan-500/50">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-xl drop-shadow-cyan-500/50 fill-cyan-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="drop-shadow-indigo-500/50">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-xl drop-shadow-indigo-500/50 fill-indigo-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take a shadow as in CSS, with _ for a space.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="drop-shadow-[0_12px_12px_rgba(0,0,0,0.4)]">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-[0_12px_12px_rgba(0,0,0,0.4)] fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Removing a drop shadow"
+            Summary="drop-shadow-none removes it, here while the pointer is over the shape.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="hover:drop-shadow-none">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-xl/50 hover:drop-shadow-none fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

@@ -6,7 +6,7 @@
     x:Class="TwClass.Sample.Typography.TextIndent">
     <docs:DocsPage
         Section="Typography"
-        Title="Text indent"
+        Title="text-indent"
         Intro="Utilities for the space before the first line of a text. They change what a TextBlock shows, and its Text stays as it is."
         Supported="The classes work on a TextBlock and on everything around it, but a Button, TextBox or ComboBox only follows its own class.&#10;A TextBlock clips its text, so a negative indent needs padding on the left. An underline also goes under the indent.&#10;They have no effect on a TextBox or a SelectableTextBlock.">
         <docs:DocsPage.Utilities>

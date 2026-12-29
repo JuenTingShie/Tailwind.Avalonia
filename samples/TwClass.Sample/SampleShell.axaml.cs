@@ -146,6 +146,7 @@ public partial class SampleShell : UserControl
     {
         var isHeading = e.Container.DataContext is SampleNavigationHeading;
         e.Container.Classes.Set("nav-header", isHeading);
+        e.Container.Classes.Set("nav-nested", e.Container.DataContext is SampleShellPageDescriptor { IsNested: true });
     }
 
     private void NavigationSelectionChanged(object? sender, SelectionChangedEventArgs e)
@@ -462,7 +463,7 @@ public partial class SampleShell : UserControl
     }
 }
 
-internal sealed record SampleNavigationHeading(string Header);
+internal sealed record SampleNavigationHeading(string Name);
 
 internal sealed class SampleShellSectionDescriptor(string header, params SampleShellPageDescriptor[] pages)
 {
@@ -476,6 +477,13 @@ internal sealed class SampleShellSectionDescriptor(string header, params SampleS
 internal sealed class SampleShellPageDescriptor(SamplePage page)
 {
     public string Header { get; } = page.Title;
+
+    /// <summary>
+    /// Name in the navigation, where a nested page stands below the one it belongs to.
+    /// </summary>
+    public string Name { get; } = page.Name;
+
+    public bool IsNested { get; } = page.Parent is not null;
 
     public string TypeName { get; } = page.TypeName;
 

@@ -1,0 +1,151 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.FlexboxGrid.AlignSelf">
+    <docs:DocsPage
+        Section="Flexbox &amp; Grid"
+        Title="align-self"
+        Intro="Utilities for where one element is in its parent, across the direction of the panel. They map to Avalonia's VerticalAlignment, or to Flex.AlignSelf in a FlexPanel."
+        Supported="In a Grid or Panel the classes align the element vertically. In a FlexPanel they work across its direction.">
+        <docs:DocsPage.Utilities>
+            <docs:UtilityReferenceRow ClassName="self-start / center / end / stretch" AxamlStyle="VerticalAlignment: Top / Center / Bottom / Stretch" />
+            <docs:UtilityReferenceRow ClassName="self-auto" AxamlStyle="as if there were no class" />
+        </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="self-baseline · self-end-safe" />
+        </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="Start"
+            Summary="self-start places one child at the top of its cell.">
+            <docs:DocsExample>
+                <Panel>
+                    <Grid IsHitTestVisible="False" tw:Tw.Class="grid-cols-3 gap-4">
+                        <docs:DocsHatch Grid.Column="0" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="1" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="2" tw:Tw.Class="h-24" />
+                    </Grid>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-24 grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-pink-300" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="self-start col-2 min-h-14 min-w-14 rounded-lg bg-pink-500"
+                            Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 rounded-lg bg-pink-300" Text="03" />
+                    </Grid>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Center"
+            Summary="self-center places it in the middle.">
+            <docs:DocsExample>
+                <Panel>
+                    <Grid IsHitTestVisible="False" tw:Tw.Class="grid-cols-3 gap-4">
+                        <docs:DocsHatch Grid.Column="0" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="1" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="2" tw:Tw.Class="h-24" />
+                    </Grid>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-24 grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-purple-300" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="self-center col-2 min-h-14 min-w-14 rounded-lg bg-purple-500"
+                            Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 rounded-lg bg-purple-300" Text="03" />
+                    </Grid>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="End"
+            Summary="self-end places it at the bottom.">
+            <docs:DocsExample>
+                <Panel>
+                    <Grid IsHitTestVisible="False" tw:Tw.Class="grid-cols-3 gap-4">
+                        <docs:DocsHatch Grid.Column="0" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="1" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="2" tw:Tw.Class="h-24" />
+                    </Grid>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-24 grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-indigo-300" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="self-end col-2 min-h-14 min-w-14 rounded-lg bg-indigo-500"
+                            Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 rounded-lg bg-indigo-300" Text="03" />
+                    </Grid>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Stretch"
+            Summary="self-stretch makes it as high as its cell.">
+            <docs:DocsExample>
+                <Panel>
+                    <Grid IsHitTestVisible="False" tw:Tw.Class="grid-cols-3 gap-4">
+                        <docs:DocsHatch Grid.Column="0" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="1" tw:Tw.Class="h-24" />
+                        <docs:DocsHatch Grid.Column="2" tw:Tw.Class="h-24" />
+                    </Grid>
+                    <Grid docs:DocsCode.Show="True" tw:Tw.Class="h-24 grid-cols-3 gap-4">
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="rounded-lg bg-fuchsia-300" Text="01" />
+                        <docs:DocsTile
+                            docs:DocsCode.Show="True"
+                            tw:Tw.Class="self-stretch col-2 min-h-14 min-w-14 rounded-lg bg-fuchsia-500"
+                            Text="02" />
+                        <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="col-3 rounded-lg bg-fuchsia-300" Text="03" />
+                    </Grid>
+                </Panel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="In a FlexPanel"
+            Summary="self-start, self-center, self-end and self-stretch place one child in another way than the rest.">
+            <StackPanel>
+                <docs:DocsExample>
+                    <docs:DocsHatch>
+                        <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="items-stretch gap-4">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-24 rounded-lg bg-pink-300" Text="01" />
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="self-start flex-1 py-4 rounded-lg bg-pink-500"
+                                Text="02" />
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 rounded-lg bg-pink-300" Text="03" />
+                        </FlexPanel>
+                    </docs:DocsHatch>
+                </docs:DocsExample>
+                <docs:DocsExample>
+                    <docs:DocsHatch>
+                        <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="items-stretch gap-4">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-24 rounded-lg bg-purple-300" Text="01" />
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="self-center flex-1 py-4 rounded-lg bg-purple-500"
+                                Text="02" />
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 rounded-lg bg-purple-300" Text="03" />
+                        </FlexPanel>
+                    </docs:DocsHatch>
+                </docs:DocsExample>
+                <docs:DocsExample>
+                    <docs:DocsHatch>
+                        <FlexPanel docs:DocsCode.Show="True" tw:Tw.Class="items-stretch gap-4">
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 h-24 rounded-lg bg-indigo-300" Text="01" />
+                            <docs:DocsTile
+                                docs:DocsCode.Show="True"
+                                tw:Tw.Class="self-end flex-1 py-4 rounded-lg bg-indigo-500"
+                                Text="02" />
+                            <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="flex-1 rounded-lg bg-indigo-300" Text="03" />
+                        </FlexPanel>
+                    </docs:DocsHatch>
+                </docs:DocsExample>
+            </StackPanel>
+        </docs:DocsSection>
+    </docs:DocsPage>
+</UserControl>

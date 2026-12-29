@@ -1,11 +1,12 @@
 ---
 import Example from '../components/Example.astro'
-import { pages, urlOf } from '../data/pages'
+import Pager from '../components/Pager.astro'
+import { homeAddress, pages, urlOf } from '../data/pages'
 import Layout from '../layouts/Layout.astro'
 // The steps are those of the README, so that both always say the same.
 import { compiledContent } from '../../../../README.md'
 
-const urls = Object.fromEntries(pages.map(page => [page.address, urlOf(page)]))
+const home = pages.find(page => page.address === homeAddress)!
 const card = pages.find(page => page.address === 'examples/card')!
 const sections = [...Map.groupBy(pages, page => page.section)]
 const readme = await compiledContent()
@@ -24,12 +25,7 @@ function readmeSection(heading: string) {
 const heading2 = 'mono-label text-gray-700 dark:text-gray-300'
 ---
 
-<Layout title="Getting started" description="Tailwind CSS classes for Avalonia, applied with tw:Tw.Class on any control.">
-    <script is:inline slot="head" define:vars={{ urls }}>
-        // The site used to have links such as #layout/flex-items.
-        const page = urls[location.hash.slice(1).toLowerCase()]
-        if (page) location.replace(page)
-    </script>
+<Layout title={home.title} description="Tailwind CSS classes for Avalonia, applied with tw:Tw.Class on any control.">
     <div class="page-columns">
         <main data-address={card.address} class="min-w-0 pt-8 pb-24 text-sm/7 wide:pt-10">
             <h1 class="text-3xl font-medium tracking-tight text-gray-900 dark:text-white">Tailwind CSS classes for Avalonia</h1>
@@ -71,6 +67,7 @@ const heading2 = 'mono-label text-gray-700 dark:text-gray-300'
                     ))
                 }
             </ul>
+            <Pager page={home} />
         </main>
     </div>
 </Layout>

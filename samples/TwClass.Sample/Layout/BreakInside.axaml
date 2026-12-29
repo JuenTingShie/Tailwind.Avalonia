@@ -1,0 +1,15 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Layout.BreakInside">
+    <docs:DocsPage
+        Section="Layout"
+        Title="break-inside"
+        Intro="Tailwind has these classes for keeping an element on one page or in one column. TwClass does not support them, because Avalonia does not break content into pages or columns.">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="break-inside-auto · break-inside-avoid · break-inside-avoid-page · break-inside-avoid-column" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>

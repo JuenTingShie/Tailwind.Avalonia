@@ -1,0 +1,17 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:docs="using:TwClass.Sample.Docs"
+    xmlns:tw="using:TwClass"
+    x:Class="TwClass.Sample.Interactivity.TouchAction">
+    <docs:DocsPage
+        Section="Interactivity"
+        Title="touch-action"
+        Intro="Tailwind has these classes for which gestures of a finger scroll or zoom. TwClass does not support them, because Avalonia has no such setting."
+        Supported="overflow-x-auto and overflow-y-auto choose the directions in which a ScrollViewer scrolls."
+        SupportedTitle="What to use instead">
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Text="touch-auto · touch-none · touch-pan-x · touch-pan-left · touch-pan-right · touch-pan-y · touch-pan-up · touch-pan-down · touch-pinch-zoom · touch-manipulation" />
+        </docs:DocsPage.Gaps>
+    </docs:DocsPage>
+</UserControl>
