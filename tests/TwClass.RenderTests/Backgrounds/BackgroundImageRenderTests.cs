@@ -51,7 +51,7 @@ public class BackgroundImageRenderTests
     [InlineData("bg-position-[bottom_20px_right_10px]", 170, 60)]
     [InlineData("bg-position-[right_10%_top]", 162, 0)]
     [InlineData("bg-center bg-position-[30px]", 30, 40)]
-    [InlineData("bg-position-[30px] bg-center", 90, 40)]
+    [InlineData("bg-position-[30px] bg-center", 30, 40)]
     public void Position(string position, int x, int y) => RenderPlatformFixture.Run(() =>
     {
         var frame = Render(Image + "bg-no-repeat " + position);
@@ -69,7 +69,7 @@ public class BackgroundImageRenderTests
     [InlineData("bg-size-[80px_40px]", 40, 30)]
     [InlineData("bg-size-[auto_40px]", 20, 30)]
     [InlineData("bg-size-[50%_40%]", 50, 30)]
-    [InlineData("bg-size-[50%_40%] bg-auto", 10, 15)]
+    [InlineData("bg-size-[50%_40%] bg-auto", 50, 30)]
     public void Size(string size, int width, int height) => RenderPlatformFixture.Run(() =>
     {
         var frame = Render(Image + "bg-no-repeat " + size);
@@ -229,7 +229,7 @@ public class BackgroundImageRenderTests
     [InlineData("bg-origin-border", 0)]
     [InlineData("bg-origin-padding", 20)]
     [InlineData("bg-origin-content", 30)]
-    [InlineData("bg-origin-content bg-origin-border", 0)]
+    [InlineData("bg-origin-content bg-origin-border", 30)]
     [InlineData("bg-clip-padding bg-origin-content", 30)]
     [InlineData("bg-clip-padding bg-origin-padding", 20)]
     public void Origin_Is_Where_The_Image_Starts(string origin, int start) => RenderPlatformFixture.Run(() =>
@@ -255,11 +255,11 @@ public class BackgroundImageRenderTests
     });
 
     [Fact]
-    public void Image_And_Gradient_Replace_Each_Other() => RenderPlatformFixture.Run(() =>
+    public void An_Image_Wins_Over_A_Gradient() => RenderPlatformFixture.Run(() =>
     {
         const string Gradient = "bg-linear-to-r from-[#ff0000] to-[#ff0000] ";
 
-        ColorAssert.Near("red", Render(Image + Gradient)[15, 5]);
+        ColorAssert.Near("white", Render(Image + Gradient)[15, 5]);
         ColorAssert.Near("white", Render(Gradient + Image)[15, 5]);
         ColorAssert.Near("white", Render(Image + "bg-none")[5, 5]);
     });

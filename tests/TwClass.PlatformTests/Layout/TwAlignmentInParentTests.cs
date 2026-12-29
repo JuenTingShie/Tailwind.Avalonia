@@ -58,7 +58,7 @@ public class TwAlignmentInParentTests
     [InlineData("my-auto", 0, 90, 400, 20)]
     [InlineData("m-auto w-fit", 170, 90, 60, 20)]
     [InlineData("mx-auto justify-self-end w-32", 136, 0, 128, 200)]
-    [InlineData("mx-auto mx-4 w-fit", 16, 0, 60, 200)]
+    [InlineData("mx-auto mr-4 ml-4 w-fit", 16, 0, 60, 200)]
     [InlineData("w-fit", 0, 0, 60, 200)]
     [InlineData("w-fit justify-self-end", 340, 0, 60, 200)]
     [InlineData("w-fit w-full", 0, 0, 400, 200)]

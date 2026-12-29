@@ -78,7 +78,7 @@ public class TwScrollSnapTests
 
     [Theory]
     [InlineData("snap-x snap-always snap-normal", SnapPointsType.Mandatory)]
-    [InlineData("snap-x snap-always snap-none", SnapPointsType.None)]
+    [InlineData("snap-none snap-always", SnapPointsType.None)]
     [InlineData("snap-always", SnapPointsType.None)]
     public void SetClass_SnapAlways_Needs_Snapping_And_Can_Be_Undone(string classes, SnapPointsType expected)
     {

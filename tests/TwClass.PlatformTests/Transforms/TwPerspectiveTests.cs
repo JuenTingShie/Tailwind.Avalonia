@@ -208,7 +208,7 @@ public class TwPerspectiveTests
     [InlineData("-translate-z-25", -100)]
     [InlineData("translate-z-px", 1)]
     [InlineData("translate-z-[30px]", 30)]
-    [InlineData("translate-z-25 translate-z-0", 0)]
+    [InlineData("translate-z-25 -translate-z-25", 100)]
     public void Translate_Z_Moves_The_Child_Towards_The_Viewer(string classes, double z) => HeadlessPlatformFixture.Run(() =>
     {
         var (_, child) = Show("perspective-near", $"w-25 h-25 {classes}");

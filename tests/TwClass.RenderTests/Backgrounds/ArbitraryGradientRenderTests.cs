@@ -192,8 +192,8 @@ public class ArbitraryGradientRenderTests
     });
 
     [Fact]
-    public void A_Gradient_After_None_Shows() => RenderPlatformFixture.Run(() =>
-        ColorAssert.Near("black", Render("bg-none bg-linear-to-r from-black to-black")[100, 50]));
+    public void None_Wins_Over_A_Gradient() => RenderPlatformFixture.Run(() =>
+        ColorAssert.Near("white", Render("bg-none bg-linear-to-r from-black to-black")[100, 50]));
 
     private static RenderedFrame RenderRepeating(string classes)
     {

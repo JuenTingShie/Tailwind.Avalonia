@@ -57,7 +57,7 @@ public class TwScrollbarTests
     }
 
     [Theory]
-    [InlineData("scrollbar-none scrollbar-auto")]
+    [InlineData("scrollbar-auto")]
     [InlineData("")]
     public void SetClass_Without_ScrollbarNone_Shows_The_Own_Bars_Again(string classes)
     {

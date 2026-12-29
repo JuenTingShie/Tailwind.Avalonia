@@ -38,7 +38,7 @@ public class TwSelfAlignmentTests
     [Theory]
     [InlineData("place-self-end self-auto", HorizontalAlignment.Right, VerticalAlignment.Stretch)]
     [InlineData("place-self-end justify-self-auto", HorizontalAlignment.Stretch, VerticalAlignment.Bottom)]
-    [InlineData("place-self-end place-self-auto", HorizontalAlignment.Stretch, VerticalAlignment.Stretch)]
+    [InlineData("place-self-end place-self-auto", HorizontalAlignment.Right, VerticalAlignment.Bottom)]
     [InlineData("self-auto self-end", HorizontalAlignment.Stretch, VerticalAlignment.Bottom)]
     public void Auto_Takes_The_Alignment_Back(string classes, HorizontalAlignment horizontal, VerticalAlignment vertical)
     {
@@ -55,7 +55,7 @@ public class TwSelfAlignmentTests
         var item = new Border();
         _ = new FlexPanel { Children = { item } };
 
-        Tw.SetClass(item, "self-center self-auto");
+        Tw.SetClass(item, "place-self-center self-auto");
         Assert.Null(Flex.GetAlignSelf(item));
 
         Tw.SetClass(item, "place-self-center justify-self-auto");

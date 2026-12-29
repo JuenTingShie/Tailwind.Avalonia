@@ -21,6 +21,9 @@
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Core\class-order.txt" LogicalName="TwClass.class-order.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
   </ItemGroup>
   <!-- The package brings the analyzer along, so that an app sees mistakes in its theme when it builds. -->

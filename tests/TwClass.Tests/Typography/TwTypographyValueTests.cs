@@ -21,7 +21,6 @@ public class TwTypographyValueTests
     [InlineData("font-['Open_Sans']", "Open Sans")]
     [InlineData("font-[\"Open_Sans\",Arial]", "Open Sans", "Arial")]
     [InlineData("font-[My\\_Font]", "My_Font")]
-    [InlineData("font-sans font-[Arial]", "Arial")]
     [InlineData("font-[Arial] font-[600]", "Arial")]
     public void Arbitrary_Font_Family(string classes, params string[] expected) =>
         Assert.Equal(expected, TextWith(classes).FontFamily.FamilyNames);
@@ -99,10 +98,10 @@ public class TwTypographyValueTests
     [Fact]
     public void Another_Size_Replaces_The_Percentage()
     {
-        var text = TextWith("text-[50%] text-lg");
+        var text = TextWith("text-[50%] text-[60px]");
         TextElement.SetFontSize(new StackPanel { Children = { text } }, 40);
 
-        Assert.Equal(18, text.FontSize);
+        Assert.Equal(60, text.FontSize);
     }
 
     [Fact]
@@ -149,7 +148,7 @@ public class TwTypographyValueTests
     [InlineData("-underline-offset-2", -2)]
     [InlineData("-underline-offset-[3px]", -3)]
     [InlineData("underline-offset-[-3px]", -3)]
-    [InlineData("underline-offset-4 -underline-offset-1", -1)]
+    [InlineData("-underline-offset-4 underline-offset-[-1px]", -1)]
     public void Negative_Underline_Offset(string classes, double expected) =>
         // Half of the line is above the place that Avalonia is given.
         Assert.Equal(expected + 1, Assert.Single(TextWith("underline decoration-2 " + classes).TextDecorations!).StrokeOffset);

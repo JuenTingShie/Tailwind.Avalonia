@@ -31,8 +31,8 @@ public class TwColorKeywordTests
     [InlineData("bg-current text-red-500", Red500)]
     [InlineData("text-red-500 bg-current/50", "#80fb2c36")]
     [InlineData("text-red-500/50 bg-current", "#80fb2c36")]
-    [InlineData("text-red-500 bg-sky-500 bg-current", Red500)]
-    [InlineData("text-red-500 bg-current bg-[#00ff00]", "#ff00ff00")]
+    [InlineData("text-red-500 bg-amber-500 bg-current", Red500)]
+    [InlineData("text-red-500 bg-current bg-[#00ff00]", Red500)]
     public void Background_Current(string classes, string expected) =>
         Assert.Equal(Color.Parse(expected), ColorOf(With(new Button(), classes).Background));
 
@@ -55,7 +55,7 @@ public class TwColorKeywordTests
     }
 
     [Theory]
-    [InlineData("underline decoration-sky-500 decoration-current", null)]
+    [InlineData("underline decoration-amber-500 decoration-current", null)]
     [InlineData("text-red-500 underline decoration-current/50", "#80fb2c36")]
     public void Decoration_Current(string classes, string? expected)
     {
@@ -110,7 +110,7 @@ public class TwColorKeywordTests
     [Theory]
     [InlineData("text-inherit")]
     [InlineData("text-current")]
-    [InlineData("text-red-500 text-inherit")]
+    [InlineData("text-amber-500 text-inherit")]
     public void Text_Inherit_Replaces_The_Own_Color_With_That_Of_The_Parent(string classes)
     {
         var text = With(new TextBlock { Foreground = Brushes.Gray }, classes);
@@ -188,7 +188,7 @@ public class TwColorKeywordTests
     [InlineData("inset-shadow-red-500", "inset-shadow-sm inset-shadow-inherit")]
     [InlineData("ring-red-500", "ring-2 ring-inherit")]
     [InlineData("inset-ring-red-500", "inset-ring-2 inset-ring-inherit")]
-    [InlineData("shadow-red-500", "shadow-2xl/50 shadow-sky-500 shadow-inherit")]
+    [InlineData("shadow-red-500", "shadow-2xl/50 shadow-amber-500 shadow-inherit")]
     public void Shadow_Colors_Inherit_The_Class_Of_The_Parent(string parentClasses, string childClasses)
     {
         var child = With(new Border(), childClasses);

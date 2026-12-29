@@ -58,7 +58,7 @@ public class TwStickyTests
     [InlineData("sticky top-0 my-1", 220, -14)]
     [InlineData("sticky", 80, -30)]
     [InlineData("top-0", 80, -30)]
-    [InlineData("sticky top-0 static", 80, -30)]
+    [InlineData("sticky top-0 static", 80, 0)]
     public void Stays_In_Sight_Inside_Its_Parent(string classes, double offset, double expected) => HeadlessPlatformFixture.Run(() =>
     {
         var header = Box(classes);

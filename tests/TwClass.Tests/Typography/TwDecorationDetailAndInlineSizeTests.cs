@@ -77,7 +77,7 @@ public class TwDecorationDetailAndInlineSizeTests
     [InlineData("underline", false)]
     [InlineData("overline decoration-4", false)]
     [InlineData("underline underline-offset-4 overflow-hidden", true)]
-    [InlineData("underline no-underline", true)]
+    [InlineData("line-through no-underline", true)]
     [InlineData("decoration-4", true)]
     public void Text_With_A_Line_Is_Not_Clipped(string classes, bool isClipped)
     {

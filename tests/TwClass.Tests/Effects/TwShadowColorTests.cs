@@ -19,7 +19,7 @@ public class TwShadowColorTests
     [InlineData("shadow-lg shadow-[#243c5a]", "#ff243c5a")]
     [InlineData("shadow-lg shadow-black", "#ff000000")]
     [InlineData("shadow-lg shadow-transparent", "#00ffffff")]
-    [InlineData("shadow-lg shadow-red-500 shadow-[#243c5a]", "#ff243c5a")]
+    [InlineData("shadow-lg shadow-red-500 shadow-[#243c5a]", "#fffb2c36")]
     [InlineData("text-red-500 shadow-lg shadow-current", "#fffb2c36")]
     [InlineData("text-red-500 shadow-lg shadow-current/50", "#80fb2c36")]
     public void Shadow_Color_Replaces_The_Color_Of_Every_Layer(string classes, string expected)
@@ -76,8 +76,8 @@ public class TwShadowColorTests
         Assert.Empty(ShadowsOf(classes));
 
     [Fact]
-    public void Ring_Current_Undoes_An_Earlier_Color() =>
-        Assert.Equal(Color.Parse("#fb2c36"), ShadowsOf("text-red-500 ring-2 ring-sky-500 ring-current")[0].Color);
+    public void Ring_Current_Replaces_Another_Color() =>
+        Assert.Equal(Color.Parse("#fb2c36"), ShadowsOf("text-red-500 ring-2 ring-amber-500 ring-current")[0].Color);
 
     [Fact]
     public void Shadow_Color_Does_Not_Color_The_Ring()

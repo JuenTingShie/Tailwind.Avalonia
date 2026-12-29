@@ -40,7 +40,7 @@ public class TwInsetRingTests
 
     [Theory]
     [InlineData("inset-ring-red-500")]
-    [InlineData("inset-ring-2 inset-ring-0")]
+    [InlineData("inset-ring-0")]
     public void Nothing_Is_Drawn_Without_A_Width(string classes) =>
         Assert.Empty(ShadowsOf(classes));
 

@@ -46,7 +46,7 @@ public class TwTextOverflowTests
     [InlineData("wrap-break-word", TextWrapping.Wrap)]
     [InlineData("wrap-anywhere", TextWrapping.Wrap)]
     [InlineData("wrap-normal", TextWrapping.WrapWithOverflow)]
-    [InlineData("wrap-normal wrap-break-word", TextWrapping.Wrap)]
+    [InlineData("wrap-normal wrap-break-word", TextWrapping.WrapWithOverflow)]
     [InlineData("wrap-break-word wrap-normal", TextWrapping.WrapWithOverflow)]
     public void SetClass_Applies_White_Space_And_Overflow_Wrap(string classList, TextWrapping expected)
     {

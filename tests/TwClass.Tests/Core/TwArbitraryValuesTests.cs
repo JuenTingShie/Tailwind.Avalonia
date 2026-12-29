@@ -539,19 +539,18 @@ public class TwArbitraryValuesTests
     }
 
     [Fact]
-    public void SetClass_Arbitrary_Color_Takes_Precedence_Over_Tailwind_Palette()
+    public void SetClass_Tailwind_Palette_Takes_Precedence_Over_Arbitrary_Color()
     {
         var border = new Border();
 
-        // First apply Tailwind palette color, then override with arbitrary
+        // Tailwind puts bg-[ before bg-b in its style sheet.
         Tw.SetClass(border, "bg-blue-700 bg-[#ff0000]");
 
         border.ApplyStyling();
 
         var background = Assert.IsType<SolidColorBrush>(border.Background).Color;
 
-        // Should use the arbitrary value (red) as last value wins
-        Assert.Equal(AvaloniaColors.Red, background);
+        Assert.Equal(Color.Parse("#1447e6"), background);
     }
 
     [Fact]

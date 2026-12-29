@@ -113,8 +113,8 @@ public class TwMaskTests
     public void Does_Not_Mask(string classes) => Assert.Null(WithClass(classes).OpacityMask);
 
     [Fact]
-    public void A_Gradient_After_None_Masks_Again() =>
-        Assert.NotNull(WithClass("mask-none mask-b-from-50%").OpacityMask);
+    public void None_Wins_Over_A_Gradient() =>
+        Assert.Null(WithClass("mask-none mask-b-from-50%").OpacityMask);
 
     [Theory]
     [InlineData("mask-x-from-50%")]
@@ -126,10 +126,10 @@ public class TwMaskTests
         Assert.IsType<DrawingGroup>(Assert.IsType<DrawingBrush>(WithClass(classes).OpacityMask).Drawing);
 
     [Fact]
-    public void An_Angle_Replaces_The_Edges_And_The_Other_Way_Around()
+    public void An_Angle_Replaces_The_Edges()
     {
         Assert.IsType<LinearGradientBrush>(GradientOf(WithClass("mask-x-from-50% mask-linear-90")));
-        Assert.IsType<DrawingGroup>(Assert.IsType<DrawingBrush>(WithClass("mask-linear-90 mask-x-from-50%").OpacityMask).Drawing);
+        Assert.IsType<LinearGradientBrush>(GradientOf(WithClass("mask-linear-90 mask-x-from-50%")));
     }
 
     [Fact]

@@ -191,7 +191,7 @@ public partial class Tw
 
         // Filters map to Visual.Effect. Effects are animatable objects that belong to the UI thread, so each element
         // gets its own instance created when the utility is applied. An element has a single Effect, so a blur and a
-        // drop shadow on the same element replace each other and the last class wins.
+        // drop shadow on the same element replace each other: the one that is later in Tailwind's style sheet wins.
         // backdrop-blur-* uses the same radii on Visual.BackdropEffect, which is separate, so it combines with both.
         void AddBlur(string suffix, double radius)
         {

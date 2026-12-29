@@ -9,7 +9,7 @@ public class TwFontSmoothingTests
     [InlineData("antialiased", TextRenderingMode.Antialias)]
     [InlineData("subpixel-antialiased", TextRenderingMode.SubpixelAntialias)]
     [InlineData("antialiased subpixel-antialiased", TextRenderingMode.SubpixelAntialias)]
-    [InlineData("subpixel-antialiased antialiased", TextRenderingMode.Antialias)]
+    [InlineData("subpixel-antialiased antialiased", TextRenderingMode.SubpixelAntialias)]
     public void Sets_The_Text_Rendering_Mode(string classes, TextRenderingMode expected)
     {
         var border = new Border();

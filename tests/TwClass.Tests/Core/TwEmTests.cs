@@ -22,7 +22,7 @@ public class TwEmTests
     [InlineData("text-5xl tracking-[-0.02em]")]
     [InlineData("tracking-[-0.02em] text-5xl")]
     [InlineData("text-5xl -tracking-[0.02em]")]
-    [InlineData("text-xs tracking-[-0.02em] text-5xl")]
+    [InlineData("text-5xl tracking-[-0.02em] text-2xl")]
     public void Letter_Spacing_Uses_The_Font_Size_Of_The_Classes_In_Any_Order(string classes) =>
         Assert.Equal(-0.96, With<TextBlock>(classes).LetterSpacing, 3);
 

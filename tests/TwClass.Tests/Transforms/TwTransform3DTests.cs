@@ -51,7 +51,7 @@ public class TwTransform3DTests
     // Without a direction there is no axis to turn around.
     [InlineData("rotate-[0_0_0_45deg]", 1, 0, 0, 1)]
     [InlineData("rotate-[x_60deg] rotate-none", 1, 0, 0, 1)]
-    [InlineData("rotate-[x_60deg] rotate-90", 0, 1, -1, 0)]
+    [InlineData("rotate-[x_60deg] rotate-90", 1, 0, 0, 0.5)]
     // rotate is applied after scale and after the rotations of the transform property.
     [InlineData("rotate-[x_60deg] rotate-z-90", 0, 0.5, -1, 0)]
     [InlineData("rotate-[1_1_1_120deg] scale-x-200", 0, 2, 0, 0)]

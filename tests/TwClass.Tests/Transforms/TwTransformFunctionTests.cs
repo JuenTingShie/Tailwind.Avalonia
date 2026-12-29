@@ -68,11 +68,11 @@ public class TwTransformFunctionTests
         AssertMatrix(behind, 0, 0, 0, 0, 0, 0);
     }
 
-    // skew-* and rotate-x-* also set the transform property of CSS, so the last class counts.
+    // skew-* and rotate-x-* also set the transform property of CSS, so transform-* wins over them.
     [Theory]
     [InlineData("skew-x-45 transform-[scaleX(2)]", 2, 0, 0, 1)]
-    [InlineData("transform-[scaleX(2)] skew-x-45", 1, 0, 1, 1)]
-    [InlineData("transform-[scaleX(2)] rotate-y-60", 0.5, 0, 0, 1)]
+    [InlineData("transform-[scaleX(2)] skew-x-45", 2, 0, 0, 1)]
+    [InlineData("transform-[scaleX(2)] rotate-y-60", 2, 0, 0, 1)]
     [InlineData("rotate-x-60 transform-none", 1, 0, 0, 1)]
     [InlineData("rotate-x-60 transform-[none]", 1, 0, 0, 1)]
     [InlineData("transform-[scaleX(2)] transform-[scaleY(2)]", 1, 0, 0, 2)]
@@ -123,7 +123,7 @@ public class TwTransformFunctionTests
     [InlineData("scale-[1.2_80%]", 1.2, 0.8)]
     [InlineData("scale-[1.2_80%_2]", 1.2, 0.8)]
     [InlineData("scale-150 scale-none", 1, 1)]
-    [InlineData("scale-none scale-150", 1.5, 1.5)]
+    [InlineData("scale-none scale-150", 1, 1)]
     public void Scales(string classes, double x, double y) => AssertMatrix(TransformOf(classes)!.Value, x, 0, 0, y, 0, 0);
 
     [Fact]

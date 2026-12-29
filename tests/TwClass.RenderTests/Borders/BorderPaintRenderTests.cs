@@ -42,7 +42,7 @@ public class BorderPaintRenderTests
     [InlineData("border-8 border-[red] border-s-[lime] border-be-[blue]", Lime, Red, Red, Blue)]
     [InlineData("border-8 border-[red] border-e-[lime] border-bs-[blue]", Red, Blue, Lime, Red)]
     [InlineData("border-8 border-y-[lime] border-l-[red] border-r-transparent", Red, Lime, White, Lime)]
-    [InlineData("border-8 border-t-[lime] border-[red]", Red, Red, Red, Red)]
+    [InlineData("border-8 border-t-[lime] border-[red]", Red, Lime, Red, Red)]
     [InlineData("border-x-8 border-t-8 border-[red] border-r-[lime]", Red, Red, Lime, White)]
     [InlineData("border-8 border-[red] border-t-[lime] border-double", Red, Lime, Red, Red, 1)]
     [InlineData("border-8 border-[red] border-t-[lime] border-double", White, White, White, White)]

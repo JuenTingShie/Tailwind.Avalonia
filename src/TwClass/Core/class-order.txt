@@ -1,0 +1,374 @@
+@container/ @container-*/
+@container-* @container
+pointer-events-auto pointer-events-none
+collapse invisible visible
+sr-only
+not-sr-only
+absolute fixed relative static sticky
+inset-*
+inset-x-*
+inset-y-*
+inset-s-* start-*
+inset-e-* end-*
+inset-bs-*
+inset-be-*
+top-*
+right-*
+bottom-*
+left-*
+isolate isolation-auto
+z-*
+order-*
+col-* col-span-*
+col-start-*
+col-end-*
+row-* row-span-*
+row-start-*
+row-end-*
+float-end float-left float-none float-right float-start
+clear-both clear-end clear-left clear-none clear-right clear-start
+container
+m-*
+mx-*
+my-*
+ms-*
+me-*
+mbs-*
+mbe-*
+mt-*
+mr-*
+mb-*
+ml-*
+box-border box-content
+line-clamp-*
+block contents flex flow-root grid hidden inline inline-block inline-flex inline-grid inline-table list-item table table-caption table-cell table-column table-column-group table-footer-group table-header-group table-row table-row-group
+field-sizing-content field-sizing-fixed
+aspect-*
+size-*
+h-*
+max-h-*
+min-h-*
+w-*
+max-w-*
+min-w-*
+flex-*
+shrink-* flex-shrink-* shrink flex-shrink
+grow-* flex-grow-* grow flex-grow
+basis-*
+table-auto table-fixed
+caption-bottom caption-top
+border-collapse border-separate
+border-spacing-*
+border-spacing-x-* border-spacing-y-*
+origin-*
+translate-*
+translate-x-*
+translate-y-*
+translate-z-*
+translate-3d translate-none
+scale-*
+scale-x-*
+scale-y-*
+scale-z-*
+scale-[0] scale-[#] scale-[*] scale-3d scale-none
+rotate-*
+rotate-x-*
+rotate-y-*
+rotate-z-*
+skew-*
+skew-x-*
+skew-y-*
+transform-[0] transform-[#] transform-[*] transform transform-cpu transform-gpu transform-none
+zoom-*
+animate-*
+cursor-[0] cursor-[#] cursor-[*] cursor-alias cursor-all-scroll cursor-auto cursor-cell cursor-col-resize cursor-context-menu cursor-copy cursor-crosshair cursor-default cursor-e-resize cursor-ew-resize cursor-grab cursor-grabbing cursor-help cursor-move cursor-n-resize cursor-ne-resize cursor-nesw-resize cursor-no-drop cursor-none cursor-not-allowed cursor-ns-resize cursor-nw-resize cursor-nwse-resize cursor-pointer cursor-progress cursor-row-resize cursor-s-resize cursor-se-resize cursor-sw-resize cursor-text cursor-vertical-text cursor-w-resize cursor-wait cursor-zoom-in cursor-zoom-out
+touch-pan-left touch-pan-right touch-pan-x
+touch-pan-down touch-pan-up touch-pan-y
+touch-pinch-zoom
+touch-auto touch-manipulation touch-none
+resize resize-none resize-x resize-y
+snap-both snap-none snap-x snap-y
+snap-mandatory snap-proximity
+snap-align-none snap-center snap-end snap-start
+snap-always snap-normal
+scroll-m-*
+scroll-mx-*
+scroll-my-*
+scroll-ms-*
+scroll-me-*
+scroll-mbs-*
+scroll-mbe-*
+scroll-mt-*
+scroll-mr-*
+scroll-mb-*
+scroll-ml-*
+scroll-p-*
+scroll-px-*
+scroll-py-*
+scroll-ps-*
+scroll-pe-*
+scroll-pbs-*
+scroll-pbe-*
+scroll-pt-*
+scroll-pr-*
+scroll-pb-*
+scroll-pl-*
+scrollbar-auto scrollbar-none scrollbar-thin
+scrollbar-thumb-* scrollbar-track-*
+scrollbar-gutter-auto scrollbar-gutter-both scrollbar-gutter-stable
+list-inside list-outside
+list-*
+list-image-*
+appearance-auto appearance-none
+columns-*
+break-before-all break-before-auto break-before-avoid break-before-avoid-page break-before-column break-before-left break-before-page break-before-right
+break-inside-auto break-inside-avoid break-inside-avoid-column break-inside-avoid-page
+break-after-all break-after-auto break-after-avoid break-after-avoid-page break-after-column break-after-left break-after-page break-after-right
+auto-cols-*
+grid-flow-col grid-flow-col-dense grid-flow-dense grid-flow-row grid-flow-row-dense
+auto-rows-*
+grid-cols-*
+grid-rows-*
+flex-col flex-col-reverse flex-row flex-row-reverse
+flex-nowrap flex-wrap flex-wrap-reverse
+place-content-around place-content-baseline place-content-between place-content-center place-content-center-safe place-content-end place-content-end-safe place-content-evenly place-content-start place-content-stretch
+place-items-baseline place-items-center place-items-center-safe place-items-end place-items-end-safe place-items-start place-items-stretch
+content-around content-baseline content-between content-center content-center-safe content-end content-end-safe content-evenly content-normal content-start content-stretch
+items-baseline items-baseline-last items-center items-center-safe items-end items-end-safe items-start items-stretch
+justify-around justify-baseline justify-between justify-center justify-center-safe justify-end justify-end-safe justify-evenly justify-normal justify-start justify-stretch
+justify-items-center justify-items-center-safe justify-items-end justify-items-end-safe justify-items-normal justify-items-start justify-items-stretch
+gap-*
+space-y-*
+space-y-reverse
+gap-x-*
+space-x-*
+space-x-reverse
+gap-y-*
+divide-x-* divide-x
+divide-y-* divide-y
+divide-y-reverse
+divide-dashed divide-dotted divide-double divide-none divide-solid
+divide-*
+place-self-auto place-self-center place-self-center-safe place-self-end place-self-end-safe place-self-start place-self-stretch
+self-auto self-baseline self-baseline-last self-center self-center-safe self-end self-end-safe self-start self-stretch
+justify-self-auto justify-self-center justify-self-center-safe justify-self-end justify-self-end-safe justify-self-start justify-self-stretch
+truncate
+overflow-auto overflow-clip overflow-hidden overflow-scroll overflow-visible
+overflow-x-auto overflow-x-clip overflow-x-hidden overflow-x-scroll overflow-x-visible
+overflow-y-auto overflow-y-clip overflow-y-hidden overflow-y-scroll overflow-y-visible
+overscroll-auto overscroll-contain overscroll-none
+overscroll-x-auto overscroll-x-contain overscroll-x-none
+overscroll-y-auto overscroll-y-contain overscroll-y-none
+scroll-auto scroll-smooth
+rounded-* rounded
+rounded-s-* rounded-s
+rounded-ss-* rounded-ss
+rounded-e-* rounded-e
+rounded-se-* rounded-se
+rounded-ee-* rounded-ee
+rounded-es-* rounded-es
+rounded-t-* rounded-t
+rounded-l-* rounded-l
+rounded-tl-* rounded-tl
+rounded-r-* rounded-r
+rounded-tr-* rounded-tr
+rounded-b-* rounded-b
+rounded-br-* rounded-br
+rounded-bl-* rounded-bl
+border-0 border-[0] border-[*] border
+border-x-0 border-x-[0] border-x-[*] border-x
+border-y-0 border-y-[0] border-y-[*] border-y
+border-s-0 border-s-[0] border-s-[*] border-s
+border-e-0 border-e-[0] border-e-[*] border-e
+border-bs-0 border-bs-[0] border-bs-[*] border-bs
+border-be-0 border-be-[0] border-be-[*] border-be
+border-t-0 border-t-[0] border-t-[*] border-t
+border-r-0 border-r-[0] border-r-[*] border-r
+border-b-0 border-b-[0] border-b-[*] border-b
+border-l-0 border-l-[0] border-l-[*] border-l
+border-dashed border-dotted border-double border-hidden border-none border-solid
+border-* border-[0]/ border-[*]/
+border-x-* border-x-[0]/ border-x-[*]/
+border-y-* border-y-[0]/ border-y-[*]/
+border-s-* border-s-[0]/ border-s-[*]/
+border-e-* border-e-[0]/ border-e-[*]/
+border-bs-* border-bs-[0]/ border-bs-[*]/
+border-be-* border-be-[0]/ border-be-[*]/
+border-t-* border-t-[0]/ border-t-[*]/
+border-r-* border-r-[0]/ border-r-[*]/
+border-b-* border-b-[0]/ border-b-[*]/
+border-l-* border-l-[0]/ border-l-[*]/
+bg-* bg-[0]/ bg-[*]/
+bg-linear-*
+bg-conic-* bg-linear-[0] bg-linear-[#] bg-linear-[*] bg-radial-[0] bg-radial-[#] bg-radial-[*] bg-conic bg-radial bg-gradient-to-t bg-gradient-to-tr bg-gradient-to-r bg-gradient-to-br bg-gradient-to-b bg-gradient-to-bl bg-gradient-to-l bg-gradient-to-tl
+bg-[*] bg-none
+via-none
+from-* from-[0]/ from-[*]/
+from-0 from-[0] from-[*]
+via-* via-[0]/ via-[*]/
+via-0 via-[0] via-[*]
+to-* to-[0]/ to-[*]/
+to-0 to-[0] to-[*]
+mask-y-from-*
+mask-t-from-*
+mask-y-from-0 mask-y-from-[0] mask-y-from-[*]
+mask-t-from-0 mask-t-from-[0] mask-t-from-[*]
+mask-y-to-*
+mask-t-to-*
+mask-y-to-0 mask-y-to-[0] mask-y-to-[*]
+mask-t-to-0 mask-t-to-[0] mask-t-to-[*]
+mask-x-from-*
+mask-r-from-*
+mask-x-from-0 mask-x-from-[0] mask-x-from-[*]
+mask-r-from-0 mask-r-from-[0] mask-r-from-[*]
+mask-x-to-*
+mask-r-to-*
+mask-x-to-0 mask-x-to-[0] mask-x-to-[*]
+mask-r-to-0 mask-r-to-[0] mask-r-to-[*]
+mask-b-from-*
+mask-b-from-0 mask-b-from-[0] mask-b-from-[*]
+mask-b-to-*
+mask-b-to-0 mask-b-to-[0] mask-b-to-[*]
+mask-l-from-*
+mask-l-from-0 mask-l-from-[0] mask-l-from-[*]
+mask-l-to-*
+mask-l-to-0 mask-l-to-[0] mask-l-to-[*]
+mask-linear-*
+mask-linear-from-*
+mask-linear-from-0 mask-linear-from-[0] mask-linear-from-[*]
+mask-linear-to-*
+mask-linear-to-0 mask-linear-to-[0] mask-linear-to-[*]
+mask-radial-[0] mask-radial-[#] mask-radial-[*]
+mask-radial-from-*
+mask-radial-from-0 mask-radial-from-[0] mask-radial-from-[*]
+mask-radial-to-*
+mask-radial-to-0 mask-radial-to-[0] mask-radial-to-[*]
+mask-conic-*
+mask-conic-from-*
+mask-conic-from-0 mask-conic-from-[0] mask-conic-from-[*]
+mask-conic-to-*
+mask-conic-to-0 mask-conic-to-[0] mask-conic-to-[*]
+mask-[#] mask-[*] mask-none
+mask-circle mask-ellipse
+mask-radial-closest-corner mask-radial-closest-side mask-radial-farthest-corner mask-radial-farthest-side
+mask-radial-at-[0] mask-radial-at-[#] mask-radial-at-[*] mask-radial-at-bottom mask-radial-at-bottom-left mask-radial-at-bottom-right mask-radial-at-center mask-radial-at-left mask-radial-at-right mask-radial-at-top mask-radial-at-top-left mask-radial-at-top-right
+box-decoration-clone box-decoration-slice decoration-slice decoration-clone
+bg-size-[0] bg-size-[#] bg-size-[*] bg-auto bg-contain bg-cover
+bg-fixed bg-local bg-scroll
+bg-clip-border bg-clip-content bg-clip-padding bg-clip-text
+bg-[0] bg-position-[0] bg-position-[#] bg-position-[*] bg-bottom bg-bottom-left bg-bottom-right bg-center bg-left bg-right bg-top bg-top-left bg-top-right bg-left-top bg-right-top bg-left-bottom bg-right-bottom
+bg-no-repeat bg-repeat bg-repeat-round bg-repeat-space bg-repeat-x bg-repeat-y
+bg-origin-border bg-origin-content bg-origin-padding
+mask-add mask-exclude mask-intersect mask-subtract
+mask-alpha mask-luminance mask-match
+mask-type-alpha mask-type-luminance
+mask-size-[0] mask-size-[#] mask-size-[*] mask-auto mask-contain mask-cover
+mask-clip-border mask-clip-content mask-clip-fill mask-clip-padding mask-clip-stroke mask-clip-view mask-no-clip
+mask-[0] mask-position-[0] mask-position-[#] mask-position-[*] mask-bottom mask-bottom-left mask-bottom-right mask-center mask-left mask-right mask-top mask-top-left mask-top-right
+mask-no-repeat mask-repeat mask-repeat-round mask-repeat-space mask-repeat-x mask-repeat-y
+mask-origin-border mask-origin-content mask-origin-fill mask-origin-padding mask-origin-stroke mask-origin-view
+fill-*
+stroke-* stroke-[0]/ stroke-[*]/
+stroke-0 stroke-[0] stroke-[*]
+object-contain object-cover object-fill object-none object-scale-down
+object-*
+p-*
+px-*
+py-*
+ps-*
+pe-*
+pbs-*
+pbe-*
+pt-*
+pr-*
+pb-*
+pl-*
+text-center text-end text-justify text-left text-right text-start
+indent-*
+align-[0] align-[#] align-[*] align-baseline align-bottom align-middle align-sub align-super align-text-bottom align-text-top align-top
+font-[#] font-[*] font-mono font-sans font-serif
+font-features-[0] font-features-[#] font-features-[*]
+text-0 text-[0]/ text-[*]/ text-base text-lg text-sm text-xl text-xs
+text-[0] text-[*]
+leading-*
+font-*
+tracking-*
+text-balance text-nowrap text-pretty text-wrap
+break-normal
+wrap-anywhere wrap-break-word wrap-normal break-words
+break-all break-keep
+text-clip text-ellipsis overflow-ellipsis
+hyphens-auto hyphens-manual hyphens-none
+whitespace-break-spaces whitespace-normal whitespace-nowrap whitespace-pre whitespace-pre-line whitespace-pre-wrap
+tab-*
+text-*
+capitalize lowercase normal-case uppercase
+italic not-italic
+font-stretch-*
+diagonal-fractions lining-nums oldstyle-nums ordinal proportional-nums slashed-zero stacked-fractions tabular-nums
+normal-nums
+line-through no-underline overline underline
+decoration-* decoration-[0]/ decoration-[*]/
+decoration-dashed decoration-dotted decoration-double decoration-solid decoration-wavy
+decoration-0 decoration-[0] decoration-[*] decoration-auto decoration-from-font
+underline-offset-*
+antialiased subpixel-antialiased
+placeholder-*
+caret-*
+accent-*
+scheme-dark scheme-light scheme-light-dark scheme-normal scheme-only-dark scheme-only-light
+opacity-*
+bg-blend-color bg-blend-color-burn bg-blend-color-dodge bg-blend-darken bg-blend-difference bg-blend-exclusion bg-blend-hard-light bg-blend-hue bg-blend-lighten bg-blend-luminosity bg-blend-multiply bg-blend-normal bg-blend-overlay bg-blend-saturation bg-blend-screen bg-blend-soft-light
+mix-blend-color mix-blend-color-burn mix-blend-color-dodge mix-blend-darken mix-blend-difference mix-blend-exclusion mix-blend-hard-light mix-blend-hue mix-blend-lighten mix-blend-luminosity mix-blend-multiply mix-blend-normal mix-blend-overlay mix-blend-plus-darker mix-blend-plus-lighter mix-blend-saturation mix-blend-screen mix-blend-soft-light
+shadow/ shadow-0/ shadow-inner/ shadow-lg/ shadow-md/ shadow-sm/ shadow-xl/ shadow-xs/ shadow-[0]/ shadow-[*]/
+shadow-0 shadow-[0] shadow-[*] shadow shadow-inner shadow-lg shadow-md shadow-none shadow-sm shadow-xl shadow-xs
+ring-0 ring-[0] ring-[*] ring
+inset-shadow-0/ inset-shadow-sm/ inset-shadow-xs/ inset-shadow-[0]/ inset-shadow-[*]/
+inset-shadow-0 inset-shadow-[0] inset-shadow-[*] inset-shadow-none inset-shadow-sm inset-shadow-xs
+inset-ring-0 inset-ring-[0] inset-ring-[*] inset-ring
+shadow-*
+ring-* ring-[0]/ ring-[*]/
+inset-shadow-*
+inset-ring-* inset-ring-[0]/ inset-ring-[*]/
+ring-offset-0 ring-offset-[0] ring-offset-[*]
+ring-offset-* ring-offset-[0]/ ring-offset-[*]/
+outline-hidden
+outline-0 outline-[0] outline-[*] outline
+outline-offset-*
+outline-* outline-[0]/ outline-[*]/
+blur-* blur
+brightness-*
+contrast-*
+drop-shadow-0/ drop-shadow-lg/ drop-shadow-md/ drop-shadow-sm/ drop-shadow-xl/ drop-shadow-xs/ drop-shadow/ drop-shadow-[0]/ drop-shadow-[*]/
+drop-shadow-0 drop-shadow-[0] drop-shadow-[*] drop-shadow drop-shadow-lg drop-shadow-md drop-shadow-sm drop-shadow-xl drop-shadow-xs
+drop-shadow-none
+drop-shadow-*
+grayscale-* grayscale
+hue-rotate-*
+invert-* invert
+saturate-*
+sepia-* sepia
+filter-[0] filter-[#] filter-[*] filter
+backdrop-blur-* backdrop-blur
+backdrop-brightness-*
+backdrop-contrast-*
+backdrop-grayscale-* backdrop-grayscale
+backdrop-hue-rotate-*
+backdrop-invert-* backdrop-invert
+backdrop-opacity-*
+backdrop-saturate-*
+backdrop-sepia-* backdrop-sepia
+backdrop-filter-[0] backdrop-filter-[#] backdrop-filter-[*] backdrop-filter
+transition-* transition
+transition-none
+transition-discrete transition-normal
+delay-*
+duration-*
+ease-*
+will-change-[0] will-change-[#] will-change-[*] will-change-auto will-change-contents will-change-scroll will-change-transform
+contain-inline-size contain-layout contain-paint contain-size contain-style
+contain-[0] contain-[#] contain-[*] contain-content contain-none contain-strict
+content-[0] content-[#] content-[*] content-none
+forced-color-adjust-auto forced-color-adjust-none
+text-shadow-2xs/ text-shadow-lg/ text-shadow-md/ text-shadow-sm/ text-shadow-xs/ text-shadow-[0]/ text-shadow-[*]/ outline-dashed outline-dotted outline-double outline-none outline-solid select-all select-auto select-none select-text
+block-* inline-* max-block-* max-inline-* min-block-* min-inline-* perspective-* perspective-origin-* text-shadow-* backface-hidden backface-visible divide-x-reverse duration-initial ring-inset transform-3d transform-border transform-content transform-fill transform-flat transform-stroke transform-view ease-initial

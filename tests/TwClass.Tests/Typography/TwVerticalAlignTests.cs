@@ -23,13 +23,13 @@ public class TwVerticalAlignTests
     }
 
     [Fact]
-    public void SetClass_Last_Align_Class_Wins()
+    public void SetClass_Uses_One_Align_Class()
     {
         var run = new Run();
 
         Tw.SetClass(run, "align-super align-sub");
 
-        Assert.Equal(BaselineAlignment.Subscript, run.BaselineAlignment);
+        Assert.Equal(BaselineAlignment.Superscript, run.BaselineAlignment);
     }
 
     [Fact]

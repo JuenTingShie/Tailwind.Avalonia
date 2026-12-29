@@ -36,12 +36,12 @@ public class TwPointerEventsTests
     }
 
     [Fact]
-    public void SetClass_Last_PointerEvents_Wins()
+    public void SetClass_PointerEvents_None_Wins()
     {
         var button = new Button();
 
         Tw.SetClass(button, "pointer-events-none pointer-events-auto");
 
-        Assert.True(button.IsHitTestVisible);
+        Assert.False(button.IsHitTestVisible);
     }
 }

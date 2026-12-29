@@ -72,9 +72,9 @@ public class TwTextShadowTests
     public void Draws_Nothing(string classes) => Assert.Null(Text(classes).Effect);
 
     [Fact]
-    public void Shares_The_Effect_With_Filters_And_The_Last_One_Wins()
+    public void Shares_The_Effect_With_Filters_And_Wins_Over_Them()
     {
-        Assert.IsType<BlurEffect>(Text("text-shadow-lg blur-sm").Effect);
+        Assert.IsType<DropShadowEffect>(Text("text-shadow-lg blur-sm").Effect);
         Assert.IsType<DropShadowEffect>(Text("blur-sm text-shadow-lg").Effect);
         Assert.IsType<BlurEffect>(Text("blur-sm text-shadow-none").Effect);
     }

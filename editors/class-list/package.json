@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "candidates": "node candidates.mjs"
+    "candidates": "node candidates.mjs && node order.mjs"
   },
   "devDependencies": {
     "tailwindcss": "4.3.5"

@@ -45,7 +45,7 @@ public class TwRelativeSpacingTests
     [InlineData("ps-[1%] pe-[2%] pbs-[3%] pbe-[4%]", 4, 12, 8, 16)]
     [InlineData("p-[10%] pt-2", 40, 8, 40, 40)]
     [InlineData("p-2 pt-[10%]", 8, 40, 8, 8)]
-    [InlineData("p-[10%] p-2", 8, 8, 8, 8)]
+    [InlineData("p-[10%] p-2", 40, 40, 40, 40)]
     public void Padding_Is_A_Part_Of_The_Parents_Width(string classes, double left, double top, double right, double bottom) =>
         HeadlessPlatformFixture.Run(() =>
         {
@@ -122,7 +122,7 @@ public class TwRelativeSpacingTests
     [InlineData("inset-1/2", 200, 100, 200, 100)]
     [InlineData("inset-x-1/4 inset-y-[5%]", 100, 10, 100, 10)]
     [InlineData("inset-1/2 left-4", 16, 100, 200, 100)]
-    [InlineData("left-4 left-1/2", 200, double.NaN, double.NaN, double.NaN)]
+    [InlineData("left-1/2 left-0", 200, double.NaN, double.NaN, double.NaN)]
     public void Offsets_Are_A_Part_Of_The_Canvas(string classes, double left, double top, double right, double bottom) =>
         HeadlessPlatformFixture.Run(() =>
         {

@@ -75,6 +75,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
     [
         "", "ring-2", "underline", "shadow-lg", "inset-shadow-sm", "inset-ring-2", "text-shadow-lg", "drop-shadow-lg",
         "transition", "flex-row", "from-black", "bg-linear-to-r/srgb from-black", "bg-linear-to-r/srgb from-black via-white to-black",
+        // from-black wins over from-amber-500, which is earlier by name.
+        "bg-linear-to-r/srgb from-[#000]",
     ];
 
     private readonly TwWarningSink _warnings = new();

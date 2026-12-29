@@ -31,7 +31,7 @@ public class TwRotate3DTests
     [InlineData("rotate-y-180", -1, 1)]
     [InlineData("rotate-y-[0.5turn]", -1, 1)]
     [InlineData("rotate-x-60 rotate-y-60", 0.5, 0.5)]
-    [InlineData("rotate-x-60 rotate-x-0", 1, 1)]
+    [InlineData("rotate-x-60 rotate-x-0", 1, 0.5)]
     public void Rotates_Around_The_X_And_Y_Axes(string classes, double x, double y)
     {
         var matrix = TransformOf(classes).Value;
