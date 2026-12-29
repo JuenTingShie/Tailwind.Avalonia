@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as vscode from 'vscode';
 import { findClassContext } from './classContext.ts';
+import { readOrder, type OrderData } from './classOrder.ts';
+import { sortClassLists } from './classSorter.ts';
 import { suggest, suggestForTheme, type ClassList, type Suggestion } from './classList.ts';
 import { ThemeFiles } from './themeFiles.ts';
 import { findThemeContext, findThemes } from './themeText.ts';
@@ -13,8 +15,13 @@ const axamlFiles: vscode.DocumentSelector = { pattern: '**/*.axaml' };
 /** Characters that start a class, a variant, a value or the next part of a name. */
 const triggerCharacters = ['"', "'", ' ', ':', '-', '('];
 
+/** Only runs on save for those who ask for it in editor.codeActionsOnSave. */
+const sortKind = vscode.CodeActionKind.Source.append('sortTwClasses');
+
 export function activate(context: vscode.ExtensionContext): void {
-  const list: ClassList = JSON.parse(readFileSync(join(__dirname, 'classes.json'), 'utf8'));
+  const read = (file: string) => readFileSync(join(__dirname, file), 'utf8');
+  const list: ClassList = JSON.parse(read('classes.json'));
+  const order = readOrder(read('class-order.txt'), JSON.parse(read('variant-order.json')), list.colors);
   const themes = new ThemeFiles(list);
   const problems = vscode.languages.createDiagnosticCollection('twclass');
   const check = (document: vscode.TextDocument) => markProblems(list, problems, document);
@@ -29,6 +36,21 @@ export function activate(context: vscode.ExtensionContext): void {
       axamlFiles,
       { provideCompletionItems: (document, position) => provideItems(themes, document, position) },
       ...triggerCharacters,
+    ),
+    vscode.commands.registerTextEditorCommand('twclass.sortClasses', (editor, builder) => {
+      const { document, selections, options } = editor;
+      const edits = selections.every((selection) => selection.isEmpty)
+        ? sortDocument(order, themes, document, options)
+        : selections.flatMap((selection) => sortDocument(order, themes, document, options, selection));
+
+      // Two selections can touch the same classes.
+      const unique = new Map(edits.map((edit) => [document.offsetAt(edit.range.start), edit]));
+      unique.forEach(({ range, newText }) => builder.replace(range, newText));
+    }),
+    vscode.languages.registerCodeActionsProvider(
+      axamlFiles,
+      { provideCodeActions: (document, _, { only }) => provideSortAction(order, themes, document, only) },
+      { providedCodeActionKinds: [sortKind] },
     ),
   );
 
@@ -53,6 +75,51 @@ function markProblems(list: ClassList, problems: vscode.DiagnosticCollection, do
     }),
   );
   problems.set(document.uri, found);
+}
+
+function provideSortAction(
+  order: OrderData,
+  themes: ThemeFiles,
+  document: vscode.TextDocument,
+  only: vscode.CodeActionKind | undefined,
+): vscode.CodeAction[] {
+  // VS Code also asks each time the caret moves, but shows source actions only when it asks for them.
+  if (only === undefined || !only.contains(sortKind)) {
+    return [];
+  }
+
+  const editor = vscode.window.visibleTextEditors.find((visible) => visible.document === document);
+  const edits = sortDocument(order, themes, document, editor?.options ?? {});
+
+  if (edits.length === 0) {
+    return [];
+  }
+
+  const action = new vscode.CodeAction('Sort Tailwind Classes', sortKind);
+  action.edit = new vscode.WorkspaceEdit();
+  action.edit.set(document.uri, edits);
+  return [action];
+}
+
+function sortDocument(
+  order: OrderData,
+  themes: ThemeFiles,
+  document: vscode.TextDocument,
+  { insertSpaces, tabSize }: vscode.TextEditorOptions,
+  selection?: vscode.Selection,
+): vscode.TextEdit[] {
+  const settings = vscode.workspace.getConfiguration('editor', document);
+  const usesSpaces = insertSpaces ?? settings.get<boolean>('insertSpaces', true);
+  const size = tabSize ?? settings.get<number>('tabSize', 4);
+  const options = {
+    maxLength: vscode.workspace.getConfiguration('twclass', document).get<number>('sort.maxLength', 100),
+    indent: usesSpaces ? ' '.repeat(Number(size)) : '\t',
+    lineBreak: document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n',
+  };
+  const range = selection && { start: document.offsetAt(selection.start), end: document.offsetAt(selection.end) };
+
+  return sortClassLists(order, themes.find(document.uri).variables, document.getText(), options, range).map(({ start, length, text }) =>
+    vscode.TextEdit.replace(new vscode.Range(document.positionAt(start), document.positionAt(start + length)), text));
 }
 
 function provideItems(

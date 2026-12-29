@@ -8,10 +8,38 @@ Completes Tailwind classes in `tw:Tw.Class="..."` of `.axaml` files, for project
 - Completes variants (`hover:`, `dark:`) and the classes after them.
 - Knows the theme variables in `tw:Tw.Theme`: `--color-brand: #0af;` adds `bg-brand` with its swatch, and `--breakpoint-3xl: 120rem;` adds `3xl:`.
 - Completes the names and values of theme variables, and underlines mistakes in them.
+- Sorts classes, in the order of Tailwind's Prettier plugin.
 
 It works next to the Avalonia extension, which keeps completing controls and properties.
 
 The theme comes from the `.axaml` file closest to the open one that has `tw:Tw.Theme`, usually `App.axaml`. A theme that is set in C# is not read.
+
+## Sorting classes
+
+Run "TwClass: Sort Tailwind Classes" from the Command Palette. It sorts the selected part of the file, or all of it when nothing is selected. To sort when you save, add this to your settings:
+
+```json
+"editor.codeActionsOnSave": {
+  "source.sortTwClasses": "explicit"
+}
+```
+
+When the classes have more than 100 characters together, those of each variant go on a line of their own:
+
+```xml
+<Border tw:Tw.Class="
+    flex w-64 items-center gap-2 rounded-lg border border-gray-200 bg-white p-4 text-sm font-medium text-gray-900
+    hover:bg-gray-100
+    dark:bg-gray-800 dark:text-white" />
+```
+
+`twclass.sort.maxLength` sets another number of characters, and `0` always keeps them on one line.
+
+- Unknown classes and marks such as `group` come first, and duplicates are taken out.
+- Bindings and the `Setter` of a `Style` are left alone.
+- Sort only with a TwClass newer than 12.0.0-preview.7. Up to that version the last class wins, so another order can change how the app looks.
+
+## Limits
 
 Arbitrary values such as `w-[120px]` work in TwClass but are not suggested.
 

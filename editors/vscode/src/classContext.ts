@@ -45,7 +45,7 @@ export function findClassContext(before: string, after: string): ClassContext | 
 }
 
 /** Splits at the colons, except those inside brackets ([&:hover]:p-4). */
-function splitVariants(token: string): string[] {
+export function splitVariants(token: string): string[] {
   const parts: string[] = [];
   let start = 0;
   let depth = 0;
