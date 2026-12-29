@@ -32,6 +32,27 @@ public class TwClassOrderTests
         Assert.Equal(Color.Parse("#fb2c36"), Assert.IsAssignableFrom<ISolidColorBrush>(border.Background).Color);
     }
 
+    [Theory]
+    [InlineData("overflow-scroll overflow-visible", "overflow-visible")]
+    [InlineData("overflow-auto overflow-hidden", "overflow-hidden")]
+    [InlineData("overflow-hidden overflow-scroll", "overflow-scroll")]
+    [InlineData("overflow-hidden overflow-x-auto overflow-y-scroll", "overflow-x-auto overflow-y-scroll")]
+    [InlineData("overflow-x-scroll overflow-auto!", "overflow-auto!")]
+    [InlineData("snap-both snap-x", "snap-x")]
+    [InlineData("snap-x snap-y", "snap-y")]
+    public void A_Class_That_Tailwind_Overrides_Has_No_Effect(string classes, string remaining) =>
+        Assert.Equal(ScrollingOf(remaining), ScrollingOf(classes));
+
+    [Fact]
+    public void Overflow_Of_One_Axis_Keeps_The_Clipping_Of_The_Other()
+    {
+        var border = new Border();
+
+        Tw.SetClass(border, "overflow-hidden overflow-x-auto");
+
+        Assert.True(border.ClipToBounds);
+    }
+
     [Fact]
     public void The_Order_Is_That_Of_Tailwind()
     {
@@ -57,6 +78,15 @@ public class TwClassOrderTests
         Assert.True(Tw.ClassOrder.CompareNames(first, second) < 0);
         Assert.True(Tw.ClassOrder.CompareNames(second, first) > 0);
         Assert.Equal(0, Tw.ClassOrder.CompareNames(first, first));
+    }
+
+    private static object ScrollingOf(string classes)
+    {
+        var viewer = new ScrollViewer();
+        Tw.SetClass(viewer, classes);
+
+        return (viewer.ClipToBounds, viewer.HorizontalScrollBarVisibility, viewer.VerticalScrollBarVisibility,
+            viewer.HorizontalSnapPointsType, viewer.VerticalSnapPointsType);
     }
 
     private static Thickness PaddingOf(string classes)

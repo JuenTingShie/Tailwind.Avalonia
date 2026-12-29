@@ -450,6 +450,7 @@ public partial class Tw
         }
 
         // line-clamp-<n> limits the visible lines and ends the last one with an ellipsis; line-clamp-none removes the limit.
+        // Text wraps in CSS unless a class says otherwise, so both let it wrap.
         if (token.StartsWith("line-clamp-", StringComparison.Ordinal))
         {
             var value = token["line-clamp-".Length..];
@@ -465,6 +466,7 @@ public partial class Tw
                 [
                     new KeywordAssignment("MaxLines", 0),
                     new KeywordAssignment("TextTrimming", TextTrimming.None),
+                    new KeywordAssignment("TextWrapping", TextWrapping.Wrap),
                 ];
                 return true;
             }
@@ -482,6 +484,39 @@ public partial class Tw
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Takes out what an earlier class set for the same CSS property through another Avalonia property. overflow and
+    /// scroll-snap-type are one property each in CSS: with overflow-scroll overflow-visible, nothing scrolls.
+    /// </summary>
+    private static void RemoveReplacedValues(string token, Dictionary<string, object> values)
+    {
+        const string horizontalBar = "ScrollViewer.HorizontalScrollBarVisibility";
+        const string verticalBar = "ScrollViewer.VerticalScrollBarVisibility";
+
+        switch (token)
+        {
+            case "overflow-auto" or "overflow-scroll" or "overflow-hidden" or "overflow-clip" or "overflow-visible":
+                values.Remove("ClipToBounds");
+                values.Remove(horizontalBar);
+                values.Remove(verticalBar);
+                break;
+
+            // Only both axes together replace overflow-hidden.
+            case var _ when (token.StartsWith("overflow-x-", StringComparison.Ordinal) && values.ContainsKey(verticalBar)) ||
+                (token.StartsWith("overflow-y-", StringComparison.Ordinal) && values.ContainsKey(horizontalBar)):
+                values.Remove("ClipToBounds");
+                break;
+
+            case "snap-x":
+                values.Remove("ScrollViewer.VerticalSnapPointsType");
+                break;
+
+            case "snap-y":
+                values.Remove("ScrollViewer.HorizontalSnapPointsType");
+                break;
+        }
     }
 
     private static bool TryParseZIndex(string value, out int zIndex)

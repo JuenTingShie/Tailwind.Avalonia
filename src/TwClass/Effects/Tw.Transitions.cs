@@ -34,34 +34,18 @@ public partial class Tw
 
         public bool HasEasing { get; set; }
 
-        private bool IsInherited { get; set; }
-
         /// <summary>
-        /// Starts a new variant layer. Its transition-* replaces the properties chosen so far, as transition-property
-        /// is one CSS property.
-        /// </summary>
-        public void BeginLayer() => IsInherited = true;
-
-        /// <summary>
-        /// Adds the properties of a transition-* class.
+        /// Takes the properties of a transition-* class. They replace those of an earlier one, as transition-property is one
+        /// CSS property.
         /// </summary>
         public void Animate(IEnumerable<string> propertyNames)
         {
-            if (IsInherited)
-            {
-                Properties.Clear();
-                IsInherited = false;
-            }
-
             HasTransition = true;
-            Properties.AddRange(propertyNames.Except(Properties).ToArray());
+            Properties.Clear();
+            Properties.AddRange(propertyNames.Distinct());
         }
 
-        public void AnimateNothing()
-        {
-            Animate([]);
-            Properties.Clear();
-        }
+        public void AnimateNothing() => Animate([]);
     }
 
     /// <summary>

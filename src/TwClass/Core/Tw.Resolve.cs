@@ -232,7 +232,6 @@ public partial class Tw
                 layer = tokenLayer;
                 lineHeightIsInherited = lineHeightIsPaired;
                 decorationLineIsInherited = true;
-                transitionState?.BeginLayer();
                 flexItemState?.BeginLayer();
                 columns.BeginLayer();
                 rows.BeginLayer();
@@ -645,6 +644,8 @@ public partial class Tw
                     AddFlexSelfAlignment(token, values);
                     continue;
                 }
+
+                RemoveReplacedValues(token, values);
 
                 foreach (var keywordAssignment in keywordAssignments)
                 {

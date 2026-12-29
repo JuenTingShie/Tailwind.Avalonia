@@ -274,6 +274,20 @@ public class TwTransitionTests
     }
 
     [Fact]
+    public void SetClass_Only_The_Last_Transition_Of_Tailwind_Counts()
+    {
+        HeadlessPlatformFixture.Run(() =>
+        {
+            var border = new Border();
+
+            Tw.SetClass(border, "transition-transform transition-colors transition");
+
+            var transform = Assert.IsAssignableFrom<InterpolatingTransitionBase<ITransform>>(Assert.Single(border.Transitions!));
+            Assert.Equal(Border.RenderTransformProperty, transform.Property);
+        });
+    }
+
+    [Fact]
     public void SetClass_TransitionNone_Removes_Transitions()
     {
         HeadlessPlatformFixture.Run(() =>
