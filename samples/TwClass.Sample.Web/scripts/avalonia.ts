@@ -11,12 +11,12 @@ const dotnet = (...args: string[]) => execFileSync('dotnet', args, { cwd: reposi
 
 for (const [name, output] of [['Browser', ''], ['Playground', '_playground']] as const) {
     const project = join(repository, `samples/TwClass.Sample.${name}`)
-    dotnet('publish', project, '-c', 'Release')
+    // Without the compressed files, because GitHub Pages compresses files itself.
+    dotnet('publish', project, '-c', 'Release', '-p:CompressionEnabled=false')
 
     for (const folder of ['_content', '_framework']) {
         const target = join(site, 'public', output, folder)
         rmSync(target, { recursive: true, force: true })
-        // GitHub Pages compresses files itself.
         cpSync(join(project, 'bin/Release/net10.0-browser/publish/wwwroot', folder), target, {
             recursive: true,
             filter: path => !/\.(br|gz|map)$/.test(path),
