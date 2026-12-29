@@ -21,16 +21,21 @@ export class ThemeFiles implements vscode.Disposable {
   private readonly themes = new Map<string, Theme>();
 
   private readonly subscriptions: vscode.Disposable[] = [];
+  private readonly changed = new vscode.EventEmitter<void>();
+
+  /** Fires when the text of a theme changes. */
+  readonly onDidChange = this.changed.event;
   private readonly list: ClassList;
 
   constructor(list: ClassList) {
     this.list = list;
     const watcher = vscode.workspace.createFileSystemWatcher('**/*.axaml');
     this.subscriptions.push(
+      this.changed,
       watcher,
       watcher.onDidCreate((file) => this.readFile(file)),
       watcher.onDidChange((file) => this.readFile(file)),
-      watcher.onDidDelete((file) => this.texts.delete(file.path)),
+      watcher.onDidDelete((file) => this.setText(file, undefined)),
       vscode.workspace.onDidChangeTextDocument(({ document }) => this.readDocument(document)),
       // What was not saved is gone.
       vscode.workspace.onDidCloseTextDocument((document) => this.readFile(document.uri)),
@@ -79,7 +84,7 @@ export class ThemeFiles implements vscode.Disposable {
       this.update(file, open?.getText() ?? new TextDecoder().decode(await vscode.workspace.fs.readFile(file)));
     } catch {
       // It was deleted in the meantime.
-      this.texts.delete(file.path);
+      this.setText(file, undefined);
     }
   }
 
@@ -90,12 +95,20 @@ export class ThemeFiles implements vscode.Disposable {
   }
 
   private update(file: vscode.Uri, axaml: string): void {
-    const themes = findThemes(axaml);
+    this.setText(file, findThemes(axaml).at(-1)?.text);
+  }
 
-    if (themes.length === 0) {
+  private setText(file: vscode.Uri, text: string | undefined): void {
+    if (this.texts.get(file.path) === text) {
+      return;
+    }
+
+    if (text === undefined) {
       this.texts.delete(file.path);
     } else {
-      this.texts.set(file.path, themes.at(-1)!.text);
+      this.texts.set(file.path, text);
     }
+
+    this.changed.fire();
   }
 }

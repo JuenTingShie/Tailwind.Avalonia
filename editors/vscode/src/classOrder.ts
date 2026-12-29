@@ -8,33 +8,36 @@ export interface OrderData {
   variants: ReadonlyMap<string, { place: number; kind: string }>;
   /** The CSS color names as #rrggbb. */
   colors: ReadonlyMap<string, string>;
+  /** The CSS properties of the classes of each pattern, and of some single classes, of class-properties.json. */
+  properties: ReadonlyMap<string, readonly string[]>;
 }
 
-export function readOrder(classOrder: string, variantOrder: [name: string, kind: string][], colors: [name: string, color: string][]): OrderData {
+export function readOrder(classOrder: string, variantOrder: [name: string, kind: string][], colors: [name: string, color: string][], classProperties: [properties: string, patterns: string][]): OrderData {
   const lines = classOrder.trimEnd().split(/\r?\n/);
   return {
     places: new Map(lines.flatMap((line, place) => line.split(' ').map((pattern): [string, number] => [pattern, place]))),
     variants: new Map(variantOrder.map(([name, kind], place) => [name, { place, kind }])),
     colors: new Map(colors),
+    properties: new Map(classProperties.flatMap(([properties, patterns]) =>
+      patterns.split(' ').map((pattern): [string, string[]] => [pattern, properties.split(' ')]))),
   };
 }
 
 /**
- * Finds the place of a class without variants in Tailwind's style sheet, or undefined when there is no such class. The
- * library does the same in Tw.ClassOrder.cs. editors/class-list/order.mjs explains the patterns.
+ * Finds the pattern in class-order.txt for a class without variants, or undefined when there is no such class. Its line is
+ * the place in Tailwind's style sheet. The library does the same in Tw.ClassOrder.cs. editors/class-list/order.mjs explains
+ * the patterns.
  */
-export function findPlace({ places, colors }: OrderData, utility: string): number | undefined {
+export function findPattern({ places, colors }: OrderData, utility: string): string | undefined {
   const name = utility.replace(/^-/, '');
   const slash = indexOfModifier(name);
   const plain = name.slice(0, slash);
 
   return (slash > 0 ? (find(plain, '/') ?? find(plain, '')) : undefined) ?? find(name, '');
 
-  function find(text: string, suffix: string): number | undefined {
-    const exact = places.get(text + suffix);
-
-    if (exact !== undefined) {
-      return exact;
+  function find(text: string, suffix: string): string | undefined {
+    if (places.has(text + suffix)) {
+      return text + suffix;
     }
 
     const bracket = text.indexOf('-[');
@@ -42,10 +45,10 @@ export function findPlace({ places, colors }: OrderData, utility: string): numbe
 
     if (bracket > 0 && text.endsWith(']')) {
       const prefix = text.slice(0, bracket + 1);
-      const place = places.get(prefix + kindOf(text.slice(bracket + 2, -1)) + suffix) ?? places.get(`${prefix}*${suffix}`);
+      const pattern = [prefix + kindOf(text.slice(bracket + 2, -1)) + suffix, `${prefix}*${suffix}`].find((name) => places.has(name));
 
-      if (place !== undefined) {
-        return place;
+      if (pattern !== undefined) {
+        return pattern;
       }
 
       start = text.slice(0, bracket);
@@ -53,10 +56,11 @@ export function findPlace({ places, colors }: OrderData, utility: string): numbe
 
     for (let dash = start.lastIndexOf('-'); dash > 0; dash = start.lastIndexOf('-', dash - 1)) {
       const prefix = start.slice(0, dash + 1);
-      const place = (/^\d/.test(start.slice(dash + 1)) ? places.get(`${prefix}0${suffix}`) : undefined) ?? places.get(`${prefix}*${suffix}`);
+      const isNumber = /^\d/.test(start.slice(dash + 1));
+      const pattern = [...(isNumber ? [`${prefix}0${suffix}`] : []), `${prefix}*${suffix}`].find((name) => places.has(name));
 
-      if (place !== undefined) {
-        return place;
+      if (pattern !== undefined) {
+        return pattern;
       }
     }
 

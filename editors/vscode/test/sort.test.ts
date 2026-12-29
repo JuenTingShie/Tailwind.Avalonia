@@ -18,7 +18,7 @@ interface LayoutCase {
 
 const readText = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const list: ClassList = JSON.parse(readText('class-list/classes.json'));
-const order = readOrder(readText('../src/TwClass/Core/class-order.txt'), JSON.parse(readText('class-list/variant-order.json')), list.colors);
+const order = readOrder(readText('../src/TwClass/Core/class-order.txt'), JSON.parse(readText('class-list/variant-order.json')), list.colors, []);
 const utilities: string[] = JSON.parse(readText('class-list/order-cases.json'));
 const lists: string[] = JSON.parse(readText('class-list/sort-cases.json'));
 const layouts: LayoutCase[] = JSON.parse(readText('class-list/sort-layout-cases.json'));
