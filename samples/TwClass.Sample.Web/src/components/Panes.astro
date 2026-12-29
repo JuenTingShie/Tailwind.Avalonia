@@ -1,0 +1,57 @@
+---
+import Choice from './Choice.astro'
+
+interface Props {
+    /** The id of the element, and the start of the names in localStorage. */
+    name: string
+    title: string
+    /** What the two parts are called in the labels, such as "code" and "preview". */
+    first: string
+    second: string
+}
+
+const { name, title, first, second } = Astro.props
+const label = second[0]!.toUpperCase() + second.slice(1)
+// The solid side of an icon is the second part.
+const sides = [
+    ['above', `${label} above the ${first}`, 'M4 5h16v14H4zM4 7h16M4 9h16'],
+    ['below', `${label} below the ${first}`, 'M4 5h16v14H4zM4 15h16M4 17h16'],
+    ['left', `${label} left of the ${first}`, 'M4 5h16v14H4zM6 5v14M8 5v14'],
+    ['right', `${label} right of the ${first}`, 'M4 5h16v14H4zM16 5v14M18 5v14'],
+]
+---
+
+{/* Two parts that fill the page: the reader chooses the side of the second one and moves the line between them. */}
+<main id={name} class="panes group flex h-full flex-col">
+    <h1 class="sr-only">{title}</h1>
+    <div class="flex h-11 shrink-0 items-center justify-between border-b border-gray-950/5 px-4 dark:border-white/10">
+        <Choice name="side" legend="Layout" options={sides} />
+        <slot name="action" />
+    </div>
+    <script is:inline data-astro-rerun define:vars={{ name }}>
+        // Before the first paint, so that the parts do not jump. panes.ts takes over later.
+        const side = localStorage.getItem(`${name}-side`) ?? (matchMedia('(width >= 60rem)').matches ? 'right' : 'below')
+        document.querySelector(`#side [value="${side}"]`).checked = true
+        for (const direction of ['wide', 'narrow']) {
+            document.getElementById(name).style.setProperty(`--${direction}`, localStorage.getItem(`${name}-split-${direction}`) ?? 50)
+        }
+    </script>
+    <div
+        class="flex min-h-0 flex-1 flex-col [--share:var(--narrow)] group-has-[[value=above]:checked]:flex-col-reverse group-has-[[value=left]:checked]:flex-row-reverse group-has-[[value=right]:checked]:flex-row *:min-h-0 *:min-w-0 *:first:shrink-0 *:first:basis-[calc(var(--share)*1%)] *:last:flex-1 beside:[--share:var(--wide)]"
+    >
+        <slot name="first" />
+        <div
+            id="split"
+            role="separator"
+            tabindex="0"
+            aria-label={`Size of the ${first}`}
+            title="Drag to resize, double-click for equal halves"
+            class="group/split relative z-10 h-px shrink-0 cursor-row-resize touch-none bg-gray-950/10 outline-none [--reach:--spacing(2.5)] before:absolute before:inset-x-0 before:-inset-y-(--reach) wide:[--reach:--spacing(1.5)] dark:bg-white/15 beside:h-auto beside:w-px beside:cursor-col-resize beside:before:-inset-x-(--reach) beside:before:inset-y-0"
+        >
+            <span
+                class="absolute top-1/2 left-1/2 h-1 w-10 -translate-1/2 rounded-full bg-gray-300 group-hover/split:bg-sky-500 group-focus-visible/split:bg-sky-500 group-active/split:bg-sky-500 dark:bg-gray-600 beside:h-10 beside:w-1"
+            ></span>
+        </div>
+        <slot name="second" />
+    </div>
+</main>

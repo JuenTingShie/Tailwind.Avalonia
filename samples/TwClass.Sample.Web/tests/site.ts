@@ -46,19 +46,42 @@ export async function colorAt(page: Page, x: number, y: number) {
 
 export const scrollTop = (page: Page) => page.evaluate(() => Math.round(scrollY))
 
-/** The button that puts the preview of the playground on a side of the code. */
+/** The two parts of the playground or the converter, and the line between them. */
+async function parts(page: Page) {
+    const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+    return { first: await box('div:has(> #split) > :first-child'), line: await box('#split'), second: await box('div:has(> #split) > :last-child') }
+}
+
+/** The button that puts the second part, such as the preview of the playground, on a side of the first one. */
 export const side = (page: Page, name: string) => page.locator(`#side [value="${name}"]`)
 
-/** The side of the code where the preview of the playground is. Both fill the page together. */
+/** The side of the first part where the second one is. Both fill the page together with the line between them. */
 export async function sideOf(page: Page) {
-    const code = (await page.locator('main section').boundingBox())!
-    const preview = (await page.locator('iframe').boundingBox())!
+    const { first, line, second } = await parts(page)
     const near = (a: number, b: number) => Math.abs(a - b) < 0.1
     const sides = {
-        above: near(preview.y + preview.height, code.y),
-        below: near(code.y + code.height, preview.y),
-        left: near(preview.x + preview.width, code.x),
-        right: near(code.x + code.width, preview.x),
+        above: near(second.y + second.height, line.y) && near(line.y + line.height, first.y),
+        below: near(first.y + first.height, line.y) && near(line.y + line.height, second.y),
+        left: near(second.x + second.width, line.x) && near(line.x + line.width, first.x),
+        right: near(first.x + first.width, line.x) && near(line.x + line.width, second.x),
     }
     return Object.entries(sides).filter(([, isThere]) => isThere).map(([name]) => name).join()
+}
+
+/** How much of the space the first part has, from 0 to 1. */
+export async function share(page: Page) {
+    const { first, second } = await parts(page)
+    return ['left', 'right'].includes(await sideOf(page))
+        ? first.width / (first.width + second.width)
+        : first.height / (first.height + second.height)
+}
+
+/** Drags the line between the two parts to a place on the screen. */
+export async function dragLine(page: Page, x: number, y: number) {
+    const { line } = await parts(page)
+    // Beside the mark in its middle, where only the line itself is.
+    await page.mouse.move(line.x + line.width / 4, line.y + line.height / 4)
+    await page.mouse.down()
+    await page.mouse.move(x, y, { steps: 5 })
+    await page.mouse.up()
 }

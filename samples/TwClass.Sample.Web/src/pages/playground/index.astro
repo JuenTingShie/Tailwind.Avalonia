@@ -1,64 +1,40 @@
 ---
-import Choice from '../../components/Choice.astro'
+import Panes from '../../components/Panes.astro'
 import { pages, playgroundUrl } from '../../data/pages'
 import Layout from '../../layouts/Layout.astro'
 
 const card = pages.find(page => page.address === 'examples/card')!.sections[0]!.blocks[0]!.example!
 const lines = card.snippets[0]!.map(token => token.text).join('').split('\n')
 const code = ['<Border tw:Tw.Class="px-4 py-12">', ...lines.map(line => `    ${line}`), '</Border>'].join('\n')
-// The solid side of an icon is the preview.
-const sides = [
-    ['above', 'Preview above the code', 'M4 5h16v14H4zM4 7h16M4 9h16'],
-    ['below', 'Preview below the code', 'M4 5h16v14H4zM4 15h16M4 17h16'],
-    ['left', 'Preview left of the code', 'M4 5h16v14H4zM6 5v14M8 5v14'],
-    ['right', 'Preview right of the code', 'M4 5h16v14H4zM16 5v14M18 5v14'],
-]
 ---
 
 <Layout title="Playground" description="Try the Tailwind CSS classes of TwClass in your browser." fill>
-    <main id="playground" class="group flex h-full flex-col">
-        <h1 class="sr-only">Playground</h1>
-        <div class="flex h-11 shrink-0 items-center justify-between border-b border-gray-950/5 px-4 dark:border-white/10">
-            <Choice name="side" legend="Layout" options={sides} />
-            <script is:inline data-astro-rerun>
-                // Before the first paint, so that the page does not flash in another layout. playground.ts takes over later.
-                document.querySelector(
-                    `#side [value="${localStorage.getItem('playground-side') ?? (matchMedia('(width >= 60rem)').matches ? 'right' : 'below')}"]`
-                ).checked = true
-            </script>
-            <button
-                type="button"
-                id="reset"
-                class="cursor-pointer rounded-md px-2 py-1 text-xs/5 text-gray-600 inset-ring inset-ring-gray-950/10 hover:text-gray-950 dark:text-gray-300 dark:inset-ring-white/10 dark:hover:text-white"
-            >
-                Reset
-            </button>
-        </div>
-        <div
-            class="flex min-h-0 flex-1 flex-col group-has-[[value=above]:checked]:flex-col-reverse group-has-[[value=left]:checked]:flex-row-reverse group-has-[[value=right]:checked]:flex-row"
+    <Panes name="playground" title="Playground" first="code" second="preview">
+        <button
+            slot="action"
+            type="button"
+            id="reset"
+            class="cursor-pointer rounded-md px-2 py-1 text-xs/5 text-gray-600 inset-ring inset-ring-gray-950/10 hover:text-gray-950 dark:text-gray-300 dark:inset-ring-white/10 dark:hover:text-white"
         >
-            <section aria-label="Code" class="flex min-h-0 min-w-0 flex-1 flex-col">
-                <label for="code" class="sr-only">AXAML</label>
-                <div class="min-h-0 flex-1 scroll-pl-12 overflow-auto">
-                    <div class="editor">
-                        <pre aria-hidden="true"></pre>
-                        <textarea id="code" data-sample={code} spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="findings"></textarea>
-                    </div>
+            Reset
+        </button>
+        <section slot="first" id="code-part" aria-label="Code" class="flex flex-col">
+            <label for="code" class="sr-only">AXAML</label>
+            <div class="min-h-0 flex-1 scroll-pl-12 overflow-auto">
+                <div class="editor">
+                    <pre aria-hidden="true"></pre>
+                    <textarea id="code" data-sample={code} spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="findings"></textarea>
                 </div>
-                <ul
-                    id="findings"
-                    role="status"
-                    class="max-h-32 shrink-0 overflow-y-auto border-t border-gray-950/5 px-4 py-2 font-mono text-xs/5 wrap-anywhere text-red-700 empty:hidden dark:border-white/10 dark:text-red-400"
-                >
-                </ul>
-            </section>
-            <iframe
-                src={`${playgroundUrl}preview/`}
-                title="Preview"
-                class="min-h-0 min-w-0 flex-1 border-gray-950/5 group-has-[[value=above]:checked]:border-b group-has-[[value=below]:checked]:border-t group-has-[[value=left]:checked]:border-r group-has-[[value=right]:checked]:border-l dark:border-white/10"
-            ></iframe>
-        </div>
-    </main>
+            </div>
+            <ul
+                id="findings"
+                role="status"
+                class="max-h-32 shrink-0 overflow-y-auto border-t border-gray-950/5 px-4 py-2 font-mono text-xs/5 wrap-anywhere text-red-700 empty:hidden dark:border-white/10 dark:text-red-400"
+            >
+            </ul>
+        </section>
+        <iframe slot="second" src={`${playgroundUrl}preview/`} title="Preview"></iframe>
+    </Panes>
     <script>
         import '../../scripts/playground'
     </script>

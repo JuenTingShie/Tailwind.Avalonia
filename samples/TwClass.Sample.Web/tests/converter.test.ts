@@ -2,7 +2,7 @@ import { expect, test as plain, type Page } from '@playwright/test'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
-import { colorAt, test } from './site'
+import { colorAt, dragLine, share, side, sideOf, test } from './site'
 
 const html = (page: Page) => page.getByRole('textbox', { name: 'HTML' })
 const css = (page: Page) => page.getByRole('textbox', { name: 'CSS', exact: true })
@@ -36,12 +36,6 @@ async function pick(page: Page, selector: string) {
         return [x + width / 2, y + height / 2] as const
     })
     await page.mouse.click(outside.x + inside[0] * scale, outside.y + inside[1] * scale)
-}
-
-/** Where the line between the two parts is, from 0 to 1. */
-async function share(page: Page, side: 'width' | 'height') {
-    const [part, whole] = [(await page.locator('#input').boundingBox())!, (await page.locator('#converter').boundingBox())!]
-    return part[side] / whole[side]
 }
 
 /** One small case for each rule: HTML, and AXAML that has to be in the result. */
@@ -241,35 +235,47 @@ plain('nothing in the pasted page runs or loads', async ({ page }) => {
 test('the line between the two parts moves with the mouse and the keys, and stays', async ({ page }) => {
     await page.goto('/html-to-axaml/')
     const divider = page.getByRole('separator')
-    expect(await share(page, 'width')).toBeCloseTo(0.5, 2)
-    const box = (await divider.boundingBox())!
-    const drag = async (x: number) => {
-        await page.mouse.move((await divider.boundingBox())!.x, box.y + 200)
-        await page.mouse.down()
-        await page.mouse.move(x, box.y + 210, { steps: 5 })
-        await page.mouse.up()
-    }
+    expect(await share(page)).toBeCloseTo(0.5, 2)
 
     // Over the frame of the preview too.
     await convert(page, '<p>A</p>')
     await view(page, 'preview').check({ force: true })
-    await drag(1280 * 0.7)
-    expect(await share(page, 'width')).toBeCloseTo(0.7, 2)
-    await drag(5)
-    expect(await share(page, 'width')).toBeCloseTo(0.15, 2)
+    await dragLine(page, 1280 * 0.7, 400)
+    expect(await share(page)).toBeCloseTo(0.7, 2)
+    await dragLine(page, 5, 400)
+    expect(await share(page)).toBeCloseTo(0.15, 2)
     await divider.press('ArrowRight')
-    expect(await share(page, 'width')).toBeCloseTo(0.17, 2)
+    expect(await share(page)).toBeCloseTo(0.17, 2)
     await expect(divider).toHaveAttribute('aria-valuenow', '17')
 
     await page.reload()
-    expect(await share(page, 'width')).toBeCloseTo(0.17, 2)
+    expect(await share(page)).toBeCloseTo(0.17, 2)
     // Parts below each other have a share of their own.
     await page.setViewportSize({ width: 900, height: 900 })
-    expect(await share(page, 'height')).toBeCloseTo(0.5, 2)
+    expect(await share(page)).toBeCloseTo(0.5, 2)
     await expect(divider).toHaveAttribute('aria-orientation', 'horizontal')
     await page.setViewportSize({ width: 1280, height: 900 })
     await divider.dblclick()
-    expect(await share(page, 'width')).toBeCloseTo(0.5, 2)
+    expect(await share(page)).toBeCloseTo(0.5, 2)
+})
+
+test('the result can be on each side of the input, which stays in the browser', async ({ page }) => {
+    await page.goto('/html-to-axaml/')
+    const before = await convert(page, '<p class="p-4">A</p>')
+    await expect(side(page, 'right')).toBeChecked()
+
+    for (const name of ['above', 'left', 'below', 'right', 'left']) {
+        await side(page, name).check({ force: true })
+        expect(await sideOf(page)).toBe(name)
+        expect(await lines(page)).toEqual(before)
+    }
+
+    await page.reload()
+    await expect(side(page, 'left')).toBeChecked()
+    expect(await sideOf(page)).toBe('left')
+    // The playground keeps a choice of its own.
+    await page.goto('/playground/')
+    await expect(side(page, 'right')).toBeChecked()
 })
 
 test('Copy copies the whole AXAML', async ({ page, context }) => {

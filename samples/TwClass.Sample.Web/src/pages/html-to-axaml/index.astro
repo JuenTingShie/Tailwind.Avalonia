@@ -1,4 +1,5 @@
 ---
+import Panes from '../../components/Panes.astro'
 import { playgroundUrl } from '../../data/pages'
 import Layout from '../../layouts/Layout.astro'
 
@@ -14,10 +15,10 @@ const boxClass =
 ---
 
 <Layout title="HTML to AXAML" description="Turn HTML from any page into AXAML for Avalonia with the Tailwind CSS classes of TwClass." fill>
-    <main id="converter" class="group flex h-full flex-col [--share:var(--narrow,50)] wide:flex-row wide:[--share:var(--wide,50)]">
-        <h1 class="sr-only">HTML to AXAML</h1>
-        <section id="input" aria-label="Input" class="flex min-h-0 min-w-0 shrink-0 grow-0 basis-[calc(var(--share)*1%)] flex-col data-drop:bg-sky-500/10">
-            <div class="flex h-11 shrink-0 items-center justify-between border-b border-gray-950/5 px-4 dark:border-white/10">
+    <Panes name="converter" title="HTML to AXAML" first="input" second="result">
+        <button slot="action" type="button" id="copy" class={`${buttonClass} not-group-data-[has-result=true]:invisible`}>Copy</button>
+        <section slot="first" id="input" aria-label="Input" class="flex flex-col data-drop:bg-sky-500/10">
+            <div class="flex h-11 shrink-0 items-center border-b border-gray-950/5 px-4 dark:border-white/10">
                 <label for="html" class="text-sm font-semibold text-gray-950 dark:text-white">HTML</label>
             </div>
             <div class="min-h-12 flex-1">
@@ -35,8 +36,8 @@ const boxClass =
                     <svg viewBox="0 0 24 24" class="size-4 fill-none stroke-current stroke-2 in-open:rotate-90" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
                     CSS <span class="font-normal text-gray-500 dark:text-gray-400">(optional)</span>
                 </summary>
-                <div class="flex items-start justify-between gap-4 px-4 pb-2 text-xs/5">
-                    <p id="css-help">
+                <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 pb-2 text-xs/5">
+                    <p id="css-help" class="min-w-32 flex-1">
                         Only for pages without Tailwind CSS. Save the page with Ctrl+S, then drop its folder here, or paste the CSS.
                     </p>
                     <label class={`${buttonClass} shrink-0`}>
@@ -50,28 +51,9 @@ const boxClass =
                 </div>
             </details>
         </section>
-        <div
-            id="converter-split"
-            role="separator"
-            tabindex="0"
-            aria-label="Size of the input"
-            aria-controls="input"
-            title="Drag to resize, double-click for equal halves"
-            class="group/split relative z-10 h-px shrink-0 cursor-row-resize touch-none bg-gray-950/10 outline-none before:absolute before:inset-x-0 before:-inset-y-2.5 wide:h-auto wide:w-px wide:cursor-col-resize wide:before:-inset-x-1.5 wide:before:inset-y-0 dark:bg-white/15"
-        >
-            <span
-                class="absolute top-1/2 left-1/2 h-1 w-10 -translate-1/2 rounded-full bg-gray-300 group-hover/split:bg-sky-500 group-focus-visible/split:bg-sky-500 group-active/split:bg-sky-500 wide:h-10 wide:w-1 dark:bg-gray-600"
-            ></span>
-        </div>
-        <script is:inline data-astro-rerun>
-            // Before the first paint, so that the parts do not jump. divider.ts takes over later.
-            for (const name of ['wide', 'narrow']) {
-                document.getElementById('converter').style.setProperty(`--${name}`, localStorage.getItem(`converter-split-${name}`) ?? 50)
-            }
-        </script>
-        <section aria-label="Result" class="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div class="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-gray-950/5 px-4 dark:border-white/10">
-                <fieldset class="flex rounded-full bg-gray-950/5 p-0.5 dark:bg-white/10">
+        <section slot="second" aria-label="Result" class="flex flex-col">
+            <div class="flex h-11 shrink-0 items-center overflow-x-auto border-b border-gray-950/5 px-4 dark:border-white/10">
+                <fieldset class="flex shrink-0 rounded-full bg-gray-950/5 p-0.5 dark:bg-white/10">
                     <legend class="sr-only">View</legend>
                     {
                         views.map(([value, label]) => (
@@ -87,7 +69,6 @@ const boxClass =
                         ))
                     }
                 </fieldset>
-                <button type="button" id="copy" class={`${buttonClass} not-group-data-[has-result=true]:invisible`}>Copy</button>
             </div>
             <div class="grid min-h-0 flex-1 *:[grid-area:1/1] *:min-h-0 *:min-w-0">
                 <div class="overflow-auto not-group-has-[#view-axaml:checked]:invisible" tabindex="0" role="region" aria-label="AXAML">
@@ -118,7 +99,7 @@ const boxClass =
             >
             </ul>
         </section>
-    </main>
+    </Panes>
     <script>
         import '../../scripts/converter/page'
     </script>

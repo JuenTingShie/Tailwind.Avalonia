@@ -1,5 +1,5 @@
 import { expect, test as plain, type Page } from '@playwright/test'
-import { colorAt, showExample, side, sideOf, test } from './site'
+import { colorAt, dragLine, share, showExample, side, sideOf, test } from './site'
 
 const code = (page: Page) => page.getByRole('textbox', { name: 'AXAML' })
 const findings = (page: Page) => page.locator('#findings li')
@@ -71,6 +71,47 @@ test('the preview can be on each side of the code, which stays in the browser', 
     await page.locator('header').getByRole('link', { name: 'Playground' }).click()
     await expect(side(page, 'left')).toBeChecked()
     expect(await sideOf(page)).toBe('left')
+})
+
+test('the line between the code and the preview follows the mouse and the keys on every side', async ({ page }) => {
+    await page.goto('/playground/')
+    const line = page.getByRole('separator')
+    const { x, y, width, height } = (await page.locator('div:has(> #split)').boundingBox())!
+
+    // The place of the line, from the left or from the top, and how much of it is the code.
+    for (const [name, place, code, forward] of [
+        ['right', 0.3, 0.3, 'ArrowRight'],
+        ['left', 0.3, 0.7, 'ArrowRight'],
+        ['below', 0.6, 0.6, 'ArrowDown'],
+        ['above', 0.6, 0.4, 'ArrowDown'],
+    ] as const) {
+        await side(page, name).check({ force: true })
+        await dragLine(page, x + width * place, y + height * place)
+        expect(await sideOf(page)).toBe(name)
+        expect(await share(page)).toBeCloseTo(code, 2)
+
+        // The line moves in the direction of the key, also where the code comes last.
+        await line.press(forward)
+        expect(await share(page)).toBeCloseTo(code + (code === place ? 0.02 : -0.02), 2)
+        await expect(line).toHaveAttribute('aria-orientation', ['left', 'right'].includes(name) ? 'vertical' : 'horizontal')
+    }
+
+    // It stays, with a share for each direction.
+    await page.reload()
+    await expect(side(page, 'above')).toBeChecked()
+    expect(await share(page)).toBeCloseTo(0.38, 2)
+    await side(page, 'left').check({ force: true })
+    expect(await share(page)).toBeCloseTo(0.68, 2)
+    await line.dblclick()
+    expect(await share(page)).toBeCloseTo(0.5, 2)
+})
+
+test('md: follows the line between the code and the preview', async ({ page }) => {
+    await page.goto('/playground/')
+    await code(page).fill('<Border tw:Tw.Class="h-screen bg-[#ff0000] md:bg-[#0000ff]" />')
+    await expect.poll(() => corner(page), { timeout: 60_000 }).toEqual([255, 0, 0])
+    await dragLine(page, 1280 * 0.25, 400)
+    await expect.poll(() => corner(page)).toEqual([0, 0, 255])
 })
 
 test('classes without effect and mistakes are marked', async ({ page }) => {
