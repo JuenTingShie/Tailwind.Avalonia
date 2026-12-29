@@ -49,6 +49,11 @@ Add the namespace `TwClass` and set `tw:Tw.Class` on any control:
 </Window>
 ```
 
+The order in which you write the classes does not count. When two of them set the same thing, the one that comes later in the style sheet of Tailwind wins, as on the web:
+
+- A class for one side wins over one for several: `pt-2 p-4` and `p-4 pt-2` both have 8 at the top and 16 on the other sides. In the same way, `w-4` wins over `size-6`.
+- Classes of the same kind are sorted by number and then by name: `p-4` wins over `p-2`, and `bg-red-500` over `bg-green-600`. Do not use two of them. To override a class, take it out or write `p-2!`.
+
 Classes that are not recognized, or that the control has no matching property for, are ignored and logged as a warning under the `TwClass` log area.
 
 ## Theme variables
@@ -353,7 +358,7 @@ Both follow the layout: they are looked up again after every change of the windo
 | inset-shadow          |     ✅      | `inset-shadow-2xs` to `inset-shadow-sm` and `inset-shadow-none`; `inset-shadow-<color>`, `inset-shadow-current`, `inset-shadow-inherit`, `inset-shadow-sm/<opacity>`, `inset-shadow-[<value>]`                                                                                                                                                            |
 | ring                  |     ✅      | `ring-<number>`, `ring-[<px>]`, `ring-<color>`, `ring-current`, `ring-inherit`; default color currentColor (v4). On the same controls as box-shadow, and not on a Border with `border-t-2` or `bg-clip-padding` either                                                                                                                                    |
 | inset-ring            |     ✅      | `inset-ring-<number>`, `inset-ring-[<px>]`, `inset-ring-<color>`, `inset-ring-current`, `inset-ring-inherit`. Not on a Border with `border-t-2` or `bg-clip-padding`, like every shadow and ring                                                                                                                                                          |
-| text-shadow           |     ✅      | TextBlock only; `text-shadow-2xs` to `text-shadow-lg` and `text-shadow-none`, `text-shadow-<color>`, `text-shadow-current`, `text-shadow-inherit`, `text-shadow-lg/<opacity>`, `text-shadow-[<value>]`. A DropShadowEffect, so several layers become one shadow, a background gets the shadow too, and the last of it, `blur-*` and `drop-shadow-*` wins. |
+| text-shadow           |     ✅      | TextBlock only; `text-shadow-2xs` to `text-shadow-lg` and `text-shadow-none`, `text-shadow-<color>`, `text-shadow-current`, `text-shadow-inherit`, `text-shadow-lg/<opacity>`, `text-shadow-[<value>]`. A DropShadowEffect, so several layers become one shadow, a background gets the shadow too, and it replaces `blur-*` and `drop-shadow-*`. |
 | opacity               |     ✅      | `opacity-<0-100>` and `opacity-[<fraction or %>]`                                                                                                                                                                                                                                                                                                         |
 | mix-blend-mode        |     ✅      | Image only, via Image.BlendMode. **No equivalent:** other controls, `mix-blend-plus-darker`                                                                                                                                                                                                                                                               |
 | background-blend-mode |     ✅      | `bg-blend-normal` to `bg-blend-luminosity`: mixes the images and gradients in brackets with each other and with `bg-<color>`, but not with what is behind the element                                                                                                                                                                                     |

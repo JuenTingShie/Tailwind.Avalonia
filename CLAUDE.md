@@ -7,8 +7,9 @@ https://tailwindcss.com/docs (v4.3) is the single source of truth.
   Tailwind v4.3 docs. Do not invent classes, aliases, shorthands, value forms or variants that
   Tailwind does not have, even when they would be convenient for Avalonia.
 - **Same name, same meaning.** A class must keep Tailwind's semantics (units, defaults, scale values,
-  "last class wins" behaviour). Where Avalonia cannot match exactly, map to the closest equivalent and
-  document the difference; never repurpose a Tailwind name for something else.
+  and which of two classes wins: the later one in Tailwind's style sheet, in whatever order they are
+  written). Where Avalonia cannot match exactly, map to the closest equivalent and document the
+  difference; never repurpose a Tailwind name for something else.
 - **No extra functionality.** Do not add behaviour Tailwind does not provide (extra scale steps,
   Avalonia-only utilities, custom keywords, additional variants). A feature request for something
   outside Tailwind is out of scope.

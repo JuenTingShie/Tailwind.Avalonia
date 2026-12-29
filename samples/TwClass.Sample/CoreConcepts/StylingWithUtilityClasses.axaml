@@ -89,7 +89,7 @@
 
         <docs:DocsSection
             Heading="Managing style conflicts"
-            Summary="When two classes set the same property, the last one wins.">
+            Summary="When two classes set the same property, the one that is later in the style sheet of Tailwind wins. The order in which you write them does not count, so this is red in either order. Use only one of the two.">
             <docs:DocsExample>
                 <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="size-20 rounded-lg bg-red-500 bg-green-600" />
             </docs:DocsExample>

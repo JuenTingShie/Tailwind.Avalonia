@@ -8,7 +8,7 @@
         Section="Filters"
         Title="filter: drop-shadow()"
         Intro="Utilities for a soft shadow that follows the shape of an element. They map to Avalonia&#x27;s DropShadowEffect on Visual.Effect."
-        Supported="The shadow follows the drawn shape, not the rectangle of the element.&#10;A color needs a size class next to it. Several shadows in brackets are combined into one.&#10;An element has one effect, so the last of blur-*, drop-shadow-* and text-shadow-* wins.">
+        Supported="The shadow follows the drawn shape, not the rectangle of the element.&#10;A color needs a size class next to it. Several shadows in brackets are combined into one.&#10;An element has one effect: text-shadow-* wins over drop-shadow-*, and that over blur-*.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="drop-shadow-xs" AxamlStyle="DropShadowEffect, as soft as drop-shadow(0 1px 1px)" />
             <docs:UtilityReferenceRow ClassName="drop-shadow-sm" AxamlStyle="drop-shadow(0 1px 2px)" />
