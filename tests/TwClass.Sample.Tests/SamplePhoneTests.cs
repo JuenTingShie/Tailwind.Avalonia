@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using TwClass.Sample.Docs;
@@ -24,6 +23,8 @@ public class SamplePhoneTests
     /// </summary>
     private const double PhoneScaling = 3;
 
+    private static readonly SharedShellWindow Shell = new(PhoneWidth, PhoneHeight, PhoneScaling);
+
     /// <summary>
     /// How far something may stick out, to absorb rounding to device pixels.
     /// </summary>
@@ -42,35 +43,22 @@ public class SamplePhoneTests
 
         SampleHeadless.Run(() =>
         {
-            var shell = new SampleShell();
-            var window = new Window { Width = PhoneWidth, Height = PhoneHeight, Content = shell };
-            window.Show();
+            var view = Shell.Navigate(section, page);
+            Dispatcher.UIThread.RunJobs();
+            Shell.UpdateLayout();
+            var number = 0;
 
-            try
+            foreach (var example in view.GetVisualDescendants().OfType<DocsExample>())
             {
-                window.SetRenderScaling(PhoneScaling);
-                var view = shell.Navigate(section, page);
-                window.UpdateLayout();
-                Dispatcher.UIThread.RunJobs();
-                window.UpdateLayout();
-                var number = 0;
+                number++;
 
-                foreach (var example in view.GetVisualDescendants().OfType<DocsExample>())
+                if (example.Content is null)
                 {
-                    number++;
-
-                    if (example.Content is null)
-                    {
-                        continue;
-                    }
-
-                    var stage = example.GetVisualDescendants().OfType<ScrollViewer>().First();
-                    problems.AddRange(FindProblems(stage, page).Distinct().Take(5).Select(problem => $"#{number}: {problem}"));
+                    continue;
                 }
-            }
-            finally
-            {
-                window.Close();
+
+                var stage = example.GetVisualDescendants().OfType<ScrollViewer>().First();
+                problems.AddRange(FindProblems(stage, page).Distinct().Take(5).Select(problem => $"#{number}: {problem}"));
             }
         });
 

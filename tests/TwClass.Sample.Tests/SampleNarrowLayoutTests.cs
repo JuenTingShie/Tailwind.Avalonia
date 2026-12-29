@@ -14,6 +14,8 @@ public class SampleNarrowLayoutTests
 {
     private const double PhoneWidth = 420;
 
+    private static readonly SharedShellWindow Shell = new(PhoneWidth, 900);
+
     [Fact]
     public void Narrow_Window_Uses_The_Compact_Layout()
     {
@@ -33,13 +35,7 @@ public class SampleNarrowLayoutTests
 
         SampleHeadless.Run(() =>
         {
-            var shell = new SampleShell();
-            var window = new Window { Width = PhoneWidth, Height = 900, Content = shell };
-            window.Show();
-            window.UpdateLayout();
-
-            var view = shell.Navigate(section, page);
-            window.UpdateLayout();
+            var view = Shell.Navigate(section, page);
             Assert.Contains(SampleLayout.CompactDocsClass, view.Classes);
 
             var docsPage = view.GetVisualDescendants().OfType<DocsPage>().First();
