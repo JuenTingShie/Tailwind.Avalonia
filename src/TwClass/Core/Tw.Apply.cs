@@ -127,6 +127,7 @@ public partial class Tw
         private bool _isWatchingBounds;
         private PerspectiveWatcher? _perspectiveWatcher;
         private Dictionary<string, RelativeSize> _relativeSizes = [];
+        private SizeLoopBreaker? _sizeLoops;
         private bool _isWatchingLayout;
         private bool _dependsOnScaling;
         private IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> _sources =
@@ -249,7 +250,10 @@ public partial class Tw
 
             foreach (var (propertyName, size) in _relativeSizes)
             {
-                if (!MeasureRelativeSize(element, propertyName, size.Length).Equals(size.Pixels))
+                var pixels = LimitRelativeSize(propertyName, MeasureRelativeSize(element, propertyName, size.Length));
+
+                if (!pixels.Equals(size.Pixels) &&
+                    (size.Length.Basis != RelativeTo.Parent || (_sizeLoops ??= new()).CanChange(propertyName, size.Pixels, pixels)))
                 {
                     isChanged = true;
 
@@ -273,6 +277,12 @@ public partial class Tw
                 UpdateInstantly([.. instantProperties]);
             }
         }
+
+        /// <summary>
+        /// The size to use for a property that is a part of the parent, which can be kept back to end a loop.
+        /// </summary>
+        public double LimitRelativeSize(string propertyName, double measured) =>
+            _sizeLoops?.Limit(propertyName, measured) ?? measured;
 
         private bool HasTransitionFor(string propertyName) =>
             FindKeywordProperty(element.GetType(), propertyName) is { } property &&
@@ -500,6 +510,12 @@ public partial class Tw
             }
         }
 
+        private static (double, double, double, double, double, double, Thickness) SizeLimitsOf(AvaloniaObject element) =>
+            element is Layoutable layoutable
+                ? (layoutable.Width, layoutable.Height, layoutable.MinWidth, layoutable.MinHeight, layoutable.MaxWidth,
+                    layoutable.MaxHeight, layoutable.Margin)
+                : default;
+
         private (Sides Inside, Sides Outside) CurrentSides() => element is Visual visual
             ? (SidesOf(visual, isOutside: false), SidesOf(visual, isOutside: true))
             : default;
@@ -512,6 +528,7 @@ public partial class Tw
             if (log)
             {
                 _values.Reset();
+                _sizeLoops?.Clear();
                 var written = ParseClassList(GetClass(element), element as StyledElement);
                 _tokens = SortIntoLayers(
                     [.. _classesFromOthers.Values.SelectMany(static tokens => tokens), .. written.Where(static token => !token.Layer.IsForOthers)]);
@@ -547,6 +564,8 @@ public partial class Tw
 
             ReleaseScrollOverrides(element);
             var alignSelf = _values.ValueOf(FlexAlignSelf);
+            var flexPanel = (element as Visual)?.GetVisualParent() as FlexPanel;
+            var limits = flexPanel is null ? default : SizeLimitsOf(element);
             var placementClasses = PlacementClasses;
 
             // Both before the values, some of which they depend on: the padding changes the mask, and the font the place of
@@ -555,10 +574,12 @@ public partial class Tw
             WatchSources(resolved.Sources);
             Write(resolved.Values, reassert);
 
-            // Avalonia only arranges the panel again, which adds the free space to auto margins a second time.
-            if (!Equals(alignSelf, _values.ValueOf(FlexAlignSelf)))
+            // For another alignment Avalonia only arranges the panel again, which adds the free space to auto margins a second
+            // time. After another size it measures the element with the length that it had in the panel, so the panel does
+            // not hear about it when the element has become larger than that.
+            if (flexPanel is not null && (!Equals(alignSelf, _values.ValueOf(FlexAlignSelf)) || !limits.Equals(SizeLimitsOf(element))))
             {
-                ((element as Visual)?.GetVisualParent() as FlexPanel)?.InvalidateMeasure();
+                flexPanel.InvalidateMeasure();
             }
 
             ApplyScrollOverrides(element);

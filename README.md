@@ -221,6 +221,7 @@ Avalonia draws an element with `FlowDirection="RightToLeft"` mirrored. The class
 Both follow the layout: they are looked up again after every change of the window, the parent or the element.
 
 - A fraction is part of the space that the parent offers the element, without padding and border. In a `Grid` that is the cell, in a `DockPanel` what earlier children left over. A parent that is only as large as its content, such as one with `HorizontalAlignment="Left"`, counts with the space it could take up.
+- In a `FlexPanel` it is part of the panel, along the direction of the panel before items grow or shrink. An item with such a size keeps it, as one with `w-80` does: it does not grow, and in a row that is too long it does not shrink as in CSS. A percentage inside an item that has no size of its own and shrinks can come out smaller than in CSS.
 - When that space is unlimited, such as the height inside a vertical `StackPanel` in a `ScrollViewer`, or an `Auto` track of a `Grid`, the class has no effect until there is a limit, like a percentage of an automatic height in CSS.
 - A percentage of a padding or margin is part of the same space. Without a limit it is 0.
 - For `left-1/2` and the other offsets it is the size of the `Canvas`, of the `Panel` or `Grid` around an `absolute` element, or of the visible area of the `ScrollViewer` around a `sticky` one, for `translate-x-1/2` the size of the element. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.

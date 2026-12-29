@@ -123,4 +123,21 @@ public class TwFlexPanelLayoutTests
         Assert.Equal((150, 150), (first.Bounds.Width, second.Bounds.X));
         window.Close();
     });
+
+    // Avalonia measures the item with the length it had in the panel, so the panel does not hear that it wants more.
+    [Fact]
+    public void Item_That_Grows_Follows_The_Size_Of_Its_Neighbor() => HeadlessPlatformFixture.Run(() =>
+    {
+        var panel = new FlexPanel();
+        Tw.SetClass(panel, "w-[400px] h-[100px]");
+        var (first, second) = (Item("w-10 disabled:w-50"), Item("flex-1"));
+        var window = Show(panel, first, second);
+        Assert.Equal((40, 360), (first.Bounds.Width, second.Bounds.Width));
+
+        first.IsEnabled = false;
+        window.UpdateLayout();
+
+        Assert.Equal((200, 200), (first.Bounds.Width, second.Bounds.Width));
+        window.Close();
+    });
 }

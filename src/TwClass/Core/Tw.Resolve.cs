@@ -172,7 +172,8 @@ public partial class Tw
 
         double Measure(string propertyName, RelativeLength length)
         {
-            var pixels = MeasureRelativeSize(element, propertyName, length);
+            var measured = MeasureRelativeSize(element, propertyName, length);
+            var pixels = element.GetValue(ElementStateProperty)?.LimitRelativeSize(propertyName, measured) ?? measured;
             relativeSizes[propertyName] = new RelativeSize(length, pixels);
             return pixels;
         }
