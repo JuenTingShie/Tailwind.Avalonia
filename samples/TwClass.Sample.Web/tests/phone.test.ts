@@ -110,3 +110,28 @@ test('a tap in the playground moves the caret, and a swipe scrolls its code side
     await expect.poll(() => page.locator('.editor').evaluate(editor => editor.parentElement!.scrollLeft)).toBeGreaterThan(100)
     expect(await page.evaluate(() => scrollX)).toBe(0)
 })
+
+test('the converter fits the screen, and a finger moves the line between its parts', async ({ page, context }) => {
+    await page.goto('/html-to-axaml/')
+    const divider = page.getByRole('separator')
+    const top = async () => Math.round((await divider.boundingBox())!.y)
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)
+    await page.getByRole('textbox', { name: 'HTML' }).fill(`<p class="p-4">${'long '.repeat(80)}</p>`)
+    await expect(page.locator('#copy')).toBeVisible()
+    expect(await fits()).toBe(true)
+
+    const before = await top()
+    const x = 195
+    const session = await context.newCDPSession(page)
+    // Beside the line itself, which is thinner than a finger.
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: before + 8 }] })
+    for (let step = 1; step <= 10; step++) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: before - step * 10 }] })
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    expect(Math.abs((await top()) - (before - 100))).toBeLessThan(3)
+
+    await page.locator('#css-box summary').tap()
+    await expect(page.getByRole('textbox', { name: 'CSS', exact: true })).toBeVisible()
+    expect(await fits()).toBe(true)
+})

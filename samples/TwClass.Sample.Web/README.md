@@ -62,6 +62,19 @@ A popup, such as the context menu of a `TextBox`, cannot leave its example box.
 - Code without `xmlns` on its first element goes into a `StackPanel` with the usual namespaces. A whole file works too.
 - An error that stops the preview is shown like a mistake in the code, and the next change starts the preview again.
 
+## How HTML to AXAML works
+
+`/html-to-axaml/` turns HTML that the reader pastes into AXAML with classes of TwClass. The code is in `src/scripts/converter`:
+`elements.ts` picks the controls, `classes.ts` and `styles.ts` find out how an element looks, and `write.ts` writes the text.
+
+- Without CSS the page has to be made with Tailwind CSS. Its classes stay, and go to the control that can use them. Names that
+  Tailwind CSS v4.3 has replaced get their new name.
+- With CSS the classes of the page do not count. The browser lays out the page in the frame of the Original view, 1280 px wide,
+  and the converter reads the styles from there. Rules for `:hover` and for other widths are lost.
+- The frame allows no scripts and loads nothing. What the reader pastes is not stored and does not leave the browser.
+- What cannot be converted is in the list below the result, together with the classes without effect from the preview, which is
+  the one of the playground.
+
 ## GitHub Pages
 
 `.github/workflows/sample-browser-pages.yml` builds and publishes the site on every push to `main` that changes it. Links to

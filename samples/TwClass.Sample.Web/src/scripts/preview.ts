@@ -1,6 +1,6 @@
 import { startDotnet } from './dotnet'
 
-// Runs in the frame of the playground: gets the code from playground.ts and answers with what is wrong in it.
+// Runs in the frame of the playground or the converter: gets the code from their page and answers with what is wrong in it.
 
 /** The methods of Program.cs in samples/TwClass.Sample.Playground. */
 interface Preview {
@@ -12,9 +12,13 @@ const status = document.getElementById('status')!
 const site = parent.document.documentElement
 let preview: Preview | undefined
 
+/** The pages that the converter gets are made for a light background. */
+const isLight = new URLSearchParams(location.search).has('light')
+
 function followTheme() {
-    document.documentElement.dataset['theme'] = site.dataset['theme']!
-    preview?.SetTheme(site.dataset['theme'] === 'dark')
+    const theme = isLight ? 'light' : site.dataset['theme']!
+    document.documentElement.dataset['theme'] = theme
+    preview?.SetTheme(theme === 'dark')
 }
 
 followTheme()

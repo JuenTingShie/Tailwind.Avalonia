@@ -48,4 +48,6 @@ export const homeUrl = `${base}/`
 
 export const playgroundUrl = `${base}/playground/`
 
+export const converterUrl = `${base}/html-to-axaml/`
+
 export const urlOf = (page: Page) => `${base}/${page.address}/`
