@@ -50,6 +50,7 @@ test('the first page has the steps of the README and a live example', async ({ p
     await page.goto('/')
     await expect(page.locator('#sidebar [aria-current]')).toHaveText('Getting started')
     await expect(page.locator('.readme').first()).toContainText('dotnet add package TwClass')
+    await expect(page.locator('header').getByRole('link', { name: 'NuGet', exact: true })).toHaveAttribute('href', 'https://www.nuget.org/packages/TwClass')
     await expect(page.locator('header').getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//)
     await showExample(page)
 
