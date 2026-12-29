@@ -7,7 +7,8 @@
     <UseWPF>true</UseWPF>
     <!-- Not automatic, so the packed .vsix is the only output that matters: build it with MSBuild, then install it. -->
     <DeployExtension>false</DeployExtension>
-    <GeneratePkgDefFile>false</GeneratePkgDefFile>
+    <GeneratePkgDefFile>true</GeneratePkgDefFile>
+    <UseCodebase>true</UseCodebase>
   </PropertyGroup>
   <ItemGroup>
     <!-- 17.14 is the last version before 18.11, and an extension built against 18.11 would not load in 18.0 to 18.10. -->
@@ -19,6 +20,13 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\class-list\classes.json" LogicalName="classes.json" />
+    <EmbeddedResource Include="..\class-list\variant-order.json" LogicalName="variant-order.json" />
+    <EmbeddedResource Include="..\..\src\TwClass\Core\class-order.txt" LogicalName="class-order.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <VSCTCompile Include="SortPackage.vsct">
+      <ResourceName>Menus.ctmenu</ResourceName>
+    </VSCTCompile>
   </ItemGroup>
   <!-- The library reads a theme with the same code. Color.cs stands in for Avalonia. -->
   <ItemGroup>

@@ -23,14 +23,22 @@
     <Compile Include="..\..\editors\visual-studio\ClassContext.cs" Link="Extension\ClassContext.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassList.cs" Link="Extension\ClassList.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassList.Theme.cs" Link="Extension\ClassList.Theme.cs" />
+    <Compile Include="..\..\editors\visual-studio\ClassOrder.cs" Link="Extension\ClassOrder.cs" />
+    <Compile Include="..\..\editors\visual-studio\ClassSorter.cs" Link="Extension\ClassSorter.cs" />
     <Compile Include="..\..\editors\visual-studio\Suggestion.cs" Link="Extension\Suggestion.cs" />
     <Compile Include="..\..\editors\visual-studio\ThemeContext.cs" Link="Extension\ThemeContext.cs" />
     <Compile Include="..\..\editors\visual-studio\ThemeFiles.cs" Link="Extension\ThemeFiles.cs" />
     <Compile Include="..\..\editors\visual-studio\ThemeText.cs" Link="Extension\ThemeText.cs" />
+    <Compile Include="..\..\editors\visual-studio\Variant.cs" Link="Extension\Variant.cs" />
     <EmbeddedResource Include="..\..\editors\class-list\classes.json" LogicalName="classes.json" />
     <EmbeddedResource Include="..\..\editors\class-list\context-cases.json" LogicalName="context-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-context-cases.json" LogicalName="theme-context-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-results.json" LogicalName="theme-results.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\order-cases.json" LogicalName="order-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\sort-cases.json" LogicalName="sort-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\sort-layout-cases.json" LogicalName="sort-layout-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\variant-order.json" LogicalName="variant-order.json" />
+    <EmbeddedResource Include="..\..\src\TwClass\Core\class-order.txt" LogicalName="class-order.txt" />
   </ItemGroup>
   <!-- The library reads a theme with the same code. Color.cs stands in for Avalonia. -->
   <ItemGroup>
