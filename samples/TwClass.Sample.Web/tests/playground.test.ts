@@ -164,6 +164,8 @@ test('its download is only for the playground, and the other pages work after it
     expect([...apps]).toEqual(['_framework/dotnet.js'])
 
     await page.locator('header').getByRole('link', { name: 'Playground' }).click()
+    // The sample is there as soon as the page listens.
+    await expect(code(page)).not.toHaveValue('')
     await code(page).fill('<Border tw:Tw.Class="nonsense" />')
     await expect(findings(page)).toHaveCount(1, { timeout: 60_000 })
     expect(apps.size).toBe(2)
