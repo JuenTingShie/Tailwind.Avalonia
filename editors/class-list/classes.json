@@ -10472,7 +10472,7 @@
 ["line-clamp-4", "TextBlock: MaxLines=4; TextTrimming=CharacterEllipsis; TextWrapping=Wrap"],
 ["line-clamp-5", "TextBlock: MaxLines=5; TextTrimming=CharacterEllipsis; TextWrapping=Wrap"],
 ["line-clamp-6", "TextBlock: MaxLines=6; TextTrimming=CharacterEllipsis; TextWrapping=Wrap"],
-["line-clamp-none", "TextBlock: MaxLines=0; TextTrimming=None"],
+["line-clamp-none", "TextBlock: MaxLines=0; TextTrimming=None; TextWrapping=Wrap"],
 ["line-through", "ClipToBounds=False; TextDecorations=Strikethrough"],
 ["lining-nums", "FontFeatures=lnum"],
 ["lowercase", "all letters shown in lower case"],

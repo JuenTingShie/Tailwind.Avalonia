@@ -25,10 +25,17 @@ public class TwLineClampTests
     {
         var textBlock = new TextBlock();
 
+        Tw.SetClass(textBlock, "line-clamp-none");
+
+        Assert.Equal(0, textBlock.MaxLines);
+        Assert.Equal(TextTrimming.None, textBlock.TextTrimming);
+        Assert.Equal(TextWrapping.Wrap, textBlock.TextWrapping);
+
         Tw.SetClass(textBlock, "line-clamp-2 line-clamp-none");
 
         Assert.Equal(0, textBlock.MaxLines);
         Assert.Equal(TextTrimming.None, textBlock.TextTrimming);
+        Assert.Equal(TextWrapping.Wrap, textBlock.TextWrapping);
     }
 
     [Theory]
