@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* The parts of Panes.astro are next to each other, not below each other. */
+@custom-variant beside (.panes:has(#side :is([value="left"], [value="right"]):checked) &);
 
 @theme {
     --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;

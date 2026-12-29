@@ -1,7 +1,7 @@
 import { locate, type Finding } from '../axaml'
 import { color } from '../codeView'
 import { copyText } from '../copy'
-import { startDivider } from '../divider'
+import { startPanes } from '../panes'
 import { join, readDropped, readFiles, type Files } from './files'
 import { MOST_ELEMENTS, parse, start, toAxaml, type Note, type Result } from './index'
 import { Original } from './original'
@@ -38,7 +38,7 @@ function open() {
     let shown: string | undefined
     let timer: ReturnType<typeof setTimeout> | undefined
 
-    startDivider(byId('converter-split'), matchMedia('(width >= 60rem)'), signal)
+    startPanes(main, signal)
 
     for (const box of [html, css]) {
         box.addEventListener('input', () => {

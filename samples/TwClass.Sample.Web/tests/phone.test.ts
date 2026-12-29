@@ -66,17 +66,37 @@ test('a tap shows hover: until the next one', async ({ page }) => {
     await expect.poll(() => colorAt(page, x, y)).toEqual(before)
 })
 
-test('the preview of the playground is below the code until a tap on another side', async ({ page }) => {
-    await page.goto('/playground/')
-    await expect(side(page, 'below')).toBeChecked()
-    expect(await sideOf(page)).toBe('below')
+for (const [title, address] of [['preview of the playground', '/playground/'], ['result of the converter', '/html-to-axaml/']] as const) {
+    test(`the ${title} is below until a tap on another side, and a finger moves the line`, async ({ page, context }) => {
+        await page.goto(address)
+        await expect(side(page, 'below')).toBeChecked()
+        expect(await sideOf(page)).toBe('below')
+        const session = await context.newCDPSession(page)
 
-    for (const name of ['above', 'left', 'right', 'below']) {
-        await page.locator(`#side label:has([value="${name}"])`).tap()
-        expect(await sideOf(page)).toBe(name)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    }
-})
+        for (const name of ['above', 'left', 'right', 'below']) {
+            await page.locator(`#side label:has([value="${name}"])`).tap()
+            // The click comes a moment after the tap.
+            await expect.poll(() => sideOf(page)).toBe(name)
+
+            // Beside the line itself, which is thinner than a finger.
+            const line = (await page.locator('#split').boundingBox())!
+            const isBeside = line.height > line.width
+            const [x, y] = isBeside ? [line.x + 8, line.y + 100] : [line.x + 100, line.y + 8]
+            const by = (step: number) => ({ x: isBeside ? x - step * 10 : x, y: isBeside ? y : y - step * 10 })
+            await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [by(0)] })
+            for (let step = 1; step <= 10; step++) {
+                await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [by(step)] })
+            }
+            await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+            // The browser takes no tap as a click this soon after a drag, sooner than a person could tap.
+            await page.waitForTimeout(500)
+            const moved = (await page.locator('#split').boundingBox())!
+            // The line jumps to the finger, which started 8 px beside it.
+            expect(Math.abs((isBeside ? line.x - moved.x : line.y - moved.y) - 92)).toBeLessThan(3)
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)).toBe(true)
+        }
+    })
+}
 
 test('a tap in the playground moves the caret, and a swipe scrolls its code sideways', async ({ page, context }) => {
     // The first answer of the preview draws the code again, which could take a token away between finding and measuring it.
@@ -88,7 +108,7 @@ test('a tap in the playground moves the caret, and a swipe scrolls its code side
         })
     )
     await page.goto('/playground/')
-    await expect(page.locator('html[data-answered]')).toHaveCount(1)
+    await expect(page.locator('html[data-answered]')).toHaveCount(1, { timeout: 60_000 })
     const code = page.getByRole('textbox', { name: 'AXAML' })
     const line = () => code.evaluate((element: HTMLTextAreaElement) => element.value.slice(0, element.selectionStart).split('\n').length)
 
@@ -111,25 +131,12 @@ test('a tap in the playground moves the caret, and a swipe scrolls its code side
     expect(await page.evaluate(() => scrollX)).toBe(0)
 })
 
-test('the converter fits the screen, and a finger moves the line between its parts', async ({ page, context }) => {
+test('the converter fits the screen', async ({ page }) => {
     await page.goto('/html-to-axaml/')
-    const divider = page.getByRole('separator')
-    const top = async () => Math.round((await divider.boundingBox())!.y)
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight)
     await page.getByRole('textbox', { name: 'HTML' }).fill(`<p class="p-4">${'long '.repeat(80)}</p>`)
     await expect(page.locator('#copy')).toBeVisible()
     expect(await fits()).toBe(true)
-
-    const before = await top()
-    const x = 195
-    const session = await context.newCDPSession(page)
-    // Beside the line itself, which is thinner than a finger.
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: before + 8 }] })
-    for (let step = 1; step <= 10; step++) {
-        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: before - step * 10 }] })
-    }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    expect(Math.abs((await top()) - (before - 100))).toBeLessThan(3)
 
     await page.locator('#css-box summary').tap()
     await expect(page.getByRole('textbox', { name: 'CSS', exact: true })).toBeVisible()

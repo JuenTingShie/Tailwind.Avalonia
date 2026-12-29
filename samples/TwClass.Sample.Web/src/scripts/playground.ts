@@ -1,14 +1,9 @@
 import { locate, move, type Finding } from './axaml'
 import { color } from './codeView'
+import { startPanes } from './panes'
 
 // The code is only kept in this browser. Without a change of the reader the page shows its sample.
 const STORED = 'playground'
-
-/** The side of the code that the reader chose for the preview. The page itself reads it too, before the first paint. */
-const SIDE = 'playground-side'
-
-/** Where the preview is on the right without a choice, and not below. Same limit as --breakpoint-wide. */
-const wide = matchMedia('(width >= 60rem)')
 
 /** How long to wait for the next key before the preview follows. */
 const PAUSE = 300
@@ -33,6 +28,7 @@ function open() {
     let timer: ReturnType<typeof setTimeout> | undefined
 
     color(colored, code, findings)
+    startPanes(document.getElementById('playground')!, closed.signal)
 
     editor.addEventListener('input', () => {
         findings = move(findings, code, editor.value)
@@ -61,16 +57,6 @@ function open() {
         editor.select()
         insert(sample)
     })
-
-    const sides = document.getElementById('side')!
-    sides.addEventListener('change', event => {
-        localStorage.setItem(SIDE, (event.target as HTMLInputElement).value)
-    })
-    wide.addEventListener('change', () => {
-        if (!localStorage.getItem(SIDE)) {
-            sides.querySelector<HTMLInputElement>(`[value="${wide.matches ? 'right' : 'below'}"]`)!.checked = true
-        }
-    }, { signal: closed.signal })
 
     addEventListener('message', ({ data, source }) => {
         if (source !== frame.contentWindow) {

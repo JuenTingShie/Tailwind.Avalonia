@@ -50,11 +50,19 @@ desktop window and as a phone that is 390 px wide with 3 pixels per point. It sh
 
 A popup, such as the context menu of a `TextBox`, cannot leave its example box.
 
+## How the two parts of a page work
+
+The playground and HTML to AXAML have two parts, made with `Panes.astro` and `panes.ts`.
+
+- The reader can put the second part above, below, left or right of the first one. Without a choice it is on the right in a wide
+  window and below in a narrow one.
+- The line between the parts moves with the mouse, a finger or the arrow keys, and a double click brings back equal halves.
+  Parts next to each other and parts below each other have a size of their own.
+- `localStorage` keeps the side and the sizes, for each of the two pages.
+
 ## How the playground works
 
 - `/playground/` shows AXAML that the reader can change. The code is only kept in the `localStorage` of the browser.
-- The reader can put the preview above, below, left or right of the code. `localStorage` keeps the choice too. Without one the
-  preview is on the right in a wide window and below in a narrow one.
 - The preview is a page of its own in a frame, so that classes such as `md:` follow its width. It has its own .NET app, because
   loading AXAML needs all of Avalonia without trimming. Only this page downloads it.
 - `Show` in `Program.cs` of [`TwClass.Sample.Playground`](../TwClass.Sample.Playground) returns the mistakes in

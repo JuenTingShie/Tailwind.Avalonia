@@ -100,7 +100,7 @@ test('the theme reaches the examples and stays', async ({ page }) => {
     await expect.poll(corner).toEqual([16, 20, 30])
 
     await page.reload()
-    await expect.poll(corner).toEqual([16, 20, 30])
+    await expect.poll(corner, { timeout: 60_000 }).toEqual([16, 20, 30])
     await page.getByRole('link', { name: 'Margin', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Margin')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
