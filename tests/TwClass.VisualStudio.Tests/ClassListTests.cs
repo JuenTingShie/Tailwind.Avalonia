@@ -1,6 +1,3 @@
-using System;
-using System.Linq;
-
 namespace TwClass.VisualStudio.Tests;
 
 public class ClassListTests

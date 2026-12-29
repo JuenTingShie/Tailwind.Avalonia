@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.Language.Intellisense.AsyncCompletion;
@@ -10,7 +9,7 @@ using Microsoft.VisualStudio.Text.Editor;
 namespace TwClass.VisualStudio;
 
 /// <summary>
-/// Opens the list of classes after a variant is chosen. <see cref="TwKeyFilter"/> decides which keys choose an item.
+/// Opens the next list after a variant or the name of a theme variable is chosen. <see cref="TwKeyFilter"/> decides which keys choose an item.
 /// </summary>
 internal sealed class TwCommitManager : IAsyncCompletionCommitManager
 {
@@ -26,12 +25,12 @@ internal sealed class TwCommitManager : IAsyncCompletionCommitManager
     public CommitResult TryCommit(
         IAsyncCompletionSession session, ITextBuffer buffer, CompletionItem item, char typedChar, CancellationToken token)
     {
-        if (item.Source is not TwCompletionSource || !TwCompletionSource.IsVariant(item))
+        if (item.Source is not TwCompletionSource || !TwCompletionSource.IsOpen(item))
         {
             return CommitResult.Unhandled;
         }
 
-        // A variant needs a class after it, so its list opens right away.
+        // A variant needs a class after it, and a name needs a value, so the list of those opens right away.
         buffer.Replace(session.ApplicableToSpan.GetSpan(buffer.CurrentSnapshot), item.InsertText);
 #pragma warning disable VSSDK007 // Nothing has to wait for the next list, and FileAndForget reports a failure.
         ThreadHelper.JoinableTaskFactory.RunAsync(() => OpenNextListAsync(session.TextView)).FileAndForget("tw-class/open-list");

@@ -1,0 +1,101 @@
+import * as vscode from 'vscode';
+import { applyTheme, type ClassList } from './classList.ts';
+import { findClosest, findThemes } from './themeText.ts';
+import { parseTheme, type ThemeVariables } from './themeVariables.ts';
+
+/** A theme, and the class list for it. */
+export interface Theme {
+  variables: ThemeVariables;
+  list: ClassList;
+}
+
+/** Folders with copies of files. */
+const ignored = '**/{bin,obj,node_modules}/**';
+
+/** Knows the text of tw:Tw.Theme in every AXAML file of the workspace. */
+export class ThemeFiles implements vscode.Disposable {
+  /** The text of the theme by the path of its file. */
+  private readonly texts = new Map<string, string>();
+
+  /** The themes by their text. Making a class list takes some milliseconds, which is too long for each key. */
+  private readonly themes = new Map<string, Theme>();
+
+  private readonly subscriptions: vscode.Disposable[] = [];
+  private readonly list: ClassList;
+
+  constructor(list: ClassList) {
+    this.list = list;
+    const watcher = vscode.workspace.createFileSystemWatcher('**/*.axaml');
+    this.subscriptions.push(
+      watcher,
+      watcher.onDidCreate((file) => this.readFile(file)),
+      watcher.onDidChange((file) => this.readFile(file)),
+      watcher.onDidDelete((file) => this.texts.delete(file.path)),
+      vscode.workspace.onDidChangeTextDocument(({ document }) => this.readDocument(document)),
+      // What was not saved is gone.
+      vscode.workspace.onDidCloseTextDocument((document) => this.readFile(document.uri)),
+    );
+  }
+
+  async load(): Promise<void> {
+    const files = await vscode.workspace.findFiles('**/*.axaml', ignored);
+    await Promise.all(files.map((file) => this.readFile(file)));
+  }
+
+  /** The theme of the app that a file belongs to, or Tailwind's default theme. */
+  find(file: vscode.Uri): Theme {
+    const closest = findClosest(file.path, [...this.texts.keys()]);
+    const text = closest === undefined ? '' : this.texts.get(closest)!;
+    let theme = this.themes.get(text);
+
+    if (theme === undefined) {
+      const { variables } = parseTheme(this.list, text);
+      theme = { variables, list: applyTheme(this.list, variables) };
+
+      // Every key in the text of a theme makes another one.
+      if (this.themes.size >= 8) {
+        this.themes.clear();
+      }
+
+      this.themes.set(text, theme);
+    }
+
+    return theme;
+  }
+
+  dispose(): void {
+    this.subscriptions.forEach((subscription) => subscription.dispose());
+  }
+
+  private async readFile(file: vscode.Uri): Promise<void> {
+    if (file.scheme !== 'file' || !file.path.endsWith('.axaml') || /\/(?:bin|obj|node_modules)\//.test(file.path)) {
+      return;
+    }
+
+    // The editor can have a newer text than the disk.
+    const open = vscode.workspace.textDocuments.find((document) => !document.isClosed && document.uri.toString() === file.toString());
+
+    try {
+      this.update(file, open?.getText() ?? new TextDecoder().decode(await vscode.workspace.fs.readFile(file)));
+    } catch {
+      // It was deleted in the meantime.
+      this.texts.delete(file.path);
+    }
+  }
+
+  private readDocument(document: vscode.TextDocument): void {
+    if (document.uri.scheme === 'file' && document.uri.path.endsWith('.axaml')) {
+      this.update(document.uri, document.getText());
+    }
+  }
+
+  private update(file: vscode.Uri, axaml: string): void {
+    const themes = findThemes(axaml);
+
+    if (themes.length === 0) {
+      this.texts.delete(file.path);
+    } else {
+      this.texts.set(file.path, themes.at(-1)!.text);
+    }
+  }
+}

@@ -3,40 +3,53 @@ using Avalonia;
 using Avalonia.Headless;
 using TwClass.ClassList;
 
-// Writes the class list the editor extensions use: every Tailwind class that TwClass supports.
+// Writes the class list the editor extensions use: every Tailwind class that TwClass supports. Also writes what the themes
+// in theme-cases.json do, which the tests of the extensions compare with.
 // Usage: dotnet run --project tools/TwClass.ClassList [-- --check]
-// --check changes nothing and fails when the committed list is out of date.
+// --check changes nothing and fails when a committed file is out of date.
 
 var folder = FindClassListFolder();
-var outputPath = Path.Combine(folder, "classes.json");
-var candidates = JsonSerializer.Deserialize<Candidates>(
-    File.ReadAllText(Path.Combine(folder, "candidates.json")), JsonSerializerOptions.Web)!;
+var candidates = Read<Candidates>("candidates.json");
+var cases = Read<ThemeCase[]>("theme-cases.json");
 
 using var session = HeadlessUnitTestSession.StartNew(typeof(HeadlessEntry));
-var result = session.Dispatch(() => new ClassListBuilder(candidates).Build(), CancellationToken.None).GetAwaiter().GetResult();
+var (list, themes, warnings) = session.Dispatch(
+    () =>
+    {
+        var builder = new ClassListBuilder(candidates);
+        var result = builder.Build();
+        return (result, new ThemeCases(builder, result).Build(cases), builder.Warnings);
+    },
+    CancellationToken.None).GetAwaiter().GetResult();
 
-foreach (var warning in result.Warnings)
+foreach (var warning in warnings)
 {
     Console.Error.WriteLine($"warning: {warning}");
 }
 
-if (!args.Contains("--check"))
+Console.WriteLine($"{list.Classes.Count} classes, {list.Variants.Count} variants, {cases.Length} themes");
+var isUpToDate = true;
+
+foreach (var (name, content) in new[] { ("classes.json", list.Json), ("theme-results.json", themes) })
 {
-    File.WriteAllText(outputPath, result.Json);
-    Console.WriteLine($"Wrote {result.ClassCount} classes and {result.VariantCount} variants to {outputPath}");
-    return 0;
+    var path = Path.Combine(folder, name);
+
+    if (!args.Contains("--check"))
+    {
+        File.WriteAllText(path, content);
+        Console.WriteLine($"Wrote {path}");
+    }
+    // Git may check the file out with other line endings.
+    else if (!File.Exists(path) || File.ReadAllText(path).ReplaceLineEndings("\n") != content)
+    {
+        Console.Error.WriteLine($"editors/class-list/{name} is out of date. Run: dotnet run --project tools/TwClass.ClassList");
+        isUpToDate = false;
+    }
 }
 
-// Git may check the file out with other line endings.
-if (File.Exists(outputPath) && File.ReadAllText(outputPath).ReplaceLineEndings("\n") == result.Json)
-{
-    Console.WriteLine($"The class list is up to date: {result.ClassCount} classes, {result.VariantCount} variants.");
-    return 0;
-}
+return isUpToDate ? 0 : 1;
 
-Console.Error.WriteLine(
-    "editors/class-list/classes.json is out of date. Run: dotnet run --project tools/TwClass.ClassList");
-return 1;
+T Read<T>(string name) => JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(folder, name)), JsonSerializerOptions.Web)!;
 
 static string FindClassListFolder()
 {

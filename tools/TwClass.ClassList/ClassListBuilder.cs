@@ -8,6 +8,8 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
+using TwClass.Colors;
+using TwClass.Theme;
 
 namespace TwClass.ClassList;
 
@@ -78,13 +80,72 @@ internal sealed class ClassListBuilder(Candidates candidates)
     private readonly TwWarningSink _warnings = new();
     private readonly List<string> _problems = [];
 
+    /// <summary>
+    /// The prefixes that take a color, such as bg-. Known after the first list.
+    /// </summary>
+    private string[] _colorPrefixes = [];
+
+    /// <summary>
+    /// What went wrong on the way.
+    /// </summary>
+    public IReadOnlyList<string> Warnings => _problems;
+
     public ClassListResult Build()
     {
         Logger.Sink = _warnings;
 
+        var details = DescribeAll(candidates.Classes);
+        _colorPrefixes = details.Keys
+            .Where(static name => name.EndsWith("-" + SampleColor, StringComparison.Ordinal))
+            .Select(static name => name[..^SampleColor.Length])
+            .ToArray();
+
+        var classes = ToLines(details);
+        var variants = DescribeVariants(candidates.Variants);
+
+        // One entry per line, so a change to one class is one changed line.
+        var json = new StringBuilder()
+            .Append("{\n\"tailwind\": ").Append(Quote(candidates.Tailwind))
+            .Append(",\n\"colors\": [\n").AppendJoin(",\n", DescribeColorNames())
+            .Append("\n],\n\"theme\": [\n").AppendJoin(",\n", candidates.Theme.Select(DescribeThemeVariable))
+            .Append("\n],\n\"variants\": [\n").AppendJoin(",\n", variants.Values)
+            .Append("\n],\n\"classes\": [\n").AppendJoin(",\n", classes.Values)
+            .Append("\n]\n}\n")
+            .ToString();
+
+        return new ClassListResult(json, classes, variants);
+    }
+
+    /// <summary>
+    /// The line of each class that works, by name.
+    /// </summary>
+    public Dictionary<string, string> DescribeClasses(IEnumerable<string> names) => ToLines(DescribeAll(names));
+
+    /// <summary>
+    /// The line of each variant that works, by name.
+    /// </summary>
+    public Dictionary<string, string> DescribeVariants(IEnumerable<string> names)
+    {
+        var lines = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var name in names)
+        {
+            if (DescribeVariant(name) is { } line)
+            {
+                lines[name] = line;
+            }
+        }
+
+        return lines;
+    }
+
+    public static string Quote(string text) => JsonSerializer.Serialize(text, JsonOptions);
+
+    private Dictionary<string, string> DescribeAll(IEnumerable<string> names)
+    {
         var details = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        foreach (var name in candidates.Classes)
+        foreach (var name in names)
         {
             if (Describe(name) is { } detail)
             {
@@ -92,28 +153,38 @@ internal sealed class ClassListBuilder(Candidates candidates)
             }
         }
 
-        var colorPrefixes = details.Keys
-            .Where(static name => name.EndsWith("-" + SampleColor, StringComparison.Ordinal))
-            .Select(static name => name[..^SampleColor.Length])
-            .ToArray();
-        var colors = details.Keys
-            .Where(static name => name.StartsWith("bg-", StringComparison.Ordinal) && name is not ("bg-current" or "bg-inherit"))
-            .Select(static name => (Name: name["bg-".Length..], Color: GetBackground(name)))
-            .Where(static entry => entry.Color is not null)
-            .ToDictionary(static entry => entry.Name, static entry => entry.Color!, StringComparer.Ordinal);
+        return details;
+    }
 
-        var variantLines = candidates.Variants.Select(name => DescribeVariant(name, colorPrefixes)).OfType<string>().ToArray();
-        var classLines = details.Select(entry => ToLine(entry.Key, entry.Value, FindColor(entry.Key, colorPrefixes, colors))).ToArray();
+    private Dictionary<string, string> ToLines(Dictionary<string, string> details)
+    {
+        // Every color class of a color shows the same one.
+        var colors = new Dictionary<string, string?>(StringComparer.Ordinal);
+        return details.ToDictionary(
+            static entry => entry.Key, entry => ToLine(entry.Key, entry.Value, FindColor(entry.Key, colors)), StringComparer.Ordinal);
+    }
 
-        // One entry per line, so a change to one class is one changed line.
-        var json = new StringBuilder()
-            .Append("{\n\"tailwind\": ").Append(Quote(candidates.Tailwind))
-            .Append(",\n\"variants\": [\n").AppendJoin(",\n", variantLines)
-            .Append("\n],\n\"classes\": [\n").AppendJoin(",\n", classLines)
-            .Append("\n]\n}\n")
-            .ToString();
+    /// <summary>
+    /// The names that a color of a theme can have, for the swatches.
+    /// </summary>
+    private static IEnumerable<string> DescribeColorNames() =>
+        typeof(Avalonia.Media.Colors).GetProperties()
+            .Select(static color => color.Name.ToLowerInvariant())
+            .Append("rebeccapurple")
+            .Order(StringComparer.Ordinal)
+            .Select(static name => TailwindCssColorParser.TryParse(name, out var color)
+                ? $"[{Quote(name)}, {Quote(ValueText.ToHex(color))}]"
+                : throw new InvalidOperationException($"{name} is not a color."));
 
-        return new ClassListResult(json, classLines.Length, variantLines.Length, _problems);
+    /// <summary>
+    /// A line with the name, the value as Tailwind writes it, and the same in pixels or as #rrggbb.
+    /// </summary>
+    private static string DescribeThemeVariable(string[] variable)
+    {
+        var (name, text) = (variable[0], variable[1]);
+        return ThemeCases.Flatten(ThemeVariables.Current).TryGetValue(name, out var value)
+            ? $"[{Quote(name)}, {Quote(text)}, {Quote(value)}]"
+            : throw new InvalidOperationException($"The library has no {name}.");
     }
 
     /// <summary>
@@ -511,11 +582,19 @@ internal sealed class ClassListBuilder(Candidates candidates)
     /// <summary>
     /// The color a class is about. Font-black is not a color: only a prefix that takes other colors too counts.
     /// </summary>
-    private static string? FindColor(string name, string[] colorPrefixes, Dictionary<string, string> colors)
+    private string? FindColor(string name, Dictionary<string, string?> colors)
     {
-        foreach (var prefix in colorPrefixes)
+        foreach (var prefix in _colorPrefixes.Where(prefix => name.StartsWith(prefix, StringComparison.Ordinal)))
         {
-            if (name.StartsWith(prefix, StringComparison.Ordinal) && colors.TryGetValue(name[prefix.Length..], out var color))
+            var value = name[prefix.Length..];
+
+            if (!colors.TryGetValue(value, out var color))
+            {
+                color = value is "current" or "inherit" ? null : GetBackground("bg-" + value);
+                colors[value] = color;
+            }
+
+            if (color is not null)
             {
                 return color;
             }
@@ -527,14 +606,14 @@ internal sealed class ClassListBuilder(Candidates candidates)
     /// <summary>
     /// A line for a variant that works: with every class, or only with the color classes it lists (placeholder:text-*).
     /// </summary>
-    private string? DescribeVariant(string name, string[] colorPrefixes)
+    private string? DescribeVariant(string name)
     {
         if (IsAcceptedAnywhere($"{name}:{PlainClass}"))
         {
             return $"[{Quote(name)}]";
         }
 
-        var prefixes = colorPrefixes.Where(prefix => IsAcceptedAnywhere($"{name}:{prefix}{SampleColor}")).ToArray();
+        var prefixes = _colorPrefixes.Where(prefix => IsAcceptedAnywhere($"{name}:{prefix}{SampleColor}")).ToArray();
 
         return prefixes.Length == 0 ? null : $"[{Quote(name)}, [{string.Join(", ", prefixes.Select(Quote))}]]";
     }
@@ -543,6 +622,4 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
     private static string ToLine(string name, string detail, string? color) =>
         color is null ? $"[{Quote(name)}, {Quote(detail)}]" : $"[{Quote(name)}, {Quote(detail)}, {Quote(color)}]";
-
-    private static string Quote(string text) => JsonSerializer.Serialize(text, JsonOptions);
 }

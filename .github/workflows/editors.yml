@@ -8,6 +8,10 @@ on:
       - '.github/workflows/editors.yml'
       - 'editors/**'
       - 'global.json'
+      - 'src/TwClass/Colors/**'
+      - 'src/TwClass/Spacing/**'
+      - 'src/TwClass/Theme/**'
+      - 'src/TwClass.Analyzers/**'
       - 'tests/TwClass.VisualStudio.Tests/**'
   workflow_dispatch:
 

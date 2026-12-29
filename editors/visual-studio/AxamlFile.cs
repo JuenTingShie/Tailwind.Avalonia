@@ -1,4 +1,3 @@
-using System;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 
@@ -16,6 +15,14 @@ internal static class AxamlFile
     public const string ContentType = "code";
 
     public static bool IsOpenIn(ITextView view, ITextDocumentFactoryService documents) =>
-        documents.TryGetTextDocument(view.TextDataModel.DocumentBuffer, out var document) &&
-        document.FilePath?.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) == true;
+        GetPath(view.TextDataModel.DocumentBuffer, documents) is not null;
+
+    /// <summary>
+    /// The path of an AXAML file, or null for every other file.
+    /// </summary>
+    public static string? GetPath(ITextBuffer buffer, ITextDocumentFactoryService documents) =>
+        documents.TryGetTextDocument(buffer, out var document) &&
+        document.FilePath?.EndsWith(".axaml", StringComparison.OrdinalIgnoreCase) == true
+            ? document.FilePath
+            : null;
 }

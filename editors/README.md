@@ -1,10 +1,10 @@
 # Editor extensions
 
-Completion for `tw:Tw.Class="..."` in `.axaml` files. Both extensions show the same class list, which is generated from the library.
+Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both extensions show the same class list, which is generated from the library.
 
 | Folder          | Content                                                                                        |
 | --------------- | ---------------------------------------------------------------------------------------------- |
-| `class-list`    | The class list, and the test cases both extensions share for finding the class at the caret    |
+| `class-list`    | The class list, and the test cases both extensions share                                       |
 | `vscode`        | Extension for Visual Studio Code (TypeScript)                                                  |
 | `visual-studio` | Extension for Visual Studio 2026 (C#). Its tests are in `tests/TwClass.VisualStudio.Tests` |
 
@@ -17,6 +17,8 @@ dotnet run --project tools/TwClass.ClassList
 ```
 
 The tool sets every class of Tailwind CSS on real controls and writes the ones the library accepts to `class-list/classes.json`, with the properties they set. Nothing has to be listed by hand.
+
+It also applies each theme of `class-list/theme-cases.json` and writes to `class-list/theme-results.json` which mistakes the library finds and how the class list changes. The extensions apply a theme with code of their own, and their tests compare it with that file.
 
 The Tailwind classes to try are in `class-list/candidates.json`. They only change with the Tailwind version: set the new version in `class-list/package.json`, then run `npm install` and `npm run candidates` in that folder.
 

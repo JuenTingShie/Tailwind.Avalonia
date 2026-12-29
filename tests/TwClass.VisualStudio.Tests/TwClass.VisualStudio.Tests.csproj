@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <!-- The linked files list their usings, because the extension targets .NET Framework. -->
+    <!-- The extension targets .NET Framework, so the usings are the ones it has. -->
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -22,8 +22,27 @@
   <ItemGroup>
     <Compile Include="..\..\editors\visual-studio\ClassContext.cs" Link="Extension\ClassContext.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassList.cs" Link="Extension\ClassList.cs" />
+    <Compile Include="..\..\editors\visual-studio\ClassList.Theme.cs" Link="Extension\ClassList.Theme.cs" />
     <Compile Include="..\..\editors\visual-studio\Suggestion.cs" Link="Extension\Suggestion.cs" />
+    <Compile Include="..\..\editors\visual-studio\ThemeContext.cs" Link="Extension\ThemeContext.cs" />
+    <Compile Include="..\..\editors\visual-studio\ThemeFiles.cs" Link="Extension\ThemeFiles.cs" />
+    <Compile Include="..\..\editors\visual-studio\ThemeText.cs" Link="Extension\ThemeText.cs" />
     <EmbeddedResource Include="..\..\editors\class-list\classes.json" LogicalName="classes.json" />
     <EmbeddedResource Include="..\..\editors\class-list\context-cases.json" LogicalName="context-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\theme-context-cases.json" LogicalName="theme-context-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\theme-results.json" LogicalName="theme-results.json" />
+  </ItemGroup>
+  <!-- The library reads a theme with the same code. Color.cs stands in for Avalonia. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\TwClass\Theme\ThemeVariables.cs" Link="Shared\ThemeVariables.cs" />
+    <Compile Include="..\..\src\TwClass\Colors\TailwindColorPalette.cs" Link="Shared\TailwindColorPalette.cs" />
+    <Compile Include="..\..\src\TwClass\Colors\TailwindCssColorParser.cs" Link="Shared\TailwindCssColorParser.cs" />
+    <Compile Include="..\..\src\TwClass\Spacing\SpacingScale.cs" Link="Shared\SpacingScale.cs" />
+    <Compile Include="..\..\src\TwClass.Analyzers\Color.cs" Link="Shared\Color.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Linq" />
   </ItemGroup>
 </Project>

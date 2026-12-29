@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 
@@ -10,7 +7,7 @@ namespace TwClass.VisualStudio;
 /// <summary>
 /// The content of classes.json, written by tools/TwClass.ClassList.
 /// </summary>
-internal sealed class ClassList
+internal sealed partial class ClassList
 {
     private static readonly Lazy<ClassList> EmbeddedList = new(static () =>
     {
@@ -45,10 +42,22 @@ internal sealed class ClassList
     /// </summary>
     private readonly KeyValuePair<string, string[]?>[] _variants;
 
-    private ClassList(Suggestion[] classes, KeyValuePair<string, string[]?>[] variants)
+    /// <summary>
+    /// The CSS color names, with the color as #rrggbb.
+    /// </summary>
+    private readonly Suggestion[] _colors;
+
+    /// <summary>
+    /// Tailwind's default theme.
+    /// </summary>
+    private readonly DefaultVariable[] _theme;
+
+    private ClassList(Suggestion[] classes, KeyValuePair<string, string[]?>[] variants, Suggestion[] colors, DefaultVariable[] theme)
     {
         _classes = classes;
         _variants = variants;
+        _colors = colors;
+        _theme = theme;
     }
 
     /// <summary>
@@ -61,14 +70,19 @@ internal sealed class ClassList
         var root = JObject.Parse(json);
         var classes = root["classes"]!
             .Select(static entry => new Suggestion(
-                (string)entry[0]!, (string)entry[1]!, entry.Count() > 2 ? (string?)entry[2] : null, isVariant: false))
+                (string)entry[0]!, (string)entry[1]!, entry.Count() > 2 ? (string?)entry[2] : null))
             .ToArray();
         var variants = root["variants"]!
             .Select(static entry => new KeyValuePair<string, string[]?>(
                 (string)entry[0]!, entry.Count() > 1 ? entry[1]!.Select(static prefix => (string)prefix!).ToArray() : null))
             .ToArray();
 
-        return new ClassList(classes, variants);
+        var colors = root["colors"]!.Select(static entry => new Suggestion((string)entry[0]!, (string)entry[1]!, (string)entry[1]!)).ToArray();
+        var theme = root["theme"]!
+            .Select(static entry => new DefaultVariable((string)entry[0]!, (string)entry[1]!, (string)entry[2]!))
+            .ToArray();
+
+        return new ClassList(classes, variants, colors, theme);
     }
 
     /// <summary>
