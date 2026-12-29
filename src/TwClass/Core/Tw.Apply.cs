@@ -500,6 +500,12 @@ public partial class Tw
             }
         }
 
+        private static (double, double, double, double, double, double, Thickness) SizeLimitsOf(AvaloniaObject element) =>
+            element is Layoutable layoutable
+                ? (layoutable.Width, layoutable.Height, layoutable.MinWidth, layoutable.MinHeight, layoutable.MaxWidth,
+                    layoutable.MaxHeight, layoutable.Margin)
+                : default;
+
         private (Sides Inside, Sides Outside) CurrentSides() => element is Visual visual
             ? (SidesOf(visual, isOutside: false), SidesOf(visual, isOutside: true))
             : default;
@@ -547,6 +553,8 @@ public partial class Tw
 
             ReleaseScrollOverrides(element);
             var alignSelf = _values.ValueOf(FlexAlignSelf);
+            var flexPanel = (element as Visual)?.GetVisualParent() as FlexPanel;
+            var limits = flexPanel is null ? default : SizeLimitsOf(element);
             var placementClasses = PlacementClasses;
 
             // Both before the values, some of which they depend on: the padding changes the mask, and the font the place of
@@ -555,10 +563,12 @@ public partial class Tw
             WatchSources(resolved.Sources);
             Write(resolved.Values, reassert);
 
-            // Avalonia only arranges the panel again, which adds the free space to auto margins a second time.
-            if (!Equals(alignSelf, _values.ValueOf(FlexAlignSelf)))
+            // For another alignment Avalonia only arranges the panel again, which adds the free space to auto margins a second
+            // time. After another size it measures the element with the length that it had in the panel, so the panel does
+            // not hear about it when the element has become larger than that.
+            if (flexPanel is not null && (!Equals(alignSelf, _values.ValueOf(FlexAlignSelf)) || !limits.Equals(SizeLimitsOf(element))))
             {
-                ((element as Visual)?.GetVisualParent() as FlexPanel)?.InvalidateMeasure();
+                flexPanel.InvalidateMeasure();
             }
 
             ApplyScrollOverrides(element);

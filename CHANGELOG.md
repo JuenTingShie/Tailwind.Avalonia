@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- A `flex-1` item takes up the space that is left after a class such as `hover:w-40` changes the size of the item next to it. It kept its old length.
+
 ## 12.0.0-preview.7 — 2026-12-29
 
 Only names change in this version: the library, its package and its namespace are now all called TwClass. The classes and `tw:Tw.Class` stay the same. When you upgrade from preview.5 or earlier, also follow the steps under Breaking of preview.6.
