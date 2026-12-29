@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using TwClass.Spacing;
+using TwClass.Theme;
 
 namespace TwClass;
 
@@ -17,26 +18,6 @@ public partial class Tw
     /// Tailwind's order value for order-first; order-last is the same distance on the other side.
     /// </summary>
     private const int OrderFirst = -9999;
-
-    /// <summary>
-    /// The --container-* theme sizes that basis-*, w-*, min-w-* and max-w-* refer to by name (3xs to 7xl), in pixels.
-    /// </summary>
-    private static readonly Dictionary<string, double> ContainerScale = new(StringComparer.Ordinal)
-    {
-        ["3xs"] = 256,
-        ["2xs"] = 288,
-        ["xs"] = 320,
-        ["sm"] = 384,
-        ["md"] = 448,
-        ["lg"] = 512,
-        ["xl"] = 576,
-        ["2xl"] = 672,
-        ["3xl"] = 768,
-        ["4xl"] = 896,
-        ["5xl"] = 1024,
-        ["6xl"] = 1152,
-        ["7xl"] = 1280,
-    };
 
     private readonly record struct FlexShorthand(double Grow, double Shrink, FlexBasis Basis);
 
@@ -245,8 +226,8 @@ public partial class Tw
             return true;
         }
 
-        if (ContainerScale.TryGetValue(value, out var pixels) ||
-            TryParseScaleOrArbitraryPixels(value, SpacingScale.TryGetPixels, static p => p >= 0, out pixels))
+        if (TryParseScaleOrArbitraryPixels(value, SpacingScale.TryGetPixels, static p => p >= 0, out var pixels) ||
+            ThemeVariables.Current.Containers.TryGetValue(value, out pixels))
         {
             basis = new FlexBasis(pixels);
             return true;

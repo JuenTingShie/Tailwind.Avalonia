@@ -55,6 +55,7 @@ public partial class Tw
 
         var state = new ElementState(element);
         element.SetValue(ElementStateProperty, state);
+        ElementStates.Add(element, state);
         return state;
     }
 
@@ -130,6 +131,8 @@ public partial class Tw
         private SizeLoopBreaker? _sizeLoops;
         private bool _isWatchingLayout;
         private bool _dependsOnScaling;
+        private bool _isDetached;
+        private bool _hasOldTheme;
         private IReadOnlySet<(AvaloniaObject Element, AvaloniaProperty Property)> _sources =
             new HashSet<(AvaloniaObject Element, AvaloniaProperty Property)>();
 
@@ -401,9 +404,40 @@ public partial class Tw
         }
 
         /// <summary>
+        /// Reads the classes again with another theme. An element that was taken out of its window waits until it is shown
+        /// again: Avalonia throws for some changes to the parts of a control that is gone.
+        /// </summary>
+        public void FollowTheme()
+        {
+            if (_isDetached)
+            {
+                _hasOldTheme = true;
+                return;
+            }
+
+            Update(UpdateReason.ClassesChanged);
+        }
+
+        public void OnAttached()
+        {
+            _isDetached = false;
+
+            if (_hasOldTheme)
+            {
+                Update(UpdateReason.ClassesChanged);
+            }
+        }
+
+        public void OnDetached()
+        {
+            _isDetached = true;
+            ForgetTopLevel();
+        }
+
+        /// <summary>
         /// Stops watching the window, which can outlive the element.
         /// </summary>
-        public void ForgetTopLevel()
+        private void ForgetTopLevel()
         {
             _topLevel?.ScalingChanged -= OnScalingChanged;
             _topLevel = null;
@@ -527,6 +561,7 @@ public partial class Tw
 
             if (log)
             {
+                _hasOldTheme = false;
                 _values.Reset();
                 _sizeLoops?.Clear();
                 var written = ParseClassList(GetClass(element), element as StyledElement);

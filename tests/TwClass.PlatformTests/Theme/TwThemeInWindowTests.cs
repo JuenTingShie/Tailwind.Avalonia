@@ -1,0 +1,159 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace TwClass.PlatformTests.Theme;
+
+/// <summary>
+/// Theme variables in real windows. Other tests run at the same time and have the same theme, so these only add variables.
+/// </summary>
+public class TwThemeInWindowTests
+{
+    private static T With<T>(string classes)
+        where T : Control, new()
+    {
+        var control = new T();
+        Tw.SetClass(control, classes);
+        return control;
+    }
+
+    private static void RunWithTheme(string theme, Action test) => HeadlessPlatformFixture.Run(() =>
+    {
+        HeadlessPlatformFixture.UseTheme();
+        Tw.SetTheme(Application.Current!, theme);
+
+        try
+        {
+            test();
+        }
+        finally
+        {
+            Tw.SetTheme(Application.Current!, null);
+        }
+    });
+
+    private static void Resize(Window window, double width)
+    {
+        window.Width = width;
+        Dispatcher.UIThread.RunJobs();
+        LayoutWindow.Settle(window);
+    }
+
+    [Fact]
+    public void Breakpoint_Adds_A_Variant() => RunWithTheme("--breakpoint-3xl: 120rem;", static () =>
+    {
+        var border = With<Border>("3xl:p-3 max-3xl:p-1 min-3xl:mt-2");
+        var window = LayoutWindow.Show(border, 1919);
+        Assert.Equal(new Thickness(1 * 4), border.Padding);
+
+        Resize(window, 1920);
+        Assert.Equal(new Thickness(3 * 4), border.Padding);
+        Assert.Equal(8, border.Margin.Top);
+        window.Close();
+    });
+
+    // Tailwind compares px and rem by their units first. Here the wider one always wins.
+    [Fact]
+    public void Breakpoints_Are_In_Order_Of_Their_Width() =>
+        RunWithTheme("--breakpoint-wide: 1800px; --breakpoint-tablet: 50rem;", static () =>
+        {
+            var border = With<Border>("wide:p-9 2xl:p-8 tablet:p-5 md:p-4");
+            var window = LayoutWindow.Show(border, 790);
+            Assert.Equal(16, border.Padding.Left);
+
+            Resize(window, 810);
+            Assert.Equal(20, border.Padding.Left);
+
+            Resize(window, 1600);
+            Assert.Equal(32, border.Padding.Left);
+
+            Resize(window, 1800);
+            Assert.Equal(36, border.Padding.Left);
+            window.Close();
+        });
+
+    [Fact]
+    public void Container_Class_Follows_The_Breakpoints() => RunWithTheme("--breakpoint-3xl: 120rem;", static () =>
+    {
+        var border = With<Border>("container");
+        var window = LayoutWindow.Show(border, 2000);
+
+        Assert.Equal(1920, border.Bounds.Width);
+
+        Tw.SetTheme(Application.Current!, null);
+        LayoutWindow.Settle(window);
+        Assert.Equal(1536, border.Bounds.Width);
+        window.Close();
+    });
+
+    [Fact]
+    public void Container_Size_Adds_A_Variant() => RunWithTheme("--container-tile: 300px;", static () =>
+    {
+        var inside = With<Border>("@tile:p-3");
+        var container = With<Border>("@container");
+        container.Child = inside;
+        var window = LayoutWindow.Show(container, 299);
+        Assert.Equal(default, inside.Padding);
+
+        Resize(window, 300);
+        Assert.Equal(new Thickness(12), inside.Padding);
+        window.Close();
+    });
+
+    [Fact]
+    public void Shown_Elements_Follow_A_New_Theme() => HeadlessPlatformFixture.Run(static () =>
+    {
+        HeadlessPlatformFixture.UseTheme();
+        var run = new Run("text");
+        Tw.SetClass(run, "text-brand");
+        var text = new TextBlock { Inlines = [run] };
+        var inPopup = With<Border>("p-gutter");
+        var popup = new Popup { Child = inPopup };
+        var window = LayoutWindow.Show(new StackPanel { Children = { text, popup } });
+        popup.IsOpen = true;
+        LayoutWindow.Settle(window);
+        var removed = With<Border>("p-gutter");
+        ((StackPanel)window.Content!).Children.Add(removed);
+        ((StackPanel)window.Content!).Children.Remove(removed);
+
+        try
+        {
+            Tw.SetTheme(Application.Current!, "--spacing-gutter: 18px; --color-brand: #0af;");
+
+            Assert.Equal(Color.FromRgb(0, 0xAA, 0xFF), Assert.IsAssignableFrom<ISolidColorBrush>(run.Foreground).Color);
+            Assert.Equal(new Thickness(18), inPopup.Padding);
+
+            // An element outside the window waits until it is shown again.
+            Assert.Equal(default, removed.Padding);
+            ((StackPanel)window.Content!).Children.Add(removed);
+            Assert.Equal(new Thickness(18), removed.Padding);
+        }
+        finally
+        {
+            Tw.SetTheme(Application.Current!, null);
+            popup.IsOpen = false;
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public void Element_That_Is_Gone_Is_Not_Kept()
+    {
+        var gone = Create();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(gone.IsAlive);
+
+        static WeakReference Create()
+        {
+            WeakReference? reference = null;
+            HeadlessPlatformFixture.Run(() => reference = new WeakReference(With<Border>("p-4 hover:p-5")));
+            return reference!;
+        }
+    }
+}

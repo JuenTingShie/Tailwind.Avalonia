@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using TwClass.Theme;
 
 namespace TwClass;
 
@@ -550,7 +551,7 @@ public partial class Tw
     {
         var isMax = TryStripPrefix(name, "max-", out var value);
         var isRange = isMax || TryStripPrefix(name, "min-", out value);
-        var isKnown = Breakpoints.TryGetValue(isRange ? value : name, out var width) ||
+        var isKnown = ThemeVariables.Current.Breakpoints.TryGetValue(isRange ? value : name, out var width) ||
             (isRange && TryParseArbitraryBreakpoint(value, out width));
 
         condition = new Condition(isMax ? ConditionKind.MaxWidth : ConditionKind.MinWidth) { Width = width };
@@ -578,7 +579,7 @@ public partial class Tw
 
         condition = new Condition(isMax ? ConditionKind.ContainerMaxWidth : ConditionKind.ContainerMinWidth)
         {
-            Width = ContainerScale.TryGetValue(value, out var width) || TryParseArbitraryBreakpoint(value, out width) ? width : 0,
+            Width = ThemeVariables.Current.Containers.TryGetValue(value, out var width) || TryParseArbitraryBreakpoint(value, out width) ? width : 0,
             Marker = container,
         };
         return condition.Width > 0;

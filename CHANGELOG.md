@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Added
+
+- Theme variables, like `@theme` in Tailwind: `tw:Tw.Theme` on the `Application` sets your own colors, spacing, breakpoints and container sizes (`--color-brand: #0af; --spacing: 5px; --breakpoint-3xl: 120rem;`), and `initial` takes those of the default theme away. `Tw.SetTheme` changes them while the app runs. The other namespaces are not there yet.
+
 ### Fixed
 
 - Percentages such as `w-1/2`, `w-full`, `min-w-[50%]` and, with `flex-col`, `h-1/2` are part of the `FlexPanel` around the element, also when the row grows or shrinks its items. Two times `w-1/2 mr-6` in a row stopped the app with "Infinite layout loop detected", and `w-1/2` next to `flex-1` was 0 wide.

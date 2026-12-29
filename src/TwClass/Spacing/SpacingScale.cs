@@ -1,9 +1,13 @@
 using System.Globalization;
+using TwClass.Theme;
 
 namespace TwClass.Spacing;
 
 internal static class SpacingScale
 {
+    /// <summary>
+    /// The --spacing of Tailwind's default theme.
+    /// </summary>
     public const double BaseUnit = 4.0;
 
     public static readonly (string Token, double Pixels)[] OrderedValues =
@@ -45,27 +49,34 @@ internal static class SpacingScale
         ("96", 384.0),
     ];
 
-    private static readonly Dictionary<string, double> TokenToPixels = CreateLookup();
+    /// <summary>
+    /// Finds a --spacing-* variable of the theme (gutter) or a step (4).
+    /// </summary>
+    public static bool TryGetPixels(string token, out double pixels) =>
+        ThemeVariables.Current.TryGetSpacing(token, out pixels) || TryGetStep(token, out pixels);
 
     // Tailwind v4 has no fixed spacing table: any non-negative multiple of 0.25 is a step of --spacing (4px), so
     // p-13 and w-17 are valid. OrderedValues lists the common steps for docs and tests.
-    public static bool TryGetPixels(string token, out double pixels)
+    public static bool TryGetStep(string token, out double pixels)
     {
-        if (TokenToPixels.TryGetValue(token, out pixels))
+        pixels = 1;
+
+        if (token == "px")
         {
             return true;
         }
 
         pixels = default;
 
-        if (token.Length == 0 || token[^1] == '.' || token[0] == '.' ||
+        if (ThemeVariables.Current.SpacingUnit is not { } unit ||
+            token.Length == 0 || token[^1] == '.' || token[0] == '.' ||
             !double.TryParse(token, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var steps) ||
             !double.IsFinite(steps) || steps * 4 != Math.Floor(steps * 4))
         {
             return false;
         }
 
-        pixels = steps * BaseUnit;
+        pixels = steps * unit;
         return true;
     }
 
@@ -77,17 +88,5 @@ internal static class SpacingScale
         }
 
         return token.Replace('.', '_');
-    }
-
-    private static Dictionary<string, double> CreateLookup()
-    {
-        var lookup = new Dictionary<string, double>(StringComparer.Ordinal);
-
-        foreach (var (token, pixels) in OrderedValues)
-        {
-            lookup[token] = pixels;
-        }
-
-        return lookup;
     }
 }

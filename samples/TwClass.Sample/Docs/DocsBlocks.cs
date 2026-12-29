@@ -41,6 +41,6 @@ internal static partial class DocsBlocks
             : [control];
 
     // The variants stand at the start of a class or after another variant; @md: belongs to a container.
-    [GeneratedRegex(@"(?:^|[\s:])(?:(?:max-)?(?:sm|md|lg|xl|2xl):|(?:min|max)-\[[^\]\s]*\]:|portrait:|landscape:|container(?:\s|$))|-[dls]?v[wh](?:\s|$)|\d[dls]?v[wh]\b")]
+    [GeneratedRegex(@"(?:^|[\s:])(?:(?:max-)?(?:xs|sm|md|lg|xl|2xl|3xl):|(?:min|max)-\[[^\]\s]*\]:|portrait:|landscape:|container(?:\s|$))|-[dls]?v[wh](?:\s|$)|\d[dls]?v[wh]\b")]
     private static partial Regex WindowClass();
 }

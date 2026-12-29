@@ -1,7 +1,7 @@
 using Avalonia.Media;
 
-using System.Text;
 using System.Text.RegularExpressions;
+using TwClass.Theme;
 using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace TwClass.Colors;
@@ -12,15 +12,14 @@ internal static class TailwindColorPalette
         @"--color-(?<name>[a-z0-9-]+):\s*(?<value>[^;]+);",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    private static readonly Regex WellFormedTokenPattern = new(
-        @"^[a-z]+-[0-9]+$",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    /// <summary>
+    /// The colors of Tailwind's default theme by name, such as red-500.
+    /// </summary>
+    public static IReadOnlyDictionary<string, Color> Defaults { get; } = LoadColors();
 
-    // Declared before the lookup, which is built from it.
-    public static IReadOnlyList<TailwindColorToken> Tokens { get; } = LoadTokens();
-
-    private static readonly IReadOnlyDictionary<string, Color> ColorsByResourceSuffix = CreateLookup(Tokens);
-
+    /// <summary>
+    /// Finds a color of the theme that the application uses.
+    /// </summary>
     internal static bool TryGetColor(string tokenName, out Color color)
     {
         if (string.Equals(tokenName, "transparent", StringComparison.Ordinal))
@@ -29,75 +28,22 @@ internal static class TailwindColorPalette
             return true;
         }
 
-        if (!IsWellFormedToken(tokenName))
-        {
-            color = default;
-            return false;
-        }
-
-        return ColorsByResourceSuffix.TryGetValue(ToResourceSuffix(tokenName), out color);
+        return ThemeVariables.Current.Colors.TryGetValue(tokenName, out color);
     }
 
-    private static IReadOnlyList<TailwindColorToken> LoadTokens()
+    private static Dictionary<string, Color> LoadColors()
     {
-        var results = new List<TailwindColorToken>();
+        var colors = new Dictionary<string, Color>(StringComparer.Ordinal);
 
         foreach (Match match in ColorDeclarationPattern.Matches(PaletteCss))
         {
-            var name = match.Groups["name"].Value;
-            var value = match.Groups["value"].Value;
-
-            results.Add(new TailwindColorToken(ToResourceSuffix(name), TailwindCssColorParser.Parse(value)));
+            colors[match.Groups["name"].Value] = TailwindCssColorParser.Parse(match.Groups["value"].Value);
         }
 
-        if (results.Count == 0)
-        {
-            throw new InvalidOperationException("No Tailwind color tokens were loaded from the official palette source.");
-        }
-
-        return results;
+        return colors.Count > 0
+            ? colors
+            : throw new InvalidOperationException("No Tailwind color tokens were loaded from the official palette source.");
     }
-
-    private static IReadOnlyDictionary<string, Color> CreateLookup(IReadOnlyList<TailwindColorToken> source)
-    {
-        var lookup = new Dictionary<string, Color>(source.Count, StringComparer.Ordinal);
-
-        foreach (var token in source)
-        {
-            lookup[token.ResourceSuffix] = token.Color;
-        }
-
-        return lookup;
-    }
-
-    private static bool IsWellFormedToken(string tokenName) =>
-        tokenName is "black" or "white" || WellFormedTokenPattern.IsMatch(tokenName);
-
-    private static string ToResourceSuffix(string tokenName)
-    {
-        var builder = new StringBuilder(tokenName.Length);
-
-        foreach (var segment in tokenName.Split('-', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (char.IsLetter(segment[0]))
-            {
-                builder.Append(char.ToUpperInvariant(segment[0]));
-
-                if (segment.Length > 1)
-                {
-                    builder.Append(segment.AsSpan(1));
-                }
-            }
-            else
-            {
-                builder.Append(segment);
-            }
-        }
-
-        return builder.ToString();
-    }
-
-    internal readonly record struct TailwindColorToken(string ResourceSuffix, Color Color);
 
     // Official Tailwind CSS v4.3 default palette from the docs/default palette reference.
     private const string PaletteCss = """
