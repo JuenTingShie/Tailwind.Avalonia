@@ -98,12 +98,13 @@ A class can take the value of a variable too, [as in Tailwind](https://tailwindc
 - Where a class has more than one meaning, a type in front decides: `text-(--color-brand)` is the color and `text-(length:--text-lg)` the font size. Without one it is what Tailwind takes: the color for `bg-`, `text-`, `border-`, `outline-`, `ring-`, `decoration-` and `stroke-`, the weight for `font-`, and the whole shadow for `shadow-`.
 - All default variables of Tailwind can be read, also those that the theme cannot change yet, such as `--radius-lg` and `--shadow-md`.
 - When the variable does not exist or has the wrong type, the class does what it does in a browser: it still replaces the other classes for the same property, which then has its initial value or, for text, the one of the parent. `bg-(--no)` is transparent and `p-(--no)` is 0. The warning in the log names the class and the reason.
+- The build warns about these mistakes too, with the line in the AXAML file (`TWCLASS002`). It reads the theme from the AXAML files of the project. When there is none, the theme can be in C#: the build then only checks the types of Tailwind's own variables and does not say that one is missing.
 
 **Not yet:** a value to fall back on (`bg-(--color-brand,red)`), calculations (`w-[calc(var(--spacing)*2)]`), and the other namespaces in the theme, such as `--radius-*`, `--text-*`, `--font-*`, `--shadow-*` and `--animate-*`.
 
 ## Editor completion
 
-Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They also complete the variables in `tw:Tw.Theme`, underline mistakes there, and offer the classes that the theme adds, such as `bg-brand`. A theme that is set in C# is not read. They also sort classes in the order of Tailwind, and underline those that have no effect, such as `p-2` in `p-4 p-2`. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/TwClass/tree/main/editors) to build and install them.
+Extensions for Visual Studio 2026 and Visual Studio Code complete the supported classes in `tw:Tw.Class`, with the Avalonia properties they set and color previews. They also complete the variables in `tw:Tw.Theme`, underline mistakes there and in the variables of classes, and offer the classes that the theme adds, such as `bg-brand`. A theme that is set in C# is not read. They also sort classes in the order of Tailwind, and underline those that have no effect, such as `p-2` in `p-4 p-2`. They work next to the Avalonia extensions. See [editors](https://github.com/JuenTingShie/TwClass/tree/main/editors) to build and install them.
 
 ## Utility coverage
 

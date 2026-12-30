@@ -4,13 +4,13 @@ Completes Tailwind classes in `tw:Tw.Class="..."` of `.axaml` files, for project
 
 - Lists only the classes TwClass supports, not everything in Tailwind CSS.
 - Shows the Avalonia properties a class sets, such as `Padding=16` for `p-4`.
-- Shows a color swatch for color classes, in the list and before the class in the file. That includes `bg-red-500/50`, `bg-[#0af]` and the colors in `tw:Tw.Theme`.
+- Shows a color swatch for color classes, in the list and before the class in the file. That includes `bg-red-500/50`, `bg-[#0af]`, `bg-(--color-brand)` and the colors in `tw:Tw.Theme`.
 - Opens the color picker of VS Code from a swatch, and writes the new color.
 - Completes variants (`hover:`, `dark:`) and the classes after them.
 - Knows the theme variables in `tw:Tw.Theme`: `--color-brand: #0af;` adds `bg-brand` with its swatch, and `--breakpoint-3xl: 120rem;` adds `3xl:`.
 - Completes the names and values of theme variables, and underlines mistakes in them.
 - Sorts classes, in the order of Tailwind's Prettier plugin.
-- Underlines classes that have no effect.
+- Underlines classes that have no effect, and classes that cannot use their theme variable.
 
 It works next to the Avalonia extension, which keeps completing controls and properties.
 
@@ -47,6 +47,12 @@ A class gets a line when others with the same variants set all of its properties
 
 As in Tailwind, the written order does not matter. This also needs a TwClass newer than 12.0.0-preview.7.
 
+## Classes with a theme variable
+
+A class such as `bg-(--color-brand)` gets a line when the theme does not have the variable, or when its value is of another type: `text-(--text-lg)` is a color, and the message says to write `text-(length:--text-lg)` for the font size. The build reports the same as `TWCLASS002`.
+
+When no `.axaml` file has a `tw:Tw.Theme`, the theme can be in C#. Then only the types of Tailwind's own variables are checked.
+
 ## Color swatches
 
 The swatches in the file are those of VS Code, so the setting `editor.colorDecorators` turns them off. Classes such as `bg-current`, whose color depends on the control, have none.
@@ -55,7 +61,7 @@ Click a swatch to pick another color. A color with a name becomes a fixed one, w
 
 | Before                                | After                    |
 | ------------------------------------- | ------------------------ |
-| `bg-red-500`, `bg-brand`              | `bg-[#12ab34]`           |
+| `bg-red-500`, `bg-(--color-brand)`    | `bg-[#12ab34]`           |
 | `hover:bg-red-500/50`                 | `hover:bg-[#12ab3480]`   |
 | `--color-other: var(--color-brand);`  | `--color-other: #12ab34;` |
 

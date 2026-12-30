@@ -246,7 +246,7 @@
                 </docs:DocsExample>
                 <docs:DocsNote
                     Title="When a variable does not fit"
-                    Body="A class with a variable that does not exist, or that has another type, does the same as in a browser: it still replaces the other classes for the property, and the property has its initial value or, for text, the one of the parent. The log area TwClass says which class it is and why." />
+                    Body="A class with a variable that does not exist, or that has another type, does the same as in a browser: it still replaces the other classes for the property, and the property has its initial value or, for text, the one of the parent. The log area TwClass says which class it is and why, and so does the build for AXAML files (TWCLASS002)." />
             </StackPanel>
         </docs:DocsSection>
 
