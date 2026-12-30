@@ -232,7 +232,8 @@ public partial class Tw
         }
         else if (TryStripPrefix(name, "rotate-", out value))
         {
-            if (!TryParseDegrees(value, out var degrees)) { return false; }
+            // The rotate property takes no 0 without a unit either, unlike the functions behind rotate-x-* and skew-*.
+            if (!TryParseDegrees(value, out var degrees) || (value is [.., var last, ']'] && !char.IsAsciiLetter(last))) { return false; }
             state.Rotation = new AxisRotation(AxisZ, sign * degrees);
         }
         else if (TryStripPrefix(name, "scale-x-", out value))
@@ -336,7 +337,8 @@ public partial class Tw
         double.IsFinite(number) &&
         !text.StartsWith('-') && !text.StartsWith('+') && !text.EndsWith('.');
 
-    // Degrees: a bare non-negative number (rotate-45) or an arbitrary value such as rotate-[12.5deg].
+    // Degrees: a bare non-negative number (rotate-45) or an arbitrary value such as rotate-[12.5deg], where only 0 can be
+    // without a unit.
     private static readonly (string Unit, double Degrees)[] AngleUnits =
     [
         ("grad", 0.9),
@@ -349,8 +351,8 @@ public partial class Tw
     {
         if (TryUnwrapArbitrary(value, out var inner))
         {
-            // CSS angle units: deg (default), rad, grad and turn.
-            var perUnit = 1d;
+            // CSS angle units: deg, rad, grad and turn.
+            var perUnit = 0d;
 
             foreach (var (unit, factor) in AngleUnits)
             {
@@ -364,6 +366,7 @@ public partial class Tw
 
             var isNegative = inner.StartsWith('-');
             var ok = TryParseNumber(isNegative ? inner[1..] : inner, out degrees);
+            ok &= perUnit != 0 || degrees == 0;
             degrees = (isNegative ? -degrees : degrees) * perUnit;
             return ok;
         }

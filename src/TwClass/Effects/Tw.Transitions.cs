@@ -240,16 +240,22 @@ public partial class Tw
 
         if (TryUnwrapArbitrary(value, out var inner))
         {
-            var factor = 1d;
+            double factor;
 
             if (inner.EndsWith("ms", StringComparison.Ordinal))
             {
                 inner = inner[..^2];
+                factor = 1;
             }
             else if (inner.EndsWith('s'))
             {
                 inner = inner[..^1];
                 factor = 1000;
+            }
+            else
+            {
+                // As in CSS, a time needs a unit, also when it is 0.
+                return false;
             }
 
             if (TryParseNumber(inner, out var number))

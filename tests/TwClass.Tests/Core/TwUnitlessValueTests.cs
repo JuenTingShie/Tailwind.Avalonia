@@ -6,9 +6,10 @@ using Avalonia.Logging;
 namespace TwClass.Tests.Core;
 
 /// <summary>
-/// As in CSS, a length needs a unit unless it is 0. A class that takes a number stays valid without one.
+/// As in CSS, lengths, angles and times need a unit; only some take 0 without one. A class that takes a number stays
+/// valid without a unit.
 /// </summary>
-public class TwUnitlessLengthTests
+public class TwUnitlessValueTests
 {
     [Theory]
     [InlineData("w-[120]")]
@@ -65,6 +66,39 @@ public class TwUnitlessLengthTests
     public void Length_Without_A_Unit_Is_Not_Supported(string className) => Assert.False(IsSupported(className));
 
     [Theory]
+    [InlineData("rotate-[45]")]
+    [InlineData("rotate-[-45]")]
+    [InlineData("-rotate-[45]")]
+    [InlineData("rotate-[0]")]
+    [InlineData("rotate-[0.0]")]
+    [InlineData("rotate-x-[45]")]
+    [InlineData("rotate-y-[45]")]
+    [InlineData("rotate-z-[45]")]
+    [InlineData("skew-[5]")]
+    [InlineData("skew-x-[5]")]
+    [InlineData("skew-y-[.5]")]
+    [InlineData("hue-rotate-[45]")]
+    public void Angle_Without_A_Unit_Is_Not_Supported(string className) => Assert.False(IsSupported(className));
+
+    [Theory]
+    [InlineData("duration-[150]")]
+    [InlineData("duration-[0]")]
+    [InlineData("delay-[150]")]
+    [InlineData("delay-[0]")]
+    public void Time_Without_A_Unit_Is_Not_Supported(string className) => Assert.False(IsSupported(className));
+
+    [Theory]
+    [InlineData("rotate-45")]
+    [InlineData("rotate-[45deg]")]
+    [InlineData("rotate-[0deg]")]
+    [InlineData("skew-x-[0.1turn]")]
+    [InlineData("duration-150")]
+    [InlineData("duration-[150ms]")]
+    [InlineData("duration-[0s]")]
+    [InlineData("delay-[.5s]")]
+    public void Angle_Or_Time_With_A_Unit_Is_Supported(string className) => Assert.True(IsSupported(className));
+
+    [Theory]
     [InlineData("w-[0]")]
     [InlineData("w-[0.0]")]
     [InlineData("m-[-0]")]
@@ -75,6 +109,8 @@ public class TwUnitlessLengthTests
     [InlineData("origin-[0_0]")]
     [InlineData("transform-[translate3d(0,0,0)]")]
     [InlineData("min-[0]:p-4")]
+    [InlineData("rotate-x-[0]")]
+    [InlineData("skew-[0]")]
     public void Zero_Needs_No_Unit(string className) => Assert.True(IsSupported(className));
 
     [Theory]

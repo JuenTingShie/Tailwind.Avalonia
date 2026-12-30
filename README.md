@@ -104,7 +104,7 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 - **No equivalent:** Avalonia has nothing that matches, so a class has nothing to map to.
 - Not applicable: it belongs to web-only layout.
 
-A length in brackets needs a unit unless it is 0, as in CSS: `w-[120px]`, not `w-[120]`. Classes that take a number need none, such as `leading-[1.5]`, `z-[5]` and `stroke-[2]`. A class with a wrong value is ignored with a warning in the log.
+Lengths, angles and times in brackets need a unit, as in CSS: `w-[120px]`, not `w-[120]`. A length can be 0 without one. Classes that take a number need none, such as `leading-[1.5]`, `z-[5]` and `stroke-[2]`. A class with a wrong value is ignored with a warning in the log.
 
 The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 

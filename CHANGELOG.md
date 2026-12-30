@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Breaking
 
 - A length in brackets needs a unit, as in Tailwind: `w-[120]`, `p-[4]`, `rounded-[6]`, `text-[18]` and `shadow-[0_4_6_red]` are ignored with a warning in the log. They were taken as pixels. To upgrade, write `w-[120px]` or `w-30`. 0 needs no unit, and neither do classes that take a number, such as `leading-[1.5]`, `z-[5]`, `opacity-[0.5]` and `stroke-[2]`.
+- An angle or a time in brackets needs a unit too: `rotate-[45]`, `skew-x-[5]`, `duration-[150]` and `delay-[150]` are ignored with a warning in the log. To upgrade, write `rotate-45` or `rotate-[45deg]`, and `duration-150` or `duration-[150ms]`. `rotate-[0]`, `duration-[0]` and `delay-[0]` need one as well.
 - `tab-[2.5]` makes a tab as wide as two and a half spaces, as in CSS. It was 2.5 pixels.
 
 ### Breaking
