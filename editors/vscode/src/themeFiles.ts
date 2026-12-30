@@ -49,7 +49,7 @@ export class ThemeFiles implements vscode.Disposable {
 
   /** The theme of the app that a file belongs to, or Tailwind's default theme. */
   find(file: vscode.Uri): Theme {
-    const closest = findClosest(file.path, [...this.texts.keys()]);
+    const closest = findClosest(pathOf(file), [...this.texts.keys()]);
     const text = closest === undefined ? '' : this.texts.get(closest)!;
     let theme = this.themes.get(text);
 
@@ -99,16 +99,23 @@ export class ThemeFiles implements vscode.Disposable {
   }
 
   private setText(file: vscode.Uri, text: string | undefined): void {
-    if (this.texts.get(file.path) === text) {
+    const path = pathOf(file);
+
+    if (this.texts.get(path) === text) {
       return;
     }
 
     if (text === undefined) {
-      this.texts.delete(file.path);
+      this.texts.delete(path);
     } else {
-      this.texts.set(file.path, text);
+      this.texts.set(path, text);
     }
 
     this.changed.fire();
   }
+}
+
+/** The path with a small drive letter. VS Code has both, depending on how the file was opened. */
+function pathOf(file: vscode.Uri): string {
+  return file.path.replace(/^\/[A-Z]:/, (drive) => drive.toLowerCase());
 }
