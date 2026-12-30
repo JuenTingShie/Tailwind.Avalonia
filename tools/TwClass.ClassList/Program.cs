@@ -4,21 +4,22 @@ using Avalonia.Headless;
 using TwClass.ClassList;
 
 // Writes the class list the editor extensions use: every Tailwind class that TwClass supports. Also writes what the themes
-// in theme-cases.json do, which the tests of the extensions compare with.
+// in theme-cases.json and the classes in problem-cases.json do, which the tests of the extensions compare with.
 // Usage: dotnet run --project tools/TwClass.ClassList [-- --check]
 // --check changes nothing and fails when a committed file is out of date.
 
 var folder = FindClassListFolder();
 var candidates = Read<Candidates>("candidates.json");
 var cases = Read<ThemeCase[]>("theme-cases.json");
+var problemCases = Read<ProblemCase[]>("problem-cases.json");
 
 using var session = HeadlessUnitTestSession.StartNew(typeof(HeadlessEntry));
-var (list, themes, warnings) = session.Dispatch(
+var (list, themes, problems, warnings) = session.Dispatch(
     () =>
     {
         var builder = new ClassListBuilder(candidates);
         var result = builder.Build();
-        return (result, new ThemeCases(builder, result).Build(cases), builder.Warnings);
+        return (result, new ThemeCases(builder, result).Build(cases), VariableFiles.BuildResults(problemCases), builder.Warnings);
     },
     CancellationToken.None).GetAwaiter().GetResult();
 
@@ -30,7 +31,10 @@ foreach (var warning in warnings)
 Console.WriteLine($"{list.Classes.Count} classes, {list.Variants.Count} variants, {cases.Length} themes");
 var isUpToDate = true;
 
-foreach (var (name, content) in new[] { ("classes.json", list.Json), ("theme-results.json", themes) })
+foreach (var (name, content) in new[]
+{
+    ("classes.json", list.Json), ("theme-results.json", themes), ("problem-results.json", problems),
+})
 {
     var path = Path.Combine(folder, name);
 
