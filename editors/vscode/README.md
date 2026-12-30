@@ -9,6 +9,7 @@ Completes Tailwind classes in `tw:Tw.Class="..."` of `.axaml` files, for project
 - Completes variants (`hover:`, `dark:`) and the classes after them.
 - Knows the theme variables in `tw:Tw.Theme`: `--color-brand: #0af;` adds `bg-brand` with its swatch, and `--breakpoint-3xl: 120rem;` adds `3xl:`.
 - Completes the names and values of theme variables, and underlines mistakes in them.
+- Completes the variable in a class: after `bg-(` the list shows the colors of the theme, and after `p-(` the lengths.
 - Sorts classes, in the order of Tailwind's Prettier plugin.
 - Underlines classes that have no effect, and classes that cannot use their theme variable.
 
@@ -48,6 +49,10 @@ A class gets a line when others with the same variants set all of its properties
 As in Tailwind, the written order does not matter. This also needs a TwClass newer than 12.0.0-preview.7.
 
 ## Classes with a theme variable
+
+The list of variables opens after `bg-(`, `text-(length:`, `bg-[var(` and `bg-red-500/(`, and also in a longer value such as `shadow-[0_0_4px_var(`. Choosing one also writes the closing bracket.
+
+Variables that are not in Tailwind's default theme come first. Tailwind's own follow, but only those that the class can use. A name such as `--my-size` does not say what it is for, so it is always in the list: when the class cannot use it, it is at the end, with the reason. Nothing is suggested where a class takes no variable, as in `animate-(`.
 
 A class such as `bg-(--color-brand)` gets a line when the theme does not have the variable, or when its value is of another type: `text-(--text-lg)` is a color, and the message says to write `text-(length:--text-lg)` for the font size. The build reports the same as `TWCLASS002`.
 

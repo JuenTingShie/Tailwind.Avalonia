@@ -12,9 +12,14 @@
         <docs:DocsSection
             Heading="Suggestions for classes"
             Summary="In tw:Tw.Class the list shows every supported class.">
-            <docs:DocsNote
-                Title="What the list shows"
-                Body="Each class comes with the Avalonia properties that it sets, such as Padding=16 for p-4, and colors with a preview.&#10;After a variant such as hover: or dark: the list goes on with the classes.&#10;Theme variables of your own are in the list too: --color-brand adds bg-brand." />
+            <StackPanel Spacing="16">
+                <docs:DocsNote
+                    Title="What the list shows"
+                    Body="Each class comes with the Avalonia properties that it sets, such as Padding=16 for p-4, and colors with a preview.&#10;After a variant such as hover: or dark: the list goes on with the classes.&#10;Theme variables of your own are in the list too: --color-brand adds bg-brand." />
+                <docs:DocsNote
+                    Title="Variables in a class"
+                    Body="After bg-( the list shows the colors of the theme, and after p-( the lengths. It also opens after text-(length: and bg-[var(.&#10;Variables of your own come first. A name such as --my-size is always in the list. When the class cannot use it, it is at the end, with the reason." />
+            </StackPanel>
         </docs:DocsSection>
 
         <docs:DocsSection

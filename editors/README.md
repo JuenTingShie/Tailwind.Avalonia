@@ -32,6 +32,8 @@ It also applies each theme of `class-list/theme-cases.json` and writes to `class
 
 The list also says which values each class takes from a theme variable. The Visual Studio extension and the build check use the C# code of the library for that, and the one for Visual Studio Code has the same in `variableClass.ts`. The tool runs the cases of `class-list/problem-cases.json` in the library and writes its answers to `class-list/problem-results.json`, which the tests of all three use.
 
+Which variables the extensions suggest in a class, and in which order, is in `class-list/variable-suggestions.json`. The tests of both use it. It is written by hand.
+
 The Tailwind classes to try are in `class-list/candidates.json`. They only change with the Tailwind version: set the new version in `class-list/package.json`, then run `npm install` and `npm run candidates` in that folder. That also writes the order in which the library applies the classes, `src/TwClass/Core/class-order.txt`, and the order of the variants, `class-list/variant-order.json`. Sorting uses both. The marks for classes without effect also use `class-list/class-properties.json`, which has the CSS properties of each kind of class. `class-list/order-cases.json` and `class-list/variable-cases.json` are classes in the right order, for the tests.
 
 ## Visual Studio Code
