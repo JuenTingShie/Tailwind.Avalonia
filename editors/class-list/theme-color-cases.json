@@ -1,0 +1,10 @@
+[
+{ "theme": "--color-brand: #0af; --spacing: 5px; --color-accent: oklch(1 0 0);", "expected": ["#0af #00aaff", "oklch(1 0 0) #ffffff"] },
+{ "theme": "--color-brand:#0af", "expected": ["#0af #00aaff"] },
+{ "theme": "--color-a: RED; --color-b: rgb(0 0 0 / 50%); --color-c: transparent;", "expected": ["RED #ff0000", "rgb(0 0 0 / 50%) #00000080", "transparent #00000000"] },
+{ "theme": "--color-a: var(--color-red-500); --color-b: var( --color-c ); --color-c: #123456;", "expected": ["var(--color-red-500) #fb2c36", "var( --color-c ) #123456", "#123456 #123456"] },
+{ "theme": "--color-a: var(--color-unknown); --color-b: var(--spacing); --color-c: initial; --color-*: initial; --color-d: nothing;", "expected": [] },
+{ "theme": "/* --color-a: red; */ --color-b: /* one; */ blue; /* --color-c: red;", "expected": ["blue #0000ff"] },
+{ "theme": "--color-a: red; --color-a: blue;", "expected": ["red #ff0000", "blue #0000ff"] },
+{ "theme": "--spacing: red; color: red; --color--a: red; --colors-a: red;", "expected": [] }
+]

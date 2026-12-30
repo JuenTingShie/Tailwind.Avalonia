@@ -5,6 +5,7 @@ import { findClassContext } from './classContext.ts';
 import { readOrder, type OrderData } from './classOrder.ts';
 import { sortClassLists } from './classSorter.ts';
 import { suggest, suggestForTheme, type ClassList, type Suggestion } from './classList.ts';
+import { ColorProvider } from './colorProvider.ts';
 import { findOverriddenClasses } from './overriddenClasses.ts';
 import { ThemeFiles } from './themeFiles.ts';
 import { findThemeContext, findThemes } from './themeText.ts';
@@ -30,6 +31,7 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     themes,
     problems,
+    new ColorProvider(order, themes),
     vscode.workspace.onDidOpenTextDocument(check),
     vscode.workspace.onDidChangeTextDocument(({ document }) => check(document)),
     vscode.workspace.onDidCloseTextDocument(({ uri }) => problems.delete(uri)),

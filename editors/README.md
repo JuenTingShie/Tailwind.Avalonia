@@ -1,12 +1,22 @@
 # Editor extensions
 
-Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both extensions show the same class list, which is generated from the library. They also sort classes, and underline those without effect.
+Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both extensions show the same class list, which is generated from the library. They also show a swatch before each color, sort classes, and underline those without effect.
 
 | Folder          | Content                                                                                        |
 | --------------- | ---------------------------------------------------------------------------------------------- |
 | `class-list`    | The class list, and the test cases both extensions share                                       |
 | `vscode`        | Extension for Visual Studio Code (TypeScript)                                                  |
 | `visual-studio` | Extension for Visual Studio 2026 (C#). Its tests are in `tests/TwClass.VisualStudio.Tests` |
+
+## Differences
+
+|                                          | Visual Studio Code                       | Visual Studio                                        |
+| ---------------------------------------- | ---------------------------------------- | ---------------------------------------------------- |
+| Swatches in `Tw.Class` and `Tw.Theme`    | Yes                                      | Yes                                                  |
+| Swatches in others, `Background="#0af"`  | Yes                                      | No                                                   |
+| Color picker                             | Yes, click a swatch                      | No, it has none that an extension can use            |
+| Turning the swatches off                 | `editor.colorDecorators`                 | Tools > Options > TwClass > Color swatches           |
+| Theme that changed in another file       | Shows at once                            | Shows after saving it and coming back to the editor  |
 
 ## Updating the class list
 
@@ -43,4 +53,4 @@ msbuild editors/visual-studio/TwClass.VisualStudio.csproj -restore -p:Configurat
 
 This writes `editors/visual-studio/bin/Release/net472/TwClass.VisualStudio.vsix`. Close Visual Studio and open the file to install it.
 
-"Sort Tailwind Classes" is in the context menu of the editor and in Edit > Advanced. It sorts the selected classes, or the whole file when nothing is selected. Sorting on save and the longest line are in Tools > Options > TwClass > Sorting. Both extensions sort and underline in the same way; see the [README of the one for Visual Studio Code](vscode/README.md) for the details.
+"Sort Tailwind Classes" is in the context menu of the editor and in Edit > Advanced. It sorts the selected classes, or the whole file when nothing is selected. Sorting on save and the longest line are in Tools > Options > TwClass > Sorting, and the page Color swatches next to it turns the swatches in the text off. Both extensions sort and underline in the same way; see the [README of the one for Visual Studio Code](vscode/README.md) for the details.

@@ -39,6 +39,8 @@ internal sealed partial class ClassList
 
     private readonly Lazy<KnownNames> _names;
 
+    private readonly Lazy<Dictionary<string, string>> _classColors;
+
     /// <summary>
     /// Each variant with the class prefixes it works with, or null when it works with every class.
     /// </summary>
@@ -58,6 +60,9 @@ internal sealed partial class ClassList
     {
         _classes = classes;
         _names = new Lazy<KnownNames>(() => new KnownNames(classes));
+        _classColors = new Lazy<Dictionary<string, string>>(() => classes
+            .Where(static item => item.Color is not null)
+            .ToDictionary(static item => item.Text, static item => item.Color!, StringComparer.Ordinal));
         _variants = variants;
         _colors = colors;
         _theme = theme;
@@ -67,6 +72,11 @@ internal sealed partial class ClassList
     /// The names of the classes, to look one up.
     /// </summary>
     public KnownNames Names => _names.Value;
+
+    /// <summary>
+    /// The color of each color class, as #rrggbb or #rrggbbaa.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> Colors => _classColors.Value;
 
     /// <summary>
     /// The list inside this extension.

@@ -4,7 +4,8 @@ Completes Tailwind classes in `tw:Tw.Class="..."` of `.axaml` files, for project
 
 - Lists only the classes TwClass supports, not everything in Tailwind CSS.
 - Shows the Avalonia properties a class sets, such as `Padding=16` for `p-4`.
-- Shows a color swatch for color classes.
+- Shows a color swatch for color classes, in the list and before the class in the file. That includes `bg-red-500/50`, `bg-[#0af]` and the colors in `tw:Tw.Theme`.
+- Opens the color picker of VS Code from a swatch, and writes the new color.
 - Completes variants (`hover:`, `dark:`) and the classes after them.
 - Knows the theme variables in `tw:Tw.Theme`: `--color-brand: #0af;` adds `bg-brand` with its swatch, and `--breakpoint-3xl: 120rem;` adds `3xl:`.
 - Completes the names and values of theme variables, and underlines mistakes in them.
@@ -45,6 +46,31 @@ When the classes have more than 100 characters together, those of each variant g
 A class gets a line when others with the same variants set all of its properties. In `p-4 p-2` that is `p-2`, and in `size-4 h-6 w-6` it is `size-4`. The message says which classes win. In `p-4 pt-2` both count, so there is no line.
 
 As in Tailwind, the written order does not matter. This also needs a TwClass newer than 12.0.0-preview.7.
+
+## Color swatches
+
+The swatches in the file are those of VS Code, so the setting `editor.colorDecorators` turns them off. Classes such as `bg-current`, whose color depends on the control, have none.
+
+Click a swatch to pick another color. A color with a name becomes a fixed one, which no longer follows the theme:
+
+| Before                                | After                    |
+| ------------------------------------- | ------------------------ |
+| `bg-red-500`, `bg-brand`              | `bg-[#12ab34]`           |
+| `hover:bg-red-500/50`                 | `hover:bg-[#12ab3480]`   |
+| `--color-other: var(--color-brand);`  | `--color-other: #12ab34;` |
+
+To change a color everywhere, pick it at its variable in `tw:Tw.Theme`.
+
+### Where the alpha goes
+
+Eight digits mean different things in Tailwind and in Avalonia. This is a red with half its opacity:
+
+| Place                                     | Order       | Example                  |
+| ----------------------------------------- | ----------- | ------------------------ |
+| `tw:Tw.Class`, `tw:Tw.Theme`              | `#rrggbbaa` | `bg-[#ff000080]`         |
+| Other attributes and tags, as in Avalonia | `#aarrggbb` | `Background="#80ff0000"` |
+
+The same goes for four digits: `#f008` in a class is `#8f00` in an attribute. Without this extension, VS Code reads all of them with the alpha last, and shows `#80ff0000` as another color. The swatches and the picker use the order of each place.
 
 ## Limits
 

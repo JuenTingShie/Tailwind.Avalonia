@@ -95,7 +95,7 @@ internal sealed class ColorSwatches
     /// <summary>
     /// Reads #rrggbb or #rrggbbaa. WPF expects the alpha first.
     /// </summary>
-    private static Color ParseColor(string color)
+    public static Color ParseColor(string color)
     {
         var hasAlpha = color.Length > "#rrggbb".Length;
         return (Color)ColorConverter.ConvertFromString(hasAlpha ? $"#{color.Substring(7)}{color.Substring(1, 6)}" : color);
