@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 
 namespace TwClass.PlatformTests.Theme;
@@ -90,6 +91,29 @@ public class TwThemeInWindowTests
     });
 
     [Fact]
+    public void Variable_In_A_Class_Works_With_Variants() => RunWithTheme("--spacing-gutter: 18px;", static () =>
+    {
+        var border = With<Border>("p-1 group-hover:p-(--spacing-gutter) md:mt-(--spacing-gutter) dark:mb-(--spacing-gutter)");
+        var group = With<Border>("group");
+        group.Child = border;
+        var window = LayoutWindow.Show(group, 700);
+        Assert.Equal((new Thickness(4), default), (border.Padding, border.Margin));
+
+        ((IPseudoClasses)group.Classes).Set(":pointerover", true);
+        Assert.Equal(new Thickness(18), border.Padding);
+
+        ((IPseudoClasses)group.Classes).Set(":pointerover", false);
+        Assert.Equal(new Thickness(4), border.Padding);
+
+        Resize(window, 800);
+        Assert.Equal(18, border.Margin.Top);
+
+        window.RequestedThemeVariant = ThemeVariant.Dark;
+        Assert.Equal(18, border.Margin.Bottom);
+        window.Close();
+    });
+
+    [Fact]
     public void Container_Size_Adds_A_Variant() => RunWithTheme("--container-tile: 300px;", static () =>
     {
         var inside = With<Border>("@tile:p-3");
@@ -103,19 +127,21 @@ public class TwThemeInWindowTests
         window.Close();
     });
 
-    [Fact]
-    public void Shown_Elements_Follow_A_New_Theme() => HeadlessPlatformFixture.Run(static () =>
+    [Theory]
+    [InlineData("text-brand", "p-gutter")]
+    [InlineData("text-(--color-brand)", "p-(--spacing-gutter)")]
+    public void Shown_Elements_Follow_A_New_Theme(string textClass, string paddingClass) => HeadlessPlatformFixture.Run(() =>
     {
         HeadlessPlatformFixture.UseTheme();
         var run = new Run("text");
-        Tw.SetClass(run, "text-brand");
+        Tw.SetClass(run, textClass);
         var text = new TextBlock { Inlines = [run] };
-        var inPopup = With<Border>("p-gutter");
+        var inPopup = With<Border>(paddingClass);
         var popup = new Popup { Child = inPopup };
         var window = LayoutWindow.Show(new StackPanel { Children = { text, popup } });
         popup.IsOpen = true;
         LayoutWindow.Settle(window);
-        var removed = With<Border>("p-gutter");
+        var removed = With<Border>(paddingClass);
         ((StackPanel)window.Content!).Children.Add(removed);
         ((StackPanel)window.Content!).Children.Remove(removed);
 
