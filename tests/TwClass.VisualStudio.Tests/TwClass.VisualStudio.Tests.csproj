@@ -23,6 +23,7 @@
     <Compile Include="..\..\editors\visual-studio\ClassContext.cs" Link="Extension\ClassContext.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassList.cs" Link="Extension\ClassList.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassList.Theme.cs" Link="Extension\ClassList.Theme.cs" />
+    <Compile Include="..\..\editors\visual-studio\ClassList.Variables.cs" Link="Extension\ClassList.Variables.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassOrder.cs" Link="Extension\ClassOrder.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassSorter.cs" Link="Extension\ClassSorter.cs" />
     <Compile Include="..\..\editors\visual-studio\ColorFinder.cs" Link="Extension\ColorFinder.cs" />
@@ -34,6 +35,7 @@
     <Compile Include="..\..\editors\visual-studio\ThemeFiles.cs" Link="Extension\ThemeFiles.cs" />
     <Compile Include="..\..\editors\visual-studio\ThemeText.cs" Link="Extension\ThemeText.cs" />
     <Compile Include="..\..\editors\visual-studio\Variant.cs" Link="Extension\Variant.cs" />
+    <Compile Include="..\..\editors\visual-studio\VariablePlace.cs" Link="Extension\VariablePlace.cs" />
     <Compile Include="..\..\editors\visual-studio\VariableProblems.cs" Link="Extension\VariableProblems.cs" />
     <EmbeddedResource Include="..\..\editors\class-list\class-properties.json" LogicalName="class-properties.json" />
     <EmbeddedResource Include="..\..\editors\class-list\classes.json" LogicalName="classes.json" />
@@ -48,6 +50,7 @@
     <EmbeddedResource Include="..\..\editors\class-list\sort-cases.json" LogicalName="sort-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\sort-layout-cases.json" LogicalName="sort-layout-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\variable-cases.json" LogicalName="variable-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\variable-suggestions.json" LogicalName="variable-suggestions.json" />
     <EmbeddedResource Include="..\..\editors\class-list\variant-order.json" LogicalName="variant-order.json" />
     <EmbeddedResource Include="..\..\src\TwClass\Core\class-order.txt" LogicalName="class-order.txt" />
   </ItemGroup>

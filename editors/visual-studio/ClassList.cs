@@ -108,6 +108,26 @@ internal sealed partial class ClassList
     /// </summary>
     public IReadOnlyList<Suggestion> Suggest(IReadOnlyList<string> usedVariants)
     {
+        // text-sm shares its prefix with text-red-500, but these variants only take colors.
+        if (FindPrefixes(usedVariants) is { } prefixes)
+        {
+            return _classes
+                .Where(item => item.Color is not null && prefixes.Any(prefix => item.Text.StartsWith(prefix, StringComparison.Ordinal)))
+                .ToArray();
+        }
+
+        return _variants
+            .Where(variant => !usedVariants.Contains(variant.Key))
+            .Select(static variant => new Suggestion(variant.Key + ":", DescribeVariant(variant.Value), color: null, isVariant: true))
+            .Concat(_classes)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// The starts of the classes that work after the variants, or null when every class does.
+    /// </summary>
+    private string[]? FindPrefixes(IReadOnlyList<string> usedVariants)
+    {
         string[]? prefixes = null;
 
         foreach (var name in usedVariants)
@@ -124,19 +144,7 @@ internal sealed partial class ClassList
             prefixes = index < 0 ? null : _variants[index].Value;
         }
 
-        // text-sm shares its prefix with text-red-500, but these variants only take colors.
-        if (prefixes is not null)
-        {
-            return _classes
-                .Where(item => item.Color is not null && prefixes.Any(prefix => item.Text.StartsWith(prefix, StringComparison.Ordinal)))
-                .ToArray();
-        }
-
-        return _variants
-            .Where(variant => !usedVariants.Contains(variant.Key))
-            .Select(static variant => new Suggestion(variant.Key + ":", DescribeVariant(variant.Value), color: null, isVariant: true))
-            .Concat(_classes)
-            .ToArray();
+        return prefixes;
     }
 
     private int IndexOfVariant(string name) => Array.FindIndex(_variants, variant => variant.Key == name);

@@ -96,6 +96,11 @@ internal sealed class ThemeVariables
         Defaults.Where(static item => IsOwnName(item.Key)).Select(static item => (item.Key, Describe(item.Value)));
 
     /// <summary>
+    /// Every variable, in no particular order.
+    /// </summary>
+    public IEnumerable<string> Names => _values.Keys.Concat(_own.Keys);
+
+    /// <summary>
     /// The widths of sm to 2xl.
     /// </summary>
     public IReadOnlyDictionary<string, double> Breakpoints => _breakpoints;
@@ -415,7 +420,7 @@ internal sealed class ThemeVariables
     /// <summary>
     /// Whether a name without a mistake is one that Tailwind has no classes for.
     /// </summary>
-    private static bool IsOwnName(string name) =>
+    public static bool IsOwnName(string name) =>
         name != SpacingUnitName && !Array.Exists([BreakpointPrefix, ContainerPrefix, ColorPrefix, SpacingPrefix], start => name.StartsWith(start, StringComparison.Ordinal));
 
     // Two dashes stand for a part of another variable, such as --text-sm--line-height.

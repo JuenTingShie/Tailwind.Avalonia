@@ -30,6 +30,11 @@ public class ClassContextTests
         Assert.Equal(expected["variants"]!.Select(static variant => (string)variant!), context.Variants);
         Assert.Equal((string?)expected["partial"], context.Partial);
         Assert.Equal((int)expected["after"]!, context.After);
+
+        var place = expected["variable"];
+        Assert.Equal((string?)place?["before"], context.Variable?.Before);
+        Assert.Equal((string?)place?["closing"], context.Variable?.Closing);
+        Assert.Equal((string?)place?["rest"], context.Variable?.Rest);
     }
 
     private static JArray LoadCases()
