@@ -56,14 +56,22 @@ npm run package]]></x:String>
 
         <docs:DocsSection
             Heading="Checks when you build"
-            Summary="This needs no extension: the package brings the check along.">
+            Summary="This needs no extension: the package brings the checks along. Each warning has a number, the file and the line.">
             <StackPanel Spacing="16">
+                <docs:DocsTable NameHeading="Number" TextHeading="Warns about">
+                    <docs:DocsTableRow
+                        Title="TWCLASS001"
+                        Text="A mistake in tw:Tw.Theme, such as a color that does not exist." />
+                    <docs:DocsTableRow
+                        Title="TWCLASS002"
+                        Text="A class that cannot use its variable, such as bg-(--color-brand) when the theme does not have this variable or its value is of another type." />
+                </docs:DocsTable>
                 <docs:DocsNote
-                    Title="Mistakes in the theme"
-                    Body="The build warns about a mistake in tw:Tw.Theme with the file and the line, under the number TWCLASS001. A theme in C# is checked when the app runs, and mistakes go to the log." />
+                    Title="Where to see them"
+                    Body="In the output of dotnet build, and in the Error List of Visual Studio after a build." />
                 <docs:DocsNote
-                    Title="Classes that cannot use their variable"
-                    Body="The number TWCLASS002 is for a class such as bg-(--color-brand) when the theme does not have the variable or its value is of another type. Without a theme in an AXAML file, only the types of Tailwind's own variables are checked." />
+                    Title="With a theme in C#"
+                    Body="The build does not read it. The app checks it when it runs, and mistakes go to the log. Without a theme in an AXAML file, the build only checks classes against the types of Tailwind's own variables." />
             </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>

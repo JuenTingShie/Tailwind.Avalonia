@@ -79,15 +79,17 @@ internal static class Program
 
     private static BlockData ExportBlock(SamplePage page, Control block, int number) => block switch
     {
-        DocsNote note => new BlockData(note.Title, NoteText(note), null),
-        TextBlock text => new BlockData(null, [text.Text ?? string.Empty], null),
+        DocsNote note => new BlockData(note.Title, NoteText(note), null, null),
+        DocsTable table => new BlockData(null, [], null, new TableData(
+            table.NameHeading, table.TextHeading, [.. table.Rows.Select(static row => new TableRowData(row.Title, row.Text))])),
+        TextBlock text => new BlockData(null, [text.Text ?? string.Empty], null, null),
         _ => new BlockData(null, [], new ExampleData(
             number,
             DocsBlocks.UsesWindow(block),
             MeasureHeight(page, number, WideWindow, WideStageWidth, compact: false),
             MeasureHeight(page, number, CompactWindow, CompactStageWidth, compact: true),
             (block as DocsExample)?.CodeLabel,
-            [.. ((block as DocsExample)?.Snippets ?? []).Select(AxamlSnippetFormatter.Format).Select(Tokenize)])),
+            [.. ((block as DocsExample)?.Snippets ?? []).Select(AxamlSnippetFormatter.Format).Select(Tokenize)]), null),
     };
 
     private static List<string> NoteText(DocsNote note) =>
@@ -160,9 +162,13 @@ internal sealed record GapData(string? Title, string Text);
 internal sealed record SectionData(string? Heading, string? Summary, List<BlockData> Blocks);
 
 /// <summary>
-/// A note, or an example when <paramref name="Example"/> is there.
+/// A note, or an example or a table when <paramref name="Example"/> or <paramref name="Table"/> is there.
 /// </summary>
-internal sealed record BlockData(string? Title, List<string> Text, ExampleData? Example);
+internal sealed record BlockData(string? Title, List<string> Text, ExampleData? Example, TableData? Table);
+
+internal sealed record TableData(string? NameHeading, string? TextHeading, List<TableRowData> Rows);
+
+internal sealed record TableRowData(string Title, string Text);
 
 /// <param name="Number">
 /// The number of the example on its page, or -1 when it is only code.

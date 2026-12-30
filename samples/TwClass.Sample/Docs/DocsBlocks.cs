@@ -17,8 +17,8 @@ internal static partial class DocsBlocks
     public static DocsPage PageOf(Control view) => view.GetLogicalDescendants().OfType<DocsPage>().First();
 
     /// <summary>
-    /// The blocks of a section in order: a <see cref="DocsExample"/>, a <see cref="DocsNote"/>, a <see cref="TextBlock"/>,
-    /// or another control that has to be shown live.
+    /// The blocks of a section in order: a <see cref="DocsExample"/>, a <see cref="DocsNote"/>, a <see cref="DocsTable"/>,
+    /// a <see cref="TextBlock"/>, or another control that has to be shown live.
     /// </summary>
     public static IEnumerable<Control> Of(DocsSection section) => section.Content is Control content ? Split(content) : [];
 
@@ -27,7 +27,7 @@ internal static partial class DocsBlocks
     /// </summary>
     public static List<Control> Live(DocsPage page) =>
         [.. page.Examples.OfType<DocsSection>().SelectMany(Of)
-            .Where(static block => block is not (DocsNote or TextBlock or DocsExample { Content: null }))];
+            .Where(static block => block is not (DocsNote or DocsTable or TextBlock or DocsExample { Content: null }))];
 
     /// <summary>
     /// Whether a class in the block looks at the size of the window, such as <c>md:p-8</c> or <c>h-[20vh]</c>.
