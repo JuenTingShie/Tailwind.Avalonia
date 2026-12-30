@@ -99,6 +99,15 @@ const variableCases: typeof cases = [
     ['button with variables', '<button class="bg-(--brand) p-2 text-(length:--big)/6 text-white/70">Save</button>', '<Button Content="Save" HorizontalContentAlignment="Center" tw:Tw.Class="rounded-none bg-(--brand) p-2 text-(length:--big) text-white/70" />'],
     ['drawing with variables', '<svg class="size-6 text-(--ink)" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path class="stroke-(length:--thin)" d="M4 4h16"/></svg>', '        <Path Data="M4 4h16" tw:Tw.Class="stroke-(--ink) stroke-(length:--thin)" />'],
     ['variables from before v4', '<p class="bg-[--brand] text-[length:--big] hover:text-[--ink]/50">A</p>', '<Border tw:Tw.Class="bg-(--brand)">', '    <TextBlock Text="A" tw:Tw.Class="text-wrap text-(length:--big) hover:text-(--ink)/50" />'],
+    ['color of a style in a variable', '<p style="color: var(--ink)">A</p>', '<TextBlock Text="A" tw:Tw.Class="text-base text-wrap text-(--ink)" />'],
+    ['background of a style in a variable', '<div style="background: var(--brand)">A</div>', '<Border tw:Tw.Class="bg-(--brand)">'],
+    ['background color of a style in a variable', '<div style="background-color: var( --brand )">A</div>', '<Border tw:Tw.Class="bg-(--brand)">'],
+    ['four sides of a style in a variable', '<div style="padding: var(--gap); margin: var(--gap); border-radius: var(--round)">A</div>', '<Border tw:Tw.Class="m-(--gap) rounded-(--round) p-(--gap)">'],
+    ['sides of a style in a variable', '<div style="padding-top: var(--gap); width: var(--wide)">A</div>', '<Border tw:Tw.Class="w-(--wide) pt-(--gap)">'],
+    ['gap of a style in a variable', '<div class="flex" style="gap: var(--gap)"><p>A</p><p>B</p></div>', '<FlexPanel tw:Tw.Class="gap-(--gap)">'],
+    ['text of a style in variables', '<p style="font-size: var(--big); font-weight: var(--heavy); opacity: var(--faint)">A</p>', '<TextBlock Text="A" tw:Tw.Class="opacity-(--faint) text-wrap text-(length:--big) font-(--heavy)" />'],
+    ['border color of a style in a variable', '<div class="border" style="border-color: var(--line)">A</div>', '<Border tw:Tw.Class="border border-(--line)">'],
+    ['drawing with a variable in an attribute', '<svg viewBox="0 0 24 24"><path fill="var(--ink)" stroke="transparent" d="M4 4h16"/></svg>', '        <Path Data="F1 M4 4h16" tw:Tw.Class="fill-(--ink) stroke-transparent stroke-1" />'],
 ]
 
 for (const [name, list] of [['each rule of the converter', cases], ['classes with a variable', variableCases]] as const) {
@@ -130,6 +139,28 @@ test('what is lost is in the list, the same things once', async ({ page }) => {
     await html(page).fill('<p>A</p>'.repeat(2001))
     await expect(notes(page)).toHaveText(['This has 2,002 elements, and the limit is 2,000. Copy a smaller part of the page.'])
     await expect(page.locator('#copy')).toBeHidden()
+})
+
+test('a style that cannot be converted is in the list, and does not become black', async ({ page }) => {
+    await page.goto('/html-to-axaml/')
+    const result = await convert(page, `<div class="text-red-500"><p style="color: var(--ink, red)">A</p>
+<div style="padding: 1px var(--gap)">B</div>
+<div style="background: var(--a) url(b.png)">C</div>
+<div style="border: 1px solid var(--line)">D</div>
+<div style="padding: var(--gap); padding-top: 4px">E</div>
+<p style="text-align: var(--side); display: var(--shown)">F</p>
+<p style="color: inherit; background: none">G</p></div>`)
+    expect(result.join('\n')).not.toMatch(/black|NaN|text-var|undefined/)
+    expect(result.filter(line => line.includes('Text="G"')).join()).toContain('text-red-500')
+    await expect(notes(page)).toHaveText([
+        'Line 2: style "color: var(--ink, red)": not converted',
+        'Line 3: style "padding: 1px var(--gap)": not converted',
+        'Line 4: style "background: var(--a) url(b.png)": not converted',
+        'Line 5: style "border: 1px solid var(--line)": not converted',
+        'Line 6: style "padding-right", "padding-bottom", "padding-left": not converted',
+        'Line 9: style "text-align: var(--side)": not converted',
+        'Line 9: style "display: var(--shown)": not converted',
+    ])
 })
 
 test('the variables that the app has to add to its theme are in the list', async ({ page }) => {
