@@ -52,8 +52,8 @@ w-*
 max-w-*
 min-w-*
 flex-*
-shrink-* flex-shrink-* shrink flex-shrink
-grow-* flex-grow-* grow flex-grow
+shrink-* flex-shrink-* shrink flex-shrink flex-shrink-(*)
+grow-* flex-grow-* grow flex-grow flex-grow-(*)
 basis-*
 table-auto table-fixed
 caption-bottom caption-top
@@ -371,4 +371,4 @@ contain-[0] contain-[#] contain-[*] contain-content contain-none contain-strict 
 content-[0] content-[#] content-[*] content-none content-(*)
 forced-color-adjust-auto forced-color-adjust-none
 text-shadow-2xs/ text-shadow-lg/ text-shadow-md/ text-shadow-sm/ text-shadow-xs/ text-shadow-[0]/ text-shadow-[*]/ outline-dashed outline-dotted outline-double outline-none outline-solid select-all select-auto select-none select-text text-shadow-(*)/
-block-* inline-* max-block-* max-inline-* min-block-* min-inline-* perspective-* perspective-origin-* text-shadow-* backface-hidden backface-visible divide-x-reverse duration-initial ring-inset transform-3d transform-border transform-content transform-fill transform-flat transform-stroke transform-view ease-initial text-shadow-(color)/
+block-* inline-* max-block-* max-inline-* min-block-* min-inline-* perspective-* perspective-origin-* text-shadow-* backface-hidden backface-visible divide-x-reverse duration-initial ring-inset transform-3d transform-border transform-content transform-fill transform-flat transform-stroke transform-view ease-initial text-shadow-(*) text-shadow-(color) text-shadow-(color)/

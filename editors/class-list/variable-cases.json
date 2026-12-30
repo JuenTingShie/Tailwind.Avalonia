@@ -364,5 +364,6 @@
  "perspective-(--name)",
  "perspective-origin-(--name)",
  "text-shadow-(--name)",
+ "text-shadow-(color:--name)",
  "text-shadow-(color:--name)/50"
 ]

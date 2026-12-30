@@ -1,4 +1,6 @@
 using System.Collections.Frozen;
+using TwClass.Core;
+using TwClass.Theme;
 
 namespace TwClass;
 
@@ -93,7 +95,7 @@ public partial class Tw
         /// <summary>
         /// Finds the slash in front of a modifier, or -1. The one in bg-[url(a/b.png)] is not one.
         /// </summary>
-        public static int IndexOfModifier(ReadOnlySpan<char> name) => IndexOutsideBrackets(name, '/');
+        public static int IndexOfModifier(ReadOnlySpan<char> name) => Brackets.IndexOutside(name, '/');
 
         private static bool TryFind(ReadOnlySpan<char> name, string suffix, out int place)
         {
@@ -168,15 +170,15 @@ public partial class Tw
                 return false;
             }
 
-            var hint = TypeHint().Match(content.ToString());
+            var hint = VariableClass.FindHint(content.ToString());
 
-            if (!isVariable && !hint.Success)
+            if (!isVariable && hint is null)
             {
                 return false;
             }
 
             name = name[..start];
-            return (hint.Success && TryFindPattern(prefix, $"({hint.Groups["hint"].Value})", suffix, out place)) ||
+            return (hint is not null && TryFindPattern(prefix, $"({hint})", suffix, out place)) ||
                 TryFindPattern(prefix, "(*)", suffix, out place) ||
                 TryFindPattern(prefix, "*", suffix, out place);
         }

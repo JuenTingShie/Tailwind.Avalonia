@@ -1,4 +1,5 @@
 using Avalonia;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -228,37 +229,7 @@ public partial class Tw
     }
 
     // The colons in bg-[url(avares://...)] and text-(length:--name) do not end a variant.
-    private static int FindVariantEnd(string token) => IndexOutsideBrackets(token, ':');
-
-    private static int IndexOutsideBrackets(ReadOnlySpan<char> text, char character)
-    {
-        var first = text.IndexOfAny('[', '(', character);
-
-        // Most classes have neither.
-        if (first < 0 || text[first] == character)
-        {
-            return first;
-        }
-
-        var depth = 0;
-        var isInParentheses = false;
-
-        for (var index = first; index < text.Length; index++)
-        {
-            var current = text[index];
-
-            if (current == character && depth == 0 && !isInParentheses)
-            {
-                return index;
-            }
-
-            // Only the brackets around a value count, not what is in it.
-            isInParentheses = depth == 0 && (current == '(' || (isInParentheses && current != ')'));
-            depth += isInParentheses ? 0 : current == '[' ? 1 : current == ']' ? -1 : 0;
-        }
-
-        return -1;
-    }
+    private static int FindVariantEnd(string token) => Brackets.IndexOutside(token, ':');
 
     private static bool TryParsePseudoElementBrush(string token, out string propertyName, out ColorUtility color)
     {

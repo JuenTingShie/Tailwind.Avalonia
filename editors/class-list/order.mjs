@@ -10,10 +10,11 @@
 //   bg-(length)  variables and arbitrary values with this type hint: bg-(length:--name) and bg-[length:4px]
 //   shadow-*/    the same with a modifier (shadow-lg/50), where that changes the place
 // order-cases.json has classes in the right order, for the tests.
-// variable-cases.json has the same for classes with a variable. The editor extensions do not know these yet.
+// variable-cases.json has the same for classes with a variable.
 // class-properties.json has the CSS properties that the classes of each pattern set, one line for each group of properties.
 // A class that sets others than the rest of its pattern is there with its name.
-// The editor extensions find out with it which classes have no effect.
+// The editor extensions find out with it which classes have no effect, so a pattern for a variable is also there when it sets
+// others than the wider pattern.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { __unstable__loadDesignSystem as loadDesignSystem } from 'tailwindcss';
@@ -147,6 +148,8 @@ const hints = [
   'position', 'relative-size', 'size', 'url', 'vector',
 ];
 const variables = new Map();
+const variableProperties = new Map();
+const commonProperties = new Map();
 const variableNames = [];
 
 for (const root of new Set(designSystem.utilities.keys('functional').map((name) => name.replace(/^-/, '')))) {
@@ -158,8 +161,12 @@ for (const root of new Set(designSystem.utilities.keys('functional').map((name) 
       if (name !== undefined) {
         const suffix = modifiers[0] === '' ? '' : '/';
 
-        if (findVariableKey(root, hint, suffix) !== findSortKey(name)) {
-          variables.set(`${root}-(${hint === '' ? '*' : hint})${suffix}`, findSortKey(name));
+        const wider = findVariablePattern(root, hint, suffix);
+
+        if (findKeyOf(wider) !== findSortKey(name) || findCommonProperties(wider) !== findProperties(name)) {
+          const pattern = `${root}-(${hint === '' ? '*' : hint})${suffix}`;
+          variables.set(pattern, findSortKey(name));
+          variableProperties.set(pattern, findProperties(name));
           variableNames.push(name);
         } else if (hint === '') {
           variableNames.push(name);
@@ -188,11 +195,14 @@ writeFileSync(new URL('variable-cases.json', import.meta.url), `${JSON.stringify
 
 // Some classes set other properties than the rest of their pattern, such as text-shadow-lg and the colors of text-shadow-*.
 const properties = Map.groupBy(
-  [...patterns.keys()].flatMap((pattern) => {
-    const examples = findExamples(pattern).map((name) => ({ name, names: findProperties(name) }));
-    const common = findMostCommon(examples.map(({ names }) => names));
-    return [{ name: pattern, names: common }, ...examples.filter(({ names }) => names !== common)].filter(({ names }) => names !== undefined);
-  }),
+  [
+    ...[...patterns.keys()].flatMap((pattern) => {
+      const common = findCommonProperties(pattern);
+      const others = findExamples(pattern).map((name) => ({ name, names: findProperties(name) })).filter(({ names }) => names !== common);
+      return [{ name: pattern, names: common }, ...others].filter(({ names }) => names !== undefined);
+    }),
+    ...[...variableProperties].map(([name, names]) => ({ name, names })),
+  ],
   ({ names }) => names,
 );
 const groups = [...properties].map(([names, entries]) => JSON.stringify([names, entries.map(({ name }) => name).join(' ')]));
@@ -204,22 +214,34 @@ function sortClasses(names) {
   return names.sort((left, right) => (order.get(left) < order.get(right) ? -1 : 1));
 }
 
-/** Finds the place of a class with a variable, as the library does. */
-function findVariableKey(root, hint, suffix) {
-  const find = (end) => variables.get(`${root}-(${hint})${end}`) ?? variables.get(`${root}-(*)${end}`) ?? findWiderKey(root, end);
+/** Finds the pattern for a class with a variable, as the library does. */
+function findVariablePattern(root, hint, suffix) {
+  const find = (end) => [`${root}-(${hint})${end}`, `${root}-(*)${end}`].find((name) => variables.has(name)) ?? findWiderPattern(root, end);
   return (suffix === '' ? undefined : find(suffix)) ?? find('');
 }
 
-function findWiderKey(root, suffix) {
+function findWiderPattern(root, suffix) {
   for (let prefix = `${root}-`; prefix !== ''; prefix = prefix.slice(0, prefix.lastIndexOf('-', prefix.length - 2) + 1)) {
-    const key = patterns.get(`${prefix}*${suffix}`);
-
-    if (key !== undefined) {
-      return key;
+    if (patterns.has(`${prefix}*${suffix}`)) {
+      return `${prefix}*${suffix}`;
     }
   }
 
   return undefined;
+}
+
+function findKeyOf(pattern) {
+  return variables.get(pattern) ?? patterns.get(pattern);
+}
+
+/** The properties of most classes of a pattern. */
+function findCommonProperties(pattern) {
+  if (!commonProperties.has(pattern)) {
+    const names = variableProperties.get(pattern) ?? (patterns.has(pattern) ? findMostCommon(findExamples(pattern).map(findProperties)) : undefined);
+    commonProperties.set(pattern, names);
+  }
+
+  return commonProperties.get(pattern);
 }
 
 function add(pattern, key) {
