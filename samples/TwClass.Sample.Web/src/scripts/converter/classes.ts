@@ -388,8 +388,9 @@ export class ClassReader implements Reader {
     }
 
     /** Classes for what a style attribute sets. It wins over the classes. */
-    #readStyle(element: Element, look: Look & { text: string[] }, shown: [string, string][]) {
+    #readStyle(element: Element, { notes, ...lists }: Look & { text: string[] }, shown: [string, string][]) {
         const style = (element as HTMLElement).style
+        const look = { outer: [] as string[], box: [] as string[], panel: [] as string[], text: [] as string[], notes }
 
         const add = (name: string, value: string) => {
             const target = styleClasses[name]
@@ -457,7 +458,13 @@ export class ClassReader implements Reader {
         }
 
         if (lost.length) {
-            look.notes.push(`style ${lost.join(', ')}: not converted`)
+            notes.push(`style ${lost.join(', ')}: not converted`)
+        }
+
+        // The order of classes does not count, so next to a class for the same thing it takes a ! to win.
+        for (const list of ['outer', 'box', 'panel', 'text'] as const) {
+            const taken = lists[list].map(kindOfClass)
+            lists[list].push(...look[list].map(name => (taken.includes(kindOfClass(name)) ? `${name}!` : name)))
         }
     }
 }
@@ -469,6 +476,13 @@ const styleClasses: Record<string, ['outer' | 'box' | 'panel', string]> = {
     top: ['outer', 'top'], right: ['outer', 'right'], bottom: ['outer', 'bottom'], left: ['outer', 'left'],
     'padding-top': ['box', 'pt'], 'padding-right': ['box', 'pr'], 'padding-bottom': ['box', 'pb'], 'padding-left': ['box', 'pl'],
     'row-gap': ['panel', 'gap-y'], 'column-gap': ['panel', 'gap-x'],
+}
+
+/** What a class sets, without the side: p for pt-4 and px-(--gap). */
+function kindOfClass(name: string) {
+    const utility = split(name)[1].replace(/^-|!$/g, '')
+    const start = /^(min-|max-)?[a-z]+/.exec(utility)?.[0] ?? ''
+    return groupOf(utility) ?? (isBorderColor(utility) ? 'border color' : /^[pm][trblxyse]$/.test(start) ? start[0]! : /^(top|right|bottom|left)$/.test(start) ? 'inset' : /^(w|h)$/.test(start) ? 'size' : start)
 }
 
 const hasVariable = /\bvar\(/i

@@ -59,6 +59,7 @@ const cases: [rule: string, html: string, ...axaml: string[]][] = [
     ['classes for the children', '<div class="*:text-red-500"><p>A</p><p>B</p></div>', '    <TextBlock Text="A" tw:Tw.Class="text-base text-wrap text-red-500" />'],
     ['absolute', '<div class="relative p-2">A<i class="absolute top-0 right-0">B</i></div>', '<Border>', '    <Panel>', '        <Border tw:Tw.Class="p-2">', '        <TextBlock Text="B" tw:Tw.Class="absolute top-0 right-0 text-base text-wrap italic" />'],
     ['style attribute', '<div style="width: 50px; padding: 1rem; background: #ff0000; color: rgb(0 0 255 / 50%)">A</div>', '<Border tw:Tw.Class="w-12.5 pt-4 pr-4 pb-4 pl-4 bg-[#ff0000]">', '    <TextBlock Text="A" tw:Tw.Class="text-base text-wrap text-[#0000ff]/50" />'],
+    ['style next to classes', '<div class="p-4 rounded-md bg-red-500 hover:bg-red-600" style="padding: 2px; background: #00f"><p class="text-red-500 font-bold" style="color: #0000ff">A</p></div>', '<Border tw:Tw.Class="p-4 rounded-md bg-red-500 hover:bg-red-600 pt-0.5! pr-0.5! pb-0.5! pl-0.5! bg-[#0000ff]!">', '    <TextBlock Text="A" tw:Tw.Class="text-base text-wrap text-red-500 font-bold text-[#0000ff]!" />'],
     ['button', '<button class="rounded-md bg-blue-600 px-3 py-2 text-white">Save</button>', '<Button Content="Save" HorizontalContentAlignment="Center" tw:Tw.Class="rounded-md bg-blue-600 px-3 py-2 text-base text-white" />'],
     ['button without a box', '<button>Save</button>', '<Button Content="Save" HorizontalContentAlignment="Center" tw:Tw.Class="bg-transparent p-0 rounded-none text-base" />'],
     ['button with only a picture', '<button aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 0h10"/></svg></button>', 'AutomationProperties.Name="Close"'],
@@ -107,6 +108,7 @@ const variableCases: typeof cases = [
     ['gap of a style in a variable', '<div class="flex" style="gap: var(--gap)"><p>A</p><p>B</p></div>', '<FlexPanel tw:Tw.Class="gap-(--gap)">'],
     ['text of a style in variables', '<p style="font-size: var(--big); font-weight: var(--heavy); opacity: var(--faint)">A</p>', '<TextBlock Text="A" tw:Tw.Class="opacity-(--faint) text-wrap text-(length:--big) font-(--heavy)" />'],
     ['border color of a style in a variable', '<div class="border" style="border-color: var(--line)">A</div>', '<Border tw:Tw.Class="border border-(--line)">'],
+    ['style in a variable next to a class', '<div class="border border-red-500 bg-white" style="background: var(--brand); border-color: var(--line)">A</div>', '<Border tw:Tw.Class="border border-red-500 bg-white bg-(--brand)! border-(--line)!">'],
     ['drawing with a variable in an attribute', '<svg viewBox="0 0 24 24"><path fill="var(--ink)" stroke="transparent" d="M4 4h16"/></svg>', '        <Path Data="F1 M4 4h16" tw:Tw.Class="fill-(--ink) stroke-transparent stroke-1" />'],
 ]
 

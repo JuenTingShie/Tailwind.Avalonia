@@ -16,6 +16,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - HTML to AXAML converts variables in a `style` attribute: `style="color: var(--ink); padding: var(--gap)"` gives `text-(--ink)` and `p-(--gap)`. The color became black, and the padding was four empty lines in the list. A color that it cannot read, such as `var(--ink, red)`, is now in the list instead of black.
+- In HTML to AXAML a `style` attribute wins over the classes of the same element again: next to `bg-red-500` it gives `bg-[#0000ff]!`.
 
 ## 12.0.0-preview.8 — 2026-12-30
 
