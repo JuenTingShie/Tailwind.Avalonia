@@ -276,18 +276,14 @@ public partial class Tw
                 return true;
         }
 
-        if (token.StartsWith('-'))
-        {
-            var isNumber = TryParseNonNegativeInteger(token["-order-".Length..], out var number);
-            order = -number;
-            return isNumber;
-        }
-
-        var value = token["order-".Length..];
-
-        return TryUnwrapArbitrary(value, out var content)
-            ? int.TryParse(content, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out order)
-            : TryParseNonNegativeInteger(value, out order);
+        // As in Tailwind, the minus sign also negates a value in brackets: -order-[2] is -2.
+        var isNegative = token.StartsWith('-');
+        var value = token[(isNegative ? "-order-" : "order-").Length..];
+        var isValid = TryUnwrapArbitrary(value, out var content)
+            ? int.TryParse(content, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
+            : TryParseNonNegativeInteger(value, out number);
+        order = isNegative ? -number : number;
+        return isValid;
     }
 
     private static bool TryParseNonNegativeInteger(string text, out int number) =>

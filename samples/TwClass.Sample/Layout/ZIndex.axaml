@@ -19,7 +19,7 @@
             <docs:UtilityReferenceRow ClassName="z-auto" AxamlStyle="ZIndex: 0" />
             <docs:UtilityReferenceRow ClassName="z-[25]" AxamlStyle="ZIndex: 25" />
             <docs:UtilityReferenceRow ClassName="z-(&lt;custom-property&gt;)" AxamlStyle="ZIndex: the theme variable" />
-            <docs:UtilityReferenceRow ClassName="-z-&lt;number&gt;" AxamlStyle="ZIndex: -number" />
+            <docs:UtilityReferenceRow ClassName="-z-&lt;number&gt; / -z-[&lt;number&gt;]" AxamlStyle="ZIndex: -number" />
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection

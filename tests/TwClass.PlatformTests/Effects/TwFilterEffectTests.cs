@@ -79,6 +79,28 @@ public class TwFilterEffectTests
     public void SetClass_Without_Blur_Keeps_The_Drop_Shadow(string classes) =>
         RunDark(classes, static effect => Assert.Equal(3, Assert.IsType<DropShadowEffect>(effect).OffsetY));
 
+    [Theory]
+    [InlineData("filter-none blur-md drop-shadow-md")]
+    [InlineData("blur-md dark:filter-none")]
+    [InlineData("drop-shadow-md dark:filter-none")]
+    [InlineData("filter-none")]
+    public void SetClass_Without_Filters_Shows_None(string classes) => RunDark(classes, static effect => BlurAssert.HasCssRadius(0, effect));
+
+    // As in Tailwind, the others are still there when one in a later variant turns the filters on again.
+    [Fact]
+    public void SetClass_Filter_In_A_Later_Variant_Brings_The_Others_Back() => RunDark(
+        "drop-shadow-md filter-none dark:blur-none", static effect => Assert.Equal(3, Assert.IsType<DropShadowEffect>(effect).OffsetY));
+
+    [Fact]
+    public void SetClass_Without_Filters_Keeps_The_Text_Shadow() => HeadlessPlatformFixture.Run(() =>
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, "text-shadow-md blur-md filter-none");
+
+        Assert.IsType<DropShadowEffect>(text.Effect);
+    });
+
     // A transition needs an effect of the same kind to end with.
     [Fact]
     public void SetClass_Without_Any_Filter_Has_The_Last_One_With_Nothing_To_See()

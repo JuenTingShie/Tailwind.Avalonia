@@ -115,7 +115,10 @@ public partial class Tw
 
         if (TryStripPrefix(isNegative ? token[1..] : token, "hue-rotate-", out var angle))
         {
-            if (!TryParseMaskAngle(angle, out var degrees))
+            // hue-rotate() is one of the few functions of CSS that take a 0 without a unit.
+            var degrees = 0d;
+
+            if (angle != "[0]" && !TryParseMaskAngle(angle, out degrees))
             {
                 return false;
             }

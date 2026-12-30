@@ -12,6 +12,7 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="auto-cols-auto / auto-cols-max" AxamlStyle="added columns: Auto" />
             <docs:UtilityReferenceRow ClassName="auto-cols-fr" AxamlStyle="added columns: *" />
+            <docs:UtilityReferenceRow ClassName="auto-cols-&lt;number&gt;" AxamlStyle="added columns: a step of 4px each" />
             <docs:UtilityReferenceRow ClassName="auto-cols-[&lt;value&gt;]" AxamlStyle="added columns: CSS track list, repeated" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>

@@ -69,7 +69,13 @@ public partial class Tw
         return true;
     }
 
-    private static bool TryParseOpacity(string token, out double opacity)
+    /// <summary>
+    /// Parses the opacity after the slash of a color or a shadow. One outside of 0 to 1 is not valid in CSS there.
+    /// </summary>
+    private static bool TryParseOpacity(string token, out double opacity) =>
+        TryParseAnyOpacity(token, out opacity) && opacity is >= 0 and <= 1;
+
+    private static bool TryParseAnyOpacity(string token, out double opacity)
     {
         opacity = default;
 
@@ -85,29 +91,21 @@ public partial class Tw
             }
 
             if (inner.Length == 0 || inner[^1] == '.' ||
-                !double.TryParse(inner, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var raw) ||
+                !double.TryParse(inner, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var raw) ||
                 !double.IsFinite(raw))
             {
                 return false;
             }
 
-            var fraction = isPercent ? raw / 100d : raw;
-
-            if (fraction is < 0 or > 1)
-            {
-                return false;
-            }
-
-            opacity = fraction;
+            opacity = isPercent ? raw / 100d : raw;
             return true;
         }
 
-        if (token.Length == 0 ||
-            !double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) ||
+        // Without brackets, Tailwind takes percentages in quarter steps, such as bg-sky-500/2.5.
+        if (token.Length == 0 || token[0] == '.' || (token.Contains('.') && token[^1] is '.' or '0') ||
+            !double.TryParse(token, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var percent) ||
             !double.IsFinite(percent) ||
-            percent < 0 ||
-            percent > 100 ||
-            !IsIntegerValue(percent))
+            !IsIntegerValue(percent * 4))
         {
             return false;
         }

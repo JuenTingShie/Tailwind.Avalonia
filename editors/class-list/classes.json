@@ -3172,6 +3172,7 @@
 ["-underline-offset-2", "TextBlock: TextDecorations=Underline offset -2 from the baseline (with underline)"],
 ["-underline-offset-4", "TextBlock: TextDecorations=Underline offset -4 from the baseline (with underline)"],
 ["-underline-offset-8", "TextBlock: TextDecorations=Underline offset -8 from the baseline (with underline)"],
+["-z-0", "ZIndex=0"],
 ["-z-10", "ZIndex=-10"],
 ["-z-20", "ZIndex=-20"],
 ["-z-30", "ZIndex=-30"],
@@ -23069,6 +23070,7 @@
 ["via-neutral-800", "Background=linear(90deg, #000000 → #262626 → #26262600) (with bg-linear-to-r/srgb from-black)", "#262626"],
 ["via-neutral-900", "Background=linear(90deg, #000000 → #171717 → #17171700) (with bg-linear-to-r/srgb from-black)", "#171717"],
 ["via-neutral-950", "Background=linear(90deg, #000000 → #0a0a0a → #0a0a0a00) (with bg-linear-to-r/srgb from-black)", "#0a0a0a"],
+["via-none", ""],
 ["via-olive-50", "Background=linear(90deg, #000000 → #fbfbf9 → #fbfbf900) (with bg-linear-to-r/srgb from-black)", "#fbfbf9"],
 ["via-olive-100", "Background=linear(90deg, #000000 → #f4f4f0 → #f4f4f000) (with bg-linear-to-r/srgb from-black)", "#f4f4f0"],
 ["via-olive-200", "Background=linear(90deg, #000000 → #e8e8e3 → #e8e8e300) (with bg-linear-to-r/srgb from-black)", "#e8e8e3"],
@@ -23336,6 +23338,8 @@
 ["zoom-150", "LayoutTransformControl: content and its space at 150%"],
 ["zoom-200", "LayoutTransformControl: content and its space at 200%"],
 ["@container-size", "Container.Sizing=WidthAndHeight"],
+["backdrop-filter-none", "BackdropEffect=blur(0)"],
+["filter-none", "Effect=blur(0)"],
 ["group", ""],
 ["peer", ""]
 ]

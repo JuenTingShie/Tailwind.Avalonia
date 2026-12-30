@@ -17,6 +17,7 @@ public class TwBackdropBlurTests
     [InlineData("backdrop-blur-3xl", 64)]
     [InlineData("backdrop-blur-[2.5px]", 2.5)]
     [InlineData("backdrop-blur-lg backdrop-blur-sm", 8)]
+    [InlineData("backdrop-filter-none backdrop-blur-sm", 0)]
     public void Sets_The_Backdrop_Radius_Only(string classes, double radius) => HeadlessPlatformFixture.Run(() =>
     {
         var border = new Border();

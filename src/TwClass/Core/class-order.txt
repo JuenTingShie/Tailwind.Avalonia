@@ -348,7 +348,7 @@ hue-rotate-*
 invert-* invert
 saturate-*
 sepia-* sepia
-filter-[0] filter-[#] filter-[*] filter filter-(*)
+filter-* filter
 backdrop-blur-* backdrop-blur
 backdrop-brightness-*
 backdrop-contrast-*
@@ -358,7 +358,7 @@ backdrop-invert-* backdrop-invert
 backdrop-opacity-*
 backdrop-saturate-*
 backdrop-sepia-* backdrop-sepia
-backdrop-filter-[0] backdrop-filter-[#] backdrop-filter-[*] backdrop-filter backdrop-filter-(*)
+backdrop-filter-* backdrop-filter
 transition-* transition
 transition-none
 transition-discrete transition-normal

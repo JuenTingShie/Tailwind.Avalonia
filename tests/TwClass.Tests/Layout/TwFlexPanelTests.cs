@@ -157,6 +157,8 @@ public class TwFlexPanelTests
     [InlineData("order-first", -9999)]
     [InlineData("order-last", 9999)]
     [InlineData("order-[-5]", -5)]
+    [InlineData("-order-[2]", -2)]
+    [InlineData("-order-[-5]", 5)]
     public void Order(string token, int expected)
     {
         var border = new Border();
@@ -209,7 +211,7 @@ public class TwFlexPanelTests
     [InlineData("basis-8xl")]
     [InlineData("order-[1.5]")]
     [InlineData("-order-first")]
-    [InlineData("-order-[2]")]
+    [InlineData("-order-[]")]
     public void Invalid_Tokens_Set_Nothing(string token)
     {
         var border = new Border();

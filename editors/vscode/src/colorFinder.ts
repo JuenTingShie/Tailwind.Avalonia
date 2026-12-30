@@ -83,7 +83,7 @@ function findArbitraryColor(known: ReadonlyMap<string, string>, names: ReadonlyM
   return root !== undefined && known.has(`${root}-transparent`) ? parseColor(value.replaceAll('_', ' ').trim(), names) : undefined;
 }
 
-/** Reads the opacity after the slash, as the library does: 50, [0.5], [50%] or (--name). */
+/** Reads the opacity after the slash, as the library does: 50, 2.5, [0.5], [50%] or (--name). */
 function parseOpacity(theme: VariableSource, text: string): number | undefined {
   const variable = readVariable(text);
 
@@ -92,7 +92,7 @@ function parseOpacity(theme: VariableSource, text: string): number | undefined {
     return variable.hint !== '' || typeof value === 'string' || checkModifier(theme, 'color', variable.variable).state !== 'valid' ? undefined : parseFloat(value.text) / 100;
   }
 
-  const [, whole, arbitrary, percent] = /^(?:(\d+)|\[(\d+|\d*\.\d+)(%)?\])$/.exec(text) ?? [];
+  const [, whole, arbitrary, percent] = /^(?:(\d+(?:\.(?:[05]|[27]5))?)|\[(\d+|\d*\.\d+)(%)?\])$/.exec(text) ?? [];
   const value = whole === undefined && percent === undefined ? Number(arbitrary) : Number(whole ?? arbitrary) / 100;
   return value <= 1 ? value : undefined;
 }
