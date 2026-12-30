@@ -13,6 +13,10 @@ All notable changes to this project are documented in this file.
 - They also suggest the variables: colors after `bg-(`, lengths after `p-(` and `text-(length:`, and the same in `[var(` and after the slash of a modifier. Those of your own theme come first, and colors have a swatch.
 - HTML to AXAML on the sample site keeps classes with a variable and knows what they set: `text-(length:--big)` is a font size and `text-(--ink)` a color. The list below the result says which variables to add to `Tw.Theme`. The older `bg-[--brand]` becomes `bg-(--brand)`.
 
+### Fixed
+
+- The line height of a named text size follows the font size, as in Tailwind: `text-sm text-[18px]` has lines of 25.7px, and `text-lg hover:text-[20px]` of 31.1px under the pointer. Before, a size in brackets had the line height of the font without a variant and kept the one of the named size with a variant.
+
 ## 12.0.0-preview.8 — 2026-12-30
 
 When you upgrade from preview.7, check Breaking first: it lists what can look different without a change to your classes. When you upgrade from an older version, also follow the steps under Breaking of the versions in between.
