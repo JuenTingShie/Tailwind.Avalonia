@@ -11,6 +11,8 @@ namespace TwClass.Sample.Tests;
 /// </summary>
 public partial class SampleDocsAccuracyTests
 {
+    private const string CustomProperty = "<custom-property>";
+
     // Placeholder → a concrete value that is valid wherever the placeholder is used on a docs page.
     private static readonly (string Placeholder, string Value)[] Fillers =
     [
@@ -19,6 +21,12 @@ public partial class SampleDocsAccuracyTests
         ("[<value>]", "[12px]"), ("[<px>]", "[3px]"), ("[#<hex>]", "[#ff0080]"), ("[<time>]", "[200ms]"),
         ("[<deg>deg]", "[12deg]"), ("<number>", "4"), ("<n>", "3"), ("<color>", "sky-500"), ("<deg>", "45"),
         ("<opacity>", "50"), ("<ms>", "150"), ("<0-100>", "50"), ("<0|1|2|4|8>", "2"), ("<fraction>", "1/2"),
+    ];
+
+    // One variable of each type. A class that takes a variable takes at least one of them.
+    private static readonly string[] Variables =
+    [
+        "--color-sky-500", "--spacing", "--leading-loose", "--shadow-2xs", "--ease-in", "--default-transition-duration", "--font-mono",
     ];
 
     [Theory]
@@ -37,7 +45,7 @@ public partial class SampleDocsAccuracyTests
                 {
                     foreach (var token in ConcreteTokens(text.Text ?? string.Empty))
                     {
-                        if (ParserProbe.IsRecognized(token))
+                        if (IsSupported(token))
                         {
                             supported.Add(token);
                         }
@@ -70,7 +78,7 @@ public partial class SampleDocsAccuracyTests
                 {
                     var token = Fill(row.ClassName);
 
-                    if (token is not null && !ParserProbe.IsRecognized(token))
+                    if (token is not null && !IsSupported(token))
                     {
                         rejected.Add($"{row.ClassName} (probed as {token})");
                     }
@@ -80,6 +88,9 @@ public partial class SampleDocsAccuracyTests
 
         Assert.True(rejected.Count == 0, "Utility table rows the parser rejects: " + string.Join(", ", rejected));
     }
+
+    private static bool IsSupported(string token) =>
+        Variables.Any(variable => ParserProbe.IsRecognized(token.Replace(CustomProperty, variable, StringComparison.Ordinal)));
 
     internal static string? Fill(string className)
     {
@@ -91,7 +102,7 @@ public partial class SampleDocsAccuracyTests
         }
 
         // Rows that still carry a placeholder or prose are documentation, not a single probe-able class.
-        return token.Contains('<') || token.Contains(' ') || token.Contains("...") || token.Contains('*') ? null : token;
+        return token.Replace(CustomProperty, string.Empty).Contains('<') || token.Contains(' ') || token.Contains("...") || token.Contains('*') ? null : token;
     }
 
     internal static IEnumerable<string> ConcreteTokens(string text)
@@ -100,7 +111,7 @@ public partial class SampleDocsAccuracyTests
         {
             var token = match.Value;
 
-            if (token.Contains("...") || token.Contains('*') || token.Contains('<') || (token.StartsWith('-') && token.IndexOf('-', 1) < 0))
+            if (token.Contains("...") || token.Contains('*') || token.Replace(CustomProperty, string.Empty).Contains('<') || (token.StartsWith('-') && token.IndexOf('-', 1) < 0))
             {
                 continue;
             }
@@ -109,7 +120,7 @@ public partial class SampleDocsAccuracyTests
         }
     }
 
-    // Anything that looks like one Tailwind class: an optional minus or @, optional variant prefixes, a dashed name, optional [arbitrary] part.
-    [GeneratedRegex(@"(?<![\w\[@-])[-@]?(?:[a-z0-9-]+:)*[a-z][a-z0-9.%/-]*(?:\[[^\]\s]*\])?(?:/\d+)?")]
+    // Anything that looks like one Tailwind class: an optional minus or @, optional variant prefixes, a dashed name, optional [arbitrary] or (variable) part.
+    [GeneratedRegex(@"(?<![\w\[@-])[-@]?(?:[a-z0-9-]+:)*[a-z][a-z0-9.%/-]*(?:\[[^\]\s]*\]|\([a-z-]*:?<custom-property>\))?(?:/\d+)?")]
     private static partial Regex TokenPattern();
 }

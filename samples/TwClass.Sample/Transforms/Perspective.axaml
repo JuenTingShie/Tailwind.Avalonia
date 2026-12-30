@@ -17,10 +17,8 @@
             <docs:UtilityReferenceRow ClassName="perspective-distant" AxamlStyle="1200px" />
             <docs:UtilityReferenceRow ClassName="perspective-none" AxamlStyle="no perspective" />
             <docs:UtilityReferenceRow ClassName="perspective-[&lt;px&gt;]" AxamlStyle="any distance" />
+            <docs:UtilityReferenceRow ClassName="perspective-(&lt;custom-property&gt;)" AxamlStyle="the distance from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="perspective-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -18,13 +18,11 @@
             <docs:UtilityReferenceRow ClassName="bg-[rgb(r,g,b)]/&lt;opacity&gt;" AxamlStyle="Background: the bracketed color with opacity" />
             <docs:UtilityReferenceRow ClassName="bg-[&lt;name&gt;]" AxamlStyle="Background: the bracketed color" />
             <docs:UtilityReferenceRow ClassName="bg-[&lt;name&gt;]/&lt;opacity&gt;" AxamlStyle="Background: the bracketed color with opacity" />
+            <docs:UtilityReferenceRow ClassName="bg-(&lt;custom-property&gt;)" AxamlStyle="Background: the theme variable" />
             <docs:UtilityReferenceRow ClassName="bg-current" AxamlStyle="Background: the text color" />
             <docs:UtilityReferenceRow ClassName="bg-inherit" AxamlStyle="Background: the background color of the parent" />
             <docs:UtilityReferenceRow ClassName="bg-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="Background: palette color with opacity" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

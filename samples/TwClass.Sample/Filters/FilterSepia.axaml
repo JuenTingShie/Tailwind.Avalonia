@@ -12,9 +12,10 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="sepia / sepia-&lt;0-100&gt;" AxamlStyle="how brown the picture gets" />
             <docs:UtilityReferenceRow ClassName="sepia-[.25]" AxamlStyle="custom value" />
+            <docs:UtilityReferenceRow ClassName="sepia-(&lt;custom-property&gt;)" AxamlStyle="the amount from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="sepia-(&lt;custom-property&gt;) · other controls · vector pictures" />
+            <docs:DocsGap Text="other controls · vector pictures" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

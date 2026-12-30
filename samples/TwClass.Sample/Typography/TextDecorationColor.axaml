@@ -13,10 +13,8 @@
             <docs:UtilityReferenceRow ClassName="decoration-&lt;color&gt;" AxamlStyle="TextDecoration.Stroke" />
             <docs:UtilityReferenceRow ClassName="decoration-current" AxamlStyle="the text color (default)" />
             <docs:UtilityReferenceRow ClassName="decoration-inherit" AxamlStyle="the decoration-* color of the text around a Run" />
+            <docs:UtilityReferenceRow ClassName="decoration-(&lt;custom-property&gt;)" AxamlStyle="TextDecoration.Stroke: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="decoration-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

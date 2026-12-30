@@ -12,9 +12,10 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="zoom-&lt;number&gt;" AxamlStyle="ScaleTransform, number in percent" />
             <docs:UtilityReferenceRow ClassName="zoom-[1.75] / zoom-[80%]" AxamlStyle="ScaleTransform, custom value" />
+            <docs:UtilityReferenceRow ClassName="zoom-(&lt;custom-property&gt;)" AxamlStyle="the factor from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="zoom-(&lt;custom-property&gt;) · other controls" />
+            <docs:DocsGap Text="other controls" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

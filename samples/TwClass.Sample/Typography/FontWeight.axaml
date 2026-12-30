@@ -20,10 +20,8 @@
             <docs:UtilityReferenceRow ClassName="font-extrabold" AxamlStyle="FontWeight=&quot;ExtraBold&quot;" />
             <docs:UtilityReferenceRow ClassName="font-black" AxamlStyle="FontWeight=&quot;Black&quot;" />
             <docs:UtilityReferenceRow ClassName="font-[&lt;weight&gt;]" AxamlStyle="FontWeight=&quot;&lt;1-1000&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="font-(&lt;custom-property&gt;)" AxamlStyle="FontWeight: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="font-(weight:&lt;custom-property&gt;) (font families: see Typography > Font family)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

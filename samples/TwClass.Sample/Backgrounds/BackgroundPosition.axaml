@@ -13,10 +13,8 @@
             <docs:UtilityReferenceRow ClassName="bg-center / top / bottom / left / right" AxamlStyle="AlignmentX / AlignmentY" />
             <docs:UtilityReferenceRow ClassName="bg-top-left / top-right / bottom-left / bottom-right" AxamlStyle="AlignmentX + AlignmentY" />
             <docs:UtilityReferenceRow ClassName="bg-position-[center_top_1rem]" AxamlStyle="position of the image" />
+            <docs:UtilityReferenceRow ClassName="bg-position-(&lt;custom-property&gt;)" AxamlStyle="the position from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-position-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

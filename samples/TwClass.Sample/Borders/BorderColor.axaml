@@ -17,15 +17,13 @@
             <docs:UtilityReferenceRow ClassName="border-bs-&lt;color&gt; / border-be-&lt;color&gt;" AxamlStyle="BorderBrush: the top or bottom side" />
             <docs:UtilityReferenceRow ClassName="border-[#&lt;hex&gt;]" AxamlStyle="BorderBrush: the bracketed color" />
             <docs:UtilityReferenceRow ClassName="border-[&lt;name&gt;]" AxamlStyle="BorderBrush: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="border-(&lt;custom-property&gt;)" AxamlStyle="BorderBrush: the theme variable" />
             <docs:UtilityReferenceRow ClassName="border-current" AxamlStyle="BorderBrush: the text color" />
             <docs:UtilityReferenceRow ClassName="border-inherit" AxamlStyle="BorderBrush: the border color of the parent" />
             <docs:UtilityReferenceRow ClassName="divide-&lt;color&gt;" AxamlStyle="every child but the last: BorderBrush" />
             <docs:UtilityReferenceRow ClassName="divide-current" AxamlStyle="BorderBrush: the text color of the child (default)" />
             <docs:UtilityReferenceRow ClassName="divide-inherit" AxamlStyle="BorderBrush: the border color of the list, or around the panel" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="border-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

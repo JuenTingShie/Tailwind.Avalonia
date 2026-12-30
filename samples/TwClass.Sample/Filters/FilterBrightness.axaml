@@ -12,9 +12,10 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="brightness-&lt;number&gt;" AxamlStyle="0 is black, 100 the picture as it is, 200 twice as bright" />
             <docs:UtilityReferenceRow ClassName="brightness-[1.75]" AxamlStyle="custom value" />
+            <docs:UtilityReferenceRow ClassName="brightness-(&lt;custom-property&gt;)" AxamlStyle="the amount from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="brightness-(&lt;custom-property&gt;) · other controls · vector pictures" />
+            <docs:DocsGap Text="other controls · vector pictures" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

@@ -12,11 +12,9 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="decoration-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeThickness (px)" />
             <docs:UtilityReferenceRow ClassName="decoration-[&lt;px&gt;]" AxamlStyle="TextDecoration.StrokeThickness (px)" />
+            <docs:UtilityReferenceRow ClassName="decoration-(length:&lt;custom-property&gt;)" AxamlStyle="TextDecoration.StrokeThickness: the theme variable" />
             <docs:UtilityReferenceRow ClassName="decoration-auto" AxamlStyle="the thickness that the font recommends" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="decoration-(length:&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

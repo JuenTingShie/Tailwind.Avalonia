@@ -14,11 +14,9 @@
             <docs:UtilityReferenceRow ClassName="ease-[cubic-bezier(0.95,0.05,0.795,0.035)]" AxamlStyle="SplineEasing" />
             <docs:UtilityReferenceRow ClassName="ease-[linear(0,0.25_75%,1)]" AxamlStyle="straight lines between points" />
             <docs:UtilityReferenceRow ClassName="ease-[steps(4)]" AxamlStyle="easing in steps; also start, end and jump-*" />
+            <docs:UtilityReferenceRow ClassName="ease-(&lt;custom-property&gt;)" AxamlStyle="the easing from the theme variable" />
             <docs:UtilityReferenceRow ClassName="ease-initial" AxamlStyle="back to ease-in-out" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="ease-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

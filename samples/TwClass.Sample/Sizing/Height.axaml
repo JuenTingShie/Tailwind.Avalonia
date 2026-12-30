@@ -15,6 +15,7 @@
             <docs:UtilityReferenceRow ClassName="h-[&lt;value&gt;]" AxamlStyle="Height=&quot;&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="h-&lt;fraction&gt;" AxamlStyle="Height: part of the height of the parent" />
             <docs:UtilityReferenceRow ClassName="h-[50%]" AxamlStyle="Height: part of the height of the parent" />
+            <docs:UtilityReferenceRow ClassName="h-(&lt;custom-property&gt;)" AxamlStyle="Height: the theme variable" />
             <docs:UtilityReferenceRow ClassName="h-screen" AxamlStyle="Height: height of the window" />
             <docs:UtilityReferenceRow ClassName="h-dvh" AxamlStyle="Height: height of the window (also lvh, svh)" />
             <docs:UtilityReferenceRow ClassName="h-dvw" AxamlStyle="Height: width of the window (also lvw, svw)" />
@@ -25,9 +26,6 @@
             <docs:UtilityReferenceRow ClassName="h-lh" AxamlStyle="Height: one line of text" />
             <docs:UtilityReferenceRow ClassName="size-&lt;n&gt;" AxamlStyle="Width and Height: n * 4px" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="h-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

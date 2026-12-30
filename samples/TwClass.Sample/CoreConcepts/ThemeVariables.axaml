@@ -18,7 +18,7 @@
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Other variables" Text="--font-* · --font-weight-* · --text-* · --tracking-* · --leading-* · --tab-size-* · --radius-* · --shadow-* · --inset-shadow-* · --drop-shadow-* · --text-shadow-* · --blur-* · --perspective-* · --zoom-* · --aspect-* · --ease-* · --animate-*" />
-            <docs:DocsGap Title="Variables in a class" Text="bg-(&lt;custom-property&gt;)" />
+            <docs:DocsGap Title="In a class" Text="variables with names of your own such as --my-color · bg-(--color-brand,red) · w-[calc(var(--spacing)*2)]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -189,6 +189,38 @@
         </docs:DocsSection>
 
         <docs:DocsSection
+            Heading="Using your theme variables"
+            Summary="A class can take the value of any theme variable, also for something else than its namespace: here the gutter is the radius and the width of the box is that of a tile.">
+            <StackPanel Spacing="16">
+                <docs:DocsExample>
+                    <docs:DocsExample.Snippets>
+                        <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --color-mint-500: oklch(0.72 0.11 178);
+        --spacing-gutter: 1.5rem;
+        --container-tile: 9rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                    </docs:DocsExample.Snippets>
+                    <WrapPanel HorizontalAlignment="Center" ItemSpacing="24" LineSpacing="24">
+                        <docs:DocsCaptioned Caption="rounded-(--spacing-gutter)">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-(--spacing-gutter) bg-indigo-500" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="w-(--container-tile)">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="h-20 w-(--container-tile) rounded-lg bg-indigo-500" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="shadow-[0_0_16px_var(--color-mint-500)]">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-white shadow-[0_0_16px_var(--color-mint-500)]" />
+                        </docs:DocsCaptioned>
+                    </WrapPanel>
+                </docs:DocsExample>
+                <docs:DocsNote
+                    Title="When a variable does not fit"
+                    Body="A class with a variable that does not exist, or that has another type, does the same as in a browser: it still replaces the other classes for the property, and the property has its initial value or, for text, the one of the parent. The log area TwClass says which class it is and why." />
+            </StackPanel>
+        </docs:DocsSection>
+
+        <docs:DocsSection
             Heading="Sharing across projects"
             Summary="Several apps can use the same theme.">
             <docs:DocsNote
@@ -217,6 +249,9 @@
                 <docs:DocsNote
                     Title="Containers"
                     Body="3xs 16rem, 2xs 18rem, xs 20rem, sm 24rem, md 28rem, lg 32rem, xl 36rem, 2xl 42rem, 3xl 48rem, 4xl 56rem, 5xl 64rem, 6xl 72rem, 7xl 80rem." />
+                <docs:DocsNote
+                    Title="The others"
+                    Body="Classes can also read the other variables of Tailwind, such as --text-lg, --radius-lg, --shadow-md, --font-weight-bold and --ease-in. The theme of your app cannot change them yet." />
             </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>

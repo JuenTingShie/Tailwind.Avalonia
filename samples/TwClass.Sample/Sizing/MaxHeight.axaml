@@ -12,6 +12,7 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="max-h-&lt;number&gt;" AxamlStyle="MaxHeight=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="max-h-[&lt;value&gt;]" AxamlStyle="MaxHeight=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-h-(&lt;custom-property&gt;)" AxamlStyle="MaxHeight: the theme variable" />
             <docs:UtilityReferenceRow ClassName="max-h-&lt;fraction&gt;" AxamlStyle="MaxHeight: part of the height of the parent" />
             <docs:UtilityReferenceRow ClassName="max-h-screen" AxamlStyle="MaxHeight: height of the window" />
             <docs:UtilityReferenceRow ClassName="max-h-lh" AxamlStyle="MaxHeight: one line of text" />
@@ -20,7 +21,6 @@
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Content sizes" Text="max-h-fit" />
-            <docs:DocsGap Title="Custom properties" Text="max-h-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

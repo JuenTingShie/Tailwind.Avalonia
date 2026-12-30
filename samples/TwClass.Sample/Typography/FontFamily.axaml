@@ -16,9 +16,10 @@
             <docs:UtilityReferenceRow ClassName="font-[Open_Sans]" AxamlStyle="FontFamily: Open Sans" />
             <docs:UtilityReferenceRow ClassName="font-[Open_Sans,serif]" AxamlStyle="FontFamily: Open Sans, then the font-serif stack" />
             <docs:UtilityReferenceRow ClassName="font-[avares://MyApp/Assets/Fonts#Nunito]" AxamlStyle="FontFamily: Nunito from the assets of the application" />
+            <docs:UtilityReferenceRow ClassName="font-(family-name:&lt;custom-property&gt;)" AxamlStyle="FontFamily: the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="font-(--var) · theme font tokens" />
+            <docs:DocsGap Text="theme font tokens" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

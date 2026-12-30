@@ -16,10 +16,8 @@
             <docs:UtilityReferenceRow ClassName="basis-auto" AxamlStyle="Flex.Basis: Auto" />
             <docs:UtilityReferenceRow ClassName="basis-3xs" AxamlStyle="Flex.Basis: 256 (container sizes 3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="basis-[&lt;value&gt;]" AxamlStyle="Flex.Basis" />
+            <docs:UtilityReferenceRow ClassName="basis-(&lt;custom-property&gt;)" AxamlStyle="Flex.Basis: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="basis-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -12,15 +12,13 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="inline-&lt;number&gt;" AxamlStyle="Width=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="inline-[&lt;value&gt;]" AxamlStyle="Width=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="inline-(&lt;custom-property&gt;)" AxamlStyle="Width: the theme variable" />
             <docs:UtilityReferenceRow ClassName="inline-md" AxamlStyle="Width: 448 (container sizes 3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="inline-&lt;fraction&gt;" AxamlStyle="Width: part of the space in the parent" />
             <docs:UtilityReferenceRow ClassName="inline-screen" AxamlStyle="Width: width of the window" />
             <docs:UtilityReferenceRow ClassName="inline-full" AxamlStyle="HorizontalAlignment: Stretch; Width: auto" />
             <docs:UtilityReferenceRow ClassName="inline-auto" AxamlStyle="Width: auto" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="inline-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -12,10 +12,8 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="mask-center / mask-top-left" AxamlStyle="position of the image; all nine positions" />
             <docs:UtilityReferenceRow ClassName="mask-position-[10px_20px]" AxamlStyle="position of the image" />
+            <docs:UtilityReferenceRow ClassName="mask-position-(&lt;custom-property&gt;)" AxamlStyle="the position from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="mask-position-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

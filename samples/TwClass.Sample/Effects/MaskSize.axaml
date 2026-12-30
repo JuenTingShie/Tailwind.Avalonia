@@ -12,10 +12,8 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="mask-auto / mask-cover / mask-contain" AxamlStyle="size of the image" />
             <docs:UtilityReferenceRow ClassName="mask-size-[50%_40px]" AxamlStyle="size of the image" />
+            <docs:UtilityReferenceRow ClassName="mask-size-(&lt;custom-property&gt;)" AxamlStyle="the size from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="mask-size-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

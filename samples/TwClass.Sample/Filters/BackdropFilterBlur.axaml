@@ -19,10 +19,8 @@
             <docs:UtilityReferenceRow ClassName="backdrop-blur-3xl" AxamlStyle="blur(64px)" />
             <docs:UtilityReferenceRow ClassName="backdrop-blur-none" AxamlStyle="blur(0px)" />
             <docs:UtilityReferenceRow ClassName="backdrop-blur-[&lt;px&gt;]" AxamlStyle="arbitrary radius" />
+            <docs:UtilityReferenceRow ClassName="backdrop-blur-(&lt;custom-property&gt;)" AxamlStyle="BackdropEffect: the radius from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="backdrop-blur-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -29,6 +29,7 @@
             <docs:UtilityReferenceRow ClassName="inset-shadow-inherit" AxamlStyle="the inset shadow color of the parent" />
             <docs:UtilityReferenceRow ClassName="shadow-lg/50" AxamlStyle="opacity of every layer" />
             <docs:UtilityReferenceRow ClassName="shadow-[0_35px_35px_rgba(0,0,0,0.25)]" AxamlStyle="BoxShadow with these offsets, blur, spread and color" />
+            <docs:UtilityReferenceRow ClassName="shadow-(&lt;custom-property&gt;)" AxamlStyle="BoxShadow: the theme variable" />
             <docs:UtilityReferenceRow ClassName="inset-shadow-[0_2px_3px_red]" AxamlStyle="the same inside the box" />
             <docs:UtilityReferenceRow ClassName="ring" AxamlStyle="BoxShadow: spread 1px" />
             <docs:UtilityReferenceRow ClassName="ring-&lt;number&gt;" AxamlStyle="BoxShadow: spread number px" />
@@ -41,7 +42,7 @@
             <docs:UtilityReferenceRow ClassName="inset-ring-inherit" AxamlStyle="the inset ring color of the parent" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="shadow (bare) · shadow-(&lt;custom-property&gt;)" />
+            <docs:DocsGap Text="shadow (bare)" />
             <docs:DocsGap Text="ring-inset · ring-offset-*" />
         </docs:DocsPage.Gaps>
 

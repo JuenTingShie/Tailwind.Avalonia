@@ -12,13 +12,11 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="max-inline-&lt;number&gt;" AxamlStyle="MaxWidth=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="max-inline-[&lt;value&gt;]" AxamlStyle="MaxWidth=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-inline-(&lt;custom-property&gt;)" AxamlStyle="MaxWidth: the theme variable" />
             <docs:UtilityReferenceRow ClassName="max-inline-md" AxamlStyle="MaxWidth: 448 (3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="max-inline-&lt;fraction&gt;" AxamlStyle="MaxWidth: part of the space in the parent" />
             <docs:UtilityReferenceRow ClassName="max-inline-none" AxamlStyle="MaxWidth: unlimited" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="max-inline-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

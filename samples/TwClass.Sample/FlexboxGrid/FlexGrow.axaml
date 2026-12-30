@@ -12,10 +12,8 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="grow" AxamlStyle="Flex.Grow: 1" />
             <docs:UtilityReferenceRow ClassName="grow-&lt;number&gt;" AxamlStyle="Flex.Grow" />
+            <docs:UtilityReferenceRow ClassName="grow-(&lt;custom-property&gt;)" AxamlStyle="Flex.Grow: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="grow-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Allowing items to grow"

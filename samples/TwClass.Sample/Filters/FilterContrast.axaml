@@ -12,9 +12,10 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="contrast-&lt;number&gt;" AxamlStyle="0 is gray, 100 the picture as it is" />
             <docs:UtilityReferenceRow ClassName="contrast-[.25]" AxamlStyle="custom value" />
+            <docs:UtilityReferenceRow ClassName="contrast-(&lt;custom-property&gt;)" AxamlStyle="the amount from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="contrast-(&lt;custom-property&gt;) · other controls · vector pictures" />
+            <docs:DocsGap Text="other controls · vector pictures" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

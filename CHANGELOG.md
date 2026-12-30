@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- Classes can take the value of a theme variable, as in Tailwind: `bg-(--color-brand)`, `bg-[var(--color-brand)]`, `text-(length:--text-lg)`, `-mt-(--spacing-gutter)`, `text-sm/(--leading-loose)` and `shadow-[0_0_4px_var(--color-brand)]`. All default variables of Tailwind can be read, such as `--radius-lg` and `--shadow-md`. A type in front, as in `text-(length:...)`, also works in brackets: `text-[length:20px]`. When the variable does not exist or has the wrong type, the class does what it does in a browser, and a warning in the log says why. Variables with names of your own, such as `--my-color`, are not there yet.
+
 ## 12.0.0-preview.8 — 2026-12-30
 
 When you upgrade from preview.7, check Breaking first: it lists what can look different without a change to your classes. When you upgrade from an older version, also follow the steps under Breaking of the versions in between.

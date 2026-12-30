@@ -10,13 +10,13 @@ const breakpoint = /^@?(?:max-)?(?:[23]?xs|sm|md|lg|xl|2xl)$/
 /** Splits a text into class names, which are shown as code, and the words around them. */
 export function proseParts(text: string) {
     return text
-        .split(/((?:[a-z@*-][^\s,;"]*(?:<[^>]+>|\[[^\]]*\])[^\s,;"]*)|(?:-?[a-z@*][\w/:.*%@-]*))/)
+        .split(/((?:[a-z@*-][^\s,;"]*(?:<[^>]+>|\[[^\]]*\]|\([^\s()]*--[^\s()]*\))[^\s,;"]*)|(?:-?[a-z@*][\w/:.*%@-]*))/)
         .flatMap(part => {
             if (isVariant(part)) {
                 return [{ text: part, isCode: true }]
             }
 
-            const [, word = part, end = ''] = /^(.*?)([.:)]*)$/s.exec(part) ?? []
+            const [, word = part, end = ''] = /^(.*?\(.*?\)|.*?)([.:)]*)$/s.exec(part) ?? []
             return [
                 { text: isClass(word) ? word : part, isCode: isClass(word) },
                 { text: isClass(word) ? end : '', isCode: false },
@@ -26,8 +26,8 @@ export function proseParts(text: string) {
 }
 
 function isClass(word: string) {
-    const name = word.replace(/^(?:[^\s:[\]]+(?:\[[^\]]*\])?:)+(?=.)/, '').replace(/^-(?=[a-z])/, '')
-    const start = /^(.+-)(?=[\d*<[])/.exec(name)?.[1]
+    const name = word.replace(/^(?:[^\s:[\]()]+(?:\[[^\]]*\])?:)+(?=.)/, '').replace(/^-(?=[a-z])/, '')
+    const start = /^(.+-)(?=[\d*<[(])/.exec(name)?.[1]
     // Plain words such as "flex" or "hidden" also belong to normal sentences.
     return (start !== undefined && prefixes.has(start)) || (name.includes('-') && classes.has(name))
 }

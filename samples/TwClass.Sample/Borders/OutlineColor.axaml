@@ -13,10 +13,8 @@
             <docs:UtilityReferenceRow ClassName="outline-&lt;color&gt;" AxamlStyle="outline color, default currentColor" />
             <docs:UtilityReferenceRow ClassName="outline-current" AxamlStyle="the text color" />
             <docs:UtilityReferenceRow ClassName="outline-inherit" AxamlStyle="the outline color of the parent" />
+            <docs:UtilityReferenceRow ClassName="outline-(&lt;custom-property&gt;)" AxamlStyle="outline color: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="outline-(--my-color)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

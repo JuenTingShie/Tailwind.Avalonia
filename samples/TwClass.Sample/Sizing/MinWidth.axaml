@@ -12,6 +12,7 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="min-w-&lt;number&gt;" AxamlStyle="MinWidth=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="min-w-[&lt;value&gt;]" AxamlStyle="MinWidth=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-w-(&lt;custom-property&gt;)" AxamlStyle="MinWidth: the theme variable" />
             <docs:UtilityReferenceRow ClassName="min-w-md" AxamlStyle="MinWidth: 448 (3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="min-w-&lt;fraction&gt;" AxamlStyle="MinWidth: part of the space in the parent" />
             <docs:UtilityReferenceRow ClassName="min-w-full" AxamlStyle="MinWidth: the space in the parent" />
@@ -20,7 +21,6 @@
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Content sizes" Text="min-w-min · min-w-max · min-w-fit" />
-            <docs:DocsGap Title="Custom properties" Text="min-w-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

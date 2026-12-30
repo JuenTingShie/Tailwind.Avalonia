@@ -12,10 +12,8 @@
         CollapsedRowCount="4">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="*&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="same property, alpha = opacity / 100" />
+            <docs:UtilityReferenceRow ClassName="bg-(&lt;custom-property&gt;)" AxamlStyle="Background: the theme variable; the same for every class with a color" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Default color palette"

@@ -14,13 +14,11 @@
             <docs:UtilityReferenceRow ClassName="text-[#&lt;hex&gt;]" AxamlStyle="Foreground: the bracketed color" />
             <docs:UtilityReferenceRow ClassName="text-[#&lt;hex&gt;]/&lt;opacity&gt;" AxamlStyle="Foreground: the bracketed color with opacity" />
             <docs:UtilityReferenceRow ClassName="text-[&lt;name&gt;]" AxamlStyle="Foreground: the bracketed color" />
+            <docs:UtilityReferenceRow ClassName="text-(&lt;custom-property&gt;)" AxamlStyle="Foreground: the theme variable" />
             <docs:UtilityReferenceRow ClassName="text-current" AxamlStyle="Foreground: the text color of the parent" />
             <docs:UtilityReferenceRow ClassName="text-inherit" AxamlStyle="Foreground: the text color of the parent" />
             <docs:UtilityReferenceRow ClassName="text-&lt;color&gt;/&lt;opacity&gt;" AxamlStyle="Foreground: palette color with opacity" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="text-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

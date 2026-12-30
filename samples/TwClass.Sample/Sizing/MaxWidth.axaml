@@ -12,6 +12,7 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="max-w-&lt;number&gt;" AxamlStyle="MaxWidth=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="max-w-[&lt;value&gt;]" AxamlStyle="MaxWidth=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="max-w-(&lt;custom-property&gt;)" AxamlStyle="MaxWidth: the theme variable" />
             <docs:UtilityReferenceRow ClassName="max-w-md" AxamlStyle="MaxWidth: 448 (3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="max-w-&lt;fraction&gt;" AxamlStyle="MaxWidth: part of the space in the parent" />
             <docs:UtilityReferenceRow ClassName="max-w-screen" AxamlStyle="MaxWidth: width of the window" />
@@ -21,7 +22,6 @@
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Content sizes" Text="max-w-min · max-w-max · max-w-fit" />
-            <docs:DocsGap Title="Custom properties" Text="max-w-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

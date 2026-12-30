@@ -11,6 +11,8 @@
         Supported="The element must be a direct child of a Canvas, or have the class absolute in a Panel or Grid, or sticky inside a ScrollViewer.&#10;left-4 is 16px from the left. left-1/2 and left-[10%] are a part of the parent and follow its size. A minus in front gives a negative offset.&#10;inset-s-* and inset-e-* are the start and end side, which swap in a right-to-left layout.&#10;Two opposite sides stretch the element in a Panel or Grid, but not in a Canvas.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="top-&lt;n&gt; / right-&lt;n&gt; / bottom-&lt;n&gt; / left-&lt;n&gt;" AxamlStyle="Canvas.Top / Right / Bottom / Left = n * 4px" />
+            <docs:UtilityReferenceRow ClassName="bottom-(&lt;custom-property&gt;)" AxamlStyle="Canvas.Bottom: the theme variable" />
+            <docs:UtilityReferenceRow ClassName="right-(&lt;custom-property&gt;)" AxamlStyle="Canvas.Right: the theme variable" />
             <docs:UtilityReferenceRow ClassName="-top-&lt;n&gt;" AxamlStyle="negative offset" />
             <docs:UtilityReferenceRow ClassName="inset-&lt;n&gt;" AxamlStyle="all four Canvas sides" />
             <docs:UtilityReferenceRow ClassName="inset-x-&lt;n&gt;" AxamlStyle="Canvas.Left and Canvas.Right" />
@@ -18,13 +20,13 @@
             <docs:UtilityReferenceRow ClassName="left-&lt;fraction&gt;" AxamlStyle="Canvas.Left: part of the width of the Canvas (also top-, right-, bottom-, inset-)" />
             <docs:UtilityReferenceRow ClassName="left-full" AxamlStyle="Canvas.Left: the width of the Canvas" />
             <docs:UtilityReferenceRow ClassName="left-[10%]" AxamlStyle="Canvas.Left: part of the width of the Canvas" />
+            <docs:UtilityReferenceRow ClassName="left-(&lt;custom-property&gt;)" AxamlStyle="Canvas.Left: the theme variable" />
             <docs:UtilityReferenceRow ClassName="inset-s-&lt;n&gt; / inset-e-&lt;n&gt;" AxamlStyle="Canvas.Left / Canvas.Right; the other way round in RTL" />
             <docs:UtilityReferenceRow ClassName="inset-bs-&lt;n&gt; / inset-be-&lt;n&gt;" AxamlStyle="Canvas.Top / Canvas.Bottom" />
+            <docs:UtilityReferenceRow ClassName="inset-(&lt;custom-property&gt;)" AxamlStyle="all four Canvas sides: the theme variable" />
             <docs:UtilityReferenceRow ClassName="top-auto" AxamlStyle="Canvas.Top: not set (also the other sides and inset-)" />
+            <docs:UtilityReferenceRow ClassName="top-(&lt;custom-property&gt;)" AxamlStyle="Canvas.Top: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="top-(&lt;custom-property&gt;) · right-(&lt;custom-property&gt;) · bottom-(&lt;custom-property&gt;) · left-(&lt;custom-property&gt;) · inset-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"
