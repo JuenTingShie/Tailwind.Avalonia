@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file.
 
 ### Breaking
 
+- `tab-[2.5]` makes a tab as wide as two and a half spaces, as in CSS. It was 2.5 pixels.
+
+### Breaking
+
 - The order in which classes are written no longer counts. When two classes set the same thing, the one that comes later in the style sheet of Tailwind wins, as on the web; before, it was the last one in the list. `pt-2 p-4` now has 8 at the top, like `p-4 pt-2`. Of two classes of the same kind, the later one by number and name wins: `p-4 p-2` is now 16 instead of 8, and `bg-red-500 bg-green-600` is red instead of green. Look for places where a class is added to override another one: take the other one out, or write `p-2!`.
 
 ### Added
