@@ -6,9 +6,27 @@ export interface ClassContext {
   variants: string[];
   partial: string;
   after: number;
+  /** When the caret is in the name of a theme variable: the partial is a part of that name, and the class goes on around it. */
+  variable?: VariablePlace;
+}
+
+/** The class around the name of a variable, without its variants. */
+export interface VariablePlace {
+  /** What stands before the name: bg-( or shadow-[0_0_4px_var( */
+  before: string;
+  /** The brackets that are still missing after the name. */
+  closing: string;
+  /** What stands after the name when the class is complete, with the brackets that are missing now. */
+  rest: string;
 }
 
 const attributeName = 'Tw.Class';
+
+/** The start of a class with a variable, and of the name: bg-(--br, text-(length:--te, bg-[var(--br and p-[4px_var(--sp. */
+const variableStart = /^([^[(]*-(?:\((?:[a-z-]+:)?|\[(?:.*[^A-Za-z\d-])?var\())([\w\u0080-\uffff-]*)$/;
+
+/** The same for a modifier, without its slash. */
+const modifierStart = /^(\(|\[var\()([\w\u0080-\uffff-]*)$/;
 
 /**
  * Finds the class at the caret, or undefined when the caret is not where a class name goes. The Visual Studio extension
@@ -35,13 +53,40 @@ export function findClassContext(before: string, after: string): ClassContext | 
   const parts = splitVariants(token);
   const partial = parts.pop()!;
 
+  // The important modifier (p-4!) is not part of the name.
+  const rest = /^[^\s"'<>!]*/.exec(after)![0];
+  const variable = findVariable(partial, rest);
+
+  if (variable !== undefined) {
+    return { variants: parts, ...variable };
+  }
+
   // Arbitrary values (w-[120px]) are free text, but a class can follow a complete one in a variant (min-[600px]:).
   if (partial.includes('[')) {
     return undefined;
   }
 
-  // The important modifier (p-4!) is not part of the name.
-  return { variants: parts, partial, after: /^[^\s"'<>!]*/.exec(after)![0].length };
+  return { variants: parts, partial, after: rest.length };
+}
+
+/** Finds the name of a variable at the caret, between the two parts of a class. */
+function findVariable(start: string, end: string): Required<Omit<ClassContext, 'variants'>> | undefined {
+  const modifier = indexOutsideBrackets(start, '/') + 1;
+  const [, open, partial] = (modifier > 0 ? modifierStart : variableStart).exec(start.slice(modifier)) ?? [];
+
+  if (partial === undefined) {
+    return undefined;
+  }
+
+  const after = /^[\w\u0080-\uffff-]*/.exec(end)![0].length;
+  const following = end.slice(after);
+  const hasParenthesis = following.startsWith(')');
+  const bracket = open.includes('[') && !following.includes(']') ? ']' : '';
+
+  // A longer value may go on after the variable, so its bracket stays open.
+  const closing = hasParenthesis ? '' : `)${/\[(?:[a-z-]+:)?var\($/.test(open) ? bracket : ''}`;
+  const rest = hasParenthesis ? following + bracket : `)${bracket}${following}`;
+  return { partial, after, variable: { before: start.slice(0, modifier) + open, closing, rest } };
 }
 
 /** Splits at the colons, except those inside brackets ([&:hover]:p-4) and parentheses (text-(length:--name)). */

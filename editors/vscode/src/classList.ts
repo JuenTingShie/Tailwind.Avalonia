@@ -1,7 +1,9 @@
 import type { ClassContext } from './classContext.ts';
-import { defaultsOf, namespaces, type ThemeVariables } from './themeVariables.ts';
+import { cssTypes, describeValue, type CssValue } from './cssValue.ts';
+import { parseColor } from './themeColor.ts';
+import { defaultsOf, isOwn, namespaces, type ThemeVariables, type VariableSource } from './themeVariables.ts';
 import type { ThemeContext } from './themeText.ts';
-import type { VariableData } from './variableClass.ts';
+import { checkVariables, type VariableData } from './variableClass.ts';
 
 /** [name, the Avalonia properties it sets, its color] */
 type ClassEntry = [name: string, detail: string, color?: string];
@@ -60,16 +62,17 @@ function isUnlistedVariant(list: ClassList, name: string): boolean {
     (isUnlistedVariant(list, inner) || ((compoundPrefix.test(inner) || inner.startsWith('aria-')) && list.variants.some(([known]) => known === inner)));
 }
 
-/** The classes and variants that can stand at the caret, in the order of Tailwind. */
-export function suggest(list: ClassList, context: ClassContext): Suggestion[] {
-  const used = context.variants.map((name) => findVariant(list, name));
+/** The starts of the classes that work after the variants, or undefined when every class does. */
+function findPrefixes(list: ClassList, variants: string[]): string[] | undefined {
+  const used = variants.map((name) => findVariant(list, name));
 
   // Nothing works after an unknown variant, and a variant like placeholder: comes last.
-  if (used.some((variant, index) => variant === undefined || (variant[1] !== undefined && index < used.length - 1))) {
-    return [];
-  }
+  return used.some((variant, index) => variant === undefined || (variant[1] !== undefined && index < used.length - 1)) ? [] : used.at(-1)?.[1];
+}
 
-  const prefixes = used.at(-1)?.[1];
+/** The classes and variants that can stand at the caret, in the order of Tailwind. */
+export function suggest(list: ClassList, context: ClassContext): Suggestion[] {
+  const prefixes = findPrefixes(list, context.variants);
   const classes = list.classes
     .filter(([name]) => prefixes === undefined || prefixes.some((prefix) => name.startsWith(prefix)))
     // text-sm shares its prefix with text-red-500, but these variants only take colors.
@@ -85,6 +88,57 @@ export function suggest(list: ClassList, context: ClassContext): Suggestion[] {
     }));
 
   return [...variants, ...classes];
+}
+
+/** The start of a class whose whole value or modifier is a variable, and what follows the name. */
+const wholeStart = /[-/](?:\((?:[a-z-]+:)?|\[(?:[a-z-]+:)?var\()$/;
+const wholeEnd = /^\)\]?(?:\/|$)/;
+
+/** A name that no theme has. */
+const missingName = '--no-such-variable';
+
+/**
+ * The theme variables that can stand at the caret in a class: those with a name of the app first, then Tailwind's in their
+ * order. The ones that do not fit are left out, except names that say nothing about their type, such as --my-size: they come
+ * last, with the reason. The Visual Studio extension has the same logic in ClassList.Variables.cs, and
+ * class-list/variable-suggestions.json tests both.
+ */
+export function suggestVariables(list: ClassList, { variants, variable }: ClassContext, theme: VariableSource): Suggestion[] {
+  const { before, rest } = variable!;
+
+  if (findPrefixes(list, variants)?.some((prefix) => before.startsWith(prefix)) === false) {
+    return [];
+  }
+
+  // The class takes no variable here when it does not matter that there is none: p-4/(--name).
+  if (checkVariables(theme, before + missingName + rest).problem?.includes(missingName) !== true) {
+    return [];
+  }
+
+  const places = new Map([...list.theme, ...list.variables.defaults].map(([name], index) => [name, index]));
+  const placeOf = (name: string) => places.get(name) ?? -1;
+  const found = [...theme.names]
+    .sort((one, other) => placeOf(one) - placeOf(other) || (one < other ? -1 : 1))
+    .map((name) => ({ name, value: theme.find(name), ...checkVariables(theme, before + name + rest) }));
+  const fitting = found.filter(({ state }) => state === 'valid');
+
+  // In a longer value, more can have to follow before it is right: shadow-[0_var(--my-size)_4px].
+  if (fitting.length === 0 && !(wholeStart.test(before) && wholeEnd.test(rest))) {
+    return found.filter(({ state }) => state === 'wrong').map(({ name, value }) => toSuggestion(name, value));
+  }
+
+  const others = found.filter(({ name, state }) => state !== 'valid' && !places.has(name) && isOwn(name));
+  return [...fitting.map(({ name, value }) => toSuggestion(name, value)), ...others.map(({ name, value, problem }) => toSuggestion(name, value, problem ?? describeGap(name, value)))];
+
+  // The class is right in Tailwind, but the library does not have it.
+  function describeGap(name: string, value: CssValue | string): string {
+    return typeof value === 'string' ? value : `'${name}' is ${describeValue(value)}, which TwClass does not support here`;
+  }
+
+  function toSuggestion(text: string, value: CssValue | string, problem?: string): Suggestion {
+    const color = typeof value !== 'string' && value.type === cssTypes.color ? parseColor(value.text, theme.colors) : undefined;
+    return { text, detail: problem ?? (typeof value === 'string' ? value : value.text), color, isVariant: false, isOpen: false };
+  }
 }
 
 /** The classes that show a variable of each kind. The class list has them for every value of the default theme. */
