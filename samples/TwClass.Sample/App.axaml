@@ -4,7 +4,7 @@
     xmlns:tw="using:TwClass"
     x:Class="TwClass.Sample.App"
     RequestedThemeVariant="Default">
-    <!-- For the page Theme variables. Every page has this theme, so it only adds variables. -->
+    <!-- For the page Theme variables and "Customizing your theme" on other pages. Every page has this theme, so it only adds variables. -->
     <tw:Tw.Theme>
         --breakpoint-xs: 30rem;
         --breakpoint-3xl: 120rem;
@@ -15,6 +15,11 @@
         --color-lagoon: #0e7490;
         --color-coral: #c2412d;
         --color-action: var(--color-mint-500);
+        --radius-5xl: 3rem;
+        --blur-2xs: 2px;
+        --perspective-remote: 1800px;
+        --aspect-retro: 4 / 3;
+        --ease-in-expo: cubic-bezier(0.95, 0.05, 0.795, 0.035);
         --my-color: #c2412d;
         --my-alpha: 40%;
         --my-tilt: 12deg;

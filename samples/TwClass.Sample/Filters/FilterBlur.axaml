@@ -84,5 +84,33 @@
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --blur-* variables of your theme to add values for the blur, or to change those of the default theme.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --blur-2xs: 2px;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="blur-2xs">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="blur-2xs size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="blur-xs">
+                        <Image
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                            tw:Tw.Class="blur-xs size-20 object-cover" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

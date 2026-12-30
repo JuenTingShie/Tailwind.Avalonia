@@ -77,5 +77,35 @@
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --ease-* variables of your theme to add values for the easing, or to change those of the default theme.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --ease-in-expo: cubic-bezier(0.95, 0.05, 0.795, 0.035);
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="ease-in">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-transform duration-500 ease-in hover:translate-x-10 bg-sky-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="ease-in-expo">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Content"
+                            Content="Button"
+                            tw:Tw.Class="transition-transform duration-500 ease-in-expo hover:translate-x-10 bg-sky-500 text-white rounded-md px-4 py-2 text-sm font-semibold" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>
