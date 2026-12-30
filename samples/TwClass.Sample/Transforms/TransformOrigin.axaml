@@ -14,6 +14,7 @@
             <docs:UtilityReferenceRow ClassName="origin-top-left" AxamlStyle="RenderTransformOrigin: 0 0" />
             <docs:UtilityReferenceRow ClassName="origin-&lt;side&gt;" AxamlStyle="top, right, bottom, left and the corners" />
             <docs:UtilityReferenceRow ClassName="origin-[33%_75%]" AxamlStyle="RenderTransformOrigin: two percentages or two lengths" />
+            <docs:UtilityReferenceRow ClassName="origin-(&lt;custom-property&gt;)" AxamlStyle="RenderTransformOrigin: the theme variable, such as 33% 75%" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="origin-[10px_50%]" />

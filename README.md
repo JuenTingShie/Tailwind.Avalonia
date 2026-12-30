@@ -84,6 +84,7 @@ Classes that are not recognized, or that the control has no matching property fo
 
 - The variables add to the default theme of Tailwind. `--color-red-500: initial` takes one away, `--color-*: initial` a whole namespace and `--*: initial` everything. The last one with a name counts.
 - Lengths are in `px` or `rem`, where 1rem is 16px. Colors take what `bg-[...]` takes. `var(--color-brand)` is the value of another variable.
+- A name that Tailwind does not know, such as `--my-color`, makes no classes. A class can read it as `bg-(--my-color)`, and so can another variable. Its value can be anything and is only checked where a class uses it.
 - Write a comment as `/* ... */` between the variables.
 - The build warns about a mistake in an AXAML file with its line (`TWCLASS001`), and the app skips the variable and logs a warning under the `TwClass` log area. A theme that is set in C# or comes from `{x:Static}` is only checked while the app runs. `<WarningsAsErrors>$(WarningsAsErrors);TWCLASS001</WarningsAsErrors>` in the project stops the build instead.
 - `Tw.SetTheme(Application.Current!, "--spacing: 5px;")` replaces the whole theme while the app runs, and `null` goes back to the default theme. Elements that are shown follow at once, others when they are shown again. Call it on the UI thread.
@@ -93,11 +94,12 @@ Classes that are not recognized, or that the control has no matching property fo
 A class can take the value of a variable too, [as in Tailwind](https://tailwindcss.com/docs/adding-custom-styles#using-arbitrary-values):
 
 - `bg-(--color-brand)` is short for `bg-[var(--color-brand)]`. The value can be for something else than its namespace, such as `rounded-(--spacing-gutter)`, and a part of a longer one: `shadow-[0_0_4px_var(--color-brand)]`.
+- A variable with a name of your own is for any class that takes its value: `--my-alpha: 71%` for `bg-red-500/(--my-alpha)`, `--my-tilt: 12deg` for `rotate-(--my-tilt)` and `--my-glow: 0 0 16px var(--color-brand)` for `shadow-(--my-glow)`. As in CSS, a length needs a unit, and the opacity of a color is a percentage.
 - Where a class has more than one meaning, a type in front decides: `text-(--color-brand)` is the color and `text-(length:--text-lg)` the font size. Without one it is what Tailwind takes: the color for `bg-`, `text-`, `border-`, `outline-`, `ring-`, `decoration-` and `stroke-`, the weight for `font-`, and the whole shadow for `shadow-`.
 - All default variables of Tailwind can be read, also those that the theme cannot change yet, such as `--radius-lg` and `--shadow-md`.
 - When the variable does not exist or has the wrong type, the class does what it does in a browser: it still replaces the other classes for the same property, which then has its initial value or, for text, the one of the parent. `bg-(--no)` is transparent and `p-(--no)` is 0. The warning in the log names the class and the reason.
 
-**Not yet:** variables with names of your own (`--my-color`), a value to fall back on (`bg-(--color-brand,red)`), calculations (`w-[calc(var(--spacing)*2)]`), and the other namespaces in the theme, such as `--radius-*`, `--text-*`, `--font-*`, `--shadow-*` and `--animate-*`.
+**Not yet:** a value to fall back on (`bg-(--color-brand,red)`), calculations (`w-[calc(var(--spacing)*2)]`), and the other namespaces in the theme, such as `--radius-*`, `--text-*`, `--font-*`, `--shadow-*` and `--animate-*`.
 
 ## Editor completion
 
@@ -113,7 +115,7 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 Lengths, angles and times in brackets need a unit, as in CSS: `w-[120px]`, not `w-[120]`. A length can be 0 without one. Classes that take a number need none, such as `leading-[1.5]`, `z-[5]` and `stroke-[2]`. A class with a wrong value is ignored with a warning in the log.
 
-The custom-property form (`bg-(--color-brand)`) works for the [theme variables](#theme-variables). It has no use for angles, lists of properties and font features, for which there are no theme variables. **Not yet:** `bg-linear-(--color-brand)`, `bg-radial-(...)`, `bg-conic-(...)` and `from-(length:--spacing)`. **No equivalent:** `origin-(--spacing)` and `perspective-origin-(--spacing)`, which are a length with a percentage.
+The custom-property form (`bg-(--color-brand)`) works for the [theme variables](#theme-variables) with every value that the class takes in brackets. **Not yet:** a variable with only the angle or position of a gradient (`bg-linear-(--my-angle)`), and `from-(length:--spacing)`. **No equivalent:** `origin-(--spacing)` and `perspective-origin-(--spacing)`, which are a length with a percentage.
 
 ### Layout
 

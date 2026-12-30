@@ -30,10 +30,8 @@
             <docs:UtilityReferenceRow ClassName="font-stretch-200%" AxamlStyle="FontStretch: UltraExpanded" />
             <docs:UtilityReferenceRow ClassName="font-stretch-90%" AxamlStyle="FontStretch: SemiCondensed; 90% in a variable font" />
             <docs:UtilityReferenceRow ClassName="font-stretch-[66.66%]" AxamlStyle="FontStretch: ExtraCondensed; 66.66% in a variable font" />
+            <docs:UtilityReferenceRow ClassName="font-stretch-(&lt;custom-property&gt;)" AxamlStyle="FontStretch: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="font-stretch-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

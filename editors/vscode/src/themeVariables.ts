@@ -27,6 +27,10 @@ const unsupportedNamespaces = [
 ];
 
 const variableName = /^(?!.*--)[A-Za-z\d_-]+$/;
+
+/** A name that Tailwind has no classes for, such as --my-color, or the start of several ones for --my-*. */
+const ownName = /^--[A-Za-z\d_\u0080-\uffff-]+(?:(?<=-)\*)?$/;
+const reference = /var\(\s*(--[A-Za-z\d_\u0080-\uffff-]+)\s*\)/g;
 const isColor = (name: string) => name.startsWith('--color-');
 
 /**
@@ -41,6 +45,9 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
 
   // References are looked up at the end, so that they see the last value of a variable.
   const references = new Map<string, { target: string; part: TextPart }>();
+
+  // What an own variable is for is not known here, so its value is only checked where a class uses it.
+  const own = new Map<string, { text: string; part: TextPart }>();
 
   for (const declaration of splitDeclarations(css, report)) {
     const colon = declaration.text.indexOf(':');
@@ -60,6 +67,12 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
     }
   }
 
+  for (const [name, { part }] of own) {
+    if ('isCircle' in expand(name, [])) {
+      report(`'${name}' refers to itself.`, part);
+    }
+  }
+
   for (const [name, { part }] of references) {
     const value = follow(name, part);
 
@@ -72,7 +85,7 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
 
   function declare(name: string, part: TextPart): void {
     const value = part.text;
-    const reference = /^var\(\s*(--[^\s]*)\s*\)$/.exec(value)?.[1];
+    const target = referenceIn(value);
 
     if (name.endsWith('*')) {
       if (value !== 'initial') {
@@ -83,26 +96,32 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
       // As in Tailwind, --spacing-* also takes --spacing away.
       const start = name === '--*' ? '--' : name.slice(0, -2);
 
-      for (const variables of [values, references]) {
+      for (const variables of [values, references, own]) {
         [...variables.keys()].filter((key) => key.startsWith(start)).forEach((key) => variables.delete(key));
       }
     } else if (value === 'initial') {
       values.delete(name);
       references.delete(name);
-    } else if (reference !== undefined && variableName.test(reference.slice(2))) {
-      references.set(name, { target: reference, part });
+      own.delete(name);
+    } else if (isOwn(name)) {
+      own.set(name, { text: value.replace(/\s*[\r\n]\s*/g, ' '), part });
+
+      // CSS takes the next declaration for a part of the value.
+      if (/--[A-Za-z\d_\u0080-\uffff-]+\s*:/.test(value)) {
+        report(`'${name}' has no semicolon after its value.`, part);
+      }
+    } else if (target !== undefined) {
+      references.set(name, { target, part });
     } else {
-      const parsed = isColor(name) ? parseColor(value, names) : parseLength(value);
+      const parsed = parseValue(name, value);
 
       if (parsed !== undefined) {
         values.set(name, parsed);
         references.delete(name);
       } else if (value.includes('--') && value.includes(':')) {
         report(`'${name}' has no semicolon after its value.`, part);
-      } else if (isColor(name)) {
-        report(`'${value}' is not a color that '${name}' can have.`, part);
       } else {
-        report(`'${value}' is not a length that '${name}' can have. Use px or rem.`, part);
+        report(describeMistake(name, value), part);
       }
     }
   }
@@ -111,14 +130,31 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
     const visited = new Set([name]);
     let { target } = references.get(name)!;
 
-    for (let next = references.get(target); next !== undefined; next = references.get(target)) {
+    for (let next = findReference(target); next !== undefined; next = findReference(target)) {
       if (visited.has(target)) {
         report(`'${name}' refers to itself.`, part);
         return undefined;
       }
 
       visited.add(target);
-      target = next.target;
+      target = next;
+    }
+
+    if (own.has(target)) {
+      const expanded = expand(target, [name]);
+
+      if ('text' in expanded) {
+        const parsed = parseValue(name, expanded.text);
+
+        if (parsed === undefined) {
+          report(`'${name}' refers to '${target}', and ${describeMistake(name, expanded.text)}`, part);
+        }
+
+        return parsed;
+      }
+
+      report('missing' in expanded ? `'${name}' refers to '${expanded.missing}', which the theme does not have.` : `'${name}' refers to itself.`, part);
+      return undefined;
     }
 
     const value = values.get(target);
@@ -132,7 +168,57 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
 
     return value;
   }
+
+  function findReference(name: string): string | undefined {
+    return references.get(name)?.target ?? referenceIn(own.get(name)?.text ?? '');
+  }
+
+  function parseValue(name: string, value: string): number | string | undefined {
+    return isColor(name) ? parseColor(value, names) : parseLength(value);
+  }
+
+  /** The text of a variable, with the values in the place of the variables in it. */
+  function expand(name: string, visited: string[]): { text: string } | { missing: string } | { isCircle: true } {
+    if (visited.includes(name)) {
+      return { isCircle: true };
+    }
+
+    const target = references.get(name)?.target;
+    const value = values.get(name);
+    const text = own.get(name)?.text ?? (target !== undefined ? `var(${target})` : typeof value === 'number' ? `${value}px` : value);
+
+    if (text === undefined) {
+      return { missing: name };
+    }
+
+    let result = '';
+    let position = 0;
+
+    for (const match of text.matchAll(reference)) {
+      const part = expand(match[1], [...visited, name]);
+
+      if (!('text' in part)) {
+        return part;
+      }
+
+      result += text.slice(position, match.index) + part.text;
+      position = match.index + match[0].length;
+    }
+
+    return { text: result + text.slice(position) };
+  }
 }
+
+/** The variable that is the whole value. */
+function referenceIn(value: string): string | undefined {
+  const [match] = value.matchAll(reference);
+  return match?.[0] === value ? match[1] : undefined;
+}
+
+const isOwn = (name: string) => name !== '--spacing' && !namespaces.some((start) => name.startsWith(start));
+
+const describeMistake = (name: string, value: string) =>
+  isColor(name) ? `'${value}' is not a color that '${name}' can have.` : `'${value}' is not a length that '${name}' can have. Use px or rem.`;
 
 /** Tailwind's default theme. */
 export function defaultsOf(list: ClassList): ThemeVariables {
@@ -155,9 +241,11 @@ function findMistakeInName(name: string): string | undefined {
     return rest === '*' || variableName.test(rest.replace(/-\*$/, '')) ? undefined : `'${name}' is not a valid name.`;
   }
 
-  return unsupportedNamespaces.some((start) => name.startsWith(start))
-    ? `'${name}' is not supported yet.`
-    : `'${name}' is not a theme variable of Tailwind.`;
+  if (unsupportedNamespaces.some((start) => name.startsWith(start))) {
+    return `'${name}' is not supported yet.`;
+  }
+
+  return ownName.test(name) ? undefined : `'${name}' is not a valid name.`;
 }
 
 function parseLength(value: string): number | undefined {
@@ -178,12 +266,14 @@ function splitDeclarations(css: string, report: (message: string, part: TextPart
 
   let position = 0;
 
+  // A semicolon in a string or an address does not end the value.
   return text
+    .replace(/"[^"]*"|'[^']*'|url\([^)]*\)/gi, (literal) => ' '.repeat(literal.length))
     .split(';')
     .map((part) => {
       const start = position;
       position += part.length + 1;
-      return trimPart(part, start);
+      return trimPart(text.slice(start, start + part.length), start);
     })
     .filter((part) => part.text !== '');
 }

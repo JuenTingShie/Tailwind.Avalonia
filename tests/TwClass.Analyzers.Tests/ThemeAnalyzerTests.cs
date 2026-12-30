@@ -43,7 +43,7 @@ public class ThemeAnalyzerTests
 
     [Theory]
     [InlineData("spacing: 5px;", "[spacing] Tw.Theme: 'spacing' does not start with '--'.")]
-    [InlineData("--colour-brand: #0af;", "[--colour-brand] Tw.Theme: '--colour-brand' is not a theme variable of Tailwind.")]
+    [InlineData("--my-a: var(--my-b) 1px; --my-b: 1px var(--my-b);", "[var(--my-b) 1px] Tw.Theme: '--my-a' refers to itself.", "[1px var(--my-b)] Tw.Theme: '--my-b' refers to itself.")]
     [InlineData("--radius-lg: 5px;", "[--radius-lg] Tw.Theme: '--radius-lg' is not supported yet.")]
     [InlineData("--spacing 5px;", "[--spacing 5px] Tw.Theme: '--spacing 5px' has no colon between the name and the value.")]
     [InlineData("--spacing:  5pt ;", "[5pt] Tw.Theme: '5pt' is not a length that '--spacing' can have. Use px or rem.")]
@@ -56,13 +56,14 @@ public class ThemeAnalyzerTests
     [InlineData("--color-a: var(--color-a);", "[var(--color-a)] Tw.Theme: '--color-a' refers to itself.")]
     [InlineData("--spacing: 5px /* no end", "[/*] Tw.Theme: A comment has no end.")]
     [InlineData("/* one */ --spacing: /* two */ 5pt;", "[5pt] Tw.Theme: '5pt' is not a length that '--spacing' can have. Use px or rem.")]
-    public async Task Mistake_Is_Marked(string theme, string expected) => Assert.Equal([expected], await Marks(Start + theme + End));
+    public async Task Mistake_Is_Marked(string theme, params string[] expected) => Assert.Equal(expected, await Marks(Start + theme + End));
 
     [Theory]
     [InlineData("--spacing: 5px; --spacing-gutter: 1.5rem; --breakpoint-3xl: 120rem; --container-tile: 9rem;")]
     [InlineData("--color-a: #0af; --color-b: oklch(0.72 0.11 178); --color-c: rgb(0 1 2 / 50%); --color-d: hsl(20, 30%, 40%);")]
     [InlineData("--color-a: rebeccapurple; --color-b: transparent; --color-c: var(--color-red-500); --color-e: var(--color-black);")]
     [InlineData("--*: initial; --color-*: initial; --color-red-*: initial; --spacing: initial;")]
+    [InlineData("--my-color: #0af; --my-shadow: 0 0 4px var(--my-color); --colour-brand: abc; --color-a: var(--my-color);")]
     [InlineData("")]
     public async Task Valid_Theme_Has_No_Diagnostics(string theme) => Assert.Empty(await Analyze(Start + theme + End));
 

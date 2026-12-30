@@ -1,7 +1,9 @@
 using System.Text.RegularExpressions;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using TwClass.Sample.Docs;
+using TwClass.Theme;
 
 namespace TwClass.Sample.Tests;
 
@@ -26,6 +28,7 @@ public partial class SampleDocsAccuracyTests
     // One variable of each type. A class that takes a variable takes at least one of them.
     private static readonly string[] Variables =
     [
+        "--my-tilt", "--my-alpha", "--my-name", "--my-feature", "--my-functions", "--my-gradient", "--my-colors",
         "--color-sky-500", "--spacing", "--leading-loose", "--shadow-2xs", "--ease-in", "--default-transition-duration", "--font-mono",
     ];
 
@@ -89,8 +92,35 @@ public partial class SampleDocsAccuracyTests
         Assert.True(rejected.Count == 0, "Utility table rows the parser rejects: " + string.Join(", ", rejected));
     }
 
-    private static bool IsSupported(string token) =>
-        Variables.Any(variable => ParserProbe.IsRecognized(token.Replace(CustomProperty, variable, StringComparison.Ordinal)));
+    /// <summary>
+    /// The theme of the sample with a variable of every other type, for the classes with a custom property.
+    /// </summary>
+    private static readonly Lazy<ThemeVariables> ThemeWithEveryType = new(static () => ThemeVariables.Parse(
+        Tw.GetTheme(Application.Current!) +
+            "--my-name: opacity; --my-feature: \"tnum\"; --my-functions: rotate(12deg) scale(80%); " +
+            "--my-gradient: linear-gradient(black, transparent); --my-colors: 25deg, red, teal;",
+        static (problem, _, _) => Assert.Fail(problem)));
+
+    private static bool IsSupported(string token)
+    {
+        if (!token.Contains(CustomProperty, StringComparison.Ordinal))
+        {
+            return ParserProbe.IsRecognized(token);
+        }
+
+        // Not with Tw.SetTheme, which updates every page that another test opened.
+        var original = ThemeVariables.Current;
+        ThemeVariables.Current = ThemeWithEveryType.Value;
+
+        try
+        {
+            return Variables.Any(variable => ParserProbe.IsRecognized(token.Replace(CustomProperty, variable, StringComparison.Ordinal)));
+        }
+        finally
+        {
+            ThemeVariables.Current = original;
+        }
+    }
 
     internal static string? Fill(string className)
     {

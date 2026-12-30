@@ -18,7 +18,7 @@
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Other variables" Text="--font-* · --font-weight-* · --text-* · --tracking-* · --leading-* · --tab-size-* · --radius-* · --shadow-* · --inset-shadow-* · --drop-shadow-* · --text-shadow-* · --blur-* · --perspective-* · --zoom-* · --aspect-* · --ease-* · --animate-*" />
-            <docs:DocsGap Title="In a class" Text="variables with names of your own such as --my-color · bg-(--color-brand,red) · w-[calc(var(--spacing)*2)]" />
+            <docs:DocsGap Title="In a class" Text="bg-(--color-brand,red) · w-[calc(var(--spacing)*2)]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -211,6 +211,36 @@
                         </docs:DocsCaptioned>
                         <docs:DocsCaptioned Caption="shadow-[0_0_16px_var(--color-mint-500)]">
                             <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-white shadow-[0_0_16px_var(--color-mint-500)]" />
+                        </docs:DocsCaptioned>
+                    </WrapPanel>
+                </docs:DocsExample>
+                <docs:DocsNote
+                    Title="Names of your own"
+                    Body="A name that Tailwind does not know, such as --my-tilt, makes no classes, but a class can read it. The value can be anything that the class takes, and can contain other variables. It is checked where a class uses it." />
+                <docs:DocsExample>
+                    <docs:DocsExample.Snippets>
+                        <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --color-mint-500: oklch(0.72 0.11 178);
+        --my-color: #c2412d;
+        --my-alpha: 40%;
+        --my-tilt: 12deg;
+        --my-glow: 0 0 16px var(--color-mint-500);
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                    </docs:DocsExample.Snippets>
+                    <WrapPanel HorizontalAlignment="Center" ItemSpacing="24" LineSpacing="24">
+                        <docs:DocsCaptioned Caption="bg-(--my-color)">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-(--my-color)" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="bg-indigo-500/(--my-alpha)">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-indigo-500/(--my-alpha)" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="rotate-(--my-tilt)">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rotate-(--my-tilt) rounded-lg bg-indigo-500" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="shadow-(--my-glow)">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-white shadow-(--my-glow)" />
                         </docs:DocsCaptioned>
                     </WrapPanel>
                 </docs:DocsExample>

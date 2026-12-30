@@ -38,10 +38,8 @@
             <docs:UtilityReferenceRow ClassName="mask-none" AxamlStyle="no mask" />
             <docs:UtilityReferenceRow ClassName="mask-linear-[70deg,transparent_10%,black,transparent_80%]" AxamlStyle="LinearGradientBrush with its own colors; also radial and conic" />
             <docs:UtilityReferenceRow ClassName="mask-[linear-gradient(black,transparent)]" AxamlStyle="one or more gradients or images" />
+            <docs:UtilityReferenceRow ClassName="mask-(&lt;custom-property&gt;)" AxamlStyle="OpacityMask: the gradient or image from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="mask-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Masking edges"

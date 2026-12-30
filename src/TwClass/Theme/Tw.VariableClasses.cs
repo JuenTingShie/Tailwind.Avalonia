@@ -27,7 +27,7 @@ public partial class Tw
     /// <param name="Problem">What is wrong with the variable, or null.</param>
     private readonly record struct VariableResult(string Utility, string? Problem = null);
 
-    [GeneratedRegex(@"var\((?<name>--[A-Za-z0-9_-]+)\)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"var\((?<name>--[A-Za-z0-9_\u0080-\uffff-]+)\)", RegexOptions.CultureInvariant)]
     private static partial Regex VariableReference();
 
     [GeneratedRegex(@"(?<![a-z])(calc|min|max|clamp)\(", RegexOptions.CultureInvariant)]
@@ -97,13 +97,13 @@ public partial class Tw
             return null;
         }
 
-        var isKnown = ThemeVariables.Current.TryGetValue(variable, out var value);
+        var isKnown = ThemeVariables.Current.TryGetValue(variable, out var value, out var missing);
         var purpose = isFontSize ? "the line height" : "the opacity";
-        var problem = isKnown ? $"'{variable}' is {value.Description}, which {purpose} cannot be" : $"the theme has no '{variable}'";
+        var problem = isKnown ? $"'{variable}' is {value.Description}, which {purpose} cannot be" : missing;
 
         if (isFontSize)
         {
-            return (value.Type & (CssTypes.Length | CssTypes.Number)) != 0
+            return isKnown && VariableUses.Find("leading", string.Empty)!.Takes(value)
                 ? result with { Utility = $"{result.Utility}/[{value.Text}]" }
                 : new VariableResult(result.Utility + InheritedModifier, result.Problem ?? problem);
         }
@@ -115,15 +115,20 @@ public partial class Tw
 
         if (VariableUses.Find(root, string.Empty) is { Accepts: CssTypes.Shadow } shadow && IsShadowSize(result.Utility))
         {
-            return (value.Type & CssTypes.Number) != 0
-                ? result with { Utility = $"{result.Utility}/[{ClampToOne(value.Text)}]" }
+            return isKnown && VariableUses.Find("opacity", string.Empty)!.Takes(value)
+                ? result with { Utility = $"{result.Utility}/[{ClampOpacity(value.Text)}]" }
                 : new VariableResult(isKnown ? shadow.Wrong : shadow.Missing, problem);
         }
 
-        // The opacity of a color has to be a percentage, which no theme variable is.
-        return VariableUses.Find(root, "color") is { Accepts: CssTypes.Color } color && TryParseColorUtility(result.Utility[(root.Length + 1)..], out _)
-            ? new VariableResult(isKnown ? color.Wrong : color.Missing, problem)
-            : null;
+        if (VariableUses.Find(root, "color") is not { Accepts: CssTypes.Color } color || !TryParseColorUtility(result.Utility[(root.Length + 1)..], out _))
+        {
+            return null;
+        }
+
+        // The opacity of a color has to be a percentage up to 100%. Tailwind writes the slash of a class into color-mix().
+        return value.Type == CssTypes.Percentage && double.Parse(value.Text[..^1], CultureInfo.InvariantCulture) <= 100
+            ? result with { Utility = $"{result.Utility}/[{value.Text}]" }
+            : new VariableResult(isKnown ? color.Wrong : color.Missing, isKnown ? problem + ". Use one from 0% to 100%" : problem);
     }
 
     private static VariableResult? ResolveValue(string utility)
@@ -206,28 +211,38 @@ public partial class Tw
     /// </summary>
     private static VariableResult? ReadVariable(VariableUse use, string root, string variable, bool isNegative)
     {
-        if (!ThemeVariables.Current.TryGetValue(variable, out var value))
+        if (!ThemeVariables.Current.TryGetValue(variable, out var value, out var missing, OklchOfDefault))
         {
-            return new VariableResult(use.Missing, $"the theme has no '{variable}'");
+            return new VariableResult(use.Missing, missing);
         }
 
-        if ((value.Type & use.Unsupported) != 0)
+        // CSS calculates with the value then, which only works for a single number, and 0 is no length there.
+        var takes = isNegative
+            ? (value.Type & use.Accepts) != 0 || ((value.Type & use.Unsupported & CssTypes.AnyLength) != 0)
+            : use.Takes(value) || (value.Type & use.Unsupported) != 0;
+
+        if (takes && (value.Type & use.Unsupported) != 0)
         {
             return null;
         }
 
         // Two minus signs cancel each other out.
-        if (isNegative && (value.Type & (CssTypes.AnyLength | CssTypes.Number)) != 0)
+        if (isNegative && (value.Type & (CssTypes.AnyLength | CssTypes.AnyNumber | CssTypes.AnyPercentage | CssTypes.Angle)) != 0)
         {
             value = value with { Text = value.Text.StartsWith('-') ? value.Text[1..] : "-" + value.Text };
         }
 
-        if ((value.Type & use.Accepts) == 0)
+        if (!takes)
         {
             var advice = VariableUses.FindHint(root, value.Type) is { } other
                 ? $". Write {root}-({(other.Hint.Length == 0 ? string.Empty : other.Hint + ":")}{variable}) for {other.Purpose}"
                 : string.Empty;
             return new VariableResult(use.Wrong, $"'{variable}' is {value.Description}, which {use.Purpose} cannot be{advice}");
+        }
+
+        if (use.Accepts == CssTypes.Fonts && value.Type != CssTypes.Fonts)
+        {
+            return new VariableResult($"font-[{WithoutSpaces(value.Text.Replace("_", @"\_", StringComparison.Ordinal))}]");
         }
 
         if (value.Type == CssTypes.Fonts)
@@ -236,12 +251,12 @@ public partial class Tw
             return new VariableResult(variable.Contains("mono", StringComparison.Ordinal) ? "font-mono" : variable == "--font-serif" ? "font-serif" : "font-sans");
         }
 
-        if (value.Type == CssTypes.Shadow)
+        if (value.Type == CssTypes.Shadow && use.Accepts == CssTypes.Shadow)
         {
             var shadow = $"{use.Prefix}[{WithoutSpaces(value.Text)}]{FixedShadow}";
 
             // A text shadow, for example, has no spread, and Tailwind makes one filter of the variable.
-            return CanParse(shadow) && !(root == "drop-shadow" && value.Text.Contains("), ", StringComparison.Ordinal))
+            return CanParse(shadow) && !(root == "drop-shadow" && CssValue.Split(value.Text, ',').Count() > 1)
                 ? new VariableResult(shadow)
                 : new VariableResult(use.Wrong, $"'{variable}' is a shadow of another kind, which cannot be used here");
         }
@@ -252,17 +267,31 @@ public partial class Tw
             return new VariableResult($"{root}-{name}");
         }
 
+        if (value.Text.Equals("currentcolor", StringComparison.OrdinalIgnoreCase) && use.Accepts == CssTypes.Color)
+        {
+            return new VariableResult(root + "-current");
+        }
+
+        if (FindKeyword(root, value.Text) is { } keyword)
+        {
+            return new VariableResult(keyword);
+        }
+
         return new VariableResult(root switch
         {
-            // CSS takes a larger opacity for 1.
-            "opacity" => $"opacity-[{ClampToOne(value.Text)}]",
+            // CSS takes a larger opacity for 1, and a smaller one for 0.
+            "opacity" => $"opacity-[{ClampOpacity(value.Text)}]",
 
             // Avalonia only has whole font weights.
             "font" when value.Type == CssTypes.Fraction =>
                 $"font-[{Math.Max(1, Math.Round(double.Parse(value.Text, CultureInfo.InvariantCulture)))}]",
 
+            // The classes for an angle or a place take no plain 0 in brackets.
+            _ when value.Type == CssTypes.Integer && double.Parse(value.Text, CultureInfo.InvariantCulture) == 0 && (use.Accepts & CssTypes.AnyNumber) == 0 &&
+                (use.Accepts & (CssTypes.Angle | CssTypes.Length)) != CssTypes.Length => root is "from" or "via" or "to" ? root + "-0%" : root + "-0",
+
             // Such a ring is smaller than the element, which covers it.
-            "ring" or "inset-ring" when value.Type == CssTypes.NegativeLength => root + "-0",
+            "ring" or "inset-ring" or "divide-x" or "divide-y" when value.Type == CssTypes.NegativeLength => root + "-0",
 
             _ => $"{use.Prefix}[{WithoutSpaces(value.Text)}]",
         });
@@ -280,9 +309,9 @@ public partial class Tw
         {
             var name = match.Groups["name"].Value;
 
-            if (!ThemeVariables.Current.TryGetValue(name, out var found))
+            if (!ThemeVariables.Current.TryGetValue(name, out var found, out var problem, isGradient ? OklchOfDefault : null))
             {
-                missing ??= name;
+                missing ??= problem;
                 return string.Empty;
             }
 
@@ -297,14 +326,14 @@ public partial class Tw
 
         if (missing is not null)
         {
-            return new VariableResult(use.Missing, $"the theme has no '{missing}'");
+            return new VariableResult(use.Missing, missing);
         }
 
         var utility = $"{use.Prefix}[{text}]";
 
         if (text != value)
         {
-            return CanParse(utility) && Fits(use.Accepts, text)
+            return (CanParse(utility) && Fits(use.Accepts, text)) || use.Takes(CssValue.Read(text.Replace('_', ' ')))
                 ? new VariableResult(utility)
                 : new VariableResult(use.Wrong, $"'{text.Replace('_', ' ')}' is not a value that {use.Purpose} can have");
         }
@@ -333,8 +362,34 @@ public partial class Tw
 
     private static string WithoutSpaces(string css) => css.Replace(", ", ",").Replace(' ', '_');
 
-    private static string ClampToOne(string number) =>
-        double.Parse(number, CultureInfo.InvariantCulture) > 1 ? "1" : number;
+    /// <summary>
+    /// The class for a keyword that the classes do not take in brackets.
+    /// </summary>
+    private static string? FindKeyword(string root, string text) => (root, text.ToLowerInvariant()) switch
+    {
+        ("zoom", "normal") => "zoom-100",
+        ("tracking", "normal") => "tracking-normal",
+        ("font-stretch", var width) when width[0] is >= 'a' and <= 'z' => "font-stretch-" + width,
+        ("bg" or "mask" or "rotate" or "scale" or "stroke" or "perspective" or "fill" or "max-w" or "max-h" or "max-inline" or "max-block", "none") => root + "-none",
+        ("bg" or "mask" or "bg-size" or "mask-size" or "basis" or "grid-cols" or "grid-rows" or "auto-cols" or "auto-rows", _) => null,
+        (_, "auto") => root + "-auto",
+        (_, "min-content") => root + "-min",
+        (_, "max-content") => root + "-max",
+        (_, "fit-content") => root + "-fit",
+        ("border" or "outline", "thin") => root + "-[1px]",
+        ("border" or "outline", "medium") => root + "-[3px]",
+        ("border" or "outline", "thick") => root + "-[5px]",
+        ({ } side, "thin" or "medium" or "thick") when side.StartsWith("border-", StringComparison.Ordinal) =>
+            $"{side}-[{(text[1] is 'e' or 'E' ? 3 : text.Length == 4 ? 1 : 5)}px]",
+        _ => null,
+    };
+
+    private static string ClampOpacity(string opacity)
+    {
+        var isPercentage = opacity.EndsWith('%');
+        var number = double.Parse(isPercentage ? opacity[..^1] : opacity, CultureInfo.InvariantCulture);
+        return number < 0 ? "0" : number > (isPercentage ? 100 : 1) ? "1" : opacity;
+    }
 
     /// <summary>
     /// Whether a variable is one of Tailwind's default colors, which are written as oklch(). Black and white are not.
@@ -352,6 +407,9 @@ public partial class Tw
         var (lightness, chroma, hue) = ColorSpaces.ToOklch(Color.Parse(hexColor));
         return FormattableString.Invariant($"oklch({lightness:0.########} {chroma:0.########} {hue:0.######})");
     }
+
+    private static string? OklchOfDefault(string variable) =>
+        IsDefaultColor(variable, out var name) ? ToOklch(ThemeVariables.Current.Colors[name].ToString()) : null;
 
     private static bool IsShadowSize(string utility)
     {
