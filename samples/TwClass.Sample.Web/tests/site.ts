@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, test as base, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { SearchIndex } from '../src/scripts/classSearch'
@@ -56,6 +56,21 @@ export async function colorAt(page: Page, x: number, y: number) {
         context.drawImage(bitmap, 0, 0)
         return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
     }, image)
+}
+
+/**
+ * Clicks a button that copies, and waits until it has said so and has its own name again. The browser keeps every name in
+ * between, because a busy page can show one and take it away before the test looks.
+ */
+export async function clickCopy(button: Locator) {
+    const element = (await button.elementHandle())!
+    const names = await element.evaluateHandle(target => {
+        const seen: (string | null)[] = []
+        new MutationObserver(() => seen.push(target.textContent)).observe(target, { childList: true })
+        return seen
+    })
+    await button.click()
+    await expect.poll(() => names.jsonValue()).toEqual(['Copied', 'Copy'])
 }
 
 export const scrollTop = (page: Page) => page.evaluate(() => Math.round(scrollY))
