@@ -114,6 +114,20 @@ public class TwRelatedElementVariantTests
         Assert.Equal(8, child.MinHeight);
     }
 
+    [Theory]
+    [InlineData("item")]
+    [InlineData("a.b")]
+    [InlineData("50%")]
+    [InlineData("A_1-b")]
+    public void Group_Name_Has_The_Characters_Of_Tailwind(string name)
+    {
+        var child = With<Border>($"group-hover/{name}:w-2");
+        var group = With<Border>($"group/{name}");
+        group.Child = child;
+        Set(group, Hover);
+        Assert.Equal(8, child.Width);
+    }
+
     [Fact]
     public void Not_Group_Holds_Without_Such_A_Group()
     {
@@ -159,7 +173,10 @@ public class TwRelatedElementVariantTests
     [InlineData("data-active", "data-active", true)]
     [InlineData("data-active", "data-active=true", true)]
     [InlineData("data-active", "data-activated", false)]
+    [InlineData("data-A_1-b", "data-A_1-b", true)]
     [InlineData("data-[active]", "data-active", true)]
+    [InlineData("data-[é]", "data-é", true)]
+    [InlineData("data-[size=é]", "data-size=é", true)]
     [InlineData("data-[size=large]", "data-size=large", true)]
     [InlineData("data-[size='large']", "data-size=large", true)]
     [InlineData("data-[size=large]", "data-size", false)]

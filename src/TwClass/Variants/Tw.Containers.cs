@@ -33,14 +33,16 @@ public partial class Tw
             _ => null,
         };
 
-        if (sizing is null || parts is [_, ""])
+        var isArbitrary = TryUnwrapArbitrary(parts[^1], out var content);
+
+        if (sizing is null || (parts.Length > 1 && !isArbitrary && !IsNamedValue(parts[1])))
         {
             return false;
         }
 
         assignments = parts.Length == 1
             ? [new KeywordAssignment(ContainerSizingName, sizing)]
-            : [new KeywordAssignment(ContainerSizingName, sizing), new KeywordAssignment(ContainerNameName, parts[1])];
+            : [new KeywordAssignment(ContainerSizingName, sizing), new KeywordAssignment(ContainerNameName, isArbitrary ? content : parts[1])];
         return true;
     }
 

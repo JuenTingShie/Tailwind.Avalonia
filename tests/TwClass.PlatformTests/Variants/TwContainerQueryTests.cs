@@ -56,7 +56,11 @@ public class TwContainerQueryTests
     [InlineData("@container-size/main", ContainerSizing.WidthAndHeight, "main")]
     [InlineData("@container @container-normal", ContainerSizing.Normal, null)]
     [InlineData("@container/main @container-size", ContainerSizing.WidthAndHeight, "main")]
+    [InlineData("@container/a.b", ContainerSizing.Width, "a.b")]
+    [InlineData("@container/[é]", ContainerSizing.Width, "é")]
     [InlineData("@container/", ContainerSizing.Normal, null)]
+    [InlineData("@container/é", ContainerSizing.Normal, null)]
+    [InlineData("@container-size/a/b", ContainerSizing.Normal, null)]
     public void Container_Classes_Set_The_Properties_Of_Avalonia(string classes, ContainerSizing sizing, string? name) =>
         HeadlessPlatformFixture.Run(() =>
         {
