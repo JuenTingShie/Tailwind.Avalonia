@@ -1,5 +1,5 @@
 import { expect, test as plain, type Page } from '@playwright/test'
-import { colorAt, dragLine, openPlayground, previewDone, share, showExample, side, sideOf, test } from './site'
+import { colorAt, dragLine, openPlayground, previewDone, setWidth, share, showExample, side, sideOf, test } from './site'
 
 const code = (page: Page) => page.getByRole('textbox', { name: 'AXAML' })
 const findings = (page: Page) => page.locator('#findings li')
@@ -42,10 +42,10 @@ test('the preview can be on each side of the code, which stays in the browser', 
     expect(await sideOf(page)).toBe('right')
 
     // Without a choice it follows the width of the window.
-    await page.setViewportSize({ width: 900, height: 900 })
+    await setWidth(page, 900)
     await expect(side(page, 'below')).toBeChecked()
     expect(await sideOf(page)).toBe('below')
-    await page.setViewportSize({ width: 1280, height: 900 })
+    await setWidth(page, 1280)
     await expect(side(page, 'right')).toBeChecked()
 
     // The preview keeps running, and md: follows its new width.
@@ -62,11 +62,11 @@ test('the preview can be on each side of the code, which stays in the browser', 
     await page.reload()
     await expect(side(page, 'left')).toBeChecked()
     expect(await sideOf(page)).toBe('left')
-    await page.setViewportSize({ width: 900, height: 900 })
+    await setWidth(page, 900)
     expect(await sideOf(page)).toBe('left')
 
     // Also after another page of the site.
-    await page.setViewportSize({ width: 1280, height: 900 })
+    await setWidth(page, 1280)
     await page.locator('header').getByRole('link', { name: 'Docs' }).click()
     await expect(page).not.toHaveTitle(/^Playground/)
     await page.locator('header').getByRole('link', { name: 'Playground' }).click()
