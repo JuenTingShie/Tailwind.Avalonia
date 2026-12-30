@@ -79,6 +79,29 @@ export function color(value: string): string | undefined {
     return alpha < 255 ? `${name}/${Math.round((alpha / 255) * 100)}` : name
 }
 
+/** The part of a class for a variable: (--ink) for var(--ink). TwClass has no value to fall back on and no calculations. */
+export function variable(value: string, type = ''): string | undefined {
+    const name = /^var\(\s*(--[^\s,()]+)\s*\)$/i.exec(value.trim())?.[1]
+    return name && `(${type}${name})`
+}
+
+/** The part of a class for a color that the page names itself, or nothing for one that cannot be read, such as var(--ink, red). */
+export function namedColor(value: string): string | undefined {
+    if (value === 'currentcolor') {
+        return 'current'
+    }
+
+    const context = new OffscreenCanvas(1, 1).getContext('2d')!
+    // The canvas keeps the color from before when it cannot read the new one.
+    const [first, second] = ['black', 'white'].map(before => {
+        context.fillStyle = before
+        context.fillStyle = value
+        return context.fillStyle
+    })
+
+    return variable(value) ?? (first === second ? color(value) ?? 'transparent' : undefined)
+}
+
 /** Classes for the four sides of a margin or padding: top, right, bottom, left. */
 export function sides(name: string, [top, right, bottom, left]: [number, number, number, number]): string[] {
     const classes: string[] = []

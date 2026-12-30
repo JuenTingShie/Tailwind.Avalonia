@@ -1,4 +1,4 @@
-import { color, length, split, type Look, type Reader } from './look'
+import { length, namedColor, split, variable, type Look, type Reader } from './look'
 
 // Reads the classes of a page that is made with Tailwind CSS. They stay as they are, with their variants, and only go to
 // the control that can use them.
@@ -185,7 +185,7 @@ export class ClassReader implements Reader {
                 }
 
                 if (value) {
-                    return value === 'none' ? [] : value === 'currentColor' ? this.#current(shape, kind) : /^url/.test(value) ? [`${kind}-gray-400`] : [`${kind}-${color(value)}`]
+                    return value === 'none' ? [] : value === 'currentColor' ? this.#current(shape, kind) : /^url/.test(value) ? [`${kind}-gray-400`] : [`${kind}-${namedColor(value) ?? 'black'}`]
                 }
 
                 if (part.localName === 'svg') {
@@ -388,24 +388,38 @@ export class ClassReader implements Reader {
     }
 
     /** Classes for what a style attribute sets. It wins over the classes. */
-    #readStyle(element: Element, look: Look & { text: string[] }, shown: [string, string][]) {
+    #readStyle(element: Element, { notes, ...lists }: Look & { text: string[] }, shown: [string, string][]) {
         const style = (element as HTMLElement).style
+        const look = { outer: [] as string[], box: [] as string[], panel: [] as string[], text: [] as string[], notes }
 
-        for (const name of style ? [...style] : []) {
-            const value = style.getPropertyValue(name)
+        const add = (name: string, value: string) => {
             const target = styleClasses[name]
             const pixels = /^-?[\d.]+(px|rem)$/.test(value) ? parseFloat(value) * (value.endsWith('rem') ? 16 : 1) : value === '0' ? 0 : undefined
 
-            if (name === 'display') {
+            if (hasVariable.test(value)) {
+                const [list, start, type] = variableClasses[name] ?? []
+                const read = variable(value, type)
+
+                if (list && read) {
+                    look[list].push(`${start}-${read}`)
+                } else {
+                    look.notes.push(`style "${name}: ${value}": not converted`)
+                }
+            } else if (name === 'display') {
                 value === 'none' ? look.outer.push('hidden') : shown.push(['', value])
             } else if (target && pixels !== undefined) {
                 look[target[0]].push(length(target[1], pixels))
             } else if (target && /^[\d.]+%$/.test(value)) {
                 look[target[0]].push(value === '100%' ? `${target[1]}-full` : `${target[1]}-[${value}]`)
-            } else if (name === 'color') {
-                look.text.push(`text-${color(value) ?? 'transparent'}`)
-            } else if (name === 'background-color') {
-                look.box.push(`bg-${color(value) ?? 'transparent'}`)
+            } else if (name === 'color' && /^(inherit|unset|revert|revert-layer|currentcolor)$/.test(value)) {
+                // The text has the color of the text around it anyway.
+                return
+            } else if (name === 'color' && namedColor(value)) {
+                look.text.push(`text-${namedColor(value)}`)
+            } else if (name === 'background-color' && ['initial', 'unset', 'revert', 'revert-layer'].includes(value)) {
+                look.box.push('bg-transparent')
+            } else if (name === 'background-color' && namedColor(value)) {
+                look.box.push(`bg-${namedColor(value)}`)
             } else if (name === 'opacity') {
                 look.outer.push(`opacity-${Math.round(Number(value) * 100)}`)
             } else if (name === 'font-weight' && Number(value)) {
@@ -417,9 +431,40 @@ export class ClassReader implements Reader {
             } else if (/^border-(top|bottom)-(left|right)-radius$/.test(name) && pixels) {
                 const [, vertical, horizontal] = name.split('-')
                 look.box.push(`rounded-${vertical![0]}${horizontal![0]}-[${pixels}px]`)
-            } else if (!name.startsWith('--') && !/^(background|animation|transition|-webkit|-moz)/.test(name) && !['initial', 'auto', 'none', 'normal'].includes(value)) {
+            } else if (!name.startsWith('--') && !/^(background(?!-color)|animation|transition|-webkit|-moz)/.test(name) && !['initial', 'auto', 'none', 'normal'].includes(value)) {
                 look.notes.push(`style "${name}: ${value}": not converted`)
             }
+        }
+
+        // With a variable in it, only the short property such as padding has a value, and the ones for each side are empty.
+        const lost: string[] = []
+
+        for (const name of style ? [...style] : []) {
+            const value = style.getPropertyValue(name)
+
+            if (value) {
+                add(name, value)
+            } else if (!shortened.some(short => style.getPropertyValue(short) && belongsTo(name, short)) && !/^background-(?!color)/.test(name)) {
+                lost.push(`"${name}"`)
+            }
+        }
+
+        for (const name of shortened) {
+            const value = style?.getPropertyValue(name)
+
+            if (value && hasVariable.test(value)) {
+                add(name, value)
+            }
+        }
+
+        if (lost.length) {
+            notes.push(`style ${lost.join(', ')}: not converted`)
+        }
+
+        // The order of classes does not count, so next to a class for the same thing it takes a ! to win.
+        for (const list of ['outer', 'box', 'panel', 'text'] as const) {
+            const taken = lists[list].map(kindOfClass)
+            lists[list].push(...look[list].map(name => (taken.includes(kindOfClass(name)) ? `${name}!` : name)))
         }
     }
 }
@@ -431,6 +476,36 @@ const styleClasses: Record<string, ['outer' | 'box' | 'panel', string]> = {
     top: ['outer', 'top'], right: ['outer', 'right'], bottom: ['outer', 'bottom'], left: ['outer', 'left'],
     'padding-top': ['box', 'pt'], 'padding-right': ['box', 'pr'], 'padding-bottom': ['box', 'pb'], 'padding-left': ['box', 'pl'],
     'row-gap': ['panel', 'gap-y'], 'column-gap': ['panel', 'gap-x'],
+}
+
+/** What a class sets, without the side: p for pt-4 and px-(--gap). */
+function kindOfClass(name: string) {
+    const utility = split(name)[1].replace(/^-|!$/g, '')
+    const start = /^(min-|max-)?[a-z]+/.exec(utility)?.[0] ?? ''
+    return groupOf(utility) ?? (isBorderColor(utility) ? 'border color' : /^[pm][trblxyse]$/.test(start) ? start[0]! : /^(top|right|bottom|left)$/.test(start) ? 'inset' : /^(w|h)$/.test(start) ? 'size' : start)
+}
+
+const hasVariable = /\bvar\(/i
+
+/** Properties that take the place of others, which are empty when there is a variable. */
+const shortened = ['background', 'border', 'border-color', 'border-radius', 'border-style', 'border-width', 'flex', 'font', 'gap', 'inset', 'margin', 'padding']
+
+const parts: Record<string, RegExp> = {
+    border: /^border-(?!.*radius)/, 'border-radius': /^border-.*radius$/, 'border-color': /^border-.*color$/,
+    'border-style': /^border-.*style$/, 'border-width': /^border-.*width$/,
+    gap: /^(row|column)-gap$/, inset: /^(top|right|bottom|left)$/, font: /^(font|line-height)/,
+}
+
+const belongsTo = (name: string, short: string) => parts[short]?.test(name) ?? name.startsWith(`${short}-`)
+
+/** The classes for a variable, with a type where a class can set more than one thing. */
+const variableClasses: Record<string, ['outer' | 'box' | 'panel' | 'text', name: string, type?: string]> = {
+    ...styleClasses,
+    margin: ['outer', 'm'], inset: ['outer', 'inset'], padding: ['box', 'p'], gap: ['panel', 'gap'],
+    background: ['box', 'bg'], 'background-color': ['box', 'bg'], color: ['text', 'text'], opacity: ['outer', 'opacity'],
+    'font-size': ['text', 'text', 'length:'], 'font-weight': ['text', 'font'],
+    'border-color': ['box', 'border'], 'border-radius': ['box', 'rounded'], 'border-top-left-radius': ['box', 'rounded-tl'], 'border-top-right-radius': ['box', 'rounded-tr'],
+    'border-bottom-left-radius': ['box', 'rounded-bl'], 'border-bottom-right-radius': ['box', 'rounded-br'],
 }
 
 const classesOf = (element: Element) => (element.getAttribute('class') ?? '').split(/\s+/).filter(Boolean)
