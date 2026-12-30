@@ -20,6 +20,7 @@
             <docs:UtilityReferenceRow ClassName="scale-none" AxamlStyle="undo scale-*" />
             <docs:UtilityReferenceRow ClassName="scale-z-&lt;n&gt;" AxamlStyle="scale the depth of a 3D rotation, seen in a perspective" />
             <docs:UtilityReferenceRow ClassName="scale-3d" AxamlStyle="let scale-&lt;n&gt; scale the depth too" />
+            <docs:UtilityReferenceRow ClassName="scale-(&lt;custom-property&gt;)" AxamlStyle="the factor from the theme variable; also scale-x and scale-y" />
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection

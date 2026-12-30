@@ -13,10 +13,8 @@
             <docs:UtilityReferenceRow ClassName="font-features-[zero]" AxamlStyle="FontFeatures: a feature of the font" />
             <docs:UtilityReferenceRow ClassName="font-features-[tnum,zero]" AxamlStyle="FontFeatures: several features" />
             <docs:UtilityReferenceRow ClassName="font-features-[liga=0]" AxamlStyle="FontFeatures: a feature turned off" />
+            <docs:UtilityReferenceRow ClassName="font-features-(&lt;custom-property&gt;)" AxamlStyle="FontFeatures: the features from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="font-features-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

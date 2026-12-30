@@ -17,10 +17,8 @@
             <docs:UtilityReferenceRow ClassName="transition-shadow" AxamlStyle="BoxShadow" />
             <docs:UtilityReferenceRow ClassName="transition-[width,height]" AxamlStyle="the Avalonia properties for these CSS properties" />
             <docs:UtilityReferenceRow ClassName="transition-none" AxamlStyle="no transitions" />
+            <docs:UtilityReferenceRow ClassName="transition-(&lt;custom-property&gt;)" AxamlStyle="the Avalonia properties for the CSS properties in the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="transition-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

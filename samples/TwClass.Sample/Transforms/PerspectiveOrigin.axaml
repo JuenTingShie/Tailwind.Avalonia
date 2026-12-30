@@ -13,10 +13,8 @@
             <docs:UtilityReferenceRow ClassName="perspective-origin-center" AxamlStyle="viewpoint in the center" />
             <docs:UtilityReferenceRow ClassName="perspective-origin-&lt;side&gt;" AxamlStyle="top, right, bottom, left and the corners" />
             <docs:UtilityReferenceRow ClassName="perspective-origin-[25%_75%]" AxamlStyle="two percentages or two lengths" />
+            <docs:UtilityReferenceRow ClassName="perspective-origin-(&lt;custom-property&gt;)" AxamlStyle="the position from the theme variable, such as 25% 75%" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="perspective-origin-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

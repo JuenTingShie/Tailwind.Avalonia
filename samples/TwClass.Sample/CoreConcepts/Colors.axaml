@@ -472,7 +472,7 @@
 
         <docs:DocsSection
             Heading="Adjusting opacity"
-            Summary="A number after the slash is the opacity in percent, as in bg-sky-500/75.">
+            Summary="A number after the slash is the opacity in percent, as in bg-sky-500/75. It can also come from a theme variable, here --my-alpha: 40%.">
             <docs:DocsExample>
                 <WrapPanel ItemSpacing="48" LineSpacing="48">
                     <docs:DocsCaptioned Caption="bg-sky-500/100">
@@ -492,6 +492,12 @@
                             docs:DocsCode.Show="True"
                             Content="Button C"
                             tw:Tw.Class="bg-sky-500/50 rounded-md px-4 py-2 text-sm font-semibold text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-sky-500/(--my-alpha)">
+                        <Button
+                            docs:DocsCode.Show="True"
+                            Content="Button D"
+                            tw:Tw.Class="bg-sky-500/(--my-alpha) rounded-md px-4 py-2 text-sm font-semibold text-white" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>

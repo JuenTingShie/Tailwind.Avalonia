@@ -6,7 +6,8 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- Classes can take the value of a theme variable, as in Tailwind: `bg-(--color-brand)`, `bg-[var(--color-brand)]`, `text-(length:--text-lg)`, `-mt-(--spacing-gutter)`, `text-sm/(--leading-loose)` and `shadow-[0_0_4px_var(--color-brand)]`. All default variables of Tailwind can be read, such as `--radius-lg` and `--shadow-md`. A type in front, as in `text-(length:...)`, also works in brackets: `text-[length:20px]`. When the variable does not exist or has the wrong type, the class does what it does in a browser, and a warning in the log says why. Variables with names of your own, such as `--my-color`, are not there yet.
+- Classes can take the value of a theme variable, as in Tailwind: `bg-(--color-brand)`, `bg-[var(--color-brand)]`, `text-(length:--text-lg)`, `-mt-(--spacing-gutter)`, `text-sm/(--leading-loose)` and `shadow-[0_0_4px_var(--color-brand)]`. All default variables of Tailwind can be read, such as `--radius-lg` and `--shadow-md`. A type in front, as in `text-(length:...)`, also works in brackets: `text-[length:20px]`. When the variable does not exist or has the wrong type, the class does what it does in a browser, and a warning in the log says why.
+- The theme takes variables with names of your own, such as `--my-color: #0af` and `--my-glow: 0 0 16px var(--my-color)`. Classes read them as `bg-(--my-color)` and `shadow-(--my-glow)`. The value is checked where a class uses it, so a misspelled name in the theme, such as `--colour-brand`, gives no warning any more: `bg-(--color-brand)` then says that the variable is missing.
 
 ## 12.0.0-preview.8 — 2026-12-30
 

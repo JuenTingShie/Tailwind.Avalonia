@@ -20,6 +20,7 @@
             <docs:UtilityReferenceRow ClassName="translate-x-[10%]" AxamlStyle="move by a part of its own width" />
             <docs:UtilityReferenceRow ClassName="translate-z-&lt;n&gt;" AxamlStyle="move towards the viewer, seen in a perspective" />
             <docs:UtilityReferenceRow ClassName="translate-none" AxamlStyle="undo translate-*" />
+            <docs:UtilityReferenceRow ClassName="translate-(&lt;custom-property&gt;)" AxamlStyle="the distance from the theme variable; also translate-x and translate-y" />
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection

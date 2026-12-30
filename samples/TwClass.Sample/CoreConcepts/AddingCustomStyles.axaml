@@ -41,11 +41,14 @@
 
         <docs:DocsSection
             Heading="Using a variable as the value"
-            Summary="Parentheses take a theme variable: fill-(--color-brand) is short for fill-[var(--color-brand)].">
+            Summary="Parentheses take a theme variable: fill-(--my-color) is short for fill-[var(--my-color)]. The page Theme variables shows how to set one.">
             <docs:DocsExample>
                 <WrapPanel HorizontalAlignment="Center" ItemSpacing="16" LineSpacing="16">
                     <docs:DocsCaptioned Caption="bg-(--color-mint-500)">
                         <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-(--color-mint-500)" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="bg-(--my-color)">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-(--my-color)" />
                     </docs:DocsCaptioned>
                     <docs:DocsCaptioned Caption="rounded-(--spacing-gutter)">
                         <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-(--spacing-gutter) bg-sky-500" />

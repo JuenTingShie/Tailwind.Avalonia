@@ -37,9 +37,11 @@
             <docs:UtilityReferenceRow ClassName="from-current / via-current / to-current" AxamlStyle="the text color" />
             <docs:UtilityReferenceRow ClassName="from-inherit / via-inherit / to-inherit" AxamlStyle="the same stop of the parent" />
             <docs:UtilityReferenceRow ClassName="bg-none" AxamlStyle="no gradient or image" />
+            <docs:UtilityReferenceRow ClassName="bg-linear-(&lt;custom-property&gt;)" AxamlStyle="the colors from the theme variable, such as 25deg, red, teal; also radial and conic" />
+            <docs:UtilityReferenceRow ClassName="bg-(image:&lt;custom-property&gt;)" AxamlStyle="the gradient or image from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-linear-(&lt;custom-property&gt;) · bg-[url(https://...)]" />
+            <docs:DocsGap Text="bg-linear-(...) with only an angle in the variable · bg-[url(https://...)]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

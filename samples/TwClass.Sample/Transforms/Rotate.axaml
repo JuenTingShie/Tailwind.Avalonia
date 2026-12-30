@@ -19,10 +19,8 @@
             <docs:UtilityReferenceRow ClassName="rotate-z-&lt;deg&gt;" AxamlStyle="RenderTransform: rotate in the plane, on top of rotate-&lt;deg&gt;" />
             <docs:UtilityReferenceRow ClassName="rotate-[x_45deg]" AxamlStyle="RenderTransform: rotate around x, y, z or a direction such as 1_1_0" />
             <docs:UtilityReferenceRow ClassName="rotate-[&lt;angle&gt;]" AxamlStyle="deg, rad, grad or turn: rotate-[0.125turn], rotate-[1rad]" />
+            <docs:UtilityReferenceRow ClassName="rotate-(&lt;custom-property&gt;)" AxamlStyle="RenderTransform: the angle from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="rotate-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

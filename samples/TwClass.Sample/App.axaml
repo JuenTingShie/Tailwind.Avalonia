@@ -15,6 +15,10 @@
         --color-lagoon: #0e7490;
         --color-coral: #c2412d;
         --color-action: var(--color-mint-500);
+        --my-color: #c2412d;
+        --my-alpha: 40%;
+        --my-tilt: 12deg;
+        --my-glow: 0 0 16px var(--color-mint-500);
     </tw:Tw.Theme>
     <Application.Styles>
         <FluentTheme />

@@ -16,6 +16,7 @@
             <docs:UtilityReferenceRow ClassName="transform-[perspective(300px)_rotateY(45deg)]" AxamlStyle="3D without perspective-* on the parent" />
             <docs:UtilityReferenceRow ClassName="transform-[matrix(1,0.2,-0.2,1,0,0)]" AxamlStyle="a matrix; also matrix3d()" />
             <docs:UtilityReferenceRow ClassName="transform-none" AxamlStyle="undo transform-[...], skew-* and rotate-x/y/z-*" />
+            <docs:UtilityReferenceRow ClassName="transform-(&lt;custom-property&gt;)" AxamlStyle="the CSS functions from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="transform-gpu · transform-cpu" />

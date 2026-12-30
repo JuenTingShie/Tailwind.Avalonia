@@ -13,9 +13,10 @@
             <docs:UtilityReferenceRow ClassName="hue-rotate-&lt;deg&gt; / -hue-rotate-&lt;deg&gt;" AxamlStyle="turns every color around the color wheel" />
             <docs:UtilityReferenceRow ClassName="brightness-[1.75] / hue-rotate-[0.25turn]" AxamlStyle="custom value" />
             <docs:UtilityReferenceRow ClassName="hue-rotate-[0.25turn]" AxamlStyle="custom value" />
+            <docs:UtilityReferenceRow ClassName="hue-rotate-(&lt;custom-property&gt;)" AxamlStyle="the angle from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="hue-rotate-(&lt;custom-property&gt;) · other controls · vector pictures" />
+            <docs:DocsGap Text="other controls · vector pictures" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

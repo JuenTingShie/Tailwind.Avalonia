@@ -14,6 +14,7 @@
             <docs:UtilityReferenceRow ClassName="skew-y-&lt;deg&gt;" AxamlStyle="skew along y" />
             <docs:UtilityReferenceRow ClassName="-skew-x-&lt;deg&gt;" AxamlStyle="skew the other way" />
             <docs:UtilityReferenceRow ClassName="skew-&lt;deg&gt;" AxamlStyle="skew on both axes" />
+            <docs:UtilityReferenceRow ClassName="skew-(&lt;custom-property&gt;)" AxamlStyle="the angle from the theme variable; also skew-x and skew-y" />
         </docs:DocsPage.Utilities>
 
         <docs:DocsSection
