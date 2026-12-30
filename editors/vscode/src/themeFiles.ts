@@ -21,9 +21,9 @@ export class ThemeFiles implements vscode.Disposable {
   private readonly themes = new Map<string, Theme>();
 
   private readonly subscriptions: vscode.Disposable[] = [];
-  private readonly changed = new vscode.EventEmitter<void>();
+  private readonly changed = new vscode.EventEmitter<vscode.Uri | undefined>();
 
-  /** Fires when the text of a theme changes. */
+  /** Fires when the text of a theme changes, with its file when that was edited in the editor. */
   readonly onDidChange = this.changed.event;
   private readonly list: ClassList;
 
@@ -90,15 +90,15 @@ export class ThemeFiles implements vscode.Disposable {
 
   private readDocument(document: vscode.TextDocument): void {
     if (document.uri.scheme === 'file' && document.uri.path.endsWith('.axaml')) {
-      this.update(document.uri, document.getText());
+      this.update(document.uri, document.getText(), document.uri);
     }
   }
 
-  private update(file: vscode.Uri, axaml: string): void {
-    this.setText(file, findThemes(axaml).at(-1)?.text);
+  private update(file: vscode.Uri, axaml: string, edited?: vscode.Uri): void {
+    this.setText(file, findThemes(axaml).at(-1)?.text, edited);
   }
 
-  private setText(file: vscode.Uri, text: string | undefined): void {
+  private setText(file: vscode.Uri, text: string | undefined, edited?: vscode.Uri): void {
     const path = pathOf(file);
 
     if (this.texts.get(path) === text) {
@@ -111,7 +111,7 @@ export class ThemeFiles implements vscode.Disposable {
       this.texts.set(path, text);
     }
 
-    this.changed.fire();
+    this.changed.fire(edited);
   }
 }
 

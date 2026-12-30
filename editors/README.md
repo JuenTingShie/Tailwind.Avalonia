@@ -8,6 +8,16 @@ Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both ext
 | `vscode`        | Extension for Visual Studio Code (TypeScript)                                                  |
 | `visual-studio` | Extension for Visual Studio 2026 (C#). Its tests are in `tests/TwClass.VisualStudio.Tests` |
 
+## Differences
+
+|                                          | Visual Studio Code                       | Visual Studio                                        |
+| ---------------------------------------- | ---------------------------------------- | ---------------------------------------------------- |
+| Swatches in `Tw.Class` and `Tw.Theme`    | Yes                                      | Yes                                                  |
+| Swatches in others, `Background="#0af"`  | Yes                                      | No                                                   |
+| Color picker                             | Yes, click a swatch                      | No, it has none that an extension can use            |
+| Turning the swatches off                 | `editor.colorDecorators`                 | Tools > Options > TwClass > Color swatches           |
+| Theme that changed in another file       | Shows at once                            | Shows after saving it and coming back to the editor  |
+
 ## Updating the class list
 
 Run this after adding or changing a utility in the library. CI fails when the list is out of date.
