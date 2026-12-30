@@ -103,5 +103,43 @@
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --blur-* variables of your theme to add values for the backdrop blur, or to change those of the default theme.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --blur-2xs: 2px;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="backdrop-blur-2xs">
+                        <Panel docs:DocsCode.Show="True">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-32 object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="backdrop-blur-2xs m-6 bg-white/30" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="backdrop-blur-xs">
+                        <Panel docs:DocsCode.Show="True">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="overflow-hidden rounded-lg">
+                                <Image
+                                    docs:DocsCode.Show="True"
+                                    docs:DocsCode.Source="avares://TwClass.Sample/Assets/photo.png"
+                                    tw:Tw.Class="size-32 object-cover" />
+                            </Border>
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="backdrop-blur-xs m-6 bg-white/30" />
+                        </Panel>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

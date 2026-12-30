@@ -7,12 +7,14 @@ const prefixes = new Set([...classes].flatMap(name => (/[<[]/.test(name) ? [name
 const variants = new Set([...classes].flatMap(name => /^([^<]+):<utility>$/.exec(name)?.[1] ?? []))
 const breakpoint = /^@?(?:max-)?(?:[23]?xs|sm|md|lg|xl|2xl)$/
 
-/** Splits a text into class names, which are shown as code, and the words around them. */
+const themeVariable = /^--(?:[a-z][\w-]*\*?(?:\(\))?|\*)$/
+
+/** Splits a text into class names and theme variables, which are shown as code, and the words around them. */
 export function proseParts(text: string) {
     return text
-        .split(/((?:[a-z@*-][^\s,;"]*(?:<[^>]+>|\[[^\]]*\]|\([^\s()]*--[^\s()]*\))[^\s,;"]*)|(?:-?[a-z@*][\w/:.*%@-]*))/)
+        .split(/((?<![\w-])--(?:[a-z][\w-]*\*?(?:\(\))?|\*)|(?:[a-z@*-][^\s,;"]*(?:<[^>]+>|\[[^\]]*\]|\([^\s()]*--[^\s()]*\))[^\s,;"]*)|(?:-?[a-z@*][\w/:.*%@-]*))/)
         .flatMap(part => {
-            if (isVariant(part)) {
+            if (isVariant(part) || themeVariable.test(part)) {
                 return [{ text: part, isCode: true }]
             }
 

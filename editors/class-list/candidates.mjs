@@ -28,7 +28,8 @@ const variants = listed.flatMap(({ name, values }) => {
 });
 
 const themeCss = readFileSync(require.resolve('tailwindcss/theme.css'), 'utf8');
-const theme = [...themeCss.matchAll(/^\s*(--(?:breakpoint|color|container|spacing)\b[\w-]*):\s*([^;]+);/gm)].map(([, name, value]) => [name, value]);
+const names = 'spacing|(?:breakpoint|color|container|radius|blur|perspective|aspect|ease)-[\\w-]+|default-transition-[\\w-]+';
+const theme = [...themeCss.matchAll(new RegExp(`^\\s*(--(?:${names})):\\s*([^;]+);`, 'gm'))].map(([, name, value]) => [name, value]);
 
 const output = JSON.stringify({ tailwind: version, theme, variants, classes }, null, 1);
 writeFileSync(new URL('candidates.json', import.meta.url), `${output}\n`);

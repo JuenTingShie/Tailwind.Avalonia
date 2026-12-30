@@ -123,6 +123,7 @@ public class TwParserExtensionTests
     [Theory]
     [InlineData("text-base leading-[2]", 32)]
     [InlineData("text-base leading-[1.5]", 24)]
+    [InlineData("text-base leading-[150%]", 24)]
     [InlineData("text-base leading-[2em]", 32)]
     [InlineData("text-base leading-[2rem]", 32)]
     [InlineData("text-base leading-[18px]", 18)]

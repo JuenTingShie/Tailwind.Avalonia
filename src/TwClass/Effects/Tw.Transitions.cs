@@ -4,6 +4,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Media;
+using TwClass.Theme;
 
 namespace TwClass;
 
@@ -21,11 +22,11 @@ public partial class Tw
         /// </summary>
         public List<string> Properties { get; } = [];
 
-        public double DurationMs { get; set; } = DefaultDurationMs;
+        public double DurationMs { get; set; } = TransitionDefaults.Current.DurationMs;
 
         public double DelayMs { get; set; }
 
-        public Easing Easing { get; set; } = DefaultEasing;
+        public Easing Easing { get; set; } = TransitionDefaults.Current.Easing;
 
         // Whether the class list set the value explicitly; animate-* only overrides its defaults when it did.
         public bool HasDuration { get; set; }
@@ -48,20 +49,37 @@ public partial class Tw
         public void AnimateNothing() => Animate([]);
     }
 
-    /// <summary>
-    /// How long a transition takes when no duration-* class says otherwise.
-    /// </summary>
-    private const double DefaultDurationMs = 150;
-
     private static readonly Easing EaseLinear = new LinearEasing();
     private static readonly Easing EaseIn = new SplineEasing(0.4, 0, 1, 1);
     private static readonly Easing EaseOut = new SplineEasing(0, 0, 0.2, 1);
     private static readonly Easing EaseInOut = new SplineEasing(0.4, 0, 0.2, 1);
 
     /// <summary>
-    /// The easing of a transition when no ease-* class says otherwise.
+    /// How a transition runs when no duration-* or ease-* class says otherwise: the --default-transition-* variables.
     /// </summary>
-    private static readonly Easing DefaultEasing = EaseInOut;
+    private sealed record TransitionDefaults(ThemeVariables Theme, double DurationMs, Easing Easing)
+    {
+        private static TransitionDefaults? _current;
+
+        public static TransitionDefaults Current =>
+            _current is { } known && known.Theme == ThemeVariables.Current ? known : _current = Read(ThemeVariables.Current);
+
+        private static TransitionDefaults Read(ThemeVariables theme)
+        {
+            // Without a value that is right, CSS has its own initial values.
+            var duration = IsDefault(ThemeNamespace.TransitionDuration) ? 150
+                : TextOf("duration", ThemeNamespace.TransitionDuration) is { } time && TryParseMilliseconds($"[{time.Split(',')[0]}]", out var milliseconds) ? milliseconds
+                : 0;
+            var easing = IsDefault(ThemeNamespace.TransitionEasing) ? EaseInOut
+                : (TextOf("ease", ThemeNamespace.TransitionEasing) is { } function ? ParseArbitraryEasing(function) : null) ?? ParseArbitraryEasing("ease")!;
+            return new TransitionDefaults(theme, duration, easing);
+
+            bool IsDefault(string name) => !theme.IsChanged(name) && !theme.IsRemoved(name);
+
+            string? TextOf(string root, string name) =>
+                theme.TryGetValue(name, out var value, out _) && VariableUses.Find(root, string.Empty)!.Takes(value) ? VariableClass.WithoutSpaces(value.Text) : null;
+        }
+    }
 
     private static readonly string[] ColorTransitions = ["Background", "Foreground", BorderBrushName];
 
@@ -167,11 +185,11 @@ public partial class Tw
                 state.AnimateNothing();
                 return true;
             case "duration-initial":
-                state.DurationMs = DefaultDurationMs;
+                state.DurationMs = TransitionDefaults.Current.DurationMs;
                 state.HasDuration = false;
                 return true;
             case "ease-initial":
-                state.Easing = DefaultEasing;
+                state.Easing = TransitionDefaults.Current.Easing;
                 state.HasEasing = false;
                 return true;
             case "ease-linear":

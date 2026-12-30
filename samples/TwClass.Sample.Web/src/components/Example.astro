@@ -12,10 +12,12 @@ const { example, page } = Astro.props
 const lines = example.snippets.flatMap((tokens, index): Token[] => (index > 0 ? [{ kind: 'Text', text: '\n' }, ...tokens] : tokens))
 // Class by class, so that only those of the page stand out.
 const parts = lines.flatMap((token): Token[] => (token.kind === 'UtilityClass' ? token.text.split(/(\s+)/).map(text => ({ kind: text.trim() ? token.kind : 'Text', text })) : [token]))
+// The names that the theme of the example adds: 5xl of --radius-5xl for rounded-5xl.
+const names = [...lines.map(({ text }) => text).join('').matchAll(/--[a-z]+-([\w-]+):/g)].map(([, name]) => name)
 const isAbout = ({ kind, text }: Token) =>
     page !== undefined &&
     kind === 'UtilityClass' &&
-    [text, text.replace(/^(?:[^\s:[\]]*(?:\[[^\]]*\])?[^\s:[\]]*:)+/, '').replace(/^-/, '')].some(name => findPages({ page: page.classes }, name).size > 0)
+    (names.some(name => text.replace(/\/.*$/, '').endsWith(`-${name}`)) || [text, text.replace(/^(?:[^\s:[\]]*(?:\[[^\]]*\])?[^\s:[\]]*:)+/, '').replace(/^-/, '')].some(name => findPages({ page: page.classes }, name).size > 0))
 ---
 
 <figure class="rounded-xl bg-gray-950/5 inset-ring inset-ring-gray-950/5 dark:bg-white/10 dark:inset-ring-white/10">

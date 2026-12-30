@@ -560,7 +560,7 @@ public partial class Tw
     }
 
     // A line height value: a spacing-scale step (6 = 24px), an arbitrary length ([18px], [2rem]) or, as in CSS,
-    // a unitless or em value that multiplies the font size ([1.5], [1.2em]). Only leading-* takes a --spacing-* variable.
+    // a unitless, em or percentage value that multiplies the font size ([1.5], [1.2em], [150%]). Only leading-* takes a --spacing-* variable.
     private static bool TryParseLineHeightValue(string value, ScalePixelLookup steps, out TextMetricUtility utility)
     {
         utility = default;
@@ -569,14 +569,15 @@ public partial class Tw
         {
             var inner = content.Trim();
             var isEm = inner.EndsWith("em", StringComparison.Ordinal) && !inner.EndsWith("rem", StringComparison.Ordinal);
-            var number = isEm ? inner[..^2] : inner;
+            var isPercentage = inner.EndsWith('%');
+            var number = isEm ? inner[..^2] : isPercentage ? inner[..^1] : inner;
 
             if ((isEm || (number.Length > 0 && (char.IsDigit(number[^1]) || number[^1] == '.'))) &&
                 number.Length > 0 && number[^1] != '.' &&
                 double.TryParse(number, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var multiplier) &&
                 double.IsFinite(multiplier))
             {
-                utility = new TextMetricUtility(multiplier, true);
+                utility = new TextMetricUtility(isPercentage ? multiplier / 100 : multiplier, true);
                 return true;
             }
         }

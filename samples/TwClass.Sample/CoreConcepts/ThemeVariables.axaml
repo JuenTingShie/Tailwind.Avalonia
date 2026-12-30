@@ -7,17 +7,23 @@
     <docs:DocsPage
         Section="Core concepts"
         Title="Theme variables"
-        Intro="Set the colors, spacing, breakpoints and container sizes that the classes of your app use, as with @theme in Tailwind."
-        Supported="Put tw:Tw.Theme on the Application, in App.axaml. It is for the whole app and adds to Tailwind's default theme.&#10;Write each variable as in CSS: two dashes, a colon and a semicolon. Lengths are in px or rem, where 1rem is 16px.&#10;The build warns about a mistake in an AXAML file (TWCLASS001). The app skips it and logs a warning in the log area TwClass.&#10;Inside the text, comments look like in CSS: /* like this */.">
+        Intro="Set the colors, spacing, breakpoints, radii and easings that the classes of your app use, as with @theme in Tailwind."
+        Supported="Put tw:Tw.Theme on the Application, in App.axaml. It is for the whole app and adds to Tailwind's default theme.&#10;Write each variable as in CSS: two dashes, a colon and a semicolon. Lengths are in px or rem, where 1rem is 16px. Where the class takes them, em and % are possible too.&#10;The build warns about a mistake in an AXAML file (TWCLASS001), and the app in the log area TwClass. The classes of a variable with a wrong value do the same as in a browser: with --radius-card: red, rounded-card has no radius.&#10;Inside the text, comments look like in CSS: /* like this */.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="--color-*" AxamlStyle="bg-mint-500, text-mint-500 and every other class with a color" />
             <docs:UtilityReferenceRow ClassName="--breakpoint-*" AxamlStyle="variants for the window width such as 3xl: and max-3xl:, and the container class" />
             <docs:UtilityReferenceRow ClassName="--container-*" AxamlStyle="variants for the container width such as @tile:, and sizes such as w-tile, max-w-tile and basis-tile" />
             <docs:UtilityReferenceRow ClassName="--spacing: &lt;length&gt;" AxamlStyle="what 1 stands for in p-1, m-1, gap-1, w-1, leading-1 and the like" />
             <docs:UtilityReferenceRow ClassName="--spacing-*" AxamlStyle="names such as p-gutter, gap-gutter and w-gutter" />
+            <docs:UtilityReferenceRow ClassName="--radius-*" AxamlStyle="names such as rounded-5xl and rounded-t-5xl" />
+            <docs:UtilityReferenceRow ClassName="--blur-*" AxamlStyle="names such as blur-2xs and backdrop-blur-2xs" />
+            <docs:UtilityReferenceRow ClassName="--perspective-*" AxamlStyle="names such as perspective-remote" />
+            <docs:UtilityReferenceRow ClassName="--aspect-*" AxamlStyle="names such as aspect-retro" />
+            <docs:UtilityReferenceRow ClassName="--ease-*" AxamlStyle="names such as ease-in-expo" />
+            <docs:UtilityReferenceRow ClassName="--default-transition-*" AxamlStyle="duration and timing-function, for transition-* without duration-* or ease-*" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="Other variables" Text="--font-* · --font-weight-* · --text-* · --tracking-* · --leading-* · --tab-size-* · --radius-* · --shadow-* · --inset-shadow-* · --drop-shadow-* · --text-shadow-* · --blur-* · --perspective-* · --zoom-* · --aspect-* · --ease-* · --animate-*" />
+            <docs:DocsGap Title="Other variables" Text="--font-* · --font-weight-* · --text-* · --tracking-* · --leading-* · --shadow-* · --inset-shadow-* · --drop-shadow-* · --text-shadow-* · --animate-*" />
             <docs:DocsGap Title="In a class" Text="bg-(--color-brand,red) · w-[calc(var(--spacing)*2)]" />
         </docs:DocsPage.Gaps>
 
@@ -280,8 +286,26 @@
                     Title="Containers"
                     Body="3xs 16rem, 2xs 18rem, xs 20rem, sm 24rem, md 28rem, lg 32rem, xl 36rem, 2xl 42rem, 3xl 48rem, 4xl 56rem, 5xl 64rem, 6xl 72rem, 7xl 80rem." />
                 <docs:DocsNote
+                    Title="Radii"
+                    Body="xs 0.125rem, sm 0.25rem, md 0.375rem, lg 0.5rem, xl 0.75rem, 2xl 1rem, 3xl 1.5rem, 4xl 2rem." />
+                <docs:DocsNote
+                    Title="Blurs"
+                    Body="xs 4px, sm 8px, md 12px, lg 16px, xl 24px, 2xl 40px, 3xl 64px." />
+                <docs:DocsNote
+                    Title="Perspectives"
+                    Body="dramatic 100px, near 300px, normal 500px, midrange 800px, distant 1200px." />
+                <docs:DocsNote
+                    Title="Aspect ratios"
+                    Body="video 16 / 9." />
+                <docs:DocsNote
+                    Title="Easings"
+                    Body="in cubic-bezier(0.4, 0, 1, 1), out cubic-bezier(0, 0, 0.2, 1), in-out cubic-bezier(0.4, 0, 0.2, 1)." />
+                <docs:DocsNote
+                    Title="Transitions"
+                    Body="--default-transition-duration: 150ms and --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)." />
+                <docs:DocsNote
                     Title="The others"
-                    Body="Classes can also read the other variables of Tailwind, such as --text-lg, --radius-lg, --shadow-md, --font-weight-bold and --ease-in. The theme of your app cannot change them yet." />
+                    Body="Classes can also read the other variables of Tailwind, such as --text-lg, --shadow-md and --font-weight-bold. The theme of your app cannot change them yet." />
             </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>

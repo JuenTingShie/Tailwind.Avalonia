@@ -9,18 +9,31 @@
       ["--color-", "A color for bg-*, text-*, border-*, ..."],
       ["--container-", "A size for @md:, w-md, max-w-md, ..."],
       ["--spacing-", "A name for p-*, m-*, w-*, gap-*, ..."],
+      ["--radius-", "A radius for rounded-*, rounded-t-*, ..."],
+      ["--blur-", "A radius for blur-* and backdrop-blur-*"],
+      ["--perspective-", "A distance for perspective-*"],
+      ["--aspect-", "A ratio for aspect-*"],
+      ["--ease-", "An easing for ease-*"],
       ["--color-red-50: ", "oklch(97.1% 0.013 17.38)", "#fef2f2"]
     ],
     "with": [
       ["--color-red-500: ", "oklch(63.7% 0.237 25.331)", "#fb2c36"],
       ["--breakpoint-md: ", "48rem"],
-      ["--container-md: ", "28rem"]
+      ["--container-md: ", "28rem"],
+      ["--radius-lg: ", "0.5rem"],
+      ["--ease-in: ", "cubic-bezier(0.4, 0, 1, 1)"],
+      ["--default-transition-duration: ", "150ms"]
     ],
     "last": [
       ["--breakpoint-*: ", "Takes these variables of the default theme away"],
       ["--color-*: ", "Takes these variables of the default theme away"],
       ["--container-*: ", "Takes these variables of the default theme away"],
       ["--spacing-*: ", "Takes these variables of the default theme away"],
+      ["--radius-*: ", "Takes these variables of the default theme away"],
+      ["--blur-*: ", "Takes these variables of the default theme away"],
+      ["--perspective-*: ", "Takes these variables of the default theme away"],
+      ["--aspect-*: ", "Takes these variables of the default theme away"],
+      ["--ease-*: ", "Takes these variables of the default theme away"],
       ["--*: ", "Takes these variables of the default theme away"]
     ]
   },
@@ -33,7 +46,12 @@
       ["--breakpoint-", "A window width for variants such as md:"],
       ["--color-", "A color for bg-*, text-*, border-*, ..."],
       ["--container-", "A size for @md:, w-md, max-w-md, ..."],
-      ["--spacing-", "A name for p-*, m-*, w-*, gap-*, ..."]
+      ["--spacing-", "A name for p-*, m-*, w-*, gap-*, ..."],
+      ["--radius-", "A radius for rounded-*, rounded-t-*, ..."],
+      ["--blur-", "A radius for blur-* and backdrop-blur-*"],
+      ["--perspective-", "A distance for perspective-*"],
+      ["--aspect-", "A ratio for aspect-*"],
+      ["--ease-", "An easing for ease-*"]
     ],
     "with": [
       ["--breakpoint-md: ", "48rem"]
@@ -113,7 +131,7 @@
       ["var(--breakpoint-sm)", "640px"]
     ],
     "last": [
-      ["var(--container-7xl)", "1280px"]
+      ["var(--perspective-distant)", "1200px"]
     ],
     "without": ["var(--color-brand)", "red"]
   },
@@ -131,7 +149,7 @@
       ["var(--breakpoint-sm)", "640px"]
     ],
     "last": [
-      ["var(--container-7xl)", "1280px"]
+      ["var(--perspective-distant)", "1200px"]
     ],
     "without": ["var(--breakpoint-md)"]
   },
@@ -148,7 +166,7 @@
       ["var(--breakpoint-sm)", "640px"]
     ],
     "last": [
-      ["var(--container-7xl)", "1280px"]
+      ["var(--perspective-distant)", "1200px"]
     ],
     "without": ["var(--spacing)"]
   },
@@ -170,6 +188,58 @@
       ["initial", "Takes the variable away"],
       ["var(--color-red-50)", "#123456", "#123456"],
       ["aliceblue", "#f0f8ff", "#f0f8ff"]
+    ]
+  },
+  {
+    "name": "easing",
+    "theme": "--ease-fluid: cubic-bezier(0.3, 0, 0, 1); --ease-gone: red; --color-brand: #0af;",
+    "before": "--default-transition-timing-function: ",
+    "all": [
+      ["cubic-bezier(0.4, 0, 0.2, 1)", "Value in Tailwind's default theme"],
+      ["initial", "Takes the variable away"],
+      ["var(--ease-fluid)", "cubic-bezier(0.3, 0, 0, 1)"],
+      ["var(--ease-in)", "cubic-bezier(0.4, 0, 1, 1)"],
+      ["var(--ease-out)", "cubic-bezier(0, 0, 0.2, 1)"],
+      ["var(--ease-in-out)", "cubic-bezier(0.4, 0, 0.2, 1)"]
+    ]
+  },
+  {
+    "name": "ratio",
+    "theme": "--aspect-photo: 4 / 3;",
+    "before": "--aspect-x: ",
+    "all": [
+      ["initial", "Takes the variable away"],
+      ["var(--aspect-photo)", "4 / 3"],
+      ["var(--aspect-video)", "16 / 9"]
+    ]
+  },
+  {
+    "name": "time",
+    "theme": null,
+    "before": "--default-transition-duration: ",
+    "all": [
+      ["150ms", "Value in Tailwind's default theme"],
+      ["initial", "Takes the variable away"]
+    ]
+  },
+  {
+    "name": "radius",
+    "theme": "--*: initial; --radius-half: 50%; --radius-card: 12px; --blur-soft: 1em; --spacing-out: -4px;",
+    "before": "--radius-x: ",
+    "all": [
+      ["initial", "Takes the variable away"],
+      ["var(--blur-soft)", "1em"],
+      ["var(--radius-card)", "12px"],
+      ["var(--radius-half)", "50%"]
+    ]
+  },
+  {
+    "name": "color of the text",
+    "theme": "--*: initial; --color-same: currentcolor;",
+    "before": "--color-x: ",
+    "first": [
+      ["initial", "Takes the variable away"],
+      ["var(--color-same)", "currentcolor"]
     ]
   }
 ]

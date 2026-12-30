@@ -289,13 +289,15 @@ internal static class VariableUses
 
         // Spacing and sizes
         Add("p scroll-p", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0", parts: 4);
-        Add("px py gap scroll-px scroll-py", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0", parts: 2);
-        Add("ps pe pbs pbe pt pr pb pl gap-x gap-y", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0");
+        Add("px py scroll-px scroll-py", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0", parts: 2);
+        Add("ps pe pbs pbe pt pr pb pl", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0");
         Add("scroll-ps scroll-pe scroll-pbs scroll-pbe scroll-pt scroll-pr scroll-pb scroll-pl", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0");
         Add("m", "the spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-0", parts: 4, also: "auto");
         Add("mx my", "the spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-0", parts: 2, also: "auto");
         Add("ms me mbs mbe mt mr mb ml", "the spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-0", also: "auto");
-        Add("space-x space-y", "the spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-0", isCalculated: true);
+        Add("gap", "the spacing", CssTypes.Length, "{0}-0", parts: 2, unsupported: CssTypes.Percentage);
+        Add("gap-x gap-y", "the spacing", CssTypes.Length, "{0}-0", unsupported: CssTypes.Percentage);
+        Add("space-x space-y", "the spacing", CssTypes.AnyLength, "{0}-0", unsupported: CssTypes.AnyPercentage, isCalculated: true);
         Add("scroll-m", "the spacing", CssTypes.AnyLength, "{0}-0", parts: 4);
         Add("scroll-mx scroll-my", "the spacing", CssTypes.AnyLength, "{0}-0", parts: 2);
         Add("scroll-ms scroll-me scroll-mbs scroll-mbe scroll-mt scroll-mr scroll-mb scroll-ml", "the spacing", CssTypes.AnyLength, "{0}-0");

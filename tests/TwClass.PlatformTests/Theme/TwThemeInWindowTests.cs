@@ -127,6 +127,70 @@ public class TwThemeInWindowTests
         window.Close();
     });
 
+    // The expected values are what Chrome shows for the style sheet of Tailwind.
+    [Theory]
+    [InlineData("--aspect-photo: 4 / 3;", "aspect-photo", 75)]
+    [InlineData("--aspect-photo: 1.25;", "aspect-photo", 80)]
+    [InlineData("--aspect-video: 2 / 1;", "aspect-video", 50)]
+    [InlineData("--aspect-square: 2 / 1;", "aspect-square", 50)]
+    [InlineData("--aspect-video: initial;", "aspect-video", 10)]
+    [InlineData("--aspect-*: initial;", "aspect-square", 100)]
+    [InlineData("--aspect-photo: 4 / 3;", "aspect-2/1", 50)]
+    [InlineData("--aspect-x: 4px;", "aspect-video aspect-x", 10)]
+    public void Aspect_Ratio_Is_A_Class(string theme, string classes, double height) => RunWithTheme(theme, () =>
+    {
+        var border = With<Border>(classes + " self-start");
+        border.Child = new Border { Height = 10 };
+        var window = LayoutWindow.Show(new Border { Width = 100, Child = border });
+
+        Assert.Equal(height, border.Bounds.Height, 0.5);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("--perspective-far: 2000px;", "perspective-far", 2000)]
+    [InlineData("--perspective-near: 10rem;", "perspective-near", 160)]
+    [InlineData("--perspective-none: 400px;", "perspective-none", 400)]
+    [InlineData("--perspective-near: initial;", "perspective-near", null)]
+    [InlineData("--perspective-x: red;", "perspective-near perspective-x", null)]
+    public void Perspective_Is_A_Class(string theme, string classes, int? distance) => RunWithTheme(theme, () =>
+    {
+        Assert.Equal(TransformIn(distance is null ? string.Empty : $"perspective-[{distance}px]"), TransformIn(classes));
+        Assert.NotEqual(TransformIn("perspective-[161px]"), TransformIn(classes));
+
+        // The child of the element shows it.
+        static Matrix TransformIn(string classes)
+        {
+            var child = With<Border>("rotate-x-45 size-20");
+            var parent = With<Border>(classes);
+            parent.Child = child;
+            var window = LayoutWindow.Show(parent);
+            var transform = child.RenderTransform!.Value;
+            window.Close();
+            return transform;
+        }
+    });
+
+    [Fact]
+    public void Named_Percentage_Is_A_Part_Of_The_Parent() => RunWithTheme("--spacing-half: 50%; --container-third: 30%;", static () =>
+    {
+        var (first, second) = (With<Border>("w-half"), With<Border>("w-third"));
+        var window = LayoutWindow.Show(new StackPanel { Width = 200, Children = { first, second } });
+
+        Assert.Equal((100, 60), (first.Bounds.Width, second.Bounds.Width));
+        window.Close();
+    });
+
+    [Fact]
+    public void Wrong_Breakpoint_Never_Matches() => RunWithTheme("--breakpoint-one: 10em; --breakpoint-two: red;", static () =>
+    {
+        var border = With<Border>("one:p-1 two:m-1 max-two:m-2");
+        var window = LayoutWindow.Show(border, 800);
+
+        Assert.Equal((new Thickness(4), default), (border.Padding, border.Margin));
+        window.Close();
+    });
+
     [Theory]
     [InlineData("text-brand", "p-gutter")]
     [InlineData("text-(--color-brand)", "p-(--spacing-gutter)")]

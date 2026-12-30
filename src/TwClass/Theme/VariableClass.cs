@@ -313,7 +313,7 @@ internal sealed class VariableClass
     {
         // CSS calculates with the value then, which only works for a single number, and 0 is no length there.
         var isTaken = IsNegative
-            ? (value.Type & Use.Accepts) != 0 || ((value.Type & Use.Unsupported & CssTypes.AnyLength) != 0)
+            ? (value.Type & Use.Accepts) != 0 || ((value.Type & Use.Unsupported & (CssTypes.AnyLength | CssTypes.AnyPercentage)) != 0)
             : Use.Takes(value) || (value.Type & Use.Unsupported) != 0;
 
         if (!isTaken)

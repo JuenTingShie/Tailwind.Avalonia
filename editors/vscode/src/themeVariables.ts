@@ -1,7 +1,7 @@
 import type { ClassList } from './classList.ts';
-import { cssTypes, formatNumber, readValue, type CssValue } from './cssValue.ts';
+import { cssTypes, describeValue, formatNumber, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
-import type { VariableData } from './variableClass.ts';
+import { takes, type VariableData } from './variableClass.ts';
 
 /** A mistake in the text of a theme, and which part of the text it is about. */
 export interface ThemeProblem {
@@ -10,7 +10,10 @@ export interface ThemeProblem {
   length: number;
 }
 
-/** The variables of a theme by name: a length in pixels, or a color as #rrggbb or #rrggbbaa. */
+/**
+ * The variables of a theme by name, without those whose value is wrong: a length in pixels, a color as #rrggbb or #rrggbbaa,
+ * or else what CSS writes.
+ */
 export type ThemeVariables = ReadonlyMap<string, number | string>;
 
 /** What a class with a variable needs from the theme. */
@@ -31,15 +34,40 @@ interface TextPart {
   start: number;
 }
 
-/** The namespaces that TwClass has. */
-export const namespaces = ['--breakpoint-', '--color-', '--container-', '--spacing-'];
+/** The variables with one start, or one variable. ThemeNamespace.cs has the same table and explains the fields. */
+interface ThemeNamespace {
+  prefix: string;
+  kind: string;
+  root?: string;
+}
 
-/** Tailwind's other variables, which have no effect yet. */
+const lengthKind = 'a length';
+
+const themeNamespaces: ThemeNamespace[] = [
+  { prefix: '--spacing', kind: lengthKind, root: 'translate' },
+  { prefix: '--breakpoint-', kind: lengthKind },
+  { prefix: '--color-', kind: 'a color', root: 'bg' },
+  { prefix: '--container-', kind: lengthKind, root: 'w' },
+  { prefix: '--spacing-', kind: lengthKind, root: 'm' },
+  { prefix: '--radius-', kind: lengthKind, root: 'rounded' },
+  { prefix: '--blur-', kind: lengthKind, root: 'blur' },
+  { prefix: '--perspective-', kind: lengthKind, root: 'perspective' },
+  { prefix: '--aspect-', kind: 'a ratio', root: 'aspect' },
+  { prefix: '--ease-', kind: 'an easing', root: 'ease' },
+  { prefix: '--default-transition-duration', kind: 'a time', root: 'duration' },
+  { prefix: '--default-transition-timing-function', kind: 'an easing', root: 'ease' },
+];
+
+/** The namespaces that TwClass has. */
+export const namespaces = themeNamespaces.map(({ prefix }) => prefix).filter((prefix) => prefix.endsWith('-'));
+
+/** Tailwind's other variables, which an app cannot change yet. */
 const unsupportedNamespaces = [
-  '--font-', '--text-', '--tracking-', '--leading-', '--tab-size-', '--radius-', '--shadow-', '--inset-shadow-',
-  '--drop-shadow-', '--text-shadow-', '--blur-', '--perspective-', '--zoom-', '--aspect-', '--ease-', '--animate-',
+  '--font-', '--text-', '--tracking-', '--leading-', '--shadow-', '--inset-shadow-', '--drop-shadow-', '--text-shadow-', '--animate-',
   '--default-',
 ];
+
+const namespaceOf = (name: string) => themeNamespaces.find(({ prefix }) => (prefix.endsWith('-') ? name.startsWith(prefix) : name === prefix));
 
 const variableName = /^(?!.*--)[A-Za-z\d_-]+$/;
 
@@ -61,10 +89,13 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
   const report = (message: string, { text, start }: TextPart) => problems.push({ message, start, length: text.length });
 
   // References are looked up at the end, so that they see the last value of a variable.
-  const references = new Map<string, { target: string; part: TextPart }>();
+  const references = new Map<string, { target: string | undefined; part: TextPart }>();
 
   // What an own variable is for is not known here, so its value is only checked where a class uses it.
   const own = new Map<string, { text: string; part: TextPart }>();
+
+  // Values that the classes of the variable cannot have. As in CSS, the variable still has them.
+  const wrong = new Map<string, { text: string; part: TextPart }>();
 
   for (const declaration of splitDeclarations(css ?? '', report)) {
     const colon = declaration.text.indexOf(':');
@@ -90,16 +121,24 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
     }
   }
 
-  for (const [name, { part }] of references) {
-    const value = follow(name, part);
-
-    if (value !== undefined) {
+  for (const [name, value] of [...references].map(([name, { part }]) => [name, follow(name, part)] as const)) {
+    if (value === undefined) {
+      const { part } = references.get(name)!;
+      wrong.set(name, { text: part.text, part });
+    } else {
       values.set(name, value);
     }
   }
 
   // The classes only see what came of them.
   references.clear();
+
+  for (const [name, { text, part }] of wrong) {
+    values.delete(name);
+    own.set(name, { text: text.replace(/\s*[\r\n]\s*/g, ' '), part });
+  }
+
+  wrong.clear();
   const known = [...values.keys(), ...others.keys(), ...own.keys()];
   return { variables: values, source: { find, names: known, isWritten: css !== undefined, colors: names, data: list.variables }, problems };
 
@@ -107,7 +146,7 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
     const value = values.get(name);
 
     if (value !== undefined) {
-      return typeof value === 'string' ? { type: cssTypes.color, text: value } : { type: cssTypes.length, text: `${formatNumber(value)}px` };
+      return toCssValue(value, names);
     }
 
     const known = others.get(name);
@@ -126,7 +165,6 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
 
   function declare(name: string, part: TextPart): void {
     const value = part.text;
-    const target = referenceIn(value);
 
     if (name.endsWith('*')) {
       if (value !== 'initial') {
@@ -137,13 +175,14 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
       // As in Tailwind, --spacing-* also takes --spacing away.
       const start = name === '--*' ? '--' : name.slice(0, -2);
 
-      for (const variables of [values, references, own, others]) {
+      for (const variables of [values, references, own, wrong, others]) {
         [...variables.keys()].filter((key) => key.startsWith(start)).forEach((key) => variables.delete(key));
       }
     } else if (value === 'initial') {
       values.delete(name);
       references.delete(name);
       own.delete(name);
+      wrong.delete(name);
     } else if (isOwn(name)) {
       own.set(name, { text: value.replace(/\s*[\r\n]\s*/g, ' '), part });
 
@@ -151,18 +190,21 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
       if (/--[A-Za-z\d_\u0080-\uffff-]+\s*:/.test(value)) {
         report(`'${name}' has no semicolon after its value.`, part);
       }
-    } else if (target !== undefined) {
-      references.set(name, { target, part });
+    } else if (value.search(reference) >= 0) {
+      // Without a target, the variable is only a part of the value.
+      references.set(name, { target: referenceIn(value), part });
+      wrong.delete(name);
     } else {
       const parsed = parseValue(name, value);
 
       if (parsed !== undefined) {
         values.set(name, parsed);
         references.delete(name);
-      } else if (value.includes('--') && value.includes(':')) {
-        report(`'${name}' has no semicolon after its value.`, part);
+        wrong.delete(name);
       } else {
-        report(describeMistake(name, value), part);
+        report(value.includes('--') && value.includes(':') ? `'${name}' has no semicolon after its value.` : describeMistake(name, value), part);
+        wrong.set(name, { text: value, part });
+        references.delete(name);
       }
     }
   }
@@ -170,6 +212,23 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
   function follow(name: string, part: TextPart): number | string | undefined {
     const visited = new Set([name]);
     let { target } = references.get(name)!;
+
+    if (target === undefined) {
+      const expanded = expand(name, []);
+
+      if (!('text' in expanded)) {
+        report('missing' in expanded ? `'${name}' refers to '${expanded.missing}', which the theme does not have.` : `'${name}' refers to itself.`, part);
+        return undefined;
+      }
+
+      const parsed = parseValue(name, expanded.text);
+
+      if (parsed === undefined) {
+        report(describeMistake(name, expanded.text), part);
+      }
+
+      return parsed;
+    }
 
     for (let next = findReference(target); next !== undefined; next = findReference(target)) {
       if (visited.has(target)) {
@@ -181,7 +240,14 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
       target = next;
     }
 
-    if (own.has(target)) {
+    const mistake = wrong.get(target);
+
+    if (mistake !== undefined) {
+      // The mistake is already reported.
+      return parseValue(name, mistake.text);
+    }
+
+    if (own.has(target) || references.has(target)) {
       const expanded = expand(target, [name]);
 
       if ('text' in expanded) {
@@ -201,13 +267,20 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
     const value = values.get(target);
 
     if (value === undefined) {
-      report(`'${name}' refers to '${target}', which the theme does not have.`, part);
-    } else if ((typeof value === 'string') !== isColor(name)) {
-      report(`'${name}' refers to '${target}', which is ${typeof value === 'string' ? 'a color' : 'a length'}.`, part);
+      report(others.has(target)
+        ? `'${name}' refers to '${target}', which is ${describeValue(others.get(target)!)}.`
+        : `'${name}' refers to '${target}', which the theme does not have.`, part);
       return undefined;
     }
 
-    return value;
+    const css = toCssValue(value, names);
+
+    if (parseValue(name, css.text) === undefined) {
+      report(`'${name}' refers to '${target}', which is ${describeValue(css)}.`, part);
+      return undefined;
+    }
+
+    return typeof value === 'number' ? value : parseValue(name, css.text);
   }
 
   function findReference(name: string): string | undefined {
@@ -215,7 +288,7 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
   }
 
   function parseValue(name: string, value: string): number | string | undefined {
-    return isColor(name) ? parseColor(value, names) : parseLength(value);
+    return parseThemeValue(list, names, name, value);
   }
 
   /** The text of a variable, with the values in the place of the variables in it. */
@@ -224,10 +297,9 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
       return { isCircle: true };
     }
 
-    const target = references.get(name)?.target;
     const value = values.get(name);
-    const text = own.get(name)?.text ??
-      (target !== undefined ? `var(${target})` : typeof value === 'number' ? `${formatNumber(value)}px` : value ?? others.get(name)?.text);
+    const text = own.get(name)?.text ?? references.get(name)?.part.text ?? wrong.get(name)?.text ??
+      (value === undefined ? others.get(name)?.text : toCssValue(value, names).text);
 
     if (text === undefined) {
       return { missing: name };
@@ -258,14 +330,45 @@ function referenceIn(value: string): string | undefined {
 }
 
 /** Whether a name is one that Tailwind has no classes for. */
-export const isOwn = (name: string) => name !== '--spacing' && !namespaces.some((start) => name.startsWith(start));
+export const isOwn = (name: string) => namespaceOf(name) === undefined;
 
-const describeMistake = (name: string, value: string) =>
-  isColor(name) ? `'${value}' is not a color that '${name}' can have.` : `'${value}' is not a length that '${name}' can have. Use px or rem.`;
+function describeMistake(name: string, value: string): string {
+  const { kind } = namespaceOf(name)!;
+  return `'${value}' is not ${kind} that '${name}' can have.${kind === lengthKind ? ' Use px or rem.' : ''}`;
+}
+
+/** What a class gets for a variable of the theme. */
+export const toCssValue = (value: number | string, colors: ReadonlyMap<string, string>): CssValue =>
+  typeof value === 'number' ? { type: cssTypes.length, text: `${formatNumber(value)}px` } : readValue(value, colors);
+
+/** Reads a value that a variable can have, or gives undefined when its classes cannot have it. */
+export function parseThemeValue({ variables: data }: ClassList, colors: ReadonlyMap<string, string>, name: string, value: string): number | string | undefined {
+  const { kind, root } = namespaceOf(name)!;
+
+  if (isColor(name)) {
+    return parseColor(value, colors) ?? (value.toLowerCase() === 'currentcolor' ? value : undefined);
+  }
+
+  // Tailwind multiplies --spacing, and the result is only a length when it has a unit.
+  if (name === '--spacing' && value === '0') {
+    return undefined;
+  }
+
+  const css = readValue(value, colors);
+  const pixels = kind === lengthKind ? parseLength(css.text, root === undefined) : undefined;
+
+  if (pixels !== undefined) {
+    return pixels;
+  }
+
+  const isRight = root !== undefined && takes({ data, colors }, data.uses[root], css);
+  const isLength = (css.type & (cssTypes.length | cssTypes.negativeLength)) !== 0;
+  return isRight && (kind !== lengthKind || ((!isLength || /\d(?:px|r?em)$/i.test(css.text)) && !css.text.includes(' '))) ? css.text : undefined;
+}
 
 /** Tailwind's default theme. */
 export function defaultsOf(list: ClassList): ThemeVariables {
-  return new Map(list.theme.map(([name, , value]) => [name, isColor(name) ? value : Number(value)]));
+  return new Map(list.theme.map(([name, , value]) => [name, namespaceOf(name)!.kind === lengthKind ? Number(value) : value]));
 }
 
 function findMistakeInName(name: string): string | undefined {
@@ -273,27 +376,34 @@ function findMistakeInName(name: string): string | undefined {
     return `'${name}' does not start with '--'.`;
   }
 
-  if (name === '--spacing' || name === '--*') {
+  if (name === '--*') {
     return undefined;
   }
 
-  const namespace = namespaces.find((start) => name.startsWith(start));
+  const namespace = namespaceOf(name)?.prefix;
+
+  // These two take away the default values of transition.
+  if (namespace === undefined && !/^--default-(?:transition-)?\*$/.test(name) && unsupportedNamespaces.some((start) => name.startsWith(start))) {
+    return `'${name}' is not supported yet.`;
+  }
 
   if (namespace !== undefined) {
     const rest = name.slice(namespace.length);
-    return rest === '*' || variableName.test(rest.replace(/-\*$/, '')) ? undefined : `'${name}' is not a valid name.`;
-  }
-
-  if (unsupportedNamespaces.some((start) => name.startsWith(start))) {
-    return `'${name}' is not supported yet.`;
+    return rest === '*' || name === namespace && !namespace.endsWith('-') || variableName.test(rest.replace(/-\*$/, '')) ? undefined : `'${name}' is not a valid name.`;
   }
 
   return ownName.test(name) ? undefined : `'${name}' is not a valid name.`;
 }
 
-function parseLength(value: string): number | undefined {
-  const [, number, unit] = /^(\d+|\d*\.\d+)(px|rem)$/i.exec(value) ?? (value === '0' ? [value, value, 'px'] : []);
-  const pixels = Number(number) * (unit?.toLowerCase() === 'rem' ? 16 : 1);
+/** Parses a length that is the same everywhere. The em of a breakpoint is the font size that the user chose, like rem. */
+function parseLength(value: string, isBreakpoint: boolean): number | undefined {
+  const [, number, unit] = /^(\d+|\d*\.\d+)(px|r?em)$/i.exec(value) ?? (value === '0' ? [value, value, 'px'] : []);
+
+  if (unit?.toLowerCase() === 'em' && !isBreakpoint) {
+    return undefined;
+  }
+
+  const pixels = Number(number) * (unit?.toLowerCase() === 'px' ? 1 : 16);
   return Number.isFinite(pixels) ? pixels : undefined;
 }
 

@@ -162,14 +162,14 @@ test('the theme is for the classes in the code, and stays in the browser', async
     await expect.poll(() => corner(page)).toEqual([0, 255, 0])
 
     // What is right still counts, also while the code has a mistake.
-    await theme.fill('--color-mine: #0000ff;\n--breakpoint-xs: 10em; /* : */ --radius-lg: 1px;\n--spacing:;')
+    await theme.fill('--color-mine: #0000ff;\n--breakpoint-xs: 10vw; /* : */ --text-lg: 1px;\n--spacing:;')
     await expect(findings(page)).toHaveText([
-        "Theme, line 2: '10em' is not a length that '--breakpoint-xs' can have. Use px or rem.",
-        "Theme, line 2: '--radius-lg' is not supported yet.",
+        "Theme, line 2: '10vw' is not a length that '--breakpoint-xs' can have. Use px or rem.",
+        "Theme, line 2: '--text-lg' is not supported yet.",
         "Theme, line 3: '' is not a length that '--spacing' can have. Use px or rem.",
         'Line 1: xs:bg-[#00ff00] has no effect',
     ])
-    await expect(page.locator('#variables-panel .no-effect')).toHaveText(['10em', '--radius-lg', ':'])
+    await expect(page.locator('#variables-panel .no-effect')).toHaveText(['10vw', '--text-lg', ':'])
     await expect.poll(() => corner(page)).toEqual([0, 0, 255])
 
     // The arrow keys change the tab, and what is wrong stays in sight.
@@ -183,12 +183,12 @@ test('the theme is for the classes in the code, and stays in the browser', async
 
     await page.reload()
     await tab('Theme').click()
-    await expect(theme).toHaveValue(/10em/)
+    await expect(theme).toHaveValue(/10vw/)
     await page.getByRole('button', { name: 'Reset' }).click()
     await expect(theme).toHaveValue(sample)
     await expect(page.locator('#code')).toHaveValue('<Border')
     await page.keyboard.press('Control+z')
-    await expect(theme).toHaveValue(/10em/)
+    await expect(theme).toHaveValue(/10vw/)
 })
 
 test('the sample of the theme has no mistake, and its classes work in the code', async ({ page }) => {

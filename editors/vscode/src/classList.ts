@@ -1,9 +1,9 @@
 import type { ClassContext } from './classContext.ts';
-import { cssTypes, describeValue, formatNumber, type CssValue } from './cssValue.ts';
+import { cssTypes, describeValue, formatNumber, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
-import { defaultsOf, isOwn, namespaces, type ThemeVariables, type VariableSource } from './themeVariables.ts';
+import { defaultsOf, isOwn, namespaces, parseThemeValue, toCssValue, type ThemeVariables, type VariableSource } from './themeVariables.ts';
 import type { ThemeContext } from './themeText.ts';
-import { checkVariables, type VariableData } from './variableClass.ts';
+import { checkVariable, checkVariables, findUse, type VariableData } from './variableClass.ts';
 
 /** [name, the Avalonia properties it sets, its color] */
 type ClassEntry = [name: string, detail: string, color?: string];
@@ -155,6 +155,16 @@ export function suggestVariables(list: ClassList, { variants, variable }: ClassC
 const sampleColor = { name: 'red-500', hex: 'fb2c36' };
 const sampleSpacing = { name: '4', pixels: 16 };
 const sampleContainer = { name: 'md', pixels: 448 };
+const sampleRadius = { name: 'md', pixels: 6 };
+
+/** The start of the classes that show another variable, and where its names begin. */
+const otherNamespaces = [
+  { prefix: /^rounded-(?:[a-z]{1,2}-)?$/, namespace: '--radius-' },
+  { prefix: /^(?:backdrop-)?blur-$/, namespace: '--blur-' },
+  { prefix: /^perspective-$/, namespace: '--perspective-' },
+  { prefix: /^aspect-$/, namespace: '--aspect-' },
+  { prefix: /^ease-$/, namespace: '--ease-' },
+];
 
 /**
  * The class list for a theme: with its new names and values, and without what it takes away. The Visual Studio extension
@@ -168,7 +178,7 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
 
   // The size of a breakpoint decides its place in the list.
   const sizes = (namespace: string) =>
-    namesIn(theme, namespace).sort((one, other) => Number(theme.get(namespace + one)) - Number(theme.get(namespace + other)));
+    namesIn(theme, namespace).filter((name) => typeof theme.get(namespace + name) === 'number').sort((one, other) => Number(theme.get(namespace + one)) - Number(theme.get(namespace + other)));
   const variants = replaceNames(
     list.variants,
     (name) => {
@@ -184,79 +194,155 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
   const spacingPrefixes = prefixesOf('-px');
   const stepPrefixes = new Set([...spacingPrefixes, ...prefixesOf('-2.5')]);
   const containerPrefixes = prefixesOf(`-${sampleContainer.name}`).filter((prefix) => known.get(prefix + sampleContainer.name)![1].endsWith(`=${sampleContainer.pixels}`));
+  const otherPrefixes = [...new Set(list.classes.map(([name]) => splitName(name).prefix))].flatMap((prefix) => {
+    const namespace = otherNamespaces.find((item) => item.prefix.test(prefix))?.namespace;
+    return namespace === undefined ? [] : [{ prefix, namespace }];
+  });
   const unit = theme.get('--spacing');
-
+  const colors = new Map(list.colors);
   const classes = new Map<string, ClassEntry>();
 
   for (const entry of list.classes) {
-    const [name, detail, color] = entry;
-    const dash = splitName(name);
-    const step = Number(dash.value);
+    const themed = applyTo(entry);
 
-    if (color !== undefined) {
-      const prefix = colorPrefixes.find((start) => name.startsWith(start) && defaults.has(`--color-${name.slice(start.length)}`));
-
-      if (prefix !== undefined) {
-        const value = theme.get(`--color-${name.slice(prefix.length)}`);
-
-        if (value === color) {
-          classes.set(name, entry);
-        } else if (value !== undefined) {
-          classes.set(name, toColorClass(prefix, name, String(value)));
-        }
-
-        continue;
-      }
-    } else if (stepPrefixes.has(dash.prefix) && /^\d/.test(dash.value) && !Number.isNaN(step)) {
-      if (unit !== undefined) {
-        classes.set(name, unit === defaults.get('--spacing') ? entry : [name, replaceNumber(detail, step * 4, step * Number(unit))]);
-      }
-
-      continue;
-    } else if (containerPrefixes.includes(dash.prefix) && defaults.has(`--container-${dash.value}`)) {
-      const value = theme.get(`--container-${dash.value}`);
-
-      if (value !== undefined) {
-        classes.set(name, [name, replaceNumber(detail, Number(defaults.get(`--container-${dash.value}`)), Number(value))]);
-      }
-
-      continue;
-    }
-
-    classes.set(name, entry);
-  }
-
-  for (const prefix of colorPrefixes) {
-    for (const name of namesIn(theme, '--color-').filter((color) => !defaults.has(`--color-${color}`))) {
-      classes.set(prefix + name, toColorClass(prefix, prefix + name, String(theme.get(`--color-${name}`))));
+    if (themed !== undefined) {
+      classes.set(entry[0], themed);
     }
   }
 
-  for (const prefix of containerPrefixes) {
-    for (const name of sizes('--container-').filter((size) => !defaults.has(`--container-${size}`))) {
-      addLength(prefix, name, sampleContainer, Number(theme.get(`--container-${name}`)));
-    }
-  }
+  addNames(colorPrefixes, '--color-', namesIn(theme, '--color-'));
+  addNames(containerPrefixes, '--container-', [...new Set([...sizes('--container-'), ...namesIn(theme, '--container-')])]);
+  addNames(spacingPrefixes, '--spacing-', namesIn(theme, '--spacing-'));
 
-  for (const prefix of spacingPrefixes) {
-    for (const name of namesIn(theme, '--spacing-')) {
-      addLength(prefix, name.replace('_', '.'), sampleSpacing, Number(theme.get(`--spacing-${name}`)));
-    }
+  for (const { prefix, namespace } of otherPrefixes) {
+    addNames([prefix], namespace, namesIn(theme, namespace));
   }
 
   return { ...list, variants, classes: [...classes.values()] };
 
+  /** Gives undefined when the theme does not have the class any more. */
+  function applyTo(entry: ClassEntry): ClassEntry | undefined {
+    const [name, detail, color] = entry;
+    const { prefix, value } = splitName(name);
+    const step = Number(value);
+
+    if (color !== undefined) {
+      const start = colorPrefixes.find((other) => name.startsWith(other) && defaults.has(`--color-${name.slice(other.length)}`));
+      return start === undefined ? entry : applyVariable(start, `--color-${name.slice(start.length)}`);
+    }
+
+    if (stepPrefixes.has(prefix) && /^\d/.test(value) && !Number.isNaN(step)) {
+      return unit === defaults.get('--spacing') || (step === 0 && unit !== undefined) ? entry
+        : typeof unit === 'number' ? [name, replaceNumber(detail, step * 4, step * unit)]
+        : unit === undefined ? undefined
+        : describe(prefix, name, '--spacing', multiply(unit, step));
+    }
+
+    if (containerPrefixes.includes(prefix) && defaults.has(`--container-${value}`)) {
+      return applyVariable(prefix, `--container-${value}`);
+    }
+
+    const other = otherPrefixes.find((item) => name.startsWith(item.prefix) && defaults.has(item.namespace + name.slice(item.prefix.length)));
+
+    if (other !== undefined) {
+      return applyVariable(other.prefix, other.namespace + name.slice(other.prefix.length));
+    }
+
+    return applyDuration(entry);
+
+    function applyVariable(start: string, variable: string): ClassEntry | undefined {
+      const current = theme.get(variable);
+      return current === undefined ? undefined : current === defaults.get(variable) ? entry : createClass(start, name, variable, current);
+    }
+  }
+
+  /** Transitions last as long as the theme says. A duration that is the same shows nothing. */
+  function applyDuration(entry: ClassEntry): ClassEntry {
+    const milliseconds = toMilliseconds(theme.get('--default-transition-duration'));
+    const original = toMilliseconds(defaults.get('--default-transition-duration'));
+    const [name, detail] = entry;
+    const own = /^duration-(\d+)$/.exec(name)?.[1];
+    const replace = (text: string, value: number) => text.replaceAll(` ${original}ms`, ` ${value}ms`);
+
+    if (milliseconds === original) {
+      return entry;
+    }
+
+    return own !== undefined ? [name, Number(own) === milliseconds ? '' : `${replace(known.get('transition')![1], Number(own))} (with transition)`]
+      : name === 'transition' || name.startsWith('transition-') ? [name, replace(detail, milliseconds)]
+      : entry;
+  }
+
+  function addNames(prefixes: string[], namespace: string, names: string[]): void {
+    for (const prefix of prefixes) {
+      for (const name of names.filter((other) => !defaults.has(namespace + other))) {
+        // As in Tailwind, one with an underscore is for a class with a dot.
+        const text = prefix + (namespace === '--color-' ? name : name.replaceAll('_', '.'));
+        const entry = createClass(prefix, text, namespace + name, theme.get(namespace + name)!);
+
+        if (entry === undefined) {
+          classes.delete(text);
+        } else {
+          classes.set(text, entry);
+        }
+      }
+    }
+  }
+
+  /** Makes a class with the value that the theme has for its variable, or gives undefined when it cannot have it. */
+  function createClass(prefix: string, name: string, variable: string, value: number | string): ClassEntry | undefined {
+    if (variable.startsWith('--color-') && value.toString().startsWith('#')) {
+      const color = String(value);
+      return [name, replaceColor(known.get(prefix + sampleColor.name)![1], color), color];
+    }
+
+    const sample = variable.startsWith('--spacing-') ? sampleSpacing
+      : variable.startsWith('--container-') ? sampleContainer
+      : variable.startsWith('--radius-') ? sampleRadius
+      : undefined;
+
+    return typeof value === 'number' && sample !== undefined
+      ? [name, replaceNumber(known.get(prefix + sample.name)![1], sample.pixels, value)]
+      : describe(prefix, name, variable, toCssValue(value, colors));
+  }
+
+  /** Describes a class whose value shows in no property as it is: "ratio=4 / 3" for aspect-photo. */
+  function describe(prefix: string, name: string, variable: string, value: CssValue): ClassEntry | undefined {
+    const isNegative = prefix.startsWith('-');
+    const root = prefix.slice(isNegative ? 1 : 0, -1);
+    const use = findUse(list.variables.uses, root, variable.startsWith('--color-') ? 'color' : '');
+    const text = !isNegative ? value.text : value.text.startsWith('-') ? value.text.slice(1) : `-${value.text}`;
+
+    // Masks do not know the color of the text.
+    if (use === undefined || (root.startsWith('mask-') && value.text.toLowerCase() === 'currentcolor')) {
+      return undefined;
+    }
+
+    const show = (shown: string): ClassEntry => [name, `${use.purpose.slice('the '.length)}=${shown}`];
+
+    // --spacing itself is multiplied, and CSS takes 0 for a result that is too small.
+    if (variable === '--spacing') {
+      const { type } = readValue(text, colors);
+      return (type & use.accepts) !== 0 ? show(text) : (type & (cssTypes.negativeLength | cssTypes.negativePercentage)) !== 0 ? show('0px') : undefined;
+    }
+
+    return checkVariable({ data: list.variables, colors }, { root, isNegative, use }, variable, value).state === 'valid' ? show(text) : undefined;
+  }
+
+  function multiply(value: string, steps: number): CssValue {
+    const [, number, end] = /^([+-]?[\d.]+)(.*)$/.exec(value)!;
+    return readValue(formatNumber(Number(number) * steps) + end, colors);
+  }
+
   function prefixesOf(end: string): string[] {
     return list.classes.filter(([name]) => name.endsWith(end)).map(([name]) => name.slice(0, name.length - end.length + 1));
   }
+}
 
-  function toColorClass(prefix: string, name: string, color: string): ClassEntry {
-    return [name, replaceColor(known.get(prefix + sampleColor.name)![1], color), color];
-  }
-
-  function addLength(prefix: string, name: string, sample: { name: string; pixels: number }, pixels: number): void {
-    classes.set(prefix + name, [prefix + name, replaceNumber(known.get(prefix + sample.name)![1], sample.pixels, pixels)]);
-  }
+/** Without a duration, a transition ends at once. */
+function toMilliseconds(time: number | string | undefined): number {
+  const [, number, unit] = /^([\d.]+)(m?s)$/i.exec(String(time)) ?? [];
+  return number === undefined ? 0 : Number(number) * (unit.toLowerCase() === 's' ? 1000 : 1);
 }
 
 /** Puts other names in the place of the first name of each group, and leaves out the rest of the group. */
@@ -317,7 +403,7 @@ function round(value: number): number {
  */
 export function suggestForTheme(list: ClassList, context: ThemeContext, theme: ThemeVariables): Suggestion[] {
   const toText = (value: number | string) => (typeof value === 'string' ? value : `${formatNumber(value)}px`);
-  const toColor = (value: number | string) => (typeof value === 'string' ? value : undefined);
+  const toColor = (value: number | string) => (String(value).startsWith('#') ? String(value) : undefined);
   const { name } = context;
 
   if (name === undefined) {
@@ -340,12 +426,13 @@ export function suggestForTheme(list: ClassList, context: ThemeContext, theme: T
     return [initial];
   }
 
+  const names = new Map(list.colors);
   const isColorName = name.startsWith('--color-');
   const own = list.theme.filter(([known]) => known === name).map(([, text, value]): Suggestion =>
     ({ text, detail: "Value in Tailwind's default theme", color: isColorName ? value : undefined, isVariant: false, isOpen: false }));
   const references = sortNames(placesOf(list), theme.keys())
     .map((other): [string, number | string] => [other, theme.get(other)!])
-    .filter(([other, value]) => other !== name && (typeof value === 'string') === isColorName)
+    .filter(([other, value]) => other !== name && parseThemeValue(list, names, name, toCssValue(value, names).text) !== undefined)
     .map(([other, value]): Suggestion => ({ text: `var(${other})`, detail: toText(value), color: toColor(value), isVariant: false, isOpen: false }));
   const colors = isColorName ? list.colors.map(([text, color]): Suggestion => ({ text, detail: color, color, isVariant: false, isOpen: false })) : [];
 
@@ -359,5 +446,10 @@ function describeNamespace(name: string): string {
     '--breakpoint-': 'A window width for variants such as md:',
     '--container-': 'A size for @md:, w-md, max-w-md, ...',
     '--color-': 'A color for bg-*, text-*, border-*, ...',
+    '--radius-': 'A radius for rounded-*, rounded-t-*, ...',
+    '--blur-': 'A radius for blur-* and backdrop-blur-*',
+    '--perspective-': 'A distance for perspective-*',
+    '--aspect-': 'A ratio for aspect-*',
+    '--ease-': 'An easing for ease-*',
   }[name]!;
 }

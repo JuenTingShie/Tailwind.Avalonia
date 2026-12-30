@@ -179,5 +179,27 @@
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --radius-* variables of your theme to add values for the border radius, or to change those of the default theme.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --radius-5xl: 3rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="rounded-4xl">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-4xl size-28 bg-violet-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-5xl">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="rounded-5xl size-28 bg-violet-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>
