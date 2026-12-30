@@ -390,8 +390,9 @@ public partial class Tw
             return true;
         }
 
-        if (token.StartsWith("stroke-[", StringComparison.Ordinal) &&
-            TryParseArbitraryDouble(token["stroke-".Length..], out var strokeThickness) &&
+        // Unlike other widths, stroke-[2] needs no unit.
+        if (TryStripPrefix(token, "stroke-", out var stroke) && TryUnwrapArbitrary(stroke, out var width) &&
+            (TryParseFactor(width, out var strokeThickness) || TryParseArbitraryDouble(stroke, out strokeThickness)) &&
             strokeThickness >= 0)
         {
             assignments = [new KeywordAssignment("StrokeThickness", strokeThickness)];

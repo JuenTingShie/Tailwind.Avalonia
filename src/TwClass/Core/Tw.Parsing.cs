@@ -657,6 +657,9 @@ public partial class Tw
             ? (double.Parse(number.Value, CultureInfo.InvariantCulture) * fontSize()).ToString("0.##########", CultureInfo.InvariantCulture) + "px"
             : match.Value);
 
+    /// <summary>
+    /// Parses a length in brackets to pixels. As in CSS, only 0 can be without a unit: [120] is not a length.
+    /// </summary>
     private static bool TryParseArbitraryDouble(string token, out double value)
     {
         value = default;
@@ -724,11 +727,12 @@ public partial class Tw
             return false;
         }
 
-        // Convert based on unit; "px"/"" are unitless-or-pixels, "rem"/"em" scale to pixels. Only the em of a breakpoint
-        // comes here, which CSS takes from the browser. ReplaceEm has turned the others into pixels.
+        // Convert based on unit; "rem"/"em" scale to pixels. Only the em of a breakpoint comes here, which CSS
+        // takes from the browser. ReplaceEm has turned the others into pixels.
         double? converted = unitPart switch
         {
-            "px" or "" => numericValue,
+            "px" => numericValue,
+            "" when numericValue == 0 => 0,
             "rem" or "em" => numericValue * 16.0, // 1rem/1em = 16px
             _ => null, // e.g. "%" - utilities that take a percentage look for it before
         };

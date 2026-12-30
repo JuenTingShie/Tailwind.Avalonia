@@ -256,9 +256,9 @@ public class TwObjectPositionTests
 
     // The common Tailwind form puts the box size on the Image itself (size-24 object-cover object-top).
     [Theory]
-    [InlineData("size-[100]", "object-contain", 25)]
-    [InlineData("size-[100]", "object-contain object-top", 0)]
-    [InlineData("size-[100]", "object-contain object-bottom", 50)]
+    [InlineData("size-[100px]", "object-contain", 25)]
+    [InlineData("size-[100px]", "object-contain object-top", 0)]
+    [InlineData("size-[100px]", "object-contain object-bottom", 50)]
     public void An_Image_Carrying_Its_Own_Size_Is_Positioned_Inside_That_Size(string size, string classes, double boundsY)
     {
         HeadlessPlatformFixture.Run(() =>
@@ -290,7 +290,7 @@ public class TwObjectPositionTests
             var recording = new RecordingImage();
             var image = new Image { Source = recording };
 
-            Tw.SetClass(image, $"size-[100] {classes}");
+            Tw.SetClass(image, $"size-[100px] {classes}");
 
             var host = new Canvas { Width = 400, Height = 400 };
             host.Children.Add(image);

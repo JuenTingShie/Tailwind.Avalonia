@@ -255,7 +255,7 @@ public partial class Tw
             return true;
         }
 
-        if (!TryParseArbitraryDouble($"[{text}]", out var pixels) || pixels < 0 || (pixels != 0 && TryParseFactor(text, out _)))
+        if (!TryParseArbitraryDouble($"[{text}]", out var pixels) || pixels < 0)
         {
             return false;
         }

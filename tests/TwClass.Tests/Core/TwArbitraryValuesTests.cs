@@ -63,18 +63,6 @@ public class TwArbitraryValuesTests
     }
 
     [Fact]
-    public void SetClass_Applies_Arbitrary_Spacing_Unitless()
-    {
-        var border = new Border();
-
-        Tw.SetClass(border, "p-[15] m-[25]");
-
-        // Unitless values treated as px
-        Assert.Equal(new Thickness(15), border.Padding);
-        Assert.Equal(new Thickness(25), border.Margin);
-    }
-
-    [Fact]
     public void SetClass_Applies_Arbitrary_Spacing_With_Decimal()
     {
         var border = new Border();
@@ -177,18 +165,6 @@ public class TwArbitraryValuesTests
     }
 
     [Fact]
-    public void SetClass_Applies_Arbitrary_Sizing_Unitless()
-    {
-        var border = new Border();
-
-        Tw.SetClass(border, "w-[120] h-[80]");
-
-        // Unitless values treated as px
-        Assert.Equal(120d, border.Width);
-        Assert.Equal(80d, border.Height);
-    }
-
-    [Fact]
     public void SetClass_Applies_Arbitrary_Sizing_All_Properties()
     {
         var border = new Border();
@@ -207,7 +183,6 @@ public class TwArbitraryValuesTests
     [InlineData("text-[14px]", 14d)]
     [InlineData("text-[1.5rem]", 24d)]
     [InlineData("text-[2em]", 24d)]
-    [InlineData("text-[18]", 18d)]
     public void SetClass_Applies_Arbitrary_Font_Size_With_Supported_Units(string className, double expectedFontSize)
     {
         var textBlock = new TextBlock();

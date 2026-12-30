@@ -55,7 +55,8 @@ public class TwArbitraryBracketTests
     {
         var text = new TextBlock();
 
-        Tw.SetClass(text, $"{prefix}[1]");
+        // A length other than 0 needs a unit.
+        Tw.SetClass(text, prefix == "basis-" ? "basis-[0]" : $"{prefix}[1]");
 
         Assert.True(text.IsSet(property));
     }

@@ -104,6 +104,8 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 - **No equivalent:** Avalonia has nothing that matches, so a class has nothing to map to.
 - Not applicable: it belongs to web-only layout.
 
+A length in brackets needs a unit unless it is 0, as in CSS: `w-[120px]`, not `w-[120]`. Classes that take a number need none, such as `leading-[1.5]`, `z-[5]` and `stroke-[2]`. A class with a wrong value is ignored with a warning in the log.
+
 The custom-property form (`bg-(--my-color)`) is not implemented for any utility.
 
 ### Layout
@@ -462,7 +464,7 @@ Both follow the layout: they are looked up again after every change of the windo
 | ------------ | :---------: | -------------------------------------------------------------------- |
 | fill         |     ✅      | Shape controls only; `fill-current`. **No equivalent:** `fill-inherit`, because nothing around a shape has a fill |
 | stroke       |     ✅      | Shape controls only; `stroke-current`. **No equivalent:** `stroke-inherit`, because nothing around a shape has a stroke |
-| stroke-width |     ✅      | `stroke-<number>` and `stroke-[<px>]`; Shape controls only           |
+| stroke-width |     ✅      | `stroke-<number>` and `stroke-[<value>]`; Shape controls only        |
 
 ### Accessibility
 
