@@ -5,6 +5,7 @@ import { findClassContext } from './classContext.ts';
 import { readOrder, type OrderData } from './classOrder.ts';
 import { sortClassLists } from './classSorter.ts';
 import { suggest, suggestForTheme, type ClassList, type Suggestion } from './classList.ts';
+import { findColors } from './colorFinder.ts';
 import { findOverriddenClasses } from './overriddenClasses.ts';
 import { ThemeFiles } from './themeFiles.ts';
 import { findThemeContext, findThemes } from './themeText.ts';
@@ -19,6 +20,14 @@ const triggerCharacters = ['"', "'", ' ', ':', '-', '('];
 /** Only runs on save for those who ask for it in editor.codeActionsOnSave. */
 const sortKind = vscode.CodeActionKind.Source.append('sortTwClasses');
 
+/** The square before a color. A color provider would draw one too, but also opens a picker, which cannot write a class. */
+const swatch: vscode.DecorationRenderOptions = {
+  before: { contentText: ' ', width: '0.8em', height: '0.8em', margin: '0.1em 0.2em 0', border: '0.1em solid' },
+  light: { before: { borderColor: '#000000' } },
+  dark: { before: { borderColor: '#eeeeee' } },
+  rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed,
+};
+
 export function activate(context: vscode.ExtensionContext): void {
   const read = (file: string) => readFileSync(join(__dirname, file), 'utf8');
   const list: ClassList = JSON.parse(read('classes.json'));
@@ -26,10 +35,22 @@ export function activate(context: vscode.ExtensionContext): void {
   const themes = new ThemeFiles(list);
   const problems = vscode.languages.createDiagnosticCollection('twclass');
   const check = (document: vscode.TextDocument) => markProblems(list, order, themes, problems, document);
+  const swatches = vscode.window.createTextEditorDecorationType(swatch);
+  const showColors = (editors: readonly vscode.TextEditor[]) => editors.forEach((editor) => void markColors(order, themes, swatches, editor));
 
   context.subscriptions.push(
     themes,
     problems,
+    swatches,
+    vscode.window.onDidChangeVisibleTextEditors(showColors),
+    vscode.workspace.onDidChangeTextDocument(({ document }) =>
+      showColors(vscode.window.visibleTextEditors.filter((editor) => editor.document === document))),
+    vscode.workspace.onDidChangeConfiguration((change) => {
+      if (change.affectsConfiguration('editor.colorDecorators')) {
+        showColors(vscode.window.visibleTextEditors);
+      }
+    }),
+    themes.onDidChange(() => showColors(vscode.window.visibleTextEditors)),
     vscode.workspace.onDidOpenTextDocument(check),
     vscode.workspace.onDidChangeTextDocument(({ document }) => check(document)),
     vscode.workspace.onDidCloseTextDocument(({ uri }) => problems.delete(uri)),
@@ -57,6 +78,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   vscode.workspace.textDocuments.forEach(check);
+  showColors(vscode.window.visibleTextEditors);
   void themes.load();
 }
 
@@ -88,6 +110,44 @@ function markProblems(
     return diagnostic;
   });
   problems.set(document.uri, found);
+}
+
+/** The last squares of each editor. Earlier ones can take longer to come, and are out of date then. */
+const lastMarks = new WeakMap<vscode.TextEditor, vscode.DecorationOptions[]>();
+
+/** Draws a square before each color class and each color of a theme, unless the user turned color squares off. */
+async function markColors(order: OrderData, themes: ThemeFiles, swatches: vscode.TextEditorDecorationType, editor: vscode.TextEditor): Promise<void> {
+  const { document } = editor;
+
+  if (!document.uri.path.endsWith('.axaml')) {
+    return;
+  }
+
+  const isOn = vscode.workspace.getConfiguration('editor', document).get<boolean>('colorDecorators', true);
+  const colors = isOn ? findColors(order, themes.find(document.uri), document.getText()) : [];
+  const decorations = colors.map(({ start, length, color }) => ({
+    range: new vscode.Range(document.positionAt(start), document.positionAt(start + length)),
+    renderOptions: { before: { backgroundColor: color } },
+  }));
+
+  lastMarks.set(editor, decorations);
+
+  // VS Code itself draws a square for some colors in any file, such as #0af after a space.
+  const drawn = colors.length === 0 ? [] : await findDrawnColors(document);
+
+  if (lastMarks.get(editor) === decorations) {
+    editor.setDecorations(swatches, decorations.filter(({ range }) => !drawn.some((other) => range.contains(other))));
+  }
+}
+
+async function findDrawnColors(document: vscode.TextDocument): Promise<vscode.Range[]> {
+  try {
+    const colors = await vscode.commands.executeCommand<vscode.ColorInformation[]>('vscode.executeDocumentColorProvider', document.uri);
+    return colors.map(({ range }) => range);
+  } catch {
+    // The document was closed in the meantime.
+    return [];
+  }
 }
 
 function provideSortAction(

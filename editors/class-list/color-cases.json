@@ -1,0 +1,22 @@
+[
+{ "classes": "p-4 bg-red-500 text-white", "expected": ["bg-red-500 #fb2c36", "text-white #ffffff"] },
+{ "classes": "bg-red-500/50 bg-red-500/0 bg-red-500/100", "expected": ["bg-red-500/50 #fb2c3680", "bg-red-500/0 #fb2c3600", "bg-red-500/100 #fb2c36"] },
+{ "classes": "bg-red-500/[0.5] bg-red-500/[.5] bg-red-500/[35%]", "expected": ["bg-red-500/[0.5] #fb2c3680", "bg-red-500/[.5] #fb2c3680", "bg-red-500/[35%] #fb2c3659"] },
+{ "classes": "bg-red-500/101 bg-red-500/12.5 bg-red-500/ bg-red-500/x bg-red-500/[2] bg-red-500/[1.] bg-red-500/[]", "expected": [] },
+{ "classes": "bg-[#0af] text-[#00aaff80] border-t-[#0AF]", "expected": ["bg-[#0af] #00aaff", "text-[#00aaff80] #00aaff80", "border-t-[#0AF] #00aaff"] },
+{ "classes": "bg-[#0af]/50 bg-[#00aaff80]/50", "expected": ["bg-[#0af]/50 #00aaff80", "bg-[#00aaff80]/50 #00aaff40"] },
+{ "classes": "bg-[rgb(255_0_0/50%)] bg-[rgb(255,0,0)] from-[hsl(120_100%_50%)] bg-[red]", "expected": ["bg-[rgb(255_0_0/50%)] #ff000080", "bg-[rgb(255,0,0)] #ff0000", "from-[hsl(120_100%_50%)] #00ff00", "bg-[red] #ff0000"] },
+{ "classes": "bg-[#12] bg-[url(a.png)] text-[14px] w-[#0af] font-[red] mask-[red] unknown-[red]", "expected": [] },
+{ "classes": "hover:bg-red-500 dark:hover:text-white/50 bg-red-500! hover:bg-[#0af]!", "expected": ["hover:bg-red-500 #fb2c36", "dark:hover:text-white/50 #ffffff80", "bg-red-500! #fb2c36", "hover:bg-[#0af]! #00aaff"] },
+{ "classes": "unknown:bg-red-500 bg-red-550 bg-unknown -bg-red-500", "expected": [] },
+{ "classes": "text-sm/6 text-sm shadow-lg/50 from-10% bg-current text-inherit", "expected": [] },
+{ "classes": "shadow-red-500 from-blue-500 ring-white decoration-black", "expected": ["shadow-red-500 #fb2c36", "from-blue-500 #2b7fff", "ring-white #ffffff", "decoration-black #000000"] },
+{ "classes": "bg-transparent", "expected": ["bg-transparent #ffffff00"] },
+{ "classes": "bg-red-500 bg-red-500", "expected": ["bg-red-500 #fb2c36", "bg-red-500 #fb2c36"] },
+{ "classes": "bg-brand", "expected": [] },
+{ "classes": "bg-brand text-brand/50 3xl:bg-brand", "theme": "--color-brand: #0af; --breakpoint-3xl: 120rem;", "expected": ["bg-brand #00aaff", "text-brand/50 #00aaff80", "3xl:bg-brand #00aaff"] },
+{ "classes": "bg-red-500 bg-blue-500", "theme": "--color-red-500: #112233; --color-blue-500: initial;", "expected": ["bg-red-500 #112233"] },
+{ "classes": "bg-[#0af] bg-red-500", "theme": "--color-*: initial;", "expected": ["bg-[#0af] #00aaff"] },
+{ "classes": "[&amp;:hover]:bg-red-500&#10;bg-white", "expected": ["[&amp;:hover]:bg-red-500 #fb2c36", "bg-white #ffffff"] },
+{ "classes": "{Binding Classes}", "expected": [] }
+]
