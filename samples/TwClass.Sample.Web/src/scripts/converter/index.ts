@@ -1,6 +1,7 @@
 import { ClassReader } from './classes'
 import { convert } from './elements'
 import { StyleReader } from './styles'
+import { missingVariables, notesFor } from './variables'
 import { write, type Note } from './write'
 
 export type { Note }
@@ -15,6 +16,8 @@ export interface Result {
     count: number
     /** Whether most classes are not from Tailwind CSS, so that the look is missing without the CSS. */
     needsCss: boolean
+    /** The theme variables in the classes that the app has to set. */
+    variables: string[]
 }
 
 export interface Parsed {
@@ -89,16 +92,19 @@ export function toAxaml(root: Element, hasCss: boolean): Result {
     const count = root.querySelectorAll('*').length + 1
 
     if (count > MOST_ELEMENTS) {
-        return { code: '', notes: [], count, needsCss: false }
+        return { code: '', notes: [], count, needsCss: false, variables: [] }
     }
 
     const reader = hasCss ? new StyleReader(root) : new ClassReader(root)
-    const { code, notes } = write(convert(root, reader))
+    const result = convert(root, reader)
+    const { code, notes } = write(result)
+    const variables = missingVariables(result)
+    notes.push(...notesFor(variables))
 
     if (reader instanceof ClassReader && reader.harmless.size) {
         notes.push({ line: 0, text: `Left out, because they make no difference here: ${[...reader.harmless].join(' ')}`, count: 1 })
     }
 
     const needsCss = reader instanceof ClassReader && (reader.total ? reader.unknown * 2 > reader.total : false)
-    return { code, notes, count, needsCss }
+    return { code, notes, count, needsCss, variables }
 }

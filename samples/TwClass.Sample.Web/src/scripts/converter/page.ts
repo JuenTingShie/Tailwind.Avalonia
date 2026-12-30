@@ -5,6 +5,7 @@ import { startPanes } from '../panes'
 import { join, readDropped, readFiles, type Files } from './files'
 import { MOST_ELEMENTS, parse, start, toAxaml, type Note, type Result } from './index'
 import { Original } from './original'
+import { reads } from './variables'
 
 /** How long to wait for the next key before the result follows. */
 const PAUSE = 300
@@ -28,7 +29,7 @@ function open() {
     const closed = new AbortController()
     const { signal } = closed
     const original = new Original(byId<HTMLIFrameElement>('original'), element => convert(element), signal)
-    const empty: Result = { code: '', notes: [], count: 0, needsCss: false }
+    const empty: Result = { code: '', notes: [], count: 0, needsCss: false, variables: [] }
     let result = empty
     let findings: Finding[] = []
     /** The body of the page in the frame, when there is CSS. */
@@ -89,7 +90,8 @@ function open() {
             shown = undefined
             preview()
         } else if (shown === result.code) {
-            findings = locate(result.code, data as string[])
+            // The preview does not know the variables of the page, and there is a note about them.
+            findings = locate(result.code, data as string[]).filter(finding => finding.kind !== 'class' || !reads(finding.text, result.variables))
             draw()
         }
     }, { signal })
@@ -212,6 +214,16 @@ function open() {
 
 function line(text: string) {
     const item = document.createElement('li')
-    item.textContent = text
+    // A name does not break after its hyphens, unless it is longer than the line.
+    item.append(...text.split(/(--[\w-]+)/).map((part, index) => {
+        if (index % 2 === 0) {
+            return part
+        }
+
+        const name = document.createElement('span')
+        name.className = 'inline-block max-w-full'
+        name.textContent = part
+        return name
+    }))
     return item
 }
