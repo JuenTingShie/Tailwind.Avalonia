@@ -44,22 +44,38 @@ export function findClassContext(before: string, after: string): ClassContext | 
   return { variants: parts, partial, after: /^[^\s"'<>!]*/.exec(after)![0].length };
 }
 
-/** Splits at the colons, except those inside brackets ([&:hover]:p-4). */
+/** Splits at the colons, except those inside brackets ([&:hover]:p-4) and parentheses (text-(length:--name)). */
 export function splitVariants(token: string): string[] {
   const parts: string[] = [];
-  let start = 0;
-  let depth = 0;
+  let rest = token;
 
-  for (let index = 0; index < token.length; index++) {
-    if (token[index] === '[') {
-      depth++;
-    } else if (token[index] === ']') {
-      depth--;
-    } else if (token[index] === ':' && depth === 0) {
-      parts.push(token.slice(start, index));
-      start = index + 1;
-    }
+  for (let colon = indexOutsideBrackets(rest, ':'); colon >= 0; colon = indexOutsideBrackets(rest, ':')) {
+    parts.push(rest.slice(0, colon));
+    rest = rest.slice(colon + 1);
   }
 
-  return [...parts, token.slice(start)];
+  return [...parts, rest];
+}
+
+/**
+ * Finds the first place of a character that is not in brackets or parentheses, or -1: the colon after a variant and the slash
+ * in front of a modifier (bg-red-500/50). The library does the same in Brackets.cs.
+ */
+export function indexOutsideBrackets(text: string, character: string): number {
+  let depth = 0;
+  let isInParentheses = false;
+
+  for (let index = 0; index < text.length; index++) {
+    const current = text[index];
+
+    if (current === character && depth === 0 && !isInParentheses) {
+      return index;
+    }
+
+    // Only the brackets around a value count, not what is in it.
+    isInParentheses = depth === 0 && (current === '(' || (isInParentheses && current !== ')'));
+    depth += isInParentheses ? 0 : current === '[' ? 1 : current === ']' ? -1 : 0;
+  }
+
+  return -1;
 }

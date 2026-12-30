@@ -1,0 +1,384 @@
+import { indexOutsideBrackets } from './classContext.ts';
+import { findClassLists, parseName, splitClasses } from './classSorter.ts';
+import { cssTypes, describeValue, readValue, splitList, type CssValue } from './cssValue.ts';
+import { parseColor } from './themeColor.ts';
+import type { ThemeProblem, VariableSource } from './themeVariables.ts';
+
+/** What a class does with a variable: which values its CSS property takes. VariableUses.cs explains the fields. */
+interface VariableUse {
+  purpose: string;
+  accepts: number;
+  unsupported?: number;
+  parts?: number;
+  also?: string;
+  min?: number;
+  max?: number;
+  isCalculated?: boolean;
+  canBeEmpty?: boolean;
+  gradient?: string;
+}
+
+/** The "variables" of classes.json, written by tools/TwClass.ClassList. */
+export interface VariableData {
+  /** Tailwind's variables that an app cannot change yet: the name, the type and the text. */
+  defaults: [name: string, type: number, text: string][];
+  /** The classes that can have a minus sign in front. */
+  negative: string[];
+  /** By the start of the class without its last dash, and the hint after a colon where that makes a difference. */
+  uses: Record<string, VariableUse>;
+}
+
+/** A class with a variable or a type hint, without variants and modifier. */
+export interface VariableClass {
+  root: string;
+  isNegative: boolean;
+  use: VariableUse;
+  /** What stands in the brackets, without the type hint. */
+  value: string;
+  /** The name of the variable when it is the whole value. */
+  variable: string | undefined;
+}
+
+/** What comes of a class with a variable. The problem says why, for all but the first two. */
+export interface VariableVerdict {
+  state: 'valid' | 'unsupported' | 'missing' | 'wrong';
+  problem?: string;
+}
+
+/** What the modifier of a class is for. With nothing, the class can have one that changes nothing. */
+type ModifierTarget = 'color' | 'shadow' | 'line height' | 'nothing' | undefined;
+
+const valid: VariableVerdict = { state: 'valid' };
+const unsupported: VariableVerdict = { state: 'unsupported' };
+
+const reference = /var\((--[A-Za-z\d_\u0080-\uffff-]+)\)/g;
+const wholeReference = /^var\((--[A-Za-z\d_\u0080-\uffff-]+)\)$/;
+const calculation = /(?<![a-z])(?:calc|min|max|clamp)\(/;
+
+/** A type hint. The start of an address (avares://) is not one. */
+const hintPattern = /^([a-z-]+):(?!\/\/)/;
+
+/** Two or three lengths and a color. */
+const simpleShadow = /^[\d.+-]\S*\s+[\d.+-]\S*(?:\s+[\d.+-]\S*)?(?:\s+[^\s\d.+-].*)?$/;
+
+const anyNumber = cssTypes.integer | cssTypes.fraction | cssTypes.negativeInteger | cssTypes.negativeFraction;
+const positiveNumber = cssTypes.integer | cssTypes.fraction;
+const anyLength = cssTypes.length | cssTypes.negativeLength;
+
+/** The regular expressions of classes.json. */
+const patterns = new Map<string, RegExp>();
+
+/**
+ * Finds the classes of every tw:Tw.Class in an AXAML file that cannot use their variable. The library decides the same in
+ * VariableClass.cs, also for the build and for the Visual Studio extension; class-list/problem-results.json has its answers.
+ */
+export function findVariableProblems(theme: VariableSource, axaml: string): ThemeProblem[] {
+  return findClassLists(axaml).flatMap(({ start: listStart, text }) =>
+    splitClasses(text).flatMap(({ raw, start }) => {
+      const { name, utility } = parseName(raw);
+      const { state, problem } = checkVariables(theme, utility);
+
+      // The theme may be in C#, so nobody knows here which variables there are. Only Tailwind's own have a known type.
+      return problem === undefined || (state === 'missing' && !theme.isWritten)
+        ? []
+        : [{ message: `Tw.Class cannot use the variable in '${name}': ${problem}.`, start: listStart + start, length: raw.length }];
+    }));
+}
+
+/** Says what is wrong with the variables of a class without variants. */
+export function checkVariables(theme: VariableSource, utility: string): VariableVerdict {
+  if (!utility.includes('--')) {
+    return valid;
+  }
+
+  const slash = indexOutsideBrackets(utility, '/');
+  const name = slash < 0 ? utility : utility.slice(0, slash);
+  const item = readVariableClass(theme.data, name);
+
+  if (item === undefined) {
+    return unsupported;
+  }
+
+  const verdict = item === 'plain' ? valid : checkValue(theme, item);
+
+  if (slash < 0 || verdict.state === 'unsupported') {
+    return verdict;
+  }
+
+  const target = item === 'plain' ? findModifierTarget(theme, name) : modifierTargetOf(item);
+
+  // What stands in for a wrong value has no opacity, and the colors of a whole shadow from a variable do not change.
+  if (verdict.problem !== undefined ? target !== 'line height' : target === 'nothing') {
+    return verdict;
+  }
+
+  const modifier = readVariable(utility.slice(slash + 1));
+
+  if (modifier === undefined) {
+    return verdict;
+  }
+
+  // Tailwind has no type hints in a modifier.
+  if (modifier.hint !== '' || target === undefined) {
+    return unsupported;
+  }
+
+  return verdict.problem === undefined ? checkModifier(theme, target, modifier.variable) : verdict;
+}
+
+/** Reads a class with a variable or a type hint. It is plain when it has neither, and undefined when it is another one. */
+export function readVariableClass({ uses, negative }: VariableData, utility: string): VariableClass | 'plain' | undefined {
+  const end = utility.search(/-[[(]/);
+
+  if (end <= 0) {
+    return 'plain';
+  }
+
+  const isNegative = utility.startsWith('-');
+  const root = utility.slice(isNegative ? 1 : 0, end);
+  const text = utility.slice(end + 1);
+  const whole = readVariable(text);
+  let hint = whole?.hint ?? '';
+  let value = whole === undefined ? '' : `var(${whole.variable})`;
+
+  if (whole === undefined) {
+    if (!/^\[.+\]$/s.test(text)) {
+      return undefined;
+    }
+
+    const content = text.slice(1, -1);
+    const found = hintPattern.exec(content);
+    hint = found?.[1] ?? '';
+    value = content.slice(found?.[0].length ?? 0);
+
+    if (found === null && !value.includes('var(')) {
+      return 'plain';
+    }
+
+    // As in Tailwind, a value that does not start with a variable can say itself what it is for.
+    if (hint === '' && !value.startsWith('var(')) {
+      hint = value.startsWith('url(') || value.includes('gradient(') ? 'image' : startsWithNumber(value) ? 'length' : '';
+    }
+  }
+
+  const use = findUse(uses, root, hint);
+  return use === undefined || (isNegative && !negative.includes(root)) ? undefined : { root, isNegative, use, value, variable: whole?.variable };
+}
+
+/** Reads (--name), (hint:--name) and the same in brackets with var(). */
+export function readVariable(text: string): { hint: string; variable: string } | undefined {
+  const [, open, content, close] = /^([[(])(.+)([\])])$/s.exec(text) ?? [];
+
+  if (content === undefined || (open === '(') !== (close === ')')) {
+    return undefined;
+  }
+
+  const found = hintPattern.exec(content);
+  const rest = content.slice(found?.[0].length ?? 0);
+  const variable = wholeReference.exec(open === '(' ? `var(${rest})` : rest)?.[1];
+  return variable === undefined ? undefined : { hint: found?.[1] ?? '', variable };
+}
+
+/** The type hint at the start of a value. */
+export const findHint = (value: string): string | undefined => hintPattern.exec(value)?.[1];
+
+/** Says whether a modifier can have the value of a variable. */
+export function checkModifier(theme: VariableSource, target: ModifierTarget, variable: string): VariableVerdict {
+  const value = theme.find(variable);
+
+  if (typeof value === 'string') {
+    return { state: 'missing', problem: value };
+  }
+
+  const isValid = target === 'line height' ? takes(theme, theme.data.uses['leading'], value)
+    : target === 'shadow' ? takes(theme, theme.data.uses['opacity'], value)
+    // It has to be a percentage up to 100%. Tailwind writes the slash of a class into color-mix().
+    : value.type === cssTypes.percentage && parseFloat(value.text) <= 100;
+
+  if (isValid) {
+    return valid;
+  }
+
+  const description = value.type === cssTypes.percentage ? value.text : describeValue(value);
+  const advice = target === 'color' ? '. Use one from 0% to 100%' : '';
+  return { state: 'wrong', problem: `'${variable}' is ${description}, which the ${target === 'line height' ? target : 'opacity'} cannot be${advice}` };
+}
+
+/** Says whether a class can have its value. */
+export function checkValue(theme: VariableSource, item: VariableClass): VariableVerdict {
+  if (item.variable !== undefined) {
+    const value = theme.find(item.variable);
+    return typeof value === 'string' ? { state: 'missing', problem: value } : checkVariable(theme, item, item.variable, value);
+  }
+
+  let problem: string | undefined;
+  const text = item.value.replace(reference, (_, name: string) => {
+    const value = theme.find(name);
+
+    if (typeof value === 'string') {
+      problem ??= value;
+      return '';
+    }
+
+    return value.text.replaceAll(', ', ',').replaceAll(' ', '_');
+  });
+
+  // var(--name,red) and calc() with a variable are not supported.
+  if (text.includes('--') || calculation.test(text)) {
+    return unsupported;
+  }
+
+  if (problem !== undefined) {
+    return { state: 'missing', problem };
+  }
+
+  if (text === item.value) {
+    // A browser ignores a class without a variable whose value is wrong.
+    return fits(theme, item.use, text) ? valid : unsupported;
+  }
+
+  const css = text.replaceAll('_', ' ').trim();
+  const isStartOfGradient = item.use.gradient !== undefined && !css.includes(',') && matches(css, item.use.gradient);
+  return takes(theme, item.use, readValue(css, theme.colors)) || isStartOfGradient
+    ? valid
+    : { state: 'wrong', problem: `'${css}' is not a value that ${item.use.purpose} can have` };
+}
+
+function checkVariable({ data, colors, ...rest }: VariableSource, { root, isNegative, use }: VariableClass, variable: string, value: CssValue): VariableVerdict {
+  const other = use.unsupported ?? 0;
+
+  // CSS calculates with the value then, which only works for a single number, and 0 is no length there.
+  const isTaken = isNegative
+    ? (value.type & use.accepts) !== 0 || (value.type & other & anyLength) !== 0
+    : takes({ data, colors, ...rest }, use, value) || (value.type & other) !== 0;
+
+  if (!isTaken) {
+    const better = findBetterHint(data, root, value.type);
+    const advice = better === undefined ? '' : `. Write ${root}-(${better.hint === '' ? '' : `${better.hint}:`}${variable}) for ${better.purpose}`;
+
+    // Some take only whole numbers, or not every one.
+    const description = (value.type & anyNumber) !== 0 && (use.accepts & anyNumber) !== 0 ? value.text : describeValue(value);
+    return { state: 'wrong', problem: `'${variable}' is ${description}, which ${use.purpose} cannot be${advice}` };
+  }
+
+  if ((value.type & other) !== 0) {
+    return unsupported;
+  }
+
+  // The shadows of a text and a filter have no spread and are not inside, and Tailwind makes one filter of the variable.
+  // For inset-shadow it writes the word inset in front of the variable, which cannot be there twice.
+  const shadows = value.type === cssTypes.shadow ? splitList(value.text, ',') : [];
+  const isOtherShadow = (root === 'text-shadow' && !shadows.every((shadow) => simpleShadow.test(shadow))) ||
+    (root === 'drop-shadow' && shadows.length > 0 && (shadows.length > 1 || !simpleShadow.test(value.text))) ||
+    (root === 'inset-shadow' && /^inset/i.test(value.text));
+
+  return isOtherShadow ? { state: 'wrong', problem: `'${variable}' is a shadow of another kind, which cannot be used here` } : valid;
+}
+
+/** Whether the value is right in CSS. */
+function takes({ colors }: VariableSource, use: VariableUse, value: CssValue): boolean {
+  if (value.text === '') {
+    return use.canBeEmpty === true;
+  }
+
+  const parts = splitList(value.text, ' ');
+  const list = splitList(value.text, ',');
+  const startsWithColor = (part: string) => readValue(splitList(part, ' ')[0], colors).type === cssTypes.color;
+
+  return takesPart(use, value) ||
+    (parts.length > 1 && parts.length <= (use.parts ?? 1) &&
+      parts.every((part) => takesPart(use, readValue(part, colors)) || (use.also !== undefined && part !== 'none' && matches(part, use.also)))) ||
+    (use.also !== undefined && matches(value.text, use.also)) ||
+    (use.gradient !== undefined && list.length > 1 && startsWithColor(list[1]) && (startsWithColor(list[0]) || matches(list[0], use.gradient)));
+}
+
+function takesPart({ accepts, unsupported: other = 0, isCalculated, min = 0, max = Infinity }: VariableUse, { type, text }: CssValue): boolean {
+  if ((type & accepts) !== 0) {
+    return (type & positiveNumber) === 0 || (Number(text) >= min && Number(text) <= max);
+  }
+
+  // Only 0 can be a length or an angle without a unit.
+  return !isCalculated && ((accepts | other) & (cssTypes.length | cssTypes.angle)) !== 0 && (type & positiveNumber) !== 0 && Number(text) === 0;
+}
+
+/** Whether a value can have one of the types, as far as the classes would confuse them without a type hint. */
+function fits({ colors }: VariableSource, { accepts }: VariableUse, text: string): boolean {
+  const isColor = parseColor(text.replaceAll('_', ' ').trim(), colors) !== undefined;
+
+  return accepts === cssTypes.color ? isColor
+    : accepts === cssTypes.fonts ? !isColor && !startsWithNumber(text)
+    : accepts === positiveNumber ? startsWithNumber(text)
+    : !isColor;
+}
+
+function modifierTargetOf({ root, use, variable }: VariableClass): ModifierTarget {
+  return use.accepts === cssTypes.color ? 'color'
+    : use.accepts === cssTypes.shadow ? (variable === undefined ? 'shadow' : 'nothing')
+    : root === 'text' ? 'line height'
+    : undefined;
+}
+
+/** Finds what the modifier of a class without a variable is for: text-lg, shadow-md, bg-red-500 or bg-[#0af]. */
+function findModifierTarget(theme: VariableSource, utility: string): ModifierTarget {
+  const { uses } = theme.data;
+  const bracket = utility.indexOf('-[');
+  const root = bracket > 0 ? utility.slice(0, bracket) : findRoot(uses, utility);
+
+  if (root === undefined) {
+    return undefined;
+  }
+
+  const name = utility.slice(root.length + 1);
+  const value = bracket > 0 && name.endsWith(']') ? readValue(name.slice(1, -1).replaceAll('_', ' ').trim(), theme.colors) : undefined;
+  const has = (hint: string, start: string) => {
+    const use = findUse(uses, root, hint);
+    return value === undefined ? typeof theme.find(start + name) !== 'string' : use !== undefined && takes(theme, use, value);
+  };
+
+  return root === 'text' && has('length', '--text-') ? 'line height'
+    : findUse(uses, root, '')?.accepts === cssTypes.shadow && has('', `--${root}-`) ? 'shadow'
+    : findUse(uses, root, 'color')?.accepts === cssTypes.color && (/^(?:transparent|current|inherit)$/.test(name) || has('color', '--color-')) ? 'color'
+    : undefined;
+}
+
+/** Finds the start of a class with a value without brackets: border-t for border-t-red-500. */
+function findRoot(uses: VariableData['uses'], utility: string): string | undefined {
+  for (let dash = utility.lastIndexOf('-'); dash > 0; dash = utility.lastIndexOf('-', dash - 1)) {
+    if (Object.hasOwn(uses, utility.slice(0, dash))) {
+      return utility.slice(0, dash);
+    }
+  }
+
+  return undefined;
+}
+
+function findUse(uses: VariableData['uses'], root: string, hint: string): VariableUse | undefined {
+  const name = [`${root}:${hint}`, root].find((other) => Object.hasOwn(uses, other));
+  return name === undefined ? undefined : uses[name];
+}
+
+/** The hint with which a class takes a value of this type, and what that is for. */
+function findBetterHint({ uses }: VariableData, root: string, type: number): { hint: string; purpose: string } | undefined {
+  for (const hint of ['', 'color', 'length', 'position', 'family-name']) {
+    const name = hint === '' ? root : `${root}:${hint}`;
+
+    if (Object.hasOwn(uses, name) && (uses[name].accepts & type) !== 0) {
+      return { hint, purpose: uses[name].purpose };
+    }
+  }
+
+  return undefined;
+}
+
+function matches(text: string, pattern: string): boolean {
+  let expression = patterns.get(pattern);
+
+  if (expression === undefined) {
+    expression = new RegExp(`^(?:${pattern})$`, 'i');
+    patterns.set(pattern, expression);
+  }
+
+  return expression.test(text);
+}
+
+const startsWithNumber = (text: string) => /^[+\-.]*\d/.test(text);

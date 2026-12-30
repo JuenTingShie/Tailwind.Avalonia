@@ -1,7 +1,9 @@
 import type { ClassList } from './classList.ts';
-import { indexOfModifier, type OrderData } from './classOrder.ts';
+import { indexOutsideBrackets } from './classContext.ts';
+import type { OrderData } from './classOrder.ts';
 import { comparePlaces, findClassLists, parseClass, splitClasses, type ParsedClass } from './classSorter.ts';
 import type { ThemeProblem, ThemeVariables } from './themeVariables.ts';
+import { readVariableClass, type VariableData } from './variableClass.ts';
 
 /** What the class list says about the names of classes. */
 interface KnownNames {
@@ -26,7 +28,7 @@ export function findOverriddenClasses(data: OrderData, theme: { variables: Theme
   return findClassLists(axaml).flatMap(({ start: listStart, text }) => {
     const classes = splitClasses(text)
       .map(({ raw, start }) => ({ ...parseClass(data, theme.variables, raw), start: listStart + start }))
-      .filter((item) => isKnown(known, item));
+      .filter((item) => isKnown(known, theme.list.variables, item));
 
     // The class that wins for each property. Other variants can apply at other times or to other elements.
     const winners = new Map<string, ParsedClass>();
@@ -63,13 +65,18 @@ function compareStrength(left: ParsedClass, right: ParsedClass): number {
 }
 
 /** Whether the class exists. The patterns also match names such as text-unknown. */
-function isKnown({ names, numbers }: KnownNames, { utility, pattern }: ParsedClass): boolean {
+function isKnown({ names, numbers }: KnownNames, variables: VariableData, { utility, pattern }: ParsedClass): boolean {
   if (pattern === undefined) {
     return false;
   }
 
-  const slash = indexOfModifier(utility);
+  const slash = indexOutsideBrackets(utility, '/');
   const plain = slash < 0 ? utility : utility.slice(0, slash);
+
+  if (plain.endsWith(')')) {
+    return readVariableClass(variables, plain) !== undefined;
+  }
+
   return names.has(utility) || names.has(plain) || plain.endsWith(']') || numbers.has(toNumberName(utility));
 }
 

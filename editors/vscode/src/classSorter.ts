@@ -87,11 +87,16 @@ export function sortClasses(data: OrderData, theme: ThemeVariables, classes: str
   return lines.filter((line) => line.length > 0).map((line) => line.join(' '));
 }
 
-export function parseClass(data: OrderData, theme: ThemeVariables, raw: string): ParsedClass {
+/** Takes a class apart. The last part has the important modifier, which the utility has not. */
+export function parseName(raw: string): { name: string; names: string[]; last: string; utility: string } {
   const name = decode(raw);
   const names = splitVariants(name);
   const last = names.pop()!;
-  const utility = last.replace(/(?<=.)!$/, '');
+  return { name, names, last, utility: last.replace(/(?<=.)!$/, '') };
+}
+
+export function parseClass(data: OrderData, theme: ThemeVariables, raw: string): ParsedClass {
+  const { name, names, last, utility } = parseName(raw);
   const known = names.map((variant) => parseVariant(data, theme, variant)).filter((variant) => variant !== undefined);
   const pattern = known.length === names.length ? findPattern(data, utility) : undefined;
 

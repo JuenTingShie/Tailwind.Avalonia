@@ -1,5 +1,7 @@
 import type { ClassList } from './classList.ts';
+import { cssTypes, formatNumber, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
+import type { VariableData } from './variableClass.ts';
 
 /** A mistake in the text of a theme, and which part of the text it is about. */
 export interface ThemeProblem {
@@ -10,6 +12,17 @@ export interface ThemeProblem {
 
 /** The variables of a theme by name: a length in pixels, or a color as #rrggbb or #rrggbbaa. */
 export type ThemeVariables = ReadonlyMap<string, number | string>;
+
+/** What a class with a variable needs from the theme. */
+export interface VariableSource {
+  /** The value of a variable, or what is wrong with it. */
+  find: (name: string) => CssValue | string;
+  /** Whether there is a tw:Tw.Theme with text. If not, the theme can be in C#. */
+  isWritten: boolean;
+  /** The CSS color names as #rrggbb. */
+  colors: ReadonlyMap<string, string>;
+  data: VariableData;
+}
 
 interface TextPart {
   text: string;
@@ -37,7 +50,9 @@ const isColor = (name: string) => name.startsWith('--color-');
  * Reads the text of Tw.Theme on top of Tailwind's default theme. The library does the same in ThemeVariables.cs, and
  * class-list/theme-results.json has what it says for each theme in theme-cases.json.
  */
-export function parseTheme(list: ClassList, css: string): { variables: ThemeVariables; problems: ThemeProblem[] } {
+export function parseTheme(list: ClassList, css: string | undefined): { variables: ThemeVariables; source: VariableSource; problems: ThemeProblem[] } {
+  // Tailwind's variables that an app can only take away, all at once.
+  const others = new Map(list.variables.defaults.map(([name, type, text]): [string, CssValue] => [name, { type, text }]));
   const values = new Map(defaultsOf(list));
   const names = new Map(list.colors);
   const problems: ThemeProblem[] = [];
@@ -49,7 +64,7 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
   // What an own variable is for is not known here, so its value is only checked where a class uses it.
   const own = new Map<string, { text: string; part: TextPart }>();
 
-  for (const declaration of splitDeclarations(css, report)) {
+  for (const declaration of splitDeclarations(css ?? '', report)) {
     const colon = declaration.text.indexOf(':');
 
     if (colon < 0) {
@@ -81,7 +96,30 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
     }
   }
 
-  return { variables: values, problems };
+  // The classes only see what came of them.
+  references.clear();
+  return { variables: values, source: { find, isWritten: css !== undefined, colors: names, data: list.variables }, problems };
+
+  function find(name: string): CssValue | string {
+    const value = values.get(name);
+
+    if (value !== undefined) {
+      return typeof value === 'string' ? { type: cssTypes.color, text: value } : { type: cssTypes.length, text: `${formatNumber(value)}px` };
+    }
+
+    const known = others.get(name);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const expanded = expand(name, []);
+
+    return 'text' in expanded ? readValue(expanded.text, names)
+      : 'isCircle' in expanded ? `'${name}' refers to itself`
+      : expanded.missing === name ? `the theme has no '${name}'`
+      : `'${name}' refers to '${expanded.missing}', which the theme does not have`;
+  }
 
   function declare(name: string, part: TextPart): void {
     const value = part.text;
@@ -96,7 +134,7 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
       // As in Tailwind, --spacing-* also takes --spacing away.
       const start = name === '--*' ? '--' : name.slice(0, -2);
 
-      for (const variables of [values, references, own]) {
+      for (const variables of [values, references, own, others]) {
         [...variables.keys()].filter((key) => key.startsWith(start)).forEach((key) => variables.delete(key));
       }
     } else if (value === 'initial') {
@@ -185,7 +223,8 @@ export function parseTheme(list: ClassList, css: string): { variables: ThemeVari
 
     const target = references.get(name)?.target;
     const value = values.get(name);
-    const text = own.get(name)?.text ?? (target !== undefined ? `var(${target})` : typeof value === 'number' ? `${value}px` : value);
+    const text = own.get(name)?.text ??
+      (target !== undefined ? `var(${target})` : typeof value === 'number' ? `${formatNumber(value)}px` : value ?? others.get(name)?.text);
 
     if (text === undefined) {
       return { missing: name };

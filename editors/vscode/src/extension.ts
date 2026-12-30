@@ -10,6 +10,7 @@ import { findOverriddenClasses } from './overriddenClasses.ts';
 import { ThemeFiles } from './themeFiles.ts';
 import { findThemeContext, findThemes } from './themeText.ts';
 import { parseTheme } from './themeVariables.ts';
+import { findVariableProblems } from './variableClass.ts';
 
 /** By file name, because the language id depends on which Avalonia extension is installed. */
 const axamlFiles: vscode.DocumentSelector = { pattern: '**/*.axaml' };
@@ -62,7 +63,7 @@ export function activate(context: vscode.ExtensionContext): void {
   void themes.load();
 }
 
-/** Underlines the mistakes in tw:Tw.Theme, which the build reports too, and the classes without effect. */
+/** Underlines the mistakes in tw:Tw.Theme and in the variables of classes, which the build reports too, and the classes without effect. */
 function markProblems(
   list: ClassList,
   order: OrderData,
@@ -83,7 +84,7 @@ function markProblems(
       return { message, start: first, length: Math.max(length, 1) };
     }),
   );
-  const found = [...mistakes, ...findOverriddenClasses(order, theme, axaml)].map(({ message, start, length }) => {
+  const found = [...mistakes, ...findVariableProblems(theme.source, axaml), ...findOverriddenClasses(order, theme, axaml)].map(({ message, start, length }) => {
     const range = new vscode.Range(document.positionAt(start), document.positionAt(start + length));
     const diagnostic = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Warning);
     diagnostic.source = 'TwClass';

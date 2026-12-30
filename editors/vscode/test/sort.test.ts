@@ -20,6 +20,7 @@ const readText = (path: string) => readFileSync(new URL(`../../${path}`, import.
 const list: ClassList = JSON.parse(readText('class-list/classes.json'));
 const order = readOrder(readText('../src/TwClass/Core/class-order.txt'), JSON.parse(readText('class-list/variant-order.json')), list.colors, []);
 const utilities: string[] = JSON.parse(readText('class-list/order-cases.json'));
+const withVariables: string[] = JSON.parse(readText('class-list/variable-cases.json'));
 const lists: string[] = JSON.parse(readText('class-list/sort-cases.json'));
 const layouts: LayoutCase[] = JSON.parse(readText('class-list/sort-layout-cases.json'));
 const { variables } = parseTheme(list, '');
@@ -28,8 +29,10 @@ const { variables } = parseTheme(list, '');
 const shuffle = (classes: string[]) => [[...classes].reverse(), [...classes].sort(), classes];
 
 test('sort: the order of all classes is the one of Tailwind', () => {
-  for (const written of shuffle(utilities)) {
-    assert.deepEqual(sortClasses(order, variables, written).join(' ').split(' '), utilities);
+  for (const expected of [utilities, withVariables]) {
+    for (const written of shuffle(expected)) {
+      assert.deepEqual(sortClasses(order, variables, written).join(' ').split(' '), expected);
+    }
   }
 });
 

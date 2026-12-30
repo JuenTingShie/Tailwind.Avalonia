@@ -18,6 +18,7 @@
   {"name":"arbitrary values","before":"<Border tw:Tw.Class=\"w-[120px] bg-[#123456] p-4 flex w-4 bg-[url(avares://a/b.png)]\" />","after":"<Border tw:Tw.Class=\"flex w-4 w-[120px] bg-[#123456] bg-[url(avares://a/b.png)] p-4\" />"},
   {"name":"names of the theme","theme":"--color-brand: #0af; --breakpoint-3xl: 120rem;","before":"<Border tw:Tw.Class=\"3xl:p-4 text-white bg-brand p-4 md:p-2 sm:p-1\" />","after":"<Border tw:Tw.Class=\"bg-brand p-4 text-white sm:p-1 md:p-2 3xl:p-4\" />"},
   {"name":"breakpoints by their size","before":"<Border tw:Tw.Class=\"lg:p-1 min-[600px]:p-2 md:p-3 max-sm:p-4 max-lg:p-5\" />","after":"<Border tw:Tw.Class=\"max-lg:p-5 max-sm:p-4 min-[600px]:p-2 md:p-3 lg:p-1\" />"},
+  {"name":"variables with a type hint","before":"<Border tw:Tw.Class=\"hover:text-(length:--text-lg)/6 p-4 text-(length:--text-lg) flex\" />","after":"<Border tw:Tw.Class=\"flex p-4 text-(length:--text-lg) hover:text-(length:--text-lg)/6\" />"},
   {"name":"a binding","before":"<Border tw:Tw.Class=\"{Binding p-4 flex}\" />","after":"<Border tw:Tw.Class=\"{Binding p-4 flex}\" />"},
   {"name":"comments and CDATA","before":"<!-- <Border tw:Tw.Class=\"p-4 flex\" /> --><A><![CDATA[<Border tw:Tw.Class=\"p-4 flex\" />]]></A><Border tw:Tw.Class=\"p-4 flex\" />","after":"<!-- <Border tw:Tw.Class=\"p-4 flex\" /> --><A><![CDATA[<Border tw:Tw.Class=\"p-4 flex\" />]]></A><Border tw:Tw.Class=\"flex p-4\" />"},
   {"name":"text of an element","before":"<A>x tw:Tw.Class=\"p-4 flex\"</A>","after":"<A>x tw:Tw.Class=\"p-4 flex\"</A>"},
