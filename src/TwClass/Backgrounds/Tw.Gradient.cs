@@ -595,7 +595,7 @@ public partial class Tw
         return isLength;
     }
 
-    // Unlike rotate-[<angle>], which also accepts a bare number, CSS gradients need a unit.
+    // Unlike TryParseDegrees, this does not accept 0 without a unit.
     private static bool TryParseCssAngle(string text, out double degrees)
     {
         degrees = 0;

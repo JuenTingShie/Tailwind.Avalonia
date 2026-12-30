@@ -111,7 +111,7 @@ public class TwTransitionTests
     [InlineData("duration-75", 75)]
     [InlineData("duration-[250ms]", 250)]
     [InlineData("duration-[0.5s]", 500)]
-    [InlineData("duration-[5]", 5)]
+    [InlineData("duration-[5ms]", 5)]
     [InlineData("duration-[", 150)]
     [InlineData("duration-]", 150)]
     [InlineData("duration-[]", 150)]

@@ -552,7 +552,7 @@ public partial class Tw
         var isMax = TryStripPrefix(name, "max-", out var value);
         var isRange = isMax || TryStripPrefix(name, "min-", out value);
         var isKnown = ThemeVariables.Current.Breakpoints.TryGetValue(isRange ? value : name, out var width) ||
-            (isRange && TryParseArbitraryBreakpoint(value, out width));
+            (isRange && TryParseArbitraryDouble(value, out width));
 
         condition = new Condition(isMax ? ConditionKind.MaxWidth : ConditionKind.MinWidth) { Width = width };
         return isKnown;
@@ -579,7 +579,7 @@ public partial class Tw
 
         condition = new Condition(isMax ? ConditionKind.ContainerMaxWidth : ConditionKind.ContainerMinWidth)
         {
-            Width = ThemeVariables.Current.Containers.TryGetValue(value, out var width) || TryParseArbitraryBreakpoint(value, out width) ? width : 0,
+            Width = ThemeVariables.Current.Containers.TryGetValue(value, out var width) || TryParseArbitraryDouble(value, out width) ? width : 0,
             Marker = container,
         };
         return condition.Width > 0;
@@ -598,8 +598,4 @@ public partial class Tw
         // A slash without a name is not valid.
         return nameStart < 0 || name.Length > 0;
     }
-
-    // As in CSS, a width without a unit is not valid.
-    private static bool TryParseArbitraryBreakpoint(string value, out double width) =>
-        TryParseArbitraryDouble(value, out width) && !char.IsAsciiDigit(value[^2]);
 }

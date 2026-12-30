@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 
 ### Breaking
 
+- A length in brackets needs a unit, as in Tailwind: `w-[120]`, `p-[4]`, `rounded-[6]`, `text-[18]` and `shadow-[0_4_6_red]` are ignored with a warning in the log. They were taken as pixels. To upgrade, write `w-[120px]` or `w-30`. 0 needs no unit, and neither do classes that take a number, such as `leading-[1.5]`, `z-[5]`, `opacity-[0.5]` and `stroke-[2]`.
+- An angle or a time in brackets needs a unit too: `rotate-[45]`, `skew-x-[5]`, `duration-[150]` and `delay-[150]` are ignored with a warning in the log. To upgrade, write `rotate-45` or `rotate-[45deg]`, and `duration-150` or `duration-[150ms]`. `rotate-[0]`, `duration-[0]` and `delay-[0]` need one as well.
+- `tab-[2.5]` makes a tab as wide as two and a half spaces, as in CSS. It was 2.5 pixels.
+
+### Breaking
+
 - The order in which classes are written no longer counts. When two classes set the same thing, the one that comes later in the style sheet of Tailwind wins, as on the web; before, it was the last one in the list. `pt-2 p-4` now has 8 at the top, like `p-4 pt-2`. Of two classes of the same kind, the later one by number and name wins: `p-4 p-2` is now 16 instead of 8, and `bg-red-500 bg-green-600` is red instead of green. Look for places where a class is added to override another one: take the other one out, or write `p-2!`.
 
 ### Added
@@ -21,6 +27,7 @@ All notable changes to this project are documented in this file.
 - A class that Tailwind overrides has no effect any more, also when Avalonia has several properties for the same thing. Of `transition-colors transition-transform`, only the transform is animated, not both; write `transition` for all of them, or `transition-[color,transform]`. Nothing scrolls with `overflow-scroll overflow-visible`, and `snap-both snap-x` only snaps sideways. `line-clamp-none` lets the text wrap, like the other `line-clamp-*` classes.
 - Percentages such as `w-1/2`, `w-full`, `min-w-[50%]` and, with `flex-col`, `h-1/2` are part of the `FlexPanel` around the element, also when the row grows or shrinks its items. Two times `w-1/2 mr-6` in a row stopped the app with "Infinite layout loop detected", and `w-1/2` next to `flex-1` was 0 wide.
 - A `flex-1` item takes up the space that is left after a class such as `hover:w-40` changes the size of the item next to it. It kept its old length.
+- `min-[0]:` and `max-[0]:` work without a unit, like every other length of 0.
 
 ## 12.0.0-preview.7 — 2026-12-29
 

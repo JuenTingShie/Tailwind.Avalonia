@@ -11,7 +11,7 @@
         Supported="The classes are for shapes such as Ellipse, Rectangle, Path and Line.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="stroke-&lt;number&gt;" AxamlStyle="Shape.StrokeThickness" />
-            <docs:UtilityReferenceRow ClassName="stroke-[&lt;px&gt;]" AxamlStyle="Shape.StrokeThickness" />
+            <docs:UtilityReferenceRow ClassName="stroke-[&lt;value&gt;]" AxamlStyle="Shape.StrokeThickness" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Text="stroke-(length:--var)" />

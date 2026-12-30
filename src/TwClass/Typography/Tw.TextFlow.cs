@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -103,16 +102,14 @@ public partial class Tw
         if (TryStripPrefix(token, "tab-", out var tab))
         {
             // tab-4 and tab-[4] are a number of spaces, tab-[12px] is a length.
-            var number = TryUnwrapArbitrary(tab, out var content) ? content : tab;
-            var isSpaces = int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var spaces);
-            var width = 0d;
+            var isSpaces = TryParseFlexFactor(tab, out var width);
 
             if (!isSpaces && !(TryParseArbitraryDouble(tab, out width) && width >= 0))
             {
                 return false;
             }
 
-            assignment = new KeywordAssignment(TabWidthName, new TabWidth(isSpaces ? spaces : width, isSpaces));
+            assignment = new KeywordAssignment(TabWidthName, new TabWidth(width, isSpaces));
             return true;
         }
 

@@ -26,10 +26,11 @@ public class TwArbitraryBracketTests
     ];
 
     /// <summary>
-    /// Losing one character on either side of [11 or 11] leaves 1, which every utility here accepts. A check that looks
-    /// at only one bracket therefore sets a value and fails the test.
+    /// Losing one character on either side of these leaves 1, 1px or 1deg, and every utility here accepts one of them. A
+    /// check that looks at only one bracket therefore sets a value and fails the test.
     /// </summary>
-    private static readonly string[] MalformedValues = ["[", "]", "[]", "][", "[11", "11]"];
+    private static readonly string[] MalformedValues =
+        ["[", "]", "[]", "][", "[11", "11]", "[1pxx", "x1px]", "[1degx", "x1deg]"];
 
     public static TheoryData<string, AvaloniaProperty> Utilities => new()
     {
@@ -39,7 +40,6 @@ public class TwArbitraryBracketTests
         { "line-clamp-", TextBlock.MaxLinesProperty },
         { "leading-", TextBlock.LineHeightProperty },
         { "text-base/", TextBlock.LineHeightProperty },
-        { "rotate-", Visual.RenderTransformProperty },
         { "skew-x-", Visual.RenderTransformProperty },
         { "scale-", Visual.RenderTransformProperty },
         { "flex-", Flex.GrowProperty },
@@ -49,19 +49,26 @@ public class TwArbitraryBracketTests
         { "order-", Flex.OrderProperty },
     };
 
+    public static TheoryData<string, AvaloniaProperty> UtilitiesWithAUnit => new()
+    {
+        { "rotate-", Visual.RenderTransformProperty },
+    };
+
     [Theory]
     [MemberData(nameof(Utilities), DisableDiscoveryEnumeration = true)]
     public void A_Single_Character_Between_Brackets_Is_A_Value(string prefix, AvaloniaProperty property)
     {
         var text = new TextBlock();
 
-        Tw.SetClass(text, $"{prefix}[1]");
+        // A length or an angle other than 0 needs a unit.
+        Tw.SetClass(text, prefix is "basis-" or "skew-x-" ? $"{prefix}[0]" : $"{prefix}[1]");
 
         Assert.True(text.IsSet(property));
     }
 
     [Theory]
     [MemberData(nameof(Utilities), DisableDiscoveryEnumeration = true)]
+    [MemberData(nameof(UtilitiesWithAUnit), DisableDiscoveryEnumeration = true)]
     public void Missing_Or_Empty_Brackets_Set_Nothing(string prefix, AvaloniaProperty property)
     {
         Assert.Contains(property, AffectedProperties);

@@ -285,6 +285,7 @@ public class TextFlowRenderTests
     [InlineData("tab-2", 2, 0)]
     [InlineData("tab-8", 8, 0)]
     [InlineData("tab-[6]", 6, 0)]
+    [InlineData("tab-[2.0]", 2, 0)]
     [InlineData("tab-3", 3, 0)]
     [InlineData("tab-[30px]", 0, 30)]
     [InlineData("tab-0", 0, 0)]

@@ -10,7 +10,7 @@ public class TwTransformTests
     [Theory]
     [InlineData("rotate-90", 90)]
     [InlineData("-rotate-45", -45)]
-    [InlineData("rotate-[5]", 5)]
+    [InlineData("rotate-[5deg]", 5)]
     [InlineData("rotate-[30deg]", 30)]
     [InlineData("rotate-[-12.5deg]", -12.5)]
     public void SetClass_Applies_Rotation(string className, double degrees)
