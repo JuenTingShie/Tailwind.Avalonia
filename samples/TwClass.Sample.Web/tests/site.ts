@@ -75,6 +75,15 @@ export async function clickCopy(button: Locator) {
 
 export const scrollTop = (page: Page) => page.evaluate(() => Math.round(scrollY))
 
+/**
+ * Changes the width of the window and waits until the page has followed. The styles change at once, but the browser only tells
+ * the scripts about it when it draws the next frame.
+ */
+export async function setWidth(page: Page, width: number) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+}
+
 /** The two parts of the playground or the converter, and the line between them. */
 async function parts(page: Page) {
     const box = async (selector: string) => (await page.locator(selector).boundingBox())!

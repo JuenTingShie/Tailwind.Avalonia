@@ -2,7 +2,7 @@ import { expect, test as plain, type Page } from '@playwright/test'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
-import { clickCopy, colorAt, dragLine, share, side, sideOf, test } from './site'
+import { clickCopy, colorAt, dragLine, setWidth, share, side, sideOf, test } from './site'
 
 const html = (page: Page) => page.getByRole('textbox', { name: 'HTML' })
 const css = (page: Page) => page.getByRole('textbox', { name: 'CSS', exact: true })
@@ -318,10 +318,10 @@ test('the line between the two parts moves with the mouse and the keys, and stay
     await page.reload()
     expect(await share(page)).toBeCloseTo(0.17, 2)
     // Parts below each other have a share of their own.
-    await page.setViewportSize({ width: 900, height: 900 })
+    await setWidth(page, 900)
     expect(await share(page)).toBeCloseTo(0.5, 2)
     await expect(divider).toHaveAttribute('aria-orientation', 'horizontal')
-    await page.setViewportSize({ width: 1280, height: 900 })
+    await setWidth(page, 1280)
     await divider.dblclick()
     expect(await share(page)).toBeCloseTo(0.5, 2)
 })
