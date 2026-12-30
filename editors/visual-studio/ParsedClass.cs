@@ -27,7 +27,7 @@ internal sealed class ParsedClass : IComparable<ParsedClass>
         Utility = IsImportant ? last.Substring(0, last.Length - 1) : last;
         Pattern = variants.Contains(null) ? null : ClassOrder.FindPattern(Utility);
 
-        // The theme decides what a font or a font size sets, and that decides its place.
+        // The theme decides what a font or a font size sets, and which names are shadows. That decides their place.
         var order = Pattern is null ? null : ThemeClass.FindOrder(Utility, ClassOrder.IndexOfModifier(Utility), theme);
         Place = Pattern is null ? null : (ClassOrder.PlaceOf(order?.Like ?? Pattern) * ThemeClass.PlacesPerLine) + (order?.Place ?? ThemeClass.UsualPlace);
         Properties = Pattern is null ? [] : order?.Properties ?? ClassOrder.PropertiesOf(Utility, Pattern);

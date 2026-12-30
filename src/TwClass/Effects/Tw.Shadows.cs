@@ -1,7 +1,9 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
+using TwClass.Colors;
 using TwClass.Effects;
+using TwClass.Theme;
 using AvaloniaColors = Avalonia.Media.Colors;
 
 namespace TwClass;
@@ -22,9 +24,9 @@ public partial class Tw
 
         public ShadowLayers InsetShadow { get; } = new();
 
-        public RingLayer Ring { get; } = new();
+        public RingLayer Ring { get; } = new(ThemeNamespace.DefaultRingColor);
 
-        public RingLayer InsetRing { get; } = new();
+        public RingLayer InsetRing { get; } = new(null);
 
         /// <summary>
         /// Looks up the colors of the parent.
@@ -101,9 +103,10 @@ public partial class Tw
     }
 
     /// <summary>
-    /// One shadow of a list with the color that it has unless a color class replaces that.
+    /// One shadow of a list with the color that it has unless a color class replaces that. None does for a fixed one, which
+    /// comes from a variable as a whole.
     /// </summary>
-    private readonly record struct ShadowLayer(BoxShadow Shadow, ColorUtility Color);
+    private readonly record struct ShadowLayer(BoxShadow Shadow, ColorUtility Color, bool IsFixed = false);
 
     /// <summary>
     /// shadow-*, inset-shadow-*, text-shadow-* or drop-shadow-*.
@@ -116,11 +119,6 @@ public partial class Tw
         public IReadOnlyList<ShadowLayer>? Size { get; set; }
 
         /// <summary>
-        /// Whether the size is a variable, whose colors a color class does not replace.
-        /// </summary>
-        public bool IsFixed { get; set; }
-
-        /// <summary>
         /// The opacity after the slash in shadow-lg/50, which a color class is multiplied with.
         /// </summary>
         public double ColorOpacity { get; set; } = 1;
@@ -131,7 +129,7 @@ public partial class Tw
         public ColorUtility? Color { get; set; }
 
         public bool UsesCurrentColor =>
-            Size is { } size && ((IsFixed ? null : Color?.IsCurrent) ?? size.Any(static layer => layer.Color.IsCurrent));
+            Size?.Any(layer => ((layer.IsFixed ? null : Color) ?? layer.Color).IsCurrent) == true;
 
         /// <summary>
         /// The color for shadow-inherit on a child. As in Tailwind it includes the opacity after the slash.
@@ -152,7 +150,7 @@ public partial class Tw
 
         public IEnumerable<BoxShadow> Resolve(Color currentColor) => (Size ?? []).Select(layer => layer.Shadow with
         {
-            Color = Color is { } color && !IsFixed
+            Color = Color is { } color && !layer.IsFixed
                 ? MultiplyOpacity(color.Resolve(currentColor), ColorOpacity)
                 : layer.Color.Resolve(currentColor),
         });
@@ -161,19 +159,36 @@ public partial class Tw
     /// <summary>
     /// ring-* or inset-ring-*, which is a shadow with only a spread.
     /// </summary>
-    private sealed class RingLayer
+    /// <param name="defaultColor">The theme variable with the color of a ring without a color class.</param>
+    private sealed class RingLayer(string? defaultColor)
     {
         public double? Width { get; set; }
 
-        public ColorUtility Color { get; set; } = ColorUtility.Current;
+        /// <summary>
+        /// The color of a class, or null without one.
+        /// </summary>
+        public ColorUtility? OwnColor { get; set; }
+
+        public ColorUtility Color => OwnColor ?? FindDefaultColor();
+
+        /// <summary>
+        /// Whether the ring needs the color of the theme, and that is wrong. As in CSS, the whole box-shadow is then.
+        /// </summary>
+        public bool HasWrongDefault => defaultColor is not null && Width is not null && OwnColor is null && ThemeVariables.Current.IsWrong(defaultColor);
 
         public void ResolveInherit(Surroundings surroundings, ClassColorPicker pick)
         {
-            if (Color.IsInherit)
+            if (OwnColor is { IsInherit: true })
             {
-                Color = surroundings.InheritedClassColor(pick, BoxShadowName) ?? ColorUtility.Current;
+                OwnColor = surroundings.InheritedClassColor(pick, BoxShadowName);
             }
         }
+
+        private ColorUtility FindDefaultColor() =>
+            defaultColor is not null && ThemeVariables.Current.IsChanged(defaultColor) && ThemeVariables.Current.TryGetValue(defaultColor, out var value, out _) &&
+            TailwindCssColorParser.TryParse(value.Text, out var color)
+                ? new ColorUtility(color, false, 1)
+                : ColorUtility.Current;
 
         public IEnumerable<BoxShadow> Resolve(Color currentColor, bool isInset)
         {
@@ -230,12 +245,10 @@ public partial class Tw
         }
 
         var value = token[prefix.Length..];
-        var isFixed = value.EndsWith(FixedShadow, StringComparison.Ordinal);
 
-        if (TryGetLayers(isFixed ? value[..^FixedShadow.Length] : value, out var size))
+        if (TryGetLayers(value, out var size))
         {
             layers.Size = size;
-            layers.IsFixed = isFixed;
             return true;
         }
 
@@ -245,9 +258,8 @@ public partial class Tw
             size.Count > 0 &&
             TryParseOpacity(value[(slash + 1)..], out var opacity))
         {
-            layers.Size = size.Select(layer => layer with { Color = layer.Color.ReplaceOpacity(opacity) }).ToArray();
+            layers.Size = size.Select(layer => layer.IsFixed ? layer : layer with { Color = layer.Color.ReplaceOpacity(opacity) }).ToArray();
             layers.ColorOpacity = opacity;
-            layers.IsFixed = false;
             return true;
         }
 
@@ -274,20 +286,33 @@ public partial class Tw
                 return true;
             }
 
-            var isList = TryParseList<ShadowLayer>(
-                name,
-                (string text, out ShadowLayer layer) => TryParseCssShadow(text, kind, out layer),
-                out var list);
+            ValueList<ShadowLayer>? list;
+            var isVariable = name.EndsWith(FixedShadow, StringComparison.Ordinal);
+            var end = isVariable ? name.Length - FixedShadow.Length : name.IndexOf(ThemeShadow, StringComparison.Ordinal);
+            var isTheme = !isVariable && end >= 0;
+            var fixedLayers = isTheme ? name[(end + ThemeShadow.Length)..] : string.Empty;
+            list = null;
 
-            // The first shadow of a CSS list is in front.
-            var parsed = isList ? list!.Reverse().ToArray() : [];
+            // With an opacity after it, only the part before the slash is a list.
+            var isList = fixedLayers.All(static character => character is '0' or '1') && TryParseList<ShadowLayer>(
+                end < 0 ? name : name[..end],
+                (string text, out ShadowLayer layer) => TryParseCssShadow(text, isTheme && kind == ShadowKind.InsetBox ? ShadowKind.Box : kind, out layer),
+                out list);
+            var parsed = isList ? list!.ToArray() : [];
 
-            // Tailwind writes inset before the variable, which is only for the first shadow of the list.
-            for (var i = 0; isFixed && kind == ShadowKind.InsetBox && i < parsed.Length - 1; i++)
+            for (var i = 0; i < parsed.Length; i++)
             {
-                parsed[i] = parsed[i] with { Shadow = parsed[i].Shadow with { IsInset = false } };
+                parsed[i] = parsed[i] with { IsFixed = isVariable || (i < fixedLayers.Length && fixedLayers[i] == '1') };
+
+                // Tailwind writes inset before the variable, which is only for the first shadow of the list.
+                if (isVariable && i > 0 && kind == ShadowKind.InsetBox)
+                {
+                    parsed[i] = parsed[i] with { Shadow = parsed[i].Shadow with { IsInset = false } };
+                }
             }
 
+            // The first shadow of a CSS list is in front.
+            Array.Reverse(parsed);
             found = parsed;
             return isList;
         }
@@ -301,12 +326,18 @@ public partial class Tw
         layer = default;
         var words = SplitOutsideParentheses(text, '_');
         words.RemoveAll(static word => word.Length == 0);
-        var isInset = kind == ShadowKind.Box && words is ["inset", ..] or [.., "inset"];
+        var inset = kind == ShadowKind.Box ? words.FindIndex(static word => word.Equals("inset", StringComparison.OrdinalIgnoreCase)) : -1;
+        var isInset = inset >= 0;
 
         if (isInset)
         {
+            if (inset > 0 && inset < words.Count - 1 && IsLength(words[inset - 1]) && IsLength(words[inset + 1]))
+            {
+                return false;
+            }
+
             // Only one of them, so that a second one is left over and not valid.
-            words.RemoveAt(words[0] == "inset" ? 0 : words.Count - 1);
+            words.RemoveAt(inset);
         }
 
         var color = ColorUtility.Current;
@@ -345,6 +376,8 @@ public partial class Tw
             },
             color);
         return true;
+
+        static bool IsLength(string word) => TryParseArbitraryDouble($"[{word}]", out _);
 
         bool TryTakeColor(int index)
         {
@@ -402,7 +435,7 @@ public partial class Tw
             return false;
         }
 
-        ring.Color = color;
+        ring.OwnColor = color;
         return true;
     }
 

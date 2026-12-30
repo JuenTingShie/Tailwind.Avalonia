@@ -909,8 +909,8 @@ public partial class Tw
         var classColors = new ClassColors(
             shadowState?.Shadow.InheritableColor,
             shadowState?.InsetShadow.InheritableColor,
-            NotCurrent(shadowState?.Ring.Color),
-            NotCurrent(shadowState?.InsetRing.Color),
+            NotCurrent(shadowState?.Ring.OwnColor),
+            NotCurrent(shadowState?.InsetRing.OwnColor),
             textShadowState?.InheritableColor,
             NotCurrent(outlineState?.Color),
             decorationColor,
@@ -974,7 +974,7 @@ public partial class Tw
             }
         }
 
-        if (invalidParts is not null && IsBoxShadowInvalid(invalidParts, shadowState))
+        if ((invalidParts is not null && IsBoxShadowInvalid(invalidParts, shadowState)) || shadowState is { Ring.HasWrongDefault: true })
         {
             values[BoxShadowName] = default(BoxShadows);
         }

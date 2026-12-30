@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -213,6 +214,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
             {
                 if (DescribeWith(controlType, companion, name) is { Length: > 0 } detail)
                 {
+                    detail = WithRingColor(name, detail);
+
                     // Some classes are accepted everywhere but only do something on one control, such as grid-cols-3.
                     return accepting.Length > 1 && controlType == accepting[0] ? detail : $"{controlType.Name}: {detail}";
                 }
@@ -221,6 +224,15 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
         return string.Empty;
     }
+
+    /// <summary>
+    /// Writes the color that a theme gives every ring as #rrggbb. Avalonia knows names for some.
+    /// </summary>
+    private static string WithRingColor(string name, string detail) =>
+        Regex.IsMatch(name, @"\Aring(?:-\d+)?\z") && ThemeVariables.Current.IsChanged(ThemeNamespace.DefaultRingColor) &&
+        ThemeVariables.Current.TryGetValue(ThemeNamespace.DefaultRingColor, out var value, out _) && TailwindCssColorParser.TryParse(value.Text, out var color)
+            ? Regex.Replace(detail, @"(?<=\ABoxShadow=0 0 0 [\d.]+ ).+", ValueText.ToHex(color))
+            : detail;
 
     /// <summary>
     /// Describes a class whose value on a sample would be misleading, because it follows from the font, the breakpoints,
@@ -587,6 +599,12 @@ internal sealed class ClassListBuilder(Candidates candidates)
     /// </summary>
     private string? FindColor(string name, Dictionary<string, string?> colors)
     {
+        // A shadow of the theme can have the name of a color, and comes first.
+        if (ThemeClass.Find(name, ThemeVariables.Current) is { Variable: { } variable } && ThemeNamespace.Find(variable) is { IsShadow: true })
+        {
+            return null;
+        }
+
         foreach (var prefix in _colorPrefixes.Where(prefix => name.StartsWith(prefix, StringComparison.Ordinal)))
         {
             var value = name[prefix.Length..];

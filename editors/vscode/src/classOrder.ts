@@ -110,12 +110,36 @@ export const placesPerLine = 8;
 /** The place of every class that the file is about. */
 export const usualPlace = 3;
 
+/** Finds how Tailwind sorts a shadow of the theme, which can have the name of a color, and which CSS properties it sets. */
+function findShadowOrder(theme: ThemeVariables, utility: string): { like: string; place: number; properties: string[] } | undefined {
+  const slash = indexOutsideBrackets(utility, '/');
+  const [, root, value] = /^((?:(?:inset|drop|text)-)?shadow)-([^[(]+)$/.exec(slash < 0 ? utility : utility.slice(0, slash)) ?? [];
+
+  if (root === undefined || value === 'none' || value === 'inherit' || !theme.has(`--${root}-${value}`)) {
+    return undefined;
+  }
+
+  const opacity = slash < 0 ? [] : [`--tw-${root}-alpha`];
+  const properties = root === 'text-shadow' ? [...opacity, 'text-shadow']
+    : root === 'drop-shadow' ? ['--tw-drop-shadow', ...opacity, '--tw-drop-shadow-size', 'filter']
+    : [`--tw-${root}`, ...opacity, 'box-shadow'];
+
+  // Without an opacity, Tailwind puts the shadows of a text at the place of their colors.
+  return { like: slash >= 0 ? `${root}-sm/` : root === 'text-shadow' ? 'text-shadow-*' : `${root}-sm`, place: usualPlace, properties };
+}
+
 /**
- * Finds how Tailwind sorts a font or a font size of the theme, and which CSS properties it sets: a class with the same first
- * property, and the place among those. Both follow from the variables that belong to it. The library does the same in
+ * Finds how Tailwind sorts a font, a font size or a shadow of the theme, and which CSS properties it sets: a class with the same first
+ * property, and the place among those. For the first two, both follow from the variables that belong to it. The library does the same in
  * ThemeClass.cs.
  */
-export function findTextOrder(theme: ThemeVariables, utility: string): { like: string; place: number; properties: string[] } | undefined {
+export function findThemeOrder(theme: ThemeVariables, utility: string): { like: string; place: number; properties: string[] } | undefined {
+  const shadow = findShadowOrder(theme, utility);
+
+  if (shadow !== undefined) {
+    return shadow;
+  }
+
   const slash = indexOutsideBrackets(utility, '/');
   const [, root, value] = /^(text|font)-([^[(]+)$/.exec(slash < 0 ? utility : utility.slice(0, slash)) ?? [];
   const find = (start: string) => (value === undefined ? undefined : [start + value, start + value.replaceAll('.', '_')].find((name) => theme.has(name)));

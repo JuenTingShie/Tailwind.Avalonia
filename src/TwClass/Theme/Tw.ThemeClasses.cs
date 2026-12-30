@@ -36,10 +36,11 @@ public partial class Tw
 
         var theme = ThemeVariables.Current;
         return theme.IsRemoved(found.Variable) ? new VariableResult(RemovedClass + utility)
-            : found.Variable.StartsWith(ThemeNamespace.Text, StringComparison.Ordinal) ? ResolveFontSize(found)
+            : found is { Root: "text", Hint: "length:" } ? ResolveFontSize(found)
             : found.Hint == "family-name:" ? ResolveFont(utility, found)
-            : !theme.IsChanged(found.Variable) ? null
+            : !theme.IsChanged(found.Variable) && !found.IsColorInsteadOfRemoved(theme) ? null
             : found.Steps is { } steps ? ResolveStep(found.Root, steps)
+            : found.Use.Accepts == CssTypes.Shadow ? ResolveShadow(found, modifier)
             : new VariableResult($"{(found.IsNegative ? "-" : string.Empty)}{found.Root}-({found.Hint}{found.Variable}){modifier}");
     }
 
@@ -58,6 +59,28 @@ public partial class Tw
         var theme = ThemeVariables.Current;
         return !found.IsChanged(theme) ? null
             : AddParts(theme.IsChanged(found.Variable) ? ResolveValue($"font-(family-name:{found.Variable})")!.Value : new VariableResult(utility), found.Variable);
+    }
+
+    /// <summary>
+    /// Finds a shadow of the theme. Unlike in shadow-(--name), Tailwind sees the colors in it, so that a color class and an
+    /// opacity change them.
+    /// </summary>
+    private static VariableResult ResolveShadow(ThemeClass found, string modifier)
+    {
+        var theme = ThemeVariables.Current;
+
+        if (theme.IsWrong(found.Variable) || !theme.TryGetValue(found.Variable, out var value, out _))
+        {
+            return ResolveValue($"{found.Root}-({found.Variable})")!.Value;
+        }
+
+        if (value.Type != CssTypes.Shadow)
+        {
+            return new VariableResult(found.Root + "-none");
+        }
+
+        var result = new VariableResult($"{found.Root}-[{VariableClass.WithoutSpaces(value.Text)}]{ThemeShadow}{theme.FixedLayersOf(found.Variable)}");
+        return modifier.Length == 0 ? result : ResolveModifier(result, modifier[1..]) ?? new VariableResult(result.Utility + modifier);
     }
 
     /// <summary>

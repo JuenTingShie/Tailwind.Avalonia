@@ -25,6 +25,12 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
     public const string FontWeight = "--font-weight-";
     public const string Tracking = "--tracking-";
     public const string Leading = "--leading-";
+    public const string Shadow = "--shadow-";
+    public const string InsetShadow = "--inset-shadow-";
+    public const string DropShadow = "--drop-shadow-";
+    public const string TextShadow = "--text-shadow-";
+    public const string DefaultRingWidth = "--default-ring-width";
+    public const string DefaultRingColor = "--default-ring-color";
     public const string TransitionDuration = "--default-transition-duration";
     public const string TransitionEasing = "--default-transition-timing-function";
 
@@ -53,6 +59,9 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
         new(Aspect, "a ratio", "aspect"), new(Ease, "an easing", "ease"), new(TransitionDuration, "a time", "duration"),
         new(TransitionEasing, "an easing", "ease"), new(Text, Length, "text", "length"), new(FontWeight, "a font weight", "font"),
         new(Font, "a list of fonts", "font", "family-name"), new(Tracking, Length, "tracking"), new(Leading, "a line height", "leading"),
+        new(Shadow, "a shadow", "shadow"), new(InsetShadow, "a shadow", "inset-shadow"), new(DropShadow, "a single shadow without inset and spread", "drop-shadow"),
+        new(TextShadow, "a shadow without inset and spread", "text-shadow"), new(DefaultRingWidth, Length, "ring", "length"),
+        new(DefaultRingColor, "a color", "ring", "color"),
     ];
 
     /// <summary>
@@ -71,7 +80,7 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
     private static readonly string[] Others =
     [
         "--font-weight", "--font-size", "--text-color", "--text-decoration-color", "--text-decoration-thickness", "--text-indent", "--text-shadow",
-        "--text-underline-offset",
+        "--text-underline-offset", "--inset-shadow", "--inset-ring",
     ];
 
     /// <summary>
@@ -79,8 +88,7 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
     /// </summary>
     private static readonly string[] Unsupported =
     [
-        "--text-color-", "--text-decoration-color-", "--text-decoration-thickness-", "--text-indent-", "--text-underline-offset-", "--shadow-", "--inset-shadow-", "--drop-shadow-", "--text-shadow-", "--animate-",
-        "--default-",
+        "--text-color-", "--text-decoration-color-", "--text-decoration-thickness-", "--text-indent-", "--text-underline-offset-", "--animate-", "--default-",
     ];
 
     /// <summary>
@@ -99,6 +107,11 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
     public bool IsSingle => !Prefix.EndsWith("-", StringComparison.Ordinal);
 
     public bool IsLength => Kind == Length;
+
+    /// <summary>
+    /// Whether the variables are for a box-shadow, a text-shadow or a drop-shadow().
+    /// </summary>
+    public bool IsShadow => Prefix is Shadow or InsetShadow or DropShadow or TextShadow;
 
     /// <summary>
     /// Finds the namespace of a variable, or null for a name without classes.
@@ -121,14 +134,14 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
     /// --text-shadow-* variables.
     /// </summary>
     public static bool IsForOthers(string name, string prefix) =>
-        prefix is Text or Font &&
+        prefix is Text or Font or "--inset-" &&
         Array.Exists(Others, other => other.StartsWith(prefix, StringComparison.Ordinal) && name.StartsWith(other, StringComparison.Ordinal) && (name.Length == other.Length || name[other.Length] == '-'));
 
     /// <summary>
     /// Whether Tailwind has classes for the variable that the theme cannot change yet.
     /// </summary>
     public static bool IsUnsupported(string name) =>
-        // These take away the default values of transition.
-        name is not ("--default-*" or "--default-transition-*") && Find(name) is null &&
+        // These take away the default values of transition and ring.
+        name is not ("--default-*" or "--default-transition-*" or "--default-ring-*") && Find(name) is null &&
         Array.Exists(Unsupported, start => name.StartsWith(start, StringComparison.Ordinal));
 }

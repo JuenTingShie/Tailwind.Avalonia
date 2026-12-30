@@ -52,7 +52,7 @@ const size = `[+-]?(?:(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:${lengthUnit})|0+(?:\\.0+)?
 const number = new RegExp(`^([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(e[+-]?\\d+)?)(%|deg|grad|rad|turn|m?s|${lengthUnit})?$`, 'i');
 const ratio = /^\d*\.?\d+\s*\/\s*\d*\.?\d+$/;
 const easing = /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|(?:cubic-bezier|steps|linear)\(.*\))$/i;
-const shadow = new RegExp(`^(?:inset\\s+)?${size}(?:\\s+${size}){1,3}(\\s+\\S.*)?$`, 'i');
+const shadowSize = new RegExp(`^${size}$`, 'i');
 
 /** Finds the type of a value that an app wrote. */
 export function readValue(text: string, colors: ReadonlyMap<string, string>): CssValue {
@@ -63,7 +63,7 @@ export function readValue(text: string, colors: ReadonlyMap<string, string>): Cs
     const type = isColor ? cssTypes.color
       : easing.test(text) ? cssTypes.easing
       : ratio.test(text) ? cssTypes.ratio
-      : isShadow(text, colors) ? cssTypes.shadow
+      : readShadows(text, colors) !== undefined ? cssTypes.shadow
       : cssTypes.other;
     return { type, text };
   }
@@ -114,10 +114,44 @@ export function formatNumber(value: number): string {
   return value.toFixed(10).replace(/\.?0+$/, '');
 }
 
-function isShadow(text: string, colors: ReadonlyMap<string, string>): boolean {
-  return splitList(text, ',').every((part) => {
-    const match = shadow.exec(part);
-    const color = match?.[1]?.trim() ?? '';
-    return match !== null && (color === '' || readValue(color, colors).type === cssTypes.color);
-  });
+/** One shadow of a list. */
+export interface Shadow {
+  isInset: boolean;
+  lengths: string[];
 }
+
+/**
+ * Finds the lengths of each shadow in a list and whether it is inside, or gives undefined when the text is something else. As
+ * in CSS, the color and the word inset can come before or after the lengths.
+ */
+export function readShadows(text: string, colors: ReadonlyMap<string, string>): Shadow[] | undefined {
+  const shadows: Shadow[] = [];
+
+  for (const shadow of splitList(text, ',')) {
+    const words = splitList(shadow, ' ').filter((word) => word !== '');
+    const start = Math.max(0, words.findIndex((word) => shadowSize.test(word)));
+    const rest = words.slice(start);
+    const end = rest.findIndex((word) => !shadowSize.test(word));
+    const lengths = end < 0 ? rest : rest.slice(0, end);
+    const others = [...words.slice(0, start), ...rest.slice(lengths.length)];
+    const known = others.filter((word) => word.toLowerCase() !== 'inset');
+    const insets = others.length - known.length;
+
+    if (lengths.length < 2 || lengths.length > 4 || lengths[2]?.startsWith('-') || insets > 1 || known.length > 1 ||
+      known.some((word) => readValue(word, colors).type !== cssTypes.color)) {
+      return undefined;
+    }
+
+    shadows.push({ isInset: insets === 1, lengths });
+  }
+
+  return shadows;
+}
+
+/**
+ * Whether the shadows of a class can be these: those of a text and a filter have no spread and are not inside, and Tailwind
+ * makes one filter of a variable.
+ */
+export const fitsShadow = (root: string | undefined, shadows: Shadow[]): boolean =>
+  (root !== 'text-shadow' && root !== 'drop-shadow') ||
+  (shadows.every(({ isInset, lengths }) => !isInset && lengths.length < 4) && (root === 'text-shadow' || shadows.length === 1));

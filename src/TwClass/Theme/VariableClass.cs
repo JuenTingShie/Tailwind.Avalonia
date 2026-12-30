@@ -332,15 +332,9 @@ internal sealed class VariableClass
             return new VariableVerdict(VariableState.Unsupported);
         }
 
-        // The shadows of a text and a filter have no spread and are not inside, and Tailwind makes one filter of the variable.
-        // For inset-shadow it writes the word inset in front of the variable, which cannot be there twice.
-        var isOtherShadow = value.Type == CssTypes.Shadow && Root switch
-        {
-            "text-shadow" => !CssValue.Split(value.Text, ',').All(Patterns.SimpleShadow.IsMatch),
-            "drop-shadow" => !(Patterns.SimpleShadow.IsMatch(value.Text) && CssValue.Split(value.Text, ',').Count() == 1),
-            "inset-shadow" => value.Text.StartsWith("inset", StringComparison.OrdinalIgnoreCase),
-            _ => false,
-        };
+        // For inset-shadow, Tailwind writes the word inset in front of the variable, which cannot be there twice.
+        var isOtherShadow = value.Type == CssTypes.Shadow && CssValue.ReadShadows(value.Text) is { } shadows &&
+            (Root == "inset-shadow" ? shadows[0].IsInset : !CssValue.FitsShadow(Root, shadows));
 
         return isOtherShadow ? new VariableVerdict(VariableState.Wrong, $"'{Variable}' is a shadow of another kind, which cannot be used here") : default;
     }
@@ -408,11 +402,6 @@ internal sealed class VariableClass
         /// A type hint. The start of an address (avares://) is not one.
         /// </summary>
         public static readonly Regex Hint = new(@"\A(?<hint>[a-z-]+):(?!//)", RegexOptions.CultureInvariant);
-
-        /// <summary>
-        /// Two or three lengths and a color.
-        /// </summary>
-        public static readonly Regex SimpleShadow = new(@"\A[\d.+-]\S*\s+[\d.+-]\S*(?:\s+[\d.+-]\S*)?(?:\s+[^\s\d.+-].*)?\z", RegexOptions.CultureInvariant);
     }
 }
 
