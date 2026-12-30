@@ -29,11 +29,11 @@ internal sealed partial class ClassList
     private static readonly Regex CompoundPrefix = new(@"\A(?:not|in|has|group|peer)-", RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// The name of a group, peer or container, such as /item in group-hover/item or @md/item. A slash inside brackets
-    /// belongs to the value.
+    /// The name of a group, peer or container, such as /item in group-hover/item or @md/item, with the characters
+    /// that Tailwind takes.
     /// </summary>
     private static readonly Regex RelativeName = new(
-        @"(?<=\A(?:(?:not|in|has)-)*(?:(?:group|peer)-|@).+)/[^/\]]+\z", RegexOptions.CultureInvariant);
+        @"(?<=\A(?:(?:not|in|has)-)*(?:(?:group|peer)-|@).+)/[a-zA-Z0-9_.%-]+\z", RegexOptions.CultureInvariant);
 
     private readonly Suggestion[] _classes;
 

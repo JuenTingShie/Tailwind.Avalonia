@@ -19,6 +19,7 @@ All notable changes to this project are documented in this file.
 - `drop-shadow-none` only takes a drop shadow away, and `blur-none` only a blur, as in Tailwind: `blur-xs drop-shadow-none` is blurred, `drop-shadow-md hover:blur-none` keeps its shadow, and neither class takes the `text-shadow-*` of a TextBlock away. An element still shows only one of the three.
 - HTML to AXAML converts variables in a `style` attribute: `style="color: var(--ink); padding: var(--gap)"` gives `text-(--ink)` and `p-(--gap)`. The color became black, and the padding was four empty lines in the list. A color that it cannot read, such as `var(--ink, red)`, is now in the list instead of black.
 - In HTML to AXAML a `style` attribute wins over the classes of the same element again: next to `bg-red-500` it gives `bg-[#0000ff]!`.
+- The extensions for Visual Studio and Visual Studio Code suggest nothing after a variant with a name that Tailwind does not take, such as `group-hover/é:` and `@md/a+b:`. Names can have the letters a to z, digits, `-`, `_`, `.` and `%`.
 
 ## 12.0.0-preview.8 — 2026-12-30
 

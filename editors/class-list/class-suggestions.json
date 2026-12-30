@@ -45,7 +45,7 @@
   {
     "name": "after variants with a name, a value or another variant",
     "theme": null,
-    "before": ["focus-within:hover:", "enabled:hover:", "sm:hover:", "2xl:hover:", "max-lg:hover:", "min-xl:hover:", "min-[600px]:hover:", "max-[40rem]:hover:", "group-hover:hover:", "peer-checked/item:hover:", "data-active:hover:", "data-[size=large]:hover:", "nth-3:hover:", "nth-last-of-type-[2n+1]:hover:", "[&:hover]:hover:", "has-[Button]:hover:", "has-checked:hover:", "not-hover:hover:", "in-focus:hover:", "not-min-[600px]:hover:", "group-data-active/item:hover:", "group-[.active]/item:hover:", "group-has-checked:hover:", "group-aria-selected:hover:", "not-group-hover/item:hover:", "*:hover:", "@md:hover:", "@max-md/item:hover:", "@[475px]:hover:", "@min-[475px]/item:hover:", "not-@md:hover:", "not-@max-[475px]:hover:"],
+    "before": ["focus-within:hover:", "enabled:hover:", "sm:hover:", "2xl:hover:", "max-lg:hover:", "min-xl:hover:", "min-[600px]:hover:", "max-[40rem]:hover:", "group-hover:hover:", "peer-checked/item:hover:", "group-hover/A_1-b.c:hover:", "@md/50%:hover:", "data-active:hover:", "data-[size=large]:hover:", "nth-3:hover:", "nth-last-of-type-[2n+1]:hover:", "[&:hover]:hover:", "has-[Button]:hover:", "has-checked:hover:", "not-hover:hover:", "in-focus:hover:", "not-min-[600px]:hover:", "group-data-active/item:hover:", "group-[.active]/item:hover:", "group-has-checked:hover:", "group-aria-selected:hover:", "not-group-hover/item:hover:", "*:hover:", "@md:hover:", "@max-md/item:hover:", "@[475px]:hover:", "@min-[475px]/item:hover:", "not-@md:hover:", "not-@max-[475px]:hover:"],
     "with": [
       ["focus:", "Variant"],
       ["p-4", "Padding=16"]
@@ -55,7 +55,7 @@
   {
     "name": "after variants that Tailwind does not have",
     "theme": null,
-    "before": ["foo:", "3xl:", "hover/item:", "in-md:", "@foo:", "nth-odd:", "group-has-print:", "data-é:", "hover:foo:", "foo:hover:"],
+    "before": ["foo:", "3xl:", "hover/item:", "in-md:", "@foo:", "nth-odd:", "group-has-print:", "data-é:", "group-hover/é:", "group-data-active/項目:", "not-peer-checked/a+b:", "group-hover/a/b:", "@md/é:", "@max-[475px]/é:", "hover:foo:", "foo:hover:"],
     "all": []
   },
   {
