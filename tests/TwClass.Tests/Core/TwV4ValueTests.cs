@@ -59,6 +59,24 @@ public class TwV4ValueTests
         Assert.Equal(expected, text.LineHeight, 3);
     }
 
+    // The line height of a named size is a multiple of the font size, whichever class sets that.
+    [Theory]
+    [InlineData("text-sm text-[18px]", 18, 25.714286)]
+    [InlineData("text-[18px] text-sm", 18, 25.714286)]
+    [InlineData("text-5xl text-[18px]", 18, 18)]
+    [InlineData("text-sm text-[length:21px]", 21, 30)]
+    [InlineData("text-sm text-[18px] leading-6", 18, 24)]
+    [InlineData("text-sm/6 text-[18px]", 18, 24)]
+    [InlineData("text-sm/[1.5] text-[18px]", 18, 27)]
+    [InlineData("text-[18px]/6 text-sm", 14, 20)]
+    public void Arbitrary_Text_Size_Keeps_The_Line_Height_Of_A_Named_One(string classes, double size, double lineHeight)
+    {
+        var text = new TextBlock();
+        Tw.SetClass(text, classes);
+        Assert.Equal(size, text.FontSize);
+        Assert.Equal(lineHeight, text.LineHeight, 6);
+    }
+
     [Fact]
     public void Arbitrary_Text_Size_Leaves_Line_Height_Alone()
     {

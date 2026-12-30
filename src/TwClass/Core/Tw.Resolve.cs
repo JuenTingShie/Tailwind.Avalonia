@@ -84,7 +84,9 @@ public partial class Tw
         var hasFontSize = false;
         var hasCornerRadius = false;
         var hasOpacity = false;
-        double? defaultLineHeight = null;
+        TextMetricUtility? defaultLineHeight = null;
+        TextMetricUtility? pairedLineHeight = null;
+        TextMetricUtility? leading = null;
         bool? invisible = null;
         bool? srOnly = null;
         TextWrapping? overflowWrap = null;
@@ -106,6 +108,11 @@ public partial class Tw
         ItemsAlignment? itemsAlignment = null;
         ShadowLayers? textShadowState = null;
         ShadowLayers? dropShadowState = null;
+        object? blur = null;
+
+        // An element has one Effect, so a blur, a drop shadow and a text shadow replace each other. These count which one
+        // is the last. Tailwind keeps them apart, so the others are back when a class takes the last one away.
+        var (blurPlace, dropShadowPlace, textShadowPlace, lastPlace) = (0, 0, 0, 0);
         TextRenderingMode? fontSmoothing = null;
         ImageFilter? imageFilter = null;
         TransitionState? transitionState = null;
@@ -127,9 +134,7 @@ public partial class Tw
         double? decorationOffset = null;
         ColorUtility? decorationColor = null;
         var hasLetterSpacing = false;
-        var hasLineHeight = false;
         var letterSpacing = default(TextMetricUtility);
-        var lineHeight = default(TextMetricUtility);
         var textAlignment = default(TextAlignment);
         var opacity = default(double);
         var margin = default(Thickness);
@@ -153,8 +158,6 @@ public partial class Tw
         var cornerRadiusParts = default(CornerRadius);
 
         var layer = ClassLayer.Base;
-        var lineHeightIsPaired = false;
-        var lineHeightIsInherited = false;
         var decorationLineIsInherited = false;
         InvalidParts? invalidParts = null;
 
@@ -242,7 +245,6 @@ public partial class Tw
             if (!tokenLayer.Equals(layer))
             {
                 layer = tokenLayer;
-                lineHeightIsInherited = lineHeightIsPaired;
                 decorationLineIsInherited = true;
                 flexItemState?.BeginLayer();
                 columns.BeginLayer();
@@ -407,25 +409,12 @@ public partial class Tw
                 fontSize = PixelsOfFontSize(fontSizeUtility.Size);
                 hasFontSize = true;
 
-                if (fontSizeUtility.LineHeight is { } pairedLineHeight)
+                // text-sm/6 sets line-height itself rather than --tw-leading, so a later text-lg replaces it. An arbitrary
+                // size sets no line height, so the one of another class stays.
+                if (fontSizeUtility.LineHeight is not null || fontSizeUtility.DefaultLineHeight is not null)
                 {
-                    lineHeight = pairedLineHeight;
-                    hasLineHeight = true;
-                    lineHeightIsPaired = true;
-                    lineHeightIsInherited = false;
-                }
-                else if (lineHeightIsInherited && fontSizeUtility.DefaultLineHeight is not null)
-                {
-                    // text-sm/6 sets line-height itself rather than --tw-leading, so a variant's text-lg replaces it.
-                    hasLineHeight = false;
-                    lineHeightIsPaired = false;
-                    lineHeightIsInherited = false;
-                }
-
-                // An arbitrary size sets no line height, so in a variant the one from the base stays.
-                if (fontSizeUtility.DefaultLineHeight is not null || layer == ClassLayer.Base)
-                {
-                    defaultLineHeight = fontSizeUtility.DefaultLineHeight;
+                    pairedLineHeight = fontSizeUtility.LineHeight;
+                    defaultLineHeight = fontSizeUtility.DefaultLineHeight ?? defaultLineHeight;
                 }
 
                 continue;
@@ -440,10 +429,8 @@ public partial class Tw
 
             if (TryParseLineHeightUtility(token, out var lineHeightUtility))
             {
-                lineHeight = lineHeightUtility;
-                hasLineHeight = true;
-                lineHeightIsPaired = false;
-                lineHeightIsInherited = false;
+                leading = lineHeightUtility;
+                pairedLineHeight = null;
                 continue;
             }
 
@@ -461,13 +448,11 @@ public partial class Tw
                 continue;
             }
 
+            var dropShadowSize = dropShadowState?.Size;
+
             if (TryApplyDropShadowToken(token, dropShadowState ??= new ShadowLayers()))
             {
-                if (dropShadowState.Size is not null)
-                {
-                    textShadowState?.Size = null;
-                }
-
+                dropShadowPlace = dropShadowState.Size == dropShadowSize ? dropShadowPlace : ++lastPlace;
                 continue;
             }
 
@@ -501,14 +486,11 @@ public partial class Tw
                 continue;
             }
 
-            // An element has one Effect, so a later shadow or filter replaces an earlier one.
+            var textShadowSize = textShadowState?.Size;
+
             if (TryApplyTextShadowToken(token, textShadowState ??= new ShadowLayers()))
             {
-                if (textShadowState.Size is { Count: > 0 } && element is TextBlock)
-                {
-                    dropShadowState?.Size = null;
-                }
-
+                textShadowPlace = textShadowState.Size == textShadowSize ? textShadowPlace : ++lastPlace;
                 continue;
             }
 
@@ -671,7 +653,12 @@ public partial class Tw
                 {
                     var assignment = ForElement(element, token, keywordAssignment);
 
-                    if (assignment.Value == PreferredTheme)
+                    if (assignment.PropertyName == EffectName)
+                    {
+                        blur = assignment.Value;
+                        blurPlace = ++lastPlace;
+                    }
+                    else if (assignment.Value == PreferredTheme)
                     {
                         values[assignment.PropertyName] = surroundings.ApplicationTheme();
                     }
@@ -692,12 +679,6 @@ public partial class Tw
                     {
                         values[assignment.PropertyName] = assignment.Value;
                         relativeSizes.Remove(assignment.PropertyName);
-                    }
-
-                    if (assignment.PropertyName == EffectName)
-                    {
-                        textShadowState?.Size = null;
-                        dropShadowState?.Size = null;
                     }
                 }
 
@@ -877,10 +858,6 @@ public partial class Tw
             values[propertyName] = BrushOf((ColorUtility)color, propertyName)!;
         }
 
-        lineHeight = lineHeight == TextMetricUtility.Inherit
-            ? new TextMetricUtility((double)surroundings.InheritedTextValue("LineHeight")!, false)
-            : lineHeight;
-
         if (invalidParts is not null)
         {
             RemoveInvalidParts(invalidParts);
@@ -926,14 +903,15 @@ public partial class Tw
             backgroundState?.Gradient.Via.Color,
             backgroundState?.Gradient.To.Color);
 
-        // A named text size supplies the theme line height unless a leading-* or text-<size>/<n> class sets one,
-        // in any order (Tailwind reads it through --tw-leading, so leading-* always wins).
+        // A named text size supplies the theme line height unless a leading-* or text-<size>/<n> class sets one
+        // (Tailwind reads it through --tw-leading, so leading-* always wins).
         // Only where a LineHeight exists, so text-lg on a control without one warns about FontSize alone.
-        if (!hasLineHeight && defaultLineHeight is { } themeLineHeight &&
-            AvaloniaPropertyRegistry.Instance.FindRegistered(element, "LineHeight") is not null)
+        var lineHeight = pairedLineHeight ?? leading ??
+            (AvaloniaPropertyRegistry.Instance.FindRegistered(element, "LineHeight") is null ? null : defaultLineHeight);
+
+        if (lineHeight == TextMetricUtility.Inherit)
         {
-            lineHeight = new TextMetricUtility(themeLineHeight, false);
-            hasLineHeight = true;
+            lineHeight = new TextMetricUtility((double)surroundings.InheritedTextValue("LineHeight")!, false);
         }
 
         // invisible: fully transparent and ignored by the pointer, but still measured and arranged. It wins over
@@ -990,25 +968,7 @@ public partial class Tw
             values["FocusAdorner"] = NoFocusAdorner;
         }
 
-        if (MergeEffect(dropShadowState, deviationPerBlur: 1) is { } dropShadow)
-        {
-            dropShadow = IsMirrored() ? dropShadow with { OffsetX = -dropShadow.OffsetX } : dropShadow;
-            values[EffectName] = new DeferredValue(dropShadow, () => dropShadow.ToEffect());
-            ShowOutsideBounds();
-        }
-
-        if (MergeEffect(textShadowState, deviationPerBlur: 0.5) is { } textShadow)
-        {
-            if (element is TextBlock)
-            {
-                values[EffectName] = new DeferredValue(textShadow, () => textShadow.ToEffect());
-                ShowOutsideBounds();
-            }
-            else
-            {
-                ReportUnsupported("text-shadow-*");
-            }
-        }
+        AddEffect();
 
         object? backgroundValue = background;
 
@@ -1212,9 +1172,8 @@ public partial class Tw
             switch (kind)
             {
                 case "inherit" when name == "LineHeight":
-                    lineHeight = TextMetricUtility.Inherit;
-                    hasLineHeight = true;
-                    lineHeightIsPaired = lineHeightIsInherited = false;
+                    leading = TextMetricUtility.Inherit;
+                    pairedLineHeight = null;
                     break;
 
                 case "inherit" when name == "LetterSpacing":
@@ -1228,13 +1187,6 @@ public partial class Tw
 
                 case "inherit":
                     values.Remove(name);
-                    break;
-
-                // Unlike drop-shadow-none, this keeps a blur.
-                case "initial" when name == "drop-shadow-size":
-                    dropShadowState?.Size = null;
-                    invalidParts?.Remove("drop-shadow");
-                    values.TryAdd(EffectName, KeywordUtilities["blur-none"][0].Value);
                     break;
 
                 case "initial":
@@ -1282,7 +1234,7 @@ public partial class Tw
             {
                 imageFilter = null;
                 dropShadowState?.Size = null;
-                values[EffectName] = KeywordUtilities["blur-none"][0].Value;
+                (blur, blurPlace) = (NoBlur, ++lastPlace);
             }
 
             if (invalid.Contains("text-shadow-color") && UsesColor(textShadowState))
@@ -1314,6 +1266,46 @@ public partial class Tw
         }
 
         Color CurrentColor() => surroundings.CurrentColor(foreground);
+
+        void AddEffect()
+        {
+            var shadow = MergeEffect(dropShadowState, deviationPerBlur: 1);
+            var shadowPlace = dropShadowPlace;
+
+            if (shadow is { } dropShadow && IsMirrored())
+            {
+                shadow = dropShadow with { OffsetX = -dropShadow.OffsetX };
+            }
+
+            if (MergeEffect(textShadowState, deviationPerBlur: 0.5) is { } textShadow)
+            {
+                if (element is not TextBlock)
+                {
+                    ReportUnsupported("text-shadow-*");
+                }
+                else if (shadow is null || textShadowPlace > dropShadowPlace)
+                {
+                    shadow = textShadow;
+                    shadowPlace = textShadowPlace;
+                }
+            }
+
+            var isBlurred = blur is not null && !blur.Equals(NoBlur);
+
+            if (shadow is { } visible && (!isBlurred || shadowPlace > blurPlace))
+            {
+                values[EffectName] = new DeferredValue(visible, () => visible.ToEffect());
+                ShowOutsideBounds();
+            }
+            else if (blur is not null && (isBlurred || blurPlace > dropShadowPlace))
+            {
+                values[EffectName] = blur;
+            }
+            else if (dropShadowState?.Size is { Count: 0 })
+            {
+                values[EffectName] = NoDropShadow;
+            }
+        }
 
         EffectShadow? MergeEffect(ShadowLayers? layers, double deviationPerBlur) => layers is null
             ? null
@@ -1398,9 +1390,9 @@ public partial class Tw
                 return pixels;
             }
 
-            if (hasLineHeight && FindKeywordProperty(element.GetType(), "LineHeight") is not null)
+            if (lineHeight is { } known && FindKeywordProperty(element.GetType(), "LineHeight") is not null)
             {
-                pixels = Math.Max(PixelsOfMetric(lineHeight), SmallestTextMetric);
+                pixels = Math.Max(PixelsOfMetric(known), SmallestTextMetric);
             }
             else if (hasFontSize && FindKeywordProperty(element.GetType(), "FontSize") is not null)
             {
@@ -1509,7 +1501,7 @@ public partial class Tw
         Add("Opacity", hasOpacity, opacity);
         Add("TextAlignment", hasTextAlignment, textAlignment);
         Add("LetterSpacing", hasLetterSpacing, PixelsOfMetric(letterSpacing));
-        Add("LineHeight", hasLineHeight, Math.Max(PixelsOfMetric(lineHeight), SmallestTextMetric));
+        Add("LineHeight", lineHeight is not null, Math.Max(PixelsOfMetric(lineHeight ?? default), SmallestTextMetric));
         Add(CornerRadiusName, hasCornerRadius, AddCornerParts(cornerRadius, cornerRadiusParts));
 
         if (srOnly == true && element is Control control)

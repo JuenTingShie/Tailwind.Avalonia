@@ -15,6 +15,8 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- The line height of a named text size follows the font size, as in Tailwind: `text-sm text-[18px]` has lines of 25.7px, and `text-lg hover:text-[20px]` of 31.1px under the pointer. Before, a size in brackets had the line height of the font without a variant and kept the one of the named size with a variant.
+- `drop-shadow-none` only takes a drop shadow away, and `blur-none` only a blur, as in Tailwind: `blur-xs drop-shadow-none` is blurred, `drop-shadow-md hover:blur-none` keeps its shadow, and neither class takes the `text-shadow-*` of a TextBlock away. An element still shows only one of the three.
 - HTML to AXAML converts variables in a `style` attribute: `style="color: var(--ink); padding: var(--gap)"` gives `text-(--ink)` and `p-(--gap)`. The color became black, and the padding was four empty lines in the list. A color that it cannot read, such as `var(--ink, red)`, is now in the list instead of black.
 - In HTML to AXAML a `style` attribute wins over the classes of the same element again: next to `bg-red-500` it gives `bg-[#0000ff]!`.
 

@@ -21,7 +21,7 @@ public partial class Tw
     /// A font size. A relative one is a multiple of the font size of the parent.
     /// </summary>
     private readonly record struct FontSizeUtility(
-        TextMetricUtility Size, TextMetricUtility? LineHeight = null, double? DefaultLineHeight = null);
+        TextMetricUtility Size, TextMetricUtility? LineHeight = null, TextMetricUtility? DefaultLineHeight = null);
 
     private readonly record struct TextAlignUtility(TextAlignment Alignment);
     /// <summary>

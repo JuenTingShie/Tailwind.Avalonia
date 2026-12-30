@@ -360,9 +360,10 @@ public partial class Tw
 
         if (TryParseFontSize(sizeToken, out size))
         {
-            // A named size brings its theme line height (text-sm is 14px on a 20px line); arbitrary sizes do not.
+            // A named size brings its theme line height (text-sm is 14px on a 20px line); arbitrary sizes do not. It is a
+            // multiple of the font size, which another class can set.
             utility = FontSizeScale.TryGetLineHeight(sizeToken, out var themeLineHeight)
-                ? new FontSizeUtility(size, DefaultLineHeight: themeLineHeight)
+                ? new FontSizeUtility(size, DefaultLineHeight: new TextMetricUtility(themeLineHeight / size.Value, true))
                 : new FontSizeUtility(size);
             return true;
         }

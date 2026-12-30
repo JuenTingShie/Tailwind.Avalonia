@@ -86,6 +86,8 @@ public class TwTypographyValueTests
     [InlineData("text-[50%]/6", 24)]
     [InlineData("text-[50%]/[1.5]", 15)]
     [InlineData("text-[50%] leading-[2]", 20)]
+    [InlineData("text-xl text-[50%]", 14)]
+    [InlineData("text-xl text-[0.5em]", 14)]
     public void Font_Size_In_Percent_With_A_Line_Height(string classes, double lineHeight)
     {
         var text = TextWith(classes);

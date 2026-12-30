@@ -8,6 +8,11 @@ public partial class Tw
     private const string EffectName = "Effect";
 
     /// <summary>
+    /// The value of drop-shadow-none.
+    /// </summary>
+    private static readonly DeferredValue NoDropShadow = new(default(EffectShadow), static () => default(EffectShadow).ToEffect());
+
+    /// <summary>
     /// The one shadow that stands in for the layers of a CSS text-shadow or drop-shadow().
     /// </summary>
     private readonly record struct EffectShadow(double OffsetX, double OffsetY, double BlurRadius, Color Color, double Opacity)

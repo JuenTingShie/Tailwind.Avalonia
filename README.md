@@ -128,7 +128,7 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 Lengths, angles and times in brackets need a unit, as in CSS: `w-[120px]`, not `w-[120]`. A length can be 0 without one. Classes that take a number need none, such as `leading-[1.5]`, `z-[5]` and `stroke-[2]`. A class with a wrong value is ignored with a warning in the log.
 
-The custom-property form (`bg-(--color-brand)`) works for the [theme variables](#theme-variables) with every value that the class takes in brackets. **Not yet:** a variable with only the angle or position of a gradient (`bg-linear-(--my-angle)`), and `from-(length:--spacing)`. **No equivalent:** `origin-(--spacing)` and `perspective-origin-(--spacing)`, which are a length with a percentage.
+The custom-property form (`bg-(--color-brand)`) works for the [theme variables](#theme-variables) with every value that the class takes in brackets. **Not yet:** a variable with only the angle or position of a gradient (`bg-linear-(--my-angle)`) or with a list of colors for one part of a mask (`mask-conic-from-(--my-colors)`), and `from-(length:--spacing)`. **No equivalent:** `origin-(--spacing)` and `perspective-origin-(--spacing)`, which are a length with a percentage.
 
 ### Layout
 

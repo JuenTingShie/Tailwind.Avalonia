@@ -16,6 +16,9 @@ interface VariableUse {
   isCalculated?: boolean;
   canBeEmpty?: boolean;
   gradient?: string;
+  stops?: string;
+  otherStops?: string;
+  places?: number;
 }
 
 /** The "variables" of classes.json, written by tools/TwClass.ClassList. */
@@ -239,7 +242,13 @@ export function checkValue(theme: VariableSource, item: VariableClass): Variable
 
   const css = text.replaceAll('_', ' ').trim();
   const isStartOfGradient = item.use.gradient !== undefined && !css.includes(',') && matches(css, item.use.gradient);
-  return takes(theme, item.use, readValue(css, theme.colors)) || isStartOfGradient
+  const value = readValue(css, theme.colors);
+
+  if (!isStartOfGradient && isOtherList(theme, item.use, value)) {
+    return unsupported;
+  }
+
+  return isStartOfGradient || takes(theme, item.use, value)
     ? valid
     : { state: 'wrong', problem: `'${css}' is not a value that ${item.use.purpose} can have` };
 }
@@ -261,7 +270,7 @@ function checkVariable({ data, colors, ...rest }: VariableSource, { root, isNega
     return { state: 'wrong', problem: `'${variable}' is ${description}, which ${use.purpose} cannot be${advice}` };
   }
 
-  if ((value.type & other) !== 0) {
+  if ((value.type & other) !== 0 || isOtherList({ data, colors, ...rest }, use, value)) {
     return unsupported;
   }
 
@@ -276,20 +285,51 @@ function checkVariable({ data, colors, ...rest }: VariableSource, { root, isNega
 }
 
 /** Whether the value is right in CSS. */
-function takes({ colors }: VariableSource, use: VariableUse, value: CssValue): boolean {
+const takes = (theme: VariableSource, use: VariableUse, value: CssValue): boolean => isSupported(theme, use, value) || isOtherList(theme, use, value);
+
+/** Whether the value is a list of colors and places that is right in CSS, but not supported by the library. */
+const isOtherList = (theme: VariableSource, use: VariableUse, value: CssValue): boolean =>
+  use.otherStops !== undefined && !isSupported(theme, use, value) && matches(kindsOf(theme, use, value.text), use.otherStops);
+
+function isSupported(theme: VariableSource, use: VariableUse, value: CssValue): boolean {
   if (value.text === '') {
     return use.canBeEmpty === true;
   }
 
   const parts = splitList(value.text, ' ');
-  const list = splitList(value.text, ',');
-  const startsWithColor = (part: string) => readValue(splitList(part, ' ')[0], colors).type === cssTypes.color;
 
   return takesPart(use, value) ||
     (parts.length > 1 && parts.length <= (use.parts ?? 1) &&
-      parts.every((part) => takesPart(use, readValue(part, colors)) || (use.also !== undefined && part !== 'none' && matches(part, use.also)))) ||
+      parts.every((part) => takesPart(use, readValue(part, theme.colors)) || (use.also !== undefined && part !== 'none' && matches(part, use.also)))) ||
     (use.also !== undefined && matches(value.text, use.also)) ||
-    (use.gradient !== undefined && list.length > 1 && startsWithColor(list[1]) && (startsWithColor(list[0]) || matches(list[0], use.gradient)));
+    (use.stops !== undefined && matches(kindsOf(theme, use, value.text), use.stops));
+}
+
+/**
+ * Describes a list with a letter for each part: a, b or c for a color with none, one or two places, h for a place alone, p for
+ * two of them, s for the start of a gradient, t for an angle that only is a start after the word from, and x for anything else.
+ */
+function kindsOf({ colors }: VariableSource, { gradient, places = 0 }: VariableUse, text: string): string {
+  const isPlace = (word: string, types: number) =>
+    (readValue(word, colors).type & types) !== 0 || /^(?:[+-]?0|(?:calc|min|max|clamp)\(.*\))$/i.test(word);
+
+  return splitList(text, ',').map((part, index) => {
+    const words = splitList(part, ' ');
+
+    if (index === 0 && gradient !== undefined) {
+      if (matches(part, gradient)) {
+        return 's';
+      }
+
+      if (isPlace(words[0], cssTypes.angle) && (words.length === 1 || matches(words.slice(1).join(' '), gradient))) {
+        return 't';
+      }
+    }
+
+    const isColor = readValue(words[0], colors).type === cssTypes.color;
+    const rest = isColor ? words.slice(1) : words;
+    return rest.every((word) => isPlace(word, places)) ? (isColor ? 'abc' : 'xhp')[rest.length] ?? 'x' : 'x';
+  }).join('');
 }
 
 function takesPart({ accepts, unsupported: other = 0, isCalculated, min = 0, max = Infinity }: VariableUse, { type, text }: CssValue): boolean {
