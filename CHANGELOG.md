@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file.
 - The build warns when a class in an AXAML file cannot use its variable, with the file and the line (`TWCLASS002`): the variable is missing, has another type or is not a value that the class can have. It uses the themes in the AXAML files of the project. Without one, the theme can be in C#, so only the types of Tailwind's own variables are checked, and nothing is reported as missing.
 - The extensions for Visual Studio and Visual Studio Code underline the same mistakes. Sorting, the lines under classes without effect and the color swatches know classes with a variable: `bg-(--color-brand)` has a swatch, and `text-(length:--text-lg)` is sorted as a font size. In Visual Studio the lines follow a theme in another file after it is saved.
 - They also suggest the variables: colors after `bg-(`, lengths after `p-(` and `text-(length:`, and the same in `[var(` and after the slash of a modifier. Those of your own theme come first, and colors have a swatch.
+- HTML to AXAML on the sample site keeps classes with a variable and knows what they set: `text-(length:--big)` is a font size and `text-(--ink)` a color. The list below the result says which variables to add to `Tw.Theme`. The older `bg-[--brand]` becomes `bg-(--brand)`.
 
 ## 12.0.0-preview.8 — 2026-12-30
 
