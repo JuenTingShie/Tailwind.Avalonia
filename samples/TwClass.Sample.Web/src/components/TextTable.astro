@@ -1,0 +1,29 @@
+---
+import type { Table } from '../data/pages'
+import Prose from './Prose.astro'
+
+interface Props {
+    table: Table
+}
+
+const { nameHeading, textHeading, rows } = Astro.props.table
+---
+
+<table class="w-full text-left">
+    <thead>
+        <tr class="border-b border-gray-950/10 text-gray-950 dark:border-white/10 dark:text-white">
+            <th scope="col" class="px-2 py-2.5 font-semibold">{nameHeading}</th>
+            <th scope="col" class="px-2 py-2.5 font-semibold">{textHeading}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {
+            rows.map(({ title, text }) => (
+                <tr class="border-b border-gray-950/5 dark:border-white/5">
+                    <td class="p-2 align-top font-mono text-xs/7 font-medium whitespace-nowrap text-sky-500 dark:text-sky-400">{title}</td>
+                    <td class="p-2 align-top wrap-anywhere"><Prose text={text} /></td>
+                </tr>
+            ))
+        }
+    </tbody>
+</table>

@@ -86,7 +86,7 @@ Classes that are not recognized, or that the control has no matching property fo
 - Lengths are in `px` or `rem`, where 1rem is 16px. Colors take what `bg-[...]` takes. `var(--color-brand)` is the value of another variable.
 - A name that Tailwind does not know, such as `--my-color`, makes no classes. A class can read it as `bg-(--my-color)`, and so can another variable. Its value can be anything and is only checked where a class uses it.
 - Write a comment as `/* ... */` between the variables.
-- The build warns about a mistake in an AXAML file with its line (`TWCLASS001`), and the app skips the variable and logs a warning under the `TwClass` log area. A theme that is set in C# or comes from `{x:Static}` is only checked while the app runs. `<WarningsAsErrors>$(WarningsAsErrors);TWCLASS001</WarningsAsErrors>` in the project stops the build instead.
+- The app skips a variable with a mistake and logs a warning under the `TwClass` log area. The build [warns](#build-warnings) too.
 - `Tw.SetTheme(Application.Current!, "--spacing: 5px;")` replaces the whole theme while the app runs, and `null` goes back to the default theme. Elements that are shown follow at once, others when they are shown again. Call it on the UI thread.
 - To share a theme between apps, keep the text in a `const string` of a library: `tw:Tw.Theme="{x:Static brand:BrandTheme.Variables}"`.
 - Breakpoints are in the order of their width. Tailwind sorts by the unit first when `px` and `rem` are mixed.
@@ -98,9 +98,21 @@ A class can take the value of a variable too, [as in Tailwind](https://tailwindc
 - Where a class has more than one meaning, a type in front decides: `text-(--color-brand)` is the color and `text-(length:--text-lg)` the font size. Without one it is what Tailwind takes: the color for `bg-`, `text-`, `border-`, `outline-`, `ring-`, `decoration-` and `stroke-`, the weight for `font-`, and the whole shadow for `shadow-`.
 - All default variables of Tailwind can be read, also those that the theme cannot change yet, such as `--radius-lg` and `--shadow-md`.
 - When the variable does not exist or has the wrong type, the class does what it does in a browser: it still replaces the other classes for the same property, which then has its initial value or, for text, the one of the parent. `bg-(--no)` is transparent and `p-(--no)` is 0. The warning in the log names the class and the reason.
-- The build warns about these mistakes too, with the line in the AXAML file (`TWCLASS002`). It reads the theme from the AXAML files of the project. When there is none, the theme can be in C#: the build then only checks the types of Tailwind's own variables and does not say that one is missing.
 
 **Not yet:** a value to fall back on (`bg-(--color-brand,red)`), calculations (`w-[calc(var(--spacing)*2)]`), and the other namespaces in the theme, such as `--radius-*`, `--text-*`, `--font-*`, `--shadow-*` and `--animate-*`.
+
+### Build warnings
+
+The build checks the AXAML files of the project. Each warning has a number, the file and the line:
+
+| Number | Warns about |
+| ------ | ----------- |
+| `TWCLASS001` | A mistake in `tw:Tw.Theme`, such as a color that does not exist. |
+| `TWCLASS002` | A class that cannot use its variable, such as `bg-(--color-brand)` when the theme does not have this variable or its value is of another type. |
+
+- The output of `dotnet build` shows them, and so does the Error List of Visual Studio after a build.
+- A theme that is set in C# or comes from `{x:Static}` is only checked while the app runs. When no AXAML file has a theme, the build only checks the types of Tailwind's own variables and does not say that one is missing.
+- `<WarningsAsErrors>$(WarningsAsErrors);TWCLASS001;TWCLASS002</WarningsAsErrors>` in the project stops the build instead.
 
 ## Editor completion
 

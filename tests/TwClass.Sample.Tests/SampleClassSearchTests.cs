@@ -46,6 +46,7 @@ public class SampleClassSearchTests
     [InlineData("rounded corners", "Card")]
     [InlineData("float-left", "float")]
     [InlineData("select-none", "user-select")]
+    [InlineData("TWCLASS002", "Editor setup")]
     public void Words_Find_Pages_About_Them(string query, string title)
     {
         var pages = SampleClassIndex.FindWords(query);

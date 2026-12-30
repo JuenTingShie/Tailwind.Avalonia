@@ -17,10 +17,17 @@ export interface Example {
     snippets: Token[][]
 }
 
+export interface Table {
+    nameHeading: string | null
+    textHeading: string | null
+    rows: { title: string; text: string }[]
+}
+
 export interface Block {
     title: string | null
     text: string[]
     example: Example | null
+    table: Table | null
 }
 
 export interface Page {
