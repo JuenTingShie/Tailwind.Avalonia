@@ -29,6 +29,10 @@
         --font-weight-heading: 800;
         --tracking-tightest: -0.075em;
         --leading-airy: 2.5;
+        --shadow-3xl: 0 35px 35px rgb(0 0 0 / 0.25);
+        --inset-shadow-md: inset 0 2px 3px rgb(0 0 0 / 0.25);
+        --drop-shadow-3xl: 0 35px 35px rgb(0 0 0 / 0.25);
+        --text-shadow-xl: 0 6px 12px rgb(0 0 0 / 0.5);
         --my-color: #c2412d;
         --my-alpha: 40%;
         --my-tilt: 12deg;

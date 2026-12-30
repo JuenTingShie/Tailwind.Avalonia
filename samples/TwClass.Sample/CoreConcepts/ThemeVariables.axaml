@@ -25,10 +25,15 @@
             <docs:UtilityReferenceRow ClassName="--font-weight-*" AxamlStyle="font weights such as font-heading" />
             <docs:UtilityReferenceRow ClassName="--tracking-*" AxamlStyle="letter spacings such as tracking-tightest" />
             <docs:UtilityReferenceRow ClassName="--leading-*" AxamlStyle="line heights such as leading-airy and text-sm/airy" />
+            <docs:UtilityReferenceRow ClassName="--shadow-*" AxamlStyle="shadows such as shadow-3xl" />
+            <docs:UtilityReferenceRow ClassName="--inset-shadow-*" AxamlStyle="inset shadows such as inset-shadow-md; the value needs the word inset" />
+            <docs:UtilityReferenceRow ClassName="--drop-shadow-*" AxamlStyle="drop shadows such as drop-shadow-3xl" />
+            <docs:UtilityReferenceRow ClassName="--text-shadow-*" AxamlStyle="text shadows such as text-shadow-xl" />
+            <docs:UtilityReferenceRow ClassName="--default-ring-width · --default-ring-color" AxamlStyle="the width of ring, and the color of ring-* without a color class" />
             <docs:UtilityReferenceRow ClassName="--default-transition-*" AxamlStyle="duration and timing-function, for transition-* without duration-* or ease-*" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="Other variables" Text="--default-font-family · --shadow-* · --inset-shadow-* · --drop-shadow-* · --text-shadow-* · --animate-*" />
+            <docs:DocsGap Title="Other variables" Text="--default-font-family · --animate-*" />
             <docs:DocsGap Title="In a class" Text="bg-(--color-brand,red) · w-[calc(var(--spacing)*2)]" />
         </docs:DocsPage.Gaps>
 
@@ -324,8 +329,23 @@
                     Title="Line heights"
                     Body="tight 1.25, snug 1.375, normal 1.5, relaxed 1.625, loose 2." />
                 <docs:DocsNote
+                    Title="Shadows"
+                    Body="2xs, xs, sm, md, lg, xl and 2xl, with the values on the page of box-shadow. --shadow-2xs is 0 1px rgb(0 0 0 / 0.05)." />
+                <docs:DocsNote
+                    Title="Inset shadows"
+                    Body="2xs, xs and sm. --inset-shadow-2xs is inset 0 1px rgb(0 0 0 / 0.05)." />
+                <docs:DocsNote
+                    Title="Drop shadows"
+                    Body="xs, sm, md, lg, xl and 2xl. --drop-shadow-xs is 0 1px 1px rgb(0 0 0 / 0.05)." />
+                <docs:DocsNote
+                    Title="Text shadows"
+                    Body="2xs, xs, sm, md and lg. --text-shadow-2xs is 0px 1px 0px rgb(0 0 0 / 0.15)." />
+                <docs:DocsNote
+                    Title="Rings"
+                    Body="No variables: ring is 1px wide, and rings have the color of the text." />
+                <docs:DocsNote
                     Title="The others"
-                    Body="Classes can also read the other variables of Tailwind, such as --shadow-md and --drop-shadow-lg. The theme of your app cannot change them yet." />
+                    Body="--animate-* is not available yet, neither in the theme nor in a class such as animate-(--my-animation)." />
             </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>
