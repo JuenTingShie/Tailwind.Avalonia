@@ -21,7 +21,7 @@ public class TwVariableClassesTests
         --my-half: 0.5; --my-four: 4; --my-minus-one: -1; --my-alpha: 71%; --my-too-much: 150%; --my-angle: 45deg; --my-turn: -0.25turn;
         --my-time: 0.2s; --my-ease: ease-in; --my-ratio: 16 / 9; --my-shadow: 0 0 4px var(--color-brand); --my-plain-shadow: 0 0 4px;
         --my-shadows: 0 0 4px red, 0 1px 2px blue; --my-font: 'Open Sans', sans-serif; --my-other-font: My_Font; --my-tracks: 1fr 2fr;
-        --my-place: top left; --my-gradient: 25deg, var(--my-color), red; --my-image: linear-gradient(red, blue); --my-auto: auto; --my-none: none;
+        --my-place: top left; --my-gradient: 25deg, var(--my-color), red; --my-stops: 10%, red, blue; --my-image: linear-gradient(red, blue); --my-auto: auto; --my-none: none;
         --my-properties: opacity, transform; --my-vw: 10vw; --my-list: 10px 20px; --my-word: abc; --my-empty:; --my-alias: var(--my-size);
         --my-default: var(--color-red-500); --my-circle: var(--my-circle); --my-gap: 1px var(--nothing); --größe: 7px; --my--x: 3px;
         """;
@@ -271,6 +271,8 @@ public class TwVariableClassesTests
     [InlineData("mask-t-from-(--no) mask-l-from-20%", "mask-none")]
     [InlineData("mask-linear-from-20% mask-radial-from-(--no)", "mask-none")]
     [InlineData("mask-linear-from-20%/(--no) mask-linear-from-(color:--no)", "mask-none")]
+    [InlineData("mask-t-from-(--my-gradient)", "mask-none")]
+    [InlineData("mask-conic-from-(color:--my-gradient)", "mask-none")]
     [InlineData("mask-(--no)", "mask-none")]
     [InlineData("placeholder:text-(--no)", "placeholder:text-current")]
     [InlineData("selection:bg-(--no)", "selection:bg-transparent")]
@@ -405,6 +407,14 @@ public class TwVariableClassesTests
     [InlineData("p-(--my-vw)")]
     [InlineData("p-(--my-list)")]
     [InlineData("bg-linear-(--my-angle)")]
+    [InlineData("mask-conic-(--my-gradient)")]
+    [InlineData("mask-conic-from-(--my-gradient)")]
+    [InlineData("mask-conic-to-(--my-gradient)")]
+    [InlineData("mask-conic-to-(color:--my-gradient)")]
+    [InlineData("mask-t-from-(--my-stops)")]
+    [InlineData("mask-linear-to-(color:--my-stops)")]
+    [InlineData("mask-radial-at-(--my-stops)")]
+    [InlineData("mask-radial-from-[var(--my-alpha),red]")]
     [InlineData("bg-my-color")]
     public void Other_Forms_Are_Ignored_And_Reported(string classes) => RunWithTheme(() =>
     {

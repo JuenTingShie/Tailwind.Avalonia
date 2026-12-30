@@ -27,6 +27,8 @@ internal static class VariableFiles
         "0 1px red, 0 2px blue", "0 1px", "0 1 2 red", "2px 2px abc", "Arial", "Arial, 'My Font'", "\"My Font\", serif", "Arial 4px", "'ss01' on", "\"tnum\"",
         "url(a.png)", "linear-gradient(red, blue)", "red, blue", "45deg, red, blue", "to right, red, blue", "to right in oklab, red 10%, blue",
         "circle at center, red, blue", "at 10% 20%, red, blue", "from 45deg, red, blue", "4px 8px, red, blue", "in oklch, red, blue", "abc, red",
+        "red 10%", "red 10%, blue 20% 30%", "red, 10%, blue", "red, 45deg, blue", "red, 10%", "red, blue, abc", "red calc(5% + 5%), blue", "10%, red, blue",
+        "45deg, red", "45deg, 90deg", "45deg at center", "45deg at center, red, blue", "0, red, blue", "center, red, blue", "to right", "at center",
         "translateX(4px)", "rotate(45deg) scale(2)", "x 45deg", "1 1 0 45deg", "1 1 auto", "2 0%", "opacity", "opacity, transform", "abc", "abc def",
         "calc(1px + 2px)", "var(--gone)", "",
     ];
@@ -126,6 +128,9 @@ internal static class VariableFiles
         Add(use.IsCalculated, "isCalculated", "true");
         Add(use.CanBeEmpty, "canBeEmpty", "true");
         Add(use.Gradient is not null, "gradient", ClassListBuilder.Quote(ToJavaScript(use.Gradient)));
+        Add(use.Stops is not null, "stops", ClassListBuilder.Quote(use.Stops ?? string.Empty));
+        Add(use.OtherStops is not null, "otherStops", ClassListBuilder.Quote(use.OtherStops ?? string.Empty));
+        Add(use.Places != CssTypes.None, "places", $"{(int)use.Places}");
         return $"{{ {string.Join(", ", fields)} }}";
 
         void Add(bool isUsed, string name, string value)

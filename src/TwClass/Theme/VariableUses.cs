@@ -57,14 +57,44 @@ internal sealed record VariableUse(string Purpose, CssTypes Accepts, string Pref
     public bool CanBeEmpty { get; init; }
 
     /// <summary>
-    /// How a list of colors can start, as a regular expression, when the value can be all that is in a gradient.
+    /// How a gradient can start before its colors, as a regular expression.
     /// </summary>
     public string? Gradient { get; init; }
 
     /// <summary>
+    /// The lists of colors and places that the property takes, as a regular expression for <see cref="KindsOf"/>.
+    /// </summary>
+    public string? Stops { get; init; }
+
+    /// <summary>
+    /// The lists that are right in CSS, but not supported here.
+    /// </summary>
+    public string? OtherStops { get; init; }
+
+    /// <summary>
+    /// The types of a place in such a list.
+    /// </summary>
+    public CssTypes Places { get; init; }
+
+    /// <summary>
     /// Whether the value is right in CSS. The library may still not support it.
     /// </summary>
-    public bool Takes(CssValue value)
+    public bool Takes(CssValue value) => IsSupported(value) || IsOtherList(value);
+
+    /// <summary>
+    /// Whether the value is a list of colors and places that is right in CSS, but not supported here.
+    /// </summary>
+    public bool IsOtherList(CssValue value) => OtherStops is not null && !IsSupported(value) && IsMatch(KindsOf(value.Text), OtherStops);
+
+    /// <summary>
+    /// Whether text with variables in it is right. It can also be only the start of a gradient that gets its colors from other
+    /// classes: bg-radial-[at_var(--x)_var(--y)].
+    /// </summary>
+    public bool TakesText(string css) => Takes(CssValue.Read(css)) || IsStartOfGradient(css);
+
+    public bool IsStartOfGradient(string css) => Gradient is not null && !css.Contains(',') && IsMatch(css, Gradient);
+
+    private bool IsSupported(CssValue value)
     {
         if (value.Text.Length == 0)
         {
@@ -74,23 +104,54 @@ internal sealed record VariableUse(string Purpose, CssTypes Accepts, string Pref
         return TakesPart(value) ||
             (Parts > 1 && CssValue.Split(value.Text, ' ').ToArray() is { Length: > 1 } parts && parts.Length <= Parts && parts.All(part => TakesPart(CssValue.Read(part)) || (Also is not null && part != "none" && IsMatch(part, Also)))) ||
             (Also is not null && IsMatch(value.Text, Also)) ||
-            (Gradient is not null && IsGradient(CssValue.Split(value.Text, ',').ToArray()));
+            (Stops is not null && IsMatch(KindsOf(value.Text), Stops));
     }
-
-    /// <summary>
-    /// Whether text with variables in it is right. It can also be only the start of a gradient that gets its colors from other
-    /// classes: bg-radial-[at_var(--x)_var(--y)].
-    /// </summary>
-    public bool TakesText(string css) => Takes(CssValue.Read(css)) || (Gradient is not null && !css.Contains(',') && IsMatch(css, Gradient));
 
     private static bool IsMatch(string text, string pattern) =>
         Regex.IsMatch(text, $@"\A(?:{pattern})\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
-    private bool IsGradient(string[] parts)
-    {
-        return parts.Length > 1 && StartsWithColor(parts[1]) && (StartsWithColor(parts[0]) || IsMatch(parts[0], Gradient!));
+    /// <summary>
+    /// Describes a list with a letter for each part: a, b or c for a color with none, one or two places, h for a place alone,
+    /// p for two of them, s for the start of a gradient, t for an angle that only is a start after the word from, and x for
+    /// anything else.
+    /// </summary>
+    private string KindsOf(string text) => string.Concat(CssValue.Split(text, ',').Select(KindOf));
 
-        static bool StartsWithColor(string part) => CssValue.Read(CssValue.Split(part, ' ').First()).Type == CssTypes.Color;
+    private char KindOf(string part, int index)
+    {
+        var words = CssValue.Split(part, ' ').ToArray();
+
+        if (index == 0 && Gradient is not null)
+        {
+            if (IsMatch(part, Gradient))
+            {
+                return 's';
+            }
+
+            if (IsPlace(words[0], CssTypes.Angle) && (words.Length == 1 || IsMatch(string.Join(" ", words.Skip(1)), Gradient)))
+            {
+                return 't';
+            }
+        }
+
+        var isColor = CssValue.Read(words[0]).Type == CssTypes.Color;
+        var places = words.Skip(isColor ? 1 : 0).ToArray();
+
+        return !Array.TrueForAll(places, word => IsPlace(word, Places)) ? 'x' : (isColor, places.Length) switch
+        {
+            (true, 0) => 'a',
+            (true, 1) => 'b',
+            (true, 2) => 'c',
+            (false, 1) => 'h',
+            (false, 2) => 'p',
+            _ => 'x',
+        };
+    }
+
+    private static bool IsPlace(string word, CssTypes types)
+    {
+        var value = CssValue.Read(word);
+        return (value.Type & types) != 0 || IsMatch(word, @"[+-]?0|(?:calc|min|max|clamp)\(.*\)");
     }
 
     private bool TakesPart(CssValue value)
@@ -144,6 +205,10 @@ internal static class VariableUses
     private const string LinearStart = $@"(?:to|in)\s.*|{Angle}(?:\s+in\s.*)?";
     private const string RadialStart = $@"(?:circle|ellipse|closest-|farthest-|at\s|in\s).*|(?!-){Size}(?:\s+(?!-){Size})?(?:\s+(?:circle|ellipse|at|in)\b.*)?";
     private const string ConicStart = @"(?:from|at|in)\s.*";
+
+    // Colors with places between them, where one more can follow from another class. The library draws two or more colors.
+    private const string Stops = "(?:[abc]h?)+";
+    private const string DrawnStops = "s?(?:[abc]h?)+[abc]";
 
     /// <summary>
     /// By the start of the class without its last dash, and the hint after a colon where that makes a difference.
@@ -289,21 +354,33 @@ internal static class VariableUses
         Add("mask", "the mask position", CssTypes.AnyLength | CssTypes.AnyPercentage, "mask-top-left", also: PicturePlaces, hints: PositionHints, prefix: "mask-position-");
         Add("mask-size", "the mask size", CssTypes.Length | CssTypes.Percentage, "mask-auto", also: PictureSizes);
         Add("mask-position", "the mask position", CssTypes.AnyLength | CssTypes.AnyPercentage, "mask-top-left", also: PicturePlaces);
-        Add("mask-radial-at", "the center", CssTypes.AnyLength | CssTypes.AnyPercentage, " invalid {0}", also: Places);
-        Add("mask-linear mask-conic", "the angle", CssTypes.Angle, " invalid {0}", unsupported: CssTypes.Color, gradient: LinearStart);
-        all["mask-conic"] = all["mask-conic"] with { Gradient = ConicStart };
-        Add("mask-radial", "the size", CssTypes.Length, " invalid {0}", also: $@"{Size}\s+{Size}|{RadialStart}", unsupported: CssTypes.Color, canBeEmpty: true, gradient: RadialStart);
+        Add("mask-radial-at", "the center", CssTypes.AnyLength | CssTypes.AnyPercentage, " invalid {0}", also: Places, gradient: Places, otherStops: "s" + Stops);
+        Add("mask-linear mask-conic", "the angle", CssTypes.Angle, " invalid {0}", unsupported: CssTypes.Color, gradient: LinearStart, stops: DrawnStops, otherStops: $"[st]?{Stops}|[st]");
 
-        // The gradients take a color as the first one of the list, which is not supported.
-        Add("bg-linear bg-radial bg-conic", "the gradient", CssTypes.None, "bg-none", unsupported: CssTypes.Color | CssTypes.Angle, gradient: LinearStart);
-        all["bg-radial"] = all["bg-radial"] with { Gradient = RadialStart };
-        all["bg-conic"] = all["bg-conic"] with { Gradient = ConicStart };
+        // Tailwind writes the word from in front of the value when there are other classes for the mask.
+        all["mask-conic"] = all["mask-conic"] with { Gradient = ConicStart, OtherStops = $"[st]?{Stops}|t", Places = CssTypes.Angle | CssTypes.AnyPercentage };
+        Add("mask-radial", "the size", CssTypes.Length, " invalid {0}", also: $@"{Size}\s+{Size}|{RadialStart}", unsupported: CssTypes.Color, canBeEmpty: true, gradient: RadialStart, stops: DrawnStops, otherStops: "s?" + Stops);
+
+        // The gradients take a color as the first one of the list, or only the start of the list, which is not supported.
+        Add("bg-linear bg-radial bg-conic", "the gradient", CssTypes.None, "bg-none", unsupported: CssTypes.Color | CssTypes.Angle, gradient: LinearStart, stops: DrawnStops, otherStops: $"[st]?{Stops}|[st]");
+        all["bg-radial"] = all["bg-radial"] with { Gradient = RadialStart, OtherStops = $"s?{Stops}|s" };
+        all["bg-conic"] = all["bg-conic"] with { Gradient = ConicStart, OtherStops = $"s?{Stops}|s", Places = CssTypes.Angle | CssTypes.AnyPercentage };
 
         foreach (var side in new[] { "t", "r", "b", "l", "x", "y", "linear", "radial", "conic" })
         {
             // A conic gradient runs along an angle, where a length has no meaning.
-            Add($"mask-{side}-from mask-{side}-to", "the place of the color", side == "conic" ? CssTypes.Angle | CssTypes.AnyPercentage : CssTypes.AnyLength | CssTypes.AnyPercentage, " invalid {0}", parts: 2, canBeEmpty: true);
-            Add($"mask-{side}-from mask-{side}-to", "the color", CssTypes.Color, " invalid {0}-color", hints: "color");
+            var places = side == "conic" ? CssTypes.Angle | CssTypes.AnyPercentage : CssTypes.AnyLength | CssTypes.AnyPercentage;
+
+            // Tailwind writes the first color, its place, the last color and its place into one list, so a value can bring more
+            // of that list along: the place of the first color can be 10%, red, blue.
+            AddStop("from", @"[hp](?:h?[abc])*h?", @"(?:[abc]h?)*[ab]");
+            AddStop("to", @"[hp](?:h?[abc])*", @"h?(?:[abc]h?)*[ab]");
+
+            void AddStop(string end, string afterColor, string beforePlace)
+            {
+                Add($"mask-{side}-{end}", "the place of the color", places, " invalid {0}", parts: 2, canBeEmpty: true, otherStops: afterColor, places: places);
+                Add($"mask-{side}-{end}", "the color", CssTypes.Color, " invalid {0}-color", hints: "color", otherStops: beforePlace, places: places);
+            }
         }
 
         // Borders and outlines. The initial width of a line is medium, which is 3px in browsers.
@@ -384,7 +461,10 @@ internal static class VariableUses
             double max = double.MaxValue,
             bool isCalculated = false,
             bool canBeEmpty = false,
-            string? gradient = null)
+            string? gradient = null,
+            string? stops = null,
+            string? otherStops = null,
+            CssTypes places = CssTypes.AnyLength | CssTypes.AnyPercentage)
         {
             foreach (var root in roots.Split(' '))
             {
@@ -397,6 +477,9 @@ internal static class VariableUses
                     IsCalculated = isCalculated,
                     CanBeEmpty = canBeEmpty,
                     Gradient = gradient,
+                    Stops = stops,
+                    OtherStops = otherStops,
+                    Places = otherStops is null ? CssTypes.None : places,
                 };
 
                 foreach (var hint in hints.Split(' '))

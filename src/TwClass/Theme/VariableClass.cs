@@ -289,6 +289,12 @@ internal sealed class VariableClass
         }
 
         var css = text.Replace('_', ' ').Trim();
+
+        if (Use.IsOtherList(CssValue.Read(css)) && !Use.IsStartOfGradient(css))
+        {
+            return new VariableVerdict(VariableState.Unsupported);
+        }
+
         return Use.TakesText(css) ? default : new VariableVerdict(VariableState.Wrong, $"'{css}' is not a value that {Use.Purpose} can have");
     }
 
@@ -321,7 +327,7 @@ internal sealed class VariableClass
             return new VariableVerdict(VariableState.Wrong, $"'{Variable}' is {description}, which {Use.Purpose} cannot be{advice}");
         }
 
-        if ((value.Type & Use.Unsupported) != 0)
+        if ((value.Type & Use.Unsupported) != 0 || Use.IsOtherList(value))
         {
             return new VariableVerdict(VariableState.Unsupported);
         }
