@@ -1,3 +1,4 @@
+import { groupOf, isBorderColor } from './classes'
 import { split, type Look, type Reader } from './look'
 import { node, type Node } from './write'
 
@@ -472,7 +473,7 @@ export function convert(root: Element, reader: Reader): Node {
         const fills = look.level === 'block' && !has(outer, /^(w|size|max-w|m[xlrse]|justify-self|self)-/) && source.localName === 'a'
         const attributes = { ...(isPlain ? { Content: first!.attributes['Text']! } : {}), HorizontalContentAlignment: align, ...(fills ? { HorizontalAlignment: 'Stretch' } : {}) }
         // A Button has no use for the alignment, the wrapping and the line height of its text.
-        const classes = text.filter(name => !/^(text-(left|center|right|justify|start|end|wrap|nowrap|pretty|balance)|whitespace-.*|leading-.*|truncate|line-clamp-.*|underline|line-through|overline|no-underline|decoration-.*|underline-offset-.*)$/.test(split(name)[1])).map(name => name.replace(/(text-(?:\w+|\[[\d.]+px\]))\/.*$/, '$1'))
+        const classes = text.filter(name => !/^(text-(left|center|right|justify|start|end|wrap|nowrap|pretty|balance)|whitespace-.*|leading-.*|truncate|line-clamp-.*|underline|line-through|overline|no-underline|decoration-.*|underline-offset-.*)$/.test(split(name)[1])).map(withoutLineHeight)
         const content = isPlain ? null : panel(look, kids)
         const hidden = kids.some(kid => kid.attributes['Text'] || kid.children.some(child => child.attributes['Text'])) ? '' : clean(source.textContent).trim()
         const label = source.getAttribute('aria-label') || (isPlain ? '' : hidden)
@@ -514,7 +515,7 @@ export function convert(root: Element, reader: Reader): Node {
 
     /** The text classes that a control for typing can use. */
     function plain(source: Element) {
-        return reader.text(source).filter(name => !/^(text-(left|start|wrap|nowrap|pretty|balance)|whitespace-.*|leading-.*|truncate|line-clamp-.*|underline|uppercase|lowercase|capitalize)$/.test(split(name)[1])).map(name => name.replace(/(text-(?:\w+|\[[\d.]+px\]))\/.*$/, '$1'))
+        return reader.text(source).filter(name => !/^(text-(left|start|wrap|nowrap|pretty|balance)|whitespace-.*|leading-.*|truncate|line-clamp-.*|underline|uppercase|lowercase|capitalize)$/.test(split(name)[1])).map(withoutLineHeight)
     }
 
     function table(source: HTMLTableElement, look: Look, own: Node[]): Node | null {
@@ -623,12 +624,14 @@ const outerNames = /^-?(m[xytrblse]?|w|h|size|min|max|self|justify-self|grow|shr
 const clean = (text: string) => text.replace(/[ \t\n\r\f]+/g, ' ')
 const has = (names: string[], pattern: RegExp) => names.some(name => pattern.test(name.replace(/!$/, '')))
 
+const withoutLineHeight = (name: string) => (groupOf(name) === 'size' ? name.replace(/(text-(?:\w+|\[[^\]]*\]|\([^)]*\)))\/.*$/, '$1') : name)
+
 /** Leaves out the color and size that the classes of a Run replace. */
 function without(names: string[], others: string[]) {
     const kind = (name: string) => {
         const [variants, utility] = split(name)
         const match = /^(bg|text|font|border)-/.exec(utility)
-        return match && variants + match[1] + (match[1] === 'text' ? (/^text-(xs|sm|base|lg|\d?xl|\[\d)/.test(utility) ? 'size' : /^text-(left|center|right|wrap|nowrap|justify)/.test(utility) ? utility : 'color') : match[1] === 'border' ? (/^border-(\[#|\w+-\d+|white|black|transparent)/.test(utility) ? 'color' : utility) : '')
+        return match && variants + match[1] + (/text|font/.test(match[1]!) ? groupOf(utility) : match[1] === 'border' ? (isBorderColor(utility) ? 'color' : utility) : '')
     }
     const replaced = new Set(others.map(kind).filter(Boolean))
     return names.filter(name => !replaced.has(kind(name)))
@@ -643,7 +646,7 @@ function unlined(item: Node): Node {
         item.classes.push('no-underline')
     }
 
-    if (item.name === 'TextBlock' && !item.classes.some(name => /^text-(\[(#|rgb|hsl|okl)|[a-z]+-\d|white|black|transparent|current|inherit)/.test(name))) {
+    if (item.name === 'TextBlock' && !item.classes.some(name => !split(name)[0] && groupOf(name) === 'color')) {
         item.classes.push('text-black')
     }
 

@@ -30,6 +30,8 @@ const renamed: [RegExp, string][] = [
     [/^(leading-|text-[\w.]+\/)normal$/, '$1[1.5]'],
     [/^(leading-|text-[\w.]+\/)relaxed$/, '$1[1.625]'],
     [/^(leading-|text-[\w.]+\/)loose$/, '$1[2]'],
+    // Before v4 a variable was in square brackets.
+    [/([-/])\[((?:[a-z-]+:)?--[\w-]+)\]/g, '$1($2)'],
 ]
 
 /** Without these the page looks almost the same, or a control does it by itself. */
@@ -39,7 +41,7 @@ const harmless =
 const displays = /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|table|table-row|table-cell|table-row-group|table-header-group|contents|flow-root|list-item)$/
 
 const outer =
-    /^-?(m|mx|my|mt|mr|mb|ml|ms|me|w|h|size|min-w|min-h|max-w|max-h|self|justify-self|place-self|flex-(\d+|auto|initial|none|\[.*)|grow|shrink|basis|order|col|row|absolute|sticky|static|top|right|bottom|left|inset(-(x|y|s|e|bs|be))?|z|hidden|visible|invisible|collapse|sr-only|not-sr-only|aspect|translate|rotate|scale|skew|origin|perspective|backface|opacity|transition|duration|delay|ease|animate|cursor|pointer-events|group|peer|@container|mix-blend)(-|\/|$)/
+    /^-?(m|mx|my|mt|mr|mb|ml|ms|me|w|h|size|min-w|min-h|max-w|max-h|self|justify-self|place-self|flex-(\d+|auto|initial|none|[[(].*)|grow|shrink|basis|order|col|row|absolute|sticky|static|top|right|bottom|left|inset(-(x|y|s|e|bs|be))?|z|hidden|visible|invisible|collapse|sr-only|not-sr-only|aspect|translate|rotate|scale|skew|origin|perspective|backface|opacity|transition|duration|delay|ease|animate|cursor|pointer-events|group|peer|@container|mix-blend)(-|\/|$)/
 
 const panel =
     /^-?(gap|space|flex-(row|col|wrap|nowrap)|justify|items|content|place-(content|items)|grid|auto-(cols|rows)|divide)(-|$)/
@@ -47,14 +49,16 @@ const panel =
 const box =
     /^-?(p|px|py|pt|pr|pb|pl|ps|pe|bg|border|rounded|shadow|inset-shadow|ring|inset-ring|outline|overflow|overscroll|from|via|to|backdrop|blur|brightness|contrast|grayscale|hue-rotate|invert|saturate|sepia|drop-shadow|mask|scroll|snap|accent|caret|scheme|scrollbar)(-|$)/
 
+// As in Tailwind, a variable is for the first thing that a class can set, unless there is a type in front of it:
+// text-(--x) is a color, and text-(length:--x) a size.
 const textGroups: [string, RegExp][] = [
-    ['size', /^text-(xs|sm|base|lg|\d?xl|\[[\d.]+(px|r?em|%)\])(\/|$)/],
+    ['size', /^text-(xs|sm|base|lg|\d?xl|\[[\d.]+(px|r?em|%)\]|[[(](length|percentage|size|absolute-size|relative-size):.*[\])])(\/|$)/],
     ['align', /^text-(left|center|right|justify|start|end)$/],
     ['wrap', /^(text-(wrap|nowrap|balance|pretty)|whitespace-.*)$/],
     ['cut', /^(truncate|text-(ellipsis|clip)|line-clamp-.*)$/],
     ['shadow', /^text-shadow(-|$)/],
     ['color', /^text-/],
-    ['weight', /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\d+|\[\d+\])$/],
+    ['weight', /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\d+|\[\d+\]|\((?!family-name:|generic-name:).*|\[(var\(|number:).*)$/],
     ['family', /^font-/],
     ['leading', /^leading-/],
     ['tracking', /^-?tracking-/],
@@ -80,7 +84,11 @@ const inlineTags =
     /^(A|ABBR|B|BDI|BDO|BR|CITE|CODE|DATA|DEL|DFN|EM|FONT|I|INS|KBD|LABEL|MARK|Q|S|SAMP|SMALL|SPAN|STRONG|SUB|SUP|TIME|U|VAR|WBR)$/
 const atomTags = /^(BUTTON|INPUT|SELECT|TEXTAREA|METER|PROGRESS)$/
 
-const groupOf = (name: string) => textGroups.find(([, pattern]) => pattern.test(split(name)[1].replace(/!$/, '')))?.[0]
+/** What a class of a text sets. */
+export const groupOf = (name: string) => textGroups.find(([, pattern]) => pattern.test(split(name)[1].replace(/!$/, '')))?.[0]
+
+export const isBorderColor = (utility: string) =>
+    /^border-([trblxyse]-)?(\[(#|rgb|hsl|okl|color:|var\()|\((?!length:|line-width:)|[a-z]+-\d+|white|black|transparent|current|inherit)/.test(utility)
 
 /** Puts the text classes of an element over those of the elements around it. */
 function over(around: string[], own: string[]): string[] {
@@ -116,7 +124,7 @@ export class ClassReader implements Reader {
             // Without a color a border has that of the text.
             const names = look.box.map(name => split(name)[1])
 
-            if (names.some(name => /^border(-[trblxyse])?(-\d|-\[\d|$)/.test(name)) && !names.some(name => /^border-([trblxyse]-)?(\[(#|rgb|hsl|okl)|[a-z]+-\d+|white|black|transparent|current|inherit)/.test(name))) {
+            if (names.some(name => /^border(-[trblxyse])?(-\d|-\[\d|-[[(](length|line-width):|$)/.test(name)) && !names.some(isBorderColor)) {
                 const colors = this.text(element).filter(name => groupOf(name) === 'color' && !split(name)[0])
                 look.box.push(colors.at(-1)?.replace(/^text-/, 'border-') ?? 'border-black')
             }
@@ -188,9 +196,9 @@ export class ClassReader implements Reader {
             return kind === 'fill' ? ['fill-black'] : []
         }
 
-        const isWidth = /^stroke-(\d+(\.\d+)?|\[[\d.]+.*\])$/
+        const isWidth = /^stroke-(\d+(\.\d+)?|\[[\d.]+.*\]|[[(](length|percentage|number):.*)$/
         const fill = own('fill', /^fill-/).filter(name => !name.endsWith('fill-none'))
-        const stroke = own('stroke', /^stroke-(?!\d|\[[\d.])/).filter(name => !name.endsWith('stroke-none'))
+        const stroke = own('stroke', /^stroke-(?!\d|\[[\d.]|[[(](length|percentage|number):)/).filter(name => !name.endsWith('stroke-none'))
 
         if (stroke.length) {
             for (let part: Element | null = shape; part; part = part.localName === 'svg' ? null : part.parentElement) {

@@ -82,16 +82,37 @@ const cases: [rule: string, html: string, ...axaml: string[]][] = [
     ['picture', '<img src="/cat.png" width="40" height="20" class="rounded-md">', '<Border tw:Tw.Class="w-10 h-5 bg-gray-200 rounded-md" />'],
 ]
 
-test('each rule of the converter', async ({ page }) => {
-    await page.goto('/html-to-axaml/')
+/** Classes with a variable, which are sorted by what they set. */
+const variableCases: typeof cases = [
+    ['size in a variable', '<div class="text-sm text-red-500"><p class="text-(length:--big)">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-red-500 text-(length:--big)" />'],
+    ['size in square brackets with a type', '<div class="text-sm"><p class="text-[length:var(--big)]/6">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-[length:var(--big)]/6" />'],
+    ['color in a variable', '<div class="text-sm text-red-500"><p class="text-(--ink)">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-sm text-(--ink)" />'],
+    ['color in square brackets', '<div class="text-sm text-red-500"><p class="text-[var(--ink)]">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-sm text-[var(--ink)]" />'],
+    ['size and color in variables in a text', '<p class="text-lg text-red-500"><b class="text-(--ink)">A</b></p>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-lg font-bold text-(--ink)" />'],
+    ['weight in a variable', '<div class="font-mono font-bold"><p class="font-(--heavy)">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-base text-wrap font-mono font-(--heavy)" />'],
+    ['font in a variable', '<div class="font-mono font-bold"><p class="font-(family-name:--my-font)">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-base text-wrap font-bold font-(family-name:--my-font)" />'],
+    ['bold text in a font', '<p class="font-mono"><b>A</b></p>', '<TextBlock Text="A" tw:Tw.Class="text-base text-wrap font-mono font-bold" />'],
+    ['border color in a variable', '<div class="border border-(--line)">A</div>', '<Border tw:Tw.Class="border border-(--line)">'],
+    ['border width in a variable', '<div class="border-(length:--thick) text-(--ink)">A</div>', '<Border tw:Tw.Class="border-(length:--thick) border-(--ink)">'],
+    ['flex factor in a variable', '<div class="flex"><p class="flex-(--part)">A</p><p>B</p></div>', '    <TextBlock Text="A" tw:Tw.Class="flex-(--part) text-base text-wrap" />'],
+    ['link with a color in a variable', '<li><a href="/a" class="text-(--ink)">A</a></li>', '    <TextBlock Text="A" tw:Tw.Class="text-base text-wrap text-(--ink) no-underline" />'],
+    ['button with variables', '<button class="bg-(--brand) p-2 text-(length:--big)/6 text-white/70">Save</button>', '<Button Content="Save" HorizontalContentAlignment="Center" tw:Tw.Class="rounded-none bg-(--brand) p-2 text-(length:--big) text-white/70" />'],
+    ['drawing with variables', '<svg class="size-6 text-(--ink)" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path class="stroke-(length:--thin)" d="M4 4h16"/></svg>', '        <Path Data="M4 4h16" tw:Tw.Class="stroke-(--ink) stroke-(length:--thin)" />'],
+    ['variables from before v4', '<p class="bg-[--brand] text-[length:--big] hover:text-[--ink]/50">A</p>', '<Border tw:Tw.Class="bg-(--brand)">', '    <TextBlock Text="A" tw:Tw.Class="text-wrap text-(length:--big) hover:text-(--ink)/50" />'],
+]
 
-    for (const [rule, source, ...expected] of cases) {
-        const result = await convert(page, source)
-        for (const part of expected) {
-            expect(result.some(line => line === part || (!/^\s*</.test(part) && line.includes(part))), `${rule}: ${part}\n${result.join('\n')}`).toBe(true)
+for (const [name, list] of [['each rule of the converter', cases], ['classes with a variable', variableCases]] as const) {
+    test(name, async ({ page }) => {
+        await page.goto('/html-to-axaml/')
+
+        for (const [rule, source, ...expected] of list) {
+            const result = await convert(page, source)
+            for (const part of expected) {
+                expect(result.some(line => line === part || (!/^\s*</.test(part) && line.includes(part))), `${rule}: ${part}\n${result.join('\n')}`).toBe(true)
+            }
         }
-    }
-})
+    })
+}
 
 test('what is lost is in the list, the same things once', async ({ page }) => {
     await page.goto('/html-to-axaml/')
@@ -109,6 +130,19 @@ test('what is lost is in the list, the same things once', async ({ page }) => {
     await html(page).fill('<p>A</p>'.repeat(2001))
     await expect(notes(page)).toHaveText(['This has 2,002 elements, and the limit is 2,000. Copy a smaller part of the page.'])
     await expect(page.locator('#copy')).toBeHidden()
+})
+
+test('the variables that the app has to add to its theme are in the list', async ({ page }) => {
+    await page.goto('/html-to-axaml/')
+    await convert(page, '<div class="rounded-(--radius-lg) bg-(--brand) p-[var(--gutter)] select-none"><p class="text-(--color-red-500) font-(family-name:--font-title) shadow-nonsense">--no <b class="text-(--brand)">B</b></p></div>')
+    // The preview says which class has no effect, but not those that wait for a variable.
+    await expect(notes(page)).toHaveText([
+        'Line 2: shadow-nonsense has no effect',
+        'Add these variables to Tw.Theme, with their values from the page: --brand --gutter',
+        'Tw.Theme cannot set these variables yet: --font-title. Give them another name, such as --my-font',
+        'Left out, because they make no difference here: select-none',
+    ], { timeout: 60_000 })
+    await expect(page.locator('#axaml .no-effect')).toHaveText(['shadow-nonsense'])
 })
 
 const examples = {

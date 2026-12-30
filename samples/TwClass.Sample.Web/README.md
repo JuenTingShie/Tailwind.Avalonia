@@ -84,6 +84,8 @@ The playground and HTML to AXAML have two parts, made with `Panes.astro` and `pa
 
 - Without CSS the page has to be made with Tailwind CSS. Its classes stay, and go to the control that can use them. Names that
   Tailwind CSS v4.3 has replaced get their new name.
+- Classes with a variable, such as `bg-(--brand)`, stay too. The converter does not know the values, so the list says which
+  variables to add to `Tw.Theme`. `variables.ts` finds those that are not in Tailwind's default theme.
 - With CSS the classes of the page do not count. The browser lays out the page in the frame of the Original view, 1280 px wide,
   and the converter reads the styles from there. Rules for `:hover` and for other widths are lost.
 - The frame allows no scripts and loads nothing. What the reader pastes is not stored and does not leave the browser.
