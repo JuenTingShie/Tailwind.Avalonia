@@ -80,7 +80,7 @@ internal sealed class TwCompletionSource : IAsyncCompletionSource
             return CompletionContext.Empty;
         }
 
-        var (theme, list) = ThemeFiles.Shared.Find(_path, triggerLocation.Snapshot.GetText(), token);
+        var (theme, list, _) = ThemeFiles.Shared.Find(_path, triggerLocation.Snapshot.GetText(), token);
 
         if (inClass is null)
         {

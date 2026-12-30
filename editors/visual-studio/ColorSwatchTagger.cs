@@ -93,7 +93,7 @@ internal sealed class ColorSwatchTagger : ITagger<IntraTextAdornmentTag>
     private (SnapshotSpan Span, string Color)[] FindMarks(ITextSnapshot snapshot)
     {
         var axaml = snapshot.GetText();
-        var (theme, list) = ThemeFiles.Shared.Find(_path, axaml, CancellationToken.None);
+        var (theme, list, _) = ThemeFiles.Shared.Find(_path, axaml, CancellationToken.None);
         return ColorFinder.Find(axaml, theme, list)
             .Select(mark => (new SnapshotSpan(snapshot, mark.Start, mark.Length), mark.Color))
             .ToArray();

@@ -2,6 +2,8 @@ using System.IO;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using TwClass.Colors;
+using TwClass.Core;
+using TwClass.Theme;
 
 namespace TwClass.VisualStudio;
 
@@ -79,29 +81,7 @@ internal static class ClassOrder
     /// <summary>
     /// The position of the slash of a modifier (bg-red-500/50), or -1. The slash in bg-[url(a/b.png)] is not one.
     /// </summary>
-    public static int IndexOfModifier(string name)
-    {
-        var depth = 0;
-
-        for (var index = 0; index < name.Length; index++)
-        {
-            switch (name[index])
-            {
-                case '[':
-                    depth++;
-                    break;
-
-                case ']':
-                    depth--;
-                    break;
-
-                case '/' when depth == 0:
-                    return index;
-            }
-        }
-
-        return -1;
-    }
+    public static int IndexOfModifier(string name) => Brackets.IndexOutside(name.AsSpan(), '/');
 
     public static string ReadResource(string name)
     {
@@ -118,6 +98,19 @@ internal static class ClassOrder
         if (FindKnown(name, suffix) is { } exact)
         {
             return exact;
+        }
+
+        if (FindVariable(name) is var (start, kinds))
+        {
+            var prefix = name.Substring(0, start + 1);
+
+            if (kinds.Select(kind => FindKnown(prefix, kind + suffix)).FirstOrDefault(static pattern => pattern is not null) is { } pattern)
+            {
+                return pattern;
+            }
+
+            // Without a pattern of their own, the wider ones are for variables too.
+            name = name.Substring(0, start);
         }
 
         var bracket = name.IndexOf("-[", StringComparison.Ordinal);
@@ -146,6 +139,27 @@ internal static class ClassOrder
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Finds bg-(--name), bg-[var(--name)] and both with a type hint, which decides the place.
+    /// </summary>
+    private static (int Start, string[] Kinds)? FindVariable(string name)
+    {
+        var start = name.IndexOf("-(", StringComparison.Ordinal);
+        start = start > 0 ? start : name.IndexOf("-[", StringComparison.Ordinal);
+
+        if (start <= 0 || name[name.Length - 1] is not (')' or ']'))
+        {
+            return null;
+        }
+
+        var content = name.Substring(start + 2, Math.Max(name.Length - start - 3, 0));
+        var hint = VariableClass.FindHint(content);
+
+        return hint is not null ? (start, [$"({hint})", "(*)", "*"])
+            : name[start + 1] == '(' || content.StartsWith("var(", StringComparison.Ordinal) ? (start, ["(*)", "*"])
+            : null;
     }
 
     private static string? FindKnown(string prefix, string end) => Places.Value.ContainsKey(prefix + end) ? prefix + end : null;

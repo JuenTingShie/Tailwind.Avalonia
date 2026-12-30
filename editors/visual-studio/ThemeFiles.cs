@@ -23,7 +23,7 @@ internal sealed class ThemeFiles
 
     private readonly Dictionary<string, (DateTime Read, string[] Paths)> _folders = new(StringComparer.OrdinalIgnoreCase);
 
-    private (string Text, ThemeVariables Variables, ClassList List)? _last;
+    private (string? Text, ThemeVariables Variables, ClassList List)? _last;
 
     public static ThemeFiles Shared { get; } = new();
 
@@ -33,20 +33,21 @@ internal sealed class ThemeFiles
     /// <param name="path">The path of the AXAML file.</param>
     /// <param name="axaml">Its text in the editor, which can be newer than the one on disk.</param>
     /// <param name="token">Stops reading the files.</param>
-    public (ThemeVariables Variables, ClassList List) Find(string path, string axaml, CancellationToken token)
+    /// <returns>The variables, the classes, and whether there is a tw:Tw.Theme with text.</returns>
+    public (ThemeVariables Variables, ClassList List, bool IsWritten) Find(string path, string axaml, CancellationToken token)
     {
         lock (_files)
         {
-            var text = ThemeText.FindAll(axaml).LastOrDefault()?.Text ?? FindOnDisk(path, token) ?? string.Empty;
+            var text = ThemeText.FindAll(axaml).LastOrDefault()?.Text ?? FindOnDisk(path, token);
 
             if (_last is not { } last || last.Text != text)
             {
                 var variables = ThemeVariables.Parse(text, static (_, _, _) => { });
-                last = (text, variables, text.Length == 0 ? ClassList.Embedded : ClassList.Embedded.Apply(variables));
+                last = (text, variables, string.IsNullOrEmpty(text) ? ClassList.Embedded : ClassList.Embedded.Apply(variables));
                 _last = last;
             }
 
-            return (last.Variables, last.List);
+            return (last.Variables, last.List, text is not null);
         }
     }
 

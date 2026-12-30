@@ -9,16 +9,16 @@ using Microsoft.VisualStudio.Threading;
 namespace TwClass.VisualStudio;
 
 /// <summary>
-/// Underlines the classes in tw:Tw.Class that have no effect. It looks for them in the background, because the theme can be
+/// Underlines the classes in tw:Tw.Class that have no effect or cannot use their theme variable. It looks for them in the background, because the theme can be
 /// in another file.
 /// </summary>
-internal sealed class OverriddenClassTagger : ITagger<IErrorTag>
+internal sealed class ClassErrorTagger : ITagger<IErrorTag>
 {
     private readonly ITextBuffer _buffer;
     private readonly string _path;
     private IReadOnlyList<(SnapshotSpan Span, string Message)> _marks = [];
 
-    public OverriddenClassTagger(ITextBuffer buffer, string path)
+    public ClassErrorTagger(ITextBuffer buffer, string path)
     {
         _buffer = buffer;
         _path = path;
@@ -47,7 +47,10 @@ internal sealed class OverriddenClassTagger : ITagger<IErrorTag>
         }
     }
 
-    private void Check() => CheckAsync(_buffer.CurrentSnapshot).FileAndForget("twclass/check");
+    /// <summary>
+    /// Looks at the classes again, after a key or a change in another file.
+    /// </summary>
+    public void Check() => CheckAsync(_buffer.CurrentSnapshot).FileAndForget("twclass/check");
 
     private async Task CheckAsync(ITextSnapshot snapshot)
     {
@@ -59,8 +62,8 @@ internal sealed class OverriddenClassTagger : ITagger<IErrorTag>
         }
 
         var axaml = snapshot.GetText();
-        var (theme, list) = ThemeFiles.Shared.Find(_path, axaml, CancellationToken.None);
-        var marks = OverriddenClasses.Find(axaml, theme, list)
+        var (theme, list, isWritten) = ThemeFiles.Shared.Find(_path, axaml, CancellationToken.None);
+        var marks = OverriddenClasses.Find(axaml, theme, list).Concat(VariableProblems.Find(axaml, theme, isWritten))
             .Select(mark => (new SnapshotSpan(snapshot, mark.Start, mark.Length), mark.Message))
             .ToArray();
 

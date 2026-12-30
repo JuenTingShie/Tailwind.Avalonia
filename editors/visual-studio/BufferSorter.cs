@@ -32,7 +32,7 @@ internal sealed class BufferSorter
 
         var snapshot = buffer.CurrentSnapshot;
         var axaml = snapshot.GetText();
-        var (theme, _) = ThemeFiles.Shared.Find(path, axaml, CancellationToken.None);
+        var (theme, _, _) = ThemeFiles.Shared.Find(path, axaml, CancellationToken.None);
         var options = view.Options;
         var indent = options.GetOptionValue(DefaultOptions.ConvertTabsToSpacesOptionId)
             ? new string(' ', options.GetOptionValue(DefaultOptions.IndentSizeOptionId))
