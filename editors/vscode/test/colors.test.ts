@@ -37,7 +37,7 @@ test('colors: finds the classes of every tw:Tw.Class', () => {
 });
 
 function find(axaml: string, theme: string): string[] {
-  const { variables } = parseTheme(list, theme);
-  return findColors(order, { variables, list: applyTheme(list, variables) }, axaml)
+  const { variables, source } = parseTheme(list, theme);
+  return findColors(order, { variables, source, list: applyTheme(list, variables) }, axaml)
     .map(({ start, length, color }) => `${axaml.slice(start, start + length)} ${color}`);
 }

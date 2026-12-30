@@ -55,11 +55,16 @@ npm run package]]></x:String>
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Checking the theme when you build"
+            Heading="Checks when you build"
             Summary="This needs no extension: the package brings the check along.">
-            <docs:DocsNote
-                Title="Mistakes in the theme"
-                Body="The build warns about a mistake in tw:Tw.Theme with the file and the line, under the number TWCLASS001. A theme in C# is checked when the app runs, and mistakes go to the log." />
+            <StackPanel Spacing="16">
+                <docs:DocsNote
+                    Title="Mistakes in the theme"
+                    Body="The build warns about a mistake in tw:Tw.Theme with the file and the line, under the number TWCLASS001. A theme in C# is checked when the app runs, and mistakes go to the log." />
+                <docs:DocsNote
+                    Title="Classes that cannot use their variable"
+                    Body="The number TWCLASS002 is for a class such as bg-(--color-brand) when the theme does not have the variable or its value is of another type. Without a theme in an AXAML file, only the types of Tailwind's own variables are checked." />
+            </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

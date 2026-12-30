@@ -90,6 +90,12 @@ internal sealed class ThemeVariables
     public static ThemeVariables Current { get; set; } = new(Defaults, []);
 
     /// <summary>
+    /// Tailwind's other variables, which an app cannot change yet. For the class list tool.
+    /// </summary>
+    public static IEnumerable<(string Name, CssValue Value)> DefaultsWithoutClasses =>
+        Defaults.Where(static item => IsOwnName(item.Key)).Select(static item => (item.Key, Describe(item.Value)));
+
+    /// <summary>
     /// The widths of sm to 2xl.
     /// </summary>
     public IReadOnlyDictionary<string, double> Breakpoints => _breakpoints;

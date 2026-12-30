@@ -72,10 +72,16 @@ internal sealed record VariableUse(string Purpose, CssTypes Accepts, string Pref
         }
 
         return TakesPart(value) ||
-            (Parts > 1 && CssValue.Split(value.Text, ' ').ToArray() is { Length: > 1 } parts && parts.Length <= Parts && parts.All(part => TakesPart(CssValue.Read(part)))) ||
+            (Parts > 1 && CssValue.Split(value.Text, ' ').ToArray() is { Length: > 1 } parts && parts.Length <= Parts && parts.All(part => TakesPart(CssValue.Read(part)) || (Also is not null && part != "none" && IsMatch(part, Also)))) ||
             (Also is not null && IsMatch(value.Text, Also)) ||
             (Gradient is not null && IsGradient(CssValue.Split(value.Text, ',').ToArray()));
     }
+
+    /// <summary>
+    /// Whether text with variables in it is right. It can also be only the start of a gradient that gets its colors from other
+    /// classes: bg-radial-[at_var(--x)_var(--y)].
+    /// </summary>
+    public bool TakesText(string css) => Takes(CssValue.Read(css)) || (Gradient is not null && !css.Contains(',') && IsMatch(css, Gradient));
 
     private static bool IsMatch(string text, string pattern) =>
         Regex.IsMatch(text, $@"\A(?:{pattern})\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
@@ -121,8 +127,13 @@ internal static class VariableUses
     private const string Tracks = $@"none|(?:(?:repeat\(.*\)|{Track})(?:\s+|\z))+";
     private const string Line = $@"(?:{Word}|(?:span\s+)?(?:{LineNumber}|{Word}\s+{LineNumber}|{LineNumber}\s+{Word})|span\s+{Word})";
     private const string LineWidths = "thin|medium|thick";
-    private const string Places = $@"(?:(?:left|right|top|bottom|center|{Size})(?:\s+|\z)){{1,4}}";
-    private const string PictureSizes = $@"cover|contain|(?:(?:auto|{Size})(?:\s+|\z)){{1,2}}";
+    private const string Place = $@"(?:left|right|top|bottom|center|{Size})";
+    private const string Places = $@"{Place}(?:\s+{Place}){{0,3}}";
+    private const string PictureSize = $@"(?:cover|contain|(?:auto|(?!-){Size})(?:\s+(?:auto|(?!-){Size}))?)";
+
+    // One for each picture.
+    private const string PicturePlaces = $@"{Places}(?:\s*,\s*{Places})*";
+    private const string PictureSizes = $@"{PictureSize}(?:\s*,\s*{PictureSize})*";
     private const string Pictures = @"none|(?:url|[a-z-]*gradient|image-set)\(.*\)";
     private const string FontName = $@"(?:""[^""]*""|'[^']*'|{Word}(?:\s+{Word})*)";
     private const string FontNames = $@"{FontName}(?:\s*,\s*{FontName})*";
@@ -130,8 +141,8 @@ internal static class VariableUses
     private const string Times = @"-?[\d.]+m?s(?:\s*,\s*-?[\d.]+m?s)+";
     private const string Functions = @"none|(?:(?:matrix|translate|scale|rotate|skew|perspective)(?:3d|[xyz])?\([^()]*\)\s*)+";
     private const string Angle = @"[+-]?[\d.]+(?:deg|g?rad|turn)";
-    private const string LinearStart = $@"(?:to\s|in\s|{Angle}).*";
-    private const string RadialStart = $@"(?:circle|ellipse|closest-|farthest-|at\s|in\s|{Size}).*";
+    private const string LinearStart = $@"(?:to|in)\s.*|{Angle}(?:\s+in\s.*)?";
+    private const string RadialStart = $@"(?:circle|ellipse|closest-|farthest-|at\s|in\s).*|(?!-){Size}(?:\s+(?!-){Size})?(?:\s+(?:circle|ellipse|at|in)\b.*)?";
     private const string ConicStart = @"(?:from|at|in)\s.*";
 
     /// <summary>
@@ -148,6 +159,16 @@ internal static class VariableUses
         "bg-linear", "bg-conic", "mask-linear", "mask-conic", "hue-rotate", "rotate", "rotate-x", "rotate-y", "rotate-z",
         "skew", "skew-x", "skew-y", "scale", "scale-x", "scale-y", "scale-z", "translate", "translate-x", "translate-y", "translate-z",
     };
+
+    /// <summary>
+    /// Every use, for the class list tool.
+    /// </summary>
+    public static IReadOnlyDictionary<string, VariableUse> Known => All;
+
+    /// <summary>
+    /// The classes that can have a minus sign in front, for the class list tool.
+    /// </summary>
+    public static IEnumerable<string> NegativeRoots => Negative;
 
     /// <summary>
     /// Finds what a class does with a variable, or null when it cannot have one.
@@ -254,10 +275,10 @@ internal static class VariableUses
         // Backgrounds and masks
         Add("bg", "the background color", CssTypes.Color, "bg-transparent");
         Add("bg", "the background size", CssTypes.Length | CssTypes.Percentage, "bg-auto", also: PictureSizes, hints: SizeHints, prefix: "bg-size-");
-        Add("bg", "the background position", CssTypes.AnyLength | CssTypes.AnyPercentage, "bg-top-left", also: Places, hints: PositionHints, prefix: "bg-position-");
+        Add("bg", "the background position", CssTypes.AnyLength | CssTypes.AnyPercentage, "bg-top-left", also: PicturePlaces, hints: PositionHints, prefix: "bg-position-");
         Add("bg", "the background image", CssTypes.None, "bg-none", also: Pictures, hints: "image url");
         Add("bg-size", "the background size", CssTypes.Length | CssTypes.Percentage, "bg-auto", also: PictureSizes);
-        Add("bg-position", "the background position", CssTypes.AnyLength | CssTypes.AnyPercentage, "bg-top-left", also: Places);
+        Add("bg-position", "the background position", CssTypes.AnyLength | CssTypes.AnyPercentage, "bg-top-left", also: PicturePlaces);
         Add("from via to", "the color", CssTypes.Color, "{0}-transparent");
         // The gradients have no places in pixels.
         Add("from", "the place of the color", CssTypes.AnyPercentage, "from-0%", hints: "length percentage", unsupported: CssTypes.AnyLength);
@@ -265,9 +286,9 @@ internal static class VariableUses
         Add("to", "the place of the color", CssTypes.AnyPercentage, "to-100%", hints: "length percentage", unsupported: CssTypes.AnyLength);
         Add("mask", "the mask image", CssTypes.None, "mask-none", also: Pictures);
         Add("mask", "the mask size", CssTypes.Length | CssTypes.Percentage, "mask-auto", also: PictureSizes, hints: SizeHints, prefix: "mask-size-");
-        Add("mask", "the mask position", CssTypes.AnyLength | CssTypes.AnyPercentage, "mask-top-left", also: Places, hints: PositionHints, prefix: "mask-position-");
+        Add("mask", "the mask position", CssTypes.AnyLength | CssTypes.AnyPercentage, "mask-top-left", also: PicturePlaces, hints: PositionHints, prefix: "mask-position-");
         Add("mask-size", "the mask size", CssTypes.Length | CssTypes.Percentage, "mask-auto", also: PictureSizes);
-        Add("mask-position", "the mask position", CssTypes.AnyLength | CssTypes.AnyPercentage, "mask-top-left", also: Places);
+        Add("mask-position", "the mask position", CssTypes.AnyLength | CssTypes.AnyPercentage, "mask-top-left", also: PicturePlaces);
         Add("mask-radial-at", "the center", CssTypes.AnyLength | CssTypes.AnyPercentage, " invalid {0}", also: Places);
         Add("mask-linear mask-conic", "the angle", CssTypes.Angle, " invalid {0}", unsupported: CssTypes.Color, gradient: LinearStart);
         all["mask-conic"] = all["mask-conic"] with { Gradient = ConicStart };

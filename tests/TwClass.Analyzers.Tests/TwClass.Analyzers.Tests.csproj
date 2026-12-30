@@ -15,6 +15,9 @@
     <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\editors\class-list\problem-results.json" LogicalName="problem-results.json" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>

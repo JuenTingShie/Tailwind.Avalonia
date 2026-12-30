@@ -1,9 +1,12 @@
 import type { ClassList } from './classList.ts';
-import { indexOfModifier, type OrderData } from './classOrder.ts';
+import { indexOutsideBrackets } from './classContext.ts';
+import type { OrderData } from './classOrder.ts';
 import { findClassLists, parseClass, splitClasses } from './classSorter.ts';
+import { cssTypes } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { findThemes } from './themeText.ts';
-import { parseTheme, type ThemeVariables } from './themeVariables.ts';
+import { parseTheme, type ThemeVariables, type VariableSource } from './themeVariables.ts';
+import { checkModifier, checkValue, readVariable, readVariableClass } from './variableClass.ts';
 
 /** A color, and where the class or the value with it stands in the file. */
 export interface FoundColor {
@@ -23,18 +26,18 @@ const colorDeclaration = /(?<=^|;)\s*--color(?:-\w+)+\s*:\s*([^;]*[^;\s])/dg;
  * Finds the colors in every tw:Tw.Class and tw:Tw.Theme of an AXAML file. The Visual Studio extension has the same logic in
  * ColorFinder.cs; color-cases.json and theme-color-cases.json in class-list test both.
  */
-export function findColors(data: OrderData, theme: { variables: ThemeVariables; list: ClassList }, axaml: string): FoundColor[] {
+export function findColors(data: OrderData, theme: { variables: ThemeVariables; source: VariableSource; list: ClassList }, axaml: string): FoundColor[] {
   return [...findClassColors(data, theme, axaml), ...findThemeColors(data, theme.list, axaml)];
 }
 
-/** Finds color classes: bg-red-500, bg-red-500/50 and bg-[#0af]. */
-function findClassColors(data: OrderData, theme: { variables: ThemeVariables; list: ClassList }, axaml: string): FoundColor[] {
+/** Finds color classes: bg-red-500, bg-red-500/50, bg-[#0af] and bg-(--color-brand). */
+function findClassColors(data: OrderData, theme: { variables: ThemeVariables; source: VariableSource; list: ClassList }, axaml: string): FoundColor[] {
   const known = readColors(theme.list);
 
   return findClassLists(axaml).flatMap(({ start: listStart, text }) =>
     splitClasses(text).flatMap(({ raw, start }) => {
       const { utility, pattern } = parseClass(data, theme.variables, raw);
-      const color = pattern === undefined ? undefined : findColor(known, data.colors, utility);
+      const color = pattern === undefined ? undefined : findColor(known, theme.source, utility);
       return color === undefined ? [] : [{ start: listStart + start, length: raw.length, color }];
     }));
 }
@@ -53,26 +56,42 @@ function findThemeColors(data: OrderData, list: ClassList, axaml: string): Found
   });
 }
 
-function findColor(known: ReadonlyMap<string, string>, names: ReadonlyMap<string, string>, utility: string): string | undefined {
-  const slash = indexOfModifier(utility);
+function findColor(known: ReadonlyMap<string, string>, theme: VariableSource, utility: string): string | undefined {
+  const slash = indexOutsideBrackets(utility, '/');
   const plain = slash < 0 ? utility : utility.slice(0, slash);
-  const color = known.get(plain) ?? findArbitraryColor(known, names, plain);
-  const opacity = slash < 0 ? 1 : parseOpacity(utility.slice(slash + 1));
+  const color = known.get(plain) ?? findVariableColor(theme, plain) ?? findArbitraryColor(known, theme.colors, plain);
+  const opacity = slash < 0 ? 1 : parseOpacity(theme, utility.slice(slash + 1));
 
   return color === undefined || opacity === undefined ? undefined : multiplyOpacity(color, opacity);
 }
 
-function findArbitraryColor(known: ReadonlyMap<string, string>, names: ReadonlyMap<string, string>, name: string): string | undefined {
-  const bracket = name.indexOf('-[');
+function findVariableColor(theme: VariableSource, name: string): string | undefined {
+  const item = readVariableClass(theme.data, name);
 
-  // Every class that takes a color also takes transparent, whatever the theme has.
-  return bracket > 0 && name.endsWith(']') && known.has(`${name.slice(0, bracket)}-transparent`)
-    ? parseColor(name.slice(bracket + 2, -1).replaceAll('_', ' ').trim(), names)
-    : undefined;
+  if (item === undefined || item === 'plain' || item.variable === undefined || item.use.accepts !== cssTypes.color || checkValue(theme, item).state !== 'valid') {
+    return undefined;
+  }
+
+  const value = theme.find(item.variable);
+  return typeof value === 'string' ? undefined : parseColor(value.text, theme.colors);
 }
 
-/** Reads the opacity after the slash, as the library does: 50, [0.5] or [50%]. */
-function parseOpacity(text: string): number | undefined {
+function findArbitraryColor(known: ReadonlyMap<string, string>, names: ReadonlyMap<string, string>, name: string): string | undefined {
+  const [, root, value] = /^(.+?)-\[(?:color:)?(.*)\]$/s.exec(name) ?? [];
+
+  // Every class that takes a color also takes transparent, whatever the theme has.
+  return root !== undefined && known.has(`${root}-transparent`) ? parseColor(value.replaceAll('_', ' ').trim(), names) : undefined;
+}
+
+/** Reads the opacity after the slash, as the library does: 50, [0.5], [50%] or (--name). */
+function parseOpacity(theme: VariableSource, text: string): number | undefined {
+  const variable = readVariable(text);
+
+  if (variable !== undefined) {
+    const value = theme.find(variable.variable);
+    return variable.hint !== '' || typeof value === 'string' || checkModifier(theme, 'color', variable.variable).state !== 'valid' ? undefined : parseFloat(value.text) / 100;
+  }
+
   const [, whole, arbitrary, percent] = /^(?:(\d+)|\[(\d+|\d*\.\d+)(%)?\])$/.exec(text) ?? [];
   const value = whole === undefined && percent === undefined ? Number(arbitrary) : Number(whole ?? arbitrary) / 100;
   return value <= 1 ? value : undefined;

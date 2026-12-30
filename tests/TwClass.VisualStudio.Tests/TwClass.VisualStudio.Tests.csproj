@@ -34,6 +34,7 @@
     <Compile Include="..\..\editors\visual-studio\ThemeFiles.cs" Link="Extension\ThemeFiles.cs" />
     <Compile Include="..\..\editors\visual-studio\ThemeText.cs" Link="Extension\ThemeText.cs" />
     <Compile Include="..\..\editors\visual-studio\Variant.cs" Link="Extension\Variant.cs" />
+    <Compile Include="..\..\editors\visual-studio\VariableProblems.cs" Link="Extension\VariableProblems.cs" />
     <EmbeddedResource Include="..\..\editors\class-list\class-properties.json" LogicalName="class-properties.json" />
     <EmbeddedResource Include="..\..\editors\class-list\classes.json" LogicalName="classes.json" />
     <EmbeddedResource Include="..\..\editors\class-list\color-cases.json" LogicalName="color-cases.json" />
@@ -43,15 +44,20 @@
     <EmbeddedResource Include="..\..\editors\class-list\theme-results.json" LogicalName="theme-results.json" />
     <EmbeddedResource Include="..\..\editors\class-list\order-cases.json" LogicalName="order-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\overridden-cases.json" LogicalName="overridden-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\problem-results.json" LogicalName="problem-results.json" />
     <EmbeddedResource Include="..\..\editors\class-list\sort-cases.json" LogicalName="sort-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\sort-layout-cases.json" LogicalName="sort-layout-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\variable-cases.json" LogicalName="variable-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\variant-order.json" LogicalName="variant-order.json" />
     <EmbeddedResource Include="..\..\src\TwClass\Core\class-order.txt" LogicalName="class-order.txt" />
   </ItemGroup>
   <!-- The library reads a theme with the same code. Color.cs stands in for Avalonia. -->
   <ItemGroup>
+    <Compile Include="..\..\src\TwClass\Core\Brackets.cs" Link="Shared\Brackets.cs" />
     <Compile Include="..\..\src\TwClass\Theme\CssValue.cs" Link="Shared\CssValue.cs" />
     <Compile Include="..\..\src\TwClass\Theme\ThemeVariables.cs" Link="Shared\ThemeVariables.cs" />
+    <Compile Include="..\..\src\TwClass\Theme\VariableClass.cs" Link="Shared\VariableClass.cs" />
+    <Compile Include="..\..\src\TwClass\Theme\VariableUses.cs" Link="Shared\VariableUses.cs" />
     <Compile Include="..\..\src\TwClass\Colors\TailwindColorPalette.cs" Link="Shared\TailwindColorPalette.cs" />
     <Compile Include="..\..\src\TwClass\Colors\TailwindCssColorParser.cs" Link="Shared\TailwindCssColorParser.cs" />
     <Compile Include="..\..\src\TwClass\Spacing\SpacingScale.cs" Link="Shared\SpacingScale.cs" />

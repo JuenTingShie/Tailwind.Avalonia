@@ -12,7 +12,7 @@ const readJson = (name: string) => JSON.parse(readText(`class-list/${name}`));
 const list: ClassList = readJson('classes.json');
 const order = readOrder(readText('../src/TwClass/Core/class-order.txt'), readJson('variant-order.json'), list.colors, readJson('class-properties.json'));
 const theme = '--color-brand: #0af; --color-t-odd: #0af;';
-const { variables } = parseTheme(list, theme);
+const { variables, source } = parseTheme(list, theme);
 
 for (const [before, after] of [
   ['bg-red-500', 'bg-[#123456]'],
@@ -27,6 +27,9 @@ for (const [before, after] of [
   ['data-[a-[b]]:bg-red-500', 'data-[a-[b]]:bg-[#123456]'],
   ['border-t-red-500', 'border-t-[#123456]'],
   ['border-t-odd', 'border-[#123456]'],
+  ['bg-(--color-brand)', 'bg-[#123456]'],
+  ['border-t-[var(--color-brand)]/50', 'border-t-[#123456]'],
+  ['shadow-(color:--color-brand)', 'shadow-[#123456]'],
   ['text-shadow-white', 'text-shadow-[#123456]'],
   ['mask-b-from-black', 'mask-b-from-[#123456]'],
 ]) {
@@ -59,7 +62,7 @@ test('picker: finds the colors outside classes and themes', () => {
 
 /** Picks a color for one of the colors in the file, from the start of the file. */
 function pick(axaml: string, index: number, color: string): string {
-  const colors = [...findColors(order, { variables, list: applyTheme(list, variables) }, axaml), ...findPlainColors(order, axaml)];
+  const colors = [...findColors(order, { variables, source, list: applyTheme(list, variables) }, axaml), ...findPlainColors(order, axaml)];
   const found = colors.sort((one, other) => one.start - other.start)[index];
   return axaml.slice(0, found.start) + replaceColor(order, variables, axaml, found, color) + axaml.slice(found.start + found.length);
 }

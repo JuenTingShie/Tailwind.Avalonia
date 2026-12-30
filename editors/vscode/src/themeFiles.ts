@@ -1,11 +1,12 @@
 import * as vscode from 'vscode';
 import { applyTheme, type ClassList } from './classList.ts';
 import { findClosest, findThemes } from './themeText.ts';
-import { parseTheme, type ThemeVariables } from './themeVariables.ts';
+import { parseTheme, type ThemeVariables, type VariableSource } from './themeVariables.ts';
 
 /** A theme, and the class list for it. */
 export interface Theme {
   variables: ThemeVariables;
+  source: VariableSource;
   list: ClassList;
 }
 
@@ -18,7 +19,7 @@ export class ThemeFiles implements vscode.Disposable {
   private readonly texts = new Map<string, string>();
 
   /** The themes by their text. Making a class list takes some milliseconds, which is too long for each key. */
-  private readonly themes = new Map<string, Theme>();
+  private readonly themes = new Map<string | undefined, Theme>();
 
   private readonly subscriptions: vscode.Disposable[] = [];
   private readonly changed = new vscode.EventEmitter<vscode.Uri | undefined>();
@@ -50,12 +51,12 @@ export class ThemeFiles implements vscode.Disposable {
   /** The theme of the app that a file belongs to, or Tailwind's default theme. */
   find(file: vscode.Uri): Theme {
     const closest = findClosest(pathOf(file), [...this.texts.keys()]);
-    const text = closest === undefined ? '' : this.texts.get(closest)!;
+    const text = closest === undefined ? undefined : this.texts.get(closest)!;
     let theme = this.themes.get(text);
 
     if (theme === undefined) {
-      const { variables } = parseTheme(this.list, text);
-      theme = { variables, list: applyTheme(this.list, variables) };
+      const { variables, source } = parseTheme(this.list, text);
+      theme = { variables, source, list: applyTheme(this.list, variables) };
 
       // Every key in the text of a theme makes another one.
       if (this.themes.size >= 8) {

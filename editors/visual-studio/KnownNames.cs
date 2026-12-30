@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using TwClass.Theme;
 
 namespace TwClass.VisualStudio;
 
@@ -33,6 +34,12 @@ internal sealed class KnownNames
     {
         var slash = ClassOrder.IndexOfModifier(utility);
         var plain = slash < 0 ? utility : utility.Substring(0, slash);
+
+        if (plain.EndsWith(")", StringComparison.Ordinal))
+        {
+            return VariableClass.Read(plain, out _) is not null;
+        }
+
         return _names.Contains(utility) || _names.Contains(plain) || plain.EndsWith("]", StringComparison.Ordinal) || _numbers.Contains(ToNumberName(utility));
     }
 

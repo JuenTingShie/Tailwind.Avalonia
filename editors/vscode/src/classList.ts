@@ -1,6 +1,7 @@
 import type { ClassContext } from './classContext.ts';
 import { defaultsOf, namespaces, type ThemeVariables } from './themeVariables.ts';
 import type { ThemeContext } from './themeText.ts';
+import type { VariableData } from './variableClass.ts';
 
 /** [name, the Avalonia properties it sets, its color] */
 type ClassEntry = [name: string, detail: string, color?: string];
@@ -15,6 +16,8 @@ export interface ClassList {
   colors: [name: string, color: string][];
   /** Tailwind's default theme: the value as CSS writes it, and in pixels or as #rrggbb. */
   theme: [name: string, text: string, value: string][];
+  /** What the classes do with a variable. */
+  variables: VariableData;
   variants: VariantEntry[];
   classes: ClassEntry[];
 }

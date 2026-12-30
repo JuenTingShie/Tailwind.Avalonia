@@ -49,5 +49,17 @@
 { "classes": "bg-red-500 bg-blue-500", "theme": "--color-red-500: initial;", "expected": [] },
 { "classes": "[&amp;:hover]:p-4 [&amp;:hover]:p-2", "expected": ["'[&:hover]:p-2' has no effect, because '[&:hover]:p-4' sets the same."] },
 { "classes": "p-4&#10;p-2", "expected": ["'p-2' has no effect, because 'p-4' sets the same."] },
+{ "classes": "bg-(--my-color) bg-red-500", "theme": "--my-color: #0af;", "expected": ["'bg-(--my-color)' has no effect, because 'bg-red-500' sets the same."] },
+{ "classes": "bg-red-500 bg-(color:--color-brand) bg-[var(--color-brand)]", "theme": "--color-brand: #0af;", "expected": ["'bg-(color:--color-brand)' has no effect, because 'bg-red-500' sets the same.", "'bg-[var(--color-brand)]' has no effect, because 'bg-red-500' sets the same."] },
+{ "classes": "bg-(--gone) bg-red-500", "expected": ["'bg-(--gone)' has no effect, because 'bg-red-500' sets the same."] },
+{ "classes": "p-(--spacing) p-4 pt-(--spacing)", "expected": ["'p-(--spacing)' has no effect, because 'p-4' and 'pt-(--spacing)' set the same."] },
+{ "classes": "text-(length:--text-lg) text-(--color-red-500)", "expected": [] },
+{ "classes": "text-(length:--text-lg) text-lg text-(--color-red-500) text-red-500", "expected": ["'text-(--color-red-500)' has no effect, because 'text-red-500' sets the same."] },
+{ "classes": "text-(length:--text-lg)/6 text-lg", "expected": ["'text-(length:--text-lg)/6' has no effect, because 'text-lg' sets the same."] },
+{ "classes": "border-(length:--spacing) border-2 border-(--color-red-500)", "expected": ["'border-(length:--spacing)' has no effect, because 'border-2' sets the same."] },
+{ "classes": "shadow-(--shadow-md) shadow-(color:--color-red-500)", "expected": [] },
+{ "classes": "font-(--font-weight-bold) font-(family-name:--font-mono) font-mono", "expected": ["'font-(family-name:--font-mono)' has no effect, because 'font-mono' sets the same."] },
+{ "classes": "hover:text-(length:--text-lg) hover:text-[18px] text-(length:--text-lg)", "expected": ["'hover:text-(length:--text-lg)' has no effect, because 'hover:text-[18px]' sets the same."] },
+{ "classes": "cursor-(--my-a) cursor-pointer bg-(foo) bg-red-500", "expected": [] },
 { "classes": "{Binding Classes}", "expected": [] }
 ]

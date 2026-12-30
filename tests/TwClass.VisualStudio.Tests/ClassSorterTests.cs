@@ -15,8 +15,10 @@ public class ClassSorterTests
 
     public static TheoryData<string> LayoutNames => [.. Layouts.Select(static item => (string)item["name"]!)];
 
-    [Fact]
-    public void Order_Of_All_Classes_Is_The_One_Of_Tailwind() => AssertOrder([.. Load("order-cases.json").Select(static item => (string)item!)]);
+    [Theory]
+    [InlineData("order-cases.json")]
+    [InlineData("variable-cases.json")]
+    public void Order_Of_All_Classes_Is_The_One_Of_Tailwind(string cases) => AssertOrder([.. Load(cases).Select(static item => (string)item!)]);
 
     [Fact]
     public void Order_With_Variants_Is_The_One_Of_Tailwind() =>

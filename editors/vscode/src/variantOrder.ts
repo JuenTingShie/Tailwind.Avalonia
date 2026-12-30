@@ -1,4 +1,5 @@
-import { indexOfModifier, type OrderData } from './classOrder.ts';
+import { indexOutsideBrackets } from './classContext.ts';
+import type { OrderData } from './classOrder.ts';
 import type { ThemeVariables } from './themeVariables.ts';
 
 /** A variant as Tailwind compares it. */
@@ -37,7 +38,7 @@ export function parseVariant(data: OrderData, theme: ThemeVariables, name: strin
     return { place: data.variants.get('min')!.place, size: Number(breakpoint) };
   }
 
-  const slash = indexOfModifier(name);
+  const slash = indexOutsideBrackets(name, '/');
   const plain = slash < 0 ? name : name.slice(0, slash);
   const modifier = slash < 0 ? undefined : name.slice(slash + 1);
   const [, start, sizeName] = sizePattern.exec(plain) ?? [];

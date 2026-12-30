@@ -58,7 +58,8 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
         CssTypes.NegativeLength => "a negative length",
         CssTypes.Integer or CssTypes.Fraction => "a number",
         CssTypes.Time => "a time",
-        CssTypes.Shadow => "a shadow",
+        // Lengths alone can be many other things too.
+        CssTypes.Shadow when Text.Any(static character => character is '#' or '(') || Split(Text, ' ').Any(static part => part.Length > 0 && char.IsAsciiLetter(part[0])) => "a shadow",
         CssTypes.Easing => "an easing",
         CssTypes.Fonts => "a list of fonts",
         CssTypes.Ratio => "a ratio",
@@ -143,10 +144,11 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
     /// </summary>
     private static class Patterns
     {
-        private const string Size = @"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[a-z]+)?";
+        private const string LengthUnit = "[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax|cap)|cm|mm|q|in|pt|pc|cq(?:w|h|i|b|min|max)";
+        private const string Size = $@"[+-]?(?:(?:\d+(?:\.\d+)?|\.\d+)(?:{LengthUnit})|0+(?:\.0+)?|\.0+)";
 
         public static readonly Regex Number = new(
-            @"\A[+-]?(?:\d+(?<fraction>\.\d+)?|(?<fraction>\.\d+))(?<exponent>e[+-]?\d+)?(?<unit>%|deg|grad|rad|turn|m?s|[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax|cap)|cm|mm|q|in|pt|pc|cq(?:w|h|i|b|min|max))?\z",
+            $@"\A[+-]?(?:\d+(?<fraction>\.\d+)?|(?<fraction>\.\d+))(?<exponent>e[+-]?\d+)?(?<unit>%|deg|grad|rad|turn|m?s|{LengthUnit})?\z",
             RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
         public static readonly Regex Ratio = new(@"\A\d*\.?\d+\s*/\s*\d*\.?\d+\z", RegexOptions.CultureInvariant);

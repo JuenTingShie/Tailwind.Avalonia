@@ -12,10 +12,12 @@ namespace TwClass.VisualStudio;
 internal static class ColorFinder
 {
     /// <summary>
-    /// The opacity after the slash, as the library reads it: 50, [0.5] or [50%].
+    /// The opacity after the slash without a variable, as the library reads it: 50, [0.5] or [50%].
     /// </summary>
     private static readonly Regex Opacity = new(
         @"\A(?:(?<percent>[0-9]+)|\[(?<percent>[0-9]+|[0-9]*\.[0-9]+)%\]|\[(?<fraction>[0-9]+|[0-9]*\.[0-9]+)\])\z", RegexOptions.CultureInvariant);
+
+    private static readonly Regex ColorHint = new(@"\Acolor:", RegexOptions.CultureInvariant);
 
     private static readonly Regex Comment = new(@"/\*.*?(?:\*/|\z)", RegexOptions.CultureInvariant | RegexOptions.Singleline);
 
@@ -35,7 +37,7 @@ internal static class ColorFinder
         FindInClasses(axaml, theme, list).Concat(FindInThemes(axaml));
 
     /// <summary>
-    /// Finds color classes: bg-red-500, bg-red-500/50 and bg-[#0af].
+    /// Finds color classes: bg-red-500, bg-red-500/50, bg-[#0af] and bg-(--color-brand).
     /// </summary>
     private static IEnumerable<(int Start, int Length, string Color)> FindInClasses(string axaml, ThemeVariables theme, ClassList list)
     {
@@ -45,7 +47,7 @@ internal static class ColorFinder
             {
                 var item = new ParsedClass(raw, theme);
 
-                if (item.Pattern is not null && FindColor(item.Utility, list.Colors) is { } color)
+                if (item.Pattern is not null && FindColor(item.Utility, theme, list.Colors) is { } color)
                 {
                     yield return (value.Index + start, raw.Length, color);
                 }
@@ -78,15 +80,23 @@ internal static class ColorFinder
         }
     }
 
-    private static string? FindColor(string utility, IReadOnlyDictionary<string, string> known)
+    private static string? FindColor(string utility, ThemeVariables theme, IReadOnlyDictionary<string, string> known)
     {
         var slash = ClassOrder.IndexOfModifier(utility);
         var plain = slash < 0 ? utility : utility.Substring(0, slash);
-        var color = known.TryGetValue(plain, out var listed) ? listed : FindArbitraryColor(plain, known);
-        var opacity = slash < 0 ? 1 : ParseOpacity(utility.Substring(slash + 1));
+        var color = known.TryGetValue(plain, out var listed) ? listed : FindVariableColor(plain, theme) ?? FindArbitraryColor(plain, known);
+        var opacity = slash < 0 ? 1 : ParseOpacity(utility.Substring(slash + 1), theme);
 
         return color is null || opacity is null ? null : MultiplyOpacity(color, opacity.Value);
     }
+
+    private static string? FindVariableColor(string name, ThemeVariables theme) =>
+        VariableClass.Read(name, out _) is { Variable: { } variable, Use.Accepts: CssTypes.Color } item &&
+        item.Check(theme).State == VariableState.Valid &&
+        theme.TryGetValue(variable, out var value, out _) &&
+        TailwindCssColorParser.TryParse(value.Text, out var color)
+            ? ClassList.Format(color)
+            : null;
 
     private static string? FindArbitraryColor(string name, IReadOnlyDictionary<string, string> known)
     {
@@ -95,13 +105,20 @@ internal static class ColorFinder
         // Every class that takes a color also takes transparent, whatever the theme has.
         return bracket > 0 && name.EndsWith("]", StringComparison.Ordinal) &&
             known.ContainsKey(name.Substring(0, bracket) + "-transparent") &&
-            TailwindCssColorParser.TryParse(name.Substring(bracket + 2, name.Length - bracket - 3).Replace('_', ' ').Trim(), out var color)
+            TailwindCssColorParser.TryParse(ColorHint.Replace(name.Substring(bracket + 2, name.Length - bracket - 3), string.Empty).Replace('_', ' ').Trim(), out var color)
                 ? ClassList.Format(color)
                 : null;
     }
 
-    private static double? ParseOpacity(string text)
+    private static double? ParseOpacity(string text, ThemeVariables theme)
     {
+        if (VariableClass.TryReadVariable(text, out var hint, out var variable))
+        {
+            return hint.Length == 0 && VariableClass.CheckModifier(ModifierTarget.ColorOpacity, variable, theme, out var value).State == VariableState.Valid
+                ? double.Parse(value.Text.Substring(0, value.Text.Length - 1), CultureInfo.InvariantCulture) / 100
+                : null;
+        }
+
         var match = Opacity.Match(text);
 
         if (!match.Success)

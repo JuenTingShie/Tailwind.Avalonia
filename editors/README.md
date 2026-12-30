@@ -1,6 +1,6 @@
 # Editor extensions
 
-Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both extensions show the same class list, which is generated from the library. They also show a swatch before each color, sort classes, and underline those without effect.
+Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both extensions show the same class list, which is generated from the library. They also show a swatch before each color, sort classes, and underline those without effect or with a theme variable that they cannot use.
 
 | Folder          | Content                                                                                        |
 | --------------- | ---------------------------------------------------------------------------------------------- |
@@ -29,6 +29,8 @@ dotnet run --project tools/TwClass.ClassList
 The tool sets every class of Tailwind CSS on real controls and writes the ones the library accepts to `class-list/classes.json`, with the properties they set. Nothing has to be listed by hand.
 
 It also applies each theme of `class-list/theme-cases.json` and writes to `class-list/theme-results.json` which mistakes the library finds and how the class list changes. The extensions apply a theme with code of their own, and their tests compare it with that file.
+
+The list also says which values each class takes from a theme variable. The Visual Studio extension and the build check use the C# code of the library for that, and the one for Visual Studio Code has the same in `variableClass.ts`. The tool runs the cases of `class-list/problem-cases.json` in the library and writes its answers to `class-list/problem-results.json`, which the tests of all three use.
 
 The Tailwind classes to try are in `class-list/candidates.json`. They only change with the Tailwind version: set the new version in `class-list/package.json`, then run `npm install` and `npm run candidates` in that folder. That also writes the order in which the library applies the classes, `src/TwClass/Core/class-order.txt`, and the order of the variants, `class-list/variant-order.json`. Sorting uses both. The marks for classes without effect also use `class-list/class-properties.json`, which has the CSS properties of each kind of class. `class-list/order-cases.json` and `class-list/variable-cases.json` are classes in the right order, for the tests.
 

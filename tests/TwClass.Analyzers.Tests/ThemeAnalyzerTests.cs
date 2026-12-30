@@ -3,8 +3,6 @@ using System.Reflection;
 using Avalonia;
 using Avalonia.Logging;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 namespace TwClass.Analyzers.Tests;
@@ -17,29 +15,14 @@ public class ThemeAnalyzerTests
     private const string Start = "<Application xmlns=\"https://github.com/avaloniaui\" xmlns:tw=\"using:TwClass\">\n    <tw:Tw.Theme>";
     private const string End = "</tw:Tw.Theme>\n</Application>";
 
-    private static async Task<ImmutableArray<Diagnostic>> Analyze(string source, string path = "App.axaml")
-    {
-        var diagnostics = await CSharpCompilation.Create("App")
-            .WithAnalyzers([new ThemeAnalyzer()], new AnalyzerOptions([new File(path, source)]))
-            .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
-
-        // A mistake in the analyzer itself would be AD0001.
-        Assert.All(diagnostics, static diagnostic => Assert.Equal("TWCLASS001", diagnostic.Id));
-        return [.. diagnostics.OrderBy(static diagnostic => diagnostic.Location.GetLineSpan().StartLinePosition)];
-    }
+    private static Task<ImmutableArray<Diagnostic>> Analyze(string source, string path = "App.axaml") =>
+        AnalyzerRunner.Analyze(new ThemeAnalyzer(), (path, source));
 
     /// <summary>
     /// The marked text and the message of each diagnostic.
     /// </summary>
-    private static async Task<string[]> Marks(string source)
-    {
-        var text = SourceText.From(source);
-        return
-        [
-            .. (await Analyze(source)).Select(diagnostic =>
-                $"[{text.ToString(text.Lines.GetTextSpan(diagnostic.Location.GetLineSpan().Span))}] {diagnostic.GetMessage()}"),
-        ];
-    }
+    private static async Task<string[]> Marks(string source) =>
+        [.. (await Analyze(source)).Select(diagnostic => $"[{AnalyzerRunner.MarkedText(diagnostic, source)}] {diagnostic.GetMessage()}")];
 
     [Theory]
     [InlineData("spacing: 5px;", "[spacing] Tw.Theme: 'spacing' does not start with '--'.")]
@@ -134,13 +117,6 @@ public class ThemeAnalyzerTests
 
         Assert.NotEmpty(sink.Problems);
         Assert.Equal(sink.Problems.Order(), built.Order());
-    }
-
-    private sealed class File(string path, string source) : AdditionalText
-    {
-        public override string Path => path;
-
-        public override SourceText GetText(CancellationToken cancellationToken = default) => SourceText.From(source);
     }
 
     private sealed class Sink : ILogSink

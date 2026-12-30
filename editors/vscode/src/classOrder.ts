@@ -1,4 +1,6 @@
+import { indexOutsideBrackets } from './classContext.ts';
 import { parseColor } from './themeColor.ts';
+import { findHint } from './variableClass.ts';
 
 /** What the order of the classes comes from. The files are the same for both extensions. */
 export interface OrderData {
@@ -30,7 +32,7 @@ export function readOrder(classOrder: string, variantOrder: [name: string, kind:
  */
 export function findPattern({ places, colors }: OrderData, utility: string): string | undefined {
   const name = utility.replace(/^-/, '');
-  const slash = indexOfModifier(name);
+  const slash = indexOutsideBrackets(name, '/');
   const plain = name.slice(0, slash);
 
   return (slash > 0 ? (find(plain, '/') ?? find(plain, '')) : undefined) ?? find(name, '');
@@ -40,8 +42,17 @@ export function findPattern({ places, colors }: OrderData, utility: string): str
       return text + suffix;
     }
 
-    const bracket = text.indexOf('-[');
-    let start = text;
+    const variable = findVariable(text);
+    const prefix = variable?.prefix ?? '';
+    const found = variable?.kinds.find((kind) => places.has(prefix + kind + suffix));
+
+    if (found !== undefined) {
+      return prefix + found + suffix;
+    }
+
+    // Without a pattern of their own, the wider ones are for variables too.
+    const bracket = variable === undefined ? text.indexOf('-[') : -1;
+    let start = variable === undefined ? text : prefix.slice(0, -1);
 
     if (bracket > 0 && text.endsWith(']')) {
       const prefix = text.slice(0, bracket + 1);
@@ -65,6 +76,22 @@ export function findPattern({ places, colors }: OrderData, utility: string): str
     }
 
     return undefined;
+  }
+
+  // bg-(--name), bg-[var(--name)] and both with a type hint, which decides the place.
+  function findVariable(text: string): { prefix: string; kinds: string[] } | undefined {
+    const place = text.indexOf('-(') > 0 ? text.indexOf('-(') : text.indexOf('-[');
+
+    if (place <= 0 || !/[)\]]$/.test(text)) {
+      return undefined;
+    }
+
+    const content = text.slice(place + 2, -1);
+    const hint = findHint(content);
+    const isVariable = text[place + 1] === '(' || content.startsWith('var(');
+    return isVariable || hint !== undefined
+      ? { prefix: text.slice(0, place + 1), kinds: [...(hint === undefined ? [] : [`(${hint})`]), '(*)', '*'] }
+      : undefined;
   }
 
   function kindOf(value: string): string {
@@ -91,21 +118,4 @@ export function compareNames(left: string, right: string): number {
   }
 
   return ones.length - others.length;
-}
-
-/** The position of the slash of a modifier (bg-red-500/50), or -1. The slash in bg-[url(a/b.png)] is not one. */
-export function indexOfModifier(name: string): number {
-  let depth = 0;
-
-  for (let index = 0; index < name.length; index++) {
-    if (name[index] === '[') {
-      depth++;
-    } else if (name[index] === ']') {
-      depth--;
-    } else if (name[index] === '/' && depth === 0) {
-      return index;
-    }
-  }
-
-  return -1;
 }

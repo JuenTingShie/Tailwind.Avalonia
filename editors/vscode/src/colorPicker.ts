@@ -1,4 +1,5 @@
-import { indexOfModifier, type OrderData } from './classOrder.ts';
+import { indexOutsideBrackets } from './classContext.ts';
+import type { OrderData } from './classOrder.ts';
 import { findClassLists, parseClass } from './classSorter.ts';
 import type { FoundColor } from './colorFinder.ts';
 import { parseColor } from './themeColor.ts';
@@ -47,13 +48,13 @@ export function replaceColor(data: OrderData, theme: ThemeVariables, axaml: stri
   return `${text.slice(0, text.length - utility.length - end.length)}${prefix}[${color}]${end}`;
 }
 
-/** The part before the color: bg- in bg-red-500/50, and border-t- in border-t-[#0af]. */
+/** The part before the color: bg- in bg-red-500/50, and border-t- in border-t-[#0af] or border-t-(--name). */
 function findColorPrefix(theme: ThemeVariables, utility: string): string {
-  const bracket = utility.indexOf('-[');
-  const slash = indexOfModifier(utility);
+  const bracket = utility.search(/-[[(]/);
+  const slash = indexOutsideBrackets(utility, '/');
   const plain = slash < 0 ? utility : utility.slice(0, slash);
 
-  if (bracket > 0 && plain.endsWith(']')) {
+  if (bracket > 0 && /[)\]]$/.test(plain)) {
     return plain.slice(0, bracket + 1);
   }
 

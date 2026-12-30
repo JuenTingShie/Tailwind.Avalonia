@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using TwClass.Core;
 
 namespace TwClass.VisualStudio;
 
@@ -80,32 +81,19 @@ internal sealed class ClassContext
     }
 
     /// <summary>
-    /// Splits at the colons, except those inside brackets ([&amp;:hover]:p-4).
+    /// Splits at the colons, except those inside brackets ([&amp;:hover]:p-4) and parentheses (text-(length:--name)).
     /// </summary>
     public static List<string> SplitVariants(string token)
     {
         var parts = new List<string>();
-        var start = 0;
-        var depth = 0;
 
-        for (var index = 0; index < token.Length; index++)
+        for (var colon = Brackets.IndexOutside(token.AsSpan(), ':'); colon >= 0; colon = Brackets.IndexOutside(token.AsSpan(), ':'))
         {
-            if (token[index] == '[')
-            {
-                depth++;
-            }
-            else if (token[index] == ']')
-            {
-                depth--;
-            }
-            else if (token[index] == ':' && depth == 0)
-            {
-                parts.Add(token.Substring(start, index - start));
-                start = index + 1;
-            }
+            parts.Add(token.Substring(0, colon));
+            token = token.Substring(colon + 1);
         }
 
-        parts.Add(token.Substring(start));
+        parts.Add(token);
         return parts;
     }
 }

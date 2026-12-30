@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Avalonia.Media;
 using TwClass.Colors;
 using TwClass.Theme;
@@ -26,18 +25,6 @@ public partial class Tw
     /// <param name="Utility">The class that has the same result without a variable.</param>
     /// <param name="Problem">What is wrong with the variable, or null.</param>
     private readonly record struct VariableResult(string Utility, string? Problem = null);
-
-    [GeneratedRegex(@"var\((?<name>--[A-Za-z0-9_\u0080-\uffff-]+)\)", RegexOptions.CultureInvariant)]
-    private static partial Regex VariableReference();
-
-    [GeneratedRegex(@"(?<![a-z])(calc|min|max|clamp)\(", RegexOptions.CultureInvariant)]
-    private static partial Regex CssCalculation();
-
-    /// <summary>
-    /// A type hint. The start of an address (avares://) is not one.
-    /// </summary>
-    [GeneratedRegex(@"\A(?<hint>[a-z-]+):(?!//)", RegexOptions.CultureInvariant)]
-    private static partial Regex TypeHint();
 
     /// <summary>
     /// Rewrites a class with theme variables or a type hint into the class with the same result that has the value itself:
@@ -86,7 +73,7 @@ public partial class Tw
             return result;
         }
 
-        if (!TryReadVariable(modifier, out var hint, out var variable))
+        if (!VariableClass.TryReadVariable(modifier, out var hint, out var variable))
         {
             return result with { Utility = $"{result.Utility}/{modifier}" };
         }
@@ -97,15 +84,12 @@ public partial class Tw
             return null;
         }
 
-        var isKnown = ThemeVariables.Current.TryGetValue(variable, out var value, out var missing);
-        var purpose = isFontSize ? "the line height" : "the opacity";
-        var problem = isKnown ? $"'{variable}' is {value.Description}, which {purpose} cannot be" : missing;
-
         if (isFontSize)
         {
-            return isKnown && VariableUses.Find("leading", string.Empty)!.Takes(value)
-                ? result with { Utility = $"{result.Utility}/[{value.Text}]" }
-                : new VariableResult(result.Utility + InheritedModifier, result.Problem ?? problem);
+            var lineHeight = VariableClass.CheckModifier(ModifierTarget.LineHeight, variable, ThemeVariables.Current, out var height);
+            return lineHeight.Problem is null
+                ? result with { Utility = $"{result.Utility}/[{height.Text}]" }
+                : new VariableResult(result.Utility + InheritedModifier, result.Problem ?? lineHeight.Problem);
         }
 
         if (VariableUses.FindRoot(result.Utility) is not { } root)
@@ -113,136 +97,57 @@ public partial class Tw
             return null;
         }
 
-        if (VariableUses.Find(root, string.Empty) is { Accepts: CssTypes.Shadow } shadow && IsShadowSize(result.Utility))
-        {
-            return isKnown && VariableUses.Find("opacity", string.Empty)!.Takes(value)
-                ? result with { Utility = $"{result.Utility}/[{ClampOpacity(value.Text)}]" }
-                : new VariableResult(isKnown ? shadow.Wrong : shadow.Missing, problem);
-        }
+        var isShadow = VariableUses.Find(root, string.Empty) is { Accepts: CssTypes.Shadow } && IsShadowSize(result.Utility);
 
-        if (VariableUses.Find(root, "color") is not { Accepts: CssTypes.Color } color || !TryParseColorUtility(result.Utility[(root.Length + 1)..], out _))
+        if (VariableUses.Find(root, isShadow ? string.Empty : "color") is not { } use ||
+            (!isShadow && (use.Accepts != CssTypes.Color || !TryParseColorUtility(result.Utility[(root.Length + 1)..], out _))))
         {
             return null;
         }
 
-        // The opacity of a color has to be a percentage up to 100%. Tailwind writes the slash of a class into color-mix().
-        return value.Type == CssTypes.Percentage && double.Parse(value.Text[..^1], CultureInfo.InvariantCulture) <= 100
-            ? result with { Utility = $"{result.Utility}/[{value.Text}]" }
-            : new VariableResult(isKnown ? color.Wrong : color.Missing, isKnown ? problem + ". Use one from 0% to 100%" : problem);
+        var target = isShadow ? ModifierTarget.ShadowOpacity : ModifierTarget.ColorOpacity;
+        var verdict = VariableClass.CheckModifier(target, variable, ThemeVariables.Current, out var value);
+
+        return verdict.Problem is null
+            ? result with { Utility = $"{result.Utility}/[{(isShadow ? ClampOpacity(value.Text) : value.Text)}]" }
+            : new VariableResult(verdict.State == VariableState.Missing ? use.Missing : use.Wrong, verdict.Problem);
     }
 
     private static VariableResult? ResolveValue(string utility)
     {
-        var bracket = utility.IndexOf("-[", StringComparison.Ordinal);
-        var parenthesis = utility.IndexOf("-(", StringComparison.Ordinal);
-        var end = bracket < 0 || (parenthesis >= 0 && parenthesis < bracket) ? parenthesis : bracket;
-
-        if (end <= 0)
+        if (VariableClass.Read(utility, out var isPlain) is not { } item)
         {
-            return new VariableResult(utility);
+            return isPlain ? new VariableResult(utility) : null;
         }
 
-        var isNegative = utility.StartsWith('-');
-        var root = utility[(isNegative ? 1 : 0)..end];
-        var value = utility[(end + 1)..];
-        var isVariable = TryReadVariable(value, out var hint, out var variable);
+        var verdict = item.Check(ThemeVariables.Current);
 
-        if (!isVariable)
+        return verdict.State switch
         {
-            if (!TryUnwrapArbitrary(value, out value))
-            {
-                return null;
-            }
-
-            var found = TypeHint().Match(value);
-            hint = found.Groups["hint"].Value;
-            value = value[found.Length..];
-
-            if (!found.Success && !value.Contains("var(", StringComparison.Ordinal))
-            {
-                return new VariableResult(utility);
-            }
-        }
-
-        // As in Tailwind, a value that does not start with a variable can say itself what it is for.
-        if (hint.Length == 0 && !isVariable && !value.StartsWith("var(", StringComparison.Ordinal))
-        {
-            hint = value.StartsWith("url(", StringComparison.Ordinal) || value.Contains("gradient(", StringComparison.Ordinal) ? "image"
-                : StartsWithNumber(value) ? "length"
-                : string.Empty;
-        }
-
-        if (VariableUses.Find(root, hint) is not { } use || (isNegative && !VariableUses.HasNegative(root)))
-        {
-            return null;
-        }
-
-        var result = isVariable ? ReadVariable(use, root, variable, isNegative) : ReplaceVariables(use, root, value);
-        return isNegative && !isVariable && result is { Problem: null } positive ? positive with { Utility = "-" + positive.Utility } : result;
+            VariableState.Unsupported => null,
+            VariableState.Missing => new VariableResult(item.Use.Missing, verdict.Problem),
+            VariableState.Wrong => new VariableResult(item.Use.Wrong, verdict.Problem),
+            _ => item.Variable is null ? ReplaceVariables(item) : ReadVariable(item, item.Variable),
+        };
     }
 
     /// <summary>
-    /// Reads (--name), (hint:--name) and the same in brackets with var().
+    /// For a class whose whole value is a variable that it can have.
     /// </summary>
-    private static bool TryReadVariable(string value, out string hint, out string variable)
+    private static VariableResult ReadVariable(VariableClass item, string variable)
     {
-        hint = variable = string.Empty;
-
-        if (value is not (['(', _, .., ')'] or ['[', _, .., ']']))
-        {
-            return false;
-        }
-
-        var content = value[1..^1];
-
-        if (TypeHint().Match(content) is { Success: true } found)
-        {
-            hint = found.Groups["hint"].Value;
-            content = content[found.Length..];
-        }
-
-        var reference = VariableReference().Match(value[0] == '(' ? $"var({content})" : content);
-        variable = reference.Groups["name"].Value;
-        return reference.Success && reference.Length == content.Length + (value[0] == '(' ? "var()".Length : 0);
-    }
-
-    /// <summary>
-    /// For a class whose whole value is a variable.
-    /// </summary>
-    private static VariableResult? ReadVariable(VariableUse use, string root, string variable, bool isNegative)
-    {
-        if (!ThemeVariables.Current.TryGetValue(variable, out var value, out var missing, OklchOfDefault))
-        {
-            return new VariableResult(use.Missing, missing);
-        }
-
-        // CSS calculates with the value then, which only works for a single number, and 0 is no length there.
-        var takes = isNegative
-            ? (value.Type & use.Accepts) != 0 || ((value.Type & use.Unsupported & CssTypes.AnyLength) != 0)
-            : use.Takes(value) || (value.Type & use.Unsupported) != 0;
-
-        if (takes && (value.Type & use.Unsupported) != 0)
-        {
-            return null;
-        }
+        var (root, use) = (item.Root, item.Use);
+        ThemeVariables.Current.TryGetValue(variable, out var value, out _, OklchOfDefault);
 
         // Two minus signs cancel each other out.
-        if (isNegative && (value.Type & (CssTypes.AnyLength | CssTypes.AnyNumber | CssTypes.AnyPercentage | CssTypes.Angle)) != 0)
+        if (item.IsNegative && (value.Type & (CssTypes.AnyLength | CssTypes.AnyNumber | CssTypes.AnyPercentage | CssTypes.Angle)) != 0)
         {
             value = value with { Text = value.Text.StartsWith('-') ? value.Text[1..] : "-" + value.Text };
         }
 
-        if (!takes)
-        {
-            var advice = VariableUses.FindHint(root, value.Type) is { } other
-                ? $". Write {root}-({(other.Hint.Length == 0 ? string.Empty : other.Hint + ":")}{variable}) for {other.Purpose}"
-                : string.Empty;
-            return new VariableResult(use.Wrong, $"'{variable}' is {value.Description}, which {use.Purpose} cannot be{advice}");
-        }
-
         if (use.Accepts == CssTypes.Fonts && value.Type != CssTypes.Fonts)
         {
-            return new VariableResult($"font-[{WithoutSpaces(value.Text.Replace("_", @"\_", StringComparison.Ordinal))}]");
+            return new VariableResult($"font-[{VariableClass.WithoutSpaces(value.Text.Replace("_", @"\_", StringComparison.Ordinal))}]");
         }
 
         if (value.Type == CssTypes.Fonts)
@@ -253,12 +158,7 @@ public partial class Tw
 
         if (value.Type == CssTypes.Shadow && use.Accepts == CssTypes.Shadow)
         {
-            var shadow = $"{use.Prefix}[{WithoutSpaces(value.Text)}]{FixedShadow}";
-
-            // A text shadow, for example, has no spread, and Tailwind makes one filter of the variable.
-            return CanParse(shadow) && !(root == "drop-shadow" && CssValue.Split(value.Text, ',').Count() > 1)
-                ? new VariableResult(shadow)
-                : new VariableResult(use.Wrong, $"'{variable}' is a shadow of another kind, which cannot be used here");
+            return new VariableResult($"{use.Prefix}[{VariableClass.WithoutSpaces(value.Text)}]{FixedShadow}");
         }
 
         if (value.Type == CssTypes.Color && root is "from" or "via" or "to" && IsDefaultColor(variable, out var name))
@@ -293,7 +193,7 @@ public partial class Tw
             // Such a ring is smaller than the element, which covers it.
             "ring" or "inset-ring" or "divide-x" or "divide-y" when value.Type == CssTypes.NegativeLength => root + "-0",
 
-            _ => $"{use.Prefix}[{WithoutSpaces(value.Text)}]",
+            _ => $"{use.Prefix}[{VariableClass.WithoutSpaces(value.Text)}]",
         });
     }
 
@@ -301,66 +201,17 @@ public partial class Tw
     /// For a class with more than a variable in its brackets, such as shadow-[0_0_4px_var(--color-brand)], and for one with
     /// only a type hint.
     /// </summary>
-    private static VariableResult? ReplaceVariables(VariableUse use, string root, string value)
+    private static VariableResult ReplaceVariables(VariableClass item)
     {
-        string? missing = null;
-        var isGradient = root is "bg-linear" or "bg-radial" or "bg-conic" || value.Contains("gradient(", StringComparison.Ordinal);
-        var text = VariableReference().Replace(value, match =>
+        var isGradient = item.Root is "bg-linear" or "bg-radial" or "bg-conic" || item.Value.Contains("gradient(", StringComparison.Ordinal);
+        var text = item.ReplaceVariables(name =>
         {
-            var name = match.Groups["name"].Value;
-
-            if (!ThemeVariables.Current.TryGetValue(name, out var found, out var problem, isGradient ? OklchOfDefault : null))
-            {
-                missing ??= problem;
-                return string.Empty;
-            }
-
-            return WithoutSpaces(isGradient && IsDefaultColor(name, out _) ? ToOklch(found.Text) : found.Text);
+            ThemeVariables.Current.TryGetValue(name, out var found, out _, isGradient ? OklchOfDefault : null);
+            return isGradient && IsDefaultColor(name, out _) ? ToOklch(found.Text) : found.Text;
         });
 
-        // var(--name,red) and calc() with a variable are not supported.
-        if (text.Contains("--", StringComparison.Ordinal) || CssCalculation().IsMatch(text))
-        {
-            return null;
-        }
-
-        if (missing is not null)
-        {
-            return new VariableResult(use.Missing, missing);
-        }
-
-        var utility = $"{use.Prefix}[{text}]";
-
-        if (text != value)
-        {
-            return (CanParse(utility) && Fits(use.Accepts, text)) || use.Takes(CssValue.Read(text.Replace('_', ' ')))
-                ? new VariableResult(utility)
-                : new VariableResult(use.Wrong, $"'{text.Replace('_', ' ')}' is not a value that {use.Purpose} can have");
-        }
-
-        // A browser ignores a class without a variable whose value is wrong.
-        return Fits(use.Accepts, text) ? new VariableResult(utility) : null;
+        return new VariableResult($"{(item.IsNegative ? "-" : string.Empty)}{item.Use.Prefix}[{text.Trim('_')}]");
     }
-
-    /// <summary>
-    /// Whether a value can have one of the types, as far as the classes would confuse them without a type hint.
-    /// </summary>
-    private static bool Fits(CssTypes types, string text)
-    {
-        var isColor = TryParseArbitraryColor($"[{text}]", out _);
-
-        return types switch
-        {
-            CssTypes.Color => isColor,
-            CssTypes.Fonts => !isColor && !StartsWithNumber(text),
-            CssTypes.Number => StartsWithNumber(text),
-            _ => !isColor,
-        };
-    }
-
-    private static bool StartsWithNumber(string text) => text.TrimStart('+', '-', '.') is [>= '0' and <= '9', ..];
-
-    private static string WithoutSpaces(string css) => css.Replace(", ", ",").Replace(' ', '_');
 
     /// <summary>
     /// The class for a keyword that the classes do not take in brackets.
@@ -417,37 +268,5 @@ public partial class Tw
         var effect = new ShadowLayers();
         return (TryApplyShadowToken(utility, state) && (state.Shadow.Size ?? state.InsetShadow.Size) is not null) ||
             ((TryApplyTextShadowToken(utility, effect) || TryApplyDropShadowToken(utility, effect)) && effect.Size is not null);
-    }
-
-    /// <summary>
-    /// Whether a class with a list of values in brackets is supported.
-    /// </summary>
-    private static bool CanParse(string utility)
-    {
-        var mask = new MaskState();
-        ImageFilter? filter = null;
-        Perspective? perspective = null;
-
-        return TryApplyShadowToken(utility, new ShadowState()) ||
-            TryApplyTextShadowToken(utility, new ShadowLayers()) ||
-            TryApplyDropShadowToken(utility, new ShadowLayers()) ||
-            TryApplyMaskToken(utility, ref mask) ||
-            TryApplyBackgroundToken(utility, new BackgroundState()) ||
-            TryApplyTransformToken(utility, new TransformState()) ||
-            TryApplyTransitionToken(utility, new TransitionState()) ||
-            TryApplyFlexItemToken(utility, new FlexItemState()) ||
-            TryApplyGridPlacementToken(utility, new GridPlacement(), new GridPlacement()) ||
-            TryApplyLayoutToken(utility, new LayoutState()) ||
-            TryApplyImageFilterToken(utility, ref filter) ||
-            TryApplyPerspectiveToken(utility, ref perspective) ||
-            TryApplyOutlineToken(utility, new OutlineState()) ||
-            TryParseObjectPositionUtility(utility, out _) ||
-            TryParseAspectRatio(utility, out _) ||
-            TryParseSpacingUtility(utility, out _) ||
-            TryParseBorderWidthUtility(utility, out _) ||
-            TryParseSizingUtility(utility, out _) ||
-            TryParseFontSizeUtility(utility, out _) ||
-            TryParseKeywordUtility(utility, out _) ||
-            TryParseBrushUtility(utility, out _);
     }
 }
