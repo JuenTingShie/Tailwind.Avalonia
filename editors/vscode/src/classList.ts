@@ -290,7 +290,15 @@ function replaceColor(detail: string, color: string): string {
 }
 
 function replaceNumber(detail: string, from: number, to: number): string {
-  return from === 0 ? detail : detail.replace(/(?<![\w.])\d+(?:\.\d+)?(?![\w.%])/g, (text) => (Number(text) === from ? String(Math.round(to * 100) / 100) : text));
+  return from === 0 ? detail : detail.replace(/(?<![\w.])\d+(?:\.\d+)?(?![\w.%])/g, (text) => (Number(text) === from ? String(round(to)) : text));
+}
+
+/** Rounds to two decimals, and a half to the even one, as the tool does that writes the class list. */
+function round(value: number): number {
+  const scaled = value * 100;
+  const below = Math.floor(scaled);
+  const isUp = scaled - below === 0.5 ? below % 2 !== 0 : scaled - below > 0.5;
+  return (isUp ? below + 1 : below) / 100;
 }
 
 /** The variables that can stand at the caret in Tw.Theme, or the values of the variable there. */
