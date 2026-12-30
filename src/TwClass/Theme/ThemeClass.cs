@@ -12,6 +12,17 @@ namespace TwClass.Theme;
 /// <param name="Steps">How many times --spacing the value is. Null for the other variables.</param>
 internal readonly record struct ThemeClass(string Root, bool IsNegative, string Variable, string Hint, double? Steps)
 {
+    /// <summary>
+    /// How many places <see cref="FindOrder"/> has for one line of class-order.txt: Tailwind puts classes with more properties
+    /// first.
+    /// </summary>
+    public const int PlacesPerLine = 8;
+
+    /// <summary>
+    /// The place of every class that the file is about.
+    /// </summary>
+    public const int UsualPlace = 3;
+
     // The classes that take a --spacing-* variable or a step of --spacing. As in Tailwind, widths take a --container-* one too.
     private static readonly HashSet<string> SpacingRoots = new(
         ("p px py ps pe pbs pbe pt pr pb pl m mx my ms me mbs mbe mt mr mb ml space-x space-y gap gap-x gap-y " +
@@ -21,6 +32,10 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
             "inset inset-x inset-y inset-s inset-e inset-bs inset-be top right bottom left " +
             "indent leading translate translate-x translate-y translate-z").Split(' '),
         StringComparer.Ordinal);
+
+    // The classes that share their start with the font sizes. They come before a size with the same name.
+    private static readonly HashSet<string> OtherTextNames = new(
+        "left center right justify start end wrap nowrap balance pretty ellipsis clip current inherit transparent".Split(' '), StringComparer.Ordinal);
 
     private static readonly HashSet<string> WidthRoots = new(
         "w min-w max-w inline min-inline max-inline basis".Split(' '), StringComparer.Ordinal);
@@ -55,7 +70,7 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
 
             foreach (var (prefix, hint) in NamespacesOf(root))
             {
-                if ((!isColor || prefix == ThemeNamespace.Color) && theme.FindName(prefix, value) is { } variable)
+                if ((!isColor || prefix == ThemeNamespace.Color) && !(prefix == ThemeNamespace.Text && OtherTextNames.Contains(value)) && theme.FindName(prefix, value) is { } variable)
                 {
                     return new ThemeClass(root, isNegative, variable, hint, null);
                 }
@@ -71,12 +86,60 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
     }
 
     /// <summary>
+    /// Whether the theme changes the variable of the class, or one that belongs to it.
+    /// </summary>
+    public bool IsChanged(ThemeVariables theme)
+    {
+        var variable = Variable;
+        return theme.IsChanged(variable) ||
+            (theme.ChangesText && ThemeNamespace.PartsOf(variable).Any(part => theme.IsChanged(variable + part.Suffix) || theme.IsRemoved(variable + part.Suffix)));
+    }
+
+    /// <summary>
+    /// Finds how Tailwind sorts a font or a font size and which CSS properties it sets. Both follow from the variables that
+    /// belong to it. Null for every other class.
+    /// </summary>
+    /// <param name="utility">The class without variants.</param>
+    /// <param name="slash">The position of the slash of its modifier, or -1.</param>
+    /// <param name="theme">The theme of the app.</param>
+    /// <returns>
+    /// A class with the same first property, the place among those, and the properties. <see cref="UsualPlace"/> is the one
+    /// without other variables than in the default theme.
+    /// </returns>
+    public static (string Like, int Place, string[] Properties)? FindOrder(string utility, int slash, ThemeVariables theme)
+    {
+        if (!(utility.StartsWith("text-", StringComparison.Ordinal) || utility.StartsWith("font-", StringComparison.Ordinal)) ||
+            Find(slash < 0 ? utility : utility[..slash], theme) is not { Hint: "length:" or "family-name:" } found)
+        {
+            return null;
+        }
+
+        // As in Tailwind, the variables that belong to a size do not count with a line height after a slash.
+        var parts = slash < 0 ? ThemeNamespace.PartsOf(found.Variable).Select(static part => part.Suffix).Where(part => theme.Contains(found.Variable + part)).ToArray() : [];
+        var properties = parts.Select(static part => part["--".Length..]);
+
+        if (found.Hint == "family-name:")
+        {
+            return ("font-sans", UsualPlace - (parts.Contains(ThemeNamespace.FeaturesPart) ? 2 : 0) - (parts.Contains(ThemeNamespace.VariationsPart) ? 1 : 0), ["font-family", .. properties]);
+        }
+
+        if (slash >= 0)
+        {
+            return ("text-sm", UsualPlace, ["font-size", "line-height"]);
+        }
+
+        // The properties come in this order: the size, the line height, the weight and the letter spacing.
+        var place = (parts.Contains(ThemeNamespace.LineHeightPart) ? 0 : 4) + (parts.Contains(ThemeNamespace.FontWeightPart) ? 0 : 2) + (parts.Contains(ThemeNamespace.LetterSpacingPart) ? 0 : 1);
+        return place == 7 ? ("text-[0]", UsualPlace, ["font-size"]) : ("text-sm", place, ["font-size", .. properties]);
+    }
+
+    /// <summary>
     /// Describes a class with a value that an app set: "ratio=4 / 3" for aspect-photo. Null for a color, and for a size or a
     /// radius in pixels, which change a property. For the editors and the class list tool.
     /// </summary>
     public string? Describe(ThemeVariables theme)
     {
-        if (Steps == 0 || !theme.IsChanged(Variable) || !theme.TryGetValue(Variable, out var value, out _) || (IsInPixels(value) && !IsOnlyText(Variable)))
+        if (Steps == 0 || !IsChanged(theme) || !theme.TryGetValue(Variable, out var value, out _) || (IsInPixels(value) && !IsOnlyText(Variable)))
         {
             return null;
         }
@@ -85,13 +148,20 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
             : !IsNegative ? value.Text
             : value.Text.StartsWith('-') ? value.Text[1..]
             : "-" + value.Text;
-        return $"{Use.Purpose["the ".Length..]}={text}";
+        var variable = Variable;
+        var parts = ThemeNamespace.PartsOf(variable)
+            .Where(part => theme.Contains(variable + part.Suffix) && !theme.IsWrong(variable + part.Suffix))
+            .Select(part => DescribeValue(part.Use!, theme.TryGetValue(variable + part.Suffix, out var other, out _) ? other.Text : null));
+        return string.Join("; ", parts.Prepend(DescribeValue(Use, text)));
+
+        static string DescribeValue(VariableUse use, string? text) => $"{use.Purpose["the ".Length..]}={text}";
 
         static bool IsInPixels(CssValue value) => value.Type == CssTypes.Length && value.Text.EndsWith("px", StringComparison.Ordinal);
 
-        // Avalonia writes the radius of a blur in another way, and has no property for a perspective.
-        static bool IsOnlyText(string name) =>
-            name.StartsWith(ThemeNamespace.Blur, StringComparison.Ordinal) || name.StartsWith(ThemeNamespace.Perspective, StringComparison.Ordinal);
+        // Avalonia writes the radius of a blur in another way, and has no property for a perspective. A class for text can set
+        // several properties.
+        static bool IsOnlyText(string name) => ThemeNamespace.Find(name)?.Prefix is
+            ThemeNamespace.Blur or ThemeNamespace.Perspective or ThemeNamespace.Text or ThemeNamespace.Tracking or ThemeNamespace.Leading;
     }
 
     /// <summary>
@@ -132,6 +202,25 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
         if (VariableUses.Find(root, "color") is { Accepts: CssTypes.Color })
         {
             yield return (ThemeNamespace.Color, "color:");
+
+            if (root == "text")
+            {
+                yield return (ThemeNamespace.Text, "length:");
+            }
+        }
+        else if (root == "font")
+        {
+            yield return (ThemeNamespace.Font, "family-name:");
+            yield return (ThemeNamespace.FontWeight, string.Empty);
+        }
+        else if (root == "tracking")
+        {
+            yield return (ThemeNamespace.Tracking, string.Empty);
+        }
+        else if (root == "leading")
+        {
+            yield return (ThemeNamespace.Leading, string.Empty);
+            yield return (ThemeNamespace.Spacing, string.Empty);
         }
         else if (SpacingRoots.Contains(root))
         {

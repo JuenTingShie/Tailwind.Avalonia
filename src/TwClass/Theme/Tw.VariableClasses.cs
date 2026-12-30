@@ -173,7 +173,13 @@ public partial class Tw
         if (value.Type == CssTypes.Fonts)
         {
             // The class of the same list has the fonts that this library uses for it.
-            return new VariableResult(variable.Contains("mono", StringComparison.Ordinal) ? "font-mono" : variable == "--font-serif" ? "font-serif" : "font-sans");
+            return new VariableResult("font-" + ThemeVariables.FindDefaultFonts(value.Text));
+        }
+
+        // A number is the weight that the class has in brackets.
+        if (root == "font" && FindFontWeight(value.Text) is { } weight)
+        {
+            return new VariableResult(weight);
         }
 
         if (value.Type == CssTypes.Shadow && use.Accepts == CssTypes.Shadow)
@@ -239,7 +245,18 @@ public partial class Tw
     private static string? FindKeyword(string root, string text) => (root, text.ToLowerInvariant()) switch
     {
         ("zoom", "normal") => "zoom-100",
-        ("tracking", "normal") => "tracking-normal",
+        ("tracking", "normal") => "tracking-[0px]",
+        ("text", "xx-small") => "text-[9px]",
+        ("text", "x-small") => "text-[10px]",
+        ("text", "small") => "text-[13px]",
+        ("text", "medium") => "text-[16px]",
+        ("text", "large") => "text-[18px]",
+        ("text", "x-large") => "text-[24px]",
+        ("text", "xx-large") => "text-[32px]",
+        ("text", "xxx-large") => "text-[48px]",
+        ("text", "smaller") => "text-[83.3333%]",
+        ("text", "larger") => "text-[120%]",
+        ("text", "math") => "text-[100%]",
         ("font-stretch", var width) when width[0] is >= 'a' and <= 'z' => "font-stretch-" + width,
         ("bg" or "mask" or "rotate" or "scale" or "stroke" or "perspective" or "fill" or "max-w" or "max-h" or "max-inline" or "max-block", "none") => root + "-none",
         ("bg" or "mask" or "bg-size" or "mask-size" or "basis" or "grid-cols" or "grid-rows" or "auto-cols" or "auto-rows", _) => null,
@@ -252,6 +269,15 @@ public partial class Tw
         ("border" or "outline", "thick") => root + "-[5px]",
         ({ } side, "thin" or "medium" or "thick") when side.StartsWith("border-", StringComparison.Ordinal) =>
             $"{side}-[{(text[1] is 'e' or 'E' ? 3 : text.Length == 4 ? 1 : 5)}px]",
+        _ => null,
+    };
+
+    // CSS has 100 to 900 for the words that depend on the weight around the element, which is 400 for most text.
+    private static string? FindFontWeight(string text) => text.ToLowerInvariant() switch
+    {
+        "normal" => "font-[400]",
+        "bold" or "bolder" => "font-[700]",
+        "lighter" => "font-[100]",
         _ => null,
     };
 

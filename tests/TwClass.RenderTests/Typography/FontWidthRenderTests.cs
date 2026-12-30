@@ -93,6 +93,43 @@ public class FontWidthRenderTests
         Assert.Equal(FontVariationSettings.Parse("wght=600"), text.FontVariations);
     });
 
+    /// <summary>
+    /// The --font-*--font-variation-settings variable of a theme.
+    /// </summary>
+    [Theory]
+    [InlineData("\"wdth\" 80", "font-body", "wdth=80, wght=400")]
+    [InlineData("\"wdth\" 80, 'wght' 650.5", "font-body font-bold", "wdth=80, wght=650.5")]
+    [InlineData("\"wdth\" 80", "font-body font-bold font-stretch-90%", "wdth=80, wght=700")]
+    [InlineData("\"wght\" 300", "font-body font-stretch-90%", "wdth=90, wght=300")]
+    [InlineData("\"opsz\" 32", "font-body", null)]
+    [InlineData("\"opsz\" 32", "font-body font-stretch-90%", "wdth=90, wght=400")]
+    [InlineData("normal", "font-body", null)]
+    [InlineData("wdth 80", "font-body", null)]
+    public void Variations_Of_A_Theme(string settings, string classes, string? expected) => Run(() =>
+    {
+        var application = Application.Current!;
+
+        try
+        {
+            Tw.SetTheme(application, $"--font-body: {VariableFont}; --font-body--font-variation-settings: {settings};");
+            var text = With(new TextBlock(), classes);
+            var inner = new TextBlock();
+            var parent = With(new ContentControl { Content = inner }, classes);
+            RenderPlatformFixture.Render(new StackPanel { Children = { text, parent } }, 200, 200, change: () =>
+            {
+                Assert.Equal(expected is null ? null : FontVariationSettings.Parse(expected), text.FontVariations);
+                Assert.Equal(text.FontVariations, inner.FontVariations);
+
+                Tw.SetTheme(application, $"--font-body: {VariableFont};");
+                Assert.Equal(classes.Contains("stretch", StringComparison.Ordinal), text.FontVariations is not null);
+            });
+        }
+        finally
+        {
+            Tw.SetTheme(application, null);
+        }
+    });
+
     [Fact]
     public void A_Font_Without_Widths_Is_Left_Alone() => RenderPlatformFixture.Run(() =>
         Assert.False(With(new TextBlock(), "font-stretch-90%").IsSet(TextBlock.FontVariationsProperty)));

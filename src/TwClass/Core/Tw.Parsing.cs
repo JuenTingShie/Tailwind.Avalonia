@@ -543,21 +543,22 @@ public partial class Tw
             return false;
         }
 
-        var value = token["leading-".Length..];
-        double? multiplier = value switch
-        {
-            "none" => 1,
-            _ => null,
-        };
-
-        if (multiplier is { } known)
-        {
-            utility = new TextMetricUtility(known, true);
-            return true;
-        }
-
-        return TryParseLineHeightValue(value, SpacingScale.TryGetPixels, out utility);
+        return TryParseLineHeightValue(token["leading-".Length..], SpacingScale.TryGetPixels, out utility);
     }
+
+    /// <summary>
+    /// The --leading-* variables of the default theme, and none, which is not one.
+    /// </summary>
+    private static double? FindNamedLineHeight(string name) => name switch
+    {
+        "none" => 1,
+        "tight" => 1.25,
+        "snug" => 1.375,
+        "normal" => 1.5,
+        "relaxed" => 1.625,
+        "loose" => 2,
+        _ => null,
+    };
 
     // A line height value: a spacing-scale step (6 = 24px), an arbitrary length ([18px], [2rem]) or, as in CSS,
     // a unitless, em or percentage value that multiplies the font size ([1.5], [1.2em], [150%]). Only leading-* takes a --spacing-* variable.
@@ -565,9 +566,23 @@ public partial class Tw
     {
         utility = default;
 
+        if (FindNamedLineHeight(value) is { } known)
+        {
+            utility = new TextMetricUtility(known, true);
+            return true;
+        }
+
         if (TryUnwrapArbitrary(value, out var content))
         {
             var inner = content.Trim();
+
+            if (inner == "normal")
+            {
+                // Avalonia has no number for the line height of the font itself.
+                utility = new TextMetricUtility(double.NaN, false);
+                return true;
+            }
+
             var isEm = inner.EndsWith("em", StringComparison.Ordinal) && !inner.EndsWith("rem", StringComparison.Ordinal);
             var isPercentage = inner.EndsWith('%');
             var number = isEm ? inner[..^2] : isPercentage ? inner[..^1] : inner;

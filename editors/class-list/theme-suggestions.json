@@ -14,12 +14,23 @@
       ["--perspective-", "A distance for perspective-*"],
       ["--aspect-", "A ratio for aspect-*"],
       ["--ease-", "An easing for ease-*"],
-      ["--color-red-50: ", "oklch(97.1% 0.013 17.38)", "#fef2f2"]
+      ["--text-", "A font size for text-*"],
+      ["--font-weight-", "A font weight for font-*"],
+      ["--font-", "A list of fonts for font-*"],
+      ["--tracking-", "A letter spacing for tracking-*"],
+      ["--leading-", "A line height for leading-* and text-sm/*"],
+      ["--font-sans: ", "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"]
     ],
     "with": [
+      ["--color-red-50: ", "oklch(97.1% 0.013 17.38)", "#fef2f2"],
       ["--color-red-500: ", "oklch(63.7% 0.237 25.331)", "#fb2c36"],
       ["--breakpoint-md: ", "48rem"],
       ["--container-md: ", "28rem"],
+      ["--text-xs: ", "0.75rem"],
+      ["--text-xs--line-height: ", "1.3333333333"],
+      ["--font-weight-bold: ", "700"],
+      ["--tracking-wide: ", "0.025em"],
+      ["--leading-tight: ", "1.25"],
       ["--radius-lg: ", "0.5rem"],
       ["--ease-in: ", "cubic-bezier(0.4, 0, 1, 1)"],
       ["--default-transition-duration: ", "150ms"]
@@ -34,6 +45,11 @@
       ["--perspective-*: ", "Takes these variables of the default theme away"],
       ["--aspect-*: ", "Takes these variables of the default theme away"],
       ["--ease-*: ", "Takes these variables of the default theme away"],
+      ["--text-*: ", "Takes these variables of the default theme away"],
+      ["--font-weight-*: ", "Takes these variables of the default theme away"],
+      ["--font-*: ", "Takes these variables of the default theme away"],
+      ["--tracking-*: ", "Takes these variables of the default theme away"],
+      ["--leading-*: ", "Takes these variables of the default theme away"],
       ["--*: ", "Takes these variables of the default theme away"]
     ]
   },
@@ -51,7 +67,12 @@
       ["--blur-", "A radius for blur-* and backdrop-blur-*"],
       ["--perspective-", "A distance for perspective-*"],
       ["--aspect-", "A ratio for aspect-*"],
-      ["--ease-", "An easing for ease-*"]
+      ["--ease-", "An easing for ease-*"],
+      ["--text-", "A font size for text-*"],
+      ["--font-weight-", "A font weight for font-*"],
+      ["--font-", "A list of fonts for font-*"],
+      ["--tracking-", "A letter spacing for tracking-*"],
+      ["--leading-", "A line height for leading-* and text-sm/*"]
     ],
     "with": [
       ["--breakpoint-md: ", "48rem"]

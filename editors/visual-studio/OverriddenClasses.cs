@@ -50,7 +50,7 @@ internal static class OverriddenClasses
     }
 
     private static IEnumerable<string> PropertiesOf(ParsedClass item) =>
-        ClassOrder.PropertiesOf(item.Utility, item.Pattern!).Select(property => item.Prefix + property);
+        item.Properties.Select(property => item.Prefix + property);
 
     private static int CompareStrength(ParsedClass left, ParsedClass right) =>
         left.IsImportant != right.IsImportant ? left.IsImportant.CompareTo(right.IsImportant) : left.CompareTo(right);

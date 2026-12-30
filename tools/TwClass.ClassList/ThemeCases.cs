@@ -20,6 +20,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
     [
         ("red-500", "--color-"), ("4", "--spacing-"), ("md", "--breakpoint-"), ("md", "--container-"), ("md", "--radius-"), ("md", "--blur-"),
         ("near", "--perspective-"), ("video", "--aspect-"), ("in", "--ease-"),
+        ("sm", "--text-"), ("sans", "--font-"), ("bold", "--font-weight-"), ("wide", "--tracking-"), ("tight", "--leading-"),
     ];
 
     /// <summary>
@@ -43,7 +44,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
         foreach (var name in theme.Names.Where(name => !ThemeVariables.IsOwnName(name) && !theme.IsWrong(name) && !values.ContainsKey(name)))
         {
             theme.TryGetValue(name, out var value, out _);
-            values[name] = value.Type == CssTypes.Length && value.Text.EndsWith("px", StringComparison.Ordinal)
+            values[name] = value.Type == CssTypes.Length && ThemeNamespace.Find(name)!.Kind == "a length" && value.Text.EndsWith("px", StringComparison.Ordinal)
                 ? ToText(double.Parse(value.Text[..^2], CultureInfo.InvariantCulture))
                 : value.Text;
         }
@@ -104,7 +105,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
                 let token = sample.Token
                 where name.EndsWith(token, StringComparison.Ordinal) && (name.Length == token.Length || name[^(token.Length + 1)] is '-' or '@')
                 from newName in newNames
-                where newName.StartsWith(sample.Namespace, StringComparison.Ordinal)
+                where ThemeNamespace.Find(newName) is { Suffix.Length: 0 } found && found.Prefix == sample.Namespace
                 let value = newName[sample.Namespace.Length..]
                 // As in Tailwind, a variable with an underscore is for a class with a dot. The editors suggest that one.
                 select name[..^token.Length] + (sample.Namespace == "--color-" ? value : value.Replace('_', '.'));

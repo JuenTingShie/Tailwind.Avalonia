@@ -1,5 +1,6 @@
 import { indexOutsideBrackets } from './classContext.ts';
 import { parseColor } from './themeColor.ts';
+import { isIn, otherTextClass, partsOf, type ThemeVariables } from './themeVariables.ts';
 import { findHint } from './variableClass.ts';
 
 /** What the order of the classes comes from. The files are the same for both extensions. */
@@ -101,6 +102,47 @@ export function findPattern({ places, colors }: OrderData, utility: string): str
 
     return /^[+\-.]*\d/.test(value) ? '[0]' : '[*]';
   }
+}
+
+/** How many places there are for one line of class-order.txt: Tailwind puts classes with more properties first. */
+export const placesPerLine = 8;
+
+/** The place of every class that the file is about. */
+export const usualPlace = 3;
+
+/**
+ * Finds how Tailwind sorts a font or a font size of the theme, and which CSS properties it sets: a class with the same first
+ * property, and the place among those. Both follow from the variables that belong to it. The library does the same in
+ * ThemeClass.cs.
+ */
+export function findTextOrder(theme: ThemeVariables, utility: string): { like: string; place: number; properties: string[] } | undefined {
+  const slash = indexOutsideBrackets(utility, '/');
+  const [, root, value] = /^(text|font)-([^[(]+)$/.exec(slash < 0 ? utility : utility.slice(0, slash)) ?? [];
+  const find = (start: string) => (value === undefined ? undefined : [start + value, start + value.replaceAll('.', '_')].find((name) => theme.has(name)));
+  const variable = root === undefined || otherTextClass.test(utility) || (root === 'text' && find('--color-') !== undefined) ? undefined : find(`--${root}-`);
+
+  if (variable === undefined || !isIn(`--${root}-`, variable)) {
+    return undefined;
+  }
+
+  // As in Tailwind, the variables that belong to a size do not count with a line height after a slash.
+  const parts = slash < 0 ? partsOf(theme, variable).map(({ suffix }) => suffix) : [];
+  const properties = parts.map((part) => part.slice(2));
+
+  if (root === 'font') {
+    const place = usualPlace - (parts.includes('--font-feature-settings') ? 2 : 0) - (parts.includes('--font-variation-settings') ? 1 : 0);
+    return { like: 'font-sans', place, properties: ['font-family', ...properties] };
+  }
+
+  if (slash >= 0) {
+    return { like: 'text-sm', place: usualPlace, properties: ['font-size', 'line-height'] };
+  }
+
+  // The properties come in this order: the size, the line height, the weight and the letter spacing.
+  const place = (parts.includes('--line-height') ? 0 : 4) + (parts.includes('--font-weight') ? 0 : 2) + (parts.includes('--letter-spacing') ? 0 : 1);
+  return place === 7
+    ? { like: 'text-[0]', place: usualPlace, properties: ['font-size'] }
+    : { like: 'text-sm', place, properties: ['font-size', ...properties] };
 }
 
 /** Compares two classes in the same place as Tailwind does: numbers by their value, so that p-10 comes after p-4. */

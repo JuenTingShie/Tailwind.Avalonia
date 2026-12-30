@@ -32,8 +32,7 @@ export function findOverriddenClasses(data: OrderData, theme: { variables: Theme
 
     // The class that wins for each property. Other variants can apply at other times or to other elements.
     const winners = new Map<string, ParsedClass>();
-    const propertiesOf = ({ prefix, utility, pattern }: ParsedClass) =>
-      (data.properties.get(utility) ?? data.properties.get(pattern!) ?? []).map((property) => prefix + property);
+    const propertiesOf = ({ prefix, properties }: ParsedClass) => properties.map((property) => prefix + property);
 
     for (const item of classes) {
       for (const property of propertiesOf(item)) {

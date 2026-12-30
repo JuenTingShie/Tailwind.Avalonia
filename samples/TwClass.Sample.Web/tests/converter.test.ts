@@ -167,12 +167,12 @@ test('a style that cannot be converted is in the list, and does not become black
 
 test('the variables that the app has to add to its theme are in the list', async ({ page }) => {
     await page.goto('/html-to-axaml/')
-    await convert(page, '<div class="rounded-(--radius-lg) bg-(--brand) p-[var(--gutter)] select-none"><p class="text-(--color-red-500) font-(family-name:--font-title) shadow-nonsense">--no <b class="rounded-(--radius-card) text-(--brand)">B</b></p></div>')
+    await convert(page, '<div class="rounded-(--radius-lg) bg-(--brand) p-[var(--gutter)] select-none"><p class="text-(--color-red-500) font-(family-name:--font-title) shadow-(--shadow-card) shadow-nonsense">--no <b class="rounded-(--radius-card) text-(--brand)">B</b></p></div>')
     // The preview says which class has no effect, but not those that wait for a variable.
     await expect(notes(page)).toHaveText([
         'Line 2: shadow-nonsense has no effect',
-        'Add these variables to Tw.Theme, with their values from the page: --brand --gutter --radius-card',
-        'Tw.Theme cannot set these variables yet: --font-title. Give them another name, such as --my-font',
+        'Add these variables to Tw.Theme, with their values from the page: --brand --gutter --font-title --radius-card',
+        'Tw.Theme cannot set these variables yet: --shadow-card. Give them another name, such as --my-shadow',
         'Left out, because they make no difference here: select-none',
     ], { timeout: 60_000 })
     await expect(page.locator('#axaml .no-effect')).toHaveText(['shadow-nonsense'])

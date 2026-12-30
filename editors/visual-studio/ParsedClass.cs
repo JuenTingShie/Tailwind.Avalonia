@@ -26,7 +26,11 @@ internal sealed class ParsedClass : IComparable<ParsedClass>
         Prefix = Name.Substring(0, Name.Length - last.Length);
         Utility = IsImportant ? last.Substring(0, last.Length - 1) : last;
         Pattern = variants.Contains(null) ? null : ClassOrder.FindPattern(Utility);
-        Place = Pattern is null ? null : ClassOrder.PlaceOf(Pattern);
+
+        // The theme decides what a font or a font size sets, and that decides its place.
+        var order = Pattern is null ? null : ThemeClass.FindOrder(Utility, ClassOrder.IndexOfModifier(Utility), theme);
+        Place = Pattern is null ? null : (ClassOrder.PlaceOf(order?.Like ?? Pattern) * ThemeClass.PlacesPerLine) + (order?.Place ?? ThemeClass.UsualPlace);
+        Properties = Pattern is null ? [] : order?.Properties ?? ClassOrder.PropertiesOf(Utility, Pattern);
 
         foreach (var variant in variants.OfType<Variant>().OrderByDescending(static variant => variant))
         {
@@ -65,6 +69,11 @@ internal sealed class ParsedClass : IComparable<ParsedClass>
     /// The place in Tailwind's style sheet, or null for an unknown class.
     /// </summary>
     public int? Place { get; }
+
+    /// <summary>
+    /// The CSS properties that the class sets.
+    /// </summary>
+    public IReadOnlyList<string> Properties { get; }
 
     public bool HasVariants => _variants.Count > 0;
 

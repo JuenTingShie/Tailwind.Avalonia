@@ -87,6 +87,10 @@ public partial class Tw
         TextMetricUtility? defaultLineHeight = null;
         TextMetricUtility? pairedLineHeight = null;
         TextMetricUtility? leading = null;
+
+        // What the variables of a font size set, unless a class for the same property does.
+        TextMetricUtility? defaultLetterSpacing = null;
+        FontWeight? defaultFontWeight = null;
         bool? invisible = null;
         bool? srOnly = null;
         TextWrapping? overflowWrap = null;
@@ -131,6 +135,7 @@ public partial class Tw
         string? animationName = null;
         var hasNumericVariants = false;
         var numericFeatures = new List<string>();
+        string? fontFeatures = null;
         double? decorationOffset = null;
         ColorUtility? decorationColor = null;
         var hasLetterSpacing = false;
@@ -220,7 +225,7 @@ public partial class Tw
 
             foreach (var other in tokens)
             {
-                size = TryParseFontSizeUtility(other.Utility, out var utility) ? utility.Size : size;
+                size = TryParseFontSizeUtility(other.Utility.Split(PartSeparator)[0], out var utility) ? utility.Size : size;
             }
 
             return size is { } known ? PixelsOfFontSize(known) : surroundings.CurrentFontSize();
@@ -237,6 +242,13 @@ public partial class Tw
                     "Tw.Class cannot use the variable in '{Token}': {Reason}.",
                     rawToken,
                     problem);
+            }
+
+            if (writtenToken.Contains(PartSeparator))
+            {
+                var parts = writtenToken.Split(PartSeparator);
+                writtenToken = parts[0];
+                Array.ForEach(parts[1..], ApplyPart);
             }
 
             // The em of a font size is the one of the parent.
@@ -563,6 +575,10 @@ public partial class Tw
                 if (numericFeature is null)
                 {
                     numericFeatures.Clear();
+                }
+                else if (token.StartsWith("font-features-", StringComparison.Ordinal))
+                {
+                    fontFeatures = numericFeature == "normal" ? null : numericFeature;
                 }
                 else
                 {
@@ -1110,9 +1126,9 @@ public partial class Tw
             }
         }
 
-        if (hasNumericVariants && numericFeatures.Count > 0)
+        if (hasNumericVariants && (fontFeatures is not null || numericFeatures.Count > 0))
         {
-            var features = string.Join(", ", numericFeatures);
+            var features = string.Join(", ", fontFeatures is null ? numericFeatures : numericFeatures.Prepend(fontFeatures));
             values["FontFeatures"] = new DeferredValue(features, () => FontFeatureCollection.Parse(features));
         }
 
@@ -1164,6 +1180,45 @@ public partial class Tw
                     underlineOffset,
                     decorationStyle,
                     decorationBrush));
+        }
+
+        // A variable that belongs to a font size or a font (see ResolveFontSize).
+        void ApplyPart(string part)
+        {
+            if (part.StartsWith(' '))
+            {
+                switch (part.Split(' ')[^1])
+                {
+                    case "LineHeight": (defaultLineHeight, pairedLineHeight) = (TextMetricUtility.Inherit, null); break;
+                    case "LetterSpacing": defaultLetterSpacing = new TextMetricUtility((double)surroundings.InheritedTextValue("LetterSpacing")!, false); break;
+                    case "FontWeight": defaultFontWeight = (FontWeight)surroundings.InheritedTextValue("FontWeight")!; break;
+                }
+
+                return;
+            }
+
+            var utility = ReplaceEm(part, SizeOfEm);
+
+            if (TryStripPrefix(part, VariationsStart, out var variations))
+            {
+                values[FontVariationsName] = variations;
+            }
+            else if (TryParseLineHeightUtility(part, out var height))
+            {
+                (defaultLineHeight, pairedLineHeight) = (height, null);
+            }
+            else if (TryParseLetterSpacingUtility(utility, out var spacing))
+            {
+                defaultLetterSpacing = spacing;
+            }
+            else if (TryParseNumericVariantUtility(part, out var features))
+            {
+                (fontFeatures, hasNumericVariants) = (features == "normal" ? null : features, true);
+            }
+            else if (TryParseKeywordUtility(part, out var assignments))
+            {
+                defaultFontWeight = assignments[0].Value as FontWeight? ?? defaultFontWeight;
+            }
         }
 
         // What no other class does (see VariableUses).
@@ -1500,6 +1555,17 @@ public partial class Tw
         Add(BorderBrushName, true, borderValue);
         Add("Opacity", hasOpacity, opacity);
         Add("TextAlignment", hasTextAlignment, textAlignment);
+
+        if (!hasLetterSpacing && defaultLetterSpacing is { } spacingOfSize && AvaloniaPropertyRegistry.Instance.FindRegistered(element, "LetterSpacing") is not null)
+        {
+            (letterSpacing, hasLetterSpacing) = (spacingOfSize, true);
+        }
+
+        if (defaultFontWeight is { } weightOfSize && AvaloniaPropertyRegistry.Instance.FindRegistered(element, "FontWeight") is not null)
+        {
+            values.TryAdd("FontWeight", weightOfSize);
+        }
+
         Add("LetterSpacing", hasLetterSpacing, PixelsOfMetric(letterSpacing));
         Add("LineHeight", lineHeight is not null, Math.Max(PixelsOfMetric(lineHeight ?? default), SmallestTextMetric));
         Add(CornerRadiusName, hasCornerRadius, AddCornerParts(cornerRadius, cornerRadiusParts));

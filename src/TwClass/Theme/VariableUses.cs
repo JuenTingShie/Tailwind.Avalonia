@@ -196,7 +196,9 @@ internal static class VariableUses
     private const string PicturePlaces = $@"{Places}(?:\s*,\s*{Places})*";
     private const string PictureSizes = $@"{PictureSize}(?:\s*,\s*{PictureSize})*";
     private const string Pictures = @"none|(?:url|[a-z-]*gradient|image-set)\(.*\)";
-    private const string FontName = $@"(?:""[^""]*""|'[^']*'|{Word}(?:\s+{Word})*)";
+
+    // Avalonia has no @font-face, so the address of a font file is a name too.
+    private const string FontName = $@"(?:""[^""]*""|'[^']*'|[a-z][\w+.-]*://[^\s,;""'#]+\#[^,;""'#]+|{Word}(?:\s+{Word})*)";
     private const string FontNames = $@"{FontName}(?:\s*,\s*{FontName})*";
     private const string Names = $@"{Word}(?:\s*,\s*{Word})*";
     private const string Times = @"-?[\d.]+m?s(?:\s*,\s*-?[\d.]+m?s)+";
@@ -223,6 +225,14 @@ internal static class VariableUses
         "col", "col-start", "col-end", "row", "row-start", "row-end", "order", "z", "indent", "tracking", "underline-offset", "outline-offset",
         "bg-linear", "bg-conic", "mask-linear", "mask-conic", "hue-rotate", "rotate", "rotate-x", "rotate-y", "rotate-z",
         "skew", "skew-x", "skew-y", "scale", "scale-x", "scale-y", "scale-z", "translate", "translate-x", "translate-y", "translate-z",
+    };
+
+    /// <summary>
+    /// For the variable that belongs to a font. No class takes these.
+    /// </summary>
+    public static VariableUse FontVariations { get; } = new("the font variations", CssTypes.None, string.Empty, string.Empty, string.Empty)
+    {
+        Also = @"normal|(?:(?:""[ -!#-~]{4}""|'[ -&(-~]{4}')\s+[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*,\s*(?=\S)|\z))+",
     };
 
     /// <summary>

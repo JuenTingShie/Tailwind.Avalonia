@@ -1,4 +1,4 @@
-import { compareNames, findPattern, type OrderData } from './classOrder.ts';
+import { compareNames, findPattern, findTextOrder, placesPerLine, usualPlace, type OrderData } from './classOrder.ts';
 import { splitVariants } from './classContext.ts';
 import type { ThemeVariables } from './themeVariables.ts';
 import { compareVariantKeys, parseVariant, toVariantKey, type Variant } from './variantOrder.ts';
@@ -31,6 +31,8 @@ export interface ParsedClass {
   /** The pattern of class-order.txt and its place, or undefined for a class that Tailwind does not know. */
   pattern: string | undefined;
   place: number | undefined;
+  /** The CSS properties that the class sets. */
+  properties: readonly string[];
   variants: Variant[];
 }
 
@@ -100,6 +102,10 @@ export function parseClass(data: OrderData, theme: ThemeVariables, raw: string):
   const known = names.map((variant) => parseVariant(data, theme, variant)).filter((variant) => variant !== undefined);
   const pattern = known.length === names.length ? findPattern(data, utility) : undefined;
 
+  // The theme decides what a font or a font size sets, and that decides its place.
+  const order = pattern === undefined ? undefined : findTextOrder(theme, utility);
+  const line = pattern === undefined ? undefined : data.places.get(order?.like ?? pattern);
+
   return {
     raw,
     name,
@@ -107,7 +113,8 @@ export function parseClass(data: OrderData, theme: ThemeVariables, raw: string):
     utility,
     isImportant: utility !== last,
     pattern,
-    place: pattern === undefined ? undefined : data.places.get(pattern),
+    place: line === undefined ? undefined : line * placesPerLine + (order?.place ?? usualPlace),
+    properties: order?.properties ?? data.properties.get(utility) ?? data.properties.get(pattern ?? '') ?? [],
     variants: toVariantKey(known),
   };
 }
