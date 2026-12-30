@@ -27,6 +27,7 @@
             <docs:UtilityReferenceRow ClassName="text-9xl" AxamlStyle="FontSize=&quot;128&quot; LineHeight=&quot;128&quot;" />
             <docs:UtilityReferenceRow ClassName="text-[&lt;value&gt;]" AxamlStyle="FontSize=&quot;&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="text-&lt;size&gt;/&lt;number&gt;" AxamlStyle="FontSize and LineHeight = number * 4px (text-sm/6)" />
+            <docs:UtilityReferenceRow ClassName="text-sm/tight" AxamlStyle="FontSize and LineHeight of leading-tight, and the same with the other names" />
             <docs:UtilityReferenceRow ClassName="text-&lt;size&gt;/[&lt;value&gt;]" AxamlStyle="FontSize and LineHeight: px, rem, or a unitless / em multiplier" />
             <docs:UtilityReferenceRow ClassName="text-[120%]" AxamlStyle="FontSize: 1.2 x the font size of the parent" />
             <docs:UtilityReferenceRow ClassName="text-(length:&lt;custom-property&gt;)" AxamlStyle="FontSize: the theme variable" />
@@ -149,6 +150,50 @@
                     tw:Tw.Class="text-sm md:text-xl font-medium text-gray-900 dark:text-white"
                     TextWrapping="Wrap"
                     HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --text-* variables of your theme to add font sizes, or to change those of the default theme. Variables with the same name and --line-height, --letter-spacing or --font-weight at the end set those too, unless a class such as leading-6 does.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --text-tiny: 0.625rem;
+        --text-headline: 2rem;
+        --text-headline--line-height: 1.25;
+        --text-headline--letter-spacing: -0.02em;
+        --text-headline--font-weight: 700;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-tiny" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-tiny text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-headline" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-headline text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="text-headline font-normal" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="text-headline font-normal text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

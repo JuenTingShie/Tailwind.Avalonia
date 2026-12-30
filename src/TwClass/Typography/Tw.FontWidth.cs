@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
@@ -21,6 +22,17 @@ public partial class Tw
     /// </summary>
     private static readonly AttachedProperty<double?> FontWidthProperty =
         AvaloniaProperty.RegisterAttached<Tw, StyledElement, double?>(FontWidthName, inherits: true);
+
+    /// <summary>
+    /// The name by which the fonts of a theme refer to <see cref="FontVariationsProperty"/>.
+    /// </summary>
+    private const string FontVariationsName = "FontVariationSettings";
+
+    /// <summary>
+    /// The --font-*--font-variation-settings variable of the font, as CSS writes it: "opsz" 32.
+    /// </summary>
+    private static readonly AttachedProperty<string?> FontVariationsProperty =
+        AvaloniaProperty.RegisterAttached<Tw, StyledElement, string?>(FontVariationsName, inherits: true);
 
     /// <summary>
     /// Takes back the variations that <see cref="UpdateFontWidth"/> has set.
@@ -56,7 +68,7 @@ public partial class Tw
         FontWidthProperty.Changed.AddClassHandler<TextPresenter>((text, _) => UpdateFontWidth(text));
         FontWidthProperty.Changed.AddClassHandler<Inline>((text, _) => UpdateFontWidth(text));
 
-        foreach (var property in new AvaloniaProperty[] { TextElement.FontFamilyProperty, TextElement.FontWeightProperty, TextElement.FontStyleProperty })
+        foreach (var property in new AvaloniaProperty[] { FontVariationsProperty, TextElement.FontFamilyProperty, TextElement.FontWeightProperty, TextElement.FontStyleProperty })
         {
             property.Changed.AddClassHandler<TextBlock>((text, _) => UpdateFontWidth(text));
             property.Changed.AddClassHandler<TextPresenter>((text, _) => UpdateFontWidth(text));
@@ -76,47 +88,76 @@ public partial class Tw
         : NamedFontWidths.Where(width => width.Percent >= percent).DefaultIfEmpty(NamedFontWidths[^1]).First().Stretch;
 
     /// <summary>
-    /// Sets the width of a variable font. It has <see cref="BindingPriority.Style"/>, so FontVariations in AXAML win.
+    /// Sets the width and the other variations of a variable font. It has <see cref="BindingPriority.Style"/>, so FontVariations in AXAML win.
     /// </summary>
     private static void UpdateFontWidth(StyledElement element)
     {
         var width = element.GetValue(FontWidthProperty);
+        var settings = element.GetValue(FontVariationsProperty);
+        var isSet = width is not null || settings is not null;
         var previous = element.GetValue(AppliedFontWidthProperty);
 
         // Without an application there are no fonts either.
-        if ((width is null && previous is null) || Application.Current is null)
+        if ((!isSet && previous is null) || Application.Current is null)
         {
             return;
         }
 
         previous?.Dispose();
-        var variations = width is { } percent ? VariationsFor(element, percent) : null;
+        var variations = isSet ? VariationsFor(element, width, settings) : null;
 
-        // A font without widths needs nothing, except when the text around it hands down the variations of another font.
-        var isNeeded = variations is not null ||
-            (width is not null && element.GetValue(TextElement.FontVariationsProperty)?.TryGetValue(WidthAxis, out _) == true);
+        // A font without these axes needs nothing, except when the text around it hands down the variations of another font.
+        var isNeeded = variations is not null || (isSet && element.GetValue(TextElement.FontVariationsProperty) is { } inherited &&
+            (settings is not null || inherited.TryGetValue(WidthAxis, out _)));
         element.SetValue(
             AppliedFontWidthProperty,
             isNeeded ? element.SetValue(TextElement.FontVariationsProperty, variations, BindingPriority.Style) : null);
     }
 
-    private static FontVariationSettings? VariationsFor(StyledElement element, double percent)
+    private static FontVariationSettings? VariationsFor(StyledElement element, double? width, string? settings)
     {
         var typeface = new Typeface(
             element.GetValue(TextElement.FontFamilyProperty),
             element.GetValue(TextElement.FontStyleProperty),
             element.GetValue(TextElement.FontWeightProperty),
-            NearestFontStretch(percent));
+            width is { } percent ? NearestFontStretch(percent) : element.GetValue(TextElement.FontStretchProperty));
 
-        if (!FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphs) || !HasAxis(WidthAxis))
+        if (!FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphs))
+        {
+            return null;
+        }
+
+        var values = new Dictionary<OpenTypeTag, double>();
+
+        if (width is { } known && HasAxis(WidthAxis))
+        {
+            values[WidthAxis] = known;
+        }
+
+        // As in CSS, these win over the width and the weight.
+        foreach (var setting in settings is null or "normal" ? [] : settings.Split(','))
+        {
+            var parts = setting.Trim();
+            var tag = OpenTypeTag.Parse(parts[1..5]);
+
+            if (HasAxis(tag))
+            {
+                values[tag] = double.Parse(parts[6..], NumberStyles.Float, CultureInfo.InvariantCulture);
+            }
+        }
+
+        if (values.Count == 0)
         {
             return null;
         }
 
         // Variations replace those of the chosen face as a whole, so its weight has to be repeated.
-        return new FontVariationSettings(HasAxis(WeightAxis)
-            ? [new FontVariation(WidthAxis, percent), new FontVariation(WeightAxis, (int)glyphs.Weight)]
-            : [new FontVariation(WidthAxis, percent)]);
+        if (HasAxis(WeightAxis))
+        {
+            values.TryAdd(WeightAxis, (int)glyphs.Weight);
+        }
+
+        return new FontVariationSettings([.. values.Select(static item => new FontVariation(item.Key, item.Value))]);
 
         bool HasAxis(OpenTypeTag tag) => glyphs.VariationAxes.Any(axis => axis.Tag == tag);
     }

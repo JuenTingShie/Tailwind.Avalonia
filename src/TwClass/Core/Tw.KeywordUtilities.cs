@@ -595,6 +595,7 @@ public partial class Tw
             ScrollBarTrackBrushName when type.IsAssignableTo(typeof(Control)) => ScrollBarTrackBrushProperty,
             WordBreakName when type.IsAssignableTo(typeof(Control)) => WordBreakProperty,
             FontWidthName when FindKeywordProperty(type, "FontStretch") is not null => FontWidthProperty,
+            FontVariationsName when FindKeywordProperty(type, "FontStretch") is not null => FontVariationsProperty,
             ScrollMarginName when type.IsAssignableTo(typeof(Control)) => ScrollMarginProperty,
             ScrollPaddingName when type.IsAssignableTo(typeof(ScrollViewer)) || type.IsAssignableTo(typeof(ItemsControl)) => ScrollPaddingProperty,
             HidesScrollBars => HidesScrollBarsProperty,

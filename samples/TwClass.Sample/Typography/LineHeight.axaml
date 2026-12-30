@@ -8,9 +8,14 @@
         Section="Typography"
         Title="line-height"
         Intro="Utilities for the height of a line of text. They map to the LineHeight property of Avalonia's TextBlock."
-        Supported="leading-6 is 24px, a step of 4px each. Brackets take an exact size.&#10;text-sm/6 sets the font size and the line height at once.&#10;leading-none and leading-[1.5] depend on the font size. Set the size in the same class list, because a later change of it is not followed.">
+        Supported="leading-6 is 24px, a step of 4px each. Brackets take an exact size.&#10;text-sm/6 and text-sm/tight set the font size and the line height at once.&#10;leading-tight and leading-[1.5] depend on the font size. Set the size in the same class list, because a later change of it is not followed.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="leading-none" AxamlStyle="LineHeight: 1 x font size" />
+            <docs:UtilityReferenceRow ClassName="leading-tight" AxamlStyle="LineHeight: 1.25 x font size" />
+            <docs:UtilityReferenceRow ClassName="leading-snug" AxamlStyle="LineHeight: 1.375 x font size" />
+            <docs:UtilityReferenceRow ClassName="leading-normal" AxamlStyle="LineHeight: 1.5 x font size" />
+            <docs:UtilityReferenceRow ClassName="leading-relaxed" AxamlStyle="LineHeight: 1.625 x font size" />
+            <docs:UtilityReferenceRow ClassName="leading-loose" AxamlStyle="LineHeight: 2 x font size" />
             <docs:UtilityReferenceRow ClassName="leading-6" AxamlStyle="LineHeight: 24px" />
             <docs:UtilityReferenceRow ClassName="leading-[18px]" AxamlStyle="LineHeight: 18px" />
             <docs:UtilityReferenceRow ClassName="leading-[&lt;number&gt;]" AxamlStyle="LineHeight: number x font size (leading-[1.5])" />
@@ -75,6 +80,38 @@
                             docs:DocsCode.Show="True"
                             Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
                             tw:Tw.Class="leading-[1.5] text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --leading-* variables of your theme to add line heights, or to change those of the default theme. They also work after the slash of a font size: text-sm/airy.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --leading-airy: 2.5;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-loose" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-loose text-sm text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="leading-airy" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="Every morning the ferry leaves the harbor at six. The deck is still wet, the coffee is hot, and the islands are only a thin line on the horizon. By the time the sun is up, we are halfway across."
+                            tw:Tw.Class="leading-airy text-sm text-gray-900 dark:text-white"
                             TextWrapping="Wrap" />
                     </StackPanel>
                 </StackPanel>

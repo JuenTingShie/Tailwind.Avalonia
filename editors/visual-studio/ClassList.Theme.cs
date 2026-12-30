@@ -28,6 +28,11 @@ internal sealed partial class ClassList
         (new(@"\Aperspective-\z", RegexOptions.CultureInvariant), ThemeNamespace.Perspective),
         (new(@"\Aaspect-\z", RegexOptions.CultureInvariant), ThemeNamespace.Aspect),
         (new(@"\Aease-\z", RegexOptions.CultureInvariant), ThemeNamespace.Ease),
+        (new(@"\Atext-\z", RegexOptions.CultureInvariant), ThemeNamespace.Text),
+        (new(@"\Afont-\z", RegexOptions.CultureInvariant), ThemeNamespace.FontWeight),
+        (new(@"\Afont-\z", RegexOptions.CultureInvariant), ThemeNamespace.Font),
+        (new(@"\A-?tracking-\z", RegexOptions.CultureInvariant), ThemeNamespace.Tracking),
+        (new(@"\Aleading-\z", RegexOptions.CultureInvariant), ThemeNamespace.Leading),
     ];
 
     private static readonly Regex Time = new(@"\A(?<number>[\d.]+)(?<unit>m?s)\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
@@ -48,6 +53,11 @@ internal sealed partial class ClassList
         (ThemeNamespace.Perspective, "A distance for perspective-*"),
         (ThemeNamespace.Aspect, "A ratio for aspect-*"),
         (ThemeNamespace.Ease, "An easing for ease-*"),
+        (ThemeNamespace.Text, "A font size for text-*"),
+        (ThemeNamespace.FontWeight, "A font weight for font-*"),
+        (ThemeNamespace.Font, "A list of fonts for font-*"),
+        (ThemeNamespace.Tracking, "A letter spacing for tracking-*"),
+        (ThemeNamespace.Leading, "A line height for leading-* and text-sm/*"),
     ];
 
     /// <summary>
@@ -68,8 +78,7 @@ internal sealed partial class ClassList
             .ToArray();
         var otherPrefixes = _classes.Select(static item => item.Text.Substring(0, item.Text.LastIndexOf('-') + 1))
             .Distinct()
-            .Select(static prefix => (Prefix: prefix, Array.Find(OtherNamespaces, item => item.Prefix.IsMatch(prefix)).Namespace))
-            .Where(static item => item.Namespace is not null)
+            .SelectMany(static prefix => OtherNamespaces.Where(item => item.Prefix.IsMatch(prefix)).Select(item => (Prefix: prefix, item.Namespace)))
             .ToArray();
         var (original, current) = (FindMilliseconds(defaults), FindMilliseconds(theme));
         var names = new HashSet<string>(theme.Names.Where(name => !ThemeVariables.IsOwnName(name) && !theme.IsWrong(name)), StringComparer.Ordinal);
@@ -116,7 +125,7 @@ internal sealed partial class ClassList
 
         void AddNames(string[] prefixes, string start, IEnumerable<string> variables)
         {
-            var added = variables.Where(name => name.StartsWith(start, StringComparison.Ordinal) && !HasDefault(name)).ToArray();
+            var added = variables.Where(name => ThemeNamespace.Find(name) is { Suffix.Length: 0 } found && found.Prefix == start && !HasDefault(name)).ToArray();
 
             foreach (var prefix in prefixes)
             {
@@ -125,6 +134,13 @@ internal sealed partial class ClassList
                     // As in Tailwind, one with an underscore is for a class with a dot.
                     var value = variable.Substring(start.Length);
                     var text = prefix + (start == ThemeNamespace.Color ? value : value.Replace('_', '.'));
+
+                    // Another variable or class comes first: a color before a font size, and a line height before a space.
+                    if ((start is ThemeNamespace.Text or ThemeNamespace.FontWeight && places.TryGetValue(text, out var other) && classes[other] is not null) ||
+                        (start == ThemeNamespace.Spacing && prefix == "leading-" && theme.Contains(ThemeNamespace.Leading + value)))
+                    {
+                        continue;
+                    }
 
                     if (CreateClass(prefix, text, variable) is { } item)
                     {
@@ -145,7 +161,8 @@ internal sealed partial class ClassList
         Suggestion? CreateClass(string prefix, string name, string variable)
         {
             theme.TryGetValue(variable, out var value, out _);
-            var isColor = variable.StartsWith(ThemeNamespace.Color, StringComparison.Ordinal);
+            var start = ThemeNamespace.Find(variable)!.Prefix;
+            var isColor = start == ThemeNamespace.Color;
 
             if (isColor && theme.Colors.TryGetValue(variable.Substring(ThemeNamespace.Color.Length), out var color))
             {
@@ -153,10 +170,15 @@ internal sealed partial class ClassList
                 return new Suggestion(name, ReplaceColor(known[prefix + SampleColor].Detail, hex), hex);
             }
 
-            if (Describe(prefix, variable, isColor ? "color:" : string.Empty, null) is { } text)
+            var hint = isColor ? "color:"
+                : start == ThemeNamespace.Text ? "length:"
+                : start == ThemeNamespace.Font ? "family-name:"
+                : string.Empty;
+
+            if (Describe(prefix, variable, hint, null) is { } text)
             {
                 // Masks do not know the color of the text.
-                return VariableClass.Check($"{prefix}({(isColor ? "color:" : string.Empty)}{variable})", theme).State != VariableState.Valid ||
+                return VariableClass.Check($"{prefix}({hint}{variable})", theme).State != VariableState.Valid ||
                     (isColor && prefix.StartsWith("mask-", StringComparison.Ordinal))
                     ? null
                     : new Suggestion(name, text, null);
@@ -204,17 +226,22 @@ internal sealed partial class ClassList
                 return ApplyVariable(utility, ThemeNamespace.Container + value);
             }
 
-            var other = Array.Find(otherPrefixes, start => item.Text.StartsWith(start.Prefix, StringComparison.Ordinal) && HasDefault(start.Namespace + item.Text.Substring(start.Prefix.Length)));
+            var other = Array.Find(otherPrefixes, start => item.Text.StartsWith(start.Prefix, StringComparison.Ordinal) &&
+                HasDefault(start.Namespace + item.Text.Substring(start.Prefix.Length)) && !item.Text.StartsWith("text-shadow-", StringComparison.Ordinal));
             return other.Prefix is null ? ApplyDuration(item) : ApplyVariable(other.Prefix, other.Namespace + item.Text.Substring(other.Prefix.Length));
 
             Suggestion? ApplyVariable(string prefix, string variable)
             {
                 defaults.TryGetValue(variable, out var original, out _);
                 return !names.Contains(variable) ? null
-                    : theme.TryGetValue(variable, out var current, out _) && current == original ? item
+                    : theme.TryGetValue(variable, out var current, out _) && current == original && !HasOtherParts(variable) ? item
                     : CreateClass(prefix, item.Text, variable);
             }
         }
+
+        // The variables that belong to a font size or a font count too.
+        bool HasOtherParts(string variable) => ThemeNamespace.PartsOf(variable).Any(part =>
+            defaults.TryGetValue(variable + part.Suffix, out var original, out _) != theme.TryGetValue(variable + part.Suffix, out var current, out _) || current != original);
 
         bool IsStepSupported(string prefix, double steps)
         {
@@ -279,7 +306,7 @@ internal sealed partial class ClassList
         var own = _theme.Where(variable => variable.Name == name)
             .Select(static variable => new Suggestion(variable.Text, "Value in Tailwind's default theme", variable.Color));
         var references = SortNames(theme.Names)
-            .Where(other => other != name && !ThemeVariables.IsOwnName(other) && !theme.IsWrong(other))
+            .Where(other => other != name && ThemeVariables.IsSameKind(name, other) && !theme.IsWrong(other))
             .Select(other => (Name: other, Value: theme.TryGetValue(other, out var value, out _) ? value : default))
             .Where(other => ThemeVariables.CanBe(name, other.Value))
             .Select(static other => new Suggestion($"var({other.Name})", other.Value.Text, other.Value.Text.StartsWith("#", StringComparison.Ordinal) ? other.Value.Text : null));

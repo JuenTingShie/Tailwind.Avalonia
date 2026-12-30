@@ -1,7 +1,7 @@
 import type { ClassContext } from './classContext.ts';
 import { cssTypes, describeValue, formatNumber, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
-import { defaultsOf, isOwn, namespaces, parseThemeValue, toCssValue, type ThemeVariables, type VariableSource } from './themeVariables.ts';
+import { defaultsOf, isIn, isOwn, isSameKind, namespaces, parseThemeValue, partsOf, toCssValue, type ThemeVariables, type VariableSource } from './themeVariables.ts';
 import type { ThemeContext } from './themeText.ts';
 import { checkVariable, checkVariables, findUse, type VariableData } from './variableClass.ts';
 
@@ -164,6 +164,11 @@ const otherNamespaces = [
   { prefix: /^perspective-$/, namespace: '--perspective-' },
   { prefix: /^aspect-$/, namespace: '--aspect-' },
   { prefix: /^ease-$/, namespace: '--ease-' },
+  { prefix: /^text-$/, namespace: '--text-' },
+  { prefix: /^font-$/, namespace: '--font-weight-' },
+  { prefix: /^font-$/, namespace: '--font-' },
+  { prefix: /^-?tracking-$/, namespace: '--tracking-' },
+  { prefix: /^leading-$/, namespace: '--leading-' },
 ];
 
 /**
@@ -173,7 +178,7 @@ const otherNamespaces = [
 export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
   const defaults = defaultsOf(list);
   const namesIn = (variables: ThemeVariables, namespace: string) =>
-    [...variables.keys()].filter((name) => name.startsWith(namespace)).map((name) => name.slice(namespace.length));
+    [...variables.keys()].filter((name) => isIn(namespace, name)).map((name) => name.slice(namespace.length));
   const known = new Map(list.classes.map((entry) => [entry[0], entry]));
 
   // The size of a breakpoint decides its place in the list.
@@ -194,10 +199,8 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
   const spacingPrefixes = prefixesOf('-px');
   const stepPrefixes = new Set([...spacingPrefixes, ...prefixesOf('-2.5')]);
   const containerPrefixes = prefixesOf(`-${sampleContainer.name}`).filter((prefix) => known.get(prefix + sampleContainer.name)![1].endsWith(`=${sampleContainer.pixels}`));
-  const otherPrefixes = [...new Set(list.classes.map(([name]) => splitName(name).prefix))].flatMap((prefix) => {
-    const namespace = otherNamespaces.find((item) => item.prefix.test(prefix))?.namespace;
-    return namespace === undefined ? [] : [{ prefix, namespace }];
-  });
+  const otherPrefixes = [...new Set(list.classes.map(([name]) => splitName(name).prefix))].flatMap((prefix) =>
+    otherNamespaces.filter((item) => item.prefix.test(prefix)).map(({ namespace }) => ({ prefix, namespace })));
   const unit = theme.get('--spacing');
   const colors = new Map(list.colors);
   const classes = new Map<string, ClassEntry>();
@@ -252,8 +255,13 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
 
     function applyVariable(start: string, variable: string): ClassEntry | undefined {
       const current = theme.get(variable);
-      return current === undefined ? undefined : current === defaults.get(variable) ? entry : createClass(start, name, variable, current);
+      return current === undefined ? undefined : current === defaults.get(variable) && !hasOtherParts(variable) ? entry : createClass(start, name, variable, current);
     }
+  }
+
+  /** The variables that belong to a font size or a font count too. */
+  function hasOtherParts(variable: string): boolean {
+    return JSON.stringify(partsOf(theme, variable)) !== JSON.stringify(partsOf(defaults, variable));
   }
 
   /** Transitions last as long as the theme says. A duration that is the same shows nothing. */
@@ -278,6 +286,13 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
       for (const name of names.filter((other) => !defaults.has(namespace + other))) {
         // As in Tailwind, one with an underscore is for a class with a dot.
         const text = prefix + (namespace === '--color-' ? name : name.replaceAll('_', '.'));
+
+        // Another variable or class comes first: a color before a font size, and a line height before a space.
+        if (((namespace === '--text-' || namespace === '--font-weight-') && classes.has(text)) ||
+          (namespace === '--spacing-' && prefix === 'leading-' && theme.has(`--leading-${name}`))) {
+          continue;
+        }
+
         const entry = createClass(prefix, text, namespace + name, theme.get(namespace + name)!);
 
         if (entry === undefined) {
@@ -310,7 +325,8 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
   function describe(prefix: string, name: string, variable: string, value: CssValue): ClassEntry | undefined {
     const isNegative = prefix.startsWith('-');
     const root = prefix.slice(isNegative ? 1 : 0, -1);
-    const use = findUse(list.variables.uses, root, variable.startsWith('--color-') ? 'color' : '');
+    const hint = isIn('--color-', variable) ? 'color' : isIn('--text-', variable) ? 'length' : isIn('--font-', variable) ? 'family-name' : '';
+    const use = findUse(list.variables.uses, root, hint);
     const text = !isNegative ? value.text : value.text.startsWith('-') ? value.text.slice(1) : `-${value.text}`;
 
     // Masks do not know the color of the text.
@@ -318,7 +334,9 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
       return undefined;
     }
 
-    const show = (shown: string): ClassEntry => [name, `${use.purpose.slice('the '.length)}=${shown}`];
+    const parts = partsOf(theme, variable).map((part) =>
+      `; ${part.root === undefined ? 'font variations' : list.variables.uses[part.root].purpose.slice('the '.length)}=${toCssValue(part.value, colors).text}`);
+    const show = (shown: string): ClassEntry => [name, `${use.purpose.slice('the '.length)}=${shown}${parts.join('')}`];
 
     // --spacing itself is multiplied, and CSS takes 0 for a result that is too small.
     if (variable === '--spacing') {
@@ -432,7 +450,7 @@ export function suggestForTheme(list: ClassList, context: ThemeContext, theme: T
     ({ text, detail: "Value in Tailwind's default theme", color: isColorName ? value : undefined, isVariant: false, isOpen: false }));
   const references = sortNames(placesOf(list), theme.keys())
     .map((other): [string, number | string] => [other, theme.get(other)!])
-    .filter(([other, value]) => other !== name && parseThemeValue(list, names, name, toCssValue(value, names).text) !== undefined)
+    .filter(([other, value]) => other !== name && isSameKind(name, other) && parseThemeValue(list, names, name, toCssValue(value, names).text) !== undefined)
     .map(([other, value]): Suggestion => ({ text: `var(${other})`, detail: toText(value), color: toColor(value), isVariant: false, isOpen: false }));
   const colors = isColorName ? list.colors.map(([text, color]): Suggestion => ({ text, detail: color, color, isVariant: false, isOpen: false })) : [];
 
@@ -451,5 +469,10 @@ function describeNamespace(name: string): string {
     '--perspective-': 'A distance for perspective-*',
     '--aspect-': 'A ratio for aspect-*',
     '--ease-': 'An easing for ease-*',
+    '--text-': 'A font size for text-*',
+    '--font-weight-': 'A font weight for font-*',
+    '--font-': 'A list of fonts for font-*',
+    '--tracking-': 'A letter spacing for tracking-*',
+    '--leading-': 'A line height for leading-* and text-sm/*',
   }[name]!;
 }

@@ -26,7 +26,12 @@ public partial class Tw
         /// <summary>
         /// Finds the place of a utility without variants. A utility that Tailwind does not know comes first.
         /// </summary>
-        public static int PlaceOf(string utility)
+        public static int PlaceOf(string utility) =>
+            ThemeVariables.Current.ChangesText && ThemeClass.FindOrder(utility, IndexOfModifier(utility), ThemeVariables.Current) is var (like, place, _)
+                ? (FindLine(like) * ThemeClass.PlacesPerLine) + place
+                : (FindLine(utility) * ThemeClass.PlacesPerLine) + ThemeClass.UsualPlace;
+
+        private static int FindLine(string utility)
         {
             var name = utility.AsSpan(utility.StartsWith('-') ? 1 : 0);
             var slash = IndexOfModifier(name);

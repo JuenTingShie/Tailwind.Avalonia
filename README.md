@@ -86,10 +86,18 @@ Classes that are not recognized, or that the control has no matching property fo
 | `--perspective-*` | `perspective-far` |
 | `--aspect-*` | `aspect-photo` |
 | `--ease-*` | `ease-fluid` |
+| `--text-*` | `text-huge`; with `--text-huge--line-height`, `--text-huge--letter-spacing` and `--text-huge--font-weight` for the rest |
+| `--font-*` | `font-display`; with `--font-display--font-feature-settings` and `--font-display--font-variation-settings` |
+| `--font-weight-*` | `font-book` |
+| `--tracking-*` | `tracking-tightest`, `-tracking-tightest` |
+| `--leading-*` | `leading-airy`, `text-sm/airy` |
 | `--default-transition-duration`, `--default-transition-timing-function` | `transition` and `transition-*` without `duration-*` or `ease-*` |
 
 - The variables add to the default theme of Tailwind. `--color-red-500: initial` takes one away, `--color-*: initial` a whole namespace and `--*: initial` everything. The last one with a name counts.
 - Lengths are in `px` or `rem`, where 1rem is 16px. `em` and `%` are possible where the class takes them, but `--container-*` in them only makes sizes such as `w-tile` and no `@tile:`. A radius is one length: `--radius-leaf: 4px 12px` is a mistake here. Colors take what `bg-[...]` takes, and `currentcolor`. `var(--color-brand)` is the value of another variable.
+- The letter spacing, weight and line height of a font size only count without a class for them: `text-huge font-normal` has the normal weight in any order. With a line height after a slash, `text-huge/6`, only the size and that line height are set, as in Tailwind.
+- A font of the app needs its address: `--font-display: avares://MyApp/Assets/Fonts#Oswald, sans-serif`. Avalonia has no `@font-face`. `font-sans`, `font-serif` and `font-mono` keep the lists of TwClass until the theme changes them. `--default-font-family` is not supported: set `FontFamily` on the `Window`.
+- When a color and a font size have the same name, the class is the color, as in Tailwind. A class with its own meaning, such as `text-center`, keeps it, also with `--text-center`.
 - A name that Tailwind does not know, such as `--my-color`, makes no classes. A class can read it as `bg-(--my-color)`, and so can another variable. Its value can be anything and is only checked where a class uses it.
 - Write a comment as `/* ... */` between the variables.
 - A mistake gives a warning under the `TwClass` log area. The classes of a variable with a wrong value do what they do in a browser: with `--radius-card: red`, `rounded-card` has no radius. The build [warns](#build-warnings) too.
@@ -102,10 +110,10 @@ A class can take the value of a variable too, [as in Tailwind](https://tailwindc
 - `bg-(--color-brand)` is short for `bg-[var(--color-brand)]`. The value can be for something else than its namespace, such as `rounded-(--spacing-gutter)`, and a part of a longer one: `shadow-[0_0_4px_var(--color-brand)]`.
 - A variable with a name of your own is for any class that takes its value: `--my-alpha: 71%` for `bg-red-500/(--my-alpha)`, `--my-tilt: 12deg` for `rotate-(--my-tilt)` and `--my-glow: 0 0 16px var(--color-brand)` for `shadow-(--my-glow)`. As in CSS, a length needs a unit, and the opacity of a color is a percentage.
 - Where a class has more than one meaning, a type in front decides: `text-(--color-brand)` is the color and `text-(length:--text-lg)` the font size. Without one it is what Tailwind takes: the color for `bg-`, `text-`, `border-`, `outline-`, `ring-`, `decoration-` and `stroke-`, the weight for `font-`, and the whole shadow for `shadow-`.
-- All default variables of Tailwind can be read, also those that the theme cannot change yet, such as `--text-lg` and `--shadow-md`.
+- All default variables of Tailwind can be read, also those that the theme cannot change yet, such as `--shadow-md`.
 - When the variable does not exist or has the wrong type, the class does what it does in a browser: it still replaces the other classes for the same property, which then has its initial value or, for text, the one of the parent. `bg-(--no)` is transparent and `p-(--no)` is 0. The warning in the log names the class and the reason.
 
-**Not yet:** a value to fall back on (`bg-(--color-brand,red)`), calculations (`w-[calc(var(--spacing)*2)]`), and the other namespaces in the theme, such as `--text-*`, `--font-*`, `--shadow-*` and `--animate-*`.
+**Not yet:** a value to fall back on (`bg-(--color-brand,red)`), calculations (`w-[calc(var(--spacing)*2)]`), and the other namespaces in the theme, such as `--shadow-*` and `--animate-*`.
 
 ### Build warnings
 
@@ -314,7 +322,7 @@ Both follow the layout: they are looked up again after every change of the windo
 | font-feature-settings     |     ✅      | font-features-[tag,tag=0]; visible only if the font provides the feature                                                                                                                    |
 | letter-spacing            |     ✅      | `tracking-<name>` and `tracking-[<value>]`, also negative (`-tracking-[2px]`)                                                                                              |
 | line-clamp                |     ✅      | `line-clamp-<n>`, `line-clamp-[<n>]`, `line-clamp-none`                                                                                                                                     |
-| line-height               |     ✅      | `leading-<n>` (spacing scale), `leading-none`, `leading-[<value>]` with a length (`[18px]`) or a multiple of the font size (`[1.5]`, `[1.2em]`, `[150%]`). 0 becomes 0.001px                          |
+| line-height               |     ✅      | `leading-<n>` (spacing scale), `leading-none`, `leading-tight` / `snug` / `normal` / `relaxed` / `loose`, `leading-[<value>]` with a length (`[18px]`) or a multiple of the font size (`[1.5]`, `[1.2em]`, `[150%]`). 0 becomes 0.001px                          |
 | list-style-image          |             | **No equivalent:** no list markers                                                                                                                                                          |
 | list-style-position       |             | **No equivalent:** no list markers                                                                                                                                                          |
 | list-style-type           |             | **No equivalent:** no list markers                                                                                                                                                          |

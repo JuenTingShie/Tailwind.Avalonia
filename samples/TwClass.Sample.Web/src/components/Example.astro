@@ -13,7 +13,7 @@ const lines = example.snippets.flatMap((tokens, index): Token[] => (index > 0 ? 
 // Class by class, so that only those of the page stand out.
 const parts = lines.flatMap((token): Token[] => (token.kind === 'UtilityClass' ? token.text.split(/(\s+)/).map(text => ({ kind: text.trim() ? token.kind : 'Text', text })) : [token]))
 // The names that the theme of the example adds: 5xl of --radius-5xl for rounded-5xl.
-const names = [...lines.map(({ text }) => text).join('').matchAll(/--[a-z]+-([\w-]+):/g)].map(([, name]) => name)
+const names = [...lines.map(({ text }) => text).join('').matchAll(/--(?:font-weight|[a-z]+)-([\w-]+):/g)].map(([, name]) => name)
 const isAbout = ({ kind, text }: Token) =>
     page !== undefined &&
     kind === 'UtilityClass' &&

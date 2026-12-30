@@ -20,6 +20,15 @@
         --perspective-remote: 1800px;
         --aspect-retro: 4 / 3;
         --ease-in-expo: cubic-bezier(0.95, 0.05, 0.795, 0.035);
+        --text-tiny: 0.625rem;
+        --text-headline: 2rem;
+        --text-headline--line-height: 1.25;
+        --text-headline--letter-spacing: -0.02em;
+        --text-headline--font-weight: 700;
+        --font-display: avares://TwClass.Sample/Assets/Fonts#Archivo, sans-serif;
+        --font-weight-heading: 800;
+        --tracking-tightest: -0.075em;
+        --leading-airy: 2.5;
         --my-color: #c2412d;
         --my-alpha: 40%;
         --my-tilt: 12deg;

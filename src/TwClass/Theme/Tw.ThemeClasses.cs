@@ -10,6 +10,16 @@ public partial class Tw
     private const string RemovedClass = "? ";
 
     /// <summary>
+    /// Between a font size or a font and the classes for the variables that belong to it.
+    /// </summary>
+    private const char PartSeparator = '\n';
+
+    /// <summary>
+    /// The start of the part of a font that has its variations, which no class has.
+    /// </summary>
+    private const string VariationsStart = "variations ";
+
+    /// <summary>
     /// Finds what a class without a variable means in a theme that changes more than colors and plain lengths: rounded-card
     /// becomes rounded-(--radius-card). Null for a class that stays as it is.
     /// </summary>
@@ -21,14 +31,63 @@ public partial class Tw
         // Only a color has an opacity. In w-1/2, the slash belongs to the value.
         if (ThemeClass.Find(slash < 0 ? utility : utility[..slash], ThemeVariables.Current, isColor: slash >= 0) is not { } found)
         {
-            return slash < 0 ? null : ResolveStepAfterSlash(utility[..slash], modifier[1..]);
+            return slash < 0 ? null : ResolveSizeWithLineHeight(utility[..slash], modifier[1..]);
         }
 
         var theme = ThemeVariables.Current;
         return theme.IsRemoved(found.Variable) ? new VariableResult(RemovedClass + utility)
+            : found.Variable.StartsWith(ThemeNamespace.Text, StringComparison.Ordinal) ? ResolveFontSize(found)
+            : found.Hint == "family-name:" ? ResolveFont(utility, found)
             : !theme.IsChanged(found.Variable) ? null
             : found.Steps is { } steps ? ResolveStep(found.Root, steps)
             : new VariableResult($"{(found.IsNegative ? "-" : string.Empty)}{found.Root}-({found.Hint}{found.Variable}){modifier}");
+    }
+
+    /// <summary>
+    /// Finds a font size with the line height, letter spacing and font weight that belong to it. Null when the theme changes
+    /// none of them.
+    /// </summary>
+    private static VariableResult? ResolveFontSize(ThemeClass found) =>
+        found.IsChanged(ThemeVariables.Current) ? AddParts(ResolveValue($"text-(length:{found.Variable})")!.Value, found.Variable) : null;
+
+    /// <summary>
+    /// Finds a font with the features and variations that belong to it. Null when it is one of the default theme.
+    /// </summary>
+    private static VariableResult? ResolveFont(string utility, ThemeClass found)
+    {
+        var theme = ThemeVariables.Current;
+        return !found.IsChanged(theme) ? null
+            : AddParts(theme.IsChanged(found.Variable) ? ResolveValue($"font-(family-name:{found.Variable})")!.Value : new VariableResult(utility), found.Variable);
+    }
+
+    /// <summary>
+    /// Adds the classes for the variables that belong to one. The theme has already reported what is wrong with those.
+    /// </summary>
+    private static VariableResult AddParts(VariableResult main, string variable)
+    {
+        var theme = ThemeVariables.Current;
+        var utilities = new List<string> { main.Utility };
+
+        foreach (var part in ThemeNamespace.PartsOf(variable))
+        {
+            var name = variable + part.Suffix;
+
+            if (!theme.Contains(name))
+            {
+                continue;
+            }
+
+            if (part.Root is not null)
+            {
+                utilities.Add(ResolveValue($"{part.Root}-({name})")!.Value.Utility);
+            }
+            else if (!theme.IsWrong(name) && theme.TryGetValue(name, out var variations, out _))
+            {
+                utilities.Add(VariationsStart + variations.Text);
+            }
+        }
+
+        return main with { Utility = string.Join(PartSeparator, utilities) };
     }
 
     /// <summary>
@@ -57,21 +116,42 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Finds the line height in text-sm/6, which is a step too.
+    /// Finds a font size with a line height after the slash: a --leading-* variable or a step. Null when the theme changes
+    /// neither. As in Tailwind, the variables that belong to the size do not count then.
     /// </summary>
-    private static VariableResult? ResolveStepAfterSlash(string name, string modifier)
+    private static VariableResult? ResolveSizeWithLineHeight(string name, string modifier)
     {
-        if (modifier.Length == 0 || !name.StartsWith("text-", StringComparison.Ordinal) ||
-            !ThemeVariables.Current.IsChanged(ThemeNamespace.SpacingUnit) || !ThemeClass.IsStep(modifier, out var steps) ||
-            ResolveValue(name) is not { } size || !TryParseFontSizeUtility(size.Utility, out _))
+        var theme = ThemeVariables.Current;
+
+        if (modifier.Length == 0 || !name.StartsWith("text-", StringComparison.Ordinal))
         {
             return null;
         }
 
-        var height = ResolveStep("leading", steps);
-        var result = height.Problem is null ? ResolveValue(height.Utility)!.Value : height;
+        var size = ThemeClass.Find(name, theme)?.Variable;
+        var height = ThemeClass.Find("leading-" + modifier, theme) is { } found && (found.Steps is not null || found.Variable.StartsWith(ThemeNamespace.Leading, StringComparison.Ordinal)) ? found : (ThemeClass?)null;
+
+        if ((size is not null && theme.IsRemoved(size)) || (height is { } line && theme.IsRemoved(line.Variable)))
+        {
+            return new VariableResult($"{RemovedClass}{name}/{modifier}");
+        }
+
+        var isSizeChanged = size is not null && theme.IsChanged(size);
+
+        if (height is not { } known || !theme.IsChanged(known.Variable))
+        {
+            return isSizeChanged ? new VariableResult($"text-(length:{size})/{modifier}") : null;
+        }
+
+        if ((isSizeChanged ? ResolveValue($"text-(length:{size})") : ResolveValue(name)) is not { } main || !TryParseFontSizeUtility(main.Utility, out _))
+        {
+            return null;
+        }
+
+        var result = known.Steps is { } steps ? ResolveStep(known.Root, steps) : new VariableResult($"leading-({known.Variable})");
+        result = result.Problem is null ? ResolveValue(result.Utility)!.Value : result;
         return new VariableResult(
-            size.Utility + (TryStripPrefix(result.Utility, "leading-", out var value) ? "/" + value : InheritedModifier),
-            size.Problem ?? result.Problem);
+            main.Utility + (TryStripPrefix(result.Utility, "leading-", out var value) ? "/" + value : InheritedModifier),
+            main.Problem ?? result.Problem);
     }
 }

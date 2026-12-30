@@ -84,6 +84,8 @@ internal sealed class ThemeVariables
         _removed.UnionWith(Defaults.Keys.Where(name =>
             !values.ContainsKey(name) && !own.ContainsKey(name) && ThemeNamespace.Find(name) is not null &&
             !name.StartsWith(ThemeNamespace.Color, StringComparison.Ordinal) && !IsSize(name)));
+        ChangesText = _changed.Concat(_removed).Concat(own.Keys).Any(static name =>
+            name.StartsWith(ThemeNamespace.Text, StringComparison.Ordinal) || name.StartsWith(ThemeNamespace.Font, StringComparison.Ordinal));
 
         static bool IsSize(string name) => name == ThemeNamespace.SpacingUnit ||
             Array.Exists([ThemeNamespace.Spacing, ThemeNamespace.Container, ThemeNamespace.Breakpoint], start => name.StartsWith(start, StringComparison.Ordinal));
@@ -142,6 +144,12 @@ internal sealed class ThemeVariables
     public bool ChangesClasses => _changed.Count > 0 || _removed.Count > 0;
 
     /// <summary>
+    /// Whether it changes a font size, a font or a font weight, or a variable that belongs to one. Most themes do not, and
+    /// their classes need no closer look.
+    /// </summary>
+    public bool ChangesText { get; }
+
+    /// <summary>
     /// Whether the classes of a variable have to read it.
     /// </summary>
     public bool IsChanged(string name) => _changed.Contains(name);
@@ -172,8 +180,20 @@ internal sealed class ThemeVariables
             : value.Contains('.') && Has(prefix + value.Replace('.', '_')) ? prefix + value.Replace('.', '_')
             : null;
 
-        bool Has(string other) => _values.ContainsKey(other) || _own.ContainsKey(other) || _removed.Contains(other);
+        // --text-shadow-md is no size for text-shadow-md, and --text-sm--line-height belongs to another one.
+        bool Has(string other) => (Contains(other) || _removed.Contains(other)) && ThemeNamespace.Find(other) is { Suffix.Length: 0 } found && found.Prefix == prefix;
     }
+
+    /// <summary>
+    /// Whether the theme has the variable. Its value can still be wrong.
+    /// </summary>
+    public bool Contains(string name) => _values.ContainsKey(name) || _own.ContainsKey(name);
+
+    /// <summary>
+    /// The fonts of Tailwind's default theme that have this text: sans, serif or mono.
+    /// </summary>
+    public static string? FindDefaultFonts(string text) =>
+        Array.Find(["sans", "serif", "mono"], name => ((CssValue)Defaults[ThemeNamespace.Font + name]).Text == text);
 
     /// <summary>
     /// Finds the value that a class gets for var(--name), or says why there is none.
@@ -304,7 +324,7 @@ internal sealed class ThemeVariables
 
                 // As in Tailwind, --spacing-* also takes --spacing away.
                 var start = name == "--*" ? "--" : name[..^2];
-                Remove(other => other.StartsWith(start, StringComparison.Ordinal));
+                Remove(other => other.StartsWith(start, StringComparison.Ordinal) && !ThemeNamespace.IsForOthers(other, start + "-"));
             }
             else if (value == Initial)
             {
@@ -503,12 +523,14 @@ internal sealed class ThemeVariables
 
         if (name == "--*" || ThemeNamespace.IsUnsupported(name))
         {
-            return name == "--*" ? null : $"'{name}' is not supported yet.";
+            return name == "--*" ? null
+                : Patterns.DefaultFont.IsMatch(name) ? $"'{name}' is not supported. Set the font on the window instead."
+                : $"'{name}' is not supported yet.";
         }
 
         if (ThemeNamespace.Find(name) is { } known)
         {
-            var rest = name[known.Prefix.Length..];
+            var rest = name[known.Prefix.Length..^known.Suffix.Length];
             var isValid = known.IsSingle || rest == "*" || IsVariableName(rest.EndsWith("-*", StringComparison.Ordinal) ? rest[..^2] : rest);
             return isValid ? null : $"'{name}' is not a valid name.";
         }
@@ -520,6 +542,11 @@ internal sealed class ThemeVariables
     /// Whether a name without a mistake is one that Tailwind has no classes for.
     /// </summary>
     public static bool IsOwnName(string name) => ThemeNamespace.Find(name) is null;
+
+    /// <summary>
+    /// Whether two variables are for the same kind of value.
+    /// </summary>
+    public static bool IsSameKind(string name, string other) => ThemeNamespace.Find(name)?.Kind == ThemeNamespace.Find(other)?.Kind;
 
     // Two dashes stand for a part of another variable, such as --text-sm--line-height.
     private static bool IsVariableName(string name) =>
@@ -558,11 +585,12 @@ internal sealed class ThemeVariables
         {
             parsed = pixels;
         }
-        else if (start.Root is not null && VariableUses.Find(start.Root, string.Empty)!.Takes(css) &&
-            (!start.IsLength || (css.Type & CssTypes.AnyLength) == 0 || Patterns.KnownUnit.IsMatch(css.Text)) &&
+        else if (start.Use is { } use && use.Takes(css) &&
+            ((css.Type & CssTypes.AnyLength) == 0 || Patterns.KnownUnit.IsMatch(css.Text)) &&
             !(start.IsLength && css.Text.Contains(' ')))
         {
-            parsed = css;
+            // The library has other fonts for the default ones, so it has to know them.
+            parsed = start is { Prefix: ThemeNamespace.Font, Suffix.Length: 0 } && FindDefaultFonts(css.Text) is { } fonts ? Defaults[ThemeNamespace.Font + fonts] : css;
         }
 
         return parsed is not null;
@@ -677,7 +705,7 @@ internal sealed class ThemeVariables
         Add(CssTypes.Fraction, "--leading-", ("tight", "1.25"), ("snug", "1.375"), ("normal", "1.5"), ("relaxed", "1.625"));
         Add(CssTypes.Integer, "--leading-", ("loose", "2"));
 
-        const string sans = "ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
+        const string sans = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
         const string mono = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
         Add(CssTypes.Fonts, "--font-", ("sans", sans), ("serif", "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif"), ("mono", mono));
         Add(CssTypes.Fonts, "--default-", ("font-family", sans), ("mono-font-family", mono));
@@ -737,6 +765,8 @@ internal sealed class ThemeVariables
         /// A name, or the start of several ones for --my-*.
         /// </summary>
         public static readonly Regex OwnName = new($@"\A{Name}(?:(?<=-)\*)?\z", RegexOptions.CultureInvariant);
+
+        public static readonly Regex DefaultFont = new(@"\A--default-(?:mono-)?font-", RegexOptions.CultureInvariant);
 
         public static readonly Regex LineBreak = new(@"\s*[\r\n]\s*", RegexOptions.CultureInvariant);
 
