@@ -468,10 +468,14 @@ public partial class Tw
             Value = value,
         };
 
-        // A style class has no spaces, and the other ways to compare ([size^=l]) are not supported.
-        return parts[0].Length > 0 && parts[0].All(static character => char.IsLetterOrDigit(character) || character is '-' or '_') &&
+        // A style class has no spaces, and the other ways to compare ([size^=l]) are not supported. Without brackets,
+        // Tailwind only takes letters and digits of ASCII.
+        return parts[0].Length > 0 && parts[0].All(character => IsLetterOrDigit(character, isArbitrary) || character is '-' or '_') &&
             (isArbitrary || parts.Length == 1) && expected is not "" && expected?.AsSpan().IndexOfAny('_', '[', ']') is null or < 0;
     }
+
+    private static bool IsLetterOrDigit(char character, bool isAnyLanguage) =>
+        isAnyLanguage ? char.IsLetterOrDigit(character) : char.IsAsciiLetterOrDigit(character);
 
     private static bool TryParsePosition(string name, out Condition condition)
     {
@@ -595,7 +599,12 @@ public partial class Tw
         var nameStart = text.IndexOf('/', text.LastIndexOf(']') + 1);
         (rest, name) = nameStart < 0 ? (text, string.Empty) : (text[..nameStart], text[(nameStart + 1)..]);
 
-        // A slash without a name is not valid.
-        return nameStart < 0 || name.Length > 0;
+        return nameStart < 0 || IsNamedValue(name);
     }
+
+    /// <summary>
+    /// Whether Tailwind takes the text as a name without brackets (IS_VALID_NAMED_VALUE in packages/tailwindcss/src/candidate.ts).
+    /// </summary>
+    private static bool IsNamedValue(string text) =>
+        text.Length > 0 && text.All(static character => char.IsAsciiLetterOrDigit(character) || character is '_' or '.' or '%' or '-');
 }

@@ -528,7 +528,7 @@ Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `s
 - `@container` sets Avalonia's `Container.Sizing` to `Width`, `@container-size` to `WidthAndHeight` and `@container-normal` to `Normal`. A name goes to `Container.Name`. A container set with these properties works too.
 - A container takes the width that it is offered, whatever is in it. Where that has no limit, such as in a horizontal `StackPanel`, no size applies until it has a `Width` or `MaxWidth`.
 
-`group-hover:` applies while an element around this one that has the class `group` is hovered, and `peer-hover:` looks at an earlier sibling with the class `peer`. Both take every variant that is about an element (`group-focus-within:`, `peer-checked:`, `group-data-active:`, `group-has-checked:`). A name tells several apart: `group/item` with `group-hover/item:`. The content of a popup or flyout belongs to the groups around the control that opens it.
+`group-hover:` applies while an element around this one that has the class `group` is hovered, and `peer-hover:` looks at an earlier sibling with the class `peer`. Both take every variant that is about an element (`group-focus-within:`, `peer-checked:`, `group-data-active:`, `group-has-checked:`). A name tells several apart: `group/item` with `group-hover/item:`. As in Tailwind, the names of groups, peers and containers can have the letters a to z, digits, `-`, `_`, `.` and `%`. The content of a popup or flyout belongs to the groups around the control that opens it.
 
 `in-hover:` looks at every element around this one, without a `group` class. `has-checked:` looks at everything inside, and `has-[Button]:` asks for a type of control. `not-*` is the opposite of another variant: `not-last:`, `not-dark:`, `not-md:`.
 
@@ -540,7 +540,7 @@ These variants look at something else than in a browser:
 
 | Variant | Applies when |
 | ------- | ------------ |
-| `data-active:`, `data-[size=large]:` | the element has the style class `data-active` or `data-size=large` (`Classes="data-active"`), because Avalonia has no data attributes |
+| `data-active:`, `data-[size=large]:` | the element has the style class `data-active` or `data-size=large` (`Classes="data-active"`), because Avalonia has no data attributes. Letters such as é need brackets: `data-[é]:` |
 | `aria-checked:`, `aria-pressed:`, `aria-disabled:`, `aria-expanded:`, `aria-readonly:`, `aria-selected:` | the control is in that state |
 | `aria-required:`, `required:` | `AutomationProperties.IsRequiredForForm` is set |
 | `aria-hidden:` | `AutomationProperties.AccessibilityView` is `Raw` |

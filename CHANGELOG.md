@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Breaking
+
+- Names in variants take the same characters as in Tailwind. `data-*` without brackets takes the letters a to z, digits, `-` and `_`, and the names of groups, peers and containers also take `.` and `%`. `data-é:`, `group-hover/é:`, `peer-checked/a+b:`, `@md/é:` and `@container/é` are ignored with a warning in the log. To upgrade, write `data-[é]:` for a data variant, and give the group, peer or container another name.
+
 ### Added
 
 - Classes can take the value of a theme variable, as in Tailwind: `bg-(--color-brand)`, `bg-[var(--color-brand)]`, `text-(length:--text-lg)`, `-mt-(--spacing-gutter)`, `text-sm/(--leading-loose)` and `shadow-[0_0_4px_var(--color-brand)]`. All default variables of Tailwind can be read, such as `--radius-lg` and `--shadow-md`. A type in front, as in `text-(length:...)`, also works in brackets: `text-[length:20px]`. When the variable does not exist or has the wrong type, the class does what it does in a browser, and a warning in the log says why.
