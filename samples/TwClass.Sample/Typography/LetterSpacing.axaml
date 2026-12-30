@@ -84,5 +84,37 @@
                 </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --tracking-* variables of your theme to add letter spacings, or to change those of the default theme.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --tracking-tightest: -0.075em;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-tighter" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="tracking-tighter text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="tracking-tightest" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="tracking-tightest text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

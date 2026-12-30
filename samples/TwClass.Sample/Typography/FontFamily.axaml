@@ -19,7 +19,7 @@
             <docs:UtilityReferenceRow ClassName="font-(family-name:&lt;custom-property&gt;)" AxamlStyle="FontFamily: the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="theme font tokens" />
+            <docs:DocsGap Text="--default-font-family" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -65,6 +65,30 @@
                     tw:Tw.Class="font-[avares://TwClass.Sample/Assets/Fonts#Archivo] text-lg font-medium text-gray-900 dark:text-white"
                     TextWrapping="Wrap"
                     HorizontalAlignment="Center" />
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --font-* variables of your theme to add fonts, or to change those of the default theme. A font of the application needs its avares:// address, because Avalonia has no @font-face. --font-display--font-feature-settings and --font-display--font-variation-settings set the features and the axes of the font.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --font-display: avares://TwClass.Sample/Assets/Fonts#Archivo, sans-serif;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <StackPanel Spacing="32">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="docs-caption" Text="font-display" />
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            Text="The quick brown fox jumps over the lazy dog."
+                            tw:Tw.Class="font-display text-lg font-medium text-gray-900 dark:text-white"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
     </docs:DocsPage>

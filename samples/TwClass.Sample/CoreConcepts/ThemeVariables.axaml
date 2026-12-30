@@ -7,7 +7,7 @@
     <docs:DocsPage
         Section="Core concepts"
         Title="Theme variables"
-        Intro="Set the colors, spacing, breakpoints, radii and easings that the classes of your app use, as with @theme in Tailwind."
+        Intro="Set the colors, spacing, breakpoints, text styles, radii and easings that the classes of your app use, as with @theme in Tailwind."
         Supported="Put tw:Tw.Theme on the Application, in App.axaml. It is for the whole app and adds to Tailwind's default theme.&#10;Write each variable as in CSS: two dashes, a colon and a semicolon. Lengths are in px or rem, where 1rem is 16px. Where the class takes them, em and % are possible too.&#10;The build warns about a mistake in an AXAML file (TWCLASS001), and the app in the log area TwClass. The classes of a variable with a wrong value do the same as in a browser: with --radius-card: red, rounded-card has no radius.&#10;Inside the text, comments look like in CSS: /* like this */.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="--color-*" AxamlStyle="bg-mint-500, text-mint-500 and every other class with a color" />
@@ -20,10 +20,15 @@
             <docs:UtilityReferenceRow ClassName="--perspective-*" AxamlStyle="names such as perspective-remote" />
             <docs:UtilityReferenceRow ClassName="--aspect-*" AxamlStyle="names such as aspect-retro" />
             <docs:UtilityReferenceRow ClassName="--ease-*" AxamlStyle="names such as ease-in-expo" />
+            <docs:UtilityReferenceRow ClassName="--text-*" AxamlStyle="font sizes such as text-headline, also with --line-height, --letter-spacing or --font-weight at the end of the name" />
+            <docs:UtilityReferenceRow ClassName="--font-*" AxamlStyle="fonts such as font-display, also with --font-feature-settings or --font-variation-settings at the end" />
+            <docs:UtilityReferenceRow ClassName="--font-weight-*" AxamlStyle="font weights such as font-heading" />
+            <docs:UtilityReferenceRow ClassName="--tracking-*" AxamlStyle="letter spacings such as tracking-tightest" />
+            <docs:UtilityReferenceRow ClassName="--leading-*" AxamlStyle="line heights such as leading-airy and text-sm/airy" />
             <docs:UtilityReferenceRow ClassName="--default-transition-*" AxamlStyle="duration and timing-function, for transition-* without duration-* or ease-*" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="Other variables" Text="--font-* · --font-weight-* · --text-* · --tracking-* · --leading-* · --shadow-* · --inset-shadow-* · --drop-shadow-* · --text-shadow-* · --animate-*" />
+            <docs:DocsGap Title="Other variables" Text="--default-font-family · --shadow-* · --inset-shadow-* · --drop-shadow-* · --text-shadow-* · --animate-*" />
             <docs:DocsGap Title="In a class" Text="bg-(--color-brand,red) · w-[calc(var(--spacing)*2)]" />
         </docs:DocsPage.Gaps>
 
@@ -304,8 +309,23 @@
                     Title="Transitions"
                     Body="--default-transition-duration: 150ms and --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)." />
                 <docs:DocsNote
+                    Title="Font sizes"
+                    Body="xs 0.75rem, sm 0.875rem, base 1rem, lg 1.125rem, xl 1.25rem, 2xl 1.5rem, 3xl 1.875rem, 4xl 2.25rem, 5xl 3rem, 6xl 3.75rem, 7xl 4.5rem, 8xl 6rem, 9xl 8rem. Each has a line height, such as --text-sm--line-height." />
+                <docs:DocsNote
+                    Title="Fonts"
+                    Body="sans, serif and mono. Until your theme changes them, the classes use the lists on the page of font-family, because the fonts of Tailwind's lists have other names in Avalonia." />
+                <docs:DocsNote
+                    Title="Font weights"
+                    Body="thin 100, extralight 200, light 300, normal 400, medium 500, semibold 600, bold 700, extrabold 800, black 900." />
+                <docs:DocsNote
+                    Title="Letter spacings"
+                    Body="tighter -0.05em, tight -0.025em, normal 0em, wide 0.025em, wider 0.05em, widest 0.1em." />
+                <docs:DocsNote
+                    Title="Line heights"
+                    Body="tight 1.25, snug 1.375, normal 1.5, relaxed 1.625, loose 2." />
+                <docs:DocsNote
                     Title="The others"
-                    Body="Classes can also read the other variables of Tailwind, such as --text-lg, --shadow-md and --font-weight-bold. The theme of your app cannot change them yet." />
+                    Body="Classes can also read the other variables of Tailwind, such as --shadow-md and --drop-shadow-lg. The theme of your app cannot change them yet." />
             </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>
