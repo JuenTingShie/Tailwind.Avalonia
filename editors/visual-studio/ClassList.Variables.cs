@@ -20,7 +20,19 @@ internal sealed partial class ClassList
     /// <summary>
     /// The place of each of Tailwind's variables in its default theme.
     /// </summary>
+    private Dictionary<string, int> Places => _places ??= _theme.Select(static variable => variable.Name)
+        .Concat(ThemeVariables.DefaultsWithoutClasses.Select(static variable => variable.Name))
+        .Select(static (name, index) => (name, index))
+        .ToDictionary(static item => item.name, static item => item.index, StringComparer.Ordinal);
+
     private Dictionary<string, int>? _places;
+
+    /// <summary>
+    /// Puts the names of the app first, then Tailwind's in their order.
+    /// </summary>
+    private IEnumerable<string> SortNames(IEnumerable<string> names) => names
+        .OrderBy(name => Places.TryGetValue(name, out var index) ? index : -1)
+        .ThenBy(static name => name, StringComparer.Ordinal);
 
     /// <summary>
     /// The theme variables that can stand at the caret in a class: those with a name of the app first, then Tailwind's in
@@ -41,13 +53,7 @@ internal sealed partial class ClassList
             return [];
         }
 
-        var places = _places ??= _theme.Select(static variable => variable.Name)
-            .Concat(ThemeVariables.DefaultsWithoutClasses.Select(static variable => variable.Name))
-            .Select(static (name, index) => (name, index))
-            .ToDictionary(static item => item.name, static item => item.index, StringComparer.Ordinal);
-        var found = theme.Names
-            .OrderBy(name => places.TryGetValue(name, out var index) ? index : -1)
-            .ThenBy(static name => name, StringComparer.Ordinal)
+        var found = SortNames(theme.Names)
             .Select(name => (Name: name, Verdict: Check(name)))
             .ToArray();
         var fitting = found.Where(static item => item.Verdict.State == VariableState.Valid).Select(item => CreateItem(item.Name)).ToArray();
@@ -60,7 +66,7 @@ internal sealed partial class ClassList
 
         return fitting
             .Concat(found
-                .Where(item => item.Verdict.State != VariableState.Valid && !places.ContainsKey(item.Name) && ThemeVariables.IsOwnName(item.Name))
+                .Where(item => item.Verdict.State != VariableState.Valid && !Places.ContainsKey(item.Name) && ThemeVariables.IsOwnName(item.Name))
                 .Select(item => CreateItem(item.Name, item.Verdict.Problem ?? DescribeGap(item.Name))))
             .ToArray();
 
