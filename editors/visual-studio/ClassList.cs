@@ -20,7 +20,7 @@ internal sealed partial class ClassList
     /// Variants that take any value, such as data-active, nth-3, [&amp;:hover], min-[600px] or @[475px]. They work with every class.
     /// </summary>
     private static readonly Regex FreeVariant = new(
-        @"\A(?:\[.+\]|data-(?:[\w-]+|\[.+\])|nth-(?:last-)?(?:of-type-)?(?:[0-9]+|\[.+\])|(?:@|@?(?:min|max)-)\[[^\[\]]+\])\z",
+        @"\A(?:\[.+\]|data-(?:[A-Za-z0-9_-]+|\[.+\])|nth-(?:last-)?(?:of-type-)?(?:[0-9]+|\[.+\])|(?:@|@?(?:min|max)-)\[[^\[\]]+\])\z",
         RegexOptions.CultureInvariant);
 
     /// <summary>
@@ -104,7 +104,8 @@ internal sealed partial class ClassList
     }
 
     /// <summary>
-    /// The classes and variants that can follow the given variants, in the order of Tailwind.
+    /// The classes and variants that can follow the given variants, in the order of Tailwind. The VS Code extension has the
+    /// same logic in classList.ts, and class-list/class-suggestions.json tests both.
     /// </summary>
     public IReadOnlyList<Suggestion> Suggest(IReadOnlyList<string> usedVariants)
     {

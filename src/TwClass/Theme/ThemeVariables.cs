@@ -236,15 +236,11 @@ internal sealed class ThemeVariables
 
                 // As in Tailwind, --spacing-* also takes --spacing away.
                 var start = name == "--*" ? "--" : name[..^2];
-                RemoveAll(values, start);
-                RemoveAll(references, start);
-                RemoveAll(own, start);
+                Remove(other => other.StartsWith(start, StringComparison.Ordinal));
             }
             else if (value == Initial)
             {
-                values.Remove(name);
-                references.Remove(name);
-                own.Remove(name);
+                Remove(other => other == name);
             }
             else if (IsOwnName(name))
             {
@@ -274,6 +270,13 @@ internal sealed class ThemeVariables
             {
                 Report(DescribeMistake(name, value), part);
             }
+        }
+
+        void Remove(Func<string, bool> isRemoved)
+        {
+            values = Without(values, isRemoved);
+            references = Without(references, isRemoved);
+            own = Without(own, isRemoved);
         }
 
         bool TryFollow(string name, [NotNullWhen(true)] out object? value)
@@ -385,13 +388,12 @@ internal sealed class ThemeVariables
 
     private static bool IsColor(string name) => name.StartsWith(ColorPrefix, StringComparison.Ordinal);
 
-    private static void RemoveAll<T>(Dictionary<string, T> variables, string start)
-    {
-        foreach (var name in variables.Keys.Where(name => name.StartsWith(start, StringComparison.Ordinal)).ToArray())
-        {
-            variables.Remove(name);
-        }
-    }
+    /// <summary>
+    /// Leaves variables out. A dictionary puts the next ones in the places of those it removes, so this makes a new one: the
+    /// editors list new classes in the order in which the theme has their variables.
+    /// </summary>
+    private static Dictionary<string, T> Without<T>(Dictionary<string, T> variables, Func<string, bool> isRemoved) =>
+        variables.Where(item => !isRemoved(item.Key)).ToDictionary(static item => item.Key, static item => item.Value, StringComparer.Ordinal);
 
     private static string? FindMistakeInName(string name)
     {

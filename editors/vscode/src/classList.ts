@@ -1,5 +1,5 @@
 import type { ClassContext } from './classContext.ts';
-import { cssTypes, describeValue, type CssValue } from './cssValue.ts';
+import { cssTypes, describeValue, formatNumber, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { defaultsOf, isOwn, namespaces, type ThemeVariables, type VariableSource } from './themeVariables.ts';
 import type { ThemeContext } from './themeText.ts';
@@ -70,7 +70,10 @@ function findPrefixes(list: ClassList, variants: string[]): string[] | undefined
   return used.some((variant, index) => variant === undefined || (variant[1] !== undefined && index < used.length - 1)) ? [] : used.at(-1)?.[1];
 }
 
-/** The classes and variants that can stand at the caret, in the order of Tailwind. */
+/**
+ * The classes and variants that can stand at the caret, in the order of Tailwind. The Visual Studio extension has the same
+ * logic in ClassList.cs, and class-list/class-suggestions.json tests both.
+ */
 export function suggest(list: ClassList, context: ClassContext): Suggestion[] {
   const prefixes = findPrefixes(list, context.variants);
   const classes = list.classes
@@ -88,6 +91,15 @@ export function suggest(list: ClassList, context: ClassContext): Suggestion[] {
     }));
 
   return [...variants, ...classes];
+}
+
+/** The place of each of Tailwind's variables in its default theme. */
+const placesOf = (list: ClassList) => new Map([...list.theme, ...list.variables.defaults].map(([name], index) => [name, index]));
+
+/** Puts the names of the app first, then Tailwind's in their order. */
+function sortNames(places: ReadonlyMap<string, number>, names: Iterable<string>): string[] {
+  const placeOf = (name: string) => places.get(name) ?? -1;
+  return [...names].sort((one, other) => placeOf(one) - placeOf(other) || (one < other ? -1 : 1));
 }
 
 /** The start of a class whose whole value or modifier is a variable, and what follows the name. */
@@ -115,10 +127,8 @@ export function suggestVariables(list: ClassList, { variants, variable }: ClassC
     return [];
   }
 
-  const places = new Map([...list.theme, ...list.variables.defaults].map(([name], index) => [name, index]));
-  const placeOf = (name: string) => places.get(name) ?? -1;
-  const found = [...theme.names]
-    .sort((one, other) => placeOf(one) - placeOf(other) || (one < other ? -1 : 1))
+  const places = placesOf(list);
+  const found = sortNames(places, theme.names)
     .map((name) => ({ name, value: theme.find(name), ...checkVariables(theme, before + name + rest) }));
   const fitting = found.filter(({ state }) => state === 'valid');
 
@@ -290,12 +300,23 @@ function replaceColor(detail: string, color: string): string {
 }
 
 function replaceNumber(detail: string, from: number, to: number): string {
-  return from === 0 ? detail : detail.replace(/(?<![\w.])\d+(?:\.\d+)?(?![\w.%])/g, (text) => (Number(text) === from ? String(Math.round(to * 100) / 100) : text));
+  return from === 0 ? detail : detail.replace(/(?<![\w.])\d+(?:\.\d+)?(?![\w.%])/g, (text) => (Number(text) === from ? String(round(to)) : text));
 }
 
-/** The variables that can stand at the caret in Tw.Theme, or the values of the variable there. */
+/** Rounds to two decimals, and a half to the even one, as the tool does that writes the class list. */
+function round(value: number): number {
+  const scaled = value * 100;
+  const below = Math.floor(scaled);
+  const isUp = scaled - below === 0.5 ? below % 2 !== 0 : scaled - below > 0.5;
+  return (isUp ? below + 1 : below) / 100;
+}
+
+/**
+ * The variables that can stand at the caret in Tw.Theme, or the values of the variable there. The Visual Studio extension has
+ * the same logic in ClassList.Theme.cs, and class-list/theme-suggestions.json tests both.
+ */
 export function suggestForTheme(list: ClassList, context: ThemeContext, theme: ThemeVariables): Suggestion[] {
-  const toText = (value: number | string) => (typeof value === 'string' ? value : `${value}px`);
+  const toText = (value: number | string) => (typeof value === 'string' ? value : `${formatNumber(value)}px`);
   const toColor = (value: number | string) => (typeof value === 'string' ? value : undefined);
   const { name } = context;
 
@@ -322,7 +343,8 @@ export function suggestForTheme(list: ClassList, context: ThemeContext, theme: T
   const isColorName = name.startsWith('--color-');
   const own = list.theme.filter(([known]) => known === name).map(([, text, value]): Suggestion =>
     ({ text, detail: "Value in Tailwind's default theme", color: isColorName ? value : undefined, isVariant: false, isOpen: false }));
-  const references = [...theme]
+  const references = sortNames(placesOf(list), theme.keys())
+    .map((other): [string, number | string] => [other, theme.get(other)!])
     .filter(([other, value]) => other !== name && (typeof value === 'string') === isColorName)
     .map(([other, value]): Suggestion => ({ text: `var(${other})`, detail: toText(value), color: toColor(value), isVariant: false, isOpen: false }));
   const colors = isColorName ? list.colors.map(([text, color]): Suggestion => ({ text, detail: color, color, isVariant: false, isOpen: false })) : [];

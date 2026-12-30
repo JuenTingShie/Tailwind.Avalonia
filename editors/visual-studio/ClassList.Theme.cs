@@ -155,7 +155,8 @@ internal sealed partial class ClassList
     }
 
     /// <summary>
-    /// The variables that can stand at the caret in Tw.Theme, or the values of the variable there.
+    /// The variables that can stand at the caret in Tw.Theme, or the values of the variable there. The VS Code extension has
+    /// the same logic in classList.ts, and class-list/theme-suggestions.json tests both.
     /// </summary>
     public IReadOnlyList<Suggestion> SuggestForTheme(ThemeContext context, ThemeVariables theme)
     {
@@ -178,21 +179,19 @@ internal sealed partial class ClassList
         var isColor = name.StartsWith(ColorPrefix, StringComparison.Ordinal);
         var own = _theme.Where(variable => variable.Name == name)
             .Select(static variable => new Suggestion(variable.Text, "Value in Tailwind's default theme", variable.Color));
-        var others = isColor
-            ? theme.Colors.Select(static color => (Name: ColorPrefix + color.Key, Detail: Format(color.Value)))
-            : (theme.SpacingUnit is { } unit ? new[] { (Name: SpacingUnitName, Detail: Format(unit) + "px") } : [])
-                .Concat(ToLengths(BreakpointPrefix, theme.Breakpoints))
-                .Concat(ToLengths(ContainerPrefix, theme.Containers))
-                .Concat(ToLengths(SpacingPrefix, theme.Spacings));
+        var references = SortNames(theme.Names)
+            .Where(other => other != name && !ThemeVariables.IsOwnName(other) && other.StartsWith(ColorPrefix, StringComparison.Ordinal) == isColor)
+            .Select(other =>
+            {
+                theme.TryGetValue(other, out var value, out _);
+                return new Suggestion($"var({other})", value.Text!, isColor ? value.Text : null);
+            });
 
         return own
             .Append(initial)
-            .Concat(others.Where(other => other.Name != name).Select(other => new Suggestion($"var({other.Name})", other.Detail, isColor ? other.Detail : null)))
+            .Concat(references)
             .Concat(isColor ? _colors : [])
             .ToArray();
-
-        static IEnumerable<(string Name, string Detail)> ToLengths(string prefix, IReadOnlyDictionary<string, double> variables) =>
-            variables.Select(variable => (prefix + variable.Key, Format(variable.Value) + "px"));
 
         // The start of a name is still to be completed, and a whole one needs a value.
         static Suggestion CreateName(string text, string detail, string? color)

@@ -1,0 +1,175 @@
+[
+  {
+    "name": "names",
+    "theme": null,
+    "before": ["", "--col", "--spacing: 5px;\n  --"],
+    "first": [
+      ["--spacing: ", "What 1 stands for in p-1, w-1, gap-1, ..."],
+      ["--breakpoint-", "A window width for variants such as md:"],
+      ["--color-", "A color for bg-*, text-*, border-*, ..."],
+      ["--container-", "A size for @md:, w-md, max-w-md, ..."],
+      ["--spacing-", "A name for p-*, m-*, w-*, gap-*, ..."],
+      ["--color-red-50: ", "oklch(97.1% 0.013 17.38)", "#fef2f2"]
+    ],
+    "with": [
+      ["--color-red-500: ", "oklch(63.7% 0.237 25.331)", "#fb2c36"],
+      ["--breakpoint-md: ", "48rem"],
+      ["--container-md: ", "28rem"]
+    ],
+    "last": [
+      ["--breakpoint-*: ", "Takes these variables of the default theme away"],
+      ["--color-*: ", "Takes these variables of the default theme away"],
+      ["--container-*: ", "Takes these variables of the default theme away"],
+      ["--spacing-*: ", "Takes these variables of the default theme away"],
+      ["--*: ", "Takes these variables of the default theme away"]
+    ]
+  },
+  {
+    "name": "names of Tailwind that the theme takes away",
+    "theme": "--*: initial;",
+    "before": "",
+    "first": [
+      ["--spacing: ", "What 1 stands for in p-1, w-1, gap-1, ..."],
+      ["--breakpoint-", "A window width for variants such as md:"],
+      ["--color-", "A color for bg-*, text-*, border-*, ..."],
+      ["--container-", "A size for @md:, w-md, max-w-md, ..."],
+      ["--spacing-", "A name for p-*, m-*, w-*, gap-*, ..."]
+    ],
+    "with": [
+      ["--breakpoint-md: ", "48rem"]
+    ]
+  },
+  {
+    "name": "value of several variables",
+    "theme": "--spacing-gutter: 24px; --container-tile: 9rem; --color-brand: #0af; --breakpoint-3xl: 120rem; --color-accent: rgb(255 0 0 / 50%);",
+    "before": ["--color-*: ", "--color-red-*: ", "--*:"],
+    "all": [
+      ["initial", "Takes the variable away"]
+    ]
+  },
+  {
+    "name": "color with a new name",
+    "theme": "--spacing-gutter: 24px; --container-tile: 9rem; --color-brand: #0af; --breakpoint-3xl: 120rem; --color-accent: rgb(255 0 0 / 50%);",
+    "before": ["--color-x:", "--color-x: var(--color-r"],
+    "first": [
+      ["initial", "Takes the variable away"],
+      ["var(--color-accent)", "#ff000080", "#ff000080"],
+      ["var(--color-brand)", "#00aaff", "#00aaff"],
+      ["var(--color-red-50)", "#fef2f2", "#fef2f2"]
+    ],
+    "with": [
+      ["var(--color-red-500)", "#fb2c36", "#fb2c36"],
+      ["rebeccapurple", "#663399", "#663399"],
+      ["red", "#ff0000", "#ff0000"]
+    ],
+    "last": [
+      ["yellow", "#ffff00", "#ffff00"],
+      ["yellowgreen", "#9acd32", "#9acd32"]
+    ],
+    "without": ["var(--spacing)", "var(--container-tile)"]
+  },
+  {
+    "name": "color of the default theme",
+    "theme": "--spacing-gutter: 24px; --container-tile: 9rem; --color-brand: #0af; --breakpoint-3xl: 120rem; --color-accent: rgb(255 0 0 / 50%);",
+    "before": "--color-red-50: ",
+    "first": [
+      ["oklch(97.1% 0.013 17.38)", "Value in Tailwind's default theme", "#fef2f2"],
+      ["initial", "Takes the variable away"],
+      ["var(--color-accent)", "#ff000080", "#ff000080"],
+      ["var(--color-brand)", "#00aaff", "#00aaff"],
+      ["var(--color-red-100)", "#ffe2e2", "#ffe2e2"]
+    ],
+    "last": [
+      ["yellow", "#ffff00", "#ffff00"],
+      ["yellowgreen", "#9acd32", "#9acd32"]
+    ],
+    "without": ["var(--color-red-50)"]
+  },
+  {
+    "name": "color that the theme has",
+    "theme": "--spacing-gutter: 24px; --container-tile: 9rem; --color-brand: #0af; --breakpoint-3xl: 120rem; --color-accent: rgb(255 0 0 / 50%);",
+    "before": "--color-brand: ",
+    "first": [
+      ["initial", "Takes the variable away"],
+      ["var(--color-accent)", "#ff000080", "#ff000080"],
+      ["var(--color-red-50)", "#fef2f2", "#fef2f2"]
+    ],
+    "last": [
+      ["yellow", "#ffff00", "#ffff00"],
+      ["yellowgreen", "#9acd32", "#9acd32"]
+    ],
+    "without": ["var(--color-brand)"]
+  },
+  {
+    "name": "length with a new name",
+    "theme": "--spacing-gutter: 24px; --container-tile: 9rem; --color-brand: #0af; --breakpoint-3xl: 120rem; --color-accent: rgb(255 0 0 / 50%);",
+    "before": ["--spacing-x: ", "--container-x: ", "--breakpoint-x: "],
+    "first": [
+      ["initial", "Takes the variable away"],
+      ["var(--breakpoint-3xl)", "1920px"],
+      ["var(--container-tile)", "144px"],
+      ["var(--spacing-gutter)", "24px"],
+      ["var(--spacing)", "4px"],
+      ["var(--breakpoint-sm)", "640px"]
+    ],
+    "last": [
+      ["var(--container-7xl)", "1280px"]
+    ],
+    "without": ["var(--color-brand)", "red"]
+  },
+  {
+    "name": "length of the default theme",
+    "theme": "--spacing-gutter: 24px; --container-tile: 9rem; --color-brand: #0af; --breakpoint-3xl: 120rem; --color-accent: rgb(255 0 0 / 50%);",
+    "before": "--breakpoint-md: ",
+    "first": [
+      ["48rem", "Value in Tailwind's default theme"],
+      ["initial", "Takes the variable away"],
+      ["var(--breakpoint-3xl)", "1920px"],
+      ["var(--container-tile)", "144px"],
+      ["var(--spacing-gutter)", "24px"],
+      ["var(--spacing)", "4px"],
+      ["var(--breakpoint-sm)", "640px"]
+    ],
+    "last": [
+      ["var(--container-7xl)", "1280px"]
+    ],
+    "without": ["var(--breakpoint-md)"]
+  },
+  {
+    "name": "length of one spacing step",
+    "theme": "--spacing-gutter: 24px; --container-tile: 9rem; --color-brand: #0af; --breakpoint-3xl: 120rem; --color-accent: rgb(255 0 0 / 50%);",
+    "before": "--spacing: ",
+    "first": [
+      ["0.25rem", "Value in Tailwind's default theme"],
+      ["initial", "Takes the variable away"],
+      ["var(--breakpoint-3xl)", "1920px"],
+      ["var(--container-tile)", "144px"],
+      ["var(--spacing-gutter)", "24px"],
+      ["var(--breakpoint-sm)", "640px"]
+    ],
+    "last": [
+      ["var(--container-7xl)", "1280px"]
+    ],
+    "without": ["var(--spacing)"]
+  },
+  {
+    "name": "lengths with all their decimals",
+    "theme": "--*: initial; --spacing: 0.125px; --container-a: 0.3333rem;",
+    "before": "--spacing-x: ",
+    "all": [
+      ["initial", "Takes the variable away"],
+      ["var(--container-a)", "5.3328px"],
+      ["var(--spacing)", "0.125px"]
+    ]
+  },
+  {
+    "name": "other values of the default theme",
+    "theme": "--color-*: initial; --color-red-50: #123456;",
+    "before": "--color-x: ",
+    "first": [
+      ["initial", "Takes the variable away"],
+      ["var(--color-red-50)", "#123456", "#123456"],
+      ["aliceblue", "#f0f8ff", "#f0f8ff"]
+    ]
+  }
+]

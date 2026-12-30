@@ -38,12 +38,14 @@
     <Compile Include="..\..\editors\visual-studio\VariablePlace.cs" Link="Extension\VariablePlace.cs" />
     <Compile Include="..\..\editors\visual-studio\VariableProblems.cs" Link="Extension\VariableProblems.cs" />
     <EmbeddedResource Include="..\..\editors\class-list\class-properties.json" LogicalName="class-properties.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\class-suggestions.json" LogicalName="class-suggestions.json" />
     <EmbeddedResource Include="..\..\editors\class-list\classes.json" LogicalName="classes.json" />
     <EmbeddedResource Include="..\..\editors\class-list\color-cases.json" LogicalName="color-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\context-cases.json" LogicalName="context-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-color-cases.json" LogicalName="theme-color-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-context-cases.json" LogicalName="theme-context-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-results.json" LogicalName="theme-results.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\theme-suggestions.json" LogicalName="theme-suggestions.json" />
     <EmbeddedResource Include="..\..\editors\class-list\order-cases.json" LogicalName="order-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\overridden-cases.json" LogicalName="overridden-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\problem-results.json" LogicalName="problem-results.json" />
