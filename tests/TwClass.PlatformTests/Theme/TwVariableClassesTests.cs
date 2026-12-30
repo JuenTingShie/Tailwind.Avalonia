@@ -248,7 +248,7 @@ public class TwVariableClassesTests
     [InlineData("drop-shadow-(--text-shadow-md)", "blur-none")]
     [InlineData("drop-shadow-md drop-shadow-(color:--no)", "drop-shadow-md")]
     [InlineData("drop-shadow-(--no) blur-xs", "blur-xs")]
-    [InlineData("drop-shadow-(--no)", "blur-none")]
+    [InlineData("drop-shadow-(--no)", "drop-shadow-none")]
     [InlineData("drop-shadow-(--color-brand) blur-xs", "blur-none")]
     [InlineData("blur-xs brightness-(--no)", "blur-xs brightness-100")]
     [InlineData("blur-xs brightness-(--color-brand)", "blur-none")]

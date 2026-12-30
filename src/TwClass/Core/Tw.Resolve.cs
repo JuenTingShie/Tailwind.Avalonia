@@ -108,6 +108,11 @@ public partial class Tw
         ItemsAlignment? itemsAlignment = null;
         ShadowLayers? textShadowState = null;
         ShadowLayers? dropShadowState = null;
+        object? blur = null;
+
+        // An element has one Effect, so a blur, a drop shadow and a text shadow replace each other. These count which one
+        // is the last. Tailwind keeps them apart, so the others are back when a class takes the last one away.
+        var (blurPlace, dropShadowPlace, textShadowPlace, lastPlace) = (0, 0, 0, 0);
         TextRenderingMode? fontSmoothing = null;
         ImageFilter? imageFilter = null;
         TransitionState? transitionState = null;
@@ -443,13 +448,11 @@ public partial class Tw
                 continue;
             }
 
+            var dropShadowSize = dropShadowState?.Size;
+
             if (TryApplyDropShadowToken(token, dropShadowState ??= new ShadowLayers()))
             {
-                if (dropShadowState.Size is not null)
-                {
-                    textShadowState?.Size = null;
-                }
-
+                dropShadowPlace = dropShadowState.Size == dropShadowSize ? dropShadowPlace : ++lastPlace;
                 continue;
             }
 
@@ -483,14 +486,11 @@ public partial class Tw
                 continue;
             }
 
-            // An element has one Effect, so a later shadow or filter replaces an earlier one.
+            var textShadowSize = textShadowState?.Size;
+
             if (TryApplyTextShadowToken(token, textShadowState ??= new ShadowLayers()))
             {
-                if (textShadowState.Size is { Count: > 0 } && element is TextBlock)
-                {
-                    dropShadowState?.Size = null;
-                }
-
+                textShadowPlace = textShadowState.Size == textShadowSize ? textShadowPlace : ++lastPlace;
                 continue;
             }
 
@@ -653,7 +653,12 @@ public partial class Tw
                 {
                     var assignment = ForElement(element, token, keywordAssignment);
 
-                    if (assignment.Value == PreferredTheme)
+                    if (assignment.PropertyName == EffectName)
+                    {
+                        blur = assignment.Value;
+                        blurPlace = ++lastPlace;
+                    }
+                    else if (assignment.Value == PreferredTheme)
                     {
                         values[assignment.PropertyName] = surroundings.ApplicationTheme();
                     }
@@ -674,12 +679,6 @@ public partial class Tw
                     {
                         values[assignment.PropertyName] = assignment.Value;
                         relativeSizes.Remove(assignment.PropertyName);
-                    }
-
-                    if (assignment.PropertyName == EffectName)
-                    {
-                        textShadowState?.Size = null;
-                        dropShadowState?.Size = null;
                     }
                 }
 
@@ -969,25 +968,7 @@ public partial class Tw
             values["FocusAdorner"] = NoFocusAdorner;
         }
 
-        if (MergeEffect(dropShadowState, deviationPerBlur: 1) is { } dropShadow)
-        {
-            dropShadow = IsMirrored() ? dropShadow with { OffsetX = -dropShadow.OffsetX } : dropShadow;
-            values[EffectName] = new DeferredValue(dropShadow, () => dropShadow.ToEffect());
-            ShowOutsideBounds();
-        }
-
-        if (MergeEffect(textShadowState, deviationPerBlur: 0.5) is { } textShadow)
-        {
-            if (element is TextBlock)
-            {
-                values[EffectName] = new DeferredValue(textShadow, () => textShadow.ToEffect());
-                ShowOutsideBounds();
-            }
-            else
-            {
-                ReportUnsupported("text-shadow-*");
-            }
-        }
+        AddEffect();
 
         object? backgroundValue = background;
 
@@ -1208,13 +1189,6 @@ public partial class Tw
                     values.Remove(name);
                     break;
 
-                // Unlike drop-shadow-none, this keeps a blur.
-                case "initial" when name == "drop-shadow-size":
-                    dropShadowState?.Size = null;
-                    invalidParts?.Remove("drop-shadow");
-                    values.TryAdd(EffectName, KeywordUtilities["blur-none"][0].Value);
-                    break;
-
                 case "initial":
                     switch (name)
                     {
@@ -1260,7 +1234,7 @@ public partial class Tw
             {
                 imageFilter = null;
                 dropShadowState?.Size = null;
-                values[EffectName] = KeywordUtilities["blur-none"][0].Value;
+                (blur, blurPlace) = (NoBlur, ++lastPlace);
             }
 
             if (invalid.Contains("text-shadow-color") && UsesColor(textShadowState))
@@ -1292,6 +1266,46 @@ public partial class Tw
         }
 
         Color CurrentColor() => surroundings.CurrentColor(foreground);
+
+        void AddEffect()
+        {
+            var shadow = MergeEffect(dropShadowState, deviationPerBlur: 1);
+            var shadowPlace = dropShadowPlace;
+
+            if (shadow is { } dropShadow && IsMirrored())
+            {
+                shadow = dropShadow with { OffsetX = -dropShadow.OffsetX };
+            }
+
+            if (MergeEffect(textShadowState, deviationPerBlur: 0.5) is { } textShadow)
+            {
+                if (element is not TextBlock)
+                {
+                    ReportUnsupported("text-shadow-*");
+                }
+                else if (shadow is null || textShadowPlace > dropShadowPlace)
+                {
+                    shadow = textShadow;
+                    shadowPlace = textShadowPlace;
+                }
+            }
+
+            var isBlurred = blur is not null && !blur.Equals(NoBlur);
+
+            if (shadow is { } visible && (!isBlurred || shadowPlace > blurPlace))
+            {
+                values[EffectName] = new DeferredValue(visible, () => visible.ToEffect());
+                ShowOutsideBounds();
+            }
+            else if (blur is not null && (isBlurred || blurPlace > dropShadowPlace))
+            {
+                values[EffectName] = blur;
+            }
+            else if (dropShadowState?.Size is { Count: 0 })
+            {
+                values[EffectName] = NoDropShadow;
+            }
+        }
 
         EffectShadow? MergeEffect(ShadowLayers? layers, double deviationPerBlur) => layers is null
             ? null

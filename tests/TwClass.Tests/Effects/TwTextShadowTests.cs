@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace TwClass.Tests.Effects;
 
@@ -77,6 +78,20 @@ public class TwTextShadowTests
         Assert.IsType<DropShadowEffect>(Text("text-shadow-lg blur-sm").Effect);
         Assert.IsType<DropShadowEffect>(Text("blur-sm text-shadow-lg").Effect);
         Assert.IsType<BlurEffect>(Text("blur-sm text-shadow-none").Effect);
+    }
+
+    [Theory]
+    [InlineData("text-shadow-xs dark:blur-none")]
+    [InlineData("text-shadow-xs dark:blur-[0px]")]
+    [InlineData("text-shadow-xs dark:drop-shadow-none")]
+    [InlineData("text-shadow-xs dark:drop-shadow-lg dark:drop-shadow-transparent")]
+    public void Stays_When_A_Filter_Is_Taken_Away(string classes)
+    {
+        var text = new TextBlock();
+        _ = new ThemeVariantScope { RequestedThemeVariant = ThemeVariant.Dark, Child = text };
+        Tw.SetClass(text, classes);
+
+        Assert.Equal(0.2, Assert.IsType<DropShadowEffect>(text.Effect).Opacity, 0.01);
     }
 
     // A TextBlock clips to its bounds by default, which would cut the shadow off. CSS does not.

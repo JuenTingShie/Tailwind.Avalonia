@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace TwClass.PlatformTests.Effects;
 
@@ -62,6 +63,40 @@ public class TwFilterEffectTests
             Assert.IsType<DropShadowEffect>(border.Effect);
         });
     }
+
+    // Tailwind keeps each filter in a variable of its own, so taking one away leaves the other.
+    [Theory]
+    [InlineData("drop-shadow-none blur-xs")]
+    [InlineData("blur-xs dark:drop-shadow-none")]
+    [InlineData("blur-xs drop-shadow-md dark:drop-shadow-none")]
+    [InlineData("blur-xs dark:drop-shadow-md dark:drop-shadow-transparent")]
+    public void SetClass_Without_Drop_Shadow_Keeps_The_Blur(string classes) => RunDark(classes, static effect => BlurAssert.HasCssRadius(4, effect));
+
+    [Theory]
+    [InlineData("blur-none drop-shadow-md")]
+    [InlineData("drop-shadow-md dark:blur-none")]
+    [InlineData("drop-shadow-md dark:blur-[0px]")]
+    public void SetClass_Without_Blur_Keeps_The_Drop_Shadow(string classes) =>
+        RunDark(classes, static effect => Assert.Equal(3, Assert.IsType<DropShadowEffect>(effect).OffsetY));
+
+    // A transition needs an effect of the same kind to end with.
+    [Fact]
+    public void SetClass_Without_Any_Filter_Has_The_Last_One_With_Nothing_To_See()
+    {
+        RunDark("drop-shadow-md dark:drop-shadow-none", static effect => Assert.Equal(0, Assert.IsType<DropShadowEffect>(effect).Opacity));
+        RunDark("blur-md dark:blur-none", static effect => BlurAssert.HasCssRadius(0, effect));
+        RunDark("drop-shadow-none dark:blur-none", static effect => BlurAssert.HasCssRadius(0, effect));
+    }
+
+    private static void RunDark(string classes, Action<IEffect?> check) => HeadlessPlatformFixture.Run(() =>
+    {
+        var border = new Border();
+        _ = new ThemeVariantScope { RequestedThemeVariant = ThemeVariant.Dark, Child = border };
+
+        Tw.SetClass(border, classes);
+
+        check(border.Effect);
+    });
 
     [Fact]
     public void SetClass_Each_Element_Gets_Its_Own_Effect_Instance()
