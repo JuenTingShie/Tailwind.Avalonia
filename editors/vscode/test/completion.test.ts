@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { findClassContext, type ClassContext } from '../src/classContext.ts';
-import { suggest, suggestVariables, type ClassList } from '../src/classList.ts';
-import { parseTheme } from '../src/themeVariables.ts';
+import { applyTheme, suggest, suggestForTheme, suggestVariables, type ClassList, type Suggestion } from '../src/classList.ts';
+import { findThemeContext } from '../src/themeText.ts';
+import { parseTheme, type ThemeVariables, type VariableSource } from '../src/themeVariables.ts';
 
 interface ContextCase {
   name: string;
@@ -12,87 +13,74 @@ interface ContextCase {
   expected: ClassContext | null;
 }
 
-/** The start and the end of the list, and names that are not in it. */
-interface VariableCase {
+type Entry = [text: string, detail: string, color?: string];
+
+/** What a list of suggestions has. Without any entry here, it has to be empty. */
+interface SuggestionCase {
   name: string;
+  /** The text of Tw.Theme, or null when the app has none. */
   theme: string | null;
-  before: string;
-  after: string;
-  first: string[][];
-  last: string[][];
-  without: string[];
+  /** The text up to the caret. Each of several has to give the same. */
+  before: string | string[];
+  after?: string;
+  first?: Entry[];
+  last?: Entry[];
+  /** Entries somewhere in the list, in this order. */
+  with?: Entry[];
+  /** Texts that are not in the list. */
+  without?: string[];
+  /** The whole list. */
+  all?: Entry[];
 }
 
-const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const cases: ContextCase[] = read('../../class-list/context-cases.json');
-const variableCases: VariableCase[] = read('../../class-list/variable-suggestions.json');
-const list: ClassList = read('../../class-list/classes.json');
-const suggestAfter = (...variants: string[]) => suggest(list, { variants, partial: '', after: 0 });
+const read = (path: string) => JSON.parse(readFileSync(new URL(`../../class-list/${path}`, import.meta.url), 'utf8'));
+const cases: ContextCase[] = read('context-cases.json');
+const list: ClassList = read('classes.json');
 
 for (const { name, before, after, expected } of cases) {
   test(`context: ${name}`, () => assert.deepEqual(findClassContext(before, after) ?? null, expected));
 }
 
-for (const { name, theme, before, after, first, last, without } of variableCases) {
-  test(`variables: ${name}`, () => {
-    const context = findClassContext(`<Border tw:Tw.Class="${before}`, `${after}" />`)!;
-    const items = suggestVariables(list, context, parseTheme(list, theme ?? undefined).source);
-    const entries = items.map(({ text, detail, color }) => (color === undefined ? [text, detail] : [text, detail, color]));
+testSuggestions('class-suggestions.json', '<Border tw:Tw.Class="', '" />');
+testSuggestions('variable-suggestions.json', '<Border tw:Tw.Class="', '" />');
+testSuggestions('theme-suggestions.json', '<tw:Tw.Theme>', '</tw:Tw.Theme>');
 
-    assert.deepEqual(entries.slice(0, first.length), first);
-    assert.deepEqual(entries.slice(entries.length - last.length), last);
-    assert.deepEqual(entries.filter(([text]) => without.includes(text)), []);
-    assert.ok(first.length > 0 || entries.length === 0);
-  });
+/** Tests the cases of a file, whose text goes between a start and an end. */
+function testSuggestions(file: string, start: string, end: string): void {
+  for (const item of read(file) as SuggestionCase[]) {
+    test(`${file}: ${item.name}`, () => {
+      const { variables, source } = parseTheme(list, item.theme ?? undefined);
+      const themed = applyTheme(list, variables);
+
+      for (const before of [item.before].flat()) {
+        check(suggestAt(themed, variables, source, start + before, (item.after ?? '') + end), item, before);
+      }
+    });
+  }
 }
 
-test('suggests classes with their properties and colors', () => {
-  const items = suggestAfter();
-  assert.equal(items.find((item) => item.text === 'p-4')?.detail, 'Padding=16');
-  assert.equal(items.find((item) => item.text === 'bg-red-500')?.color, '#fb2c36');
-  assert.equal(items.find((item) => item.text === 'font-black')?.color, undefined);
-  assert.ok(items.some((item) => item.text === 'hover:' && item.isVariant));
-});
+/** The same steps as in extension.ts. */
+function suggestAt(themed: ClassList, variables: ThemeVariables, source: VariableSource, before: string, after: string): Suggestion[] {
+  const inClass = findClassContext(before, after);
 
-test('suggests classes and the remaining variants after a variant', () => {
-  const texts = suggestAfter('hover').map((item) => item.text);
-  assert.ok(texts.includes('bg-red-500'));
-  assert.ok(texts.includes('focus:'));
-  assert.ok(!texts.includes('hover:'));
-});
+  return inClass === undefined ? suggestForTheme(themed, findThemeContext(before, after)!, variables)
+    : inClass.variable === undefined ? suggest(themed, inClass)
+    : suggestVariables(themed, inClass, source);
+}
 
-test('suggests only text colors after placeholder', () => {
-  const items = suggestAfter('hover', 'placeholder');
-  assert.ok(items.some((item) => item.text === 'text-red-500'));
-  assert.ok(items.every((item) => item.text.startsWith('text-') && item.color !== undefined));
-});
+function check(items: Suggestion[], { first = [], last = [], with: some = [], without = [], all }: SuggestionCase, before: string): void {
+  const entries = items.map(({ text, detail, color }): Entry => (color === undefined ? [text, detail] : [text, detail, color]));
+  const included = new Set(some.map(([text]) => text));
 
-test('suggests classes after breakpoints, groups and other state variants', () => {
-  for (const variant of ['focus-within', 'enabled', 'sm', 'md', '2xl', 'max-lg', 'min-xl', 'min-[600px]', 'max-[40rem]', 'group-hover', 'peer-checked/item']) {
-    assert.ok(suggestAfter(variant, 'hover').some((item) => item.text === 'p-4'), variant);
+  if (all !== undefined || first.length + last.length + some.length === 0) {
+    assert.deepEqual(entries, all ?? [], before);
   }
 
-  assert.ok(suggestAfter().some((item) => item.text === 'md:' && item.isVariant));
-  assert.ok(suggestAfter().some((item) => item.text === 'group' && !item.isVariant));
-  assert.ok(suggestAfter().some((item) => item.text === '@container' && !item.isVariant));
-});
+  assert.deepEqual(entries.slice(0, first.length), first, before);
+  assert.deepEqual(entries.slice(entries.length - last.length), last, before);
+  assert.deepEqual(entries.filter(([text]) => included.has(text)), some, before);
+  assert.deepEqual(entries.filter(([text]) => without.includes(text)), [], before);
 
-test('suggests classes after variants with a free value and after longer combinations', () => {
-  for (const variant of [
-    'data-active', 'data-[size=large]', 'nth-3', 'nth-last-of-type-[2n+1]', '[&:hover]', 'has-[Button]', 'has-checked', 'not-hover',
-    'in-focus', 'not-min-[600px]', 'group-data-active/item', 'group-[.active]/item', 'group-has-checked', 'group-aria-selected', 'not-group-hover/item', '*',
-    '@md', '@max-md/item', '@[475px]', '@min-[475px]/item', 'not-@md', 'not-@max-[475px]',
-  ]) {
-    assert.ok(suggestAfter(variant, 'hover').some((item) => item.text === 'p-4'), variant);
-  }
-});
-
-test('suggests nothing after an unknown variant or after placeholder and another variant', () => {
-  assert.deepEqual(suggestAfter('3xl'), []);
-  assert.deepEqual(suggestAfter('hover/item'), []);
-  assert.deepEqual(suggestAfter('in-md'), []);
-  assert.deepEqual(suggestAfter('@foo'), []);
-  assert.deepEqual(suggestAfter('nth-odd'), []);
-  assert.deepEqual(suggestAfter('group-has-print'), []);
-  assert.deepEqual(suggestAfter('placeholder', 'hover'), []);
-});
+  // A variant and the name of a theme variable end in a colon, and the next list opens after them.
+  assert.deepEqual(items.filter((item) => item.isOpen !== /: ?$/.test(item.text) || item.isVariant !== item.text.endsWith(':')), [], before);
+}

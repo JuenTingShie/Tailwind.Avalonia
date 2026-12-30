@@ -32,7 +32,15 @@ It also applies each theme of `class-list/theme-cases.json` and writes to `class
 
 The list also says which values each class takes from a theme variable. The Visual Studio extension and the build check use the C# code of the library for that, and the one for Visual Studio Code has the same in `variableClass.ts`. The tool runs the cases of `class-list/problem-cases.json` in the library and writes its answers to `class-list/problem-results.json`, which the tests of all three use.
 
-Which variables the extensions suggest in a class, and in which order, is in `class-list/variable-suggestions.json`. The tests of both use it. It is written by hand.
+What the extensions suggest, and in which order, is in three files that the tests of both use. They are written by hand:
+
+| File                        | Suggestions for                                  |
+| --------------------------- | ------------------------------------------------ |
+| `class-suggestions.json`    | Classes and variants in `Tw.Class`               |
+| `variable-suggestions.json` | Theme variables in a class, as in `bg-(--brand)` |
+| `theme-suggestions.json`    | Names and values in `Tw.Theme`                   |
+
+A case has the `theme` of the app and the text `before` the caret, or a list of texts that all have to give the same. The other parts say what the list has: `first` and `last` are its start and end, `with` has entries in between in their order, `without` has texts that are missing, and `all` is the whole list. An entry is the text, its description and its color. To add a case, only these files have to change.
 
 The Tailwind classes to try are in `class-list/candidates.json`. They only change with the Tailwind version: set the new version in `class-list/package.json`, then run `npm install` and `npm run candidates` in that folder. That also writes the order in which the library applies the classes, `src/TwClass/Core/class-order.txt`, and the order of the variants, `class-list/variant-order.json`. Sorting uses both. The marks for classes without effect also use `class-list/class-properties.json`, which has the CSS properties of each kind of class. `class-list/order-cases.json` and `class-list/variable-cases.json` are classes in the right order, for the tests.
 

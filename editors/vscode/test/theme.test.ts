@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { applyTheme, suggest, suggestForTheme, type ClassList } from '../src/classList.ts';
+import { applyTheme, type ClassList } from '../src/classList.ts';
 import { findClosest, findThemeContext, findThemes, type ThemeContext } from '../src/themeText.ts';
 import { defaultsOf, parseTheme } from '../src/themeVariables.ts';
 
@@ -80,31 +80,4 @@ test('takes the theme of the closest app', () => {
   assert.equal(findClosest('/repo/one/App.axaml', apps), '/repo/one/App.axaml');
   assert.equal(findClosest('/repo/shared/Main.axaml', apps), '/repo/one/App.axaml');
   assert.equal(findClosest('/repo/one/App.axaml', []), undefined);
-});
-
-test('suggests classes and variants of the theme', () => {
-  const { variables } = parseTheme(list, '--color-brand: #0af; --breakpoint-3xl: 120rem; --breakpoint-xs: 20rem;');
-  const themed = applyTheme(list, variables);
-  const items = suggest(themed, { variants: [], partial: '', after: 0 });
-  assert.equal(items.find((item) => item.text === 'bg-brand')?.color, '#00aaff');
-  const texts = items.map((item) => item.text);
-  assert.deepEqual(texts.filter((text) => /^(xs|sm|2xl|3xl):$/.test(text)), ['xs:', 'sm:', '2xl:', '3xl:']);
-  assert.ok(suggest(themed, { variants: ['3xl'], partial: '', after: 0 }).some((item) => item.text === 'p-4'));
-});
-
-test('suggests the variables of a theme and their values', () => {
-  const { variables } = parseTheme(list, '--color-brand: #0af; --spacing-gutter: 24px;');
-  const at = (name?: string) => suggestForTheme(list, { name, partial: '', after: 0 }, variables);
-  const names = at();
-  assert.deepEqual(names.slice(0, 5).map((item) => item.text), ['--spacing: ', '--breakpoint-', '--color-', '--container-', '--spacing-']);
-  assert.equal(names.find((item) => item.text === '--breakpoint-md: ')?.detail, '48rem');
-  assert.equal(names.find((item) => item.text === '--color-red-500: ')?.color, '#fb2c36');
-  assert.ok(names.some((item) => item.text === '--color-*: '));
-
-  assert.deepEqual(at('--color-*').map((item) => item.text), ['initial']);
-  assert.deepEqual(at('--breakpoint-md').slice(0, 2).map((item) => item.text), ['48rem', 'initial']);
-  assert.equal(at('--color-accent').find((item) => item.text === 'var(--color-brand)')?.color, '#00aaff');
-  assert.ok(at('--color-accent').some((item) => item.text === 'rebeccapurple'));
-  assert.equal(at('--container-tile').find((item) => item.text === 'var(--spacing-gutter)')?.detail, '24px');
-  assert.ok(!at('--container-tile').some((item) => item.color !== undefined));
 });

@@ -1,0 +1,167 @@
+[
+  {
+    "name": "without a theme",
+    "theme": null,
+    "before": ["", "p", "p-4 bg-re"],
+    "first": [
+      ["*:", "Variant"],
+      ["**:", "Variant"]
+    ],
+    "with": [
+      ["selection:", "Variant for bg-<color>, text-<color>"],
+      ["placeholder:", "Variant for text-<color>"],
+      ["hover:", "Variant"],
+      ["md:", "Variant"],
+      ["@container", "Container.Sizing=Width"],
+      ["bg-red-500", "Background=#fb2c36", "#fb2c36"],
+      ["font-black", "FontWeight=Black"],
+      ["p-2", "Padding=8"],
+      ["p-4", "Padding=16"],
+      ["p-10", "Padding=40"],
+      ["w-md", "Width=448"]
+    ],
+    "last": [
+      ["group", ""],
+      ["peer", ""]
+    ]
+  },
+  {
+    "name": "after a variant",
+    "theme": null,
+    "before": ["hover:", "hover:p", "dark:hover:"],
+    "first": [
+      ["*:", "Variant"]
+    ],
+    "with": [
+      ["focus:", "Variant"],
+      ["bg-red-500", "Background=#fb2c36", "#fb2c36"],
+      ["p-4", "Padding=16"]
+    ],
+    "last": [
+      ["peer", ""]
+    ],
+    "without": ["hover:"]
+  },
+  {
+    "name": "after variants with a name, a value or another variant",
+    "theme": null,
+    "before": ["focus-within:hover:", "enabled:hover:", "sm:hover:", "2xl:hover:", "max-lg:hover:", "min-xl:hover:", "min-[600px]:hover:", "max-[40rem]:hover:", "group-hover:hover:", "peer-checked/item:hover:", "data-active:hover:", "data-[size=large]:hover:", "nth-3:hover:", "nth-last-of-type-[2n+1]:hover:", "[&:hover]:hover:", "has-[Button]:hover:", "has-checked:hover:", "not-hover:hover:", "in-focus:hover:", "not-min-[600px]:hover:", "group-data-active/item:hover:", "group-[.active]/item:hover:", "group-has-checked:hover:", "group-aria-selected:hover:", "not-group-hover/item:hover:", "*:hover:", "@md:hover:", "@max-md/item:hover:", "@[475px]:hover:", "@min-[475px]/item:hover:", "not-@md:hover:", "not-@max-[475px]:hover:"],
+    "with": [
+      ["focus:", "Variant"],
+      ["p-4", "Padding=16"]
+    ],
+    "without": ["hover:"]
+  },
+  {
+    "name": "after variants that Tailwind does not have",
+    "theme": null,
+    "before": ["foo:", "3xl:", "hover/item:", "in-md:", "@foo:", "nth-odd:", "group-has-print:", "data-é:", "hover:foo:", "foo:hover:"],
+    "all": []
+  },
+  {
+    "name": "only text colors after placeholder",
+    "theme": "--color-*: initial; --color-zinc: #123456; --color-accent: rgb(255 0 0 / 50%);",
+    "before": ["placeholder:", "hover:placeholder:text-"],
+    "all": [
+      ["text-shadow-transparent", "", "#ffffff00"],
+      ["text-transparent", "Foreground=#ffffff00", "#ffffff00"],
+      ["text-zinc", "Foreground=#123456", "#123456"],
+      ["text-accent", "Foreground=#ff000080", "#ff000080"],
+      ["text-shadow-zinc", "TextBlock: Effect=drop-shadow(0 2.67 7.29 #123456) (with text-shadow-lg)", "#123456"],
+      ["text-shadow-accent", "TextBlock: Effect=drop-shadow(0 2.67 7.29 #ff000080) (with text-shadow-lg)", "#ff000080"]
+    ]
+  },
+  {
+    "name": "text and background colors after selection",
+    "theme": "--color-*: initial; --color-zinc: #123456;",
+    "before": "selection:",
+    "all": [
+      ["bg-transparent", "Background=#ffffff00", "#ffffff00"],
+      ["text-shadow-transparent", "", "#ffffff00"],
+      ["text-transparent", "Foreground=#ffffff00", "#ffffff00"],
+      ["bg-zinc", "Background=#123456", "#123456"],
+      ["text-zinc", "Foreground=#123456", "#123456"],
+      ["text-shadow-zinc", "TextBlock: Effect=drop-shadow(0 2.67 7.29 #123456) (with text-shadow-lg)", "#123456"]
+    ]
+  },
+  {
+    "name": "nothing after placeholder and another variant",
+    "theme": null,
+    "before": ["placeholder:hover:", "placeholder:selection:", "selection:[&:hover]:"],
+    "all": []
+  },
+  {
+    "name": "names of the theme",
+    "theme": "--color-brand: #0af; --spacing-gutter: 24px; --spacing-1_5: 7px; --container-wide: 100rem; --container-tile: 9rem; --breakpoint-3xl: 120rem; --breakpoint-xs: 20rem;",
+    "before": ["", "3xl:", "not-xs:@tile:"],
+    "with": [
+      ["not-3xl:", "Variant"],
+      ["sm:", "Variant"],
+      ["2xl:", "Variant"],
+      ["@3xs:", "Variant"],
+      ["@wide:", "Variant"],
+      ["p-1.5", "Padding=7"],
+      ["bg-brand", "Background=#00aaff", "#00aaff"],
+      ["text-brand", "Foreground=#00aaff", "#00aaff"],
+      ["w-tile", "Width=144"],
+      ["w-wide", "Width=1600"],
+      ["-mt-gutter", "Margin=0,-24,0,0"],
+      ["p-gutter", "Padding=24"]
+    ],
+    "without": ["p-1_5"]
+  },
+  {
+    "name": "sizes of the theme from small to large",
+    "theme": "--container-wide: 100rem; --container-tile: 9rem; --breakpoint-3xl: 120rem; --breakpoint-xs: 20rem;",
+    "before": "",
+    "with": [
+      ["xs:", "Variant"],
+      ["sm:", "Variant"],
+      ["2xl:", "Variant"],
+      ["3xl:", "Variant"],
+      ["@tile:", "Variant"],
+      ["@3xs:", "Variant"],
+      ["@wide:", "Variant"]
+    ]
+  },
+  {
+    "name": "names in the order of the theme after it takes others away",
+    "theme": "--color-*: initial; --color-zinc: #123456; --color-accent: rgb(255 0 0 / 50%); --breakpoint-*: initial; --breakpoint-z: 40rem; --breakpoint-a: 40rem; --breakpoint-s: 20rem;",
+    "before": "",
+    "with": [
+      ["s:", "Variant"],
+      ["z:", "Variant"],
+      ["a:", "Variant"],
+      ["bg-transparent", "Background=#ffffff00", "#ffffff00"],
+      ["bg-zinc", "Background=#123456", "#123456"],
+      ["bg-accent", "Background=#ff000080", "#ff000080"],
+      ["shadow-accent", "BoxShadow=0 10 24.25 -3 #80ff0000, 0 4 8.66 -4 #80ff0000 (with shadow-lg)", "#ff000080"]
+    ],
+    "without": ["sm:", "md:", "max-md:", "bg-red-500"]
+  },
+  {
+    "name": "names in the order of the theme after it takes single ones away",
+    "theme": "--color-red-500: initial; --color-lime-500: initial; --color-zinc: #123456; --color-accent: red;",
+    "before": "",
+    "with": [
+      ["bg-lime-400", "Background=#9ae600", "#9ae600"],
+      ["bg-zinc", "Background=#123456", "#123456"],
+      ["bg-accent", "Background=#ff0000", "#ff0000"]
+    ],
+    "without": ["bg-red-500", "bg-lime-500"]
+  },
+  {
+    "name": "other values, and a half rounds to the even number",
+    "theme": "--spacing: 0.125px; --container-md: 500px; --color-red-500: #123456;",
+    "before": "",
+    "with": [
+      ["-mt-3", "Margin=0,-0.38,0,0"],
+      ["bg-red-500", "Background=#123456", "#123456"],
+      ["p-0", "Padding=0"],
+      ["p-1", "Padding=0.12"],
+      ["p-3", "Padding=0.38"],
+      ["p-5", "Padding=0.62"],
+      ["w-md", "Width=500"]
+    ]
+  }
+]

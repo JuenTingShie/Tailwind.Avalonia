@@ -70,7 +70,10 @@ function findPrefixes(list: ClassList, variants: string[]): string[] | undefined
   return used.some((variant, index) => variant === undefined || (variant[1] !== undefined && index < used.length - 1)) ? [] : used.at(-1)?.[1];
 }
 
-/** The classes and variants that can stand at the caret, in the order of Tailwind. */
+/**
+ * The classes and variants that can stand at the caret, in the order of Tailwind. The Visual Studio extension has the same
+ * logic in ClassList.cs, and class-list/class-suggestions.json tests both.
+ */
 export function suggest(list: ClassList, context: ClassContext): Suggestion[] {
   const prefixes = findPrefixes(list, context.variants);
   const classes = list.classes
@@ -90,9 +93,6 @@ export function suggest(list: ClassList, context: ClassContext): Suggestion[] {
   return [...variants, ...classes];
 }
 
-/** The start of a class whose whole value or modifier is a variable, and what follows the name. */
-const wholeStart = /[-/](?:\((?:[a-z-]+:)?|\[(?:[a-z-]+:)?var\()$/;
-const wholeEnd = /^\)\]?(?:\/|$)/;
 /** The place of each of Tailwind's variables in its default theme. */
 const placesOf = (list: ClassList) => new Map([...list.theme, ...list.variables.defaults].map(([name], index) => [name, index]));
 
@@ -102,6 +102,9 @@ function sortNames(places: ReadonlyMap<string, number>, names: Iterable<string>)
   return [...names].sort((one, other) => placeOf(one) - placeOf(other) || (one < other ? -1 : 1));
 }
 
+/** The start of a class whose whole value or modifier is a variable, and what follows the name. */
+const wholeStart = /[-/](?:\((?:[a-z-]+:)?|\[(?:[a-z-]+:)?var\()$/;
+const wholeEnd = /^\)\]?(?:\/|$)/;
 
 /** A name that no theme has. */
 const missingName = '--no-such-variable';
@@ -308,7 +311,10 @@ function round(value: number): number {
   return (isUp ? below + 1 : below) / 100;
 }
 
-/** The variables that can stand at the caret in Tw.Theme, or the values of the variable there. */
+/**
+ * The variables that can stand at the caret in Tw.Theme, or the values of the variable there. The Visual Studio extension has
+ * the same logic in ClassList.Theme.cs, and class-list/theme-suggestions.json tests both.
+ */
 export function suggestForTheme(list: ClassList, context: ThemeContext, theme: ThemeVariables): Suggestion[] {
   const toText = (value: number | string) => (typeof value === 'string' ? value : `${formatNumber(value)}px`);
   const toColor = (value: number | string) => (typeof value === 'string' ? value : undefined);

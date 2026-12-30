@@ -104,7 +104,8 @@ internal sealed partial class ClassList
     }
 
     /// <summary>
-    /// The classes and variants that can follow the given variants, in the order of Tailwind.
+    /// The classes and variants that can follow the given variants, in the order of Tailwind. The VS Code extension has the
+    /// same logic in classList.ts, and class-list/class-suggestions.json tests both.
     /// </summary>
     public IReadOnlyList<Suggestion> Suggest(IReadOnlyList<string> usedVariants)
     {

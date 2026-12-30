@@ -104,41 +104,6 @@ public class ThemeTests
     }
 
     [Fact]
-    public void Variables_Follow_The_Size_And_Have_Swatches()
-    {
-        var list = ClassList.Embedded.Apply(Parse("--color-brand: #0af; --breakpoint-3xl: 120rem; --breakpoint-xs: 20rem;"));
-
-        Assert.Equal("#00aaff", list.Suggest([]).Single(static item => item.Text == "bg-brand").Color);
-        Assert.Equal(
-            ["xs:", "sm:", "2xl:", "3xl:"],
-            list.Suggest([]).Select(static item => item.Text).Where(static text => text is "xs:" or "sm:" or "2xl:" or "3xl:"));
-        Assert.Contains(list.Suggest(["3xl"]), static item => item.Text == "p-4");
-    }
-
-    [Fact]
-    public void Theme_Offers_Names_And_Values()
-    {
-        var theme = Parse("--color-brand: #0af; --spacing-gutter: 24px;");
-
-        var names = At(null);
-        Assert.Equal(["--spacing: ", "--breakpoint-", "--color-", "--container-", "--spacing-"], names.Take(5).Select(static item => item.Text));
-        Assert.Equal([true, false, false, false, false], names.Take(5).Select(static item => item.IsOpen));
-        Assert.Equal("48rem", names.Single(static item => item.Text == "--breakpoint-md: ").Detail);
-        Assert.Equal("#fb2c36", names.Single(static item => item.Text == "--color-red-500: ").Color);
-        Assert.Contains(names, static item => item.Text == "--color-*: ");
-        Assert.Contains(names, static item => item.Text == "--*: ");
-
-        Assert.Equal(["initial"], At("--color-*").Select(static item => item.Text));
-        Assert.Equal(["48rem", "initial"], At("--breakpoint-md").Take(2).Select(static item => item.Text));
-        Assert.Equal("#00aaff", At("--color-accent").Single(static item => item.Text == "var(--color-brand)").Color);
-        Assert.Contains(At("--color-accent"), static item => item.Text == "rebeccapurple");
-        Assert.Equal("24px", At("--container-tile").Single(static item => item.Text == "var(--spacing-gutter)").Detail);
-        Assert.All(At("--container-tile"), static item => Assert.Null(item.Color));
-
-        IReadOnlyList<Suggestion> At(string? name) => ClassList.Embedded.SuggestForTheme(new ThemeContext(name, string.Empty, 0), theme);
-    }
-
-    [Fact]
     public void Theme_Comes_From_The_Closest_App_On_Disk()
     {
         var root = Directory.CreateTempSubdirectory("twclass").FullName;

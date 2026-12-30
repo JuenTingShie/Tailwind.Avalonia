@@ -155,7 +155,8 @@ internal sealed partial class ClassList
     }
 
     /// <summary>
-    /// The variables that can stand at the caret in Tw.Theme, or the values of the variable there.
+    /// The variables that can stand at the caret in Tw.Theme, or the values of the variable there. The VS Code extension has
+    /// the same logic in classList.ts, and class-list/theme-suggestions.json tests both.
     /// </summary>
     public IReadOnlyList<Suggestion> SuggestForTheme(ThemeContext context, ThemeVariables theme)
     {
