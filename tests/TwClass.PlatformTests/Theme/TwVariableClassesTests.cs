@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Globalization;
 using Avalonia;
-using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Shapes;

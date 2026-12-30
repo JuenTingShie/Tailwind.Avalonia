@@ -246,7 +246,7 @@ internal static class VariableUses
         {
             foreach (var root in roots.Split(' '))
             {
-                var use = new VariableUse(purpose, accepts, prefix ?? root + "-", string.Format(missing, root), string.Format(wrong ?? missing, root))
+                var use = new VariableUse(purpose, accepts, prefix ?? (root + "-"), string.Format(missing, root), string.Format(wrong ?? missing, root))
                 {
                     Unsupported = unsupported,
                 };
