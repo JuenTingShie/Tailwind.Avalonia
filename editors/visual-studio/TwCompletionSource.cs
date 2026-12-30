@@ -87,6 +87,11 @@ internal sealed class TwCompletionSource : IAsyncCompletionSource
             return new CompletionContext(await CreateItemsAsync(list.SuggestForTheme(inTheme!, theme), token));
         }
 
+        if (inClass.Variable is { } place)
+        {
+            return new CompletionContext(await CreateItemsAsync(list.SuggestVariables(inClass.Variants, place, theme), token, place.Closing));
+        }
+
         var variants = string.Join(":", inClass.Variants);
 
         if (_last is not { } last || last.List != list || last.Variants != variants)
@@ -108,7 +113,7 @@ internal sealed class TwCompletionSource : IAsyncCompletionSource
         return (inClass, inClass is null ? ThemeContext.Find(before, after) : null);
     }
 
-    private async Task<ImmutableArray<CompletionItem>> CreateItemsAsync(IReadOnlyList<Suggestion> suggestions, CancellationToken token)
+    private async Task<ImmutableArray<CompletionItem>> CreateItemsAsync(IReadOnlyList<Suggestion> suggestions, CancellationToken token, string closing = "")
     {
         await _swatches.LoadAsync(suggestions.Select(static item => item.Color).OfType<string>(), token);
         var items = ImmutableArray.CreateBuilder<CompletionItem>(suggestions.Count);
@@ -122,7 +127,7 @@ internal sealed class TwCompletionSource : IAsyncCompletionSource
                 GetIcon(suggestion),
                 ImmutableArray<CompletionFilter>.Empty,
                 suffix: string.Empty,
-                insertText: suggestion.Text,
+                insertText: suggestion.Text + closing,
                 sortText: items.Count.ToString("D5"),
                 filterText: suggestion.Text,
                 attributeIcons: ImmutableArray<ImageElement>.Empty);

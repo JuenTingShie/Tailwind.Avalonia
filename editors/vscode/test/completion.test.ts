@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { findClassContext, type ClassContext } from '../src/classContext.ts';
-import { suggest, type ClassList } from '../src/classList.ts';
+import { suggest, suggestVariables, type ClassList } from '../src/classList.ts';
+import { parseTheme } from '../src/themeVariables.ts';
 
 interface ContextCase {
   name: string;
@@ -11,13 +12,38 @@ interface ContextCase {
   expected: ClassContext | null;
 }
 
+/** The start and the end of the list, and names that are not in it. */
+interface VariableCase {
+  name: string;
+  theme: string | null;
+  before: string;
+  after: string;
+  first: string[][];
+  last: string[][];
+  without: string[];
+}
+
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const cases: ContextCase[] = read('../../class-list/context-cases.json');
+const variableCases: VariableCase[] = read('../../class-list/variable-suggestions.json');
 const list: ClassList = read('../../class-list/classes.json');
 const suggestAfter = (...variants: string[]) => suggest(list, { variants, partial: '', after: 0 });
 
 for (const { name, before, after, expected } of cases) {
   test(`context: ${name}`, () => assert.deepEqual(findClassContext(before, after) ?? null, expected));
+}
+
+for (const { name, theme, before, after, first, last, without } of variableCases) {
+  test(`variables: ${name}`, () => {
+    const context = findClassContext(`<Border tw:Tw.Class="${before}`, `${after}" />`)!;
+    const items = suggestVariables(list, context, parseTheme(list, theme ?? undefined).source);
+    const entries = items.map(({ text, detail, color }) => (color === undefined ? [text, detail] : [text, detail, color]));
+
+    assert.deepEqual(entries.slice(0, first.length), first);
+    assert.deepEqual(entries.slice(entries.length - last.length), last);
+    assert.deepEqual(entries.filter(([text]) => without.includes(text)), []);
+    assert.ok(first.length > 0 || entries.length === 0);
+  });
 }
 
 test('suggests classes with their properties and colors', () => {

@@ -1,0 +1,300 @@
+[
+  {
+    "name": "colors come first",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "bg-(",
+    "after": "",
+    "first": [
+      ["--color-brand", "#00aaff", "#00aaff"],
+      ["--my-color", "red", "#ff0000"],
+      ["--color-red-50", "#fef2f2", "#fef2f2"]
+    ],
+    "last": [
+      ["--my-glow", "'--my-glow' is a shadow, which the background color cannot be"],
+      ["--my-half", "'--my-half' is a percentage, which the background color cannot be. Write bg-(length:--my-half) for the background size"],
+      ["--my-lost", "'--my-lost' refers to '--none', which the theme does not have"],
+      ["--my-size", "'--my-size' is a length, which the background color cannot be. Write bg-(length:--my-size) for the background size"]
+    ],
+    "without": ["--spacing", "--text-lg", "--spacing-gutter", "--animate-spin"]
+  },
+  {
+    "name": "lengths come first",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "p-(",
+    "after": "",
+    "first": [
+      ["--breakpoint-3xl", "1920px"],
+      ["--my-half", "50%"],
+      ["--my-size", "12px"],
+      ["--spacing-gutter", "12px"],
+      ["--spacing", "4px"]
+    ],
+    "last": [
+      ["--my-color", "'--my-color' is a color, which the spacing cannot be", "#ff0000"],
+      ["--my-glow", "'--my-glow' is a shadow, which the spacing cannot be"],
+      ["--my-lost", "'--my-lost' refers to '--none', which the theme does not have"]
+    ],
+    "without": ["--color-brand", "--color-red-500", "--shadow-md"]
+  },
+  {
+    "name": "negative class",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "-mt-(",
+    "after": "",
+    "first": [
+      ["--breakpoint-3xl", "1920px"],
+      ["--my-half", "50%"],
+      ["--my-size", "12px"],
+      ["--spacing-gutter", "12px"],
+      ["--spacing", "4px"]
+    ],
+    "last": [
+      ["--my-color", "'--my-color' is a color, which the spacing cannot be", "#ff0000"],
+      ["--my-glow", "'--my-glow' is a shadow, which the spacing cannot be"],
+      ["--my-lost", "'--my-lost' refers to '--none', which the theme does not have"]
+    ],
+    "without": ["--color-brand"]
+  },
+  {
+    "name": "type hint",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "text-(length:",
+    "after": "",
+    "first": [
+      ["--breakpoint-3xl", "1920px"],
+      ["--my-half", "50%"],
+      ["--my-size", "12px"],
+      ["--spacing-gutter", "12px"],
+      ["--spacing", "4px"]
+    ],
+    "last": [
+      ["--my-color", "'--my-color' is a color, which the font size cannot be. Write text-(--my-color) for the text color", "#ff0000"],
+      ["--my-glow", "'--my-glow' is a shadow, which the font size cannot be"],
+      ["--my-lost", "'--my-lost' refers to '--none', which the theme does not have"]
+    ],
+    "without": ["--color-brand"]
+  },
+  {
+    "name": "in var()",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "bg-[var(",
+    "after": "",
+    "first": [
+      ["--color-brand", "#00aaff", "#00aaff"],
+      ["--my-color", "red", "#ff0000"],
+      ["--color-red-50", "#fef2f2", "#fef2f2"]
+    ],
+    "last": [],
+    "without": ["--spacing"]
+  },
+  {
+    "name": "after a variant that only takes some classes",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "placeholder:text-(",
+    "after": "",
+    "first": [
+      ["--color-brand", "#00aaff", "#00aaff"],
+      ["--my-color", "red", "#ff0000"],
+      ["--color-red-50", "#fef2f2", "#fef2f2"]
+    ],
+    "last": [],
+    "without": ["--spacing"]
+  },
+  {
+    "name": "after such a variant with another class",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "placeholder:bg-(",
+    "after": "",
+    "first": [],
+    "last": [],
+    "without": []
+  },
+  {
+    "name": "after an unknown variant",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "foo:bg-(",
+    "after": "",
+    "first": [],
+    "last": [],
+    "without": []
+  },
+  {
+    "name": "opacity of a color",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "bg-red-500/(",
+    "after": "",
+    "first": [["--my-half", "50%"]],
+    "last": [
+      ["--my-color", "'--my-color' is a color, which the opacity cannot be. Use one from 0% to 100%", "#ff0000"],
+      ["--my-glow", "'--my-glow' is a shadow, which the opacity cannot be. Use one from 0% to 100%"],
+      ["--my-lost", "'--my-lost' refers to '--none', which the theme does not have"],
+      ["--my-size", "'--my-size' is a length, which the opacity cannot be. Use one from 0% to 100%"]
+    ],
+    "without": ["--leading-loose", "--color-brand"]
+  },
+  {
+    "name": "line height of a font size",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "text-sm/(",
+    "after": "",
+    "first": [
+      ["--breakpoint-3xl", "1920px"],
+      ["--my-half", "50%"],
+      ["--my-size", "12px"],
+      ["--spacing-gutter", "12px"],
+      ["--spacing", "4px"]
+    ],
+    "last": [
+      ["--my-color", "'--my-color' is a color, which the line height cannot be", "#ff0000"],
+      ["--my-glow", "'--my-glow' is a shadow, which the line height cannot be"],
+      ["--my-lost", "'--my-lost' refers to '--none', which the theme does not have"]
+    ],
+    "without": ["--color-brand"]
+  },
+  {
+    "name": "shadows",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "shadow-(",
+    "after": "",
+    "first": [["--my-glow", "0 0 4px red"], ["--shadow-2xs", "0 1px rgb(0 0 0 / 0.05)"]],
+    "last": [
+      ["--my-color", "'--my-color' is a color, which the shadow cannot be. Write shadow-(color:--my-color) for the shadow color", "#ff0000"],
+      ["--my-half", "'--my-half' is a percentage, which the shadow cannot be"],
+      ["--my-lost", "'--my-lost' refers to '--none', which the theme does not have"],
+      ["--my-size", "'--my-size' is a length, which the shadow cannot be"]
+    ],
+    "without": ["--color-brand"]
+  },
+  {
+    "name": "part of a longer value",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "shadow-[0_0_4px_var(",
+    "after": "",
+    "first": [["--breakpoint-3xl", "1920px"], ["--color-brand", "#00aaff", "#00aaff"], ["--my-color", "red", "#ff0000"]],
+    "last": [],
+    "without": ["--shadow-md", "--animate-spin"]
+  },
+  {
+    "name": "start of a longer value",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "p-[var(",
+    "after": ")_4px]",
+    "first": [
+      ["--breakpoint-3xl", "1920px"],
+      ["--my-half", "50%"],
+      ["--my-size", "12px"],
+      ["--spacing-gutter", "12px"],
+      ["--spacing", "4px"]
+    ],
+    "last": [],
+    "without": ["--color-brand"]
+  },
+  {
+    "name": "longer value that is not complete",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "border-[length:thin_foo_var(",
+    "after": "",
+    "first": [
+      ["--breakpoint-3xl", "1920px"],
+      ["--color-brand", "#00aaff", "#00aaff"],
+      ["--my-color", "red", "#ff0000"],
+      ["--my-glow", "0 0 4px red"]
+    ],
+    "last": [["--animate-bounce", "bounce 1s infinite"]],
+    "without": ["--my-lost"]
+  },
+  {
+    "name": "without a theme",
+    "theme": null,
+    "before": "bg-(",
+    "after": "",
+    "first": [["--color-red-50", "#fef2f2", "#fef2f2"]],
+    "last": [["--color-white", "#ffffff", "#ffffff"]],
+    "without": ["--spacing"]
+  },
+  {
+    "name": "variables that the theme takes away",
+    "theme": "--color-*: initial; --color-brand: #0af;",
+    "before": "bg-(",
+    "after": "",
+    "first": [["--color-brand", "#00aaff", "#00aaff"]],
+    "last": [["--color-brand", "#00aaff", "#00aaff"]],
+    "without": ["--color-red-500"]
+  },
+  {
+    "name": "another value for one of Tailwind's",
+    "theme": "--color-red-50: #00ff0080;",
+    "before": "bg-(",
+    "after": "",
+    "first": [["--color-red-50", "#00ff0080", "#00ff0080"], ["--color-red-100", "#ffe2e2", "#ffe2e2"]],
+    "last": [],
+    "without": []
+  },
+  {
+    "name": "names in the order of the alphabet",
+    "theme": "--color-b: blue; --color-a: red;",
+    "before": "bg-(",
+    "after": "",
+    "first": [
+      ["--color-a", "#ff0000", "#ff0000"],
+      ["--color-b", "#0000ff", "#0000ff"],
+      ["--color-red-50", "#fef2f2", "#fef2f2"]
+    ],
+    "last": [],
+    "without": []
+  },
+  {
+    "name": "class that Tailwind does not have",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "foo-(",
+    "after": "",
+    "first": [],
+    "last": [],
+    "without": []
+  },
+  {
+    "name": "class that takes no variable",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "animate-(",
+    "after": "",
+    "first": [],
+    "last": [],
+    "without": []
+  },
+  {
+    "name": "value that only the library does not support",
+    "theme": "--my-angle: 45deg; --my-lines: 45deg, red, blue;",
+    "before": "bg-linear-(",
+    "after": "",
+    "first": [["--my-lines", "45deg, red, blue"]],
+    "last": [["--my-angle", "'--my-angle' is an angle, which TwClass does not support here"]],
+    "without": ["--color-red-500"]
+  },
+  {
+    "name": "class that takes no modifier",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "p-4/(",
+    "after": "",
+    "first": [],
+    "last": [],
+    "without": []
+  },
+  {
+    "name": "modifier that changes nothing",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "shadow-(--my-glow)/(",
+    "after": "",
+    "first": [],
+    "last": [],
+    "without": []
+  },
+  {
+    "name": "calculation",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
+    "before": "w-[calc(100%_-_var(",
+    "after": "",
+    "first": [],
+    "last": [],
+    "without": []
+  }
+]

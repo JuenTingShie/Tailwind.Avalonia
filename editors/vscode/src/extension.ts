@@ -4,7 +4,7 @@ import * as vscode from 'vscode';
 import { findClassContext } from './classContext.ts';
 import { readOrder, type OrderData } from './classOrder.ts';
 import { sortClassLists } from './classSorter.ts';
-import { suggest, suggestForTheme, type ClassList, type Suggestion } from './classList.ts';
+import { suggest, suggestForTheme, suggestVariables, type ClassList, type Suggestion } from './classList.ts';
 import { ColorProvider } from './colorProvider.ts';
 import { findOverriddenClasses } from './overriddenClasses.ts';
 import { ThemeFiles } from './themeFiles.ts';
@@ -153,20 +153,26 @@ function provideItems(
     return undefined;
   }
 
-  const { list, variables } = themes.find(document.uri);
-  const suggestions = inClass === undefined ? suggestForTheme(list, inTheme!, variables) : suggest(list, inClass);
+  const { list, variables, source } = themes.find(document.uri);
+  const suggestions = inClass === undefined ? suggestForTheme(list, inTheme!, variables)
+    : inClass.variable === undefined ? suggest(list, inClass)
+    : suggestVariables(list, inClass, source);
   const start = position.translate(0, -context.partial.length);
   const range = { inserting: new vscode.Range(start, position), replacing: new vscode.Range(start, position.translate(0, context.after)) };
 
-  return suggestions.map((suggestion, index) => toItem(suggestion, index, range));
+  const closing = inClass?.variable?.closing ?? '';
+
+  return suggestions.map((suggestion, index) => toItem(suggestion, index, range, closing));
 }
 
 function toItem(
   { text, detail, color, isVariant, isOpen }: Suggestion,
   index: number,
   range: { inserting: vscode.Range; replacing: vscode.Range },
+  closing: string,
 ): vscode.CompletionItem {
   const item = new vscode.CompletionItem(text, vscode.CompletionItemKind.Constant);
+  item.insertText = text + closing;
   item.detail = detail;
   item.range = range;
 

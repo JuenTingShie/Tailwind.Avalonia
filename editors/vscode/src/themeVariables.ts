@@ -17,6 +17,8 @@ export type ThemeVariables = ReadonlyMap<string, number | string>;
 export interface VariableSource {
   /** The value of a variable, or what is wrong with it. */
   find: (name: string) => CssValue | string;
+  /** Every variable of the theme, in no particular order. */
+  names: string[];
   /** Whether there is a tw:Tw.Theme with text. If not, the theme can be in C#. */
   isWritten: boolean;
   /** The CSS color names as #rrggbb. */
@@ -98,7 +100,8 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
 
   // The classes only see what came of them.
   references.clear();
-  return { variables: values, source: { find, isWritten: css !== undefined, colors: names, data: list.variables }, problems };
+  const known = [...values.keys(), ...others.keys(), ...own.keys()];
+  return { variables: values, source: { find, names: known, isWritten: css !== undefined, colors: names, data: list.variables }, problems };
 
   function find(name: string): CssValue | string {
     const value = values.get(name);
@@ -254,7 +257,8 @@ function referenceIn(value: string): string | undefined {
   return match?.[0] === value ? match[1] : undefined;
 }
 
-const isOwn = (name: string) => name !== '--spacing' && !namespaces.some((start) => name.startsWith(start));
+/** Whether a name is one that Tailwind has no classes for. */
+export const isOwn = (name: string) => name !== '--spacing' && !namespaces.some((start) => name.startsWith(start));
 
 const describeMistake = (name: string, value: string) =>
   isColor(name) ? `'${value}' is not a color that '${name}' can have.` : `'${value}' is not a length that '${name}' can have. Use px or rem.`;
