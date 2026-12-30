@@ -202,7 +202,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             return null;
         }
 
-        if ((DescribeByHand(name) ?? DescribeRelativeSize(name) ?? DescribeRelativeTranslation(name)) is { } relativeValue)
+        if ((ThemeClass.Find(name, ThemeVariables.Current)?.Describe(ThemeVariables.Current) ?? DescribeByHand(name) ?? DescribeRelativeSize(name) ?? DescribeRelativeTranslation(name)) is { } relativeValue)
         {
             return relativeValue;
         }
@@ -593,7 +593,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
 
             if (!colors.TryGetValue(value, out var color))
             {
-                color = value is "current" or "inherit" ? null : GetBackground("bg-" + value);
+                // Neither the class nor the variable says which color it is.
+                color = value is "current" or "inherit" || IsTextColor("--color-" + value) ? null : GetBackground("bg-" + value);
                 colors[value] = color;
             }
 
@@ -604,6 +605,9 @@ internal sealed class ClassListBuilder(Candidates candidates)
         }
 
         return null;
+
+        static bool IsTextColor(string variable) =>
+            ThemeVariables.Current.TryGetValue(variable, out var value, out _) && value.Text.Equals("currentcolor", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

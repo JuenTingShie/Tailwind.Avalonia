@@ -6,9 +6,9 @@ import type { Node, Note } from './write'
 /** The variables of Tailwind's default theme, which TwClass has too. */
 const known = new Set(defaults.match(/--[\w-]+(?=:)/g))
 
-/** Names that Tailwind has classes for, but that Tw.Theme does not take yet. ThemeVariables.cs has the same list. */
+/** Names that Tailwind has classes for, but that Tw.Theme does not take yet. ThemeNamespace.cs has the same list. */
 const unsupported =
-    /^--(font|text|tracking|leading|tab-size|radius|shadow|inset-shadow|drop-shadow|text-shadow|blur|perspective|zoom|aspect|ease|animate|default)-/
+    /^--(font|text|tracking|leading|shadow|inset-shadow|drop-shadow|text-shadow|animate|default(?!-transition-(duration|timing-function)$))-/
 
 /** The variables that a class reads, without functions such as --spacing(4). */
 const variablesIn = (name: string) => name.match(/--[^\s()[\],:;/]+(?=[),])/g) ?? []

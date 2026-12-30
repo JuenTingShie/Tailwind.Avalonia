@@ -51,7 +51,7 @@ function findThemeColors(data: OrderData, list: ClassList, axaml: string): Found
     return [...plain.matchAll(colorDeclaration)].flatMap(({ 1: value, indices }) => {
       const reference = /^var\(\s*(--color-[^\s]*)\s*\)$/.exec(value)?.[1];
       const color = reference === undefined ? parseColor(value, data.colors) : variables.get(reference);
-      return typeof color === 'string' ? [{ start: start + indices![1]![0], length: value.length, color }] : [];
+      return typeof color === 'string' && color.startsWith('#') ? [{ start: start + indices![1]![0], length: value.length, color }] : [];
     });
   });
 }

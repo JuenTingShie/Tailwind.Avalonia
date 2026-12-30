@@ -33,9 +33,9 @@ public partial class Tw
     /// </summary>
     private static VariableResult ResolveVariables(string utility)
     {
-        var bracket = utility.AsSpan().IndexOfAny('[', '(');
+        var changesClasses = ThemeVariables.Current.ChangesClasses;
 
-        if (bracket < 0 || (!utility.Contains("--", StringComparison.Ordinal) && utility.IndexOf(':', bracket) < 0))
+        if (!changesClasses && IsWithoutVariable(utility))
         {
             return new VariableResult(utility);
         }
@@ -53,9 +53,29 @@ public partial class Tw
             }
         }
 
+        if (changesClasses && ResolveThemeClass(utility) is { } named)
+        {
+            if (named.Problem is not null || IsWithoutVariable(named.Utility))
+            {
+                return named;
+            }
+
+            utility = named.Utility;
+        }
+        else if (IsWithoutVariable(utility))
+        {
+            return new VariableResult(utility);
+        }
+
         var slash = ClassOrder.IndexOfModifier(utility);
 
         return (slash < 0 ? ResolveValue(utility) : ResolveModifier(utility[..slash], utility[(slash + 1)..])) ?? new VariableResult(utility);
+    }
+
+    private static bool IsWithoutVariable(string utility)
+    {
+        var bracket = utility.AsSpan().IndexOfAny('[', '(');
+        return bracket < 0 || (!utility.Contains("--", StringComparison.Ordinal) && utility.IndexOf(':', bracket) < 0);
     }
 
     private static VariableResult? ResolveModifier(string utility, string modifier)

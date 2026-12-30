@@ -4,6 +4,9 @@ import { cssTypes, describeValue, readValue, splitList, type CssValue } from './
 import { parseColor } from './themeColor.ts';
 import type { ThemeProblem, VariableSource } from './themeVariables.ts';
 
+/** What the check of a value needs. */
+type ValueSource = Pick<VariableSource, 'data' | 'colors'>;
+
 /** What a class does with a variable: which values its CSS property takes. VariableUses.cs explains the fields. */
 interface VariableUse {
   purpose: string;
@@ -67,6 +70,7 @@ const simpleShadow = /^[\d.+-]\S*\s+[\d.+-]\S*(?:\s+[\d.+-]\S*)?(?:\s+[^\s\d.+-]
 const anyNumber = cssTypes.integer | cssTypes.fraction | cssTypes.negativeInteger | cssTypes.negativeFraction;
 const positiveNumber = cssTypes.integer | cssTypes.fraction;
 const anyLength = cssTypes.length | cssTypes.negativeLength;
+const anyPercentage = cssTypes.percentage | cssTypes.negativePercentage;
 
 /** The regular expressions of classes.json. */
 const patterns = new Map<string, RegExp>();
@@ -253,13 +257,13 @@ export function checkValue(theme: VariableSource, item: VariableClass): Variable
     : { state: 'wrong', problem: `'${css}' is not a value that ${item.use.purpose} can have` };
 }
 
-function checkVariable({ data, colors, ...rest }: VariableSource, { root, isNegative, use }: VariableClass, variable: string, value: CssValue): VariableVerdict {
+export function checkVariable({ data, colors }: ValueSource, { root, isNegative, use }: Pick<VariableClass, 'root' | 'isNegative' | 'use'>, variable: string, value: CssValue): VariableVerdict {
   const other = use.unsupported ?? 0;
 
   // CSS calculates with the value then, which only works for a single number, and 0 is no length there.
   const isTaken = isNegative
-    ? (value.type & use.accepts) !== 0 || (value.type & other & anyLength) !== 0
-    : takes({ data, colors, ...rest }, use, value) || (value.type & other) !== 0;
+    ? (value.type & use.accepts) !== 0 || (value.type & other & (anyLength | anyPercentage)) !== 0
+    : takes({ data, colors }, use, value) || (value.type & other) !== 0;
 
   if (!isTaken) {
     const better = findBetterHint(data, root, value.type);
@@ -270,7 +274,7 @@ function checkVariable({ data, colors, ...rest }: VariableSource, { root, isNega
     return { state: 'wrong', problem: `'${variable}' is ${description}, which ${use.purpose} cannot be${advice}` };
   }
 
-  if ((value.type & other) !== 0 || isOtherList({ data, colors, ...rest }, use, value)) {
+  if ((value.type & other) !== 0 || isOtherList({ data, colors }, use, value)) {
     return unsupported;
   }
 
@@ -285,13 +289,13 @@ function checkVariable({ data, colors, ...rest }: VariableSource, { root, isNega
 }
 
 /** Whether the value is right in CSS. */
-const takes = (theme: VariableSource, use: VariableUse, value: CssValue): boolean => isSupported(theme, use, value) || isOtherList(theme, use, value);
+export const takes = (theme: ValueSource, use: VariableUse, value: CssValue): boolean => isSupported(theme, use, value) || isOtherList(theme, use, value);
 
 /** Whether the value is a list of colors and places that is right in CSS, but not supported by the library. */
-const isOtherList = (theme: VariableSource, use: VariableUse, value: CssValue): boolean =>
+const isOtherList = (theme: ValueSource, use: VariableUse, value: CssValue): boolean =>
   use.otherStops !== undefined && !isSupported(theme, use, value) && matches(kindsOf(theme, use, value.text), use.otherStops);
 
-function isSupported(theme: VariableSource, use: VariableUse, value: CssValue): boolean {
+function isSupported(theme: ValueSource, use: VariableUse, value: CssValue): boolean {
   if (value.text === '') {
     return use.canBeEmpty === true;
   }
@@ -309,7 +313,7 @@ function isSupported(theme: VariableSource, use: VariableUse, value: CssValue): 
  * Describes a list with a letter for each part: a, b or c for a color with none, one or two places, h for a place alone, p for
  * two of them, s for the start of a gradient, t for an angle that only is a start after the word from, and x for anything else.
  */
-function kindsOf({ colors }: VariableSource, { gradient, places = 0 }: VariableUse, text: string): string {
+function kindsOf({ colors }: ValueSource, { gradient, places = 0 }: VariableUse, text: string): string {
   const isPlace = (word: string, types: number) =>
     (readValue(word, colors).type & types) !== 0 || /^(?:[+-]?0|(?:calc|min|max|clamp)\(.*\))$/i.test(word);
 
@@ -392,7 +396,7 @@ function findRoot(uses: VariableData['uses'], utility: string): string | undefin
   return undefined;
 }
 
-function findUse(uses: VariableData['uses'], root: string, hint: string): VariableUse | undefined {
+export function findUse(uses: VariableData['uses'], root: string, hint: string): VariableUse | undefined {
   const name = [`${root}:${hint}`, root].find((other) => Object.hasOwn(uses, other));
   return name === undefined ? undefined : uses[name];
 }

@@ -233,30 +233,46 @@ public sealed class TwThemeTests : IDisposable
         Assert.Equal(new Thickness(20), With<Border>("p-4").Padding);
     }
 
+    /// <summary>
+    /// As in CSS, the classes do what they do with any wrong value.
+    /// </summary>
+    [Theory]
+    [InlineData("--my-a: 5; --spacing: var(--my-a);", "'--spacing' refers to '--my-a', and '5' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--spacing: 5pt;", "'5pt' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--spacing: 5;", "'5' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--spacing: 5.px;", "'5.px' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--spacing: ;", "'' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--color-brand: #0ag;", "'#0ag' is not a color that '--color-brand' can have.")]
+    [InlineData("--color-brand: 5px;", "'5px' is not a color that '--color-brand' can have.")]
+    [InlineData("--spacing: var(--color-red-500);", "'--spacing' refers to '--color-red-500', which is a color.")]
+    [InlineData("--spacing: 5px --color-brand: red;", "'--spacing' has no semicolon after its value.")]
+    [InlineData("--spacing: 0;", "'0' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--radius-lg: red;", "'red' is not a length that '--radius-lg' can have. Use px or rem.")]
+    [InlineData("--radius-lg: 5vw;", "'5vw' is not a length that '--radius-lg' can have. Use px or rem.")]
+    [InlineData("--blur-lg: 5%;", "'5%' is not a length that '--blur-lg' can have. Use px or rem.")]
+    [InlineData("--aspect-photo: 4px;", "'4px' is not a ratio that '--aspect-photo' can have.")]
+    [InlineData("--ease-fluid: 4px;", "'4px' is not an easing that '--ease-fluid' can have.")]
+    [InlineData("--default-transition-duration: 4px;", "'4px' is not a time that '--default-transition-duration' can have.")]
+    [InlineData("--ease-fluid: var(--spacing);", "'--ease-fluid' refers to '--spacing', which is a length.")]
+    [InlineData("--radius-card: var(--my-a) 1px; --my-a: red;", "'red 1px' is not a length that '--radius-card' can have. Use px or rem.")]
+    [InlineData("--radius-card: var(--my-a) 1px;", "'--radius-card' refers to '--my-a', which the theme does not have.")]
+    [InlineData("--color-a: var(--color-b); --color-b: redd;", "'redd' is not a color that '--color-b' can have.")]
+    public void Wrong_Value_Is_Logged_Once(string theme, string problem) => Assert.Equal([problem], ProblemsIn(theme));
+
     [Theory]
     [InlineData("spacing: 5px;", "'spacing' does not start with '--'.")]
     [InlineData("--my-*: red;", "'--my-*' only takes the value initial, not 'red'.")]
     [InlineData("--my.x: 5px;", "'--my.x' is not a valid name.")]
     [InlineData("--my-a: 5px --my-b: red;", "'--my-a' has no semicolon after its value.")]
     [InlineData("--my-a: 1px var(--my-a);", "'--my-a' refers to itself.")]
-    [InlineData("--my-a: 5; --spacing: var(--my-a);", "'--spacing' refers to '--my-a', and '5' is not a length that '--spacing' can have. Use px or rem.")]
-    [InlineData("--radius-lg: 5px;", "'--radius-lg' is not supported yet.")]
+    [InlineData("--default-font-family: Inter;", "'--default-font-family' is not supported yet.")]
     [InlineData("--font-*: initial;", "'--font-*' is not supported yet.")]
     [InlineData("--spacing 5px;", "'--spacing 5px' has no colon between the name and the value.")]
-    [InlineData("--spacing: 5pt;", "'5pt' is not a length that '--spacing' can have. Use px or rem.")]
-    [InlineData("--spacing: 5;", "'5' is not a length that '--spacing' can have. Use px or rem.")]
-    [InlineData("--spacing: 5.px;", "'5.px' is not a length that '--spacing' can have. Use px or rem.")]
-    [InlineData("--spacing: -5px;", "'-5px' is not a length that '--spacing' can have. Use px or rem.")]
-    [InlineData("--spacing: ;", "'' is not a length that '--spacing' can have. Use px or rem.")]
-    [InlineData("--color-brand: #0ag;", "'#0ag' is not a color that '--color-brand' can have.")]
-    [InlineData("--color-brand: 5px;", "'5px' is not a color that '--color-brand' can have.")]
     [InlineData("--color-*: red;", "'--color-*' only takes the value initial, not 'red'.")]
     [InlineData("--color-: red;", "'--color-' is not a valid name.")]
     [InlineData("--color-a--b: red;", "'--color-a--b' is not a valid name.")]
     [InlineData("--color-a: var(--color-b);", "'--color-a' refers to '--color-b', which the theme does not have.")]
     [InlineData("--color-a: var(--spacing);", "'--color-a' refers to '--spacing', which is a length.")]
-    [InlineData("--spacing: var(--color-red-500);", "'--spacing' refers to '--color-red-500', which is a color.")]
-    [InlineData("--spacing: 5px --color-brand: red;", "'--spacing' has no semicolon after its value.")]
     [InlineData("/* no end", "A comment has no end.")]
     public void Mistake_Is_Logged_And_Changes_Nothing(string theme, string problem)
     {

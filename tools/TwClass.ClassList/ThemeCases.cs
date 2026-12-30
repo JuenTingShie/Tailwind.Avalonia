@@ -17,10 +17,14 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
     /// value of its namespace works.
     /// </summary>
     private static readonly (string Token, string Namespace)[] Samples =
-        [("red-500", "--color-"), ("4", "--spacing-"), ("md", "--breakpoint-"), ("md", "--container-")];
+    [
+        ("red-500", "--color-"), ("4", "--spacing-"), ("md", "--breakpoint-"), ("md", "--container-"), ("md", "--radius-"), ("md", "--blur-"),
+        ("near", "--perspective-"), ("video", "--aspect-"), ("in", "--ease-"),
+    ];
 
     /// <summary>
-    /// The variables of a theme as text: pixels, or a color as #rrggbb.
+    /// The variables of a theme as text: pixels, a color as #rrggbb, or else what CSS writes. Without those that have a value
+    /// that their classes cannot have.
     /// </summary>
     public static Dictionary<string, string> Flatten(ThemeVariables theme)
     {
@@ -35,6 +39,15 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
         Add("--breakpoint-", theme.Breakpoints, ToText);
         Add("--container-", theme.Containers, ToText);
         Add("--color-", theme.Colors, ValueText.ToHex);
+
+        foreach (var name in theme.Names.Where(name => !ThemeVariables.IsOwnName(name) && !theme.IsWrong(name) && !values.ContainsKey(name)))
+        {
+            theme.TryGetValue(name, out var value, out _);
+            values[name] = value.Type == CssTypes.Length && value.Text.EndsWith("px", StringComparison.Ordinal)
+                ? ToText(double.Parse(value.Text[..^2], CultureInfo.InvariantCulture))
+                : value.Text;
+        }
+
         return values;
 
         void Add<T>(string prefix, IReadOnlyDictionary<string, T> variables, Func<T, string> format)
@@ -92,7 +105,9 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
                 where name.EndsWith(token, StringComparison.Ordinal) && (name.Length == token.Length || name[^(token.Length + 1)] is '-' or '@')
                 from newName in newNames
                 where newName.StartsWith(sample.Namespace, StringComparison.Ordinal)
-                select name[..^token.Length] + newName[sample.Namespace.Length..];
+                let value = newName[sample.Namespace.Length..]
+                // As in Tailwind, a variable with an underscore is for a class with a dot. The editors suggest that one.
+                select name[..^token.Length] + (sample.Namespace == "--color-" ? value : value.Replace('_', '.'));
 
             text.Append(",\n\"filter\": ").Append(ClassListBuilder.Quote(pattern));
         }
