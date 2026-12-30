@@ -2,7 +2,7 @@ import { expect, test as plain, type Page } from '@playwright/test'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
-import { colorAt, dragLine, share, side, sideOf, test } from './site'
+import { clickCopy, colorAt, dragLine, share, side, sideOf, test } from './site'
 
 const html = (page: Page) => page.getByRole('textbox', { name: 'HTML' })
 const css = (page: Page) => page.getByRole('textbox', { name: 'CSS', exact: true })
@@ -349,7 +349,6 @@ test('Copy copies the whole AXAML', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/html-to-axaml/')
     const code = await convert(page, '<div class="p-4"><p>A</p><p>B</p></div>')
-    await page.locator('#copy').click()
-    await expect(page.locator('#copy')).toHaveText('Copied')
+    await clickCopy(page.locator('#copy'))
     expect(await page.evaluate(() => navigator.clipboard.readText().then(text => text.replaceAll('\r', '')))).toBe(code.join('\n'))
 })

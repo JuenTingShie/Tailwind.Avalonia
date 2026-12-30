@@ -1,5 +1,5 @@
 import { expect, test as anyTest } from '@playwright/test'
-import { addresses, colorAt, scrollTop, showExample, test } from './site'
+import { addresses, clickCopy, colorAt, scrollTop, showExample, test } from './site'
 
 test('text and code are there without Avalonia', async ({ browser }) => {
     const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
@@ -195,9 +195,8 @@ test('code can be copied', async ({ page, context }) => {
     const example = page.locator('.code').first()
     const code = await example.locator('code').textContent()
     await example.hover()
-    await example.getByRole('button', { name: 'Copy' }).click()
+    await clickCopy(example.getByRole('button', { name: 'Copy' }))
 
-    await expect(example.getByRole('button', { name: 'Copied' })).toBeVisible()
     // Windows keeps text with its own line ends in the clipboard.
     expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')).toBe(code)
 })
