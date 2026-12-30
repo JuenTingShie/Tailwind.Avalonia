@@ -40,8 +40,8 @@ const freeVariant = /^(?:\[.+\]|data-(?:[\w-]+|\[.+\])|nth-(?:last-)?(?:of-type-
 /** Variants that take another variant, such as has- in group-has-checked. */
 const compoundPrefix = /^(?:not|in|has|group|peer)-/;
 
-/** The name of a group, peer or container, such as /item in group-hover/item or @md/item. A slash inside brackets belongs to the value. */
-const relativeName = /(?<=^(?:(?:not|in|has)-)*(?:(?:group|peer)-|@).+)\/[^/\]]+$/;
+/** The name of a group, peer or container, such as /item in group-hover/item or @md/item, with the characters that Tailwind takes. */
+const relativeName = /(?<=^(?:(?:not|in|has)-)*(?:(?:group|peer)-|@).+)\/[a-zA-Z0-9_.%-]+$/;
 
 function findVariant(list: ClassList, name: string): VariantEntry | undefined {
   const unnamed = name.replace(relativeName, '');
