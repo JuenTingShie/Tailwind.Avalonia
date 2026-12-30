@@ -235,8 +235,11 @@ public sealed class TwThemeTests : IDisposable
 
     [Theory]
     [InlineData("spacing: 5px;", "'spacing' does not start with '--'.")]
-    [InlineData("--colour-brand: #0af;", "'--colour-brand' is not a theme variable of Tailwind.")]
-    [InlineData("--spacings: 5px;", "'--spacings' is not a theme variable of Tailwind.")]
+    [InlineData("--my-*: red;", "'--my-*' only takes the value initial, not 'red'.")]
+    [InlineData("--my.x: 5px;", "'--my.x' is not a valid name.")]
+    [InlineData("--my-a: 5px --my-b: red;", "'--my-a' has no semicolon after its value.")]
+    [InlineData("--my-a: 1px var(--my-a);", "'--my-a' refers to itself.")]
+    [InlineData("--my-a: 5; --spacing: var(--my-a);", "'--spacing' refers to '--my-a', and '5' is not a length that '--spacing' can have. Use px or rem.")]
     [InlineData("--radius-lg: 5px;", "'--radius-lg' is not supported yet.")]
     [InlineData("--font-*: initial;", "'--font-*' is not supported yet.")]
     [InlineData("--spacing 5px;", "'--spacing 5px' has no colon between the name and the value.")]
@@ -261,6 +264,29 @@ public sealed class TwThemeTests : IDisposable
 
         Assert.Equal(new Thickness(16), With<Border>("p-4").Padding);
         Assert.Null(BackgroundOf("bg-brand"));
+    }
+
+    // Only a class shows what a name of the app is for.
+    [Theory]
+    [InlineData("--colour-brand: #0af;")]
+    [InlineData("--my-anything: whatever, 5 (x);")]
+    [InlineData("--my-size: var(--nothing);")]
+    [InlineData("--my-font: \"a; b\";")]
+    [InlineData("--my-*: initial;")]
+    public void Own_Name_Is_Not_Checked(string theme)
+    {
+        Assert.Empty(ProblemsIn(theme));
+
+        Assert.Null(BackgroundOf("bg-anything"));
+    }
+
+    [Fact]
+    public void Variable_Of_Tailwind_Can_Refer_To_An_Own_One()
+    {
+        Assert.Empty(ProblemsIn("--my-parts: 200 50% 40%; --my-color: hsl(var(--my-parts)); --color-brand: var(--my-color);"));
+
+        Assert.Equal(Color.Parse("#337799"), BackgroundOf("bg-brand"));
+        Assert.Null(BackgroundOf("bg-my-color"));
     }
 
     [Fact]

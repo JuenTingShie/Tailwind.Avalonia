@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
 namespace TwClass.Theme;
 
 /// <summary>
@@ -27,6 +30,75 @@ internal sealed record VariableUse(string Purpose, CssTypes Accepts, string Pref
     /// The types that are right in CSS, but not supported here.
     /// </summary>
     public CssTypes Unsupported { get; init; }
+
+    /// <summary>
+    /// How many values the property takes, with spaces between them.
+    /// </summary>
+    public int Parts { get; init; } = 1;
+
+    /// <summary>
+    /// The other values that are right in CSS, as a regular expression.
+    /// </summary>
+    public string? Also { get; init; }
+
+    /// <summary>
+    /// The numbers that the property takes.
+    /// </summary>
+    public (double Min, double Max) Range { get; init; } = (0, double.MaxValue);
+
+    /// <summary>
+    /// Whether 0 needs a unit, because Tailwind calculates with the value.
+    /// </summary>
+    public bool IsCalculated { get; init; }
+
+    /// <summary>
+    /// Whether the value can be empty, because it is only one part of what Tailwind writes.
+    /// </summary>
+    public bool CanBeEmpty { get; init; }
+
+    /// <summary>
+    /// How a list of colors can start, as a regular expression, when the value can be all that is in a gradient.
+    /// </summary>
+    public string? Gradient { get; init; }
+
+    /// <summary>
+    /// Whether the value is right in CSS. The library may still not support it.
+    /// </summary>
+    public bool Takes(CssValue value)
+    {
+        if (value.Text.Length == 0)
+        {
+            return CanBeEmpty;
+        }
+
+        return TakesPart(value) ||
+            (Parts > 1 && CssValue.Split(value.Text, ' ').ToArray() is { Length: > 1 } parts && parts.Length <= Parts && parts.All(part => TakesPart(CssValue.Read(part)))) ||
+            (Also is not null && IsMatch(value.Text, Also)) ||
+            (Gradient is not null && IsGradient(CssValue.Split(value.Text, ',').ToArray()));
+    }
+
+    private static bool IsMatch(string text, string pattern) =>
+        Regex.IsMatch(text, $@"\A(?:{pattern})\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    private bool IsGradient(string[] parts)
+    {
+        return parts.Length > 1 && StartsWithColor(parts[1]) && (StartsWithColor(parts[0]) || IsMatch(parts[0], Gradient!));
+
+        static bool StartsWithColor(string part) => CssValue.Read(CssValue.Split(part, ' ').First()).Type == CssTypes.Color;
+    }
+
+    private bool TakesPart(CssValue value)
+    {
+        if ((value.Type & Accepts) != 0)
+        {
+            return (value.Type & CssTypes.Number) == 0 ||
+                (double.Parse(value.Text, CultureInfo.InvariantCulture) is var number && number >= Range.Min && number <= Range.Max);
+        }
+
+        // Only 0 can be a length or an angle without a unit.
+        return !IsCalculated && ((Accepts | Unsupported) & (CssTypes.Length | CssTypes.Angle)) != 0 && (value.Type & CssTypes.Number) != 0 &&
+            double.Parse(value.Text, CultureInfo.InvariantCulture) == 0;
+    }
 }
 
 /// <summary>
@@ -38,6 +110,29 @@ internal static class VariableUses
 {
     private const string SizeHints = "length bg-size size";
     private const string PositionHints = "percentage position";
+
+    // The other values of the CSS properties, for the variables of an app.
+    private const string Size = @"(?:0|[+-]?[\d.]+(?:%|[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax)|cm|mm|q|in|pt|pc))";
+    private const string Word = @"-?[a-z_][\w-]*";
+    private const string LineNumber = @"-?[1-9]\d*";
+    private const string ContentSizes = @"(?:min|max|fit)-content|fit-content\(.*\)|stretch";
+    private const string Track = $@"(?:minmax|fit-content)\(.*\)|\[.*\]|[\d.]+fr|{Size}|auto|min-content|max-content";
+    private const string AutoTracks = $@"(?:(?:{Track})(?:\s+|\z))+";
+    private const string Tracks = $@"none|(?:(?:repeat\(.*\)|{Track})(?:\s+|\z))+";
+    private const string Line = $@"(?:{Word}|(?:span\s+)?(?:{LineNumber}|{Word}\s+{LineNumber}|{LineNumber}\s+{Word})|span\s+{Word})";
+    private const string LineWidths = "thin|medium|thick";
+    private const string Places = $@"(?:(?:left|right|top|bottom|center|{Size})(?:\s+|\z)){{1,4}}";
+    private const string PictureSizes = $@"cover|contain|(?:(?:auto|{Size})(?:\s+|\z)){{1,2}}";
+    private const string Pictures = @"none|(?:url|[a-z-]*gradient|image-set)\(.*\)";
+    private const string FontName = $@"(?:""[^""]*""|'[^']*'|{Word}(?:\s+{Word})*)";
+    private const string FontNames = $@"{FontName}(?:\s*,\s*{FontName})*";
+    private const string Names = $@"{Word}(?:\s*,\s*{Word})*";
+    private const string Times = @"-?[\d.]+m?s(?:\s*,\s*-?[\d.]+m?s)+";
+    private const string Functions = @"none|(?:(?:matrix|translate|scale|rotate|skew|perspective)(?:3d|[xyz])?\([^()]*\)\s*)+";
+    private const string Angle = @"[+-]?[\d.]+(?:deg|g?rad|turn)";
+    private const string LinearStart = $@"(?:to\s|in\s|{Angle}).*";
+    private const string RadialStart = $@"(?:circle|ellipse|closest-|farthest-|at\s|in\s|{Size}).*";
+    private const string ConicStart = @"(?:from|at|in)\s.*";
 
     /// <summary>
     /// By the start of the class without its last dash, and the hint after a colon where that makes a difference.
@@ -107,129 +202,148 @@ internal static class VariableUses
         var all = new Dictionary<string, VariableUse>(StringComparer.Ordinal);
 
         // Spacing and sizes
-        Add("p px py ps pe pbs pbe pt pr pb pl gap gap-x gap-y", "the spacing", CssTypes.Length, "{0}-0");
-        Add("scroll-p scroll-px scroll-py scroll-ps scroll-pe scroll-pbs scroll-pbe scroll-pt scroll-pr scroll-pb scroll-pl", "the spacing", CssTypes.Length, "{0}-0");
-        Add("m mx my ms me mbs mbe mt mr mb ml space-x space-y", "the spacing", CssTypes.AnyLength, "{0}-0");
-        Add("scroll-m scroll-mx scroll-my scroll-ms scroll-me scroll-mbs scroll-mbe scroll-mt scroll-mr scroll-mb scroll-ml", "the spacing", CssTypes.AnyLength, "{0}-0");
-        Add("w h size inline block min-w min-h min-inline min-block", "the size", CssTypes.Length, "{0}-auto");
-        Add("max-w max-h max-inline max-block", "the size", CssTypes.Length, "{0}-none");
-        Add("top right bottom left inset inset-x inset-y inset-s inset-e inset-bs inset-be", "the position", CssTypes.AnyLength, "{0}-auto");
-        Add("aspect", "the ratio", CssTypes.Ratio | CssTypes.Number, "aspect-auto");
-        Add("zoom", "the zoom", CssTypes.Number, "zoom-100");
+        Add("p scroll-p", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0", parts: 4);
+        Add("px py gap scroll-px scroll-py", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0", parts: 2);
+        Add("ps pe pbs pbe pt pr pb pl gap-x gap-y", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0");
+        Add("scroll-ps scroll-pe scroll-pbs scroll-pbe scroll-pt scroll-pr scroll-pb scroll-pl", "the spacing", CssTypes.Length | CssTypes.Percentage, "{0}-0");
+        Add("m", "the spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-0", parts: 4, also: "auto");
+        Add("mx my", "the spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-0", parts: 2, also: "auto");
+        Add("ms me mbs mbe mt mr mb ml", "the spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-0", also: "auto");
+        Add("space-x space-y", "the spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-0", isCalculated: true);
+        Add("scroll-m", "the spacing", CssTypes.AnyLength, "{0}-0", parts: 4);
+        Add("scroll-mx scroll-my", "the spacing", CssTypes.AnyLength, "{0}-0", parts: 2);
+        Add("scroll-ms scroll-me scroll-mbs scroll-mbe scroll-mt scroll-mr scroll-mb scroll-ml", "the spacing", CssTypes.AnyLength, "{0}-0");
+        Add("w h size inline block min-w min-h min-inline min-block", "the size", CssTypes.Length | CssTypes.Percentage, "{0}-auto", also: "auto|" + ContentSizes);
+        Add("max-w max-h max-inline max-block", "the size", CssTypes.Length | CssTypes.Percentage, "{0}-none", also: "none|" + ContentSizes);
+        Add("inset", "the position", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-auto", parts: 4, also: "auto");
+        Add("inset-x inset-y", "the position", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-auto", parts: 2, also: "auto");
+        Add("top right bottom left inset-s inset-e inset-bs inset-be", "the position", CssTypes.AnyLength | CssTypes.AnyPercentage, "{0}-auto", also: "auto");
+        Add("aspect", "the ratio", CssTypes.Ratio | CssTypes.Number, "aspect-auto", also: "auto");
+        Add("zoom", "the zoom", CssTypes.Number | CssTypes.Percentage, "zoom-100", also: "normal");
 
         // Flex and grid
-        Add("basis", "the size", CssTypes.Length, "basis-auto");
-        Add("flex", "the flex factor", CssTypes.Number | CssTypes.Length, "flex-initial");
+        Add("basis", "the size", CssTypes.Length | CssTypes.Percentage, "basis-auto", also: "auto|content|" + ContentSizes);
+        Add("flex", "the flex factor", CssTypes.Number | CssTypes.Length | CssTypes.Percentage, "flex-initial", also: $@"none|(?:[\d.]+\s+){{0,2}}(?:auto|content|[\d.]+|{Size}|{ContentSizes})");
         Add("grow", "the flex factor", CssTypes.Number, "grow-0");
         Add("shrink", "the flex factor", CssTypes.Number, "shrink");
-        Add("order", "the order", CssTypes.Integer, "order-[0]");
-        Add("grid-cols grid-rows", "the tracks", CssTypes.Length, "{0}-none");
-        Add("auto-cols auto-rows", "the tracks", CssTypes.Length, "{0}-auto");
-        Add("col row col-start col-end row-start row-end", "the line", CssTypes.Integer, "{0}-auto");
-        Add("col-span row-span", "the number of tracks", CssTypes.Integer, "{0}-auto");
+        Add("order", "the order", CssTypes.AnyInteger, "order-[0]");
+        Add("grid-cols grid-rows", "the tracks", CssTypes.Length | CssTypes.Percentage, "{0}-none", also: Tracks);
+        Add("auto-cols auto-rows", "the tracks", CssTypes.Length | CssTypes.Percentage, "{0}-auto", also: AutoTracks);
+        Add("col row", "the line", CssTypes.AnyInteger, "{0}-auto", also: $@"{Line}(?:\s*/\s*{Line})?", min: 1);
+        Add("col-start col-end row-start row-end", "the line", CssTypes.AnyInteger, "{0}-auto", also: Line, min: 1);
+        Add("col-span row-span", "the number of tracks", CssTypes.Integer, "{0}-auto", also: $"(?!(?:auto|span)$){Word}", min: 1);
         all["col-span"] = all["col-span"] with { Missing = "col-auto", Wrong = "col-auto" };
         all["row-span"] = all["row-span"] with { Missing = "row-auto", Wrong = "row-auto" };
 
         // Text
         Add("text", "the text color", CssTypes.Color, "text-inherit");
-        Add("text", "the font size", CssTypes.Length, "text-[100%]", hints: "length percentage size absolute-size relative-size");
-        Add("font", "the font weight", CssTypes.Number, " inherit FontWeight");
-        Add("font", "the font", CssTypes.Fonts, " inherit FontFamily", hints: "family-name generic-name");
-        Add("font-stretch", "the font width", CssTypes.None, "font-stretch-normal");
-        Add("font-features", "the font features", CssTypes.None, " nothing");
-        Add("leading", "the line height", CssTypes.Length | CssTypes.Number, " inherit LineHeight");
-        Add("tracking", "the letter spacing", CssTypes.AnyLength, " inherit LetterSpacing");
-        Add("indent", "the indent", CssTypes.AnyLength, " inherit TextIndent");
+        Add("text", "the font size", CssTypes.Length | CssTypes.Percentage, "text-[100%]", also: "(?:xx?-)?(?:small|large)|medium|xxx-large|smaller|larger|math", hints: "length percentage size absolute-size relative-size");
+        Add("font", "the font weight", CssTypes.Number, " inherit FontWeight", also: "normal|bold|bolder|lighter", min: 1, max: 1000);
+        Add("font", "the font", CssTypes.Fonts, " inherit FontFamily", also: FontNames, hints: "family-name generic-name");
+        Add("font-stretch", "the font width", CssTypes.Percentage, "font-stretch-normal", also: "normal|(?:ultra-|extra-|semi-)?(?:condensed|expanded)");
+        Add("font-features", "the font features", CssTypes.None, " nothing", also: @"normal|(?:(?:""[^""]{4}""|'[^']{4}')(?:\s+(?:on|off|\d+))?(?:\s*,\s*|\z))+");
+        Add("leading", "the line height", CssTypes.Length | CssTypes.Number | CssTypes.Percentage, " inherit LineHeight", also: "normal");
+        Add("tracking", "the letter spacing", CssTypes.AnyLength | CssTypes.AnyPercentage, " inherit LetterSpacing", also: "normal");
+        Add("indent", "the indent", CssTypes.AnyLength | CssTypes.AnyPercentage, " inherit TextIndent");
         Add("tab", "the tab size", CssTypes.Length | CssTypes.Number, " inherit TabWidth");
-        Add("line-clamp", "the number of lines", CssTypes.Integer, "line-clamp-none");
+        Add("line-clamp", "the number of lines", CssTypes.Integer, "line-clamp-none", also: "none", min: 1);
         Add("decoration", "the line color", CssTypes.Color, "decoration-current");
-        Add("decoration", "the line width", CssTypes.Length, "decoration-auto", hints: "length percentage");
-        Add("underline-offset", "the offset", CssTypes.AnyLength, "underline-offset-auto");
+        Add("decoration", "the line width", CssTypes.AnyLength | CssTypes.AnyPercentage, "decoration-auto", also: "auto|from-font", hints: "length percentage");
+        Add("underline-offset", "the offset", CssTypes.AnyLength | CssTypes.AnyPercentage, "underline-offset-auto", also: "auto");
 
         // Backgrounds and masks
         Add("bg", "the background color", CssTypes.Color, "bg-transparent");
-        Add("bg", "the background size", CssTypes.Length, "bg-auto", hints: SizeHints, prefix: "bg-size-");
-        Add("bg", "the background position", CssTypes.AnyLength, "bg-top-left", hints: PositionHints, prefix: "bg-position-");
-        Add("bg", "the background image", CssTypes.None, "bg-none", hints: "image url");
-        Add("bg-size", "the background size", CssTypes.Length, "bg-auto");
-        Add("bg-position", "the background position", CssTypes.AnyLength, "bg-top-left");
+        Add("bg", "the background size", CssTypes.Length | CssTypes.Percentage, "bg-auto", also: PictureSizes, hints: SizeHints, prefix: "bg-size-");
+        Add("bg", "the background position", CssTypes.AnyLength | CssTypes.AnyPercentage, "bg-top-left", also: Places, hints: PositionHints, prefix: "bg-position-");
+        Add("bg", "the background image", CssTypes.None, "bg-none", also: Pictures, hints: "image url");
+        Add("bg-size", "the background size", CssTypes.Length | CssTypes.Percentage, "bg-auto", also: PictureSizes);
+        Add("bg-position", "the background position", CssTypes.AnyLength | CssTypes.AnyPercentage, "bg-top-left", also: Places);
         Add("from via to", "the color", CssTypes.Color, "{0}-transparent");
         // The gradients have no places in pixels.
-        Add("from", "the place of the color", CssTypes.None, "from-0%", hints: "length percentage", unsupported: CssTypes.AnyLength);
-        Add("via", "the place of the color", CssTypes.None, "via-50%", hints: "length percentage", unsupported: CssTypes.AnyLength);
-        Add("to", "the place of the color", CssTypes.None, "to-100%", hints: "length percentage", unsupported: CssTypes.AnyLength);
-        Add("mask", "the mask image", CssTypes.None, "mask-none");
-        Add("mask", "the mask size", CssTypes.Length, "mask-auto", hints: SizeHints, prefix: "mask-size-");
-        Add("mask", "the mask position", CssTypes.AnyLength, "mask-top-left", hints: PositionHints, prefix: "mask-position-");
-        Add("mask-size", "the mask size", CssTypes.Length, "mask-auto");
-        Add("mask-position", "the mask position", CssTypes.AnyLength, "mask-top-left");
-        Add("mask-radial-at", "the center", CssTypes.AnyLength, " invalid {0}");
-        Add("mask-linear mask-conic", "the angle", CssTypes.None, " invalid {0}", unsupported: CssTypes.Color);
-        Add("mask-radial", "the size", CssTypes.None, " invalid {0}", unsupported: CssTypes.Color);
+        Add("from", "the place of the color", CssTypes.AnyPercentage, "from-0%", hints: "length percentage", unsupported: CssTypes.AnyLength);
+        Add("via", "the place of the color", CssTypes.AnyPercentage, "via-50%", hints: "length percentage", unsupported: CssTypes.AnyLength);
+        Add("to", "the place of the color", CssTypes.AnyPercentage, "to-100%", hints: "length percentage", unsupported: CssTypes.AnyLength);
+        Add("mask", "the mask image", CssTypes.None, "mask-none", also: Pictures);
+        Add("mask", "the mask size", CssTypes.Length | CssTypes.Percentage, "mask-auto", also: PictureSizes, hints: SizeHints, prefix: "mask-size-");
+        Add("mask", "the mask position", CssTypes.AnyLength | CssTypes.AnyPercentage, "mask-top-left", also: Places, hints: PositionHints, prefix: "mask-position-");
+        Add("mask-size", "the mask size", CssTypes.Length | CssTypes.Percentage, "mask-auto", also: PictureSizes);
+        Add("mask-position", "the mask position", CssTypes.AnyLength | CssTypes.AnyPercentage, "mask-top-left", also: Places);
+        Add("mask-radial-at", "the center", CssTypes.AnyLength | CssTypes.AnyPercentage, " invalid {0}", also: Places);
+        Add("mask-linear mask-conic", "the angle", CssTypes.Angle, " invalid {0}", unsupported: CssTypes.Color, gradient: LinearStart);
+        all["mask-conic"] = all["mask-conic"] with { Gradient = ConicStart };
+        Add("mask-radial", "the size", CssTypes.Length, " invalid {0}", also: $@"{Size}\s+{Size}|{RadialStart}", unsupported: CssTypes.Color, canBeEmpty: true, gradient: RadialStart);
 
         // The gradients take a color as the first one of the list, which is not supported.
-        Add("bg-linear bg-radial bg-conic", "the gradient", CssTypes.None, "bg-none", unsupported: CssTypes.Color);
+        Add("bg-linear bg-radial bg-conic", "the gradient", CssTypes.None, "bg-none", unsupported: CssTypes.Color | CssTypes.Angle, gradient: LinearStart);
+        all["bg-radial"] = all["bg-radial"] with { Gradient = RadialStart };
+        all["bg-conic"] = all["bg-conic"] with { Gradient = ConicStart };
 
         foreach (var side in new[] { "t", "r", "b", "l", "x", "y", "linear", "radial", "conic" })
         {
             // A conic gradient runs along an angle, where a length has no meaning.
-            Add($"mask-{side}-from mask-{side}-to", "the place of the color", side == "conic" ? CssTypes.None : CssTypes.AnyLength, " invalid {0}");
+            Add($"mask-{side}-from mask-{side}-to", "the place of the color", side == "conic" ? CssTypes.Angle | CssTypes.AnyPercentage : CssTypes.AnyLength | CssTypes.AnyPercentage, " invalid {0}", parts: 2, canBeEmpty: true);
             Add($"mask-{side}-from mask-{side}-to", "the color", CssTypes.Color, " invalid {0}-color", hints: "color");
         }
 
         // Borders and outlines. The initial width of a line is medium, which is 3px in browsers.
-        Add("rounded rounded-s rounded-e rounded-t rounded-r rounded-b rounded-l rounded-ss rounded-se rounded-ee rounded-es", "the radius", CssTypes.Length, "{0}-none");
-        Add("rounded-tl rounded-tr rounded-br rounded-bl", "the radius", CssTypes.Length, "{0}-none");
+        Add("rounded rounded-s rounded-e rounded-t rounded-r rounded-b rounded-l rounded-ss rounded-se rounded-ee rounded-es", "the radius", CssTypes.Length | CssTypes.Percentage, "{0}-none", parts: 2);
+        all["rounded"] = all["rounded"] with { Parts = 4 };
+        Add("rounded-tl rounded-tr rounded-br rounded-bl", "the radius", CssTypes.Length | CssTypes.Percentage, "{0}-none", parts: 2);
 
         const string borders = "border border-x border-y border-s border-e border-bs border-be border-t border-r border-b border-l";
         Add(borders, "the border color", CssTypes.Color, "{0}-current");
-        Add(borders, "the border width", CssTypes.Length, "{0}-[3px]", hints: "length line-width");
+        Add(borders, "the border width", CssTypes.Length, "{0}-[3px]", also: LineWidths, hints: "length line-width");
+        all["border:length"] = all["border:line-width"] = all["border:length"] with { Parts = 4 };
         Add("divide", "the border color", CssTypes.Color, "divide-current");
-        Add("divide-x divide-y", "the border width", CssTypes.Length, " {0}");
+        Add("divide-x divide-y", "the border width", CssTypes.AnyLength, " {0}", isCalculated: true);
         Add("outline", "the outline color", CssTypes.Color, "outline-current");
-        Add("outline", "the outline width", CssTypes.Length, "outline-[3px]", hints: "length percentage number");
+        Add("outline", "the outline width", CssTypes.Length, "outline-[3px]", also: LineWidths, hints: "length percentage number");
         Add("outline-offset", "the offset", CssTypes.AnyLength, "outline-offset-0");
         Add("ring inset-ring", "the ring color", CssTypes.Color, "{0}-current", wrong: " invalid {0}-color");
-        Add("ring inset-ring", "the ring width", CssTypes.AnyLength, " invalid {0}", hints: "length");
+        Add("ring inset-ring", "the ring width", CssTypes.AnyLength, " invalid {0}", hints: "length", isCalculated: true);
+        all["inset-ring:length"] = all["inset-ring:length"] with { IsCalculated = false, CanBeEmpty = true };
 
         // Effects
-        Add("opacity", "the opacity", CssTypes.Number, "opacity-100");
+        Add("opacity", "the opacity", CssTypes.AnyNumber | CssTypes.AnyPercentage, "opacity-100");
         Add("shadow inset-shadow", "the shadow", CssTypes.Shadow, " invalid {0}");
         Add("text-shadow", "the shadow", CssTypes.Shadow, "text-shadow-none");
         Add("drop-shadow", "the shadow", CssTypes.Shadow, " initial drop-shadow-size", wrong: " invalid drop-shadow");
         Add("shadow inset-shadow text-shadow drop-shadow", "the shadow color", CssTypes.Color, " initial {0}", wrong: " invalid {0}-color", hints: "color");
-        Add("blur", "the radius", CssTypes.Length, "blur-none", wrong: " invalid blur");
-        Add("backdrop-blur", "the radius", CssTypes.Length, "backdrop-blur-none");
-        Add("brightness contrast saturate", "the amount", CssTypes.Number, "{0}-100", wrong: " invalid {0}");
-        Add("grayscale invert sepia", "the amount", CssTypes.Number, "{0}-0", wrong: " invalid {0}");
-        Add("hue-rotate", "the angle", CssTypes.None, "hue-rotate-0", wrong: " invalid hue-rotate");
+        Add("blur", "the radius", CssTypes.Length, "blur-none", wrong: " invalid blur", canBeEmpty: true);
+        Add("backdrop-blur", "the radius", CssTypes.Length, "backdrop-blur-none", canBeEmpty: true);
+        Add("brightness contrast saturate", "the amount", CssTypes.Number | CssTypes.Percentage, "{0}-100", wrong: " invalid {0}", canBeEmpty: true);
+        Add("grayscale invert sepia", "the amount", CssTypes.Number | CssTypes.Percentage, "{0}-0", wrong: " invalid {0}", canBeEmpty: true);
+        Add("hue-rotate", "the angle", CssTypes.Angle, "hue-rotate-0", wrong: " invalid hue-rotate", canBeEmpty: true);
 
         // Transforms
-        Add("rotate", "the angle", CssTypes.None, "rotate-none");
-        Add("rotate-x rotate-y rotate-z skew skew-x skew-y", "the angle", CssTypes.None, "{0}-0", wrong: " invalid {0}");
-        Add("scale", "the factor", CssTypes.Number, "scale-none");
-        Add("scale-x scale-y scale-z", "the factor", CssTypes.Number, " invalid {0}");
-        Add("translate translate-x translate-y translate-z", "the distance", CssTypes.AnyLength, " invalid {0}");
-        Add("transform", "the transform", CssTypes.None, "transform-none");
+        Add("rotate", "the angle", CssTypes.Angle, "rotate-none", also: $@"none|(?:[xyz]|[\d.-]+\s+[\d.-]+\s+[\d.-]+)\s+{Angle}", isCalculated: true);
+        Add("rotate-x rotate-y rotate-z skew skew-x skew-y", "the angle", CssTypes.Angle, "{0}-0", wrong: " invalid {0}");
+        Add("scale", "the factor", CssTypes.AnyNumber | CssTypes.AnyPercentage, "scale-none", parts: 3, also: "none");
+        Add("scale-x scale-y scale-z", "the factor", CssTypes.AnyNumber | CssTypes.AnyPercentage, " invalid {0}", parts: 2, canBeEmpty: true);
+        all["scale-z"] = all["scale-z"] with { Parts = 1 };
+        Add("translate", "the distance", CssTypes.AnyLength | CssTypes.AnyPercentage, " invalid {0}");
+        Add("translate-x translate-y", "the distance", CssTypes.AnyLength | CssTypes.AnyPercentage, " invalid {0}", parts: 2, canBeEmpty: true);
+        Add("translate-z", "the distance", CssTypes.AnyLength, " invalid {0}", canBeEmpty: true);
+        Add("transform", "the transform", CssTypes.None, "transform-none", also: Functions);
         // One length would be together with the middle, which is a percentage.
-        Add("origin", "the origin", CssTypes.None, "origin-center", unsupported: CssTypes.AnyLength);
-        Add("perspective", "the distance", CssTypes.Length, "perspective-none");
-        Add("perspective-origin", "the origin", CssTypes.None, "perspective-origin-center", unsupported: CssTypes.AnyLength);
+        Add("origin", "the origin", CssTypes.AnyPercentage, "origin-center", also: Places, unsupported: CssTypes.AnyLength);
+        Add("perspective", "the distance", CssTypes.Length, "perspective-none", also: "none");
+        Add("perspective-origin", "the origin", CssTypes.AnyPercentage, "perspective-origin-center", also: Places, unsupported: CssTypes.AnyLength);
 
         // Transitions
-        Add("transition", "the list of properties", CssTypes.None, "transition-all");
-        Add("duration", "the duration", CssTypes.Time, "duration-[0s]");
-        Add("delay", "the delay", CssTypes.Time, "delay-[0s]");
+        Add("transition", "the list of properties", CssTypes.None, "transition-all", also: Names);
+        Add("duration", "the duration", CssTypes.Time, "duration-[0s]", also: Times);
+        Add("delay", "the delay", CssTypes.Time | CssTypes.NegativeTime, "delay-[0s]", also: Times);
         Add("ease", "the easing", CssTypes.Easing, "ease-[ease]");
 
         // The others
-        Add("z", "the z-index", CssTypes.Integer, "z-auto");
-        Add("object", "the position", CssTypes.AnyLength, "object-center");
-        Add("caret", "the caret color", CssTypes.Color, "caret-current");
-        Add("accent", "the accent color", CssTypes.Color, "accent-auto");
-        Add("fill", "the fill color", CssTypes.Color, "fill-[#000]");
-        Add("stroke", "the stroke color", CssTypes.Color, "stroke-none");
-        Add("stroke", "the stroke width", CssTypes.Length | CssTypes.Number, "stroke-[1]", hints: "length percentage number");
+        Add("z", "the z-index", CssTypes.AnyInteger, "z-auto", also: "auto");
+        Add("object", "the position", CssTypes.AnyLength | CssTypes.AnyPercentage, "object-center", also: Places);
+        Add("caret", "the caret color", CssTypes.Color, "caret-current", also: "auto");
+        Add("accent", "the accent color", CssTypes.Color, "accent-auto", also: "auto");
+        Add("fill", "the fill color", CssTypes.Color, "fill-[#000]", also: "none");
+        Add("stroke", "the stroke color", CssTypes.Color, "stroke-none", also: "none");
+        Add("stroke", "the stroke width", CssTypes.Length | CssTypes.Number | CssTypes.Percentage, "stroke-[1]", hints: "length percentage number");
         Add("scrollbar-thumb scrollbar-track", "the color", CssTypes.Color, "{0}-transparent");
 
         return all;
@@ -242,13 +356,26 @@ internal static class VariableUses
             string? wrong = null,
             string hints = "",
             string? prefix = null,
-            CssTypes unsupported = CssTypes.None)
+            CssTypes unsupported = CssTypes.None,
+            int parts = 1,
+            string? also = null,
+            double min = 0,
+            double max = double.MaxValue,
+            bool isCalculated = false,
+            bool canBeEmpty = false,
+            string? gradient = null)
         {
             foreach (var root in roots.Split(' '))
             {
                 var use = new VariableUse(purpose, accepts, prefix ?? (root + "-"), string.Format(missing, root), string.Format(wrong ?? missing, root))
                 {
                     Unsupported = unsupported,
+                    Parts = parts,
+                    Also = also,
+                    Range = (min, max),
+                    IsCalculated = isCalculated,
+                    CanBeEmpty = canBeEmpty,
+                    Gradient = gradient,
                 };
 
                 foreach (var hint in hints.Split(' '))

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Avalonia.Media;
 using TwClass.Colors;
 using TwClass.Spacing;
@@ -45,9 +46,15 @@ internal sealed class ThemeVariables
     /// </summary>
     private readonly Dictionary<string, object> _values;
 
-    private ThemeVariables(Dictionary<string, object> values)
+    /// <summary>
+    /// The variables with names that Tailwind has no classes for, such as --my-color, with their text.
+    /// </summary>
+    private readonly Dictionary<string, string> _own;
+
+    private ThemeVariables(Dictionary<string, object> values, Dictionary<string, string> own)
     {
         _values = values;
+        _own = own;
 
         foreach (var (name, value) in values)
         {
@@ -80,7 +87,7 @@ internal sealed class ThemeVariables
     /// <summary>
     /// The theme of the application, or else Tailwind's default theme.
     /// </summary>
-    public static ThemeVariables Current { get; set; } = new(Defaults);
+    public static ThemeVariables Current { get; set; } = new(Defaults, []);
 
     /// <summary>
     /// The widths of sm to 2xl.
@@ -105,13 +112,35 @@ internal sealed class ThemeVariables
     public double? SpacingUnit { get; }
 
     /// <summary>
-    /// Finds the value that a class gets for var(--name).
+    /// Finds the value that a class gets for var(--name), or says why there is none.
     /// </summary>
-    public bool TryGetValue(string name, out CssValue value)
+    /// <param name="colorText">Writes a color of the theme in another way than #rrggbb, or returns null.</param>
+    public bool TryGetValue(string name, out CssValue value, out string problem, Func<string, string?>? colorText = null)
     {
-        var isKnown = _values.TryGetValue(name, out var found);
-        value = found is null ? default : Describe(found);
-        return isKnown;
+        problem = string.Empty;
+
+        if (_values.TryGetValue(name, out var known))
+        {
+            value = Describe(known);
+            return true;
+        }
+
+        var text = TextOf(
+            name,
+            [],
+            _own,
+            other => _values.TryGetValue(other, out var found) ? colorText?.Invoke(other) ?? Describe(found).Text : null,
+            out var missing);
+        value = text is null ? default : CssValue.Read(text);
+
+        if (text is null)
+        {
+            problem = missing is null ? $"'{name}' refers to itself"
+                : missing == name ? $"the theme has no '{name}'"
+                : $"'{name}' refers to '{missing}', which the theme does not have";
+        }
+
+        return text is not null;
     }
 
     /// <summary>
@@ -128,13 +157,17 @@ internal sealed class ThemeVariables
     {
         if (css is null || css.Trim().Length == 0)
         {
-            return new ThemeVariables(Defaults);
+            return new ThemeVariables(Defaults, []);
         }
 
         var values = new Dictionary<string, object>(Defaults, StringComparer.Ordinal);
 
         // References are looked up at the end, so that they see the last value of a variable.
         var references = new Dictionary<string, (string Target, TextPart Part)>(StringComparer.Ordinal);
+
+        // What an own variable is for is not known here, so its value is only checked where a class uses it.
+        var own = new Dictionary<string, string>(StringComparer.Ordinal);
+        var ownParts = new Dictionary<string, TextPart>(StringComparer.Ordinal);
 
         foreach (var declaration in SplitDeclarations(css, report))
         {
@@ -158,6 +191,14 @@ internal sealed class ThemeVariables
             }
         }
 
+        foreach (var name in own.Keys)
+        {
+            if (TextOf(name, [], own, KnownText, out var missing) is null && missing is null)
+            {
+                Report($"'{name}' refers to itself.", ownParts[name]);
+            }
+        }
+
         foreach (var name in references.Keys)
         {
             if (TryFollow(name, out var value))
@@ -166,7 +207,7 @@ internal sealed class ThemeVariables
             }
         }
 
-        return new ThemeVariables(values);
+        return new ThemeVariables(values, own);
 
         void Report(string message, TextPart part) => report(message, part.Start, part.Text.Length);
 
@@ -186,11 +227,24 @@ internal sealed class ThemeVariables
                 var start = name == "--*" ? "--" : name[..^2];
                 RemoveAll(values, start);
                 RemoveAll(references, start);
+                RemoveAll(own, start);
             }
             else if (value == Initial)
             {
                 values.Remove(name);
                 references.Remove(name);
+                own.Remove(name);
+            }
+            else if (IsOwnName(name))
+            {
+                own[name] = Patterns.LineBreak.Replace(value, " ");
+                ownParts[name] = part;
+
+                // CSS takes the next declaration for a part of the value.
+                if (Patterns.NextDeclaration.IsMatch(value))
+                {
+                    Report($"'{name}' has no semicolon after its value.", part);
+                }
             }
             else if (TryGetReference(value, out var target))
             {
@@ -207,11 +261,7 @@ internal sealed class ThemeVariables
             }
             else
             {
-                Report(
-                    IsColor(name)
-                        ? $"'{value}' is not a color that '{name}' can have."
-                        : $"'{value}' is not a length that '{name}' can have. Use px or rem.",
-                    part);
+                Report(DescribeMistake(name, value), part);
             }
         }
 
@@ -219,17 +269,34 @@ internal sealed class ThemeVariables
         {
             var visited = new HashSet<string>(StringComparer.Ordinal) { name };
             var (target, part) = references[name];
+            value = null;
 
-            while (references.TryGetValue(target, out var next))
+            while (FindReference(target) is { } following)
             {
                 if (!visited.Add(target))
                 {
                     Report($"'{name}' refers to itself.", part);
-                    value = null;
                     return false;
                 }
 
-                target = next.Target;
+                target = following;
+            }
+
+            if (own.ContainsKey(target))
+            {
+                if (TextOf(target, [name], own, KnownText, out var missing) is not { } text)
+                {
+                    Report(missing is null ? $"'{name}' refers to itself." : $"'{name}' refers to '{missing}', which the theme does not have.", part);
+                    return false;
+                }
+
+                if (!TryParseValue(name, text, out value))
+                {
+                    Report($"'{name}' refers to '{target}', and {DescribeMistake(name, text)}", part);
+                    return false;
+                }
+
+                return true;
             }
 
             if (!values.TryGetValue(target, out value))
@@ -246,6 +313,51 @@ internal sealed class ThemeVariables
 
             return true;
         }
+
+        string? FindReference(string name) =>
+            references.TryGetValue(name, out var reference) ? reference.Target
+                : own.TryGetValue(name, out var text) && TryGetReference(text, out var target) ? target
+                : null;
+
+        // The references are not in the values yet.
+        string? KnownText(string name) =>
+            references.TryGetValue(name, out var reference) ? $"var({reference.Target})"
+                : values.TryGetValue(name, out var value) ? Describe(value).Text
+                : null;
+    }
+
+    /// <summary>
+    /// The text of a variable, with the values in the place of the variables in it. Null when one of them does not exist,
+    /// or, without a missing one, when the variable is a part of itself.
+    /// </summary>
+    private static string? TextOf(
+        string name, HashSet<string> visited, Dictionary<string, string> own, Func<string, string?> knownText, out string? missing)
+    {
+        missing = null;
+
+        if (!visited.Add(name))
+        {
+            return null;
+        }
+
+        if ((own.TryGetValue(name, out var text) ? text : knownText(name)) is not { } found)
+        {
+            missing = name;
+            return null;
+        }
+
+        string? problem = null;
+        var isValid = true;
+        var result = Patterns.Reference.Replace(found, match =>
+        {
+            // Each one has its own way back: the same variable can be there twice.
+            var part = isValid ? TextOf(match.Groups["name"].Value, [.. visited], own, knownText, out problem) : null;
+            isValid = part is not null;
+            return part ?? string.Empty;
+        });
+
+        missing = problem;
+        return isValid ? result : null;
     }
 
     private static CssValue Describe(object value) => value switch
@@ -255,6 +367,10 @@ internal sealed class ThemeVariables
         double pixels => new CssValue(CssTypes.Length, pixels.ToString("0.##########", CultureInfo.InvariantCulture) + "px"),
         _ => (CssValue)value,
     };
+
+    private static string DescribeMistake(string name, string value) => IsColor(name)
+        ? $"'{value}' is not a color that '{name}' can have."
+        : $"'{value}' is not a length that '{name}' can have. Use px or rem.";
 
     private static bool IsColor(string name) => name.StartsWith(ColorPrefix, StringComparison.Ordinal);
 
@@ -285,10 +401,16 @@ internal sealed class ThemeVariables
             return isValid ? null : $"'{name}' is not a valid name.";
         }
 
-        return Array.Exists(UnsupportedNamespaces, start => name.StartsWith(start, StringComparison.Ordinal))
-            ? $"'{name}' is not supported yet."
-            : $"'{name}' is not a theme variable of Tailwind.";
+        return Array.Exists(UnsupportedNamespaces, start => name.StartsWith(start, StringComparison.Ordinal)) ? $"'{name}' is not supported yet."
+            : Patterns.OwnName.IsMatch(name) ? null
+            : $"'{name}' is not a valid name.";
     }
+
+    /// <summary>
+    /// Whether a name without a mistake is one that Tailwind has no classes for.
+    /// </summary>
+    private static bool IsOwnName(string name) =>
+        name != SpacingUnitName && !Array.Exists([BreakpointPrefix, ContainerPrefix, ColorPrefix, SpacingPrefix], start => name.StartsWith(start, StringComparison.Ordinal));
 
     // Two dashes stand for a part of another variable, such as --text-sm--line-height.
     private static bool IsVariableName(string name) =>
@@ -299,7 +421,7 @@ internal sealed class ThemeVariables
     {
         var isReference = value.StartsWith("var(", StringComparison.Ordinal) && value.EndsWith(')');
         target = isReference ? value[4..^1].Trim() : string.Empty;
-        return isReference && target.StartsWith("--", StringComparison.Ordinal) && IsVariableName(target[2..]);
+        return isReference && target.Length > 2 && !target.EndsWith('*') && Patterns.OwnName.IsMatch(target);
     }
 
     private static bool TryParseValue(string name, string value, [NotNullWhen(true)] out object? parsed)
@@ -345,7 +467,8 @@ internal sealed class ThemeVariables
 
         var position = 0;
 
-        foreach (var text in css.Split(';'))
+        // A semicolon in a string or an address does not end the value.
+        foreach (var text in Patterns.Literal.Replace(css, static match => new string(' ', match.Length)).Split(';'))
         {
             var part = new TextPart(css, 0).Slice(position, position + text.Length);
             position += text.Length + 1;
@@ -459,5 +582,29 @@ internal sealed class ThemeVariables
                 values[prefix + name] = new CssValue(type, text);
             }
         }
+    }
+
+    /// <summary>
+    /// Only made when a theme has variables of its own.
+    /// </summary>
+    private static class Patterns
+    {
+        private const string Name = @"--[A-Za-z0-9_\u0080-\uffff-]+";
+
+        public static readonly Regex Reference = new($@"var\(\s*(?<name>{Name})\s*\)", RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// A name, or the start of several ones for --my-*.
+        /// </summary>
+        public static readonly Regex OwnName = new($@"\A{Name}(?:(?<=-)\*)?\z", RegexOptions.CultureInvariant);
+
+        public static readonly Regex LineBreak = new(@"\s*[\r\n]\s*", RegexOptions.CultureInvariant);
+
+        public static readonly Regex NextDeclaration = new(Name + @"\s*:", RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// A string or an address, in which a semicolon is only text.
+        /// </summary>
+        public static readonly Regex Literal = new(@"""[^""]*""|'[^']*'|url\([^)]*\)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
     }
 }

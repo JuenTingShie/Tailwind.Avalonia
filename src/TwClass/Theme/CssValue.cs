@@ -1,3 +1,7 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using TwClass.Colors;
+
 namespace TwClass.Theme;
 
 /// <summary>
@@ -23,9 +27,23 @@ internal enum CssTypes
     Fonts = 1 << 8,
     Ratio = 1 << 9,
     Animation = 1 << 10,
+    Percentage = 1 << 11,
+    NegativePercentage = 1 << 12,
+    NegativeInteger = 1 << 13,
+    NegativeFraction = 1 << 14,
+    NegativeTime = 1 << 15,
+    Angle = 1 << 16,
+
+    /// <summary>
+    /// Anything else, such as a keyword or a list. Whether a class can use it only shows with the value itself.
+    /// </summary>
+    Other = 1 << 17,
 
     AnyLength = Length | NegativeLength,
     Number = Integer | Fraction,
+    AnyInteger = Integer | NegativeInteger,
+    AnyNumber = Number | NegativeInteger | NegativeFraction,
+    AnyPercentage = Percentage | NegativePercentage,
 }
 
 /// <summary>
@@ -44,6 +62,100 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
         CssTypes.Easing => "an easing",
         CssTypes.Fonts => "a list of fonts",
         CssTypes.Ratio => "a ratio",
-        _ => "an animation",
+        CssTypes.Animation => "an animation",
+        CssTypes.Percentage => "a percentage",
+        CssTypes.NegativePercentage => "a negative percentage",
+        CssTypes.NegativeInteger or CssTypes.NegativeFraction => "a negative number",
+        CssTypes.NegativeTime => "a negative time",
+        CssTypes.Angle => "an angle",
+        _ => Text.Length == 0 ? "empty" : $"'{Text}'",
     };
+
+    /// <summary>
+    /// Finds the type of a value that an app wrote.
+    /// </summary>
+    public static CssValue Read(string text)
+    {
+        var match = Patterns.Number.Match(text);
+
+        if (!match.Success)
+        {
+            var type = TailwindCssColorParser.TryParse(text, out _) || text.Equals("currentcolor", StringComparison.OrdinalIgnoreCase) ? CssTypes.Color
+                : Patterns.Easing.IsMatch(text) ? CssTypes.Easing
+                : Patterns.Ratio.IsMatch(text) ? CssTypes.Ratio
+                : IsShadow(text) ? CssTypes.Shadow
+                : CssTypes.Other;
+            return new CssValue(type, text);
+        }
+
+        var isNegative = text[0] == '-';
+        var isWhole = !match.Groups["fraction"].Success;
+        var unit = match.Groups["unit"].Value.ToLowerInvariant();
+
+        // The classes know no exponent, no plus sign and only small letters.
+        var number = match.Groups["exponent"].Success
+            ? double.Parse(text.Substring(0, text.Length - unit.Length), NumberStyles.Float, CultureInfo.InvariantCulture).ToString("0.##########", CultureInfo.InvariantCulture)
+            : text.Substring(0, text.Length - unit.Length).TrimStart('+');
+        return new CssValue(
+            unit switch
+            {
+                "" when isWhole && !match.Groups["exponent"].Success => isNegative ? CssTypes.NegativeInteger : CssTypes.Integer,
+                "" => isNegative ? CssTypes.NegativeFraction : CssTypes.Fraction,
+                "%" => isNegative ? CssTypes.NegativePercentage : CssTypes.Percentage,
+                "deg" or "grad" or "rad" or "turn" => CssTypes.Angle,
+                "s" or "ms" => isNegative ? CssTypes.NegativeTime : CssTypes.Time,
+                _ => isNegative ? CssTypes.NegativeLength : CssTypes.Length,
+            },
+            number + unit);
+    }
+
+    private static bool IsShadow(string text) => Split(text, ',').All(static shadow => Patterns.Shadow.Match(shadow) is { Success: true } match &&
+        (match.Groups["color"].Value.Trim() is not { Length: > 0 } color || Read(color).Type == CssTypes.Color));
+
+    /// <summary>
+    /// Splits a list, but not between parentheses.
+    /// </summary>
+    public static IEnumerable<string> Split(string text, char separator)
+    {
+        var (depth, start) = (0, 0);
+
+        for (var index = 0; index < text.Length; index++)
+        {
+            depth += text[index] switch
+            {
+                '(' => 1,
+                ')' => -1,
+                _ => 0,
+            };
+
+            if (text[index] == separator && depth == 0)
+            {
+                yield return text.Substring(start, index - start).Trim();
+                start = index + 1;
+            }
+        }
+
+        yield return text.Substring(start).Trim();
+    }
+
+    /// <summary>
+    /// Only made when a class uses a variable of the app itself.
+    /// </summary>
+    private static class Patterns
+    {
+        private const string Size = @"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[a-z]+)?";
+
+        public static readonly Regex Number = new(
+            @"\A[+-]?(?:\d+(?<fraction>\.\d+)?|(?<fraction>\.\d+))(?<exponent>e[+-]?\d+)?(?<unit>%|deg|grad|rad|turn|m?s|[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax|cap)|cm|mm|q|in|pt|pc|cq(?:w|h|i|b|min|max))?\z",
+            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+        public static readonly Regex Ratio = new(@"\A\d*\.?\d+\s*/\s*\d*\.?\d+\z", RegexOptions.CultureInvariant);
+
+        public static readonly Regex Easing = new(
+            @"\A(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|(?:cubic-bezier|steps|linear)\(.*\))\z",
+            RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+        public static readonly Regex Shadow = new(
+            $@"\A(?:inset\s+)?{Size}(?:\s+{Size}){{1,3}}(?<color>\s+\S.*)?\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    }
 }

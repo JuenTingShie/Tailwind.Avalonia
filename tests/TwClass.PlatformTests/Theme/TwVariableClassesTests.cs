@@ -15,7 +15,16 @@ namespace TwClass.PlatformTests.Theme;
 /// </summary>
 public class TwVariableClassesTests
 {
-    private const string Theme = "--color-brand: #0af; --color-glass: #0af8; --spacing-gutter: 20px;";
+    private const string Theme = """
+        --color-brand: #0af; --color-glass: #0af8; --spacing-gutter: 20px;
+        --my-color: #0af; --my-current: currentColor; --my-size: 20px; --my-em: 2em; --my-minus: -10px; --my-zero: 0; --my-big: 1e2px;
+        --my-half: 0.5; --my-four: 4; --my-minus-one: -1; --my-alpha: 71%; --my-too-much: 150%; --my-angle: 45deg; --my-turn: -0.25turn;
+        --my-time: 0.2s; --my-ease: ease-in; --my-ratio: 16 / 9; --my-shadow: 0 0 4px var(--color-brand); --my-plain-shadow: 0 0 4px;
+        --my-shadows: 0 0 4px red, 0 1px 2px blue; --my-font: 'Open Sans', sans-serif; --my-other-font: My_Font; --my-tracks: 1fr 2fr;
+        --my-place: top left; --my-gradient: 25deg, var(--my-color), red; --my-image: linear-gradient(red, blue); --my-auto: auto; --my-none: none;
+        --my-properties: opacity, transform; --my-vw: 10vw; --my-list: 10px 20px; --my-word: abc; --my-empty:; --my-alias: var(--my-size);
+        --my-default: var(--color-red-500); --my-circle: var(--my-circle); --my-gap: 1px var(--nothing); --größe: 7px; --my--x: 3px;
+        """;
 
     // The variable has the shadows in the other order than the class, which looks the same.
     private const string ShadowMd = "shadow-[0_4px_6px_-1px_rgb(0_0_0/0.1),0_2px_4px_-2px_rgb(0_0_0/0.1)]";
@@ -123,6 +132,42 @@ public class TwVariableClassesTests
     [InlineData("*:p-(--spacing-gutter)", "*:p-[20px]")]
     [InlineData("dark:p-(--spacing-gutter) p-2!", "dark:p-[20px] p-2!")]
     [InlineData("p-2 p-(--spacing-gutter)!", "p-2 p-[20px]!")]
+    [InlineData("bg-(--my-color) text-(--my-color)", "bg-[#0af] text-[#0af]")]
+    [InlineData("bg-(--my-default)", "bg-red-500")]
+    [InlineData("bg-(--my-color)/(--my-alpha)", "bg-[#0af]/71")]
+    [InlineData("bg-red-500/(--my-alpha) text-red-500/(--my-alpha)", "bg-red-500/71 text-red-500/71")]
+    [InlineData("text-red-500 border-2 border-(--my-current) bg-(--my-current)", "text-red-500 border-2 border-current bg-current")]
+    [InlineData("p-(--my-size) mt-(--my-minus) -mb-(--my-minus) m-(--my-auto)", "p-5 mt-[-10px] mb-[10px] m-auto")]
+    [InlineData("p-(--my-alias) pt-(--my-zero) pb-(--my-big)", "p-5 pt-0 pb-[100px]")]
+    [InlineData("p-(--größe) pt-(--my--x)", "p-[7px] pt-[3px]")]
+    [InlineData("p-(--my-em) w-(--my-em)", "p-[40px] w-[40px]")]
+    [InlineData("w-(--my-alpha) h-(--my-auto) max-w-(--my-none)", "w-[71%] h-auto max-w-none")]
+    [InlineData("w-[var(--my-size)] shadow-[0_0_4px_var(--my-color)]", "w-5 shadow-[0_0_4px_#0af]")]
+    [InlineData("opacity-(--my-half) leading-(--my-four)", "opacity-50 leading-[4]")]
+    [InlineData("opacity-(--my-alpha)", "opacity-71")]
+    [InlineData("opacity-(--my-minus-one)", "opacity-0")]
+    [InlineData("z-(--my-minus-one) order-(--my-minus-one)", "-z-1 -order-1")]
+    [InlineData("rotate-(--my-angle)", "rotate-45")]
+    [InlineData("-rotate-(--my-turn)", "rotate-90")]
+    [InlineData("rotate-x-(--my-angle) skew-y-(--my-angle)", "rotate-x-45 skew-y-45")]
+    [InlineData("hue-rotate-(--my-angle) brightness-(--my-half) grayscale-(--my-alpha)", "hue-rotate-45 brightness-50 grayscale-[71%]")]
+    [InlineData("hue-rotate-(--my-zero)", "hue-rotate-0")]
+    [InlineData("scale-(--my-half)", "scale-50")]
+    [InlineData("scale-x-(--my-alpha)", "scale-x-71")]
+    [InlineData("transition duration-(--my-time) delay-(--my-time) ease-(--my-ease)", "transition duration-200 delay-200 ease-[ease-in]")]
+    [InlineData("transition-(--my-properties)", "transition-[opacity,transform]")]
+    [InlineData("aspect-(--my-ratio)", "aspect-video")]
+    [InlineData("shadow-(--my-shadow)", "shadow-[0_0_4px_#0af]")]
+    [InlineData("text-shadow-(--my-shadow) drop-shadow-(--my-shadow)", "text-shadow-[0_0_4px_#0af] drop-shadow-[0_0_4px_#0af]")]
+    [InlineData("font-(family-name:--my-font)", "font-['Open_Sans',sans-serif]")]
+    [InlineData("font-(family-name:--my-other-font)", @"font-[My\_Font]")]
+    [InlineData("grid-cols-(--my-tracks)", "grid-cols-[1fr_2fr]")]
+    [InlineData("object-(--my-place)", "object-top-left")]
+    [InlineData("bg-linear-(--my-gradient)", "bg-linear-[25deg,#0af,red]")]
+    [InlineData("bg-(image:--my-image)", "bg-[linear-gradient(red,blue)]")]
+    [InlineData("bg-linear-to-r from-red-500 from-(percentage:--my-alpha) to-blue-500", "bg-linear-to-r from-red-500 from-71% to-blue-500")]
+    [InlineData("mask-t-from-(--my-alpha)", "mask-t-from-71%")]
+    [InlineData("mask-linear-from-20% mask-linear-(--my-angle)", "mask-linear-from-20% mask-linear-45")]
     public void Variable_Has_The_Same_Result_As_Its_Value(string classes, string expected) => RunWithTheme(() =>
     {
         Assert.Equal(ResultOf(expected), ResultOf(classes));
@@ -229,6 +274,22 @@ public class TwVariableClassesTests
     [InlineData("mask-(--no)", "mask-none")]
     [InlineData("placeholder:text-(--no)", "placeholder:text-current")]
     [InlineData("selection:bg-(--no)", "selection:bg-transparent")]
+    [InlineData("p-4 pt-(--my-word)", "p-4 pt-0")]
+    [InlineData("p-4 pt-(--my-empty)", "p-4 pt-0")]
+    [InlineData("p-4 pt-(--my-circle) pb-(--my-gap)", "p-4 pt-0 pb-0")]
+    [InlineData("p-(--my-four)", "p-0")]
+    [InlineData("p-(--my-minus)", "p-0")]
+    [InlineData("w-(--my-word) max-h-(--my-color)", "w-auto max-h-none")]
+    [InlineData("-mt-(--my-list) -top-(--my-zero)", "mt-0 top-auto")]
+    [InlineData("bg-(--my-word)", "bg-transparent")]
+    [InlineData("bg-red-500/(--my-half)", "bg-transparent")]
+    [InlineData("bg-red-500/(--my-too-much)", "bg-transparent")]
+    [InlineData("rotate-45 rotate-(--my-zero)", "rotate-none")]
+    [InlineData("rotate-45 rotate-(--my-four)", "rotate-none")]
+    [InlineData("z-(--my-half) line-clamp-(--my-zero)", "z-auto line-clamp-none")]
+    [InlineData("transition duration-(--my-half)", "transition duration-[0s]")]
+    [InlineData("drop-shadow-(--my-shadows)", "blur-none")]
+    [InlineData("ring-(length:--my-zero) shadow-md", "shadow-none")]
     public void Invalid_Variable_Has_The_Result_Of_Css(string classes, string expected) => RunWithTheme(() =>
     {
         Assert.Equal(ResultOf(expected), ResultOf(classes));
@@ -259,6 +320,7 @@ public class TwVariableClassesTests
     {
         Assert.Equal(ShadowOf(ShadowMd), ShadowOf("shadow-(--shadow-md) shadow-red-500"));
         Assert.Equal(ShadowOf(ShadowMd), ShadowOf("shadow-(--shadow-md)/50"));
+        Assert.Equal(ShadowOf("shadow-[0_0_4px_#0af]"), ShadowOf("shadow-(--my-shadow) shadow-red-500"));
         Assert.Equal(ShadowOf("text-shadow-md"), ShadowOf("text-shadow-(--text-shadow-md) text-shadow-red-500"));
         Assert.Equal(ShadowOf("drop-shadow-md"), ShadowOf("drop-shadow-(--drop-shadow-md) drop-shadow-red-500"));
 
@@ -340,6 +402,10 @@ public class TwVariableClassesTests
     [InlineData("bg-red-500/(length:--spacing)")]
     [InlineData("min-[var(--breakpoint-sm)]:p-4")]
     [InlineData("hidden/(--spacing)")]
+    [InlineData("p-(--my-vw)")]
+    [InlineData("p-(--my-list)")]
+    [InlineData("bg-linear-(--my-angle)")]
+    [InlineData("bg-my-color")]
     public void Other_Forms_Are_Ignored_And_Reported(string classes) => RunWithTheme(() =>
     {
         Assert.Equal(ResultOf("p-3 text-base bg-red-500"), ResultOf("p-3 text-base bg-red-500 " + classes));
@@ -357,6 +423,13 @@ public class TwVariableClassesTests
     [InlineData("p-(--tracking-tight)", "'--tracking-tight' is a negative length")]
     [InlineData("grid-cols-[var(--color-brand)_1fr]", "'#00aaff 1fr' is not a value")]
     [InlineData("*:p-(--no)", "theme has no '--no'")]
+    [InlineData("w-(--my-word)", "'--my-word' is 'abc', which the size cannot be")]
+    [InlineData("w-(--my-empty)", "'--my-empty' is empty, which the size cannot be")]
+    [InlineData("w-(--my-circle)", "'--my-circle' refers to itself")]
+    [InlineData("w-(--my-gap)", "'--my-gap' refers to '--nothing', which the theme does not have")]
+    [InlineData("text-(--my-size)", "Write text-(length:--my-size) for the font size")]
+    [InlineData("bg-red-500/(--my-half)", "'--my-half' is a number, which the opacity cannot be. Use one from 0% to 100%")]
+    [InlineData("w-(--my-four)", "'--my-four' is a number, which the size cannot be")]
     public void Problem_Names_The_Class_And_The_Reason(string classes, string reason) => RunWithTheme(() =>
     {
         var problem = Assert.Single(ProblemsIn(classes));

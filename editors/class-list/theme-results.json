@@ -1859,17 +1859,15 @@
 "text": "spacing: 5px; --colour-brand: #0af; --radius-lg: 5px; --default-font-family: x; --container-ä: 1px; --container-a b: 1px; --breakpoint-: 1px; --: 1px; --color-a--b: red; --color-A_b: red; --spacing-1.5: 2px; --color-*-x: initial; --color: red;",
 "problems": [
 [0, 7, "'spacing' does not start with '--'."],
-[14, 14, "'--colour-brand' is not a theme variable of Tailwind."],
 [36, 11, "'--radius-lg' is not supported yet."],
 [54, 21, "'--default-font-family' is not supported yet."],
 [80, 13, "'--container-ä' is not a valid name."],
 [100, 15, "'--container-a b' is not a valid name."],
 [122, 13, "'--breakpoint-' is not a valid name."],
-[142, 2, "'--' is not a theme variable of Tailwind."],
+[142, 2, "'--' is not a valid name."],
 [151, 12, "'--color-a--b' is not a valid name."],
 [188, 13, "'--spacing-1.5' is not a valid name."],
-[208, 11, "'--color-*-x' is not a valid name."],
-[230, 7, "'--color' is not a theme variable of Tailwind."]
+[208, 11, "'--color-*-x' is not a valid name."]
 ],
 "changed": [
 ["--color-A_b", "#ff0000"]
@@ -1898,6 +1896,51 @@
 [98, 14, "'--color-d' refers to itself."],
 [125, 14, "'--color-e' refers to '--spacing', which is a length."],
 [154, 20, "'--spacing-f' refers to '--color-red-500', which is a color."]
+],
+"changed": [],
+"removed": [] },
+{ "name": "own names",
+"text": "--my-color: #0af; --My_1: 2px; --größe: 1px; --my--size: 3px; --1a: abc; --empty:; --colour-brand: #0af; --radius: 3px; --my-font: \"a;b\", x; --my-image: url(a;b.png); --color-a: var(--my-color); --spacing-b: var( --my--size ); --my-alias: var(--my-color); --color-c: var(--my-alias); --my-default: var(--color-red-500); --color-d: var(--my-default); --my-list:\n  0 0 4px\n  red; --my-old: red; --my-old: initial; --color-e: var(--my-old); --other-a: red; --other-*: initial; --color-f: var(--other-a);",
+"problems": [
+[423, 13, "'--color-e' refers to '--my-old', which the theme does not have."],
+[485, 14, "'--color-f' refers to '--other-a', which the theme does not have."]
+],
+"changed": [
+["--spacing-b", "3"],
+["--color-a", "#00aaff"],
+["--color-c", "#00aaff"],
+["--color-d", "#fb2c36"]
+],
+"removed": [] },
+{ "name": "own names in other values",
+"text": "--my-part: 200 50% 40%; --my-color: hsl(var(--my-part)); --color-a: var(--my-color); --my-size: var(--spacing); --spacing-b: var(--my-size); --color-c: var(--my-size); --color-d: var(--my-missing); --my-gap: var(--missing) 1px; --color-e: var(--my-gap); --spacing-f: var(--my-color); --color-g: var(--color-red-500); --my-g: var(--color-g); --color-h: var(--my-g);",
+"problems": [
+[152, 14, "'--color-c' refers to '--spacing', which is a length."],
+[179, 17, "'--color-d' refers to '--my-missing', which the theme does not have."],
+[239, 13, "'--color-e' refers to '--missing', which the theme does not have."],
+[267, 15, "'--spacing-f' refers to '--my-color', and 'hsl(200 50% 40%)' is not a length that '--spacing-f' can have. Use px or rem."]
+],
+"changed": [
+["--spacing-b", "4"],
+["--color-a", "#337799"],
+["--color-g", "#fb2c36"],
+["--color-h", "#fb2c36"]
+],
+"removed": [] },
+{ "name": "wrong own names",
+"text": "--my-a: var(--my-b) 1px; --my-b: var(--my-a); --my-c: var(--my-c); --color-a: var(--my-c); --color-d: var(--my-e); --my-e: 1px var(--color-d); --my-*: red; --my*: initial; --my-x.y: 1px; --a b: 1px; --my-f: 1px --my-g: 2px;",
+"problems": [
+[151, 3, "'--my-*' only takes the value initial, not 'red'."],
+[156, 5, "'--my*' is not a valid name."],
+[172, 8, "'--my-x.y' is not a valid name."],
+[187, 5, "'--a b' is not a valid name."],
+[207, 15, "'--my-f' has no semicolon after its value."],
+[8, 15, "'--my-a' refers to itself."],
+[33, 11, "'--my-b' refers to itself."],
+[54, 11, "'--my-c' refers to itself."],
+[123, 18, "'--my-e' refers to itself."],
+[78, 11, "'--color-a' refers to itself."],
+[102, 11, "'--color-d' refers to itself."]
 ],
 "changed": [],
 "removed": [] },
