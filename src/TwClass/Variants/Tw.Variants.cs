@@ -94,7 +94,18 @@ public partial class Tw
     /// <summary>
     /// One class: the token as written, the utility without its variants and important modifier, and the layer it is in.
     /// </summary>
-    private readonly record struct ClassToken(string Raw, string Utility, ClassLayer Layer);
+    /// <remarks>
+    /// The variables in the utility are replaced by their values. <see cref="WrittenUtility"/> still has them.
+    /// </remarks>
+    private readonly record struct ClassToken(string Raw, string Utility, ClassLayer Layer)
+    {
+        public string WrittenUtility { get; init; } = Utility;
+
+        /// <summary>
+        /// What is wrong with a variable of the class, or null.
+        /// </summary>
+        public string? VariableProblem { get; init; }
+    }
 
     /// <summary>
     /// Splits a class list into classes, without the markers.
@@ -134,7 +145,7 @@ public partial class Tw
     {
         private readonly ClassLayer _layer = token.Layer;
 
-        private readonly int _place = ClassOrder.PlaceOf(token.Utility);
+        private readonly int _place = ClassOrder.PlaceOf(token.WrittenUtility);
 
         private readonly string _name = token.Raw;
 
@@ -168,8 +179,14 @@ public partial class Tw
             utility = utility[..^1];
         }
 
+        var resolved = ResolveVariables(utility);
+
         return new ClassToken(
-            token, utility, conditions.Count == 0 && !isImportant ? ClassLayer.Base : new ClassLayer(conditions, isImportant));
+            token, resolved.Utility, conditions.Count == 0 && !isImportant ? ClassLayer.Base : new ClassLayer(conditions, isImportant))
+        {
+            WrittenUtility = utility,
+            VariableProblem = resolved.Problem,
+        };
 
         bool TryAdd(Condition[] variant)
         {
@@ -210,26 +227,34 @@ public partial class Tw
         return false;
     }
 
-    // The colon in bg-[url(avares://...)] does not end a variant.
-    private static int FindVariantEnd(string token)
+    // The colons in bg-[url(avares://...)] and text-(length:--name) do not end a variant.
+    private static int FindVariantEnd(string token) => IndexOutsideBrackets(token, ':');
+
+    private static int IndexOutsideBrackets(ReadOnlySpan<char> text, char character)
     {
-        var depth = 0;
+        var first = text.IndexOfAny('[', '(', character);
 
-        for (var index = 0; index < token.Length; index++)
+        // Most classes have neither.
+        if (first < 0 || text[first] == character)
         {
-            switch (token[index])
+            return first;
+        }
+
+        var depth = 0;
+        var isInParentheses = false;
+
+        for (var index = first; index < text.Length; index++)
+        {
+            var current = text[index];
+
+            if (current == character && depth == 0 && !isInParentheses)
             {
-                case '[':
-                    depth++;
-                    break;
-
-                case ']':
-                    depth--;
-                    break;
-
-                case ':' when depth == 0:
-                    return index;
+                return index;
             }
+
+            // Only the brackets around a value count, not what is in it.
+            isInParentheses = depth == 0 && (current == '(' || (isInParentheses && current != ')'));
+            depth += isInParentheses ? 0 : current == '[' ? 1 : current == ']' ? -1 : 0;
         }
 
         return -1;

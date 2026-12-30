@@ -63,7 +63,7 @@ public class TwDivideTests
     [InlineData("divide-x-[-1px]")]
     [InlineData("-divide-x-2")]
     [InlineData("divide-x-1.5")]
-    [InlineData("divide-x-(length:--w)")]
+    [InlineData("divide-x-(length:--w,2px)")]
     [InlineData("divide-2")]
     [InlineData("divide-nope")]
     [InlineData("divide-dashed")]

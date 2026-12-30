@@ -6,8 +6,11 @@
 //   bg-[#]       arbitrary colors
 //   bg-[0]       other arbitrary values that start with a number
 //   bg-[*]       the other arbitrary values
+//   bg-(*)       variables: bg-(--name) and bg-[var(--name)]
+//   bg-(length)  variables and arbitrary values with this type hint: bg-(length:--name) and bg-[length:4px]
 //   shadow-*/    the same with a modifier (shadow-lg/50), where that changes the place
 // order-cases.json has classes in the right order, for the tests.
+// variable-cases.json has the same for classes with a variable. The editor extensions do not know these yet.
 // class-properties.json has the CSS properties that the classes of each pattern set, one line for each group of properties.
 // A class that sets others than the rest of its pattern is there with its name.
 // The editor extensions find out with it which classes have no effect.
@@ -138,8 +141,37 @@ for (const [pattern, key] of [...patterns]) {
   }
 }
 
-const sorted = [...new Set(patterns.values())].sort(compareSortKeys);
-const lines = sorted.map((key) => [...patterns].filter(([, other]) => other === key).map(([pattern]) => pattern).join(' '));
+// The type hints of Tailwind. Every other one counts as none.
+const hints = [
+  'absolute-size', 'angle', 'bg-size', 'color', 'family-name', 'generic-name', 'image', 'length', 'line-width', 'number', 'percentage',
+  'position', 'relative-size', 'size', 'url', 'vector',
+];
+const variables = new Map();
+const variableNames = [];
+
+for (const root of new Set(designSystem.utilities.keys('functional').map((name) => name.replace(/^-/, '')))) {
+  for (const modifiers of [[''], ['/50', '/6']]) {
+    for (const hint of ['', ...hints]) {
+      const names = modifiers.map((modifier) => `${root}-(${hint === '' ? '' : `${hint}:`}--name)${modifier}`);
+      const name = names.find((other) => findSortKey(other) !== undefined);
+
+      if (name !== undefined) {
+        const suffix = modifiers[0] === '' ? '' : '/';
+
+        if (findVariableKey(root, hint, suffix) !== findSortKey(name)) {
+          variables.set(`${root}-(${hint === '' ? '*' : hint})${suffix}`, findSortKey(name));
+          variableNames.push(name);
+        } else if (hint === '') {
+          variableNames.push(name);
+        }
+      }
+    }
+  }
+}
+
+const places = [...patterns, ...variables];
+const sorted = [...new Set(places.map(([, key]) => key))].sort(compareSortKeys);
+const lines = sorted.map((key) => places.filter(([, other]) => other === key).map(([pattern]) => pattern).join(' '));
 
 for (const [name, key] of keys) {
   if (findKey(name.replace(/^-/, '')) !== key) {
@@ -147,12 +179,12 @@ for (const [name, key] of keys) {
   }
 }
 
-const cases = [...new Set([...patterns.keys()].flatMap((pattern) => findExamples(pattern, pickSome)))];
-const places = new Map(designSystem.getClassOrder(cases));
-cases.sort((left, right) => (places.get(left) < places.get(right) ? -1 : 1));
+const cases = sortClasses([...new Set([...patterns.keys()].flatMap((pattern) => findExamples(pattern, pickSome)))]);
+const variableCases = sortClasses(variableNames);
 
 writeFileSync(new URL('../../src/TwClass/Core/class-order.txt', import.meta.url), `${lines.join('\n')}\n`);
 writeFileSync(new URL('order-cases.json', import.meta.url), `${JSON.stringify(cases, null, 1)}\n`);
+writeFileSync(new URL('variable-cases.json', import.meta.url), `${JSON.stringify(variableCases, null, 1)}\n`);
 
 // Some classes set other properties than the rest of their pattern, such as text-shadow-lg and the colors of text-shadow-*.
 const properties = Map.groupBy(
@@ -165,7 +197,30 @@ const properties = Map.groupBy(
 );
 const groups = [...properties].map(([names, entries]) => JSON.stringify([names, entries.map(({ name }) => name).join(' ')]));
 writeFileSync(new URL('class-properties.json', import.meta.url), `[\n${groups.join(',\n')}\n]\n`);
-console.log(`${lines.length} places, ${patterns.size} patterns, ${cases.length} cases`);
+console.log(`${lines.length} places, ${places.length} patterns, ${cases.length + variableCases.length} cases`);
+
+function sortClasses(names) {
+  const order = new Map(designSystem.getClassOrder(names));
+  return names.sort((left, right) => (order.get(left) < order.get(right) ? -1 : 1));
+}
+
+/** Finds the place of a class with a variable, as the library does. */
+function findVariableKey(root, hint, suffix) {
+  const find = (end) => variables.get(`${root}-(${hint})${end}`) ?? variables.get(`${root}-(*)${end}`) ?? findWiderKey(root, end);
+  return (suffix === '' ? undefined : find(suffix)) ?? find('');
+}
+
+function findWiderKey(root, suffix) {
+  for (let prefix = `${root}-`; prefix !== ''; prefix = prefix.slice(0, prefix.lastIndexOf('-', prefix.length - 2) + 1)) {
+    const key = patterns.get(`${prefix}*${suffix}`);
+
+    if (key !== undefined) {
+      return key;
+    }
+  }
+
+  return undefined;
+}
 
 function add(pattern, key) {
   // A pattern that says the same as a wider one is left out.

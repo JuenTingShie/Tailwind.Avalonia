@@ -37,6 +37,11 @@ public partial class Tw
 
         public bool IsYReversed { get; set; }
 
+        /// <summary>
+        /// Whether X and Y are on both sides of the children, which only an invalid variable does.
+        /// </summary>
+        public (bool X, bool Y) IsOnBothSides { get; set; }
+
         public ColorUtility? Color { get; set; }
 
         public string? Style { get; set; }
@@ -53,10 +58,10 @@ public partial class Tw
 
             var (x, y) = (X ?? 0, Y ?? 0);
             var width = new Thickness(
-                IsXReversed ? x : 0,
-                IsYReversed ? y : 0,
-                IsXReversed ? 0 : x,
-                IsYReversed ? 0 : y);
+                IsXReversed || IsOnBothSides.X ? x : 0,
+                IsYReversed || IsOnBothSides.Y ? y : 0,
+                IsXReversed && !IsOnBothSides.X ? 0 : x,
+                IsYReversed && !IsOnBothSides.Y ? 0 : y);
 
             return new Divider(width, Color ?? ColorUtility.Current, Style);
         }
@@ -75,9 +80,11 @@ public partial class Tw
         {
             case "x":
                 state.X = 1;
+                state.IsOnBothSides = state.IsOnBothSides with { X = false };
                 return true;
             case "y":
                 state.Y = 1;
+                state.IsOnBothSides = state.IsOnBothSides with { Y = false };
                 return true;
             case "x-reverse":
                 state.IsXReversed = true;
@@ -90,12 +97,14 @@ public partial class Tw
         if (value.StartsWith("x-", StringComparison.Ordinal) && TryParseDividerWidth(value[2..], out var pixels))
         {
             state.X = pixels;
+            state.IsOnBothSides = state.IsOnBothSides with { X = false };
             return true;
         }
 
         if (value.StartsWith("y-", StringComparison.Ordinal) && TryParseDividerWidth(value[2..], out pixels))
         {
             state.Y = pixels;
+            state.IsOnBothSides = state.IsOnBothSides with { Y = false };
             return true;
         }
 

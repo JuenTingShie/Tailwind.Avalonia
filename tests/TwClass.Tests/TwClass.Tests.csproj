@@ -22,6 +22,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\editors\class-list\order-cases.json" LogicalName="order-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\variable-cases.json" LogicalName="variable-cases.json" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\TwClass\TwClass.csproj" />

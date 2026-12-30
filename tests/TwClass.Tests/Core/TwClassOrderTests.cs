@@ -53,10 +53,12 @@ public class TwClassOrderTests
         Assert.True(border.ClipToBounds);
     }
 
-    [Fact]
-    public void The_Order_Is_That_Of_Tailwind()
+    [Theory]
+    [InlineData("order-cases.json")]
+    [InlineData("variable-cases.json")]
+    public void The_Order_Is_That_Of_Tailwind(string file)
     {
-        using var stream = typeof(TwClassOrderTests).Assembly.GetManifestResourceStream("order-cases.json")!;
+        using var stream = typeof(TwClassOrderTests).Assembly.GetManifestResourceStream(file)!;
         var classes = JsonSerializer.Deserialize<string[]>(stream)!;
 
         var sorted = classes

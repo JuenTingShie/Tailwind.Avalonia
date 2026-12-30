@@ -322,29 +322,6 @@ public class TwArbitraryValuesTests
     }
 
     [Fact]
-    public void SetClass_Ignores_CustomProperty_Shorthand_For_Sizing()
-    {
-        var border = new Border();
-
-        Tw.SetClass(border, "w-(--my-width) h-(--my-height) min-w-(--my-min-width)");
-
-        Assert.True(double.IsNaN(border.Width));
-        Assert.True(double.IsNaN(border.Height));
-        Assert.Equal(0d, border.MinWidth);
-    }
-
-    [Fact]
-    public void SetClass_Ignores_CustomProperty_Shorthand_For_Spacing()
-    {
-        var border = new Border();
-
-        Tw.SetClass(border, "p-(--my-padding) m-(--my-margin) -m-(--my-negative-margin)");
-
-        Assert.Equal(default, border.Padding);
-        Assert.Equal(default, border.Margin);
-    }
-
-    [Fact]
     public void SetClass_Applies_Arbitrary_Color_Hex_6Digit()
     {
         var border = new Border();
@@ -431,21 +408,6 @@ public class TwArbitraryValuesTests
         Assert.Equal(AvaloniaColors.Black.R, foreground.R);
         Assert.Equal(AvaloniaColors.Black.G, foreground.G);
         Assert.Equal(AvaloniaColors.Black.B, foreground.B);
-    }
-
-    [Fact]
-    public void SetClass_Ignores_CustomProperty_Shorthand_For_Colors()
-    {
-        var border = new Border();
-        var textBlock = new TextBlock();
-        var originalForeground = textBlock.Foreground;
-
-        Tw.SetClass(border, "bg-(--my-bg) border-(--my-border)");
-        Tw.SetClass(textBlock, "text-(--my-text)");
-
-        Assert.Null(border.Background);
-        Assert.Null(border.BorderBrush);
-        Assert.Equal(originalForeground, textBlock.Foreground);
     }
 
     [Fact]
@@ -710,17 +672,6 @@ public class TwArbitraryValuesTests
         Assert.Equal(AvaloniaColors.Red.R, background.R);
         Assert.Equal(AvaloniaColors.Red.G, background.G);
         Assert.Equal(AvaloniaColors.Red.B, background.B);
-    }
-
-    [Fact]
-    public void SetClass_Rejects_CustomProperty_Shorthand_When_Function_Colors_Are_Reachable()
-    {
-        var border = new Border();
-
-        // bg-(--my-color) must stay rejected even though bg-[rgb(...)] is now reachable.
-        Tw.SetClass(border, "bg-(--my-color)");
-
-        Assert.Null(border.Background);
     }
 
     [Fact]

@@ -114,6 +114,19 @@ public partial class Tw
         public double InheritedFontSize() => ReadFromTextParent(TextElement.FontSizeProperty);
 
         /// <summary>
+        /// The text properties of the parent, for a variable that is not valid. Null for one without a value of its own.
+        /// </summary>
+        public object? InheritedTextValue(string propertyName) => propertyName switch
+        {
+            "FontWeight" => ReadFromTextParent(TextElement.FontWeightProperty),
+            "FontFamily" => ReadFromTextParent(TextElement.FontFamilyProperty),
+            "LetterSpacing" => ReadFromTextParent(TextElement.LetterSpacingProperty),
+            "LineHeight" => ReadFromTextParent(TextBlock.LineHeightProperty),
+            TextIndentName => ReadFromTextParent(TextIndentProperty),
+            _ => ReadFromTextParent(TabWidthProperty),
+        };
+
+        /// <summary>
         /// The brush of the closest parent that has the property. Elements without one, such as the StackPanel between
         /// two borders, have no counterpart in CSS and are passed over.
         /// </summary>

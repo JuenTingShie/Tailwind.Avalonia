@@ -71,8 +71,8 @@ public partial class Tw
     }
 
     /// <summary>
-    /// Whether a utility has a colon or parenthesis outside brackets: an unknown variant or the shorthand for a custom
-    /// property, neither of which is supported.
+    /// Whether a utility has a colon or parenthesis outside brackets: an unknown variant, or a variable that could not be
+    /// replaced by its value.
     /// </summary>
     private static bool HasUnsupportedSyntax(string token)
     {

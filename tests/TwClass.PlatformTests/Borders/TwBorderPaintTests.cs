@@ -97,7 +97,6 @@ public class TwBorderPaintTests
     [InlineData("border-t-dashed")]
     [InlineData("border-x-solid")]
     [InlineData("divide-hidden")]
-    [InlineData("border-t-(--color)")]
     public void Ignores_What_Tailwind_Does_Not_Have(string classes) => HeadlessPlatformFixture.Run(() =>
         Assert.Null(With(new Border(), classes).BorderBrush));
 
