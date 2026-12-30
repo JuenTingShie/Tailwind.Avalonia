@@ -5,8 +5,9 @@ using AvaloniaColors = Avalonia.Media.Colors;
 namespace TwClass.Tests.Core;
 
 /// <summary>
-/// Classes that are not part of Tailwind CSS v4.3 (v3 names that v4 renamed or removed, and names Tailwind never
-/// had) must be rejected, and their v4 replacements must work.
+/// Classes that the documentation of Tailwind CSS v4.3 does not have must be rejected, and those it has instead must
+/// work. They are names from before v4, which Tailwind itself still accepts so that older pages keep working, and
+/// names that Tailwind never had.
 /// </summary>
 public class TwV4AlignmentTests
 {
