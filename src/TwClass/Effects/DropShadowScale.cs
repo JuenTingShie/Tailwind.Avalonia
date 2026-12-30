@@ -3,7 +3,7 @@ using Avalonia.Media;
 namespace TwClass.Effects;
 
 /// <summary>
-/// Tailwind v4 drop-shadow scale (drop-shadow-xs ... drop-shadow-2xl).
+/// Tailwind v4 drop-shadow scale (drop-shadow-xs ... drop-shadow-2xl, drop-shadow-none).
 /// </summary>
 internal static class DropShadowScale
 {
@@ -31,6 +31,6 @@ internal static class DropShadowScale
                 Color = Color.FromArgb((byte)Math.Round(255 * size.Opacity, MidpointRounding.AwayFromZero), 0, 0, 0),
             })
             : default;
-        return layer is not null;
+        return layer is not null || token == "none";
     }
 }

@@ -190,8 +190,7 @@ public partial class Tw
         Add("z-auto", "ZIndex", 0);
 
         // Filters map to Visual.Effect. Effects are animatable objects that belong to the UI thread, so each element
-        // gets its own instance created when the utility is applied. An element has a single Effect, so a blur and a
-        // drop shadow on the same element replace each other: the one that is later in Tailwind's style sheet wins.
+        // gets its own instance created when the utility is applied.
         // backdrop-blur-* uses the same radii on Visual.BackdropEffect, which is separate, so it combines with both.
         void AddBlur(string suffix, double radius)
         {
@@ -207,13 +206,6 @@ public partial class Tw
         AddBlur("xl", 24);
         AddBlur("2xl", 40);
         AddBlur("3xl", 64);
-
-        table["drop-shadow-none"] =
-        [
-            new KeywordAssignment(
-                "Effect",
-                (Func<object>)(() => new DropShadowEffect { BlurRadius = 0, OffsetX = 0, OffsetY = 0, Opacity = 0 })),
-        ];
 
         Add("mix-blend-normal", "BlendMode", BitmapBlendingMode.SourceOver);
         Add("mix-blend-multiply", "BlendMode", BitmapBlendingMode.Multiply);
@@ -346,6 +338,11 @@ public partial class Tw
 
         return table;
     }
+
+    /// <summary>
+    /// The value of blur-none.
+    /// </summary>
+    private static object NoBlur => KeywordUtilities["blur-none"][0].Value;
 
     private static KeywordAssignment CreateBlur(string propertyName, double cssRadius) =>
         new(propertyName, new DeferredValue((propertyName, cssRadius), () => new BlurEffect { Radius = ToAvaloniaBlurRadius(cssRadius) }));

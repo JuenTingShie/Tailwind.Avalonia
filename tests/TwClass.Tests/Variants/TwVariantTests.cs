@@ -312,12 +312,17 @@ public class TwVariantTests
     [InlineData("text-sm/6 hover:text-lg", 28)]
     [InlineData("leading-6 hover:text-lg", 24)]
     [InlineData("leading-6 hover:text-lg/8", 32)]
-    [InlineData("text-lg hover:text-[20px]", 28)]
+    [InlineData("text-sm/6 hover:text-[20px]", 24)]
+    [InlineData("text-xl hover:text-[30px]", 42)]
+    [InlineData("text-xl hover:text-[30px]/7", 28)]
+    [InlineData("text-xl/7 hover:text-sm", 20)]
+    [InlineData("leading-6 hover:text-lg/8 focus:text-sm", 24)]
     public void Line_Height_Follows_Tailwind_Across_Layers(string classes, double lineHeight)
     {
         var text = With<TextBlock>(classes);
         Set(text, Hover);
-        Assert.Equal(lineHeight, text.LineHeight);
+        Set(text, Focus);
+        Assert.Equal(lineHeight, text.LineHeight, 6);
     }
 
     [Fact]
