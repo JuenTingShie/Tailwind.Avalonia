@@ -14,18 +14,25 @@
             <docs:UtilityReferenceRow ClassName="m-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="m-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="m-[10%]" AxamlStyle="Margin: part of the width in the parent (also for one side or axis)" />
+            <docs:UtilityReferenceRow ClassName="m-(&lt;custom-property&gt;)" AxamlStyle="Margin: the theme variable" />
             <docs:UtilityReferenceRow ClassName="mx-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;,0,&lt;number&gt;,0&quot;" />
             <docs:UtilityReferenceRow ClassName="mx-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mx-(&lt;custom-property&gt;)" AxamlStyle="Margin: the theme variable" />
             <docs:UtilityReferenceRow ClassName="my-&lt;number&gt;" AxamlStyle="Margin=&quot;0,&lt;number&gt;,0,&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="my-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,&lt;value&gt;,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="my-(&lt;custom-property&gt;)" AxamlStyle="Margin: the theme variable" />
             <docs:UtilityReferenceRow ClassName="mt-&lt;number&gt;" AxamlStyle="Margin=&quot;0,&lt;number&gt;,0,0&quot;" />
             <docs:UtilityReferenceRow ClassName="mt-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,&lt;value&gt;,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mt-(&lt;custom-property&gt;)" AxamlStyle="Margin: the theme variable" />
             <docs:UtilityReferenceRow ClassName="mr-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,&lt;number&gt;,0&quot;" />
             <docs:UtilityReferenceRow ClassName="mr-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,&lt;value&gt;,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="mr-(&lt;custom-property&gt;)" AxamlStyle="Margin: the theme variable" />
             <docs:UtilityReferenceRow ClassName="mb-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,0,&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="mb-[&lt;value&gt;]" AxamlStyle="Margin=&quot;0,0,0,&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="mb-(&lt;custom-property&gt;)" AxamlStyle="Margin: the theme variable" />
             <docs:UtilityReferenceRow ClassName="ml-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;,0,0,0&quot;" />
             <docs:UtilityReferenceRow ClassName="ml-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;,0,0,0&quot;" />
+            <docs:UtilityReferenceRow ClassName="ml-(&lt;custom-property&gt;)" AxamlStyle="Margin: the theme variable" />
             <docs:UtilityReferenceRow ClassName="ms-&lt;number&gt;" AxamlStyle="Margin=&quot;&lt;number&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
             <docs:UtilityReferenceRow ClassName="ms-[&lt;value&gt;]" AxamlStyle="Margin=&quot;&lt;value&gt;,0,0,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
             <docs:UtilityReferenceRow ClassName="me-&lt;number&gt;" AxamlStyle="Margin=&quot;0,0,&lt;number&gt;,0&quot;; the same in RTL, where Avalonia draws it mirrored" />
@@ -62,7 +69,6 @@
             <docs:UtilityReferenceRow ClassName="-space-x-&lt;n&gt; / -space-y-&lt;n&gt;" AxamlStyle="negative spacing along that axis" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="m-(&lt;custom-property&gt;) · mx-(&lt;custom-property&gt;) · my-(&lt;custom-property&gt;) · mt-(&lt;custom-property&gt;) · mr-(&lt;custom-property&gt;) · mb-(&lt;custom-property&gt;) · ml-(&lt;custom-property&gt;)" />
             <docs:DocsGap Text="space-x-reverse · space-y-reverse" />
         </docs:DocsPage.Gaps>
 

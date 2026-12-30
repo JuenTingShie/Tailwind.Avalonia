@@ -56,7 +56,7 @@ public class TwGridTrackListTests
     [InlineData("[200px_1fr)]")]
     [InlineData("[minmax(100px,1fr]")]
     [InlineData("[200px,1fr]")]
-    [InlineData("(--my-grid-cols)")]
+    [InlineData("(--my-grid-cols,1fr)")]
     [InlineData("subgrid")]
     public void SetClass_Unsupported_Track_List_Keeps_The_Own_Definitions(string value)
     {

@@ -29,10 +29,8 @@
             <docs:UtilityReferenceRow ClassName="text-&lt;size&gt;/&lt;number&gt;" AxamlStyle="FontSize and LineHeight = number * 4px (text-sm/6)" />
             <docs:UtilityReferenceRow ClassName="text-&lt;size&gt;/[&lt;value&gt;]" AxamlStyle="FontSize and LineHeight: px, rem, or a unitless / em multiplier" />
             <docs:UtilityReferenceRow ClassName="text-[120%]" AxamlStyle="FontSize: 1.2 x the font size of the parent" />
+            <docs:UtilityReferenceRow ClassName="text-(length:&lt;custom-property&gt;)" AxamlStyle="FontSize: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="text-(length:&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -14,10 +14,8 @@
             <docs:UtilityReferenceRow ClassName="-order-&lt;number&gt;" AxamlStyle="Flex.Order, negated" />
             <docs:UtilityReferenceRow ClassName="order-first" AxamlStyle="Flex.Order: -9999" />
             <docs:UtilityReferenceRow ClassName="order-last" AxamlStyle="Flex.Order: 9999" />
+            <docs:UtilityReferenceRow ClassName="order-(&lt;custom-property&gt;)" AxamlStyle="Flex.Order: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="order-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Explicitly setting a sort order"

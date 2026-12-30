@@ -13,9 +13,10 @@
             <docs:UtilityReferenceRow ClassName="fill-&lt;color&gt;" AxamlStyle="Shape.Fill" />
             <docs:UtilityReferenceRow ClassName="fill-current" AxamlStyle="Shape.Fill: the text color" />
             <docs:UtilityReferenceRow ClassName="fill-none" AxamlStyle="transparent brush" />
+            <docs:UtilityReferenceRow ClassName="fill-(&lt;custom-property&gt;)" AxamlStyle="Shape.Fill: the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="fill-inherit · fill-(--var)" />
+            <docs:DocsGap Text="fill-inherit" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

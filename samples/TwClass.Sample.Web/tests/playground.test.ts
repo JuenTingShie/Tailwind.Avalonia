@@ -137,6 +137,13 @@ test('classes without effect and mistakes are marked', async ({ page }) => {
     await expect(findings(page)).toHaveCount(0)
 })
 
+test('classes with a variable that does not fit are marked', async ({ page }) => {
+    await openPlayground(page)
+    await code(page).fill('<StackPanel>\n    <Border tw:Tw.Class="h-4 bg-(--color-red-500) hover:bg-(--no)" />\n    <TextBlock tw:Tw.Class="text-(--text-lg) p-(--spacing)!" />\n</StackPanel>')
+    await expect(findings(page)).toHaveText(['Line 2: hover:bg-(--no) has no effect', 'Line 3: text-(--text-lg) has no effect'])
+    await expect(page.locator('.no-effect')).toHaveText(['hover:bg-(--no)', 'text-(--text-lg)'])
+})
+
 test('the theme is for the classes in the code, and stays in the browser', async ({ page }) => {
     const tab = (name: string) => page.getByRole('tab', { name })
     const theme = page.getByRole('textbox', { name: 'Theme variables' })

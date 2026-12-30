@@ -12,9 +12,10 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="invert / invert-&lt;0-100&gt;" AxamlStyle="how much of the picture is turned into its negative" />
             <docs:UtilityReferenceRow ClassName="invert-[.25]" AxamlStyle="custom value" />
+            <docs:UtilityReferenceRow ClassName="invert-(&lt;custom-property&gt;)" AxamlStyle="the amount from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="invert-(&lt;custom-property&gt;) · other controls · vector pictures" />
+            <docs:DocsGap Text="other controls · vector pictures" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

@@ -15,10 +15,8 @@
             <docs:UtilityReferenceRow ClassName="leading-[18px]" AxamlStyle="LineHeight: 18px" />
             <docs:UtilityReferenceRow ClassName="leading-[&lt;number&gt;]" AxamlStyle="LineHeight: number x font size (leading-[1.5])" />
             <docs:UtilityReferenceRow ClassName="leading-[&lt;n&gt;em]" AxamlStyle="LineHeight: n x font size" />
+            <docs:UtilityReferenceRow ClassName="leading-(&lt;custom-property&gt;)" AxamlStyle="LineHeight: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="leading-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

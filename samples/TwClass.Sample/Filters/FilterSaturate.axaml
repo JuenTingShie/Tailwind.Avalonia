@@ -12,9 +12,10 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="saturate-&lt;number&gt;" AxamlStyle="0 is without color, 100 the picture as it is" />
             <docs:UtilityReferenceRow ClassName="saturate-[.25]" AxamlStyle="custom value" />
+            <docs:UtilityReferenceRow ClassName="saturate-(&lt;custom-property&gt;)" AxamlStyle="the amount from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="saturate-(&lt;custom-property&gt;) · other controls · vector pictures" />
+            <docs:DocsGap Text="other controls · vector pictures" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

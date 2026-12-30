@@ -200,7 +200,7 @@ public class TwFlexPanelTests
     [InlineData("flex-[]")]
     [InlineData("flex-[1_1_20]")]
     [InlineData("flex-[1_1_auto_1]")]
-    [InlineData("flex-(--my-flex)")]
+    [InlineData("flex-(--my-flex,1)")]
     [InlineData("grow-")]
     [InlineData("grow-[-1]")]
     [InlineData("shrink-foo")]

@@ -12,13 +12,11 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="min-inline-&lt;number&gt;" AxamlStyle="MinWidth=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="min-inline-[&lt;value&gt;]" AxamlStyle="MinWidth=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-inline-(&lt;custom-property&gt;)" AxamlStyle="MinWidth: the theme variable" />
             <docs:UtilityReferenceRow ClassName="min-inline-md" AxamlStyle="MinWidth: 448 (3xs to 7xl)" />
             <docs:UtilityReferenceRow ClassName="min-inline-&lt;fraction&gt;" AxamlStyle="MinWidth: part of the space in the parent" />
             <docs:UtilityReferenceRow ClassName="min-inline-full" AxamlStyle="MinWidth: the space in the parent" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="min-inline-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

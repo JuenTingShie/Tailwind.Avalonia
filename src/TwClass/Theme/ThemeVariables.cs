@@ -24,7 +24,7 @@ internal sealed class ThemeVariables
     private const string Initial = "initial";
 
     /// <summary>
-    /// Tailwind's other variables, which have no effect here yet.
+    /// Tailwind's other variables. Classes can read them, but the theme of the application cannot change them yet.
     /// </summary>
     private static readonly string[] UnsupportedNamespaces =
     [
@@ -40,27 +40,38 @@ internal sealed class ThemeVariables
     private readonly Dictionary<string, double> _containers = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Color> _colors = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Every variable: a <see cref="Color"/>, a length in pixels, or a <see cref="CssValue"/> for the other types.
+    /// </summary>
+    private readonly Dictionary<string, object> _values;
+
     private ThemeVariables(Dictionary<string, object> values)
     {
+        _values = values;
+
         foreach (var (name, value) in values)
         {
             if (value is Color color)
             {
                 _colors[name[ColorPrefix.Length..]] = color;
-                continue;
             }
-
-            var pixels = (double)value;
-
-            if (name == SpacingUnitName)
+            else if (value is double pixels)
             {
-                SpacingUnit = pixels;
+                if (name == SpacingUnitName)
+                {
+                    SpacingUnit = pixels;
+                }
+
+                AddSize(_breakpoints, BreakpointPrefix, name, pixels);
+                AddSize(_containers, ContainerPrefix, name, pixels);
+                AddSize(_spacings, SpacingPrefix, name, pixels);
             }
-            else
+        }
+
+        static void AddSize(Dictionary<string, double> sizes, string prefix, string name, double pixels)
+        {
+            if (name.StartsWith(prefix, StringComparison.Ordinal))
             {
-                var (sizes, prefix) = name.StartsWith(BreakpointPrefix, StringComparison.Ordinal) ? (_breakpoints, BreakpointPrefix)
-                    : name.StartsWith(ContainerPrefix, StringComparison.Ordinal) ? (_containers, ContainerPrefix)
-                    : (_spacings, SpacingPrefix);
                 sizes[name[prefix.Length..]] = pixels;
             }
         }
@@ -92,6 +103,16 @@ internal sealed class ThemeVariables
     /// What p-1 stands for, or null when the theme has no --spacing.
     /// </summary>
     public double? SpacingUnit { get; }
+
+    /// <summary>
+    /// Finds the value that a class gets for var(--name).
+    /// </summary>
+    public bool TryGetValue(string name, out CssValue value)
+    {
+        var isKnown = _values.TryGetValue(name, out var found);
+        value = found is null ? default : Describe(found);
+        return isKnown;
+    }
 
     /// <summary>
     /// Finds a --spacing-* variable. As in Tailwind, one with an underscore is for a class with a dot.
@@ -217,15 +238,23 @@ internal sealed class ThemeVariables
                 return false;
             }
 
-            if ((value is Color) != IsColor(name))
+            if (IsColor(name) ? value is not Color : value is not double)
             {
-                Report($"'{name}' refers to '{target}', which is {(value is Color ? "a color" : "a length")}.", part);
+                Report($"'{name}' refers to '{target}', which is {Describe(value).Description}.", part);
                 return false;
             }
 
             return true;
         }
     }
+
+    private static CssValue Describe(object value) => value switch
+    {
+        Color { A: byte.MaxValue } color => new CssValue(CssTypes.Color, FormattableString.Invariant($"#{color.R:x2}{color.G:x2}{color.B:x2}")),
+        Color color => new CssValue(CssTypes.Color, FormattableString.Invariant($"#{color.R:x2}{color.G:x2}{color.B:x2}{color.A:x2}")),
+        double pixels => new CssValue(CssTypes.Length, pixels.ToString("0.##########", CultureInfo.InvariantCulture) + "px"),
+        _ => (CssValue)value,
+    };
 
     private static bool IsColor(string name) => name.StartsWith(ColorPrefix, StringComparison.Ordinal);
 
@@ -366,6 +395,69 @@ internal sealed class ThemeVariables
             values[ColorPrefix + name] = color;
         }
 
+        AddLengths("--text-", 16, ("xs", 0.75), ("sm", 0.875), ("base", 1), ("lg", 1.125), ("xl", 1.25), ("2xl", 1.5), ("3xl", 1.875),
+            ("4xl", 2.25), ("5xl", 3), ("6xl", 3.75), ("7xl", 4.5), ("8xl", 6), ("9xl", 8));
+        AddLengths("--radius-", 16, ("xs", 0.125), ("sm", 0.25), ("md", 0.375), ("lg", 0.5), ("xl", 0.75), ("2xl", 1), ("3xl", 1.5), ("4xl", 2));
+        AddLengths("--blur-", 1, ("xs", 4), ("sm", 8), ("md", 12), ("lg", 16), ("xl", 24), ("2xl", 40), ("3xl", 64));
+        AddLengths("--perspective-", 1, ("dramatic", 100), ("near", 300), ("normal", 500), ("midrange", 800), ("distant", 1200));
+
+        // Tailwind has a calculation for most of the line heights: calc(1 / 0.75).
+        Add(CssTypes.Fraction, "--text-", ("xs--line-height", "1.3333333333"), ("sm--line-height", "1.4285714286"), ("base--line-height", "1.5"),
+            ("lg--line-height", "1.5555555556"), ("xl--line-height", "1.4"), ("2xl--line-height", "1.3333333333"), ("3xl--line-height", "1.2"),
+            ("4xl--line-height", "1.1111111111"));
+        Add(CssTypes.Integer, "--text-", ("5xl--line-height", "1"), ("6xl--line-height", "1"), ("7xl--line-height", "1"),
+            ("8xl--line-height", "1"), ("9xl--line-height", "1"));
+        Add(CssTypes.Integer, "--font-weight-", ("thin", "100"), ("extralight", "200"), ("light", "300"), ("normal", "400"), ("medium", "500"),
+            ("semibold", "600"), ("bold", "700"), ("extrabold", "800"), ("black", "900"));
+        Add(CssTypes.NegativeLength, "--tracking-", ("tighter", "-0.05em"), ("tight", "-0.025em"));
+        Add(CssTypes.Length, "--tracking-", ("normal", "0em"), ("wide", "0.025em"), ("wider", "0.05em"), ("widest", "0.1em"));
+        Add(CssTypes.Fraction, "--leading-", ("tight", "1.25"), ("snug", "1.375"), ("normal", "1.5"), ("relaxed", "1.625"));
+        Add(CssTypes.Integer, "--leading-", ("loose", "2"));
+
+        const string sans = "ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
+        const string mono = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
+        Add(CssTypes.Fonts, "--font-", ("sans", sans), ("serif", "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif"), ("mono", mono));
+        Add(CssTypes.Fonts, "--default-", ("font-family", sans), ("mono-font-family", mono));
+
+        Add(CssTypes.Shadow, "--shadow-", ("2xs", "0 1px rgb(0 0 0 / 0.05)"), ("xs", "0 1px 2px 0 rgb(0 0 0 / 0.05)"),
+            ("sm", "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)"),
+            ("md", "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)"),
+            ("lg", "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)"),
+            ("xl", "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)"),
+            ("2xl", "0 25px 50px -12px rgb(0 0 0 / 0.25)"));
+        Add(CssTypes.Shadow, "--inset-shadow-", ("2xs", "inset 0 1px rgb(0 0 0 / 0.05)"), ("xs", "inset 0 1px 1px rgb(0 0 0 / 0.05)"),
+            ("sm", "inset 0 2px 4px rgb(0 0 0 / 0.05)"));
+        Add(CssTypes.Shadow, "--drop-shadow-", ("xs", "0 1px 1px rgb(0 0 0 / 0.05)"), ("sm", "0 1px 2px rgb(0 0 0 / 0.15)"),
+            ("md", "0 3px 3px rgb(0 0 0 / 0.12)"), ("lg", "0 4px 4px rgb(0 0 0 / 0.15)"), ("xl", "0 9px 7px rgb(0 0 0 / 0.1)"),
+            ("2xl", "0 25px 25px rgb(0 0 0 / 0.15)"));
+        Add(CssTypes.Shadow, "--text-shadow-", ("2xs", "0px 1px 0px rgb(0 0 0 / 0.15)"), ("xs", "0px 1px 1px rgb(0 0 0 / 0.2)"),
+            ("sm", "0px 1px 0px rgb(0 0 0 / 0.075), 0px 1px 1px rgb(0 0 0 / 0.075), 0px 2px 2px rgb(0 0 0 / 0.075)"),
+            ("md", "0px 1px 1px rgb(0 0 0 / 0.1), 0px 1px 2px rgb(0 0 0 / 0.1), 0px 2px 4px rgb(0 0 0 / 0.1)"),
+            ("lg", "0px 1px 2px rgb(0 0 0 / 0.1), 0px 3px 2px rgb(0 0 0 / 0.1), 0px 4px 8px rgb(0 0 0 / 0.1)"));
+
+        Add(CssTypes.Easing, "--", ("ease-in", "cubic-bezier(0.4, 0, 1, 1)"), ("ease-out", "cubic-bezier(0, 0, 0.2, 1)"),
+            ("ease-in-out", "cubic-bezier(0.4, 0, 0.2, 1)"), ("default-transition-timing-function", "cubic-bezier(0.4, 0, 0.2, 1)"));
+        Add(CssTypes.Time, "--", ("default-transition-duration", "150ms"));
+        Add(CssTypes.Ratio, "--", ("aspect-video", "16 / 9"));
+        Add(CssTypes.Animation, "--animate-", ("spin", "spin 1s linear infinite"), ("ping", "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite"),
+            ("pulse", "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"), ("bounce", "bounce 1s infinite"));
+
         return values;
+
+        void AddLengths(string prefix, double unit, params (string Name, double Size)[] sizes)
+        {
+            foreach (var (name, size) in sizes)
+            {
+                values[prefix + name] = size * unit;
+            }
+        }
+
+        void Add(CssTypes type, string prefix, params (string Name, string Text)[] texts)
+        {
+            foreach (var (name, text) in texts)
+            {
+                values[prefix + name] = new CssValue(type, text);
+            }
+        }
     }
 }

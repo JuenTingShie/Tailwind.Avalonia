@@ -12,10 +12,8 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="duration-&lt;ms&gt;" AxamlStyle="length, default 150ms" />
             <docs:UtilityReferenceRow ClassName="duration-initial" AxamlStyle="back to 150ms" />
+            <docs:UtilityReferenceRow ClassName="duration-(&lt;custom-property&gt;)" AxamlStyle="the duration from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="duration-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

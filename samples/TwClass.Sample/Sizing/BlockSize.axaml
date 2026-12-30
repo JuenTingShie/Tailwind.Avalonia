@@ -12,14 +12,12 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="block-&lt;number&gt;" AxamlStyle="Height=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="block-[&lt;value&gt;]" AxamlStyle="Height=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="block-(&lt;custom-property&gt;)" AxamlStyle="Height: the theme variable" />
             <docs:UtilityReferenceRow ClassName="block-&lt;fraction&gt;" AxamlStyle="Height: part of the height of the parent" />
             <docs:UtilityReferenceRow ClassName="block-screen" AxamlStyle="Height: height of the window" />
             <docs:UtilityReferenceRow ClassName="block-full" AxamlStyle="VerticalAlignment: Stretch; Height: auto" />
             <docs:UtilityReferenceRow ClassName="block-auto" AxamlStyle="Height: auto" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="block-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

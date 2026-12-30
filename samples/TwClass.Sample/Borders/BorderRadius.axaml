@@ -38,13 +38,11 @@
             <docs:UtilityReferenceRow ClassName="rounded-bl-&lt;name&gt;" AxamlStyle="CornerRadius=&quot;0,0,0,&lt;v&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="rounded-bl-[&lt;value&gt;]" AxamlStyle="CornerRadius=&quot;0,0,0,&lt;value&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="rounded-[&lt;percentage&gt;]" AxamlStyle="CornerRadius: part of the shorter side" />
+            <docs:UtilityReferenceRow ClassName="rounded-(&lt;custom-property&gt;)" AxamlStyle="CornerRadius: the theme variable" />
             <docs:UtilityReferenceRow ClassName="rounded-s-&lt;name&gt; / rounded-e-&lt;name&gt;" AxamlStyle="CornerRadius at the start or end of the text" />
             <docs:UtilityReferenceRow ClassName="rounded-ss-&lt;name&gt; / rounded-se-&lt;name&gt;" AxamlStyle="CornerRadius at the top, start or end" />
             <docs:UtilityReferenceRow ClassName="rounded-es-&lt;name&gt; / rounded-ee-&lt;name&gt;" AxamlStyle="CornerRadius at the bottom, start or end" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="rounded-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

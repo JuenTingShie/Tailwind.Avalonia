@@ -31,6 +31,7 @@
   </ItemGroup>
   <!-- The library reads a theme with the same code. Color.cs stands in for Avalonia. -->
   <ItemGroup>
+    <Compile Include="..\..\src\TwClass\Theme\CssValue.cs" Link="Shared\CssValue.cs" />
     <Compile Include="..\..\src\TwClass\Theme\ThemeVariables.cs" Link="Shared\ThemeVariables.cs" />
     <Compile Include="..\..\src\TwClass\Colors\TailwindColorPalette.cs" Link="Shared\TailwindColorPalette.cs" />
     <Compile Include="..\..\src\TwClass\Colors\TailwindCssColorParser.cs" Link="Shared\TailwindCssColorParser.cs" />

@@ -90,34 +90,19 @@ public partial class Tw
             return text.AsSpan(start, index - start);
         }
 
-        // The slash in bg-[url(a/b.png)] is not a modifier.
-        private static int IndexOfModifier(ReadOnlySpan<char> name)
-        {
-            var depth = 0;
-
-            for (var index = 0; index < name.Length; index++)
-            {
-                switch (name[index])
-                {
-                    case '[':
-                        depth++;
-                        break;
-
-                    case ']':
-                        depth--;
-                        break;
-
-                    case '/' when depth == 0:
-                        return index;
-                }
-            }
-
-            return -1;
-        }
+        /// <summary>
+        /// Finds the slash in front of a modifier, or -1. The one in bg-[url(a/b.png)] is not one.
+        /// </summary>
+        public static int IndexOfModifier(ReadOnlySpan<char> name) => IndexOutsideBrackets(name, '/');
 
         private static bool TryFind(ReadOnlySpan<char> name, string suffix, out int place)
         {
             if (TryFindPattern(name, string.Empty, suffix, out place))
+            {
+                return true;
+            }
+
+            if (TryFindVariable(ref name, suffix, out place))
             {
                 return true;
             }
@@ -149,6 +134,51 @@ public partial class Tw
             }
 
             return false;
+        }
+
+        // bg-(--name), bg-[var(--name)] and both with a type hint, which decides the place. When there is no pattern for them,
+        // the value is cut off, because the wider patterns are for them too.
+        private static bool TryFindVariable(ref ReadOnlySpan<char> name, string suffix, out int place)
+        {
+            place = -1;
+
+            if (name.Length == 0 || name[^1] is not (')' or ']'))
+            {
+                return false;
+            }
+
+            var start = name.IndexOf("-(", StringComparison.Ordinal);
+
+            if (start <= 0)
+            {
+                start = name.IndexOf("-[", StringComparison.Ordinal);
+            }
+
+            if (start <= 0)
+            {
+                return false;
+            }
+
+            var prefix = name[..(start + 1)];
+            var content = name[(start + 2)..^1];
+            var isVariable = name[start + 1] == '(' || content.StartsWith("var(", StringComparison.Ordinal);
+
+            if (!isVariable && !content.Contains(':'))
+            {
+                return false;
+            }
+
+            var hint = TypeHint().Match(content.ToString());
+
+            if (!isVariable && !hint.Success)
+            {
+                return false;
+            }
+
+            name = name[..start];
+            return (hint.Success && TryFindPattern(prefix, $"({hint.Groups["hint"].Value})", suffix, out place)) ||
+                TryFindPattern(prefix, "(*)", suffix, out place) ||
+                TryFindPattern(prefix, "*", suffix, out place);
         }
 
         private static string KindOf(ReadOnlySpan<char> value)

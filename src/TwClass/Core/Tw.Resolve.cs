@@ -156,6 +156,7 @@ public partial class Tw
         var lineHeightIsPaired = false;
         var lineHeightIsInherited = false;
         var decorationLineIsInherited = false;
+        InvalidParts? invalidParts = null;
 
         double PixelsOf(string propertyName, SizingUtility utility)
         {
@@ -222,8 +223,19 @@ public partial class Tw
             return size is { } known ? PixelsOfFontSize(known) : surroundings.CurrentFontSize();
         }
 
-        foreach (var (rawToken, writtenToken, tokenLayer) in tokens)
+        foreach (var classToken in tokens)
         {
+            var (rawToken, writtenToken, tokenLayer) = classToken;
+
+            if (classToken.VariableProblem is { } problem && log >= LogLevel.Unrecognized)
+            {
+                Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
+                    element,
+                    "Tw.Class cannot use the variable in '{Token}': {Reason}.",
+                    rawToken,
+                    problem);
+            }
+
             // The em of a font size is the one of the parent.
             var token = writtenToken.StartsWith("text-[", StringComparison.Ordinal) ? writtenToken : ReplaceEm(writtenToken, SizeOfEm);
 
@@ -236,6 +248,14 @@ public partial class Tw
                 columns.BeginLayer();
                 rows.BeginLayer();
             }
+
+            if (token.StartsWith(' '))
+            {
+                ApplyVariableResult(token.Split(' ')[1], token.Split(' ')[^1]);
+                continue;
+            }
+
+            invalidParts?.Replace(token);
 
             // CSS only takes the start of a transition from starting:, so whether the element is shown does not depend on it.
             // Here, starting: waits until the element is shown.
@@ -362,7 +382,7 @@ public partial class Tw
 
                 if (element is not Layoutable)
                 {
-                    ReportUnsupported(token);
+                    ReportUnsupported(classToken.WrittenUtility);
                 }
 
                 continue;
@@ -498,7 +518,7 @@ public partial class Tw
 
                 if (element is not Visual)
                 {
-                    ReportUnsupported(token);
+                    ReportUnsupported(classToken.WrittenUtility);
                 }
 
                 continue;
@@ -508,7 +528,7 @@ public partial class Tw
             {
                 if (element is not Image)
                 {
-                    ReportUnsupported(token);
+                    ReportUnsupported(classToken.WrittenUtility);
                 }
 
                 continue;
@@ -542,7 +562,7 @@ public partial class Tw
             {
                 if (element is not Visual)
                 {
-                    ReportUnsupported(token);
+                    ReportUnsupported(classToken.WrittenUtility);
                 }
 
                 continue;
@@ -705,7 +725,7 @@ public partial class Tw
 
                 if (element is not Control)
                 {
-                    ReportUnsupported(token);
+                    ReportUnsupported(classToken.WrittenUtility);
                 }
                 else if (srOnly == false)
                 {
@@ -857,6 +877,15 @@ public partial class Tw
             values[propertyName] = BrushOf((ColorUtility)color, propertyName)!;
         }
 
+        lineHeight = lineHeight == TextMetricUtility.Inherit
+            ? new TextMetricUtility((double)surroundings.InheritedTextValue("LineHeight")!, false)
+            : lineHeight;
+
+        if (invalidParts is not null)
+        {
+            RemoveInvalidParts(invalidParts);
+        }
+
         shadowState?.ResolveInherit(surroundings);
         textShadowState?.ResolveInherit(surroundings, static colors => colors.TextShadow, EffectName);
         dropShadowState?.ResolveInherit(surroundings, static colors => colors.DropShadow, EffectName);
@@ -949,6 +978,11 @@ public partial class Tw
             {
                 values.TryAdd("ClipToBounds", false);
             }
+        }
+
+        if (invalidParts is not null && IsBoxShadowInvalid(invalidParts, shadowState))
+        {
+            values[BoxShadowName] = default(BoxShadows);
         }
 
         if (outlineState is { HasValue: true } && element is Control)
@@ -1170,6 +1204,113 @@ public partial class Tw
                     underlineOffset,
                     decorationStyle,
                     decorationBrush));
+        }
+
+        // What no other class does (see VariableUses).
+        void ApplyVariableResult(string kind, string name)
+        {
+            switch (kind)
+            {
+                case "inherit" when name == "LineHeight":
+                    lineHeight = TextMetricUtility.Inherit;
+                    hasLineHeight = true;
+                    lineHeightIsPaired = lineHeightIsInherited = false;
+                    break;
+
+                case "inherit" when name == "LetterSpacing":
+                    letterSpacing = new TextMetricUtility((double)surroundings.InheritedTextValue(name)!, false);
+                    hasLetterSpacing = true;
+                    break;
+
+                case "inherit" when surroundings.InheritedTextValue(name) is { } inherited:
+                    values[name] = inherited;
+                    break;
+
+                case "inherit":
+                    values.Remove(name);
+                    break;
+
+                // Unlike drop-shadow-none, this keeps a blur.
+                case "initial" when name == "drop-shadow-size":
+                    dropShadowState?.Size = null;
+                    invalidParts?.Remove("drop-shadow");
+                    values.TryAdd(EffectName, KeywordUtilities["blur-none"][0].Value);
+                    break;
+
+                case "initial":
+                    switch (name)
+                    {
+                        case "shadow": (shadowState ??= new ShadowState()).Shadow.Color = null; break;
+                        case "inset-shadow": (shadowState ??= new ShadowState()).InsetShadow.Color = null; break;
+                        case "text-shadow": textShadowState?.Color = null; break;
+                        default: dropShadowState?.Color = null; break;
+                    }
+
+                    invalidParts?.Remove(name + "-color");
+                    break;
+
+                case "divide-x":
+                    divideState ??= new DivideState();
+                    (divideState.X, divideState.IsOnBothSides) = (InitialOutlineWidth, divideState.IsOnBothSides with { X = true });
+                    break;
+
+                case "divide-y":
+                    divideState ??= new DivideState();
+                    (divideState.Y, divideState.IsOnBothSides) = (InitialOutlineWidth, divideState.IsOnBothSides with { Y = true });
+                    break;
+
+                case "invalid":
+                    (invalidParts ??= new InvalidParts()).Add(name);
+
+                    if (name.StartsWith("mask-", StringComparison.Ordinal))
+                    {
+                        mask = UseMaskGradients(mask, name);
+                    }
+                    else if (name.StartsWith("rotate-", StringComparison.Ordinal) || name.StartsWith("skew", StringComparison.Ordinal))
+                    {
+                        // transform-[...] of an earlier variant is replaced, like by every other class of this kind.
+                        transformState?.Functions = null;
+                    }
+
+                    break;
+            }
+        }
+
+        void RemoveInvalidParts(InvalidParts invalid)
+        {
+            if (IsFilterInvalid(invalid, dropShadowState))
+            {
+                imageFilter = null;
+                dropShadowState?.Size = null;
+                values[EffectName] = KeywordUtilities["blur-none"][0].Value;
+            }
+
+            if (invalid.Contains("text-shadow-color") && UsesColor(textShadowState))
+            {
+                textShadowState.Size = [];
+            }
+
+            if (IsMaskInvalid(invalid, mask))
+            {
+                mask.Source = MaskSource.None;
+            }
+
+            if (invalid.ContainsAny(SharedProperty.Transform) && transformState?.Functions is null)
+            {
+                transformState ??= new TransformState();
+                transformState.Functions = new ValueList<TransformFunction>();
+                transformState.HasTransform = true;
+            }
+
+            if (invalid.ContainsAny(SharedProperty.Scale))
+            {
+                TryApplyTransformToken("scale-none", transformState ??= new TransformState());
+            }
+
+            if (invalid.ContainsAny(SharedProperty.Translate))
+            {
+                TryApplyTransformToken("translate-none", transformState ??= new TransformState());
+            }
         }
 
         Color CurrentColor() => surroundings.CurrentColor(foreground);

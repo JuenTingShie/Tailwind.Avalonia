@@ -16,10 +16,8 @@
             <docs:UtilityReferenceRow ClassName="scroll-ms-&lt;number&gt; / scroll-me-&lt;number&gt;" AxamlStyle="the inline start or end, by flow direction" />
             <docs:UtilityReferenceRow ClassName="scroll-mbs-&lt;number&gt; / scroll-mbe-&lt;number&gt;" AxamlStyle="the top or bottom side" />
             <docs:UtilityReferenceRow ClassName="-scroll-m-&lt;number&gt;" AxamlStyle="a negative margin, also for each side" />
+            <docs:UtilityReferenceRow ClassName="scroll-m-(&lt;custom-property&gt;)" AxamlStyle="the margin from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="scroll-m-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

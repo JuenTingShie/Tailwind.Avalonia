@@ -11,7 +11,7 @@
         Supported="A value or binding on the element itself wins over a variant for the same property: Width=&quot;100&quot; with hover:w-40 stays 100.">
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Directives in a stylesheet" Text="@utility · @layer · @apply" />
-            <docs:DocsGap Title="Properties of your own" Text="[mask-type:luminance] · bg-(&lt;custom-property&gt;)" />
+            <docs:DocsGap Title="Properties of your own" Text="[mask-type:luminance]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -36,6 +36,36 @@
                 <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-[180px] rounded-[10px] bg-[#bada55] p-[18px]">
                     <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Your own values" tw:Tw.Class="text-[13px] text-gray-900" />
                 </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a variable as the value"
+            Summary="Parentheses take a theme variable: fill-(--color-brand) is short for fill-[var(--color-brand)].">
+            <docs:DocsExample>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsCaptioned Caption="bg-(--color-mint-500)">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-(--color-mint-500)" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="rounded-(--spacing-gutter)">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-(--spacing-gutter) bg-sky-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Resolving ambiguities"
+            Summary="text- is for a size and for a color. A type in front of the variable tells which one: length for the size, color for the color.">
+            <docs:DocsExample>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="32" LineSpacing="16">
+                    <docs:DocsCaptioned Caption="text-(length:--text-3xl)">
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Harbour" tw:Tw.Class="text-(length:--text-3xl)" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-(color:--color-action)">
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Harbour" tw:Tw.Class="text-(color:--color-action)" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 

@@ -100,14 +100,8 @@ public partial class Tw
 
             var colorToken = token[descriptor.Prefix.Length..];
 
-            // Reject Tailwind's custom-property shorthand (e.g. bg-(--my-color)), which this
-            // library deliberately does not support, but allow a '(' that is part of a CSS
-            // color function inside a bracket arbitrary value (e.g. bg-[rgb(255,0,0)]). A
-            // token only qualifies as a bracket arbitrary value when it starts with '[' right
-            // after the utility prefix. Note: ApplyUtilities splits the class list on
-            // whitespace, so only space-free function syntax can ever survive tokenization —
-            // bg-[rgb(255,0,0)] works, bg-[rgb(255, 0, 0)] cannot; that tokenizer limitation is
-            // out of scope here.
+            // ResolveVariables has replaced bg-(--name) by the color, so a '(' can only be part of a CSS color
+            // function in brackets, such as bg-[rgb(255,0,0)].
             if (!TryParseColorUtility(colorToken, out var color))
             {
                 return false;
@@ -349,8 +343,15 @@ public partial class Tw
             return false;
         }
 
+        if (sizeToken.EndsWith(InheritedModifier, StringComparison.Ordinal) &&
+            TryParseFontSize(sizeToken[..^InheritedModifier.Length], out var size))
+        {
+            utility = new FontSizeUtility(size, TextMetricUtility.Inherit);
+            return true;
+        }
+
         if (slash > 0 &&
-            TryParseFontSize(sizeToken[..slash], out var size) &&
+            TryParseFontSize(sizeToken[..slash], out size) &&
             TryParseLineHeightValue(sizeToken[(slash + 1)..], SpacingScale.TryGetStep, out var lineHeight))
         {
             utility = new FontSizeUtility(size, lineHeight);

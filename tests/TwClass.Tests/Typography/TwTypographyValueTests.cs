@@ -47,7 +47,7 @@ public class TwTypographyValueTests
     [InlineData("font-[]")]
     [InlineData("font-[,]")]
     [InlineData("font-['']")]
-    [InlineData("font-[var(--x)]")]
+    [InlineData("font-[var(--x,Arial)]")]
     [InlineData("font-[/Assets/Fonts#Nunito]")]
     [InlineData("font-[my/fonts#Nunito]")]
     [InlineData("font-[Arial,my/fonts#Nunito]")]

@@ -135,7 +135,6 @@ public class TwAspectRatioTests
     [InlineData("aspect-[4/0]")]
     [InlineData("aspect-[-1]")]
     [InlineData("aspect-[4/3/2]")]
-    [InlineData("aspect-(--ratio)")]
     [InlineData("aspect-wide")]
     public void Ignores_What_Tailwind_Does_Not_Have(string classes) => HeadlessPlatformFixture.Run(() =>
     {

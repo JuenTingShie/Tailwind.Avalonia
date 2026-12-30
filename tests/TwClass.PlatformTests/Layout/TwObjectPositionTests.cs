@@ -350,7 +350,6 @@ public class TwObjectPositionTests
     [InlineData("object-[10pt_20px]")]
     [InlineData("object-[1_2_3]")]
     [InlineData("object-[]")]
-    [InlineData("object-(--pos)")]
     public void Invalid_Values_Change_Nothing(string classes)
     {
         HeadlessPlatformFixture.Run(() =>

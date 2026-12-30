@@ -12,9 +12,10 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="grayscale / grayscale-&lt;0-100&gt;" AxamlStyle="how much of the color is taken out" />
             <docs:UtilityReferenceRow ClassName="grayscale-[60%]" AxamlStyle="custom value" />
+            <docs:UtilityReferenceRow ClassName="grayscale-(&lt;custom-property&gt;)" AxamlStyle="the amount from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="grayscale-(&lt;custom-property&gt;) · other controls · vector pictures" />
+            <docs:DocsGap Text="other controls · vector pictures" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

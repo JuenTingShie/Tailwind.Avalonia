@@ -15,6 +15,7 @@
   </ItemGroup>
   <!-- The library reads a theme with the same code. Avalonia is not there during a build: Color.cs stands in for it. -->
   <ItemGroup>
+    <Compile Include="..\TwClass\Theme\CssValue.cs" Link="Shared\CssValue.cs" />
     <Compile Include="..\TwClass\Theme\ThemeVariables.cs" Link="Shared\ThemeVariables.cs" />
     <Compile Include="..\TwClass\Colors\TailwindColorPalette.cs" Link="Shared\TailwindColorPalette.cs" />
     <Compile Include="..\TwClass\Colors\TailwindCssColorParser.cs" Link="Shared\TailwindCssColorParser.cs" />

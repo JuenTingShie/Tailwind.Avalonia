@@ -54,7 +54,6 @@ public class TwBackdropBlurTests
     [InlineData("backdrop-blur-")]
     [InlineData("backdrop-blur-foo")]
     [InlineData("backdrop-blur-[-4px]")]
-    [InlineData("backdrop-blur-(--my-blur)")]
     public void Ignores_Invalid_Tokens(string token) => HeadlessPlatformFixture.Run(() =>
     {
         var border = new Border();

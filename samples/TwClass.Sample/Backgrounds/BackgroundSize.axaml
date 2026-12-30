@@ -14,10 +14,8 @@
             <docs:UtilityReferenceRow ClassName="bg-contain" AxamlStyle="Stretch: Uniform; repeats without bg-no-repeat" />
             <docs:UtilityReferenceRow ClassName="bg-auto" AxamlStyle="natural size: one image pixel per unit" />
             <docs:UtilityReferenceRow ClassName="bg-size-[auto_100px]" AxamlStyle="width and height of the image" />
+            <docs:UtilityReferenceRow ClassName="bg-size-(&lt;custom-property&gt;)" AxamlStyle="the size from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="bg-size-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Filling the container"

@@ -15,9 +15,10 @@
             <docs:UtilityReferenceRow ClassName="active:opacity-&lt;0-100&gt;" AxamlStyle="Opacity=&quot;&lt;value / 100&gt;&quot; while :pressed" />
             <docs:UtilityReferenceRow ClassName="focus:opacity-&lt;0-100&gt;" AxamlStyle="Opacity=&quot;&lt;value / 100&gt;&quot; while :focus" />
             <docs:UtilityReferenceRow ClassName="opacity-[&lt;fraction&gt;]" AxamlStyle="Opacity: the fraction (.67) or percentage (35%) in brackets" />
+            <docs:UtilityReferenceRow ClassName="opacity-(&lt;custom-property&gt;)" AxamlStyle="Opacity: the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="opacity-52.5 · opacity-150 · opacity-(&lt;custom-property&gt;)" />
+            <docs:DocsGap Text="opacity-52.5 · opacity-150" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

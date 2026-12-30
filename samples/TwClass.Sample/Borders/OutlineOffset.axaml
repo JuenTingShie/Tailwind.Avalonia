@@ -13,10 +13,8 @@
             <docs:UtilityReferenceRow ClassName="outline-offset-&lt;number&gt;" AxamlStyle="number px between element and outline" />
             <docs:UtilityReferenceRow ClassName="-outline-offset-&lt;number&gt;" AxamlStyle="moves the outline inwards" />
             <docs:UtilityReferenceRow ClassName="outline-offset-[&lt;px&gt;]" AxamlStyle="arbitrary offset" />
+            <docs:UtilityReferenceRow ClassName="outline-offset-(&lt;custom-property&gt;)" AxamlStyle="the offset from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="outline-offset-(--my-offset)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

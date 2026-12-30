@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Themes.Fluent;
@@ -21,6 +22,14 @@ public sealed class HeadlessPlatformFixture : IDisposable
 
     private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(HeadlessAppEntry));
 
+    private static readonly List<Window> OpenedWindows = [];
+
+    static HeadlessPlatformFixture()
+    {
+        Window.WindowOpenedEvent.AddClassHandler<Window>(static (window, _) => OpenedWindows.Add(window));
+        Window.WindowClosedEvent.AddClassHandler<Window>(static (window, _) => OpenedWindows.Remove(window));
+    }
+
     /// <summary>
     /// Whether the tests use Fluent2Theme instead of FluentTheme. The test workflow runs them once with each.
     /// </summary>
@@ -33,14 +42,30 @@ public sealed class HeadlessPlatformFixture : IDisposable
     }
 
     /// <summary>
-    /// Runs an action on the headless UI thread and rethrows any failure.
+    /// Runs an action on the headless UI thread and rethrows any failure. Then closes the windows that it left open: the
+    /// next action has an application of its own, and Avalonia throws when a theme change of that one reaches them.
     /// </summary>
     public static void Run(Action action)
     {
         // Tests run in parallel; the session hands work to one UI thread, so callers take turns.
         lock (RunLock)
         {
-            Session.Dispatch(action, CancellationToken.None).GetAwaiter().GetResult();
+            Session.Dispatch(() => RunAndCloseWindows(action), CancellationToken.None).GetAwaiter().GetResult();
+        }
+    }
+
+    private static void RunAndCloseWindows(Action action)
+    {
+        try
+        {
+            action();
+        }
+        finally
+        {
+            foreach (var window in OpenedWindows.ToArray())
+            {
+                window.Close();
+            }
         }
     }
 

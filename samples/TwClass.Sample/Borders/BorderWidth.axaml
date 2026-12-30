@@ -14,6 +14,7 @@
             <docs:UtilityReferenceRow ClassName="border" AxamlStyle="BorderThickness=&quot;1&quot;" />
             <docs:UtilityReferenceRow ClassName="border-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="border-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="border-(length:&lt;custom-property&gt;)" AxamlStyle="BorderThickness: the theme variable" />
             <docs:UtilityReferenceRow ClassName="border-t" AxamlStyle="BorderThickness=&quot;0,1,0,0&quot;" />
             <docs:UtilityReferenceRow ClassName="border-t-&lt;number&gt;" AxamlStyle="BorderThickness=&quot;0,&lt;number&gt;,0,0&quot;" />
             <docs:UtilityReferenceRow ClassName="border-t-[&lt;value&gt;]" AxamlStyle="BorderThickness=&quot;0,&lt;value&gt;,0,0&quot;" />
@@ -53,9 +54,6 @@
             <docs:UtilityReferenceRow ClassName="divide-x-reverse" AxamlStyle="divide-x-* on the left side" />
             <docs:UtilityReferenceRow ClassName="divide-y-reverse" AxamlStyle="divide-y-* on the top side" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="border-(length:&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

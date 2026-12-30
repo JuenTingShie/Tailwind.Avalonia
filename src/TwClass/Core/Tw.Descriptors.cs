@@ -29,6 +29,11 @@ public partial class Tw
     /// </summary>
     private readonly record struct TextMetricUtility(double Value, bool IsRelative)
     {
+        /// <summary>
+        /// Stands for the metric of the parent.
+        /// </summary>
+        public static TextMetricUtility Inherit { get; } = new(double.NaN, true);
+
         public double Resolve(double fontSize) => IsRelative ? Value * fontSize : Value;
     }
 

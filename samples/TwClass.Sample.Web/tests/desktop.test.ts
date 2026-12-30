@@ -81,13 +81,13 @@ test('the first page has the steps of the README and a live example', async ({ p
 
 test('the classes come first, then the examples', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 })
-    await page.goto('/layout/top-right-bottom-left/')
+    await page.goto('/sizing/width/')
     await expect(page.locator('main h2, main table')).toHaveText([/^\s*Class/, 'Examples', 'Good to know', 'Not available'])
 
     const contents = page.getByRole('navigation', { name: 'On this page' })
-    await contents.getByRole('link', { name: 'Using logical properties' }).click()
-    await expect(page.getByRole('heading', { name: 'Using logical properties' })).toBeInViewport()
-    await expect(contents.locator('[aria-current]')).toHaveText('Using logical properties')
+    await contents.getByRole('link', { name: 'Using the container scale' }).click()
+    await expect(page.getByRole('heading', { name: 'Using the container scale' })).toBeInViewport()
+    await expect(contents.locator('[aria-current]')).toHaveText('Using the container scale')
 })
 
 test('a wide window is filled, with the text in the middle', async ({ page }) => {

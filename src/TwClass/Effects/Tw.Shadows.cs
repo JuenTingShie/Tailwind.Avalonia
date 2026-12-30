@@ -116,6 +116,11 @@ public partial class Tw
         public IReadOnlyList<ShadowLayer>? Size { get; set; }
 
         /// <summary>
+        /// Whether the size is a variable, whose colors a color class does not replace.
+        /// </summary>
+        public bool IsFixed { get; set; }
+
+        /// <summary>
         /// The opacity after the slash in shadow-lg/50, which a color class is multiplied with.
         /// </summary>
         public double ColorOpacity { get; set; } = 1;
@@ -126,7 +131,7 @@ public partial class Tw
         public ColorUtility? Color { get; set; }
 
         public bool UsesCurrentColor =>
-            Size is { } size && (Color?.IsCurrent ?? size.Any(static layer => layer.Color.IsCurrent));
+            Size is { } size && ((IsFixed ? null : Color?.IsCurrent) ?? size.Any(static layer => layer.Color.IsCurrent));
 
         /// <summary>
         /// The color for shadow-inherit on a child. As in Tailwind it includes the opacity after the slash.
@@ -147,7 +152,7 @@ public partial class Tw
 
         public IEnumerable<BoxShadow> Resolve(Color currentColor) => (Size ?? []).Select(layer => layer.Shadow with
         {
-            Color = Color is { } color
+            Color = Color is { } color && !IsFixed
                 ? MultiplyOpacity(color.Resolve(currentColor), ColorOpacity)
                 : layer.Color.Resolve(currentColor),
         });
@@ -225,10 +230,12 @@ public partial class Tw
         }
 
         var value = token[prefix.Length..];
+        var isFixed = value.EndsWith(FixedShadow, StringComparison.Ordinal);
 
-        if (TryGetLayers(value, out var size))
+        if (TryGetLayers(isFixed ? value[..^FixedShadow.Length] : value, out var size))
         {
             layers.Size = size;
+            layers.IsFixed = isFixed;
             return true;
         }
 
@@ -240,6 +247,7 @@ public partial class Tw
         {
             layers.Size = size.Select(layer => layer with { Color = layer.Color.ReplaceOpacity(opacity) }).ToArray();
             layers.ColorOpacity = opacity;
+            layers.IsFixed = false;
             return true;
         }
 
@@ -272,7 +280,15 @@ public partial class Tw
                 out var list);
 
             // The first shadow of a CSS list is in front.
-            found = isList ? list!.Reverse().ToArray() : [];
+            var parsed = isList ? list!.Reverse().ToArray() : [];
+
+            // Tailwind writes inset before the variable, which is only for the first shadow of the list.
+            for (var i = 0; isFixed && kind == ShadowKind.InsetBox && i < parsed.Length - 1; i++)
+            {
+                parsed[i] = parsed[i] with { Shadow = parsed[i].Shadow with { IsInset = false } };
+            }
+
+            found = parsed;
             return isList;
         }
     }
@@ -412,7 +428,7 @@ public partial class Tw
             return true;
         }
 
-        // A '(' outside brackets is the custom property shorthand, which is not supported.
+        // A '(' outside brackets is a variable that could not be replaced, such as (--name,red).
         if ((value.Contains('(') && !value.StartsWith('[')) || !TryResolveUtilityColor(value, out var fixedColor))
         {
             return false;

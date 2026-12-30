@@ -11,10 +11,8 @@
         Supported="The class needs a transition-* class next to it.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="delay-&lt;ms&gt;" AxamlStyle="start delay" />
+            <docs:UtilityReferenceRow ClassName="delay-(&lt;custom-property&gt;)" AxamlStyle="the delay from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="delay-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -13,17 +13,16 @@
             <docs:UtilityReferenceRow ClassName="col-start-&lt;n&gt;" AxamlStyle="Grid.Column: n - 1" />
             <docs:UtilityReferenceRow ClassName="col-span-&lt;n&gt;" AxamlStyle="Grid.ColumnSpan: n" />
             <docs:UtilityReferenceRow ClassName="col-span-full" AxamlStyle="Grid.ColumnSpan: all columns" />
+            <docs:UtilityReferenceRow ClassName="col-span-(&lt;custom-property&gt;)" AxamlStyle="Grid.ColumnSpan: the theme variable" />
             <docs:UtilityReferenceRow ClassName="col-&lt;n&gt;" AxamlStyle="Grid.Column: n - 1" />
             <docs:UtilityReferenceRow ClassName="col-end-&lt;n&gt;" AxamlStyle="up to line n, together with a start or span class" />
             <docs:UtilityReferenceRow ClassName="-col-end-&lt;n&gt;" AxamlStyle="up to line n from the end (also -col-start-, -col-)" />
             <docs:UtilityReferenceRow ClassName="col-[1/3]" AxamlStyle="Grid.Column: 0; Grid.ColumnSpan: 2" />
+            <docs:UtilityReferenceRow ClassName="col-(&lt;custom-property&gt;)" AxamlStyle="Grid.Column: the theme variable" />
             <docs:UtilityReferenceRow ClassName="col-end-auto" AxamlStyle="takes col-end- back" />
             <docs:UtilityReferenceRow ClassName="col-start-auto" AxamlStyle="takes col-start- back" />
             <docs:UtilityReferenceRow ClassName="col-auto" AxamlStyle="the next free cell, one column wide" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="col-(&lt;custom-property&gt;) · col-span-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Spanning columns"

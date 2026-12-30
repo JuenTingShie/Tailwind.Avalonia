@@ -22,10 +22,8 @@
             <docs:UtilityReferenceRow ClassName="text-shadow-current" AxamlStyle="the text color" />
             <docs:UtilityReferenceRow ClassName="text-shadow-inherit" AxamlStyle="the text shadow color of the parent" />
             <docs:UtilityReferenceRow ClassName="text-shadow-[2px_2px_4px_red]" AxamlStyle="DropShadowEffect with these offsets, blur and color" />
+            <docs:UtilityReferenceRow ClassName="text-shadow-(&lt;custom-property&gt;)" AxamlStyle="Effect: the shadow from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="text-shadow-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

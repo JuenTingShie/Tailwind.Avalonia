@@ -12,11 +12,9 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="scroll-p-&lt;number&gt; / scroll-p-px / scroll-p-[&lt;value&gt;]" AxamlStyle="space inside the ScrollViewer, every side" />
             <docs:UtilityReferenceRow ClassName="scroll-p-[10%]" AxamlStyle="a part of the visible area" />
+            <docs:UtilityReferenceRow ClassName="scroll-p-(&lt;custom-property&gt;)" AxamlStyle="the padding from the theme variable" />
             <docs:UtilityReferenceRow ClassName="scroll-px-&lt;number&gt; / scroll-pt-&lt;number&gt; / scroll-ps-&lt;number&gt;" AxamlStyle="the same sides as scroll-m-*" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="scroll-p-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -13,9 +13,10 @@
             <docs:UtilityReferenceRow ClassName="stroke-&lt;color&gt;" AxamlStyle="Shape.Stroke" />
             <docs:UtilityReferenceRow ClassName="stroke-current" AxamlStyle="Shape.Stroke: the text color" />
             <docs:UtilityReferenceRow ClassName="stroke-none" AxamlStyle="transparent brush" />
+            <docs:UtilityReferenceRow ClassName="stroke-(&lt;custom-property&gt;)" AxamlStyle="Shape.Stroke: the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="stroke-inherit · stroke-(--var)" />
+            <docs:DocsGap Text="stroke-inherit" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

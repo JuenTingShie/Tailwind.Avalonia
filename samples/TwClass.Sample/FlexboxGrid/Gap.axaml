@@ -13,10 +13,8 @@
             <docs:UtilityReferenceRow ClassName="gap-&lt;n&gt;" AxamlStyle="StackPanel.Spacing / WrapPanel.ItemSpacing+LineSpacing / Grid and FlexPanel ColumnSpacing+RowSpacing" />
             <docs:UtilityReferenceRow ClassName="gap-x-&lt;n&gt;" AxamlStyle="horizontal spacing" />
             <docs:UtilityReferenceRow ClassName="gap-y-&lt;n&gt;" AxamlStyle="vertical spacing" />
+            <docs:UtilityReferenceRow ClassName="gap-(&lt;custom-property&gt;)" AxamlStyle="the gap from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="gap-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

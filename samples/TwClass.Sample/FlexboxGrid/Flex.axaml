@@ -16,10 +16,8 @@
             <docs:UtilityReferenceRow ClassName="flex-initial" AxamlStyle="Flex.Grow: 0, Flex.Shrink: 1, Flex.Basis: Auto" />
             <docs:UtilityReferenceRow ClassName="flex-none" AxamlStyle="Flex.Grow: 0, Flex.Shrink: 0, Flex.Basis: Auto" />
             <docs:UtilityReferenceRow ClassName="flex-[&lt;value&gt;]" AxamlStyle="the CSS flex shorthand, such as flex-[3_1_auto]" />
+            <docs:UtilityReferenceRow ClassName="flex-(&lt;custom-property&gt;)" AxamlStyle="the factor or size from the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="flex-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -114,6 +114,6 @@ public class TwTextShadowTests
     [InlineData("text-shadow")]
     [InlineData("text-shadow-xl")]
     [InlineData("text-shadow-xs/101")]
-    [InlineData("text-shadow-(--shadow)")]
+    [InlineData("text-shadow-(--shadow,none)")]
     public void Unknown_Values_Are_Ignored(string classes) => Assert.Null(Text(classes).Effect);
 }

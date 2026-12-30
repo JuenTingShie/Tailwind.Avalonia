@@ -12,10 +12,8 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="shrink" AxamlStyle="Flex.Shrink: 1" />
             <docs:UtilityReferenceRow ClassName="shrink-&lt;number&gt;" AxamlStyle="Flex.Shrink" />
+            <docs:UtilityReferenceRow ClassName="shrink-(&lt;custom-property&gt;)" AxamlStyle="Flex.Shrink: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="shrink-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Preventing items from shrinking"

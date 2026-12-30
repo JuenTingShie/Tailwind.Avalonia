@@ -23,9 +23,10 @@
             <docs:UtilityReferenceRow ClassName="drop-shadow-current" AxamlStyle="the text color" />
             <docs:UtilityReferenceRow ClassName="drop-shadow-inherit" AxamlStyle="the drop shadow color of the parent" />
             <docs:UtilityReferenceRow ClassName="drop-shadow-[0_35px_35px_rgba(0,0,0,0.25)]" AxamlStyle="DropShadowEffect with these offsets, blur and color" />
+            <docs:UtilityReferenceRow ClassName="drop-shadow-(&lt;custom-property&gt;)" AxamlStyle="Effect: the shadow from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="drop-shadow (bare) · drop-shadow-(&lt;custom-property&gt;)" />
+            <docs:DocsGap Text="drop-shadow (bare)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

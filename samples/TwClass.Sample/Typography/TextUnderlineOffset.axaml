@@ -13,10 +13,8 @@
             <docs:UtilityReferenceRow ClassName="underline-offset-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeOffset (px)" />
             <docs:UtilityReferenceRow ClassName="-underline-offset-&lt;number&gt;" AxamlStyle="TextDecoration.StrokeOffset (negative px)" />
             <docs:UtilityReferenceRow ClassName="underline-offset-auto" AxamlStyle="the distance that the font recommends" />
+            <docs:UtilityReferenceRow ClassName="underline-offset-(&lt;custom-property&gt;)" AxamlStyle="TextDecoration.StrokeOffset: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="underline-offset-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

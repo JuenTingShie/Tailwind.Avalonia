@@ -12,12 +12,10 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="min-block-&lt;number&gt;" AxamlStyle="MinHeight=&quot;&lt;number&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="min-block-[&lt;value&gt;]" AxamlStyle="MinHeight=&quot;&lt;value&gt;&quot;" />
+            <docs:UtilityReferenceRow ClassName="min-block-(&lt;custom-property&gt;)" AxamlStyle="MinHeight: the theme variable" />
             <docs:UtilityReferenceRow ClassName="min-block-&lt;fraction&gt;" AxamlStyle="MinHeight: part of the height of the parent" />
             <docs:UtilityReferenceRow ClassName="min-block-full" AxamlStyle="MinHeight: the height of the parent" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="min-block-(&lt;custom-property&gt;)" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"
