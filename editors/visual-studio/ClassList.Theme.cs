@@ -250,7 +250,10 @@ internal sealed partial class ClassList
 
     private static string Format(double value) => Math.Round(value, 2).ToString(CultureInfo.InvariantCulture);
 
-    private static string Format(Color color) =>
+    /// <summary>
+    /// Writes a color as #rrggbb or #rrggbbaa.
+    /// </summary>
+    public static string Format(Color color) =>
         $"#{color.R:x2}{color.G:x2}{color.B:x2}" + (color.A == byte.MaxValue ? string.Empty : color.A.ToString("x2", CultureInfo.InvariantCulture));
 
     /// <summary>

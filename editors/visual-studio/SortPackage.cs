@@ -13,13 +13,14 @@ using Task = System.Threading.Tasks.Task;
 namespace TwClass.VisualStudio;
 
 /// <summary>
-/// The command that sorts classes, its options, and sorting when a file is saved. <see cref="SortPackageLoader"/> loads it
+/// The command that sorts classes, sorting when a file is saved, and the options. <see cref="SortPackageLoader"/> loads it
 /// with the first AXAML file.
 /// </summary>
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
 [Guid(PackageId)]
 [ProvideMenuResource("Menus.ctmenu", 1)]
 [ProvideOptionPage(typeof(SortOptions), "TwClass", "Sorting", 0, 0, supportsAutomation: true)]
+[ProvideOptionPage(typeof(SwatchOptions), "TwClass", "Color swatches", 0, 0, supportsAutomation: true)]
 public sealed class SortPackage : AsyncPackage, IVsRunningDocTableEvents3
 {
     /// <summary>
@@ -68,6 +69,9 @@ public sealed class SortPackage : AsyncPackage, IVsRunningDocTableEvents3
     protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
     {
         await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+
+        // Reads the saved choice. Until then, the swatches are on.
+        GetDialogPage(typeof(SwatchOptions));
 
         var components = (IComponentModel)(await GetServiceAsync(typeof(SComponentModel)))!;
         _adapters = components.GetService<IVsEditorAdaptersFactoryService>();

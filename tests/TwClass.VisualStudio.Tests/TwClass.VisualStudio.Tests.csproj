@@ -25,6 +25,7 @@
     <Compile Include="..\..\editors\visual-studio\ClassList.Theme.cs" Link="Extension\ClassList.Theme.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassOrder.cs" Link="Extension\ClassOrder.cs" />
     <Compile Include="..\..\editors\visual-studio\ClassSorter.cs" Link="Extension\ClassSorter.cs" />
+    <Compile Include="..\..\editors\visual-studio\ColorFinder.cs" Link="Extension\ColorFinder.cs" />
     <Compile Include="..\..\editors\visual-studio\KnownNames.cs" Link="Extension\KnownNames.cs" />
     <Compile Include="..\..\editors\visual-studio\OverriddenClasses.cs" Link="Extension\OverriddenClasses.cs" />
     <Compile Include="..\..\editors\visual-studio\ParsedClass.cs" Link="Extension\ParsedClass.cs" />
@@ -35,7 +36,9 @@
     <Compile Include="..\..\editors\visual-studio\Variant.cs" Link="Extension\Variant.cs" />
     <EmbeddedResource Include="..\..\editors\class-list\class-properties.json" LogicalName="class-properties.json" />
     <EmbeddedResource Include="..\..\editors\class-list\classes.json" LogicalName="classes.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\color-cases.json" LogicalName="color-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\context-cases.json" LogicalName="context-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\theme-color-cases.json" LogicalName="theme-color-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-context-cases.json" LogicalName="theme-context-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-results.json" LogicalName="theme-results.json" />
     <EmbeddedResource Include="..\..\editors\class-list\order-cases.json" LogicalName="order-cases.json" />
