@@ -28,7 +28,7 @@ export function proseParts(text: string) {
 }
 
 function isClass(word: string) {
-    const name = word.replace(/^(?:[^\s:[\]()]+(?:\[[^\]]*\])?:)+(?=.)/, '').replace(/^-(?=[a-z])/, '')
+    const name = word.replace(/^(?:[^\s:[\]()]+(?:\[[^\]]*\])?:)+(?=.)/, '').replace(/^-(?=[a-z])/, '').replace(/(?<=-.*)\/[a-z][\w-]*$/, '')
     const start = /^(.+-)(?=[\d*<[(])/.exec(name)?.[1]
     // Plain words such as "flex" or "hidden" also belong to normal sentences.
     return (start !== undefined && prefixes.has(start)) || (name.includes('-') && classes.has(name))
