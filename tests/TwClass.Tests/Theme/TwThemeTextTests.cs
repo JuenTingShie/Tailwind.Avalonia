@@ -169,7 +169,7 @@ public sealed class TwThemeTextTests : IDisposable
     [InlineData(Display, "font-bold", "font-[Arial]")]
     [InlineData(Display, "font-sans font-display", "font-sans font-features-[\"cv02\",\"cv03\"]")]
     [InlineData(Display, "font-display tabular-nums", "font-[Oswald,sans-serif] font-features-[\"cv02\",\"cv03\"] tabular-nums")]
-    [InlineData(Display, "font-display font-features-[smcp]", "font-[Oswald,sans-serif] font-features-[smcp]")]
+    [InlineData(Display, "font-display font-features-['smcp']", "font-[Oswald,sans-serif] font-features-['smcp']")]
     [InlineData(Display, "font-display normal-nums", "font-[Oswald,sans-serif] font-features-[\"cv02\",\"cv03\"]")]
     [InlineData("--font-sans: Verdana;", "font-sans", "font-[Verdana]")]
     [InlineData("--font-sans: Verdana;", "font-mono", "font-mono")]

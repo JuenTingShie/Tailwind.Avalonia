@@ -51,11 +51,29 @@ public class TwFontFeaturesArbitraryTests
     {
         var text = new TextBlock();
 
-        Tw.SetClass(text, "font-features-[smcp,liga=0] tabular-nums");
+        Tw.SetClass(text, "font-features-[\"smcp\"_on,'liga'_0,\"kern\"_off,'cv01'_2] tabular-nums");
 
         var features = text.FontFeatures!.ToDictionary(f => f.Tag!, f => f.Value);
         Assert.Equal(1, features["smcp"]);
         Assert.Equal(0, features["liga"]);
+        Assert.Equal(0, features["kern"]);
+        Assert.Equal(2, features["cv01"]);
         Assert.Equal(1, features["tnum"]);
+    }
+
+    [Theory]
+    [InlineData("font-features-[smcp]")]
+    [InlineData("font-features-['liga'=0]")]
+    [InlineData("font-features-['smc']")]
+    [InlineData("font-features-['smcp',]")]
+    [InlineData("font-features-['smcp'_-1]")]
+    [InlineData("font-features-[10px]")]
+    public void Features_That_CSS_Does_Not_Take_Are_Ignored(string token)
+    {
+        var text = new TextBlock();
+
+        Tw.SetClass(text, token);
+
+        Assert.False(text.IsSet(TextBlock.FontFeaturesProperty));
     }
 }

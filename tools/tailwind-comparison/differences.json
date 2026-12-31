@@ -25,36 +25,6 @@
     ]
   },
   {
-    "only": "library",
-    "reason": "Tailwind makes calc(0 * -1), which is no length or angle in CSS, or reads the 0 as a color. TwClass takes it as 0. To be aligned.",
-    "classes": [
-      "-[a-z-]+-\\[0\\]",
-      "(divide-x|divide-y|decoration|text|ring|inset-ring|stroke|outline)-\\[0\\]"
-    ]
-  },
-  {
-    "only": "library",
-    "reason": "TwClass takes any text as the name of a font or feature, where the browser wants a valid name. To be aligned.",
-    "classes": [
-      "font-\\[.+\\]",
-      "font-features-\\[.+\\]"
-    ]
-  },
-  {
-    "only": "library",
-    "reason": "The size of an ellipse needs two lengths, and TwClass also takes one percentage and auto. To be aligned.",
-    "classes": [
-      "mask-radial-\\[(\\d+(\\.\\d+)?%|10%_auto)\\]"
-    ]
-  },
-  {
-    "only": "library",
-    "reason": "The name of a group belongs to a variant such as group-hover/x. TwClass also takes it without one. To be aligned.",
-    "classes": [
-      "group/x:opacity-50"
-    ]
-  },
-  {
     "only": "tailwind",
     "reason": "Names from before v4, which the documentation no longer lists.",
     "classes": [

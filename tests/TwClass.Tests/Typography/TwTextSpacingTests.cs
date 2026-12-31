@@ -117,7 +117,7 @@ public class TwTextSpacingTests
     /// </summary>
     [Theory]
     [InlineData("text-[0px]")]
-    [InlineData("text-[0]")]
+    [InlineData("text-[length:0]")]
     [InlineData("text-[0rem] leading-none")]
     [InlineData("text-[0px]/[1.5]")]
     public void SetClass_Zero_Font_Size_Makes_The_Text_Vanish(string className)

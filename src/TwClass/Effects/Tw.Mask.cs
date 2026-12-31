@@ -275,9 +275,12 @@ public partial class Tw
             TryParseImageSize(content, out var size) &&
             size.Width is { } radiusX)
         {
-            state.RadialShape = state.RadialShape with { Radius = (radiusX, size.Height) };
+            // Neither a circle nor an ellipse has a single percentage or auto as its size. As in CSS, the mask is then
+            // invalid as a whole, for which the single percentage stands.
+            var isValid = !content.Contains("auto", StringComparison.Ordinal) && (size.Height is not null || radiusX.Fraction == 0);
+            state.RadialShape = state.RadialShape with { Radius = isValid ? (radiusX, size.Height) : (new CssLength(1, 0), null) };
             state.RadialImage = null;
-            return true;
+            return isValid;
         }
 
         return false;

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Avalonia.Media;
 using TwClass.Core;
 
@@ -69,7 +70,7 @@ public partial class Tw
     private static bool TryParseFontFamily(string value, [NotNullWhen(true)] out FontFamily? family)
     {
         family = null;
-        var names = value.Split(',').Select(static name => DecodeSpaces(name).Trim().Trim('\'', '"')).ToArray();
+        var names = value.Split(',').Select(static name => DecodeSpaces(name).Trim()).ToArray();
 
         if (!Array.TrueForAll(names, IsFontFamilyName))
         {
@@ -78,7 +79,7 @@ public partial class Tw
 
         try
         {
-            family = new FontFamily(string.Join(", ", names.Select(ExpandGenericFamily)));
+            family = new FontFamily(string.Join(", ", names.Select(static name => ExpandGenericFamily(name.Trim('\'', '"')))));
             return true;
         }
         catch (Exception exception) when (exception is ArgumentException or FormatException)
@@ -88,13 +89,23 @@ public partial class Tw
         }
     }
 
-    // As in Tailwind, a name does not start with a digit. A parenthesis belongs to a function such as var().
+    /// <summary>
+    /// A font name in CSS: any text in quotes, or words of letters, digits, - and _ that do not start with a digit.
+    /// </summary>
+    [GeneratedRegex(
+        @"\A(?:""[^""]+""|'[^']+'|(?:--|-?[A-Za-z_\u0080-\uFFFF])[\w\u0080-\uFFFF-]*(?: +(?:--|-?[A-Za-z_\u0080-\uFFFF])[\w\u0080-\uFFFF-]*)*)\z",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex CssFontName();
+
     private static bool IsFontFamilyName(string name)
     {
-        if (name.Length == 0 || char.IsAsciiDigit(name[0]) || name.Contains('('))
+        // The address of a font file has no equivalent in CSS and needs no quotes.
+        if (!CssFontName().IsMatch(name) && !name.Contains("://", StringComparison.Ordinal))
         {
             return false;
         }
+
+        name = name.Trim('\'', '"');
 
         // The address of a font file: avares://App/Assets/Fonts#Family.
         const string schemeEnd = "://";

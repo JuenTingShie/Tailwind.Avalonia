@@ -114,6 +114,32 @@ public class TwUnitlessValueTests
     public void Zero_Needs_No_Unit(string className) => Assert.True(IsSupported(className));
 
     [Theory]
+    [InlineData("-m-[0]")]
+    [InlineData("-top-[0.0]")]
+    [InlineData("-translate-x-[0]")]
+    [InlineData("-tracking-[0]")]
+    [InlineData("-hue-rotate-[0]")]
+    [InlineData("text-[0]")]
+    [InlineData("text-[0]/[1.5]")]
+    [InlineData("decoration-[0]")]
+    [InlineData("ring-[0]")]
+    [InlineData("inset-ring-[0]")]
+    [InlineData("divide-x-[0]")]
+    public void Zero_That_Is_No_Length_In_Tailwind_Is_Not_Supported(string className) => Assert.False(IsSupported(className));
+
+    [Theory]
+    [InlineData("-m-[0px]")]
+    [InlineData("-m-0")]
+    [InlineData("-z-[0]")]
+    [InlineData("-order-[0]")]
+    [InlineData("-scale-[0]")]
+    [InlineData("text-[0px]")]
+    [InlineData("text-[length:0]")]
+    [InlineData("ring-[0px]")]
+    [InlineData("stroke-[0]")]
+    public void Zero_Can_Have_A_Unit_Or_Be_A_Number(string className) => Assert.True(IsSupported(className));
+
+    [Theory]
     [InlineData("z-[5]")]
     [InlineData("order-[5]")]
     [InlineData("opacity-[0.5]")]

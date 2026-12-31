@@ -27,8 +27,7 @@ public partial class Tw
     /// </summary>
     private static bool IsMarker(string token) =>
         token is GroupMarker or PeerMarker ||
-        TryStripPrefix(token, GroupMarker + "/", out _) ||
-        TryStripPrefix(token, PeerMarker + "/", out _);
+        ((TryStripPrefix(token, GroupMarker + "/", out var name) || TryStripPrefix(token, PeerMarker + "/", out name)) && IsNamedValue(name));
 
     private static bool HasMarker(AvaloniaObject element, string marker) =>
         element.GetValue(MarkersProperty) is { } markers && Array.IndexOf(markers, marker) >= 0;

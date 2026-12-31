@@ -8,11 +8,11 @@
         Section="Typography"
         Title="font-feature-settings"
         Intro="Utilities for turning features of a font on and off. They map to Avalonia's FontFeatures."
-        Supported="Brackets take the four letters of a feature, several with commas in between. A 0 turns a feature off, as in font-features-[liga=0].&#10;A feature only shows when the font has it. The names are in the description of the font.&#10;For numbers there are classes such as tabular-nums as well.">
+        Supported="Brackets take the four letters of a feature in quotes, several with commas in between. A 0 or off turns a feature off, as in font-features-['liga'_0]. In AXAML single quotes are easier to write, because the attribute has double ones.&#10;A feature only shows when the font has it. The names are in the description of the font.&#10;For numbers there are classes such as tabular-nums as well.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="font-features-[zero]" AxamlStyle="FontFeatures: a feature of the font" />
-            <docs:UtilityReferenceRow ClassName="font-features-[tnum,zero]" AxamlStyle="FontFeatures: several features" />
-            <docs:UtilityReferenceRow ClassName="font-features-[liga=0]" AxamlStyle="FontFeatures: a feature turned off" />
+            <docs:UtilityReferenceRow ClassName="font-features-['zero']" AxamlStyle="FontFeatures: a feature of the font" />
+            <docs:UtilityReferenceRow ClassName="font-features-['tnum','zero']" AxamlStyle="FontFeatures: several features" />
+            <docs:UtilityReferenceRow ClassName="font-features-['liga'_0]" AxamlStyle="FontFeatures: a feature turned off" />
             <docs:UtilityReferenceRow ClassName="font-features-(&lt;custom-property&gt;)" AxamlStyle="FontFeatures: the features from the theme variable" />
         </docs:DocsPage.Utilities>
 
@@ -28,19 +28,19 @@
                             Text="10:01 to 20:07"
                             tw:Tw.Class="text-2xl text-gray-900 dark:text-white" />
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="font-features-[tnum]">
+                    <docs:DocsCaptioned Caption="font-features-['tnum']">
                         <TextBlock
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             Text="10:01 to 20:07"
-                            tw:Tw.Class="font-features-[tnum] text-2xl text-gray-900 dark:text-white" />
+                            tw:Tw.Class="font-features-['tnum'] text-2xl text-gray-900 dark:text-white" />
                     </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="font-features-[tnum,zero]">
+                    <docs:DocsCaptioned Caption="font-features-['tnum','zero']">
                         <TextBlock
                             docs:DocsCode.Show="True"
                             docs:DocsCode.Attributes="Text"
                             Text="10:01 to 20:07"
-                            tw:Tw.Class="font-features-[tnum,zero] text-2xl text-gray-900 dark:text-white" />
+                            tw:Tw.Class="font-features-['tnum','zero'] text-2xl text-gray-900 dark:text-white" />
                     </docs:DocsCaptioned>
                 </StackPanel>
             </docs:DocsExample>
