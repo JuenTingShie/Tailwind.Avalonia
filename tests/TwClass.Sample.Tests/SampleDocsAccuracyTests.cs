@@ -19,6 +19,7 @@ public partial class SampleDocsAccuracyTests
     private static readonly (string Placeholder, string Value)[] Fillers =
     [
         ("[rgb(r,g,b)]", "[rgb(14,165,233)]"), ("[hsl(h,s%,l%)]", "[hsl(199,89%,48%)]"), ("[oklch(l%_c_h)]", "[oklch(68%_0.15_237)]"),
+        ("animate-[<value>]", "animate-[spin_3s_linear_infinite]"),
         ("[<weight>]", "[600]"), ("[<fraction>]", "[.5]"), ("[<angle>]", "[0.25turn]"), ("[<n>]", "[5]"),
         ("[<value>]", "[12px]"), ("[<px>]", "[3px]"), ("[#<hex>]", "[#ff0080]"), ("[<time>]", "[200ms]"),
         ("[<deg>deg]", "[12deg]"), ("<number>", "4"), ("<n>", "3"), ("<color>", "sky-500"), ("<deg>", "45"),
@@ -29,7 +30,7 @@ public partial class SampleDocsAccuracyTests
     private static readonly string[] Variables =
     [
         "--my-tilt", "--my-alpha", "--my-name", "--my-feature", "--my-functions", "--my-gradient", "--my-colors",
-        "--color-sky-500", "--spacing", "--leading-loose", "--shadow-2xs", "--ease-in", "--default-transition-duration", "--font-mono",
+        "--color-sky-500", "--spacing", "--leading-loose", "--shadow-2xs", "--ease-in", "--animate-spin", "--default-transition-duration", "--font-mono",
     ];
 
     [Theory]

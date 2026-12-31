@@ -172,7 +172,7 @@ test('the variables that the app has to add to its theme are in the list', async
     await expect(notes(page)).toHaveText([
         'Line 2: shadow-nonsense has no effect',
         'Add these variables to Tw.Theme, with their values from the page: --brand --gutter --shadow-card --font-title --radius-card',
-        'Tw.Theme cannot set these variables yet: --default-outline-width. Give them another name, such as --my-animation',
+        'Tw.Theme cannot set these variables yet: --default-outline-width. Give them another name, such as --my-color',
         'Left out, because they make no difference here: select-none',
     ], { timeout: 60_000 })
     await expect(page.locator('#axaml .no-effect')).toHaveText(['shadow-nonsense'])
