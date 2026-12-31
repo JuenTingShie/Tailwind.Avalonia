@@ -15,6 +15,8 @@ on:
       - 'src/TwClass.Analyzers/**'
       - 'tests/TwClass.VisualStudio.Tests/**'
   workflow_dispatch:
+  # release.yml attaches the .vsix files to the draft release.
+  workflow_call:
 
 concurrency:
   group: editors-${{ github.event.pull_request.number || github.run_id }}
@@ -40,6 +42,13 @@ jobs:
       - name: Build and pack
         run: npm run package
 
+      - name: Keep the extension
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: vscode-extension
+          path: editors/vscode/*.vsix
+          if-no-files-found: error
+
   visual-studio:
     runs-on: windows-2025
     timeout-minutes: 15
@@ -64,3 +73,10 @@ jobs:
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
           & $msbuild editors/visual-studio/TwClass.VisualStudio.csproj -restore -p:Configuration=Release -v:m -nologo
+
+      - name: Keep the extension
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: visual-studio-extension
+          path: editors/visual-studio/bin/Release/net472/TwClass.VisualStudio.vsix
+          if-no-files-found: error
