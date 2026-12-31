@@ -15,6 +15,8 @@ https://tailwindcss.com/docs (v4.3) is the single source of truth.
   outside Tailwind is out of scope.
 - **Verify before implementing.** Check the class on tailwindcss.com before writing code, and cite the
   doc page in the issue/PR. If it is not in the v4.3 docs, do not implement it.
+- **Theme variables** in `Tw.Theme` follow what Tailwind 4.3.5 generates classes for, also where the documentation does
+  not list the namespace, such as `--padding-*`. `ThemeNamespace.cs` has them all; check a change against real output.
 - **Compare after a change.** `node tools/tailwind-comparison/compare.mjs` finds classes that only Tailwind or
   only this library takes. Accepted differences and their reasons are in `differences.json` next to it.
 - **Old names that v4 replaced** (for example bare `shadow`, `bg-gradient-to-*` and `ring-offset-*`) are
