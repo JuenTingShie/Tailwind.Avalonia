@@ -92,7 +92,7 @@ function parseOpacity(theme: VariableSource, text: string): number | undefined {
     return variable.hint !== '' || typeof value === 'string' || checkModifier(theme, 'color', variable.variable).state !== 'valid' ? undefined : parseFloat(value.text) / 100;
   }
 
-  const [, whole, arbitrary, percent] = /^(?:(\d+(?:\.(?:[05]|[27]5))?)|\[(\d+|\d*\.\d+)(%)?\])$/.exec(text) ?? [];
+  const [, whole, arbitrary, percent] = /^(?:((?:0|[1-9]\d*)(?:\.(?:5|[27]5))?)|\[(\d+|\d*\.\d+)(%)?\])$/.exec(text) ?? [];
   const value = whole === undefined && percent === undefined ? Number(arbitrary) : Number(whole ?? arbitrary) / 100;
   return value <= 1 ? value : undefined;
 }

@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using TwClass.Core;
 using TwClass.Spacing;
 using TwClass.Theme;
 
@@ -136,7 +137,7 @@ public partial class Tw
 
         shorthand = default;
 
-        if (TryParseNonNegativeInteger(value, out var number))
+        if (ClassNumber.TryParseWhole(value, out int number))
         {
             shorthand = new FlexShorthand(number, 1, new FlexBasis(0));
             return true;
@@ -198,7 +199,7 @@ public partial class Tw
 
     private static bool TryParseFlexFactor(string value, out double factor)
     {
-        if (TryParseNonNegativeInteger(value, out var number))
+        if (ClassNumber.TryParseWhole(value, out int number))
         {
             factor = number;
             return true;
@@ -281,13 +282,10 @@ public partial class Tw
         var value = token[(isNegative ? "-order-" : "order-").Length..];
         var isValid = TryUnwrapArbitrary(value, out var content)
             ? int.TryParse(content, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
-            : TryParseNonNegativeInteger(value, out number);
+            : ClassNumber.TryParseWhole(value, out number);
         order = isNegative ? -number : number;
         return isValid;
     }
-
-    private static bool TryParseNonNegativeInteger(string text, out int number) =>
-        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number);
 
     private static bool TryParseFactor(string text, out double factor) =>
         double.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out factor) &&
@@ -299,8 +297,8 @@ public partial class Tw
         var slash = text.IndexOf('/');
 
         if (slash < 0 ||
-            !TryParseNonNegativeInteger(text[..slash], out var numerator) ||
-            !TryParseNonNegativeInteger(text[(slash + 1)..], out var denominator) ||
+            !ClassNumber.TryParseWhole(text[..slash], out int numerator) ||
+            !ClassNumber.TryParseWhole(text[(slash + 1)..], out int denominator) ||
             denominator == 0)
         {
             return false;

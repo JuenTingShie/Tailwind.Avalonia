@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -146,7 +147,7 @@ public partial class Tw
 
             var span = value == "full"
                 ? new GridLine(GridLineKind.Outer)
-                : TryParseTrackNumber(TryUnwrapArbitrary(value, out var number) ? number : value, out var count)
+                : (TryUnwrapArbitrary(value, out var number) ? TryParseTrackNumber(number, out var count) : TryParseTrackClass(value, out count))
                     ? new GridLine(GridLineKind.Span, count)
                     : GridLine.Auto;
 
@@ -206,7 +207,7 @@ public partial class Tw
                 return !isNegated;
             }
 
-            if (!TryParseTrackNumber(value, out var number))
+            if (!TryParseTrackClass(value, out var number))
             {
                 return false;
             }
@@ -254,6 +255,9 @@ public partial class Tw
         line = new GridLine(isSpan ? GridLineKind.Span : GridLineKind.Line, isFromEnd ? -number : number);
         return true;
     }
+
+    private static bool TryParseTrackClass(string text, out int number) =>
+        ClassNumber.TryParseWhole(text, out number) && number is >= 1 and <= MaxGridTracks;
 
     private static bool TryParseTrackNumber(string text, out int number) =>
         int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number) && number is >= 1 and <= MaxGridTracks;

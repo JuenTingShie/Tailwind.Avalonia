@@ -1,9 +1,9 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Media;
+using TwClass.Core;
 using TwClass.Theme;
 
 namespace TwClass;
@@ -285,14 +285,7 @@ public partial class Tw
             return false;
         }
 
-        if (value.Length > 0 &&
-            value.All(char.IsAsciiDigit) &&
-            double.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out milliseconds))
-        {
-            return true;
-        }
-
-        return false;
+        return ClassNumber.TryParseWhole(value, out milliseconds);
     }
 
     private static Transitions BuildTransitions(AvaloniaObject element, TransitionState state, IEnumerable<string> properties)

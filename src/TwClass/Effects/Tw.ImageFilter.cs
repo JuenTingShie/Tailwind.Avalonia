@@ -12,6 +12,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Threading;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -149,7 +150,7 @@ public partial class Tw
     // A whole percentage, or in brackets a number or a percentage.
     private static bool TryParseAmount(string value, out double amount)
     {
-        if (TryParseNonNegativeInteger(value, out var percent))
+        if (ClassNumber.TryParseWhole(value, out int percent))
         {
             amount = percent / 100d;
             return true;

@@ -2,13 +2,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using TwClass.Core;
 
 namespace TwClass;
 
 public partial class Tw
 {
     /// <summary>
-    /// Parses aspect-square, aspect-video, aspect-3/2, aspect-[4/3], aspect-[1.5] and aspect-auto, which is 0.
+    /// Parses aspect-square, aspect-video, aspect-3/2, aspect-8.5/11, aspect-[4/3], aspect-[1.5] and aspect-auto, which is 0.
     /// </summary>
     private static bool TryParseAspectRatio(string token, out double ratio)
     {
@@ -35,7 +36,18 @@ public partial class Tw
 
         if (!TryUnwrapArbitrary(value, out var content))
         {
-            return TryParseFraction(value, out ratio) && ratio > 0;
+            // Unlike in w-1/2, the numbers can have quarters.
+            if (value.Split('/') is not [var across, var down] ||
+                !ClassNumber.TryParseQuarters(across, out var wide) ||
+                !ClassNumber.TryParseQuarters(down, out var high) ||
+                wide == 0 ||
+                high == 0)
+            {
+                return false;
+            }
+
+            ratio = wide / high;
+            return true;
         }
 
         var sides = content.Split('/');

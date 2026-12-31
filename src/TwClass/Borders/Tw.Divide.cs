@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -124,7 +125,7 @@ public partial class Tw
     }
 
     private static bool TryParseDividerWidth(string value, out double pixels) =>
-        TryParseScaleOrArbitraryPixels(value, TryParseBareBorderWidthPixels, static p => p >= 0, out pixels);
+        TryParseScaleOrArbitraryPixels(value, ClassNumber.TryParseWhole, static p => p >= 0, out pixels);
 
     private static void SyncDivide(AvaloniaObject element, Divider? divider)
     {

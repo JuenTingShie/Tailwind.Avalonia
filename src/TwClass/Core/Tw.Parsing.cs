@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia.Media;
 using TwClass.Borders;
+using TwClass.Core;
 using TwClass.Spacing;
 using TwClass.Theme;
 using TwClass.Typography;
@@ -244,7 +245,7 @@ public partial class Tw
 
             // Try a bare non-negative integer first (e.g. border-2 = 2px, unlike the spacing scale's
             // 4px-per-step multiplier), then an arbitrary value (e.g. border-[3px]).
-            if (TryParseScaleOrArbitraryPixels(scaleToken, TryParseBareBorderWidthPixels, static p => p >= 0, out var pixels))
+            if (TryParseScaleOrArbitraryPixels(scaleToken, ClassNumber.TryParseWhole, static p => p >= 0, out var pixels))
             {
                 utility = new SpacingUtility(SpacingTarget.BorderWidth, descriptor.Edge, pixels);
                 return true;
@@ -252,27 +253,6 @@ public partial class Tw
         }
 
         return false;
-    }
-
-    private static bool TryParseBareBorderWidthPixels(string token, out double pixels)
-    {
-        pixels = default;
-
-        if (token.Length == 0)
-        {
-            return false;
-        }
-
-        foreach (var ch in token)
-        {
-            if (!char.IsAsciiDigit(ch))
-            {
-                return false;
-            }
-        }
-
-        // Very long digit strings parse to Infinity instead of failing, and Avalonia rejects a non-finite Thickness.
-        return double.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out pixels) && double.IsFinite(pixels);
     }
 
     private static bool TryParseCornerRadiusUtility(string token, out CornerRadiusUtility utility)
@@ -450,7 +430,7 @@ public partial class Tw
         }
 
         // decoration-<number> and underline-offset-<number> are that many pixels.
-        if (int.TryParse(rest, NumberStyles.None, CultureInfo.InvariantCulture, out var metric))
+        if (ClassNumber.TryParseWhole(rest, out int metric))
         {
             value = isNegative ? -metric : metric;
             return true;

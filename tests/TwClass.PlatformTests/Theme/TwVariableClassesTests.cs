@@ -18,7 +18,7 @@ public class TwVariableClassesTests
     private const string Theme = """
         --color-brand: #0af; --color-glass: #0af8; --spacing-gutter: 20px;
         --my-color: #0af; --my-current: currentColor; --my-size: 20px; --my-em: 2em; --my-minus: -10px; --my-zero: 0; --my-big: 1e2px;
-        --my-half: 0.5; --my-four: 4; --my-minus-one: -1; --my-alpha: 71%; --my-too-much: 150%; --my-angle: 45deg; --my-turn: -0.25turn;
+        --my-half: 0.5; --my-four: 4; --my-minus-one: -1; --my-alpha: 71%; --my-third: 33.3%; --my-too-much: 150%; --my-angle: 45deg; --my-turn: -0.25turn;
         --my-time: 0.2s; --my-ease: ease-in; --my-ratio: 16 / 9; --my-shadow: 0 0 4px var(--color-brand); --my-plain-shadow: 0 0 4px;
         --my-shadows: 0 0 4px red, 0 1px 2px blue; --my-font: 'Open Sans', sans-serif; --my-other-font: My_Font; --my-tracks: 1fr 2fr;
         --my-place: top left; --my-gradient: 25deg, var(--my-color), red; --my-stops: 10%, red, blue; --my-image: linear-gradient(red, blue); --my-auto: auto; --my-none: none;
@@ -167,6 +167,8 @@ public class TwVariableClassesTests
     [InlineData("bg-(image:--my-image)", "bg-[linear-gradient(red,blue)]")]
     [InlineData("bg-linear-to-r from-red-500 from-(percentage:--my-alpha) to-blue-500", "bg-linear-to-r from-red-500 from-71% to-blue-500")]
     [InlineData("mask-t-from-(--my-alpha)", "mask-t-from-71%")]
+    [InlineData("mask-t-from-(--my-third)", "mask-t-from-[length:33.3%]")]
+    [InlineData("mask-conic-to-(--my-third)", "mask-conic-to-[length:33.3%]")]
     [InlineData("mask-linear-from-20% mask-linear-(--my-angle)", "mask-linear-from-20% mask-linear-45")]
     public void Variable_Has_The_Same_Result_As_Its_Value(string classes, string expected) => RunWithTheme(() =>
     {

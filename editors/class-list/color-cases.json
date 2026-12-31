@@ -2,7 +2,7 @@
 { "classes": "p-4 bg-red-500 text-white", "expected": ["bg-red-500 #fb2c36", "text-white #ffffff"] },
 { "classes": "bg-red-500/50 bg-red-500/0 bg-red-500/100", "expected": ["bg-red-500/50 #fb2c3680", "bg-red-500/0 #fb2c3600", "bg-red-500/100 #fb2c36"] },
 { "classes": "bg-red-500/[0.5] bg-red-500/[.5] bg-red-500/[35%]", "expected": ["bg-red-500/[0.5] #fb2c3680", "bg-red-500/[.5] #fb2c3680", "bg-red-500/[35%] #fb2c3659"] },
-{ "classes": "bg-red-500/101 bg-red-500/12.3 bg-red-500/100.5 bg-red-500/12. bg-red-500/ bg-red-500/x bg-red-500/[2] bg-red-500/[1.] bg-red-500/[]", "expected": [] },
+{ "classes": "bg-red-500/101 bg-red-500/12.3 bg-red-500/050 bg-red-500/5.0 bg-red-500/100.5 bg-red-500/12. bg-red-500/ bg-red-500/x bg-red-500/[2] bg-red-500/[1.] bg-red-500/[]", "expected": [] },
 { "classes": "bg-red-500/2.5 bg-red-500/12.25", "expected": ["bg-red-500/2.5 #fb2c3606", "bg-red-500/12.25 #fb2c361f"] },
 { "classes": "bg-[#0af] text-[#00aaff80] border-t-[#0AF]", "expected": ["bg-[#0af] #00aaff", "text-[#00aaff80] #00aaff80", "border-t-[#0AF] #00aaff"] },
 { "classes": "bg-[#0af]/50 bg-[#00aaff80]/50", "expected": ["bg-[#0af]/50 #00aaff80", "bg-[#00aaff80]/50 #00aaff40"] },

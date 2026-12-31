@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Media;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -263,7 +264,7 @@ public partial class Tw
             return true;
         }
 
-        if (!value.EndsWith('%') || !TryParseNonNegativeInteger(value[..^1], out var whole))
+        if (!value.EndsWith('%') || !ClassNumber.TryParseWhole(value[..^1], out int whole))
         {
             return false;
         }
@@ -357,13 +358,13 @@ public partial class Tw
         if (TryStripPrefix(name, "bg-linear-", out var value))
         {
             return !isNegative && TryStripPrefix(value, "to-", out var side) ? ParseLinearDirection(side)
-                : TryParseNonNegativeInteger(value, out var degrees) ? new LinearAngleShape(sign * degrees)
+                : ClassNumber.TryParseWhole(value, out int degrees) ? new LinearAngleShape(sign * degrees)
                 : null;
         }
 
         if (TryStripPrefix(name, "bg-conic-", out value))
         {
-            return TryParseNonNegativeInteger(value, out var degrees)
+            return ClassNumber.TryParseWhole(value, out int degrees)
                 ? new ConicShape(sign * degrees, ObjectPosition.Center)
                 : null;
         }

@@ -9,6 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -382,7 +383,7 @@ public partial class Tw
 
         // stroke-<number> sets the stroke width in pixels.
         if (token.StartsWith("stroke-", StringComparison.Ordinal) &&
-            int.TryParse(token["stroke-".Length..], NumberStyles.None, CultureInfo.InvariantCulture, out var strokeWidth))
+            ClassNumber.TryParseWhole(token["stroke-".Length..], out int strokeWidth))
         {
             assignments = [new KeywordAssignment("StrokeThickness", (double)strokeWidth)];
             return true;
@@ -454,7 +455,9 @@ public partial class Tw
         {
             var value = token["line-clamp-".Length..];
 
-            if (TryUnwrapArbitrary(value, out var content))
+            var isArbitrary = TryUnwrapArbitrary(value, out var content);
+
+            if (isArbitrary)
             {
                 value = content;
             }
@@ -470,7 +473,7 @@ public partial class Tw
                 return true;
             }
 
-            if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var lines) && lines > 0)
+            if ((isArbitrary ? int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var lines) : ClassNumber.TryParseWhole(value, out lines)) && lines > 0)
             {
                 assignments =
                 [
@@ -520,17 +523,9 @@ public partial class Tw
 
     private static bool TryParseZIndex(string value, out int zIndex)
     {
-        if (TryUnwrapArbitrary(value, out var content))
-        {
-            value = content;
-        }
-        else if (value.StartsWith('[') || value.EndsWith(']'))
-        {
-            zIndex = default;
-            return false;
-        }
-
-        return int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out zIndex);
+        return TryUnwrapArbitrary(value, out var content)
+            ? int.TryParse(content, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out zIndex)
+            : ClassNumber.TryParseWhole(value, out zIndex);
     }
 
     internal static bool TryResolveKeywordValue(AvaloniaObject element, string propertyName, object rawValue, out object value)

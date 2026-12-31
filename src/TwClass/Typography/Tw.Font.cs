@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Avalonia.Media;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -56,8 +57,8 @@ public partial class Tw
 
     private static bool TryParseFontWidth(string value, out double percent)
     {
-        // Without brackets, Tailwind takes whole percentages.
-        var isBare = value.EndsWith('%') && value[0] != '0' && TryParseNonNegativeInteger(value[..^1], out _);
+        // Without brackets, Tailwind takes whole percentages from 50% to 200%.
+        var isBare = value.EndsWith('%') && ClassNumber.TryParseWhole(value[..^1], out int whole) && whole is >= 50 and <= 200;
         var isValid = TryParsePercentage(isBare ? $"[{value}]" : value, out var part) && part >= 0;
 
         // 0.1 * 3 and the like: a hundredth of a percent is more than any font can tell apart.

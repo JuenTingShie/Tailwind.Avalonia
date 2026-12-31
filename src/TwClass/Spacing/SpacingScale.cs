@@ -1,4 +1,4 @@
-using System.Globalization;
+using TwClass.Core;
 using TwClass.Theme;
 
 namespace TwClass.Spacing;
@@ -69,9 +69,7 @@ internal static class SpacingScale
         pixels = default;
 
         if (ThemeVariables.Current.SpacingUnit is not { } unit ||
-            token.Length == 0 || token[^1] == '.' || token[0] == '.' ||
-            !double.TryParse(token, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var steps) ||
-            !double.IsFinite(steps) || steps * 4 != Math.Floor(steps * 4))
+            !ClassNumber.TryParseQuarters(token, out var steps))
         {
             return false;
         }

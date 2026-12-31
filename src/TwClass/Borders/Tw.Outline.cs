@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -6,6 +5,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -109,7 +109,7 @@ public partial class Tw
                 return true;
         }
 
-        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+        if (ClassNumber.TryParseWhole(value, out int number))
         {
             state.Width = number;
             return true;
@@ -137,7 +137,7 @@ public partial class Tw
 
     private static bool TryApplyOutlineOffset(string value, int sign, OutlineState state)
     {
-        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+        if (ClassNumber.TryParseWhole(value, out int number))
         {
             state.Offset = sign * number;
             return true;

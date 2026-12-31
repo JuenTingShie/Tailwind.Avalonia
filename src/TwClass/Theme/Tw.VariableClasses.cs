@@ -219,7 +219,7 @@ public partial class Tw
             // Such a ring is smaller than the element, which covers it.
             "ring" or "inset-ring" or "divide-x" or "divide-y" when value.Type == CssTypes.NegativeLength => root + "-0",
 
-            _ => $"{use.Prefix}[{VariableClass.WithoutSpaces(value.Text)}]",
+            _ => $"{use.Prefix}[{KeepHint(use, value.Text)}{VariableClass.WithoutSpaces(value.Text)}]",
         });
     }
 
@@ -236,8 +236,14 @@ public partial class Tw
             return isGradient && IsDefaultColor(name, out _) ? ToOklch(found.Text) : found.Text;
         });
 
-        return new VariableResult($"{(item.IsNegative ? "-" : string.Empty)}{item.Use.Prefix}[{text.Trim('_')}]");
+        return new VariableResult($"{(item.IsNegative ? "-" : string.Empty)}{item.Use.Prefix}[{KeepHint(item.Use, text)}{text.Trim('_')}]");
     }
+
+    // The place of a color in a mask takes more percentages with a type hint than without one.
+    private static string KeepHint(VariableUse use, string text) =>
+        use.Places != CssTypes.None && use.Accepts != CssTypes.Color && text.TrimEnd('_').EndsWith('%') && use.Prefix.StartsWith("mask-", StringComparison.Ordinal)
+            ? MaskPositionHint[1..]
+            : string.Empty;
 
     /// <summary>
     /// The class for a keyword that the classes do not take in brackets.
