@@ -2,13 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 12.0.0-preview.9 — 2027-01-01
+
+When you upgrade from preview.8, check Breaking first: it lists what can look different without a change to your classes. When you upgrade from an older version, also follow the steps under Breaking of the versions in between.
 
 ### Breaking
 
 - Names in variants take the same characters as in Tailwind. `data-*` without brackets takes the letters a to z, digits, `-` and `_`, and the names of groups, peers and containers also take `.` and `%`. `data-é:`, `group-hover/é:`, `peer-checked/a+b:`, `@md/é:` and `@container/é` are ignored with a warning in the log. To upgrade, write `data-[é]:` for a data variant, and give the group, peer or container another name.
 - A variable in `Tw.Theme` with a wrong value no longer keeps its default. As in a browser, its classes then do what they do with any wrong value: with `--color-red-500: redd`, `bg-red-500` is transparent. The warning is the same as before. To upgrade, fix the values that the build or the log names.
 - `leading-tight`, `leading-snug`, `leading-normal`, `leading-relaxed` and `leading-loose` work again, also as `text-sm/tight`. Tailwind has them in its default theme, and preview versions ignored them. To upgrade, remove the ones that you left in your classes and do not want.
+- Variables for radii, blurs, perspectives, ratios, easings and the default transition in `Tw.Theme` take effect: `--radius-*`, `--blur-*`, `--perspective-*`, `--aspect-*`, `--ease-*`, `--default-transition-duration` and `--default-transition-timing-function` were ignored with a warning. `--*: initial` also takes those of the default theme away, so `rounded-lg` has square corners after it. To upgrade, add the ones that you use to the theme.
 - Variables for text in `Tw.Theme` take effect: `--text-*`, `--font-*`, `--font-weight-*`, `--tracking-*` and `--leading-*` were ignored with a warning. `--*: initial` also takes the font sizes, fonts, weights, letter spacings and line heights of the default theme away, so `text-sm` and `font-bold` do nothing after it. To upgrade, add the ones that you use to the theme.
 - Numbers without brackets are read as in Tailwind, which has no class for the others. `rotate-*`, `scale-*` and `skew-*` take whole numbers: `rotate-1.5` and `scale-102.5` are ignored with a warning in the log. `font-stretch-*` takes 50% to 200%, and `z-*` no sign after the hyphen (`z--5`). No number has a needless 0: `p-02`, `w-1.50`, `opacity-050`. To upgrade, write `rotate-[1.5deg]`, `scale-[1.025]`, `font-stretch-[40%]`, `-z-5` and `p-2`.
 - `font-features-*` takes the names of the features in quotes, as in Tailwind: `font-features-[smcp,liga=0]` is ignored with a warning in the log. To upgrade, write `font-features-['smcp','liga'_0]`.
@@ -21,6 +24,7 @@ All notable changes to this project are documented in this file.
 - `duration-*`, `delay-*` and `ease-*` no longer change `animate-*`. As in Tailwind, they are only for transitions. To upgrade, write the timing in the animation: `animate-[spin_3s_linear_infinite]` for `animate-spin duration-3000`, or `--animate-spin: spin 3s linear infinite` in the theme for all of them.
 - `animate-ping`, `animate-pulse` and `animate-bounce` move at the same speed as in a browser: the easing counts for each step and not for the whole round, and `animate-bounce` falls and rises like a ball. `animate-ping` and `animate-pulse` start from the opacity of the element, so `opacity-50 animate-ping` starts at 50%.
 - `--*: initial` also takes the animations of the default theme away, so `animate-spin` does nothing after it. To upgrade, add the ones that you use to the theme.
+- `opacity-150`, `opacity-[1.5]` and `opacity-[-0.2]` count as the nearest value from 0 to 1, as in a browser. They were ignored. To upgrade, remove the ones that you left in your classes and do not want.
 - The other variables that Tailwind makes classes from take effect in `Tw.Theme`, such as `--padding-*`, `--border-width-*` and `--opacity-*`. Names like `--text-indent-*` were ignored with a warning, and others only counted where a class read them, so `--opacity-50: 20%` now changes `opacity-50`. To upgrade, give a variable of your own another name, such as `--my-opacity`, when it must not change classes.
 
 ### Added
@@ -35,19 +39,19 @@ All notable changes to this project are documented in this file.
 - `aspect-8.5/11`: the numbers of a ratio can have quarters.
 - `via-none` takes the middle color of a gradient away, for example in a variant: `via-white md:via-none`.
 - Opacities in quarter steps: `opacity-2.5`, `bg-red-500/2.5` and `shadow-lg/12.5`.
-- `opacity-150`, `opacity-[1.5]` and `opacity-[-0.2]` count as the nearest value from 0 to 1, as in a browser. They were ignored.
 - `-z-[5]`, `-z-0` and `-order-[2]`: a minus sign also works in front of brackets and 0. `hue-rotate-[0]` needs no unit.
 - `Tw.Theme` takes more variables, as `@theme` does in Tailwind: `--radius-card` makes `rounded-card`, `--blur-soft` makes `blur-soft` and `backdrop-blur-soft`, and `--perspective-*`, `--aspect-*` and `--ease-*` work in the same way. `--default-transition-duration` and `--default-transition-timing-function` are for `transition` without `duration-*` or `ease-*`. `--text-huge` makes `text-huge`, with `--text-huge--line-height`, `--text-huge--letter-spacing` and `--text-huge--font-weight` for the rest, and `--font-display`, `--font-weight-book`, `--tracking-tightest` and `--leading-airy` make classes with those names. A font can have `--font-display--font-feature-settings` and `--font-display--font-variation-settings`. `--shadow-card`, `--inset-shadow-well`, `--drop-shadow-card` and `--text-shadow-glow` make classes with those names, whose colors change with `shadow-card/50` and `shadow-card shadow-red-500`. `--default-ring-width` is the width of `ring`, and `--default-ring-color` the color of every ring without a color class. The build check, both editor extensions and HTML to AXAML know them too.
 - Lengths in `Tw.Theme` can be in `em` and `%` and be negative where the class takes them, such as `--spacing: 0.25em`, a color can be `currentcolor`, and `var()` can be a part of a value: `--ease-fluid: cubic-bezier(var(--my-x), 0, 0, 1)`.
 - `leading-[150%]` and `text-sm/[150%]` are a part of the font size.
 - The theme takes variables with names of your own, such as `--my-color: #0af` and `--my-glow: 0 0 16px var(--my-color)`. Classes read them as `bg-(--my-color)` and `shadow-(--my-glow)`. The value is checked where a class uses it, so a misspelled name in the theme, such as `--colour-brand`, gives no warning any more: `bg-(--color-brand)` then says that the variable is missing.
-- The build warns when a class in an AXAML file cannot use its variable, with the file and the line (`TWCLASS002`): the variable is missing, has another type or is not a value that the class can have. It uses the themes in the AXAML files of the project. Without one, the theme can be in C#, so only the types of Tailwind's own variables are checked, and nothing is reported as missing.
+- The build warns when a class in an AXAML file cannot use its variable, with the file and the line (`TWCLASS002`): the variable is missing, has another type or is not a value that the class can have. It uses the themes in the AXAML files of the project. Without one, the theme can be in C#, so only the types of Tailwind's own variables are checked, and nothing is reported as missing. `<NoWarn>$(NoWarn);TWCLASS002</NoWarn>` in the project turns the warning off.
 - The extensions for Visual Studio and Visual Studio Code underline the same mistakes. Sorting, the lines under classes without effect and the color swatches know classes with a variable: `bg-(--color-brand)` has a swatch, and `text-(length:--text-lg)` is sorted as a font size. In Visual Studio the lines follow a theme in another file after it is saved.
 - They also suggest the variables: colors after `bg-(`, lengths after `p-(` and `text-(length:`, and the same in `[var(` and after the slash of a modifier. Those of your own theme come first, and colors have a swatch.
 - HTML to AXAML on the sample site keeps classes with a variable and knows what they set: `text-(length:--big)` is a font size and `text-(--ink)` a color. The list below the result says which variables to add to `Tw.Theme`. The older `bg-[--brand]` becomes `bg-(--brand)`.
 
 ### Fixed
 
+- The name in `@container/[main]` is `main`, as in Tailwind, so `@md/main:` finds it. It was `[main]`, which no variant could find.
 - The line height of a named text size follows the font size, as in Tailwind: `text-sm text-[18px]` has lines of 25.7px, and `text-lg hover:text-[20px]` of 31.1px under the pointer. Before, a size in brackets had the line height of the font without a variant and kept the one of the named size with a variant.
 - `drop-shadow-none` only takes a drop shadow away, and `blur-none` only a blur, as in Tailwind: `blur-xs drop-shadow-none` is blurred, `drop-shadow-md hover:blur-none` keeps its shadow, and neither class takes the `text-shadow-*` of a TextBlock away. An element still shows only one of the three.
 - HTML to AXAML converts variables in a `style` attribute: `style="color: var(--ink); padding: var(--gap)"` gives `text-(--ink)` and `p-(--gap)`. The color became black, and the padding was four empty lines in the list. A color that it cannot read, such as `var(--ink, red)`, is now in the list instead of black.
