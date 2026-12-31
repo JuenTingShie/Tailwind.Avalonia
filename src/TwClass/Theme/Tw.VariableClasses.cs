@@ -68,7 +68,7 @@ public partial class Tw
 
             utility = named.Utility;
         }
-        else if (IsWithoutVariable(utility))
+        else if (IsWithoutVariable(utility) && !(ThemeVariables.Current.ChangesOpacity && ClassOrder.IndexOfModifier(utility) >= 0))
         {
             return new VariableResult(utility);
         }
@@ -99,7 +99,14 @@ public partial class Tw
 
         if (!VariableClass.TryReadVariable(modifier, out var hint, out var variable))
         {
-            return result with { Utility = $"{result.Utility}/{modifier}" };
+            // As in Tailwind, bg-red-500/half has the opacity --opacity-half, but shadow-md/half does not.
+            if (ThemeVariables.Current.FindOpacity(modifier) is not { } opacity || isFontSize ||
+                result.Utility.Contains(ThemeShadow, StringComparison.Ordinal) || IsShadowSize(result.Utility))
+            {
+                return result with { Utility = $"{result.Utility}/{modifier}" };
+            }
+
+            variable = opacity;
         }
 
         // Tailwind has no type hints in a modifier.
@@ -260,6 +267,7 @@ public partial class Tw
     private static string? FindKeyword(string root, string text) => (root, text.ToLowerInvariant()) switch
     {
         ("zoom", "normal") => "zoom-100",
+        ("cursor", var cursor) => "cursor-" + cursor,
         ("tracking", "normal") => "tracking-[0px]",
         ("text", "xx-small") => "text-[9px]",
         ("text", "x-small") => "text-[10px]",

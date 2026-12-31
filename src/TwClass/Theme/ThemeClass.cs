@@ -24,22 +24,26 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
     /// </summary>
     public const int UsualPlace = 3;
 
-    // The classes that take a --spacing-* variable or a step of --spacing. As in Tailwind, widths take a --container-* one too.
-    private static readonly HashSet<string> SpacingRoots = new(
-        ("p px py ps pe pbs pbe pt pr pb pl m mx my ms me mbs mbe mt mr mb ml space-x space-y gap gap-x gap-y " +
-            "scroll-p scroll-px scroll-py scroll-ps scroll-pe scroll-pbs scroll-pbe scroll-pt scroll-pr scroll-pb scroll-pl " +
-            "scroll-m scroll-mx scroll-my scroll-ms scroll-me scroll-mbs scroll-mbe scroll-mt scroll-mr scroll-mb scroll-ml " +
-            "w h size inline block min-w min-h min-inline min-block max-w max-h max-inline max-block basis " +
-            "inset inset-x inset-y inset-s inset-e inset-bs inset-be top right bottom left " +
-            "indent leading translate translate-x translate-y translate-z").Split(' '),
-        StringComparer.Ordinal);
+    // The names that are other classes, by the start that they share. Tailwind would write both into one rule when the theme has
+    // such a name too: border-solid with a --border-width-solid.
+    public static readonly IReadOnlyDictionary<string, HashSet<string>> OtherNames = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal)
+    {
+        ["text"] = NamesOf("left center right justify start end wrap nowrap balance pretty ellipsis clip"),
+        ["bg"] = NamesOf(
+            "auto cover contain fixed local scroll repeat no-repeat repeat-x repeat-y repeat-round repeat-space center top right bottom left " +
+            "top-left top-right bottom-left bottom-right left-top left-bottom right-top right-bottom"),
+        ["border"] = NamesOf("solid dashed dotted double hidden none collapse separate"),
+        ["divide"] = NamesOf("solid dashed dotted double none"),
+        ["outline"] = NamesOf("solid dashed dotted double none hidden"),
+        ["decoration"] = NamesOf("solid dashed dotted double wavy"),
+        ["object"] = NamesOf("contain cover fill none scale-down"),
+        ["ring"] = NamesOf("inset"),
+        ["transition"] = NamesOf("normal discrete"),
+    };
 
-    // The classes that share their start with the font sizes. They come before a size with the same name.
-    private static readonly HashSet<string> OtherTextNames = new(
-        "left center right justify start end wrap nowrap balance pretty ellipsis clip current inherit transparent".Split(' '), StringComparer.Ordinal);
-
-    private static readonly HashSet<string> WidthRoots = new(
-        "w min-w max-w inline min-inline max-inline basis".Split(' '), StringComparer.Ordinal);
+    private static readonly Dictionary<string, (string Prefix, string Hint)[]> Namespaces = VariableUses.Known.Keys
+        .Where(static name => !name.Contains(':'))
+        .ToDictionary(static root => root, static root => ThemeNamespace.All.Where(item => item.IsFor(root)).Select(item => (item.Prefix, item.HintFor(root))).ToArray(), StringComparer.Ordinal);
 
     /// <summary>
     /// What the class can have as its value.
@@ -56,9 +60,9 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
             return null;
         }
 
-        if (name == "ring" && !isColor && theme.Contains(ThemeNamespace.DefaultRingWidth))
+        if (!isColor && FindDefaultWidth(name) is { } width && theme.Contains(width))
         {
-            return new ThemeClass(name, false, ThemeNamespace.DefaultRingWidth, "length:", null);
+            return new ThemeClass(name, false, width, name.StartsWith("divide", StringComparison.Ordinal) ? string.Empty : "length:", null);
         }
 
         var isNegative = name.StartsWith('-');
@@ -80,8 +84,8 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
             {
                 var isShadow = hint.Length == 0 && VariableUses.Find(root, hint) is { Accepts: CssTypes.Shadow };
 
-                if ((isColor && !isShadow && prefix != ThemeNamespace.Color) || (prefix == ThemeNamespace.Text && OtherTextNames.Contains(value)) ||
-                    (isShadow && (isNegative || value is "none" or "inherit")) || theme.FindName(prefix, value) is not { } variable)
+                if ((isColor && !isShadow && hint != "color:") || (!isShadow && IsOtherName(root, value)) || (isShadow && (isNegative || value is "none" or "inherit")) ||
+                    theme.FindName(prefix, value) is not { } variable)
                 {
                     continue;
                 }
@@ -126,21 +130,31 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
     /// the shadow.
     /// </summary>
     public bool IsColorInsteadOfRemoved(ThemeVariables theme) =>
-        Hint == "color:" && theme.ChangesShadows && theme.IsRemoved($"--{Root}-{Variable[ThemeNamespace.Color.Length..]}");
+        Hint == "color:" && theme.ChangesShadows && Variable.StartsWith(ThemeNamespace.Color, StringComparison.Ordinal) && theme.IsRemoved($"--{Root}-{Variable[ThemeNamespace.Color.Length..]}");
 
     /// <summary>
-    /// Finds how Tailwind sorts a font, a font size or a shadow and which CSS properties it sets. For the first two, both
-    /// follow from the variables that belong to it. A shadow can have the name of a color. Null for every other class.
+    /// Finds how Tailwind sorts a class with a name of the theme and which CSS properties it sets, where the name does not say
+    /// so. For a font and a font size, both follow from the variables that belong to it. A shadow or a width can have the name
+    /// of a color. Null for every other class.
     /// </summary>
     /// <param name="utility">The class without variants.</param>
     /// <param name="slash">The position of the slash of its modifier, or -1.</param>
     /// <param name="theme">The theme of the app.</param>
     /// <returns>
-    /// A class with the same first property, the place among those, and the properties. <see cref="UsualPlace"/> is the one
-    /// without other variables than in the default theme.
+    /// A class with the same first property, the place among those, and the properties, or null for those of the other class.
+    /// <see cref="UsualPlace"/> is the one without other variables than in the default theme.
     /// </returns>
-    public static (string Like, int Place, string[] Properties)? FindOrder(string utility, int slash, ThemeVariables theme)
+    public static (string Like, int Place, string[]? Properties)? FindOrder(string utility, int slash, ThemeVariables theme)
     {
+        if (theme.HasOtherNamespaces && Find(slash < 0 ? utility : utility[..slash], theme, isColor: slash >= 0) is { } other &&
+            ThemeNamespace.Find(other.Variable) is { IsOther: true })
+        {
+            // A variable in parentheses with the same hint has the same place, but some without a hint have one of their own.
+            return other.Hint == "color:" ? ($"{other.Root}-red-500{(slash < 0 ? string.Empty : "/50")}", UsualPlace, null)
+                : other.Hint.Length > 0 || other.Root == "cursor" ? ($"{other.Root}-({other.Hint}{other.Variable})", UsualPlace, null)
+                : ($"{other.Root}-{other.Variable}", UsualPlace, null);
+        }
+
         if (theme.ChangesShadows && utility.Contains("shadow-", StringComparison.Ordinal))
         {
             return Find(slash < 0 ? utility : utility[..slash], theme, isColor: slash >= 0) is { Use.Accepts: CssTypes.Shadow, Root: var root }
@@ -193,7 +207,7 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
     /// </summary>
     public string? Describe(ThemeVariables theme)
     {
-        if (Steps == 0 || !IsChanged(theme) || !theme.TryGetValue(Variable, out var value, out _) || (IsInPixels(value) && !IsOnlyText(Variable)))
+        if (Steps == 0 || !IsChanged(theme) || !theme.TryGetValue(Variable, out var value, out _) || (IsInPixels(value) && !IsOnlyText(Variable)) || IsKnownColor(value))
         {
             return null;
         }
@@ -212,10 +226,13 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
 
         static bool IsInPixels(CssValue value) => value.Type == CssTypes.Length && value.Text.EndsWith("px", StringComparison.Ordinal);
 
+        // The property shows it, except for the color of the text.
+        static bool IsKnownColor(CssValue value) => value.Type == CssTypes.Color && !value.Text.Equals("currentcolor", StringComparison.OrdinalIgnoreCase);
+
         // Avalonia writes the radius of a blur in another way, and has no property for a perspective. A class for text can set
-        // several properties.
-        static bool IsOnlyText(string name) => ThemeNamespace.Find(name)?.Prefix is
-            ThemeNamespace.Blur or ThemeNamespace.Perspective or ThemeNamespace.Text or ThemeNamespace.Tracking or ThemeNamespace.Leading;
+        // several properties, and the other namespaces have classes of every kind.
+        static bool IsOnlyText(string name) => ThemeNamespace.Find(name) is { IsOther: true } or
+        { Prefix: ThemeNamespace.DefaultBorderWidth or ThemeNamespace.DefaultOutlineWidth or ThemeNamespace.Blur or ThemeNamespace.Perspective or ThemeNamespace.Text or ThemeNamespace.Tracking or ThemeNamespace.Leading };
     }
 
     /// <summary>
@@ -245,61 +262,31 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
 
     public static bool IsStep(string value, out double steps) => ClassNumber.TryParseQuarters(value, out steps);
 
-    private static IEnumerable<(string Prefix, string Hint)> NamespacesOf(string root)
-    {
-        if (VariableUses.Find(root, "color") is { Accepts: CssTypes.Color })
-        {
-            // As in Tailwind, a shadow comes before a color with the same name.
-            if (VariableUses.Find(root, string.Empty) is { Accepts: CssTypes.Shadow })
-            {
-                yield return ($"--{root}-", string.Empty);
-            }
+    /// <summary>
+    /// Finds the variable with the width of a class that has none in its name: border, divide-x, outline and ring.
+    /// </summary>
+    public static string? FindDefaultWidth(string name) =>
+        name == "ring" ? ThemeNamespace.DefaultRingWidth
+        : name == "outline" ? ThemeNamespace.DefaultOutlineWidth
+        : name is "divide-x" or "divide-y" || VariableUses.IsBorder(name) ? ThemeNamespace.DefaultBorderWidth
+        : null;
 
-            yield return (ThemeNamespace.Color, "color:");
+    /// <summary>
+    /// The namespaces whose variables a class can have by name, with the hint for a variable in parentheses. The first one counts.
+    /// </summary>
+    /// <param name="root">The start of the class, without its last dash and without a minus sign.</param>
+    public static IReadOnlyList<(string Prefix, string Hint)> NamespacesOf(string root) => Namespaces.TryGetValue(root, out var found) ? found : [];
 
-            if (root == "text")
-            {
-                yield return (ThemeNamespace.Text, "length:");
-            }
-        }
-        else if (root == "font")
-        {
-            yield return (ThemeNamespace.Font, "family-name:");
-            yield return (ThemeNamespace.FontWeight, string.Empty);
-        }
-        else if (root == "tracking")
-        {
-            yield return (ThemeNamespace.Tracking, string.Empty);
-        }
-        else if (root == "leading")
-        {
-            yield return (ThemeNamespace.Leading, string.Empty);
-            yield return (ThemeNamespace.Spacing, string.Empty);
-        }
-        else if (SpacingRoots.Contains(root))
-        {
-            yield return (ThemeNamespace.Spacing, string.Empty);
+    /// <summary>
+    /// Whether a name is another class, which counts before one of the theme: border-solid is no width.
+    /// </summary>
+    public static bool IsOtherName(string root, string value) =>
+        (value is "current" or "inherit" or "transparent" && VariableUses.Find(root, "color") is { Accepts: CssTypes.Color }) ||
+        (OtherNames.TryGetValue(root, out var names) && names.Contains(value));
 
-            if (WidthRoots.Contains(root))
-            {
-                yield return (ThemeNamespace.Container, string.Empty);
-            }
-        }
-        else if ((root == "rounded" || root.StartsWith("rounded-", StringComparison.Ordinal)) && VariableUses.Find(root, string.Empty) is not null)
-        {
-            yield return (ThemeNamespace.Radius, string.Empty);
-        }
-        else if (root is "blur" or "backdrop-blur")
-        {
-            yield return (ThemeNamespace.Blur, string.Empty);
-        }
-        else if (root is "perspective" or "aspect" or "ease" or "animate")
-        {
-            yield return ($"--{root}-", string.Empty);
-        }
-    }
+    private static HashSet<string> NamesOf(string names) => new(names.Split(' '), StringComparer.Ordinal);
 
-    private static bool TakesSteps(string root) => SpacingRoots.Contains(root) ||
+    private static bool TakesSteps(string root) => NamespacesOf(root).Any(static item => item.Prefix == ThemeNamespace.Spacing) ||
         (root.StartsWith("mask-", StringComparison.Ordinal) && !root.StartsWith("mask-conic", StringComparison.Ordinal) &&
             (root.EndsWith("-from", StringComparison.Ordinal) || root.EndsWith("-to", StringComparison.Ordinal)));
 }

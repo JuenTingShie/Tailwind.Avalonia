@@ -1,6 +1,6 @@
 import { indexOutsideBrackets } from './classContext.ts';
 import { parseColor } from './themeColor.ts';
-import { isIn, otherTextClass, partsOf, type ThemeVariables } from './themeVariables.ts';
+import { findThemeClass, isIn, isOther, partsOf, type ThemeVariables } from './themeVariables.ts';
 import { findHint } from './variableClass.ts';
 
 /** What the order of the classes comes from. The files are the same for both extensions. */
@@ -133,21 +133,34 @@ function findShadowOrder(theme: ThemeVariables, utility: string): { like: string
  * property, and the place among those. For the first two, both follow from the variables that belong to it. The library does the same in
  * ThemeClass.cs.
  */
-export function findThemeOrder(theme: ThemeVariables, utility: string): { like: string; place: number; properties: string[] } | undefined {
+export function findThemeOrder(theme: ThemeVariables, utility: string): { like: string; place: number; properties?: string[] } | undefined {
+  const slash = indexOutsideBrackets(utility, '/');
+  const found = findThemeClass(theme, slash < 0 ? utility : utility.slice(0, slash), slash >= 0);
+
+  if (found !== undefined && isOther(found.variable)) {
+    const { root, variable, hint } = found;
+
+    // A variable in parentheses with the same hint has the same place, but some without a hint have one of their own.
+    const like = hint === 'color' ? `${root}-red-500${slash < 0 ? '' : '/50'}`
+      : hint !== '' ? `${root}-(${hint}:${variable})`
+      : root === 'cursor' ? `${root}-(${variable})`
+      : `${root}-${variable}`;
+    return { like, place: usualPlace };
+  }
+
   const shadow = findShadowOrder(theme, utility);
 
   if (shadow !== undefined) {
     return shadow;
   }
 
-  const slash = indexOutsideBrackets(utility, '/');
-  const [, root, value] = /^(text|font)-([^[(]+)$/.exec(slash < 0 ? utility : utility.slice(0, slash)) ?? [];
-  const find = (start: string) => (value === undefined ? undefined : [start + value, start + value.replaceAll('.', '_')].find((name) => theme.has(name)));
-  const variable = root === undefined || otherTextClass.test(utility) || (root === 'text' && find('--color-') !== undefined) ? undefined : find(`--${root}-`);
+  const size = findThemeClass(theme, slash < 0 ? utility : utility.slice(0, slash));
 
-  if (variable === undefined || !isIn(`--${root}-`, variable)) {
+  if (size === undefined || !(isIn('--text-', size.variable) || isIn('--font-', size.variable))) {
     return undefined;
   }
+
+  const { root, variable } = size;
 
   // As in Tailwind, the variables that belong to a size do not count with a line height after a slash.
   const parts = slash < 0 ? partsOf(theme, variable).map(({ suffix }) => suffix) : [];

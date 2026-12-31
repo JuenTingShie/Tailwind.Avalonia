@@ -846,6 +846,7 @@
 "animate": { "purpose": "the animation", "accepts": 1024, "also": "none" },
 "z": { "purpose": "the z-index", "accepts": 8200, "also": "auto" },
 "object": { "purpose": "the position", "accepts": 6150, "also": "(?:left|right|top|bottom|center|(?:0|[+-]?[\\d.]+(?:%|[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax)|cm|mm|q|in|pt|pc)))(?:\\s+(?:left|right|top|bottom|center|(?:0|[+-]?[\\d.]+(?:%|[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax)|cm|mm|q|in|pt|pc)))){0,3}" },
+"cursor": { "purpose": "the cursor", "accepts": 0, "also": "auto|default|none|context-menu|help|pointer|progress|wait|cell|crosshair|text|vertical-text|alias|copy|move|no-drop|not-allowed|grab|grabbing|all-scroll|(?:col|row|n|e|s|w|ne|nw|se|sw|ew|ns|nesw|nwse)-resize|zoom-in|zoom-out" },
 "caret": { "purpose": "the caret color", "accepts": 1, "also": "auto" },
 "accent": { "purpose": "the accent color", "accepts": 1, "also": "auto" },
 "fill": { "purpose": "the fill color", "accepts": 1, "also": "none" },

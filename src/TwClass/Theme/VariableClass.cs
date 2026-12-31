@@ -163,12 +163,13 @@ internal sealed class VariableClass
     /// <param name="theme">The theme of the app.</param>
     public static VariableVerdict Check(string utility, ThemeVariables theme)
     {
-        if (!utility.Contains("--", StringComparison.Ordinal))
+        var slash = theme.ChangesOpacity || utility.Contains("--", StringComparison.Ordinal) ? Brackets.IndexOutside(utility, '/') : -1;
+
+        if (slash < 0 && !utility.Contains("--", StringComparison.Ordinal))
         {
             return default;
         }
 
-        var slash = Brackets.IndexOutside(utility, '/');
         var name = slash < 0 ? utility : utility[..slash];
         var item = Read(name, out var isPlain);
 
@@ -192,9 +193,13 @@ internal sealed class VariableClass
             return verdict;
         }
 
-        if (!TryReadVariable(utility[(slash + 1)..], out var hint, out var variable))
+        var modifier = utility[(slash + 1)..];
+
+        if (!TryReadVariable(modifier, out var hint, out var variable))
         {
-            return verdict;
+            return verdict.Problem is null && target == ModifierTarget.ColorOpacity && theme.FindOpacity(modifier) is { } opacity
+                ? CheckModifier(target, opacity, theme, out _)
+                : verdict;
         }
 
         // Tailwind has no type hints in a modifier.
@@ -380,7 +385,7 @@ internal sealed class VariableClass
 
         return Has("length", "--text-") && root == "text" ? ModifierTarget.LineHeight
             : VariableUses.Find(root, string.Empty) is { Accepts: CssTypes.Shadow } && Has(string.Empty, $"--{root}-") ? ModifierTarget.ShadowOpacity
-            : VariableUses.Find(root, "color") is { Accepts: CssTypes.Color } && (name is "transparent" or "current" or "inherit" || Has("color", "--color-")) ? ModifierTarget.ColorOpacity
+            : VariableUses.Find(root, "color") is { Accepts: CssTypes.Color } && (name is "transparent" or "current" or "inherit" || ThemeNamespace.All.Any(item => item.HintFor(root) == "color:" && item.IsFor(root) && Has("color", item.Prefix))) ? ModifierTarget.ColorOpacity
             : ModifierTarget.None;
 
         bool Has(string hint, string start) =>

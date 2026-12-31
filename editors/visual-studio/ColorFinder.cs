@@ -25,9 +25,9 @@ internal static class ColorFinder
     /// A color variable in the text of a theme without comments.
     /// </summary>
     private static readonly Regex ColorDeclaration = new(
-        @"(?<=\A|;)\s*--color(?:-[A-Za-z0-9_]+)+\s*:\s*(?<value>[^;]*[^;\s])", RegexOptions.CultureInvariant);
+        @"(?<=\A|;)\s*(?<name>--[a-z]+(?:-[A-Za-z0-9_]+)+)\s*:\s*(?<value>[^;]*[^;\s])", RegexOptions.CultureInvariant);
 
-    private static readonly Regex Reference = new(@"\Avar\(\s*--color-(?<name>[^\s]*)\s*\)\z", RegexOptions.CultureInvariant);
+    private static readonly Regex Reference = new(@"\Avar\(\s*(?<name>--[^\s]*)\s*\)\z", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// Finds the classes with a color in every tw:Tw.Class of an AXAML file, and the values with one in every tw:Tw.Theme. The
@@ -56,7 +56,7 @@ internal static class ColorFinder
     }
 
     /// <summary>
-    /// Finds the values of --color-*. The color of var(--color-red-500) is the one that the variable has in the theme.
+    /// Finds the values of --color-* and of the other variables for colors. The color of var(--color-red-500) is the one that the variable has in the theme.
     /// </summary>
     private static IEnumerable<(int Start, int Length, string Color)> FindInThemes(string axaml)
     {
@@ -67,12 +67,18 @@ internal static class ColorFinder
 
             foreach (Match declaration in ColorDeclaration.Matches(text))
             {
+                if (ThemeNamespace.Find(declaration.Groups["name"].Value) is not { IsColor: true, IsSingle: false })
+                {
+                    continue;
+                }
+
                 var value = declaration.Groups["value"];
                 var reference = Reference.Match(value.Value);
 
-                if (reference.Success
-                    ? theme.Colors.TryGetValue(reference.Groups["name"].Value, out var color)
-                    : TailwindCssColorParser.TryParse(value.Value, out color))
+                CssValue target = default;
+                var isKnown = !reference.Success || theme.TryGetValue(reference.Groups["name"].Value, out target, out _);
+
+                if (isKnown && TailwindCssColorParser.TryParse(reference.Success ? target.Text : value.Value, out var color))
                 {
                     yield return (part.Start + value.Index, value.Length, ClassList.Format(color));
                 }
@@ -112,7 +118,10 @@ internal static class ColorFinder
 
     private static double? ParseOpacity(string text, ThemeVariables theme)
     {
-        if (VariableClass.TryReadVariable(text, out var hint, out var variable))
+        var isVariable = VariableClass.TryReadVariable(text, out var hint, out var variable);
+        variable = isVariable ? variable : theme.FindOpacity(text);
+
+        if (variable is not null)
         {
             return hint.Length == 0 && VariableClass.CheckModifier(ModifierTarget.ColorOpacity, variable, theme, out var value).State == VariableState.Valid
                 ? double.Parse(value.Text.Substring(0, value.Text.Length - 1), CultureInfo.InvariantCulture) / 100

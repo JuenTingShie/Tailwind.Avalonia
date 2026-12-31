@@ -48,7 +48,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
             theme.TryGetValue(name, out var value, out _);
             values[name] = value.Type == CssTypes.Length && ThemeNamespace.Find(name)!.Kind == "a length" && value.Text.EndsWith("px", StringComparison.Ordinal)
                 ? ToText(double.Parse(value.Text[..^2], CultureInfo.InvariantCulture))
-                : name == ThemeNamespace.DefaultRingColor && TailwindCssColorParser.TryParse(value.Text, out var color) ? ValueText.ToHex(color)
+                : ThemeNamespace.Find(name) is { IsColor: true } && TailwindCssColorParser.TryParse(value.Text, out var color) ? ValueText.ToHex(color)
                 : value.Text;
         }
 
@@ -88,6 +88,15 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
             var filter = new Regex(pattern, RegexOptions.CultureInvariant);
             var newNames = theme.Keys.Where(name => !original.ContainsKey(name)).ToArray();
 
+            // The other namespaces have no variable in the default theme, so their classes follow from the table.
+            var otherNames = newNames.Where(static name => ThemeNamespace.Find(name) is { IsOther: true }).SelectMany(name =>
+                from root in VariableUses.Known.Keys
+                from item in ThemeClass.NamespacesOf(root)
+                where item.Prefix == ThemeNamespace.Find(name)!.Prefix
+                from sign in new[] { string.Empty, "-" }
+                where list.Classes.Keys.Any(other => other.StartsWith($"{sign}{root}-", StringComparison.Ordinal))
+                select $"{sign}{root}-{(item.Prefix.EndsWith("shadow-", StringComparison.Ordinal) ? name[item.Prefix.Length..] : name[item.Prefix.Length..].Replace('_', '.'))}").ToArray();
+
             Tw.SetTheme(Application.Current!, item.Text);
             // The two variants that only take colors are not about the theme.
             var variants = list.Variants.Where(static entry => entry.Key is not ("selection" or "placeholder")).ToDictionary(StringComparer.Ordinal);
@@ -97,7 +106,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
 
             void AppendDifference(string title, Dictionary<string, string> before, Func<IEnumerable<string>, Dictionary<string, string>> describe)
             {
-                var names = before.Keys.Concat(before.Keys.SelectMany(WithNewNames)).Distinct().Where(name => filter.IsMatch(name)).ToArray();
+                var names = before.Keys.Concat(before.Keys.SelectMany(WithNewNames)).Concat(title == "Classes" ? otherNames : []).Distinct().Where(name => filter.IsMatch(name)).ToArray();
                 var after = describe(names);
                 AppendList("changed" + title, after.Where(entry => before.GetValueOrDefault(entry.Key) != entry.Value).Select(static entry => entry.Value));
                 AppendList("removed" + title, names.Where(name => before.ContainsKey(name) && !after.ContainsKey(name)).Select(ClassListBuilder.Quote));
