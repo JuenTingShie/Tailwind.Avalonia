@@ -53,8 +53,19 @@ internal sealed class ThemeVariables
     /// </summary>
     private readonly Dictionary<string, string> _fixedLayers;
 
-    private ThemeVariables(Dictionary<string, object> values, Dictionary<string, string> own, Dictionary<string, string>? fixedLayers = null)
+    /// <summary>
+    /// The @keyframes of the theme, by name. Those of the default theme are there too, unless the theme has others with the
+    /// same name.
+    /// </summary>
+    private readonly Dictionary<string, CssKeyframes> _keyframes;
+
+    private ThemeVariables(
+        Dictionary<string, object> values,
+        Dictionary<string, string> own,
+        Dictionary<string, string>? fixedLayers = null,
+        Dictionary<string, CssKeyframes>? keyframes = null)
     {
+        _keyframes = keyframes ?? [];
         _values = values;
         _own = own;
         _fixedLayers = fixedLayers ?? [];
@@ -169,6 +180,20 @@ internal sealed class ThemeVariables
     public string FixedLayersOf(string name) => _fixedLayers.TryGetValue(name, out var layers) ? layers : string.Empty;
 
     /// <summary>
+    /// The @keyframes with a name, or null when neither the theme nor the default theme has them.
+    /// </summary>
+    public CssKeyframes? FindKeyframes(string name) => FindKeyframes(name, _keyframes);
+
+    private static CssKeyframes? FindKeyframes(string name, Dictionary<string, CssKeyframes> own) =>
+        own.TryGetValue(name, out var found) || CssKeyframes.Defaults.TryGetValue(name, out found) ? found : null;
+
+    /// <summary>
+    /// The text of an animation of Tailwind's default theme, or null for another name.
+    /// </summary>
+    public static string? FindDefaultAnimation(string name) =>
+        Defaults.TryGetValue(ThemeNamespace.Animate + name, out var value) ? ((CssValue)value).Text : null;
+
+    /// <summary>
     /// Whether the classes of a variable have to read it.
     /// </summary>
     public bool IsChanged(string name) => _changed.Contains(name);
@@ -277,8 +302,18 @@ internal sealed class ThemeVariables
         // Values that the classes of the variable cannot have.
         var wrong = new Dictionary<string, string>(StringComparer.Ordinal);
 
+        // Where the values of the animations are, whose @keyframes can come later.
+        var animations = new Dictionary<string, TextPart>(StringComparer.Ordinal);
+        var blocks = new List<TextPart>();
+
         foreach (var declaration in SplitDeclarations(css, report))
         {
+            if (IsKeyframes(declaration.Text))
+            {
+                blocks.Add(declaration);
+                continue;
+            }
+
             var colon = declaration.Text.IndexOf(':');
 
             if (colon < 0)
@@ -332,7 +367,73 @@ internal sealed class ThemeVariables
             own[name] = Patterns.LineBreak.Replace(text, " ");
         }
 
-        return new ThemeVariables(wrong.Count == 0 ? values : Without(values, wrong.ContainsKey), own, fixedLayers);
+        var keyframes = new Dictionary<string, CssKeyframes>(StringComparer.Ordinal);
+
+        foreach (var block in blocks)
+        {
+            ReadKeyframes(block);
+        }
+
+        foreach (var (name, part) in animations)
+        {
+            if (values.TryGetValue(name, out var value) && !wrong.ContainsKey(name) &&
+                CssAnimation.Parse(((CssValue)value).Text)!.FirstOrDefault(animation => animation.Name != CssAnimation.None && FindKeyframes(animation.Name, keyframes) is null) is { } missing)
+            {
+                Report($"'{name}' needs '{CssKeyframes.Start} {missing.Name}', which the theme does not have.", part);
+            }
+        }
+
+        return new ThemeVariables(wrong.Count == 0 ? values : Without(values, wrong.ContainsKey), own, fixedLayers, keyframes);
+
+        // As in CSS, the last ones with a name take the place of the others.
+        void ReadKeyframes(TextPart block)
+        {
+            var open = block.Text.IndexOf('{');
+            var name = block.Slice(CssKeyframes.Start.Length, open < 0 ? block.Text.Length : open);
+            var isClosed = block.Text.Count(static character => character == '{') == block.Text.Count(static character => character == '}');
+
+            if (open < 0 || !isClosed)
+            {
+                Report($"'{CssKeyframes.Start} {name.Text}' has no {(open < 0 ? "steps between '{' and '}'" : "'}' at its end")}.", name.Text.Length > 0 ? name : block.Slice(0, CssKeyframes.Start.Length));
+            }
+
+            if (open < 0)
+            {
+                return;
+            }
+
+            if (CssAnimation.Parse(name.Text) is not [{ Duration: 0, Rounds: 1 } animation] || animation.Name == CssAnimation.None)
+            {
+                Report(name.Text.Length == 0 ? $"'{CssKeyframes.Start}' has no name." : $"'{name.Text}' is not a valid name for '{CssKeyframes.Start}'.", name.Text.Length > 0 ? name : block.Slice(0, CssKeyframes.Start.Length));
+                return;
+            }
+
+            keyframes[animation.Name] = CssKeyframes.Read(
+                block.Text[(open + 1)..(block.Text.Length - (isClosed ? 1 : 0))],
+                Substitute,
+                (message, start, length) => report(message, block.Start + open + 1 + start, length));
+        }
+
+        (string? Text, string Problem) Substitute(string text)
+        {
+            var problem = string.Empty;
+            var result = Patterns.Reference.Replace(text, match =>
+            {
+                var name = match.Groups["name"].Value;
+
+                if (TextOf(name, [], own, KnownText, out var missing) is { } found)
+                {
+                    return found;
+                }
+
+                problem = missing is null ? $"'{name}' refers to itself"
+                    : missing == name ? $"the theme has no '{name}'"
+                    : $"'{name}' refers to '{missing}', which the theme does not have";
+                return string.Empty;
+            });
+
+            return (problem.Length == 0 ? result : null, problem);
+        }
 
         // A variable can stand for several shadows.
         string FindFixedLayers(string name, string text) => string.Concat(CssValue.Split(text, ',').Select(shadow =>
@@ -346,6 +447,11 @@ internal sealed class ThemeVariables
         void Declare(string name, TextPart part)
         {
             var value = part.Text;
+
+            if (name.StartsWith(ThemeNamespace.Animate, StringComparison.Ordinal))
+            {
+                animations[name] = part;
+            }
 
             if (name.EndsWith('*'))
             {
@@ -647,6 +753,13 @@ internal sealed class ThemeVariables
             return parsed is not null;
         }
 
+        // Any word can be the name of @keyframes.
+        if (start.Prefix == ThemeNamespace.Animate)
+        {
+            parsed = CssAnimation.Parse(value) is null ? null : new CssValue(CssTypes.Animation, Patterns.Space.Replace(value, " "));
+            return parsed is not null;
+        }
+
         var css = CssValue.Read(value);
 
         if (start.IsLength && TryParseLength(css.Text, start.Root is null, out var pixels))
@@ -679,8 +792,11 @@ internal sealed class ThemeVariables
         return isNumber && double.IsFinite(pixels);
     }
 
+    private static bool IsKeyframes(string text) =>
+        text.StartsWith(CssKeyframes.Start, StringComparison.OrdinalIgnoreCase) && (text.Length == CssKeyframes.Start.Length || !char.IsAsciiLetterOrDigit(text[CssKeyframes.Start.Length]));
+
     /// <summary>
-    /// Splits the text at each semicolon, without the comments.
+    /// Splits the text at each semicolon and after each @keyframes, without the comments.
     /// </summary>
     private static IEnumerable<TextPart> SplitDeclarations(string css, ThemeProblemHandler report)
     {
@@ -701,18 +817,60 @@ internal sealed class ThemeVariables
             css = css[..start] + new string(' ', after - start) + css[after..];
         }
 
-        var position = 0;
-
         // A semicolon in a string or an address does not end the value.
-        foreach (var text in Patterns.Literal.Replace(css, static match => new string(' ', match.Length)).Split(';'))
+        var plain = Patterns.Literal.Replace(css, static match => new string(' ', match.Length));
+
+        for (var position = 0; position < css.Length;)
         {
-            var part = new TextPart(css, 0).Slice(position, position + text.Length);
-            position += text.Length + 1;
+            var start = position + plain[position..].TakeWhile(char.IsWhiteSpace).Count();
+            int end;
+
+            if (IsKeyframes(plain[start..]))
+            {
+                end = FindEndOfBlock(plain, start);
+                position = end;
+            }
+            else
+            {
+                end = plain.IndexOf(';', position);
+                var next = plain.IndexOf(CssKeyframes.Start, position, StringComparison.OrdinalIgnoreCase);
+                var isWithoutSemicolon = next >= 0 && (end < 0 || next < end);
+                end = isWithoutSemicolon ? next : end < 0 ? css.Length : end;
+                position = isWithoutSemicolon ? end : end + 1;
+            }
+
+            var part = new TextPart(css, 0).Slice(start < end ? start : end, end);
 
             if (part.Text.Length > 0)
             {
                 yield return part;
             }
+        }
+
+        // Without a brace, only up to the next semicolon.
+        static int FindEndOfBlock(string text, int start)
+        {
+            var open = text.IndexOf('{', start);
+            var semicolon = text.IndexOf(';', start);
+
+            if (open < 0 || (semicolon >= 0 && semicolon < open))
+            {
+                return semicolon < 0 ? text.Length : semicolon;
+            }
+
+            var depth = 0;
+
+            for (var index = open; index < text.Length; index++)
+            {
+                depth += text[index] == '{' ? 1 : text[index] == '}' ? -1 : 0;
+
+                if (depth == 0)
+                {
+                    return index + 1;
+                }
+            }
+
+            return text.Length;
         }
     }
 

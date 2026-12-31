@@ -85,6 +85,7 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
                 : Patterns.Easing.IsMatch(text) ? CssTypes.Easing
                 : Patterns.Ratio.IsMatch(text) ? CssTypes.Ratio
                 : ReadShadows(text) is not null ? CssTypes.Shadow
+                : CssAnimation.IsAnimation(text) ? CssTypes.Animation
                 : CssTypes.Other;
             return new CssValue(type, text);
         }

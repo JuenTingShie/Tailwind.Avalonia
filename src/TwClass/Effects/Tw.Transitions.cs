@@ -29,12 +29,6 @@ public partial class Tw
         public Easing Easing { get; set; } = TransitionDefaults.Current.Easing;
 
         // Whether the class list set the value explicitly; animate-* only overrides its defaults when it did.
-        public bool HasDuration { get; set; }
-
-        public bool HasDelay { get; set; }
-
-        public bool HasEasing { get; set; }
-
         /// <summary>
         /// Takes the properties of a transition-* class. They replace those of an earlier one, as transition-property is one
         /// CSS property.
@@ -149,7 +143,6 @@ public partial class Tw
             }
 
             state.Easing = easing;
-            state.HasEasing = true;
             return true;
         }
 
@@ -186,41 +179,33 @@ public partial class Tw
                 return true;
             case "duration-initial":
                 state.DurationMs = TransitionDefaults.Current.DurationMs;
-                state.HasDuration = false;
                 return true;
             case "ease-initial":
                 state.Easing = TransitionDefaults.Current.Easing;
-                state.HasEasing = false;
                 return true;
             case "ease-linear":
                 state.Easing = EaseLinear;
-                state.HasEasing = true;
                 return true;
             case "ease-in":
                 state.Easing = EaseIn;
-                state.HasEasing = true;
                 return true;
             case "ease-out":
                 state.Easing = EaseOut;
-                state.HasEasing = true;
                 return true;
             case "ease-in-out":
                 state.Easing = EaseInOut;
-                state.HasEasing = true;
                 return true;
         }
 
         if (token.StartsWith("duration-", StringComparison.Ordinal) && TryParseMilliseconds(token["duration-".Length..], out var duration))
         {
             state.DurationMs = duration;
-            state.HasDuration = true;
             return true;
         }
 
         if (token.StartsWith("delay-", StringComparison.Ordinal) && TryParseMilliseconds(token["delay-".Length..], out var delay))
         {
             state.DelayMs = delay;
-            state.HasDelay = true;
             return true;
         }
 

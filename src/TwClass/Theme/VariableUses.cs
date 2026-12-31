@@ -445,6 +445,7 @@ internal static class VariableUses
         Add("duration", "the duration", CssTypes.Time, "duration-[0s]", also: Times);
         Add("delay", "the delay", CssTypes.Time | CssTypes.NegativeTime, "delay-[0s]", also: Times);
         Add("ease", "the easing", CssTypes.Easing, "ease-[ease]");
+        Add("animate", "the animation", CssTypes.Animation, "animate-none", also: "none");
 
         // The others
         Add("z", "the z-index", CssTypes.AnyInteger, "z-auto", also: "auto");
