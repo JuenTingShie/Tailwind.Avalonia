@@ -200,7 +200,7 @@
       ["--my-color", "red", "#ff0000"],
       ["--my-glow", "0 0 4px red"]
     ],
-    "last": [["--animate-bounce", "bounce 1s infinite"]],
+    "last": [["--default-mono-font-family", "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"]],
     "without": ["--my-lost"]
   },
   {
@@ -253,9 +253,24 @@
     "without": []
   },
   {
+    "name": "animation",
+    "theme": "--animate-wiggle: spin 3s; --my-animation: ping 1s; --my-color: red;",
+    "before": ["animate-(", "animate-[var("],
+    "after": "",
+    "all": [
+      ["--animate-wiggle", "spin 3s"],
+      ["--my-animation", "ping 1s"],
+      ["--animate-spin", "spin 1s linear infinite"],
+      ["--animate-ping", "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite"],
+      ["--animate-pulse", "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"],
+      ["--animate-bounce", "bounce 1s infinite"],
+      ["--my-color", "'--my-color' is a color, which the animation cannot be", "#ff0000"]
+    ]
+  },
+  {
     "name": "class that takes no variable",
     "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
-    "before": "animate-(",
+    "before": "container-(",
     "after": "",
     "first": [],
     "last": [],

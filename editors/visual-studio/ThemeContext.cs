@@ -50,7 +50,13 @@ internal sealed class ThemeContext
             return null;
         }
 
-        var declaration = text.Substring(text.LastIndexOf(';') + 1).TrimStart();
+        // The steps of an animation have no variables.
+        if (text.Count(static character => character == '{') > text.Count(static character => character == '}'))
+        {
+            return null;
+        }
+
+        var declaration = text.Substring(text.LastIndexOfAny([';', '}']) + 1).TrimStart();
         var colon = declaration.IndexOf(':');
         var partial = colon < 0 ? declaration : declaration.Substring(colon + 1).TrimStart();
 

@@ -1,4 +1,5 @@
 import type { ClassList } from './classList.ts';
+import { checkKeyframes, defaultKeyframes, keyframesStart, parseAnimations } from './cssAnimation.ts';
 import { cssTypes, describeValue, fitsShadow, formatNumber, readShadows, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { takes, type VariableData } from './variableClass.ts';
@@ -68,6 +69,7 @@ const themeNamespaces: ThemeNamespace[] = [
   { prefix: '--text-shadow-', kind: 'a shadow without inset and spread', root: 'text-shadow' },
   { prefix: '--default-ring-width', kind: lengthKind, root: 'ring', hint: 'length' },
   { prefix: '--default-ring-color', kind: 'a color', root: 'ring', hint: 'color' },
+  { prefix: '--animate-', kind: 'an animation', root: 'animate' },
   { prefix: '--default-transition-duration', kind: 'a time', root: 'duration' },
   { prefix: '--default-transition-timing-function', kind: 'an easing', root: 'ease' },
 ];
@@ -92,7 +94,7 @@ export const namespaces = themeNamespaces.map(({ prefix }) => prefix).filter((pr
 
 /** Tailwind's other variables, which an app cannot change yet. */
 const unsupportedNamespaces = [
-  '--text-color-', '--text-decoration-color-', '--text-decoration-thickness-', '--text-indent-', '--text-underline-offset-', '--animate-', '--default-',
+  '--text-color-', '--text-decoration-color-', '--text-decoration-thickness-', '--text-indent-', '--text-underline-offset-', '--default-',
 ];
 
 /** --text-shadow-md is not in --text-*, also when that is taken away. */
@@ -159,7 +161,16 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
   // Values that the classes of the variable cannot have. As in CSS, the variable still has them.
   const wrong = new Map<string, { text: string; part: TextPart }>();
 
+  // Where the values of the animations are, whose @keyframes can come later.
+  const animations = new Map<string, TextPart>();
+  const blocks: TextPart[] = [];
+
   for (const declaration of splitDeclarations(css ?? '', report)) {
+    if (isKeyframes(declaration.text)) {
+      blocks.push(declaration);
+      continue;
+    }
+
     const colon = declaration.text.indexOf(':');
 
     if (colon < 0) {
@@ -192,6 +203,18 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
     }
   }
 
+  const keyframes = new Set(defaultKeyframes);
+  blocks.forEach(readKeyframes);
+
+  for (const [name, part] of animations) {
+    const value = wrong.has(name) ? undefined : values.get(name);
+    const missing = value === undefined ? undefined : parseAnimations(String(value))?.find((animation) => animation.name !== 'none' && !keyframes.has(animation.name));
+
+    if (missing !== undefined) {
+      report(`'${name}' needs '${keyframesStart} ${missing.name}', which the theme does not have.`, part);
+    }
+  }
+
   // The classes only see what came of them.
   references.clear();
 
@@ -210,7 +233,7 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
     if (value !== undefined) {
       // The library has other fonts for the lists of the default theme, so it knows them.
       const isFonts = typeof value === 'string' && list.theme.some(([other, , text]) => text === value && isIn('--font-', other));
-      return isFonts ? { type: cssTypes.fonts, text: value } : toCssValue(value, names);
+      return isFonts ? { type: cssTypes.fonts, text: value } : typeOf(name, toCssValue(value, names));
     }
 
     const known = others.get(name);
@@ -227,8 +250,56 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
       : `'${name}' refers to '${expanded.missing}', which the theme does not have`;
   }
 
+  function readKeyframes({ text, start }: TextPart): void {
+    const open = text.indexOf('{');
+    const name = trimPart(text.slice(keyframesStart.length, open < 0 ? undefined : open), start + keyframesStart.length);
+    const place = name.text === '' ? { text: text.slice(0, keyframesStart.length), start } : name;
+    const isClosed = text.split('{').length === text.split('}').length;
+
+    if (open < 0 || !isClosed) {
+      report(`'${keyframesStart} ${name.text}' has no ${open < 0 ? "steps between '{' and '}'" : "'}' at its end"}.`, place);
+    }
+
+    if (open < 0) {
+      return;
+    }
+
+    const [animation, ...others] = parseAnimations(name.text) ?? [];
+
+    if (animation === undefined || others.length > 0 || animation.duration !== 0 || animation.rounds !== 1 || animation.name === 'none') {
+      report(name.text === '' ? `'${keyframesStart}' has no name.` : `'${name.text}' is not a valid name for '${keyframesStart}'.`, place);
+      return;
+    }
+
+    keyframes.add(animation.name);
+    checkKeyframes(text.slice(open + 1, isClosed ? -1 : undefined), replaceVariables, (message, from, length) =>
+      problems.push({ message, start: start + open + 1 + from, length }));
+  }
+
+  function replaceVariables(text: string): { text: string } | { problem: string } {
+    let problem = '';
+    const result = text.replace(reference, (_, name: string) => {
+      const expanded = expand(name, []);
+
+      if ('text' in expanded) {
+        return expanded.text;
+      }
+
+      problem = 'isCircle' in expanded ? `'${name}' refers to itself`
+        : expanded.missing === name ? `the theme has no '${name}'`
+        : `'${name}' refers to '${expanded.missing}', which the theme does not have`;
+      return '';
+    });
+
+    return problem === '' ? { text: result } : { problem };
+  }
+
   function declare(name: string, part: TextPart): void {
     const value = part.text;
+
+    if (name.startsWith('--animate-')) {
+      animations.set(name, part);
+    }
 
     if (name.endsWith('*')) {
       if (value !== 'initial') {
@@ -337,7 +408,7 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
       return undefined;
     }
 
-    const css = toCssValue(value, names);
+    const css = typeOf(target, toCssValue(value, names));
 
     if (parseValue(name, css.text) === undefined) {
       // Two shadows can be of another kind.
@@ -404,6 +475,9 @@ function referenceIn(value: string): string | undefined {
 /** Whether a name is one that Tailwind has no classes for. */
 export const isOwn = (name: string) => namespaceOf(name) === undefined;
 
+/** What a variable of the theme is. A time or a name alone is an animation there too. */
+export const typeOf = (name: string, value: CssValue): CssValue => (isIn('--animate-', name) ? { ...value, type: cssTypes.animation } : value);
+
 /** What a class gets for a variable of the theme. */
 export const toCssValue = (value: number | string, colors: ReadonlyMap<string, string>): CssValue =>
   typeof value === 'number' ? { type: cssTypes.length, text: `${formatNumber(value)}px` } : readValue(value, colors);
@@ -427,6 +501,11 @@ export function parseThemeValue({ variables: data }: ClassList, colors: Readonly
     return name.startsWith('--text-') && text.toLowerCase() === 'none' ? 'none'
       : shadows !== undefined && fitsShadow(root, shadows) && shadows.every(({ lengths }) => lengths.every((length) => knownSize.test(length))) ? text
       : undefined;
+  }
+
+  // Any word can be the name of @keyframes.
+  if (root === 'animate') {
+    return parseAnimations(value) === undefined ? undefined : value.replace(/\s+/g, ' ');
   }
 
   const css = readValue(value, colors);
@@ -487,6 +566,8 @@ function parseLength(value: string, isBreakpoint: boolean): number | undefined {
   return Number.isFinite(pixels) ? pixels : undefined;
 }
 
+const isKeyframes = (text: string) => /^@keyframes(?![a-z\d])/i.test(text);
+
 function splitDeclarations(css: string, report: (message: string, part: TextPart) => void): TextPart[] {
   // Spaces keep everything after a comment in its place.
   const text = css.replace(/\/\*(?:.*?\*\/|.*$)/gs, (comment, start: number) => {
@@ -497,18 +578,51 @@ function splitDeclarations(css: string, report: (message: string, part: TextPart
     return ' '.repeat(comment.length);
   });
 
-  let position = 0;
-
   // A semicolon in a string or an address does not end the value.
-  return text
-    .replace(/"[^"]*"|'[^']*'|url\([^)]*\)/gi, (literal) => ' '.repeat(literal.length))
-    .split(';')
-    .map((part) => {
-      const start = position;
-      position += part.length + 1;
-      return trimPart(text.slice(start, start + part.length), start);
-    })
-    .filter((part) => part.text !== '');
+  const plain = text.replace(/"[^"]*"|'[^']*'|url\([^)]*\)/gi, (literal) => ' '.repeat(literal.length));
+  const parts: TextPart[] = [];
+
+  for (let position = 0; position < text.length;) {
+    const start = position + plain.slice(position).search(/\S|$/);
+    let end: number;
+
+    if (isKeyframes(plain.slice(start))) {
+      end = findEndOfBlock(plain, start);
+      position = end;
+    } else {
+      const semicolon = plain.indexOf(';', position);
+      const next = plain.toLowerCase().indexOf(keyframesStart, position);
+      const isWithoutSemicolon = next >= 0 && (semicolon < 0 || next < semicolon);
+      end = isWithoutSemicolon ? next : semicolon < 0 ? text.length : semicolon;
+      position = isWithoutSemicolon ? end : end + 1;
+    }
+
+    parts.push(trimPart(text.slice(Math.min(start, end), end), Math.min(start, end)));
+  }
+
+  return parts.filter((part) => part.text !== '');
+}
+
+/** Finds where @keyframes ends: after its last brace, or without one at the next semicolon. */
+function findEndOfBlock(text: string, start: number): number {
+  const open = text.indexOf('{', start);
+  const semicolon = text.indexOf(';', start);
+
+  if (open < 0 || (semicolon >= 0 && semicolon < open)) {
+    return semicolon < 0 ? text.length : semicolon;
+  }
+
+  let depth = 0;
+
+  for (let index = open; index < text.length; index++) {
+    depth += text[index] === '{' ? 1 : text[index] === '}' ? -1 : 0;
+
+    if (depth === 0) {
+      return index + 1;
+    }
+  }
+
+  return text.length;
 }
 
 /** Leaves out the white space around a part that starts at a position. */

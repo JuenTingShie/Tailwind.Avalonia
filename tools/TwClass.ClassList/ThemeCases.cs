@@ -20,7 +20,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
     private static readonly (string Token, string Namespace)[] Samples =
     [
         ("red-500", "--color-"), ("4", "--spacing-"), ("md", "--breakpoint-"), ("md", "--container-"), ("md", "--radius-"), ("md", "--blur-"),
-        ("near", "--perspective-"), ("video", "--aspect-"), ("in", "--ease-"),
+        ("near", "--perspective-"), ("video", "--aspect-"), ("in", "--ease-"), ("spin", "--animate-"),
         ("sm", "--text-"), ("sans", "--font-"), ("bold", "--font-weight-"), ("wide", "--tracking-"), ("tight", "--leading-"),
         ("sm", "--shadow-"), ("sm", "--inset-shadow-"), ("sm", "--drop-shadow-"), ("sm", "--text-shadow-"),
     ];

@@ -174,6 +174,11 @@ public partial class Tw
             return new VariableResult($"font-[{VariableClass.WithoutSpaces(value.Text.Replace("_", @"\_", StringComparison.Ordinal))}]");
         }
 
+        if (root == "animate")
+        {
+            return new VariableResult(value.Text == CssAnimation.None ? "animate-none" : $"animate-[{VariableClass.WithoutSpaces(value.Text.Replace("_", @"\_", StringComparison.Ordinal))}]");
+        }
+
         if (value.Type == CssTypes.Fonts)
         {
             // The class of the same list has the fonts that this library uses for it.

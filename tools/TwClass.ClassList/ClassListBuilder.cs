@@ -296,6 +296,8 @@ internal sealed class ClassListBuilder(Candidates candidates)
         return (utility, value) switch
         {
             ("bg-clip", "content") => "Background=only behind the content, not under the border and padding",
+            ("animate", "none") => "animation=none",
+            ("animate", _) when ThemeVariables.Current.TryGetValue(ThemeNamespace.Animate + value, out var animation, out _) => $"animation={animation.Text}",
             ("mask-clip", _) => $"OpacityMask=nothing visible outside the {value} box",
             ("mask-origin", _) => $"OpacityMask=placed in the {value} box",
             ("decoration", "wavy") => "TextBlock: TextDecorations=wavy line",

@@ -29,6 +29,7 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
     public const string InsetShadow = "--inset-shadow-";
     public const string DropShadow = "--drop-shadow-";
     public const string TextShadow = "--text-shadow-";
+    public const string Animate = "--animate-";
     public const string DefaultRingWidth = "--default-ring-width";
     public const string DefaultRingColor = "--default-ring-color";
     public const string TransitionDuration = "--default-transition-duration";
@@ -61,7 +62,7 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
         new(Font, "a list of fonts", "font", "family-name"), new(Tracking, Length, "tracking"), new(Leading, "a line height", "leading"),
         new(Shadow, "a shadow", "shadow"), new(InsetShadow, "a shadow", "inset-shadow"), new(DropShadow, "a single shadow without inset and spread", "drop-shadow"),
         new(TextShadow, "a shadow without inset and spread", "text-shadow"), new(DefaultRingWidth, Length, "ring", "length"),
-        new(DefaultRingColor, "a color", "ring", "color"),
+        new(DefaultRingColor, "a color", "ring", "color"), new(Animate, "an animation", "animate"),
     ];
 
     /// <summary>
@@ -88,7 +89,7 @@ internal sealed record ThemeNamespace(string Prefix, string Kind, string? Root, 
     /// </summary>
     private static readonly string[] Unsupported =
     [
-        "--text-color-", "--text-decoration-color-", "--text-decoration-thickness-", "--text-indent-", "--text-underline-offset-", "--animate-", "--default-",
+        "--text-color-", "--text-decoration-color-", "--text-decoration-thickness-", "--text-indent-", "--text-underline-offset-", "--default-",
     ];
 
     /// <summary>

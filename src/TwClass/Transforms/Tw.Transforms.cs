@@ -569,7 +569,7 @@ public partial class Tw
 
     // CSS applies the transform property first, then scale, rotate and translate. The element itself is flat, so in the end
     // only the rows and columns for x, y and the position are left. The depth matters for the perspective of the parent.
-    private static TransformOperations BuildMatrixTransform(TransformState state)
+    private static Matrix MatrixOf(TransformState state)
     {
         TransformFunction[] functions =
         [
@@ -595,8 +595,13 @@ public partial class Tw
                 projection);
         }
 
+        return state.HidesBackface && ShowsBackface(product, matrix) ? Nothing : HideBehindViewer(matrix);
+    }
+
+    private static TransformOperations BuildMatrixTransform(TransformState state)
+    {
         var builder = new TransformOperations.Builder(1);
-        builder.AppendMatrix(state.HidesBackface && ShowsBackface(product, matrix) ? Nothing : HideBehindViewer(matrix));
+        builder.AppendMatrix(MatrixOf(state));
         return builder.Build();
     }
 

@@ -38,6 +38,7 @@ internal sealed partial class ClassList
         (new(@"\Ainset-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.InsetShadow),
         (new(@"\Adrop-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.DropShadow),
         (new(@"\Atext-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.TextShadow),
+        (new(@"\Aanimate-\z", RegexOptions.CultureInvariant), ThemeNamespace.Animate),
     ];
 
     private static readonly Regex Time = new(@"\A(?<number>[\d.]+)(?<unit>m?s)\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
@@ -67,6 +68,7 @@ internal sealed partial class ClassList
         (ThemeNamespace.InsetShadow, "A shadow for inset-shadow-*, with the word inset"),
         (ThemeNamespace.DropShadow, "A shadow for drop-shadow-*"),
         (ThemeNamespace.TextShadow, "A shadow for text-shadow-*"),
+        (ThemeNamespace.Animate, "An animation for animate-*, with its @keyframes in the theme too"),
         (ThemeNamespace.DefaultRingWidth, "The width of ring"),
         (ThemeNamespace.DefaultRingColor, "The color of ring-* without a color class"),
     ];

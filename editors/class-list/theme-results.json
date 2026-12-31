@@ -1854,7 +1854,11 @@
 "--ease-in-out",
 "--default-transition-timing-function",
 "--default-transition-duration",
-"--aspect-video"
+"--aspect-video",
+"--animate-spin",
+"--animate-ping",
+"--animate-pulse",
+"--animate-bounce"
 ] },
 { "name": "part of a namespace",
 "text": "--color-red-*: initial; --color-redwood: red;",
@@ -1953,18 +1957,18 @@
 "--spacing"
 ] },
 { "name": "wrong names",
-"text": "spacing: 5px; --colour-brand: #0af; --animate-spin: 5px; --default-font-family: x; --container-ä: 1px; --container-a b: 1px; --breakpoint-: 1px; --: 1px; --color-a--b: red; --color-A_b: red; --spacing-1.5: 2px; --color-*-x: initial; --color: red;",
+"text": "spacing: 5px; --colour-brand: #0af; --text-indent-a: 5px; --default-font-family: x; --container-ä: 1px; --container-a b: 1px; --breakpoint-: 1px; --: 1px; --color-a--b: red; --color-A_b: red; --spacing-1.5: 2px; --color-*-x: initial; --color: red;",
 "problems": [
 [0, 7, "'spacing' does not start with '--'."],
-[36, 14, "'--animate-spin' is not supported yet."],
-[57, 21, "'--default-font-family' is not supported. Set the font on the window instead."],
-[83, 13, "'--container-ä' is not a valid name."],
-[103, 15, "'--container-a b' is not a valid name."],
-[125, 13, "'--breakpoint-' is not a valid name."],
-[145, 2, "'--' is not a valid name."],
-[154, 12, "'--color-a--b' is not a valid name."],
-[191, 13, "'--spacing-1.5' is not a valid name."],
-[211, 11, "'--color-*-x' is not a valid name."]
+[36, 15, "'--text-indent-a' is not supported yet."],
+[58, 21, "'--default-font-family' is not supported. Set the font on the window instead."],
+[84, 13, "'--container-ä' is not a valid name."],
+[104, 15, "'--container-a b' is not a valid name."],
+[126, 13, "'--breakpoint-' is not a valid name."],
+[146, 2, "'--' is not a valid name."],
+[155, 12, "'--color-a--b' is not a valid name."],
+[192, 13, "'--spacing-1.5' is not a valid name."],
+[212, 11, "'--color-*-x' is not a valid name."]
 ],
 "changed": [
 ["--color-A_b", "#ff0000"]
@@ -3620,6 +3624,129 @@
 { "name": "nothing",
 "text": "  \n ",
 "problems": [],
+"changed": [],
+"removed": [] },
+{ "name": "animations",
+"text": "--animate-wiggle: wiggle 1s ease-in-out infinite; --animate-1_5: spin 1.5s,\n  wiggle 2s; --animate-spin: spin 3s linear infinite; --animate-ping: initial; --animate-none: none; --animate-ref: var(--animate-pulse); --my-time: 2s; --animate-own: wiggle var(--my-time); --my-animation: wiggle 1s; --animate-mine: var(--my-animation);\n@keyframes wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }\n@keyframes fade { from { opacity: 0; } } --spacing: 5px;",
+"problems": [],
+"changed": [
+["--spacing", "5"],
+["--animate-spin", "spin 3s linear infinite"],
+["--animate-wiggle", "wiggle 1s ease-in-out infinite"],
+["--animate-1_5", "spin 1.5s, wiggle 2s"],
+["--animate-none", "none"],
+["--animate-ref", "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"],
+["--animate-own", "wiggle 2s"],
+["--animate-mine", "wiggle 1s"]
+],
+"removed": [
+"--animate-ping"
+],
+"changedVariants": [],
+"removedVariants": [],
+"changedClasses": [
+["animate-spin", "animation=spin 3s linear infinite"],
+["animate-wiggle", "animation=wiggle 1s ease-in-out infinite"],
+["animate-1.5", "animation=spin 1.5s, wiggle 2s"],
+["animate-ref", "animation=pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"],
+["animate-own", "animation=wiggle 2s"],
+["animate-mine", "animation=wiggle 1s"]
+],
+"removedClasses": [
+"animate-ping"
+],
+"filter": "^animate-" },
+{ "name": "animations taken away",
+"text": "--animate-*: initial; --animate-slow: spin 3s;",
+"problems": [],
+"changed": [
+["--animate-slow", "spin 3s"]
+],
+"removed": [
+"--animate-spin",
+"--animate-ping",
+"--animate-pulse",
+"--animate-bounce"
+],
+"changedVariants": [],
+"removedVariants": [],
+"changedClasses": [
+["animate-slow", "animation=spin 3s"]
+],
+"removedClasses": [
+"animate-bounce",
+"animate-ping",
+"animate-pulse",
+"animate-spin"
+],
+"filter": "^animate-" },
+{ "name": "wrong animations",
+"text": "--animate-a: 5px; --animate-b: spin 1s 2s 3s; --animate-c: spin -1s; --animate-d: missing 1s; --animate-e: spin 1s, 'x y' 2s; --animate-f: var(--color-red-500); --animate-g: 1s; --animate-h: ; --animate-i: spin 1s ease ease ease; --animate-spin: initial 1s; --animate-j: var(--animate-d); --animate-pulse--x: a 1s;",
+"problems": [
+[13, 3, "'5px' is not an animation that '--animate-a' can have."],
+[31, 13, "'spin 1s 2s 3s' is not an animation that '--animate-b' can have."],
+[59, 8, "'spin -1s' is not an animation that '--animate-c' can have."],
+[107, 17, "'spin 1s, 'x y' 2s' is not an animation that '--animate-e' can have."],
+[190, 0, "'' is not an animation that '--animate-h' can have."],
+[206, 22, "'spin 1s ease ease ease' is not an animation that '--animate-i' can have."],
+[246, 10, "'initial 1s' is not an animation that '--animate-spin' can have."],
+[289, 18, "'--animate-pulse--x' is not a valid name."],
+[139, 20, "'--animate-f' refers to '--color-red-500', which is a color."],
+[82, 10, "'--animate-d' needs '@keyframes missing', which the theme does not have."],
+[271, 16, "'--animate-j' needs '@keyframes missing', which the theme does not have."]
+],
+"changed": [
+["--animate-d", "missing 1s"],
+["--animate-g", "1s"],
+["--animate-j", "missing 1s"]
+],
+"removed": [
+"--animate-spin"
+],
+"changedVariants": [],
+"removedVariants": [],
+"changedClasses": [
+["animate-g", "animation=1s"]
+],
+"removedClasses": [
+"animate-spin"
+],
+"filter": "^animate-(?![dj]$)" },
+{ "name": "wrong keyframes",
+"text": "@keyframes a { to { width: 5px; opacity: 5px; transform: rotate(5) } half, 120%, 5% { opacity 1; animation-timing-function: fast } } @keyframes b { to { opacity: var(--gone); transform: translateX(var(--my-x)); } } --my-x: 5px; @keyframes c { opacity: 1; } @keyframes { } @keyframes 5a {} @keyframes d; @KEYFRAMES e {} --my-y: 1px\n@keyframes none {} @keyframes 'f' {} --animate-f: f 1s; --my-z: var(--my-z); @keyframes g { from { opacity: var(--my-z) } } --spacing: 5pt; @keyframes h { to { opacity: 1; }",
+"problems": [
+[466, 3, "'5pt' is not a length that '--spacing' can have. Use px or rem."],
+[395, 11, "'--my-z' refers to itself."],
+[20, 5, "'width' is not supported in @keyframes. Only opacity, transform and animation-timing-function are."],
+[41, 3, "'5px' is not a value that opacity can have here."],
+[57, 9, "'rotate(5)' is not a value that transform can have here."],
+[69, 4, "'half' is not the place of a step. Use from, to or a percentage from 0% to 100%."],
+[75, 4, "'120%' is not the place of a step. Use from, to or a percentage from 0% to 100%."],
+[86, 9, "'opacity 1' has no colon between the name and the value."],
+[124, 4, "'fast' is not a value that animation-timing-function can have here."],
+[162, 11, "'var(--gone)' cannot be used: the theme has no '--gone'."],
+[243, 11, "'opacity: 1;' is not a step. A step looks like 50% { opacity: 0.5; }."],
+[257, 10, "'@keyframes' has no name."],
+[283, 2, "'5a' is not a valid name for '@keyframes'."],
+[300, 1, "'@keyframes d' has no steps between '{' and '}'."],
+[342, 4, "'none' is not a valid name for '@keyframes'."],
+[439, 11, "'var(--my-z)' cannot be used: '--my-z' refers to itself."],
+[482, 1, "'@keyframes h' has no '}' at its end."]
+],
+"changed": [
+["--animate-f", "f 1s"]
+],
+"removed": [
+"--spacing"
+] },
+{ "name": "keyframe values",
+"text": "@keyframes a { 0%, 33.3% , to { opacity: .5; opacity: 50%; transform: translate(-50%, 1rem) translateX(0) translateY(-.5px) translateZ(1px) translate3d(0, 1%, 2px); } 1% { transform: scale(1.1) scale(1, 50%) scaleX(-1) scaleY(2) scaleZ(1) scale3d(1, 1, 1) rotate(-3deg) rotateX(0) rotateY(.5turn) rotateZ(1rad) rotate3d(1, 0, 0, 45deg); } 2% { TRANSFORM: skew(1deg) skew(1deg, 2deg) skewX(3grad) skewY(0) perspective(100px) perspective(none) matrix(1, 0, 0, 1, 0, 0); } 3% { transform: none; animation-timing-function: cubic-bezier(0, 0, 0.2, 1); } /* } */ 4% { transform: translate(1em); } 5% { transform: perspective(-1px); } 6% { transform: rotate(1deg) none; } 7% { opacity: calc(1); } }",
+"problems": [
+[573, 14, "'translate(1em)' is not a value that transform can have here."],
+[607, 17, "'perspective(-1px)' is not a value that transform can have here."],
+[644, 17, "'rotate(1deg) none' is not a value that transform can have here."],
+[679, 7, "'calc(1)' is not a value that opacity can have here."]
+],
 "changed": [],
 "removed": [] }
 ]

@@ -1,126 +1,281 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Data;
 using Avalonia.Media;
+using Avalonia.Media.Transformation;
 using Avalonia.Styling;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
+using TwClass.Theme;
 
 namespace TwClass;
 
 public partial class Tw
 {
-    // animate-spin / ping / pulse / bounce run Tailwind's built-in keyframes with Avalonia's Animation. The animation
-    // starts once the element is in the visual tree, restarts when it is re-attached, and stops when it is detached
-    // or the class is removed (Avalonia then restores the property values the animation was overriding).
+    // animate-* runs the @keyframes of the theme. Avalonia's own keyframes have one easing for the whole round and cannot
+    // start from the value that the element has, so Avalonia only counts the time here.
     private static readonly AttachedProperty<AnimationRunner?> AnimationRunnerProperty =
         AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, AnimationRunner?>("AnimationRunner");
 
-    internal static string? GetActiveAnimation(AvaloniaObject element) => element.GetValue(AnimationRunnerProperty)?.Name;
+    /// <summary>
+    /// How long the animations of an element have been running, in milliseconds. Less than 0 when they are not.
+    /// </summary>
+    private static readonly AttachedProperty<double> AnimationTimeProperty =
+        AvaloniaProperty.RegisterAttached<Tw, AvaloniaObject, double>("AnimationTime", -1);
 
-    // The animation as it would run now (defaults plus duration-*/delay-*/ease-* overrides); used by tests.
-    internal static Animation? GetAnimationDefinition(AvaloniaObject element) =>
-        element.GetValue(AnimationRunnerProperty) is { } runner && element is Visual visual
-            ? BuildAnimation(runner.Name, visual, runner.Timing)
-            : null;
+    /// <summary>
+    /// The animations by the text of the CSS property, null for a text that is not valid.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, IReadOnlyList<CssAnimation>?> ParsedAnimations = new(StringComparer.Ordinal);
+
+    private static readonly ConditionalWeakTable<CssKeyframes, KeyframeTracks> TracksOfKeyframes = [];
+
+    /// <summary>
+    /// The names of the @keyframes that an element runs, or null for none.
+    /// </summary>
+    internal static string? GetActiveAnimation(AvaloniaObject element) =>
+        element.GetValue(AnimationRunnerProperty) is { } runner ? string.Join(", ", runner.Animations.Select(static animation => animation.Css.Name)) : null;
 
     internal static Exception? GetAnimationError(AvaloniaObject element) => element.GetValue(AnimationRunnerProperty)?.LastError;
 
     internal static bool IsAnimationRunning(AvaloniaObject element) => element.GetValue(AnimationRunnerProperty)?.IsRunning == true;
 
-    // Returns true for animate-* tokens; the name is null for animate-none.
-    private static bool TryParseAnimationUtility(string token, out string? name)
+    // Returns true for animate-* tokens. The list is empty for animate-none.
+    private static bool TryParseAnimationUtility(string token, out IReadOnlyList<CssAnimation> animations)
     {
-        name = null;
+        animations = [];
 
-        switch (token)
+        if (!TryStripPrefix(token, "animate-", out var name))
         {
-            case "animate-none":
-                return true;
-            case "animate-spin":
-            case "animate-ping":
-            case "animate-pulse":
-            case "animate-bounce":
-                name = token["animate-".Length..];
-                return true;
-            default:
-                return false;
+            return false;
         }
+
+        if (name == CssAnimation.None)
+        {
+            return true;
+        }
+
+        // As in Tailwind, an underscore in brackets is a space unless a backslash is in front of it.
+        var text = TryUnwrapArbitrary(name, out var content)
+            ? content.Replace(@"\_", "\n", StringComparison.Ordinal).Replace('_', ' ').Replace('\n', '_')
+            : ThemeVariables.FindDefaultAnimation(name);
+
+        if (text is null || ParsedAnimations.GetOrAdd(text, static css => CssAnimation.Parse(css)) is not { } found)
+        {
+            return false;
+        }
+
+        animations = found;
+        return true;
     }
 
-    // duration-*, delay-* and ease-* from the same class list override the animation's default timing.
-    private readonly record struct AnimationTiming(double? DurationMs, double? DelayMs, Easing? Easing);
+    /// <summary>
+    /// The first name without @keyframes, or null. As in CSS, nothing moves then.
+    /// </summary>
+    private static string? FindMissingKeyframes(IReadOnlyList<CssAnimation> animations) =>
+        animations.FirstOrDefault(static animation => animation.Name != CssAnimation.None && ThemeVariables.Current.FindKeyframes(animation.Name) is null)?.Name;
 
-    private static AnimationTiming TimingFrom(TransitionState? state) => state is null
-        ? default
-        : new AnimationTiming(
-            state.HasDuration ? state.DurationMs : null,
-            state.HasDelay ? state.DelayMs : null,
-            state.HasEasing ? state.Easing : null);
-
-    private static void SyncAnimation(AvaloniaObject element, string? name, AnimationTiming timing)
+    private static void SyncAnimation(AvaloniaObject element, IReadOnlyList<CssAnimation> animations)
     {
         var current = element.GetValue(AnimationRunnerProperty);
-        var isMirrored = name is not null && element is Visual moving && IsTurnedAround(moving);
 
-        if (current is null ? name is null : current.Name == name && current.Timing == timing && current.IsMirrored == isMirrored)
+        if (current is null && animations.Count == 0)
         {
             return;
         }
 
-        current?.Dispose();
-        element.SetValue(AnimationRunnerProperty, null);
+        var found = animations
+            .Select(static css => (Css: css, Keyframes: ThemeVariables.Current.FindKeyframes(css.Name)))
+            .Where(static item => item.Keyframes is not null)
+            .Select(static item => new RunningAnimation(item.Css, item.Keyframes!.Text, TracksOfKeyframes.GetValue(item.Keyframes, static keyframes => new KeyframeTracks(keyframes))))
+            .ToArray();
 
-        if (name is not null && element is Visual visual)
+        if (current is not null && current.Animations.SequenceEqual(found))
         {
-            element.SetValue(AnimationRunnerProperty, new AnimationRunner(visual, name, timing, isMirrored));
+            current.Refresh();
+            return;
         }
+
+        current?.Dispose();
+        element.SetValue(AnimationRunnerProperty, found.Length > 0 && element is Visual visual ? new AnimationRunner(visual, found) : null);
     }
 
     // A transform is applied in the coordinates of the parent, so clockwise is the other way around in a mirrored one.
     private static bool IsTurnedAround(Visual visual) => SidesOf(visual, isOutside: true).IsLeftOnRight;
 
+    /// <summary>
+    /// The steps of @keyframes for each property.
+    /// </summary>
+    private sealed class KeyframeTracks(CssKeyframes keyframes)
+    {
+        public KeyframeTrack<double> Opacity { get; } = new(
+            keyframes.Steps.Where(static step => step.Opacity is not null)
+                .Select(static step => new KeyframeStep<double>(step.Offset, step.Opacity!.Value, EasingOf(step))));
+
+        public KeyframeTrack<IReadOnlyList<TransformFunction>> Transform { get; } = new(
+            keyframes.Steps.Where(static step => step.Transform is not null)
+                .Select(static step => new KeyframeStep<IReadOnlyList<TransformFunction>>(step.Offset, FunctionsOf(step.Transform!), EasingOf(step))));
+
+        private static Easing? EasingOf(CssKeyframe step) => step.Easing is null ? null : FindCssEasing(step.Easing);
+
+        private static IReadOnlyList<TransformFunction> FunctionsOf(string transform) =>
+            TryParseTransformFunctions(transform == CssAnimation.None ? transform : $"[{VariableClass.WithoutSpaces(transform)}]", out var functions) ? functions : [];
+    }
+
+    private static Easing FindCssEasing(string css) => ParseArbitraryEasing(VariableClass.WithoutSpaces(css)) ?? EaseLinear;
+
+    /// <param name="Offset">The place, from 0 to 1.</param>
+    /// <param name="Value">The value at that place.</param>
+    /// <param name="Easing">The easing up to the next step, or null for that of the animation.</param>
+    private readonly record struct KeyframeStep<T>(double Offset, T Value, Easing? Easing);
+
+    private sealed class KeyframeTrack<T>(IEnumerable<KeyframeStep<T>> steps)
+    {
+        private readonly KeyframeStep<T>[] _steps = [.. steps];
+
+        public bool IsEmpty => _steps.Length == 0;
+
+        /// <summary>
+        /// The value at a place. As in CSS, the start and the end are the value that the element has without the animation
+        /// when there is no step for them.
+        /// </summary>
+        public T ValueAt(double place, T own, Easing easing, Func<T, T, double, T> mix)
+        {
+            var next = Array.FindIndex(_steps, step => step.Offset > place);
+            var end = next >= 0 ? _steps[next] : _steps[^1].Offset < 1 ? new KeyframeStep<T>(1, own, null) : _steps[^1];
+            var start = next == 0 ? new KeyframeStep<T>(0, own, null) : _steps[next < 0 ? _steps.Length - 1 : next - 1];
+
+            return end.Offset <= start.Offset || place >= end.Offset
+                ? end.Value
+                : mix(start.Value, end.Value, (start.Easing ?? easing).Ease((place - start.Offset) / (end.Offset - start.Offset)));
+        }
+    }
+
+    /// <summary>
+    /// One animation of an element. Two are the same when they have the same CSS.
+    /// </summary>
+    private sealed class RunningAnimation(CssAnimation css, string keyframes, KeyframeTracks tracks) : IEquatable<RunningAnimation>
+    {
+        private readonly string _keyframes = keyframes;
+
+        public CssAnimation Css { get; } = css;
+
+        public KeyframeTracks Tracks { get; } = tracks;
+
+        public Easing Easing { get; } = FindCssEasing(css.Easing);
+
+        /// <summary>
+        /// When it stands still for good, which can be never.
+        /// </summary>
+        public double End => Css.IsPaused || Css.Duration == 0 || Css.Rounds == 0 ? (Css.IsPaused ? 0 : Math.Max(0, Css.Delay)) : Math.Max(0, Css.Delay + (Css.Duration * Css.Rounds));
+
+        /// <summary>
+        /// Finds the place in the keyframes at a time, or null while the animation has no effect.
+        /// </summary>
+        public double? PlaceAt(double time)
+        {
+            var running = (Css.IsPaused ? 0 : time) - Css.Delay;
+            var length = Css.Duration == 0 || Css.Rounds == 0 ? 0 : Css.Duration * Css.Rounds;
+            double rounds;
+
+            if (running < 0)
+            {
+                if (Css.Fill is not ("backwards" or "both"))
+                {
+                    return null;
+                }
+
+                rounds = 0;
+            }
+            else if (running >= length)
+            {
+                if (Css.Fill is not ("forwards" or "both"))
+                {
+                    return null;
+                }
+
+                rounds = double.IsInfinity(Css.Rounds) ? 1 : Css.Rounds;
+            }
+            else
+            {
+                rounds = running / Css.Duration;
+            }
+
+            var round = Math.Floor(rounds);
+            var place = rounds - round;
+
+            // At the very end, it is at the end of the last round and not at the start of another one.
+            if (running >= length && place == 0 && rounds > 0)
+            {
+                (round, place) = (round - 1, 1);
+            }
+
+            var isBackwards = Css.Direction switch
+            {
+                "reverse" => true,
+                "alternate" => round % 2 == 1,
+                "alternate-reverse" => round % 2 == 0,
+                _ => false,
+            };
+
+            return isBackwards ? 1 - place : place;
+        }
+
+        public bool Equals(RunningAnimation? other) => other is not null && other.Css == Css && other._keyframes == _keyframes;
+
+        public override bool Equals(object? obj) => Equals(obj as RunningAnimation);
+
+        public override int GetHashCode() => HashCode.Combine(Css, _keyframes);
+    }
+
+    /// <summary>
+    /// Runs the animations of an element while it is in a window and visible. They start again when it comes back, as after
+    /// display: none in CSS.
+    /// </summary>
     private sealed class AnimationRunner : IDisposable
     {
+        /// <summary>
+        /// Avalonia needs an end. After these 100 days, an endless animation starts again.
+        /// </summary>
+        private static readonly TimeSpan Endless = TimeSpan.FromDays(100);
+
         private readonly Visual _visual;
+        private readonly bool _movesOpacity;
+        private readonly bool _movesTransform;
         private CancellationTokenSource? _cancellation;
+        private double _time;
 
         /// <summary>
-        /// The transform that the animation moves, and the one of the element that is part of it.
+        /// The element and everything around it, while it is in a window.
         /// </summary>
-        private TransformGroup? _transform;
-        private Transform? _ownTransform;
+        private Visual[] _path = [];
+        private AnimatedValue<double>? _opacity;
 
         /// <summary>
-        /// Takes <see cref="_transform"/> off again when it lies over a value of the element.
+        /// Lies over the transform of the element, which other elements can share.
         /// </summary>
-        private IDisposable? _transformHandle;
+        private AnimatedValue<ITransform?>? _transform;
+        private MatrixTransform? _matrix;
 
-        public AnimationRunner(Visual visual, string name, AnimationTiming timing, bool isMirrored)
+        public AnimationRunner(Visual visual, IReadOnlyList<RunningAnimation> animations)
         {
             _visual = visual;
-            Name = name;
-            Timing = timing;
-            IsMirrored = isMirrored;
+            Animations = animations;
+            _movesOpacity = animations.Any(static animation => !animation.Tracks.Opacity.IsEmpty);
+            _movesTransform = animations.Any(static animation => !animation.Tracks.Transform.IsEmpty);
             visual.AttachedToVisualTree += OnAttached;
             visual.DetachedFromVisualTree += OnDetached;
             visual.PropertyChanged += OnPropertyChanged;
 
             if (visual.IsAttachedToVisualTree())
             {
-                Start();
+                Enter();
             }
         }
 
-        public string Name { get; }
-
-        public AnimationTiming Timing { get; }
-
-        /// <summary>
-        /// Whether the parent was drawn mirrored when the animation started.
-        /// </summary>
-        public bool IsMirrored { get; }
+        public IReadOnlyList<RunningAnimation> Animations { get; }
 
         public bool IsRunning { get; private set; }
 
@@ -131,54 +286,117 @@ public partial class Tw
             _visual.AttachedToVisualTree -= OnAttached;
             _visual.DetachedFromVisualTree -= OnDetached;
             _visual.PropertyChanged -= OnPropertyChanged;
+            Leave();
+        }
+
+        /// <summary>
+        /// Shows the same moment again with the values that the element has now.
+        /// </summary>
+        public void Refresh()
+        {
+            if (IsRunning)
+            {
+                Show(_time);
+            }
+        }
+
+        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property == AnimationTimeProperty)
+            {
+                // Avalonia takes the time away at the end.
+                if (IsRunning && e.GetNewValue<double>() is >= 0 and var time)
+                {
+                    Show(time);
+                }
+            }
+            else if (e.Property == Visual.BoundsProperty && _movesTransform)
+            {
+                // Percentages are parts of the size.
+                Refresh();
+            }
+        }
+
+        private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e) => Enter();
+
+        private void OnDetached(object? sender, VisualTreeAttachmentEventArgs e) => Leave();
+
+        private void Enter()
+        {
+            Leave();
+
+            // The event for this is internal in Avalonia. The ones around the element stay the same until it leaves.
+            _path = [.. _visual.GetSelfAndVisualAncestors()];
+            Array.ForEach(_path, visual => visual.PropertyChanged += OnPathChanged);
+            Start();
+        }
+
+        private void Leave()
+        {
+            Array.ForEach(_path, visual => visual.PropertyChanged -= OnPathChanged);
+            _path = [];
             Stop();
         }
 
-        // A class such as rotate-45 takes the place of the transform that the animation moves. This starts it again without.
-        private void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        private void OnPathChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
-            if (e.Property == Visual.RenderTransformProperty && e.NewValue is null && IsRunning && Name != "pulse")
+            if (e.Property == Visual.IsVisibleProperty && IsVisible != IsRunning)
             {
                 Start();
             }
         }
 
-        private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e) => Start();
-
-        private void OnDetached(object? sender, VisualTreeAttachmentEventArgs e) => Stop();
+        private bool IsVisible => Array.TrueForAll(_path, static visual => visual.IsVisible);
 
         private void Start()
         {
             Stop();
-            var source = _cancellation = new CancellationTokenSource();
 
-            // Wait for layout so bounce can use the element's real height.
-            Dispatcher.UIThread.Post(
-                () =>
-                {
-                    if (source.IsCancellationRequested)
-                    {
-                        return;
-                    }
+            if (!IsVisible)
+            {
+                return;
+            }
 
-                    if (Name != "pulse")
-                    {
-                        AddTransform();
-                    }
+            IsRunning = true;
 
-                    IsRunning = true;
-                    _ = LoopAsync(source.Token);
-                },
-                DispatcherPriority.Loaded);
+            // At once, so that nothing shows without the animation first.
+            Show(0);
+            var end = Animations.Max(static animation => animation.End);
+
+            if (end > 0)
+            {
+                _cancellation = new CancellationTokenSource();
+                _ = RunAsync(end, _cancellation.Token);
+            }
         }
 
-        private async Task LoopAsync(CancellationToken token)
+        private async Task RunAsync(double end, CancellationToken token)
         {
+            var isEndless = end >= Endless.TotalMilliseconds;
+            var length = isEndless ? Endless : TimeSpan.FromMilliseconds(end);
+
+            var clock = new Animation
+            {
+                Duration = length,
+                Easing = new LinearEasing(),
+                Children =
+                {
+                    new KeyFrame { Cue = new Cue(0), Setters = { new Setter(AnimationTimeProperty, 0d) } },
+                    new KeyFrame { Cue = new Cue(1), Setters = { new Setter(AnimationTimeProperty, length.TotalMilliseconds) } },
+                },
+            };
+
             try
             {
-                while (!token.IsCancellationRequested)
+                do
                 {
-                    await BuildAnimation(Name, _visual, Timing).RunAsync(_visual, token);
+                    await clock.RunAsync(_visual, token);
+                }
+                while (isEndless && !token.IsCancellationRequested);
+
+                if (!token.IsCancellationRequested)
+                {
+                    Show(end);
                 }
             }
             catch (OperationCanceledException)
@@ -196,178 +414,184 @@ public partial class Tw
             _cancellation?.Cancel();
             _cancellation?.Dispose();
             _cancellation = null;
-
-            RemoveTransform();
+            ShowOpacity(null);
+            ShowTransform(null);
         }
 
-        /// <summary>
-        /// Gives the animation a transform of its own. Avalonia would animate the one of the element otherwise, which
-        /// other elements can share.
-        /// </summary>
-        private void AddTransform()
+        private void Show(double time)
         {
-            var own = _visual.RenderTransform;
+            _time = time;
 
-            // Avalonia does not animate an element with rotate-* or another transform of this kind.
-            if (own is not (null or Transform))
+            if (_movesOpacity)
             {
-                return;
+                ShowOpacity(OpacityAt(time));
             }
 
-            _transform = new TransformGroup { Children = { new ScaleTransform(), new RotateTransform(), new TranslateTransform() } };
-
-            if (!_visual.IsSet(Visual.RenderTransformProperty))
+            if (_movesTransform)
             {
-                // A local value, so that one the application sets later replaces it.
-                _visual.RenderTransform = _transform;
-                return;
-            }
-
-            _ownTransform = own as Transform;
-
-            if (_ownTransform is not null)
-            {
-                _transform.Children.Add(_ownTransform);
-            }
-
-            _transformHandle = _visual.SetValue(Visual.RenderTransformProperty, _transform, BindingPriority.Animation);
-            _transform.Changed += OnTransformChanged;
-        }
-
-        // Avalonia does not report a new value under the one of the animation, so this looks for it at each step.
-        private void OnTransformChanged(object? sender, EventArgs e)
-        {
-            if (_visual.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault() != _ownTransform)
-            {
-                RemoveTransform();
+                ShowTransform(TransformAt(time));
             }
         }
 
-        private void RemoveTransform()
+        private double? OpacityAt(double time)
         {
-            if (_transform is not { } transform)
+            double? opacity = null;
+
+            // Each one starts from what the ones before it leave, and the last one counts.
+            foreach (var animation in Animations)
             {
+                if (!animation.Tracks.Opacity.IsEmpty && animation.PlaceAt(time) is { } place)
+                {
+                    var own = opacity ?? _visual.GetBaseValue(Visual.OpacityProperty).GetValueOrDefault(1d);
+                    opacity = Math.Clamp(animation.Tracks.Opacity.ValueAt(place, own, animation.Easing, Between), 0, 1);
+                }
+            }
+
+            return opacity;
+        }
+
+        private Matrix? TransformAt(double time)
+        {
+            var own = _visual.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault();
+
+            // The classes for translate, rotate and scale set other CSS properties than the one of the animation.
+            var state = own is null ? NoTransform : own is TransformOperations operations ? SourceOf(operations) : null;
+            var isMirrored = IsTurnedAround(_visual);
+            IReadOnlyList<TransformFunction>? functions = null;
+
+            foreach (var animation in Animations)
+            {
+                if (!animation.Tracks.Transform.IsEmpty && animation.PlaceAt(time) is { } place)
+                {
+                    // The transform of the element is mirrored already.
+                    var before = functions ?? (state is null || ReferenceEquals(state, NoTransform) ? [] : [.. Mirror(state.OwnFunctions)]);
+                    functions = animation.Tracks.Transform.ValueAt(place, before, animation.Easing, Mix);
+                }
+            }
+
+            if (functions is null)
+            {
+                return null;
+            }
+
+            var moved = (state ?? NoTransform) with { Functions = new ValueList<TransformFunction>([.. Mirror(functions).Select(Resolve)]) };
+
+            if (moved.Is3D && moved.Projection is null)
+            {
+                moved.Projection = ProjectionOf(_visual, null);
+            }
+
+            // The animation cannot change a transform of the application, so it moves the element with it.
+            return state is null ? MatrixOf(moved) * own!.Value : MatrixOf(moved);
+
+            IEnumerable<TransformFunction> Mirror(IReadOnlyList<TransformFunction> list) =>
+                isMirrored ? list.Select(static function => function.Mirror()) : list;
+        }
+
+        private IReadOnlyList<TransformFunction> Mix(IReadOnlyList<TransformFunction> from, IReadOnlyList<TransformFunction> to, double progress)
+        {
+            TransformFunction[] start = [.. from.Select(Resolve)], end = [.. to.Select(Resolve)];
+
+            if (TryInterpolateFunctions(start, end, progress, out var functions))
+            {
+                return functions;
+            }
+
+            // As in CSS, only what follows the first two that do not match is mixed as a whole.
+            var same = 0;
+
+            while (same < Math.Min(start.Length, end.Length) && start[same].Towards(end[same], progress) is not null)
+            {
+                same++;
+            }
+
+            var matrix = TransformOperations.Interpolate(Combine(start), Combine(end), progress).Value;
+            return
+            [
+                .. start.Take(same).Select((function, index) => function.Towards(end[index], progress)!),
+                new MatrixFunction(new ValueList<double>(
+                    matrix.M11, matrix.M12, 0, matrix.M13, matrix.M21, matrix.M22, 0, matrix.M23, 0, 0, 1, 0, matrix.M31, matrix.M32, 0, matrix.M33)),
+            ];
+
+            TransformOperations Combine(TransformFunction[] list)
+            {
+                var builder = new TransformOperations.Builder(1);
+                builder.AppendMatrix(MatrixOf(new TransformState { Functions = new ValueList<TransformFunction>(list[same..]) }));
+                return builder.Build();
+            }
+        }
+
+        private TransformFunction Resolve(TransformFunction function) =>
+            function is TranslateFunction { IsRelative: true } translation ? translation.Resolve(_visual.Bounds.Size) : function;
+
+        private void ShowOpacity(double? opacity)
+        {
+            if (opacity is not { } value)
+            {
+                _opacity?.Dispose();
+                _opacity = null;
                 return;
             }
 
-            _transform = null;
-            transform.Changed -= OnTransformChanged;
+            _opacity ??= new AnimatedValue<double>(_visual, Visual.OpacityProperty, value);
+            _opacity.Set(value);
+        }
 
-            if (_transformHandle is not null)
+        private void ShowTransform(Matrix? matrix)
+        {
+            if (matrix is not { } value)
             {
-                _transformHandle.Dispose();
-                _transformHandle = null;
-            }
-            else if (_visual.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault() == transform)
-            {
-                _visual.ClearValue(Visual.RenderTransformProperty);
+                _transform?.Dispose();
+                (_transform, _matrix) = (null, null);
+                return;
             }
 
-            // It would keep the group alive.
-            if (_ownTransform is not null)
+            if (_matrix is null)
             {
-                transform.Children.Remove(_ownTransform);
-                _ownTransform = null;
+                _matrix = new MatrixTransform(value);
+                _transform = new AnimatedValue<ITransform?>(_visual, Visual.RenderTransformProperty, _matrix);
             }
+
+            _matrix.Matrix = value;
         }
     }
 
-    // RunAsync rejects IterationCount.Infinite, so the animations use a count so large it never ends in practice
-    // (about 11 days for a one second cycle); LoopAsync restarts the animation if it ever does.
-    private static readonly IterationCount LongRunning = new(1_000_000);
-
-    private static Animation BuildAnimation(string name, Visual visual, AnimationTiming timing)
+    /// <summary>
+    /// Gives a property a value over the one that the element has, until it is disposed.
+    /// </summary>
+    private sealed class AnimatedValue<T> : IObservable<T>, IDisposable
     {
-        var animation = BuildDefaultAnimation(name, visual);
+        private readonly IDisposable _binding;
+        private IObserver<T>? _observer;
+        private T _value;
 
-        if (timing.DurationMs is { } duration)
+        public AnimatedValue(AvaloniaObject element, StyledProperty<T> property, T value)
         {
-            animation.Duration = TimeSpan.FromMilliseconds(Math.Max(duration, 1));
+            _value = value;
+            _binding = element.Bind(property, this, BindingPriority.Animation);
         }
 
-        if (timing.DelayMs is { } delay)
+        public void Set(T value)
         {
-            animation.Delay = TimeSpan.FromMilliseconds(delay);
-        }
-
-        if (timing.Easing is { } easing)
-        {
-            animation.Easing = easing;
-        }
-
-        return animation;
-    }
-
-    private static Animation BuildDefaultAnimation(string name, Visual visual)
-    {
-        static KeyFrame Frame(double cue, params Setter[] setters)
-        {
-            var frame = new KeyFrame { Cue = new Cue(cue) };
-
-            foreach (var setter in setters)
+            if (!EqualityComparer<T>.Default.Equals(_value, value))
             {
-                frame.Setters.Add(setter);
+                _value = value;
+                _observer?.OnNext(value);
             }
-
-            return frame;
         }
 
-        // Transform sub-properties (RotateTransform.Angle, ScaleTransform.ScaleX, ...) are animated by Avalonia's
-        // TransformAnimator, which finds the matching transform in the group that AnimationRunner puts on RenderTransform.
-        static Setter Rotate(double angle) => new(RotateTransform.AngleProperty, angle);
-        static Setter ScaleX(double value) => new(ScaleTransform.ScaleXProperty, value);
-        static Setter ScaleY(double value) => new(ScaleTransform.ScaleYProperty, value);
-        static Setter TranslateY(double value) => new(TranslateTransform.YProperty, value);
-        static Setter Opacity(double value) => new(Visual.OpacityProperty, value);
-
-        switch (name)
+        public IDisposable Subscribe(IObserver<T> observer)
         {
-            case "spin":
-                return new Animation
-                {
-                    IterationCount = LongRunning,
-                    Duration = TimeSpan.FromSeconds(1),
+            _observer = observer;
+            observer.OnNext(_value);
+            return new Unsubscriber(this);
+        }
 
-                    Easing = new LinearEasing(),
-                    Children = { Frame(0, Rotate(0)), Frame(1, Rotate(IsTurnedAround(visual) ? -360 : 360)) },
-                };
+        public void Dispose() => _binding.Dispose();
 
-            case "ping":
-                return new Animation
-                {
-                    IterationCount = LongRunning,
-                    Duration = TimeSpan.FromSeconds(1),
-
-                    Easing = new SplineEasing(0, 0, 0.2, 1),
-                    Children =
-                    {
-                        Frame(0, ScaleX(1), ScaleY(1), Opacity(1)),
-                        Frame(0.75, ScaleX(2), ScaleY(2), Opacity(0)),
-                        Frame(1, ScaleX(2), ScaleY(2), Opacity(0)),
-                    },
-                };
-
-            case "pulse":
-                return new Animation
-                {
-                    IterationCount = LongRunning,
-                    Duration = TimeSpan.FromSeconds(2),
-
-                    Easing = new SplineEasing(0.4, 0, 0.6, 1),
-                    Children = { Frame(0, Opacity(1)), Frame(0.5, Opacity(0.5)), Frame(1, Opacity(1)) },
-                };
-
-            default:
-                // bounce: translateY(-25%) is resolved to pixels from the element's height when the animation starts.
-                var lift = visual.Bounds.Height > 0 ? visual.Bounds.Height * 0.25 : 6;
-                return new Animation
-                {
-                    IterationCount = LongRunning,
-                    Duration = TimeSpan.FromSeconds(1),
-
-                    Easing = new SplineEasing(0.4, 0, 0.6, 1),
-                    Children = { Frame(0, TranslateY(-lift)), Frame(0.5, TranslateY(0)), Frame(1, TranslateY(-lift)) },
-                };
+        private sealed class Unsubscriber(AnimatedValue<T> value) : IDisposable
+        {
+            public void Dispose() => value._observer = null;
         }
     }
 }
