@@ -59,6 +59,7 @@ A page declares data and examples; `DocsPage` builds the shared layout around th
   not AXAML, such as `C#` or `Shell`.
 - **Not supported at all.** A page for a feature that Avalonia does not have says so and why in `Intro`, lists the classes
   in `Gaps`, and names what to use instead in `Supported` with `SupportedTitle="What to use instead"`.
+  The sidebar of the site marks a page with `Gaps`, but without `Utilities` and live examples, as not supported.
 - **Gaps** list Tailwind forms the parser rejects, separated by ` · `; short prose goes in parentheses.
   Use `Title` on a `DocsGap` to group lines.
 - **Diagram helpers** in `Docs/DocsSpecimens.cs`: `DocsTile` (a box with a number or class in it, whose
