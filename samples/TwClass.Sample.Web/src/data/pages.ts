@@ -54,6 +54,10 @@ export interface Page {
 /** Whether Avalonia draws the example. */
 export const isLive = (example: Example) => example.number >= 0
 
+/** Whether none of the classes of the page work. The pages about core concepts only explain how something is done here. */
+export const isUnsupported = ({ section, utilities, gaps, sections }: Page) =>
+    section !== 'Core concepts' && utilities.length === 0 && gaps.length > 0 && !sections.some(({ blocks }) => blocks.some(({ example }) => example && isLive(example)))
+
 /** Every page in navigation order. */
 export const pages = json as Page[]
 

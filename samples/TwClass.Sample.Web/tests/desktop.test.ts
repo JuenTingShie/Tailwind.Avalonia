@@ -66,6 +66,36 @@ test('a page about something that is not there says why', async ({ page }) => {
     await expect(page.locator('.stage')).toHaveCount(0)
 })
 
+test('the sidebar marks the pages about something that is not there', async ({ page }) => {
+    await page.goto('/layout/float/')
+    const sidebar = page.locator('#sidebar')
+    await expect(sidebar.getByRole('link', { name: 'float (not supported)', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(sidebar.getByTitle('Not supported')).toHaveCount(40)
+
+    // Pages that only explain, or whose classes are on the pages below them, or work in part.
+    for (const name of ['Preflight', 'Functions and directives', 'backdrop-filter', 'display']) {
+        await expect(sidebar.getByRole('link', { name, exact: true })).toBeVisible()
+    }
+
+    // The mark stands in front of the name without moving it, also on a page below another one.
+    const places = await sidebar.evaluate(element => {
+        const textLeft = (address: string) => {
+            const range = document.createRange()
+            range.selectNodeContents(element.querySelector(`[data-address="${address}"]`)!.firstChild!)
+            return range.getBoundingClientRect().left
+        }
+        const markRight = (address: string) => element.querySelector(`[data-address="${address}"] svg`)!.getBoundingClientRect().right
+        return [
+            [textLeft('layout/float'), textLeft('layout/display'), markRight('layout/float')],
+            [textLeft('filters/backdrop-filter-sepia'), textLeft('filters/backdrop-filter-blur'), markRight('filters/backdrop-filter-sepia')],
+        ]
+    })
+    for (const [marked, other, mark] of places) {
+        expect(marked).toBe(other)
+        expect(mark).toBeLessThan(marked!)
+    }
+})
+
 test('the first page has the steps of the README and a live example', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#sidebar [aria-current]')).toHaveText('Installation')
