@@ -105,6 +105,9 @@ internal sealed class ThemeVariables
             name.StartsWith(ThemeNamespace.Text, StringComparison.Ordinal) || name.StartsWith(ThemeNamespace.Font, StringComparison.Ordinal));
         ChangesShadows = _changed.Concat(_removed).Any(static name => ThemeNamespace.Find(name) is { IsShadow: true });
 
+        HasOtherNamespaces = _changed.Any(static name => ThemeNamespace.Find(name) is { IsOther: true });
+        ChangesOpacity = _changed.Any(static name => name.StartsWith(ThemeNamespace.Opacity, StringComparison.Ordinal));
+
         static bool IsSize(string name) => name == ThemeNamespace.SpacingUnit ||
             Array.Exists([ThemeNamespace.Spacing, ThemeNamespace.Container, ThemeNamespace.Breakpoint], start => name.StartsWith(start, StringComparison.Ordinal));
 
@@ -123,7 +126,7 @@ internal sealed class ThemeVariables
     public static ThemeVariables Current { get; set; } = new(Defaults, []);
 
     /// <summary>
-    /// Tailwind's other variables, which an app cannot change yet. For the class list tool.
+    /// The variables of Tailwind's default theme that no class of TwClass uses. For the class list tool.
     /// </summary>
     public static IEnumerable<(string Name, CssValue Value)> DefaultsWithoutClasses =>
         Defaults.Where(static item => IsOwnName(item.Key)).Select(static item => (item.Key, Describe(item.Value)));
@@ -171,6 +174,16 @@ internal sealed class ThemeVariables
     /// Whether it changes a shadow. The names of those can be the same as the names of colors.
     /// </summary>
     public bool ChangesShadows { get; }
+
+    /// <summary>
+    /// Whether it has a variable that Tailwind's documentation does not list, such as --border-width-thick. Few themes do.
+    /// </summary>
+    public bool HasOtherNamespaces { get; }
+
+    /// <summary>
+    /// Whether it has names for opacities, which can stand after the slash of a color too.
+    /// </summary>
+    public bool ChangesOpacity { get; }
 
     /// <summary>
     /// Which shadows in the list of a variable keep their color with a color class or an opacity, with a 1 for each of those
@@ -228,6 +241,12 @@ internal sealed class ThemeVariables
         // --text-shadow-md is no size for text-shadow-md, and --text-sm--line-height belongs to another one.
         bool Has(string other) => (Contains(other) || _removed.Contains(other)) && ThemeNamespace.Find(other) is { Suffix.Length: 0 } found && found.Prefix == prefix;
     }
+
+    /// <summary>
+    /// Finds the variable for what stands after the slash of a color, or null when it has none: --opacity-half for bg-red-500/half.
+    /// </summary>
+    public string? FindOpacity(string modifier) =>
+        ChangesOpacity && modifier.AsSpan().IndexOfAny('[', '(') < 0 ? FindName(ThemeNamespace.Opacity, modifier) : null;
 
     /// <summary>
     /// Whether the theme has the variable. Its value can still be wrong.
@@ -656,7 +675,7 @@ internal sealed class ThemeVariables
     private static string DescribeMistake(string name, string value)
     {
         var start = ThemeNamespace.Find(name)!;
-        var isUnit = start.IsLength || (start.IsShadow && CssValue.ReadShadows(value) is { } shadows && CssValue.FitsShadow(start.Root!, shadows));
+        var isUnit = (start.Use is { } use && (use.Accepts & CssTypes.Length) != 0 && (CssValue.Read(value).Type & (CssTypes.AnyLength | CssTypes.Number)) != 0) || start.IsLength || (start.IsShadow && CssValue.ReadShadows(value) is { } shadows && CssValue.FitsShadow(start.Root!, shadows));
         return $"'{value}' is not {start.Kind} that '{name}' can have." + (isUnit ? " Use px or rem." : string.Empty);
     }
 
@@ -678,7 +697,7 @@ internal sealed class ThemeVariables
         {
             return name == "--*" ? null
                 : Patterns.DefaultFont.IsMatch(name) ? $"'{name}' is not supported. Set the font on the window instead."
-                : $"'{name}' is not supported yet.";
+                : $"'{name}' is not supported.";
         }
 
         if (ThemeNamespace.Find(name) is { } known)
@@ -730,8 +749,8 @@ internal sealed class ThemeVariables
             return parsed is not null;
         }
 
-        // Tailwind calculates with these two, and the result is only a length when it has a unit.
-        if (name is ThemeNamespace.SpacingUnit or ThemeNamespace.DefaultRingWidth && value == "0")
+        // Tailwind calculates with these, and the result is only a length when it has a unit.
+        if (value == "0" && (name == ThemeNamespace.SpacingUnit || (start.Use is { IsCalculated: true, Accepts: var types } && (types & CssTypes.Length) != 0)))
         {
             return false;
         }
@@ -768,7 +787,7 @@ internal sealed class ThemeVariables
         }
         else if (start.Use is { } use && use.Takes(css) &&
             ((css.Type & CssTypes.AnyLength) == 0 || Patterns.KnownUnit.IsMatch(css.Text)) &&
-            !(start.IsLength && css.Text.Contains(' ')))
+            !(start.IsOneValue && css.Text.Contains(' ')))
         {
             // The library has other fonts for the default ones, so it has to know them.
             parsed = start is { Prefix: ThemeNamespace.Font, Suffix.Length: 0 } && FindDefaultFonts(css.Text) is { } fonts ? Defaults[ThemeNamespace.Font + fonts] : css;

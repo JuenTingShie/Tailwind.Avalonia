@@ -200,6 +200,8 @@ internal static class VariableUses
     // Avalonia has no @font-face, so the address of a font file is a name too.
     private const string FontName = $@"(?:""[^""]*""|'[^']*'|[a-z][\w+.-]*://[^\s,;""'#]+\#[^,;""'#]+|{Word}(?:\s+{Word})*)";
     private const string FontNames = $@"{FontName}(?:\s*,\s*{FontName})*";
+    private const string Cursors = "auto|default|none|context-menu|help|pointer|progress|wait|cell|crosshair|text|vertical-text|alias|copy|move|no-drop|" +
+        "not-allowed|grab|grabbing|all-scroll|(?:col|row|n|e|s|w|ne|nw|se|sw|ew|ns|nesw|nwse)-resize|zoom-in|zoom-out";
     private const string Names = $@"{Word}(?:\s*,\s*{Word})*";
     private const string Times = @"-?[\d.]+m?s(?:\s*,\s*-?[\d.]+m?s)+";
     private const string Functions = @"none|(?:(?:matrix|translate|scale|rotate|skew|perspective)(?:3d|[xyz])?\([^()]*\)\s*)+";
@@ -211,6 +213,9 @@ internal static class VariableUses
     // Colors with places between them, where one more can follow from another class. The library draws two or more colors.
     private const string Stops = "(?:[abc]h?)+";
     private const string DrawnStops = "s?(?:[abc]h?)+[abc]";
+
+    private static readonly string[] BorderRoots =
+        ["border", "border-x", "border-y", "border-s", "border-e", "border-bs", "border-be", "border-t", "border-r", "border-b", "border-l"];
 
     /// <summary>
     /// By the start of the class without its last dash, and the hint after a colon where that makes a difference.
@@ -255,6 +260,11 @@ internal static class VariableUses
     /// Whether there is a class with a minus sign in front.
     /// </summary>
     public static bool HasNegative(string root) => Negative.Contains(root);
+
+    /// <summary>
+    /// Whether this is the start of the classes for the line around an element, or on some of its sides.
+    /// </summary>
+    public static bool IsBorder(string root) => Array.IndexOf(BorderRoots, root) >= 0;
 
     /// <summary>
     /// Finds the start of a class with a value without brackets: border-t for border-t-red-500.
@@ -400,7 +410,7 @@ internal static class VariableUses
         all["rounded"] = all["rounded"] with { Parts = 4 };
         Add("rounded-tl rounded-tr rounded-br rounded-bl", "the radius", CssTypes.Length | CssTypes.Percentage, "{0}-none", parts: 2);
 
-        const string borders = "border border-x border-y border-s border-e border-bs border-be border-t border-r border-b border-l";
+        var borders = string.Join(" ", BorderRoots);
         Add(borders, "the border color", CssTypes.Color, "{0}-current");
         Add(borders, "the border width", CssTypes.Length, "{0}-[3px]", also: LineWidths, hints: "length line-width");
         all["border:length"] = all["border:line-width"] = all["border:length"] with { Parts = 4 };
@@ -450,6 +460,7 @@ internal static class VariableUses
         // The others
         Add("z", "the z-index", CssTypes.AnyInteger, "z-auto", also: "auto");
         Add("object", "the position", CssTypes.AnyLength | CssTypes.AnyPercentage, "object-center", also: Places);
+        Add("cursor", "the cursor", CssTypes.None, "cursor-auto", also: Cursors);
         Add("caret", "the caret color", CssTypes.Color, "caret-current", also: "auto");
         Add("accent", "the accent color", CssTypes.Color, "accent-auto", also: "auto");
         Add("fill", "the fill color", CssTypes.Color, "fill-[#000]", also: "none");

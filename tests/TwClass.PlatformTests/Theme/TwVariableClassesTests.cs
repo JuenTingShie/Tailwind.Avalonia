@@ -1,12 +1,8 @@
-using System.Collections;
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
-using Avalonia.Controls.Shapes;
 using Avalonia.Logging;
 using Avalonia.Media;
-using Avalonia.Styling;
 
 namespace TwClass.PlatformTests.Theme;
 
@@ -172,7 +168,7 @@ public class TwVariableClassesTests
     [InlineData("mask-linear-from-20% mask-linear-(--my-angle)", "mask-linear-from-20% mask-linear-45")]
     public void Variable_Has_The_Same_Result_As_Its_Value(string classes, string expected) => RunWithTheme(() =>
     {
-        Assert.Equal(ResultOf(expected), ResultOf(classes));
+        Assert.Equal(ClassResult.Of(expected), ClassResult.Of(classes));
         Assert.Empty(ProblemsIn(classes));
     });
 
@@ -296,7 +292,7 @@ public class TwVariableClassesTests
     [InlineData("ring-(length:--my-zero) shadow-md", "shadow-none")]
     public void Invalid_Variable_Has_The_Result_Of_Css(string classes, string expected) => RunWithTheme(() =>
     {
-        Assert.Equal(ResultOf(expected), ResultOf(classes));
+        Assert.Equal(ClassResult.Of(expected), ClassResult.Of(classes));
         Assert.NotEmpty(ProblemsIn(classes));
     });
 
@@ -316,7 +312,7 @@ public class TwVariableClassesTests
         var later = classes.Split(' ').SkipWhile(static name => !name.Contains("--", StringComparison.Ordinal)).ElementAt(1);
         var written = classes.Replace(" " + later, " dark:" + later, StringComparison.Ordinal);
 
-        Assert.Equal(ResultOf(valid, isDark: true), ResultOf(written, isDark: true));
+        Assert.Equal(ClassResult.Of(valid, isDark: true), ClassResult.Of(written, isDark: true));
     });
 
     [Fact]
@@ -333,7 +329,7 @@ public class TwVariableClassesTests
             var (border, text) = (new Border(), new TextBlock());
             Tw.SetClass(border, classes);
             Tw.SetClass(text, classes);
-            return $"{border.BoxShadow} {Describe(border.Effect)} {Describe(text.Effect)}";
+            return $"{border.BoxShadow} {ClassResult.Describe(border.Effect)} {ClassResult.Describe(text.Effect)}";
         }
     });
 
@@ -381,8 +377,8 @@ public class TwVariableClassesTests
     [InlineData("text-red-500 text-(length:--text-lg) text-sm", "text-sm text-[18px] text-red-500")]
     public void Order_Is_That_Of_Tailwind(string classes, string expected) => RunWithTheme(() =>
     {
-        Assert.Equal(ResultOf(expected), ResultOf(classes));
-        Assert.Equal(ResultOf(expected), ResultOf(string.Join(' ', classes.Split(' ').Reverse())));
+        Assert.Equal(ClassResult.Of(expected), ClassResult.Of(classes));
+        Assert.Equal(ClassResult.Of(expected), ClassResult.Of(string.Join(' ', classes.Split(' ').Reverse())));
     });
 
     // These do not exist in Tailwind, or the browser ignores them, or they are not supported yet.
@@ -420,7 +416,7 @@ public class TwVariableClassesTests
     [InlineData("bg-my-color")]
     public void Other_Forms_Are_Ignored_And_Reported(string classes) => RunWithTheme(() =>
     {
-        Assert.Equal(ResultOf("p-3 text-base bg-red-500"), ResultOf("p-3 text-base bg-red-500 " + classes));
+        Assert.Equal(ClassResult.Of("p-3 text-base bg-red-500"), ClassResult.Of("p-3 text-base bg-red-500 " + classes));
         Assert.Equal([classes], ProblemsIn(classes).Select(static problem => problem.Class).Distinct());
     });
 
@@ -474,76 +470,14 @@ public class TwVariableClassesTests
         _ = new StackPanel { Children = { text } };
         Tw.SetClass(text, "p-1");
         Tw.SetClass(text, string.Empty);
-        var before = Describe(text);
+        var before = ClassResult.Describe(text);
 
         Tw.SetClass(text, "font-(--no) p-(--no) leading-(--no) tracking-(--no) shadow-(--no) blur-(--spacing) translate-(--no)");
         Assert.Equal(default, text.Padding);
         Tw.SetClass(text, string.Empty);
 
-        Assert.Equal(before, Describe(text));
+        Assert.Equal(before, ClassResult.Describe(text));
     });
-
-    /// <summary>
-    /// Everything that the classes set on elements of several types and on their children.
-    /// </summary>
-    private static string ResultOf(string classes, bool isDark = false)
-    {
-        Control[] elements =
-        [
-            new Border(), new TextBlock(), new TextBox(), new Image(), new Rectangle(), new Button(), new ScrollViewer(),
-            new StackPanel { Children = { new Border(), new Border() } },
-            new FlexPanel { Children = { new Border(), new Border() } },
-            new Grid { Children = { new Border(), new Border() } },
-        ];
-        var results = new List<string>();
-
-        foreach (var element in elements)
-        {
-            var parent = new StackPanel { Children = { element } };
-            TextElement.SetForeground(parent, new SolidColorBrush(Color.Parse("#010203")));
-            TextElement.SetFontSize(parent, 20);
-            TextElement.SetFontWeight(parent, FontWeight.Light);
-            TextElement.SetLetterSpacing(parent, 3);
-            TextBlock.SetLineHeight(parent, 33);
-            Tw.SetClass(parent, "indent-[7px] tab-5");
-            _ = new ThemeVariantScope { RequestedThemeVariant = isDark ? ThemeVariant.Dark : ThemeVariant.Light, Child = parent };
-
-            Tw.SetClass(element, classes);
-            results.Add(Describe(element));
-
-            if (element is Panel panel)
-            {
-                results.AddRange(panel.Children.Select(Describe));
-            }
-        }
-
-        return string.Join('\n', results);
-    }
-
-    private static string Describe(object? value)
-    {
-        switch (value)
-        {
-            case null:
-                return "null";
-            case string or IFormattable or FontFamily or FontFeatureCollection:
-                return Convert.ToString(value, CultureInfo.InvariantCulture)!;
-            case IEnumerable items and not Control:
-                return $"[{string.Join(", ", items.Cast<object?>().Select(Describe))}]";
-            case not AvaloniaObject:
-                return value.ToString()!;
-        }
-
-        var target = (AvaloniaObject)value;
-        var type = target.GetType();
-        var values = AvaloniaPropertyRegistry.Instance.GetRegistered(type)
-            .Concat(AvaloniaPropertyRegistry.Instance.GetRegisteredAttached(type))
-            .Distinct()
-            .Where(property => !property.IsDirect && target.IsSet(property) && property.Name is not ("Class" or "Child" or "Content"))
-            .OrderBy(static property => $"{property.OwnerType.Name}.{property.Name}", StringComparer.Ordinal)
-            .Select(property => $"  {property.OwnerType.Name}.{property.Name} = {Describe(target.GetValue(property))}");
-        return $"{type.Name}\n{string.Join('\n', values)}";
-    }
 
     private static List<(string Class, string Reason)> ProblemsIn(string classes)
     {
