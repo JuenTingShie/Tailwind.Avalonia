@@ -25346,6 +25346,8 @@
   "zoom-150",
   "zoom-200",
   "@container-size",
+  "backdrop-filter-none",
+  "filter-none",
   "group",
   "peer"
  ]

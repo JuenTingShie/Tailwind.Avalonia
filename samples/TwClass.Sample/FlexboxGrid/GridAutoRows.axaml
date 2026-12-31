@@ -12,6 +12,7 @@
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="auto-rows-auto / auto-rows-min / auto-rows-max" AxamlStyle="added rows: Auto" />
             <docs:UtilityReferenceRow ClassName="auto-rows-fr" AxamlStyle="added rows: *" />
+            <docs:UtilityReferenceRow ClassName="auto-rows-&lt;number&gt;" AxamlStyle="added rows: a step of 4px each" />
             <docs:UtilityReferenceRow ClassName="auto-rows-[&lt;value&gt;]" AxamlStyle="added rows: CSS track list, repeated" />
         </docs:DocsPage.Utilities>
 

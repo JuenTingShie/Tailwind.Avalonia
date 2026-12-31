@@ -13,6 +13,9 @@ public class TwParserExtensionTests
     [InlineData("-z-10", -10)]
     [InlineData("-z-50", -50)]
     [InlineData("z-[-3]", -3)]
+    [InlineData("-z-[5]", -5)]
+    [InlineData("-z-[-5]", 5)]
+    [InlineData("-z-0", 0)]
     public void Negative_Z_Index(string className, int expected)
     {
         var border = new Border();
@@ -21,9 +24,9 @@ public class TwParserExtensionTests
     }
 
     [Theory]
-    [InlineData("-z-[5]")]
-    [InlineData("-z-0")]
     [InlineData("-z-")]
+    [InlineData("-z-[]")]
+    [InlineData("-z-[1.5]")]
     public void Negative_Z_Index_Rejects_Malformed(string className)
     {
         var border = new Border { ZIndex = 7 };
@@ -60,6 +63,8 @@ public class TwParserExtensionTests
     [InlineData("opacity-[0.5]", 0.5)]
     [InlineData("opacity-[35%]", 0.35)]
     [InlineData("opacity-[1]", 1)]
+    [InlineData("opacity-2.5", 0.025)]
+    [InlineData("opacity-52.25", 0.5225)]
     public void Arbitrary_Opacity(string className, double expected)
     {
         var border = new Border();
@@ -68,16 +73,52 @@ public class TwParserExtensionTests
     }
 
     [Theory]
-    [InlineData("opacity-[1.5]")]
-    [InlineData("opacity-[150%]")]
-    [InlineData("opacity-[-0.2]")]
+    [InlineData("opacity-[1.5]", 1)]
+    [InlineData("opacity-[150%]", 1)]
+    [InlineData("opacity-150", 1)]
+    [InlineData("opacity-[-0.2]", 0)]
+    public void Opacity_Out_Of_Range_Is_The_Nearest_One(string className, double expected)
+    {
+        var border = new Border { Opacity = 0.7 };
+        Tw.SetClass(border, className);
+        Assert.Equal(expected, border.Opacity);
+    }
+
+    [Theory]
     [InlineData("opacity-[1.]")]
     [InlineData("opacity-[]")]
-    public void Arbitrary_Opacity_Rejects_Out_Of_Range(string className)
+    [InlineData("opacity-2.")]
+    [InlineData("opacity-.5")]
+    [InlineData("opacity-2.50")]
+    [InlineData("opacity-52.6")]
+    [InlineData("-opacity-50")]
+    public void Opacity_Rejects_Malformed(string className)
+    {
+        var border = new Border { Opacity = 0.7 };
+        Tw.SetClass(border, className);
+        Assert.Equal(0.7, border.Opacity);
+    }
+
+    [Theory]
+    [InlineData("bg-sky-500/2.5", 6)]
+    [InlineData("bg-sky-500/12.25", 31)]
+    public void Color_Opacity_Takes_Quarter_Steps(string className, byte alpha)
     {
         var border = new Border();
         Tw.SetClass(border, className);
-        Assert.Equal(1, border.Opacity);
+        Assert.Equal(alpha, Assert.IsAssignableFrom<ISolidColorBrush>(border.Background).Color.A);
+    }
+
+    [Theory]
+    [InlineData("bg-sky-500/12.3")]
+    [InlineData("bg-sky-500/101")]
+    [InlineData("bg-sky-500/[1.5]")]
+    [InlineData("bg-sky-500/[-0.2]")]
+    public void Color_Opacity_Rejects_What_Css_Does_Not_Take(string className)
+    {
+        var border = new Border();
+        Tw.SetClass(border, className);
+        Assert.Null(border.Background);
     }
 
     [Fact]

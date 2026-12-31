@@ -24,6 +24,7 @@
             <docs:UtilityReferenceRow ClassName="bg-conic-[from_45deg_at_25%_25%]" AxamlStyle="ConicGradientBrush.Angle and Center" />
             <docs:UtilityReferenceRow ClassName="from-&lt;color&gt;" AxamlStyle="first stop" />
             <docs:UtilityReferenceRow ClassName="via-&lt;color&gt;" AxamlStyle="middle stop" />
+            <docs:UtilityReferenceRow ClassName="via-none" AxamlStyle="no middle stop" />
             <docs:UtilityReferenceRow ClassName="to-&lt;color&gt;" AxamlStyle="last stop" />
             <docs:UtilityReferenceRow ClassName="from-&lt;0-100&gt;%" AxamlStyle="first GradientStop.Offset" />
             <docs:UtilityReferenceRow ClassName="via-&lt;0-100&gt;%" AxamlStyle="middle GradientStop.Offset" />

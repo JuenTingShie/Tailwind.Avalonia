@@ -15,8 +15,9 @@ https://tailwindcss.com/docs (v4.3) is the single source of truth.
   outside Tailwind is out of scope.
 - **Verify before implementing.** Check the class on tailwindcss.com before writing code, and cite the
   doc page in the issue/PR. If it is not in the v4.3 docs, do not implement it.
-- **Removed or renamed in v4** (for example bare `shadow` and `ring-offset-*`, no longer documented) are
-  not added. Existing support for such classes should be treated as legacy: do not extend it, and
-  prefer aligning or removing it when touching that code.
+- **Old names that v4 replaced** (for example bare `shadow`, `bg-gradient-to-*` and `ring-offset-*`) are
+  not added. Tailwind still accepts them so that older pages keep working, but its documentation only
+  lists the new names. Treat existing support for such classes as legacy: do not extend it, and prefer
+  aligning or removing it when touching that code.
 - **Unsupported official classes** stay unimplemented with the reason recorded in the README Notes
   column and the sample page's "Not implemented yet" note; do not substitute a non-Tailwind class.

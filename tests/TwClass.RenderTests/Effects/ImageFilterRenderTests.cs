@@ -72,6 +72,8 @@ public class ImageFilterRenderTests
 
     [Theory]
     [InlineData("grayscale grayscale-0")]
+    [InlineData("filter-none grayscale sepia")]
+    [InlineData("hue-rotate-180 hue-rotate-[0]")]
     [InlineData("brightness-100")]
     [InlineData("brightness-12.5")]
     [InlineData("brightness-[-1]")]

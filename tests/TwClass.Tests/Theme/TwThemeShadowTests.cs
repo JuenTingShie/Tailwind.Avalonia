@@ -52,6 +52,7 @@ public sealed class TwThemeShadowTests : IDisposable
     [Theory]
     [InlineData(Card, "shadow-card", "shadow-[0_1px_2px_red,0_2px_4px_blue]")]
     [InlineData(Card, "shadow-card/50", "shadow-[0_1px_2px_red,0_2px_4px_blue]/50")]
+    [InlineData(Card, "shadow-card/2.5", "shadow-[0_1px_2px_red,0_2px_4px_blue]/2.5")]
     [InlineData(Card, "shadow-card/[12%]", "shadow-[0_1px_2px_red,0_2px_4px_blue]/[12%]")]
     [InlineData(Card, "shadow-card/(--my-opacity)", "shadow-[0_1px_2px_red,0_2px_4px_blue]/40")]
     [InlineData(Card, "shadow-card shadow-lime-500", "shadow-[0_1px_2px,0_2px_4px] shadow-lime-500")]
@@ -181,6 +182,7 @@ public sealed class TwThemeShadowTests : IDisposable
 
     [Theory]
     [InlineData(Drop, "drop-shadow-card", "drop-shadow-[0_1px_2px_red]")]
+    [InlineData(Drop, "drop-shadow-card filter-none", "filter-none")]
     [InlineData(Drop, "drop-shadow-card/50", "drop-shadow-[0_1px_2px_red]/50")]
     [InlineData(Drop, "drop-shadow-card drop-shadow-lime-500", "drop-shadow-[0_1px_2px] drop-shadow-lime-500")]
     [InlineData(Drop, "drop-shadow-md", "drop-shadow-[0_9px_red]")]

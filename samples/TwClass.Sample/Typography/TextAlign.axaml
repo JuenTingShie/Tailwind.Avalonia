@@ -17,9 +17,6 @@
             <docs:UtilityReferenceRow ClassName="text-start" AxamlStyle="TextAlignment=&quot;Start&quot;" />
             <docs:UtilityReferenceRow ClassName="text-end" AxamlStyle="TextAlignment=&quot;End&quot;" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="text-justify-all" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Left aligning text"

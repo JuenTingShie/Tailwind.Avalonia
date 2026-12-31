@@ -8,7 +8,7 @@
         Section="Effects"
         Title="opacity"
         Intro="Utilities for controlling the opacity of an element. opacity-&lt;0-100&gt; maps directly to Avalonia's Opacity property, expressed as the token's value divided by 100."
-        Supported="A number is a percentage: opacity-50 is half transparent. It counts for the element and everything inside.">
+        Supported="A number is a percentage, in quarter steps: opacity-50 is half transparent, and opacity-2.5 almost invisible. It counts for the element and everything inside.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="opacity-&lt;0-100&gt;" AxamlStyle="Opacity=&quot;&lt;value / 100&gt;&quot;" />
             <docs:UtilityReferenceRow ClassName="hover:opacity-&lt;0-100&gt;" AxamlStyle="Opacity=&quot;&lt;value / 100&gt;&quot; while :pointerover" />
@@ -17,9 +17,6 @@
             <docs:UtilityReferenceRow ClassName="opacity-[&lt;fraction&gt;]" AxamlStyle="Opacity: the fraction (.67) or percentage (35%) in brackets" />
             <docs:UtilityReferenceRow ClassName="opacity-(&lt;custom-property&gt;)" AxamlStyle="Opacity: the theme variable" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="opacity-52.5 · opacity-150" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

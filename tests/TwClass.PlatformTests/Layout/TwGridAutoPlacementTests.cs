@@ -93,6 +93,7 @@ public class TwGridAutoPlacementTests
     [InlineData("grid-cols-2 auto-rows-fr", 3, "*,*")]
     [InlineData("grid-cols-2 auto-rows-min", 1, "Auto")]
     [InlineData("grid-cols-2 auto-rows-max", 1, "Auto")]
+    [InlineData("grid-cols-2 auto-rows-2.5", 3, "10,10")]
     [InlineData("grid-cols-2 auto-rows-fr auto-rows-auto", 1, "*")]
     [InlineData("grid-cols-2 grid-rows-[50px] auto-rows-[minmax(10px,1fr)]", 3, "50,*")]
     public void Adds_The_Rows_That_Are_Missing(string classes, int children, string rows) => HeadlessPlatformFixture.Run(() =>
@@ -110,6 +111,8 @@ public class TwGridAutoPlacementTests
     [InlineData("grid-flow-col auto-cols-fr", "*,*,*")]
     [InlineData("grid-flow-col auto-cols-[25%]", "50,50,50")]
     [InlineData("grid-flow-col grid-cols-[1fr] auto-cols-[30px]", "*,30,30")]
+    [InlineData("grid-flow-col auto-cols-10", "40,40,40")]
+    [InlineData("grid-flow-col auto-cols-px", "Auto,Auto,Auto")]
     [InlineData("grid-flow-col auto-cols-min", "Auto,Auto,Auto")]
     [InlineData("grid-flow-col auto-cols-[repeat(2,30px)]", "Auto,Auto,Auto")]
     public void Adds_The_Columns_That_Are_Missing(string classes, string columns) => HeadlessPlatformFixture.Run(() =>

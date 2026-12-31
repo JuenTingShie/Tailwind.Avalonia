@@ -114,6 +114,9 @@ public partial class Tw
         ShadowLayers? dropShadowState = null;
         object? blur = null;
 
+        // Whether filter-none is the last filter. The filters are kept, because one in a later variant brings them all back.
+        var isFilterOff = false;
+
         // An element has one Effect, so a blur, a drop shadow and a text shadow replace each other. These count which one
         // is the last. Tailwind keeps them apart, so the others are back when a class takes the last one away.
         var (blurPlace, dropShadowPlace, textShadowPlace, lastPlace) = (0, 0, 0, 0);
@@ -464,7 +467,12 @@ public partial class Tw
 
             if (TryApplyDropShadowToken(token, dropShadowState ??= new ShadowLayers()))
             {
-                dropShadowPlace = dropShadowState.Size == dropShadowSize ? dropShadowPlace : ++lastPlace;
+                if (dropShadowState.Size != dropShadowSize)
+                {
+                    dropShadowPlace = ++lastPlace;
+                    isFilterOff = false;
+                }
+
                 continue;
             }
 
@@ -518,8 +526,16 @@ public partial class Tw
                 continue;
             }
 
+            if (token == "filter-none")
+            {
+                isFilterOff = true;
+                continue;
+            }
+
             if (TryApplyImageFilterToken(token, ref imageFilter))
             {
+                isFilterOff = false;
+
                 if (element is not Image)
                 {
                     ReportUnsupported(classToken.WrittenUtility);
@@ -673,6 +689,7 @@ public partial class Tw
                     {
                         blur = assignment.Value;
                         blurPlace = ++lastPlace;
+                        isFilterOff = false;
                     }
                     else if (assignment.Value == PreferredTheme)
                     {
@@ -1324,6 +1341,13 @@ public partial class Tw
 
         void AddEffect()
         {
+            if (isFilterOff)
+            {
+                imageFilter = null;
+                dropShadowState?.Size = null;
+                (blur, blurPlace) = (NoBlur, ++lastPlace);
+            }
+
             var shadow = MergeEffect(dropShadowState, deviationPerBlur: 1);
             var shadowPlace = dropShadowPlace;
 

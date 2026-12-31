@@ -13,7 +13,7 @@
             <docs:UtilityReferenceRow ClassName="place-items-start / end / center / stretch" AxamlStyle="every child: both axes in a Grid, otherwise as items-*" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="place-items-baseline" />
+            <docs:DocsGap Text="place-items-baseline · place-items-center-safe · place-items-end-safe" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

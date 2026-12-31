@@ -636,7 +636,10 @@ public partial class Tw
 
         var valueToken = token["opacity-".Length..];
 
-        return TryParseOpacity(valueToken, out opacity);
+        // As in CSS, a value outside of 0 to 1 counts as the nearest one: opacity-150 is opaque.
+        var isValid = TryParseAnyOpacity(valueToken, out opacity);
+        opacity = Math.Clamp(opacity, 0, 1);
+        return isValid;
     }
 
     private delegate bool ScalePixelLookup(string token, out double pixels);

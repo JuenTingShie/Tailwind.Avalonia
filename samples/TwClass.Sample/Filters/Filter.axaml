@@ -10,7 +10,7 @@
         Intro="How the filter classes work together. Each filter has a page of its own."
         Supported="blur-*, drop-shadow-* and text-shadow-* work on every element, but an element has only one of them: text-shadow-* wins over drop-shadow-*, and that over blur-*. The other filters are for an Image whose Source is a bitmap.&#10;The classes work together. As in CSS, the order is always brightness, contrast, grayscale, hue-rotate, invert, saturate, sepia.&#10;transition-* does not animate them.">
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="filter-none · filter-[...] · filter-(&lt;custom-property&gt;)" />
+            <docs:DocsGap Text="filter-[...] · filter-(&lt;custom-property&gt;)" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
