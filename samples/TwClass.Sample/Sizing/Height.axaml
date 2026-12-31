@@ -26,6 +26,9 @@
             <docs:UtilityReferenceRow ClassName="h-lh" AxamlStyle="Height: one line of text" />
             <docs:UtilityReferenceRow ClassName="size-&lt;n&gt;" AxamlStyle="Width and Height: n * 4px" />
         </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="size-min · size-max" />
+        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

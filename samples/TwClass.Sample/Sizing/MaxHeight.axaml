@@ -20,7 +20,7 @@
             <docs:UtilityReferenceRow ClassName="max-h-none" AxamlStyle="MaxHeight: unlimited" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="Content sizes" Text="max-h-fit" />
+            <docs:DocsGap Title="Content sizes" Text="max-h-min · max-h-max · max-h-fit" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

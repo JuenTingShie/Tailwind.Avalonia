@@ -16,6 +16,9 @@
             <docs:UtilityReferenceRow ClassName="min-block-&lt;fraction&gt;" AxamlStyle="MinHeight: part of the height of the parent" />
             <docs:UtilityReferenceRow ClassName="min-block-full" AxamlStyle="MinHeight: the height of the parent" />
         </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="min-block-min · min-block-max · min-block-fit" />
+        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

@@ -20,7 +20,7 @@
             <docs:UtilityReferenceRow ClassName="min-h-auto" AxamlStyle="MinHeight: 0" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="Content sizes" Text="min-h-fit" />
+            <docs:DocsGap Title="Content sizes" Text="min-h-min · min-h-max · min-h-fit" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

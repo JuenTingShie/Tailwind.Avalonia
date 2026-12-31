@@ -19,6 +19,9 @@
             <docs:UtilityReferenceRow ClassName="inline-full" AxamlStyle="HorizontalAlignment: Stretch; Width: auto" />
             <docs:UtilityReferenceRow ClassName="inline-auto" AxamlStyle="Width: auto" />
         </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="inline-min · inline-max" />
+        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"
