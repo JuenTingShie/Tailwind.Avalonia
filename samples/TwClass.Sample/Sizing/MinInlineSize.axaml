@@ -17,6 +17,9 @@
             <docs:UtilityReferenceRow ClassName="min-inline-&lt;fraction&gt;" AxamlStyle="MinWidth: part of the space in the parent" />
             <docs:UtilityReferenceRow ClassName="min-inline-full" AxamlStyle="MinWidth: the space in the parent" />
         </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="min-inline-min · min-inline-max · min-inline-fit" />
+        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

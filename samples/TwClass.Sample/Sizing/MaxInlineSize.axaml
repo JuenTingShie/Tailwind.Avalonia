@@ -17,6 +17,9 @@
             <docs:UtilityReferenceRow ClassName="max-inline-&lt;fraction&gt;" AxamlStyle="MaxWidth: part of the space in the parent" />
             <docs:UtilityReferenceRow ClassName="max-inline-none" AxamlStyle="MaxWidth: unlimited" />
         </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="max-inline-min · max-inline-max · max-inline-fit" />
+        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"

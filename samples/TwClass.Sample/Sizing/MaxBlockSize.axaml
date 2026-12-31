@@ -16,6 +16,9 @@
             <docs:UtilityReferenceRow ClassName="max-block-&lt;fraction&gt;" AxamlStyle="MaxHeight: part of the height of the parent" />
             <docs:UtilityReferenceRow ClassName="max-block-none" AxamlStyle="MaxHeight: unlimited" />
         </docs:DocsPage.Utilities>
+        <docs:DocsPage.Gaps>
+            <docs:DocsGap Title="Content sizes" Text="max-block-min · max-block-max · max-block-fit" />
+        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Basic example"
