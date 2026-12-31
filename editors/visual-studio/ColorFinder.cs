@@ -12,10 +12,10 @@ namespace TwClass.VisualStudio;
 internal static class ColorFinder
 {
     /// <summary>
-    /// The opacity after the slash without a variable, as the library reads it: 50, [0.5] or [50%].
+    /// The opacity after the slash without a variable, as the library reads it: 50, 2.5, [0.5] or [50%].
     /// </summary>
     private static readonly Regex Opacity = new(
-        @"\A(?:(?<percent>[0-9]+)|\[(?<percent>[0-9]+|[0-9]*\.[0-9]+)%\]|\[(?<fraction>[0-9]+|[0-9]*\.[0-9]+)\])\z", RegexOptions.CultureInvariant);
+        @"\A(?:(?<percent>[0-9]+(?:\.(?:[05]|[27]5))?)|\[(?<percent>[0-9]+|[0-9]*\.[0-9]+)%\]|\[(?<fraction>[0-9]+|[0-9]*\.[0-9]+)\])\z", RegexOptions.CultureInvariant);
 
     private static readonly Regex ColorHint = new(@"\Acolor:", RegexOptions.CultureInvariant);
 

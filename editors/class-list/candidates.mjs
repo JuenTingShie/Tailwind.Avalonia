@@ -9,8 +9,9 @@ const { version } = require('tailwindcss/package.json');
 const css = readFileSync(require.resolve('tailwindcss/index.css'), 'utf8');
 const designSystem = await loadDesignSystem(css, { base: import.meta.dirname });
 
-// Tailwind leaves group and peer out of its list, because they have no CSS of their own, and also @container-size.
-const classes = [...designSystem.getClassList().map(([name]) => name), '@container-size', 'group', 'peer'];
+// Tailwind leaves group and peer out of its list, because they have no CSS of their own, and also @container-size and
+// the two that take the filters away.
+const classes = [...designSystem.getClassList().map(([name]) => name), '@container-size', 'backdrop-filter-none', 'filter-none', 'group', 'peer'];
 const listed = designSystem.getVariants();
 const nameWith = (name, value) => (name === '@' ? `@${value}` : `${name}-${value}`);
 

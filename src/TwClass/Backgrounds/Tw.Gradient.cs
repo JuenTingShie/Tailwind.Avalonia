@@ -191,6 +191,12 @@ public partial class Tw
             return false;
         }
 
+        if (token == "via-none")
+        {
+            state.Via.Color = null;
+            return true;
+        }
+
         return TryStripPrefix(token, "from-", out var value) ? TryApplyGradientStop(value, state.From)
             : TryStripPrefix(token, "via-", out value) ? TryApplyGradientStop(value, state.Via)
             : TryStripPrefix(token, "to-", out value) && TryApplyGradientStop(value, state.To);

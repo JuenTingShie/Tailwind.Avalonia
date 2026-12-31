@@ -20,9 +20,6 @@
             <docs:UtilityReferenceRow ClassName="stacked-fractions" AxamlStyle="afrc" />
             <docs:UtilityReferenceRow ClassName="normal-nums" AxamlStyle="reset" />
         </docs:DocsPage.Utilities>
-        <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="font-variant-caps · font-variant-ligatures" />
-        </docs:DocsPage.Gaps>
 
         <docs:DocsSection
             Heading="Using ordinal glyphs"

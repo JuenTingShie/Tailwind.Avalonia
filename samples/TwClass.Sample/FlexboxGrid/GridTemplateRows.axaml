@@ -15,7 +15,7 @@
             <docs:UtilityReferenceRow ClassName="grid-rows-none" AxamlStyle="Grid.RowDefinitions: empty" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="grid-rows-subgrid" />
+            <docs:DocsGap Text="grid-rows-subgrid · grid-rows-[min-content]" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection

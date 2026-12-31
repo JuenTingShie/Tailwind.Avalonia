@@ -199,6 +199,7 @@ public partial class Tw
         }
 
         AddBlur("none", 0);
+        table["backdrop-filter-none"] = [CreateBlur("BackdropEffect", 0)];
         AddBlur("xs", 4);
         AddBlur("sm", 8);
         AddBlur("md", 12);
@@ -429,9 +430,9 @@ public partial class Tw
             return true;
         }
 
-        // A leading dash negates a scale value (-z-10); arbitrary values carry their own sign (z-[-3]).
-        if (token.StartsWith("-z-", StringComparison.Ordinal) && !token.Contains('[') &&
-            TryParseZIndex(token["-z-".Length..], out var negativeZIndex) && negativeZIndex > 0)
+        // As in Tailwind, the minus sign also negates a value in brackets: -z-[5] is -5.
+        if (token.StartsWith("-z-", StringComparison.Ordinal) &&
+            TryParseZIndex(token["-z-".Length..], out var negativeZIndex))
         {
             assignments = [new KeywordAssignment("ZIndex", -negativeZIndex)];
             return true;

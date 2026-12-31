@@ -280,6 +280,16 @@ public class TwGradientTests
         Assert.Equal([from, via, to], GradientOf(border).GradientStops.Select(stop => Math.Round(stop.Offset, 6)));
     }
 
+    [Fact]
+    public void SetClass_Via_None_Takes_The_Middle_Color_Away()
+    {
+        var border = new Border();
+
+        Tw.SetClass(border, "bg-linear-to-r/srgb from-red-500 via-white via-30% to-blue-500 enabled:via-none");
+
+        Assert.Equal([0d, 1d], GradientOf(border).GradientStops.Select(static stop => stop.Offset));
+    }
+
     // Avalonia keeps offsets between 0 and 1, so the visible part of a longer gradient is cut out.
     [Theory]
     [InlineData("to-200%", "#ff000000", "#ff808080")]

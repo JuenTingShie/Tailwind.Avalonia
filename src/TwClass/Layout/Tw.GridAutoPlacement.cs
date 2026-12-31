@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Diagnostics;
+using TwClass.Spacing;
 
 namespace TwClass;
 
@@ -72,6 +73,9 @@ public partial class Tw
 
             // The smallest and the largest height of content are the same, but not its width.
             "min" when isRow => [new GridTrack(GridLength.Auto)],
+
+            // A number is a step of --spacing. Other than gap-px, there is no auto-cols-px.
+            not "px" when SpacingScale.TryGetStep(value, out var pixels) => [new GridTrack(new GridLength(pixels))],
             _ => null,
         };
 

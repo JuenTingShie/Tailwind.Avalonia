@@ -14,7 +14,7 @@
             <docs:UtilityReferenceRow ClassName="self-auto" AxamlStyle="as if there were no class" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="self-baseline · self-end-safe" />
+            <docs:DocsGap Text="self-baseline · self-baseline-last · self-center-safe · self-end-safe" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
