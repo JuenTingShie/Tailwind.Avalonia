@@ -18,6 +18,12 @@ Completion for `tw:Tw.Class="..."` and `tw:Tw.Theme` in `.axaml` files. Both ext
 | Turning the swatches off                 | `editor.colorDecorators`                 | Tools > Options > TwClass > Color swatches           |
 | Theme that changed in another file       | Shows at once                            | Shows after saving it and coming back to the editor  |
 
+## Releases
+
+Each release has the `.vsix` files of both extensions, from 12.0.0-preview.9 on. The workflow that makes the draft release builds, tests and attaches them, with their version in the file name. They are not in the marketplaces.
+
+The extensions have a version of their own. Raise it in `vscode/package.json` and `visual-studio/source.extension.vsixmanifest` before a release in which they changed: Visual Studio does not install a file with the version that is already there.
+
 ## Updating the class list
 
 Run this after adding or changing a utility in the library. CI fails when the list is out of date.
