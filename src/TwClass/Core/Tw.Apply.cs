@@ -625,7 +625,7 @@ public partial class Tw
             WatchPerspective();
             WatchLayout();
 
-            SyncAnimation(element, resolved.Animation, resolved.AnimationTiming);
+            SyncAnimation(element, resolved.Animations);
             SyncOutline(element, resolved.Outline);
             SyncDivide(element, resolved.Divider);
             SyncItemsAlignment(element, resolved.ItemsAlignment);

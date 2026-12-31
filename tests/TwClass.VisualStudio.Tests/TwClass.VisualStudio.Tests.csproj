@@ -60,6 +60,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\TwClass\Core\Brackets.cs" Link="Shared\Brackets.cs" />
     <Compile Include="..\..\src\TwClass\Theme\CssValue.cs" Link="Shared\CssValue.cs" />
+    <Compile Include="..\..\src\TwClass\Theme\CssAnimation.cs" Link="Shared\CssAnimation.cs" />
     <Compile Include="..\..\src\TwClass\Theme\ThemeClass.cs" Link="Shared\ThemeClass.cs" />
     <Compile Include="..\..\src\TwClass\Theme\ThemeNamespace.cs" Link="Shared\ThemeNamespace.cs" />
     <Compile Include="..\..\src\TwClass\Theme\ThemeVariables.cs" Link="Shared\ThemeVariables.cs" />

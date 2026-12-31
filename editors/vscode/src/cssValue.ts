@@ -1,3 +1,4 @@
+import { isAnimation } from './cssAnimation.ts';
 import { parseColor } from './themeColor.ts';
 
 /** The types of the values, as in CssValue.cs. classes.json has the same numbers. */
@@ -64,6 +65,7 @@ export function readValue(text: string, colors: ReadonlyMap<string, string>): Cs
       : easing.test(text) ? cssTypes.easing
       : ratio.test(text) ? cssTypes.ratio
       : readShadows(text, colors) !== undefined ? cssTypes.shadow
+      : isAnimation(text) ? cssTypes.animation
       : cssTypes.other;
     return { type, text };
   }

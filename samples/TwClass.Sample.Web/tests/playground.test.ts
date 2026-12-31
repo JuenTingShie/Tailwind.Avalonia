@@ -165,11 +165,11 @@ test('the theme is for the classes in the code, and stays in the browser', async
     await theme.fill('--color-mine: #0000ff;\n--breakpoint-xs: 10vw; /* : */ --animate-spin: 1px;\n--spacing:;')
     await expect(findings(page)).toHaveText([
         "Theme, line 2: '10vw' is not a length that '--breakpoint-xs' can have. Use px or rem.",
-        "Theme, line 2: '--animate-spin' is not supported yet.",
+        "Theme, line 2: '1px' is not an animation that '--animate-spin' can have.",
         "Theme, line 3: '' is not a length that '--spacing' can have. Use px or rem.",
         'Line 1: xs:bg-[#00ff00] has no effect',
     ])
-    await expect(page.locator('#variables-panel .no-effect')).toHaveText(['10vw', '--animate-spin', ':'])
+    await expect(page.locator('#variables-panel .no-effect')).toHaveText(['10vw', '1px', ':'])
     await expect.poll(() => corner(page)).toEqual([0, 0, 255])
 
     // The arrow keys change the tab, and what is wrong stays in sight.

@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using TwClass.Theme;
 
 namespace TwClass;
 
@@ -17,9 +18,8 @@ public partial class Tw
     private sealed record ResolvedUtilities(
         Dictionary<string, object> Values,
         Perspective? Perspective,
-        string? Animation,
+        IReadOnlyList<CssAnimation> Animations,
         MaskState Mask,
-        AnimationTiming AnimationTiming,
         Outline? Outline,
         TextRenderingMode? FontSmoothing,
         ImageFilter? ImageFilter,
@@ -135,7 +135,7 @@ public partial class Tw
         var textDecorationLocations = new List<TextDecorationLocation>();
         double? decorationThickness = null;
         string? decorationStyle = null;
-        string? animationName = null;
+        IReadOnlyList<CssAnimation> animations = [];
         var hasNumericVariants = false;
         var numericFeatures = new List<string>();
         string? fontFeatures = null;
@@ -578,9 +578,19 @@ public partial class Tw
                 continue;
             }
 
-            if (TryParseAnimationUtility(token, out var animation))
+            if (TryParseAnimationUtility(token, out var found))
             {
-                animationName = animation;
+                animations = found;
+
+                // The theme has reported those of its own animations.
+                if (log >= LogLevel.Unrecognized && token.Contains('[') && FindMissingKeyframes(found) is { } missing)
+                {
+                    Logger.TryGet(LogEventLevel.Warning, LogArea)?.Log(
+                        element,
+                        "Tw.Class: '{Utility}' does nothing, because the theme has no '@keyframes {Name}'.",
+                        classToken.WrittenUtility,
+                        missing);
+                }
                 continue;
             }
 
@@ -1602,9 +1612,8 @@ public partial class Tw
         return new ResolvedUtilities(
             values,
             perspective,
-            animationName,
+            animations,
             mask,
-            TimingFrom(transitionState),
             srOnly == true ? null : outlineState?.Resolve(CurrentColor),
             fontSmoothing,
             imageFilter,

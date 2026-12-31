@@ -413,17 +413,6 @@ public class TwTransitionTests
         Assert.Same(EasingOf(string.Empty), transition.Easing);
     });
 
-    [Fact]
-    public void SetClass_Initial_Gives_An_Animation_Its_Own_Timing_Back() => HeadlessPlatformFixture.Run(() =>
-    {
-        var border = new Border();
-        Tw.SetClass(border, "animate-pulse duration-500 ease-linear duration-initial ease-initial");
-
-        var animation = Tw.GetAnimationDefinition(border)!;
-        Assert.Equal(TimeSpan.FromSeconds(2), animation.Duration);
-        Assert.IsType<SplineEasing>(animation.Easing);
-    });
-
     /// <summary>
     /// Changes the class list and looks at the element while the transition runs. It takes far longer than the test.
     /// </summary>

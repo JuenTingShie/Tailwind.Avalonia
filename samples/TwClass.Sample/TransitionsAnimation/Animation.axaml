@@ -7,20 +7,20 @@
     <docs:DocsPage
         Section="Transitions &amp; Animation"
         Title="animation"
-        Intro="Utilities for the built-in Tailwind animations. They run Avalonia keyframe animations on the element."
-        Supported="The animation runs while the element is shown, and animate-none stops it.&#10;duration-*, delay-* and ease-* next to it change the timing: animate-spin duration-500.&#10;spin, ping and bounce take over the transform of the element, so put rotate-* and the like on a parent.">
+        Intro="Utilities for the animations of the theme. They move the element itself, as in Tailwind."
+        Supported="The animation runs while the element is shown, and animate-none stops it. After it was hidden, it starts again.&#10;The timing is a part of the animation, so duration-*, delay-* and ease-* do not change it. Write it in brackets, or add an animation to your theme.&#10;translate-*, rotate-* and scale-* work together with an animation that moves the element. skew-*, rotate-x-* and transform-[...] do not, as in CSS.">
         <docs:DocsPage.Utilities>
-            <docs:UtilityReferenceRow ClassName="animate-spin" AxamlStyle="RotateTransform.Angle 0 to 360, 1s linear" />
-            <docs:UtilityReferenceRow ClassName="animate-ping" AxamlStyle="ScaleTransform 1 to 2 and Opacity 1 to 0, 1s" />
-            <docs:UtilityReferenceRow ClassName="animate-pulse" AxamlStyle="Opacity 1, 0.5, 1 over 2s" />
-            <docs:UtilityReferenceRow ClassName="animate-bounce" AxamlStyle="TranslateTransform.Y bounce, 1s" />
+            <docs:UtilityReferenceRow ClassName="animate-spin" AxamlStyle="turns once a second" />
+            <docs:UtilityReferenceRow ClassName="animate-ping" AxamlStyle="grows to twice its size and fades, 1s" />
+            <docs:UtilityReferenceRow ClassName="animate-pulse" AxamlStyle="fades to half its opacity and back, 2s" />
+            <docs:UtilityReferenceRow ClassName="animate-bounce" AxamlStyle="jumps by a quarter of its height, 1s" />
             <docs:UtilityReferenceRow ClassName="animate-none" AxamlStyle="stops the animation" />
-            <docs:UtilityReferenceRow ClassName="duration-&lt;ms&gt; / duration-[&lt;time&gt;]" AxamlStyle="overrides the animation duration" />
-            <docs:UtilityReferenceRow ClassName="delay-&lt;ms&gt; / delay-[&lt;time&gt;]" AxamlStyle="delays the start of the animation" />
-            <docs:UtilityReferenceRow ClassName="ease-linear / ease-in / ease-out / ease-in-out" AxamlStyle="overrides the animation easing" />
+            <docs:UtilityReferenceRow ClassName="animate-&lt;name&gt;" AxamlStyle="the animation from --animate-&lt;name&gt; in the theme" />
+            <docs:UtilityReferenceRow ClassName="animate-[&lt;value&gt;]" AxamlStyle="an animation as CSS writes it" />
+            <docs:UtilityReferenceRow ClassName="animate-(&lt;custom-property&gt;)" AxamlStyle="the animation from the theme variable" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Text="animate-[...] · custom @keyframes · motion-reduce: · iteration count / direction" />
+            <docs:DocsGap Text="motion-reduce: · motion-safe: · @keyframes with other properties than opacity and transform" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -119,24 +119,6 @@
         </docs:DocsSection>
 
         <docs:DocsSection
-            Heading="Changing the timing"
-            Summary="duration-&lt;number&gt;, delay-&lt;number&gt; and ease-&lt;name&gt; next to an animation change its timing.">
-            <docs:DocsExample>
-                <WrapPanel ItemSpacing="48" LineSpacing="48">
-                    <docs:DocsCaptioned Caption="duration-500">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-spin duration-500 size-12 rounded-lg bg-sky-500" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="duration-[3s]">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-spin duration-[3s] size-12 rounded-lg bg-sky-500" />
-                    </docs:DocsCaptioned>
-                    <docs:DocsCaptioned Caption="ease-in-out">
-                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-spin ease-in-out size-12 rounded-lg bg-sky-500" />
-                    </docs:DocsCaptioned>
-                </WrapPanel>
-            </docs:DocsExample>
-        </docs:DocsSection>
-
-        <docs:DocsSection
             Heading="Spinning the other way"
             Summary="animate-spin always turns clockwise. Put -scale-x-100 on an element around it to mirror it.">
             <docs:DocsExample>
@@ -154,6 +136,48 @@
                                 <Ellipse docs:DocsCode.Show="True" tw:Tw.Class="mt-1 size-3 fill-white self-start justify-self-center" />
                             </Panel>
                         </Border>
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Using a custom value"
+            Summary="Brackets take an animation as CSS writes it, with _ for each space. The name is one of @keyframes in your theme or in the default theme.">
+            <docs:DocsExample>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="spin_3s_linear_infinite">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-[spin_3s_linear_infinite] size-12 rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="spin_1s_ease-in-out_infinite">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-[spin_1s_ease-in-out_infinite] size-12 rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="wiggle_1s_ease-in-out_infinite">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-[wiggle_1s_ease-in-out_infinite] size-12 rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --animate-* variables of your theme to add animations, together with the @keyframes that they need.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --animate-wiggle: wiggle 1s ease-in-out infinite;
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="animate-wiggle">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="animate-wiggle size-12 rounded-lg bg-sky-500" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
             </docs:DocsExample>

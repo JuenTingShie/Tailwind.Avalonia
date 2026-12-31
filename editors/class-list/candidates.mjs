@@ -30,7 +30,7 @@ const variants = listed.flatMap(({ name, values }) => {
 
 // The last block has names of older versions, which are not in the documentation.
 const [themeCss] = readFileSync(require.resolve('tailwindcss/theme.css'), 'utf8').split('/* Deprecated */');
-const names = 'spacing|(?:breakpoint|color|container|radius|blur|perspective|aspect|ease|text|font|tracking|leading|(?:inset-|drop-|text-)?shadow)-[\\w-]+|default-transition-[\\w-]+';
+const names = 'spacing|(?:breakpoint|color|container|radius|blur|perspective|aspect|ease|animate|text|font|tracking|leading|(?:inset-|drop-|text-)?shadow)-[\\w-]+|default-transition-[\\w-]+';
 const theme = [...themeCss.matchAll(new RegExp(`^\\s*(--(?:${names})):\\s*([^;]+);`, 'gm'))]
   .map(([, name, value]) => [name, simplify(value)]);
 

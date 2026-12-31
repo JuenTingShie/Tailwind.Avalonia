@@ -7,7 +7,7 @@
     <docs:DocsPage
         Section="Core concepts"
         Title="Theme variables"
-        Intro="Set the colors, spacing, breakpoints, text styles, radii and easings that the classes of your app use, as with @theme in Tailwind."
+        Intro="Set the colors, spacing, breakpoints, text styles, radii, easings and animations that the classes of your app use, as with @theme in Tailwind."
         Supported="Put tw:Tw.Theme on the Application, in App.axaml. It is for the whole app and adds to Tailwind's default theme.&#10;Write each variable as in CSS: two dashes, a colon and a semicolon. Lengths are in px or rem, where 1rem is 16px. Where the class takes them, em and % are possible too.&#10;The build warns about a mistake in an AXAML file (TWCLASS001), and the app in the log area TwClass. The classes of a variable with a wrong value do the same as in a browser: with --radius-card: red, rounded-card has no radius.&#10;Inside the text, comments look like in CSS: /* like this */.">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="--color-*" AxamlStyle="bg-mint-500, text-mint-500 and every other class with a color" />
@@ -29,11 +29,12 @@
             <docs:UtilityReferenceRow ClassName="--inset-shadow-*" AxamlStyle="inset shadows such as inset-shadow-md; the value needs the word inset" />
             <docs:UtilityReferenceRow ClassName="--drop-shadow-*" AxamlStyle="drop shadows such as drop-shadow-3xl" />
             <docs:UtilityReferenceRow ClassName="--text-shadow-*" AxamlStyle="text shadows such as text-shadow-xl" />
+            <docs:UtilityReferenceRow ClassName="--animate-*" AxamlStyle="animations such as animate-wiggle, with their @keyframes next to them" />
             <docs:UtilityReferenceRow ClassName="--default-ring-width · --default-ring-color" AxamlStyle="the width of ring, and the color of ring-* without a color class" />
             <docs:UtilityReferenceRow ClassName="--default-transition-*" AxamlStyle="duration and timing-function, for transition-* without duration-* or ease-*" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
-            <docs:DocsGap Title="Other variables" Text="--default-font-family · --animate-*" />
+            <docs:DocsGap Title="Other variables" Text="--default-font-family" />
             <docs:DocsGap Title="In a class" Text="bg-(--color-brand,red) · w-[calc(var(--spacing)*2)]" />
         </docs:DocsPage.Gaps>
 
@@ -283,6 +284,43 @@
         </docs:DocsSection>
 
         <docs:DocsSection
+            Heading="Defining animation keyframes"
+            Summary="Put the @keyframes of an animation next to its --animate-* variable. They can change opacity and transform, with animation-timing-function for the speed up to the next step. The animation runs each time the element is shown.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --animate-fade-in-scale: fade-in-scale 0.3s ease-out;
+
+        @keyframes fade-in-scale {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <StackPanel HorizontalAlignment="Center" Spacing="16">
+                    <ToggleButton
+                        x:Name="ShowCard"
+                        Content="Show the card"
+                        tw:Tw.Class="justify-self-center" />
+                    <Panel Height="64">
+                        <Border
+                            docs:DocsCode.Show="True"
+                            IsVisible="{Binding #ShowCard.IsChecked}"
+                            tw:Tw.Class="animate-fade-in-scale rounded-lg bg-mint-500 px-6 py-4">
+                            <TextBlock
+                                docs:DocsCode.Show="True"
+                                docs:DocsCode.Attributes="Text"
+                                Text="It appears each time it is shown."
+                                tw:Tw.Class="text-sm font-semibold text-white" />
+                        </Border>
+                    </Panel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
             Heading="Default theme variables"
             Summary="What there is without tw:Tw.Theme. The colors are those of Tailwind, from --color-red-50 to --color-taupe-950, with --color-black and --color-white.">
             <StackPanel Spacing="16">
@@ -344,8 +382,8 @@
                     Title="Rings"
                     Body="No variables: ring is 1px wide, and rings have the color of the text." />
                 <docs:DocsNote
-                    Title="The others"
-                    Body="--animate-* is not available yet, neither in the theme nor in a class such as animate-(--my-animation)." />
+                    Title="Animations"
+                    Body="spin 1s linear infinite, ping 1s cubic-bezier(0, 0, 0.2, 1) infinite, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite, bounce 1s infinite. Their @keyframes stay usable when --animate-*: initial takes the classes away." />
             </StackPanel>
         </docs:DocsSection>
     </docs:DocsPage>

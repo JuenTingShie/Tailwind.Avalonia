@@ -533,6 +533,10 @@
 ["--ease-in", "cubic-bezier(0.4, 0, 1, 1)", "cubic-bezier(0.4, 0, 1, 1)"],
 ["--ease-out", "cubic-bezier(0, 0, 0.2, 1)", "cubic-bezier(0, 0, 0.2, 1)"],
 ["--ease-in-out", "cubic-bezier(0.4, 0, 0.2, 1)", "cubic-bezier(0.4, 0, 0.2, 1)"],
+["--animate-spin", "spin 1s linear infinite", "spin 1s linear infinite"],
+["--animate-ping", "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite", "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite"],
+["--animate-pulse", "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite", "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"],
+["--animate-bounce", "bounce 1s infinite", "bounce 1s infinite"],
 ["--blur-xs", "4px", "4"],
 ["--blur-sm", "8px", "8"],
 ["--blur-md", "12px", "12"],
@@ -552,11 +556,7 @@
 "variables": {
 "defaults": [
 ["--default-font-family", 256, "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"],
-["--default-mono-font-family", 256, "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"],
-["--animate-spin", 1024, "spin 1s linear infinite"],
-["--animate-ping", 1024, "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite"],
-["--animate-pulse", 1024, "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"],
-["--animate-bounce", 1024, "bounce 1s infinite"]
+["--default-mono-font-family", 256, "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"]
 ],
 "negative": ["bg-conic", "bg-linear", "bottom", "col", "col-end", "col-start", "hue-rotate", "indent", "inset", "inset-be", "inset-bs", "inset-e", "inset-s", "inset-x", "inset-y", "left", "m", "mask-conic", "mask-linear", "mb", "mbe", "mbs", "me", "ml", "mr", "ms", "mt", "mx", "my", "order", "outline-offset", "right", "rotate", "rotate-x", "rotate-y", "rotate-z", "row", "row-end", "row-start", "scale", "scale-x", "scale-y", "scale-z", "scroll-m", "scroll-mb", "scroll-mbe", "scroll-mbs", "scroll-me", "scroll-ml", "scroll-mr", "scroll-ms", "scroll-mt", "scroll-mx", "scroll-my", "skew", "skew-x", "skew-y", "space-x", "space-y", "top", "tracking", "translate", "translate-x", "translate-y", "translate-z", "underline-offset", "z"],
 "uses": {
@@ -843,6 +843,7 @@
 "duration": { "purpose": "the duration", "accepts": 32, "also": "-?[\\d.]+m?s(?:\\s*,\\s*-?[\\d.]+m?s)+" },
 "delay": { "purpose": "the delay", "accepts": 32800, "also": "-?[\\d.]+m?s(?:\\s*,\\s*-?[\\d.]+m?s)+" },
 "ease": { "purpose": "the easing", "accepts": 128 },
+"animate": { "purpose": "the animation", "accepts": 1024, "also": "none" },
 "z": { "purpose": "the z-index", "accepts": 8200, "also": "auto" },
 "object": { "purpose": "the position", "accepts": 6150, "also": "(?:left|right|top|bottom|center|(?:0|[+-]?[\\d.]+(?:%|[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax)|cm|mm|q|in|pt|pc)))(?:\\s+(?:left|right|top|bottom|center|(?:0|[+-]?[\\d.]+(?:%|[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax)|cm|mm|q|in|pt|pc)))){0,3}" },
 "caret": { "purpose": "the caret color", "accepts": 1, "also": "auto" },
@@ -3481,11 +3482,11 @@
 ["align-text-bottom", "Run: BaselineAlignment=TextBottom"],
 ["align-text-top", "Run: BaselineAlignment=Superscript"],
 ["align-top", "Run: BaselineAlignment=Superscript"],
-["animate-bounce", ""],
-["animate-none", ""],
-["animate-ping", ""],
-["animate-pulse", ""],
-["animate-spin", ""],
+["animate-bounce", "animation=bounce 1s infinite"],
+["animate-none", "animation=none"],
+["animate-ping", "animation=ping 1s cubic-bezier(0, 0, 0.2, 1) infinite"],
+["animate-pulse", "animation=pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"],
+["animate-spin", "animation=spin 1s linear infinite"],
 ["antialiased", ""],
 ["aspect-auto", "takes back the ratio of an earlier class"],
 ["aspect-square", "Height=100% of width"],

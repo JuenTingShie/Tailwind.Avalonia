@@ -293,7 +293,7 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
         {
             yield return (ThemeNamespace.Blur, string.Empty);
         }
-        else if (root is "perspective" or "aspect" or "ease")
+        else if (root is "perspective" or "aspect" or "ease" or "animate")
         {
             yield return ($"--{root}-", string.Empty);
         }

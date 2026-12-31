@@ -1,7 +1,7 @@
 import type { ClassContext } from './classContext.ts';
 import { cssTypes, describeValue, formatNumber, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
-import { defaultsOf, isIn, isOwn, isSameKind, isShadow, namespaces, parseThemeValue, partsOf, toCssValue, type ThemeVariables, type VariableSource } from './themeVariables.ts';
+import { defaultsOf, isIn, isOwn, isSameKind, isShadow, namespaces, parseThemeValue, partsOf, toCssValue, typeOf, type ThemeVariables, type VariableSource } from './themeVariables.ts';
 import type { ThemeContext } from './themeText.ts';
 import { checkVariable, checkVariables, findUse, type VariableData } from './variableClass.ts';
 
@@ -173,6 +173,7 @@ const otherNamespaces = [
   { prefix: /^inset-shadow-$/, namespace: '--inset-shadow-' },
   { prefix: /^drop-shadow-$/, namespace: '--drop-shadow-' },
   { prefix: /^text-shadow-$/, namespace: '--text-shadow-' },
+  { prefix: /^animate-$/, namespace: '--animate-' },
 ];
 
 /**
@@ -345,7 +346,7 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
 
     return typeof value === 'number' && sample !== undefined
       ? [name, replaceNumber(known.get(prefix + sample.name)![1], sample.pixels, value)]
-      : describe(prefix, name, variable, toCssValue(value, colors));
+      : describe(prefix, name, variable, typeOf(variable, toCssValue(value, colors)));
   }
 
   /** Describes a class whose value shows in no property as it is: "ratio=4 / 3" for aspect-photo. */
@@ -506,6 +507,7 @@ function describeNamespace(name: string): string {
     '--inset-shadow-': 'A shadow for inset-shadow-*, with the word inset',
     '--drop-shadow-': 'A shadow for drop-shadow-*',
     '--text-shadow-': 'A shadow for text-shadow-*',
+    '--animate-': 'An animation for animate-*, with its @keyframes in the theme too',
     '--default-ring-width': 'The width of ring',
     '--default-ring-color': 'The color of ring-* without a color class',
   }[name]!;

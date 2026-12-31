@@ -275,7 +275,7 @@ public sealed class TwThemeTests : IDisposable
     [InlineData("--my-a: 5px --my-b: red;", "'--my-a' has no semicolon after its value.")]
     [InlineData("--my-a: 1px var(--my-a);", "'--my-a' refers to itself.")]
     [InlineData("--default-font-family: Inter;", "'--default-font-family' is not supported. Set the font on the window instead.")]
-    [InlineData("--animate-*: initial;", "'--animate-*' is not supported yet.")]
+    [InlineData("--text-indent-*: initial;", "'--text-indent-*' is not supported yet.")]
     [InlineData("--spacing 5px;", "'--spacing 5px' has no colon between the name and the value.")]
     [InlineData("--color-*: red;", "'--color-*' only takes the value initial, not 'red'.")]
     [InlineData("--color-: red;", "'--color-' is not a valid name.")]
