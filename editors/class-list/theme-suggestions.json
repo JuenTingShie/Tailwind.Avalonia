@@ -23,6 +23,7 @@
       ["--inset-shadow-", "A shadow for inset-shadow-*, with the word inset"],
       ["--drop-shadow-", "A shadow for drop-shadow-*"],
       ["--text-shadow-", "A shadow for text-shadow-*"],
+      ["--animate-", "An animation for animate-*, with its @keyframes in the theme too"],
       ["--default-ring-width: ", "The width of ring"],
       ["--default-ring-color: ", "The color of ring-* without a color class"],
       ["--font-sans: ", "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"]
@@ -60,6 +61,7 @@
       ["--inset-shadow-*: ", "Takes these variables of the default theme away"],
       ["--drop-shadow-*: ", "Takes these variables of the default theme away"],
       ["--text-shadow-*: ", "Takes these variables of the default theme away"],
+      ["--animate-*: ", "Takes these variables of the default theme away"],
       ["--*: ", "Takes these variables of the default theme away"]
     ]
   },
@@ -87,6 +89,7 @@
       ["--inset-shadow-", "A shadow for inset-shadow-*, with the word inset"],
       ["--drop-shadow-", "A shadow for drop-shadow-*"],
       ["--text-shadow-", "A shadow for text-shadow-*"],
+      ["--animate-", "An animation for animate-*, with its @keyframes in the theme too"],
       ["--default-ring-width: ", "The width of ring"],
       ["--default-ring-color: ", "The color of ring-* without a color class"]
     ],
@@ -311,6 +314,19 @@
     ],
     "with": [
       ["red", "#ff0000", "#ff0000"]
+    ]
+  },
+  {
+    "name": "animation",
+    "theme": "--animate-wiggle: wiggle 1s infinite; --animate-wrong: 5px; @keyframes wiggle { to { opacity: 0; } }",
+    "before": ["--animate-x: ", "@keyframes x { to { opacity: 0; } } --animate-x: "],
+    "all": [
+      ["initial", "Takes the variable away"],
+      ["var(--animate-wiggle)", "wiggle 1s infinite"],
+      ["var(--animate-spin)", "spin 1s linear infinite"],
+      ["var(--animate-ping)", "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite"],
+      ["var(--animate-pulse)", "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite"],
+      ["var(--animate-bounce)", "bounce 1s infinite"]
     ]
   }
 ]

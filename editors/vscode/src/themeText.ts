@@ -46,7 +46,12 @@ export function findThemeContext(before: string, after: string): ThemeContext | 
     return undefined;
   }
 
-  const declaration = text.slice(text.lastIndexOf(';') + 1).trimStart();
+  // The steps of an animation have no variables.
+  if (text.split('{').length > text.split('}').length) {
+    return undefined;
+  }
+
+  const declaration = text.slice(Math.max(text.lastIndexOf(';'), text.lastIndexOf('}')) + 1).trimStart();
   const colon = declaration.indexOf(':');
   const partial = colon < 0 ? declaration : declaration.slice(colon + 1).trimStart();
 
