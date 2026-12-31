@@ -1,5 +1,5 @@
 import type { ClassList } from './classList.ts';
-import { cssTypes, describeValue, formatNumber, readValue, type CssValue } from './cssValue.ts';
+import { cssTypes, describeValue, fitsShadow, formatNumber, readShadows, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { takes, type VariableData } from './variableClass.ts';
 
@@ -62,6 +62,12 @@ const themeNamespaces: ThemeNamespace[] = [
   { prefix: '--font-', kind: 'a list of fonts', root: 'font', hint: 'family-name' },
   { prefix: '--tracking-', kind: lengthKind, root: 'tracking' },
   { prefix: '--leading-', kind: 'a line height', root: 'leading' },
+  { prefix: '--shadow-', kind: 'a shadow', root: 'shadow' },
+  { prefix: '--inset-shadow-', kind: 'a shadow', root: 'inset-shadow' },
+  { prefix: '--drop-shadow-', kind: 'a single shadow without inset and spread', root: 'drop-shadow' },
+  { prefix: '--text-shadow-', kind: 'a shadow without inset and spread', root: 'text-shadow' },
+  { prefix: '--default-ring-width', kind: lengthKind, root: 'ring', hint: 'length' },
+  { prefix: '--default-ring-color', kind: 'a color', root: 'ring', hint: 'color' },
   { prefix: '--default-transition-duration', kind: 'a time', root: 'duration' },
   { prefix: '--default-transition-timing-function', kind: 'an easing', root: 'ease' },
 ];
@@ -79,19 +85,18 @@ const themeParts: ThemeNamespace[] = [
 const fontVariations = /^(?:normal|(?:(?:"[ -!#-~]{4}"|'[ -&(-~]{4}')\s+[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*,\s*(?=\S)|$))+)$/i;
 
 /** The variables that start like those of a namespace, but are for other classes in Tailwind. */
-const otherNames = /^--(?:font-(?:weight|size)|text-(?:color|decoration-color|decoration-thickness|indent|shadow|underline-offset))(?=-|$)/;
+const otherNames = /^--(?:font-(?:weight|size)|text-(?:color|decoration-color|decoration-thickness|indent|shadow|underline-offset)|inset-(?:shadow|ring))(?=-|$)/;
 
 /** The namespaces that TwClass has. */
 export const namespaces = themeNamespaces.map(({ prefix }) => prefix).filter((prefix) => prefix.endsWith('-'));
 
 /** Tailwind's other variables, which an app cannot change yet. */
 const unsupportedNamespaces = [
-  '--text-color-', '--text-decoration-color-', '--text-decoration-thickness-', '--text-indent-', '--text-underline-offset-', '--shadow-', '--inset-shadow-', '--drop-shadow-', '--text-shadow-', '--animate-',
-  '--default-',
+  '--text-color-', '--text-decoration-color-', '--text-decoration-thickness-', '--text-indent-', '--text-underline-offset-', '--animate-', '--default-',
 ];
 
 /** --text-shadow-md is not in --text-*, also when that is taken away. */
-const isForOthers = (name: string, prefix: string) => (prefix === '--text-' || prefix === '--font-') && name.startsWith(prefix) && otherNames.test(name);
+const isForOthers = (name: string, prefix: string) => (prefix === '--text-' || prefix === '--font-' || prefix === '--inset-') && name.startsWith(prefix) && otherNames.test(name);
 
 function namespaceOf(name: string): ThemeNamespace | undefined {
   const found = themeNamespaces.find(({ prefix }) => (prefix.endsWith('-') ? name.startsWith(prefix) && !isForOthers(name, prefix) : name === prefix));
@@ -99,8 +104,9 @@ function namespaceOf(name: string): ThemeNamespace | undefined {
   return end < 0 ? found : (themeParts.find(({ prefix, suffix }) => prefix === found!.prefix && suffix === name.slice(end)) ?? found);
 }
 
-/** Whether two variables are for the same kind of value. */
-export const isSameKind = (name: string, other: string): boolean => namespaceOf(name)?.kind === namespaceOf(other)?.kind;
+/** Whether two variables are for the same kind of value. The shadows only differ in what they can have. */
+export const isSameKind = (name: string, other: string): boolean =>
+  namespaceOf(name)?.kind === namespaceOf(other)?.kind || (isShadow(name) && isShadow(other));
 
 /** The classes that share their start with the font sizes. They come before a size with the same name. */
 export const otherTextClass = /^text-(?:left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|current|inherit|transparent)$/;
@@ -124,7 +130,13 @@ const variableName = /^(?!.*--)[A-Za-z\d_-]+$/;
 /** A name that Tailwind has no classes for, such as --my-color, or the start of several ones for --my-*. */
 const ownName = /^--[A-Za-z\d_\u0080-\uffff-]+(?:(?<=-)\*)?$/;
 const reference = /var\(\s*(--[A-Za-z\d_\u0080-\uffff-]+)\s*\)/g;
-const isColor = (name: string) => name.startsWith('--color-');
+
+/** Whether a variable is for a box-shadow, a text-shadow or a drop-shadow(). */
+export const isShadow = (name: string): boolean => /^--(?:(?:inset|drop|text)-)?shadow-/.test(name);
+
+/** A length of a shadow that the classes take in brackets. */
+const knownSize = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:(?<=^-?[0.]+)|px|r?em)$/i;
+const isColor = (name: string) => name.startsWith('--color-') || name === '--default-ring-color';
 
 /**
  * Reads the text of Tw.Theme on top of Tailwind's default theme. The library does the same in ThemeVariables.cs, and
@@ -328,7 +340,8 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
     const css = toCssValue(value, names);
 
     if (parseValue(name, css.text) === undefined) {
-      report(`'${name}' refers to '${target}', which is ${describeValue(css)}.`, part);
+      // Two shadows can be of another kind.
+      report(`'${name}' refers to '${target}', ${css.type === cssTypes.shadow && isShadow(name) ? `and ${describeMistake(name, css.text)}` : `which is ${describeValue(css)}.`}`, part);
       return undefined;
     }
 
@@ -337,6 +350,13 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
 
   function findReference(name: string): string | undefined {
     return references.get(name)?.target ?? referenceIn(own.get(name)?.text ?? '');
+  }
+
+  function describeMistake(name: string, value: string): string {
+    const { kind, root } = namespaceOf(name)!;
+    const shadows = isShadow(name) ? readShadows(value, names) : undefined;
+    const isUnit = kind === lengthKind || (shadows !== undefined && fitsShadow(root, shadows));
+    return `'${value}' is not ${kind} that '${name}' can have.${isUnit ? ' Use px or rem.' : ''}`;
   }
 
   function parseValue(name: string, value: string): number | string | undefined {
@@ -384,11 +404,6 @@ function referenceIn(value: string): string | undefined {
 /** Whether a name is one that Tailwind has no classes for. */
 export const isOwn = (name: string) => namespaceOf(name) === undefined;
 
-function describeMistake(name: string, value: string): string {
-  const { kind } = namespaceOf(name)!;
-  return `'${value}' is not ${kind} that '${name}' can have.${kind === lengthKind ? ' Use px or rem.' : ''}`;
-}
-
 /** What a class gets for a variable of the theme. */
 export const toCssValue = (value: number | string, colors: ReadonlyMap<string, string>): CssValue =>
   typeof value === 'number' ? { type: cssTypes.length, text: `${formatNumber(value)}px` } : readValue(value, colors);
@@ -401,9 +416,17 @@ export function parseThemeValue({ variables: data }: ClassList, colors: Readonly
     return parseColor(value, colors) ?? (value.toLowerCase() === 'currentcolor' ? value : undefined);
   }
 
-  // Tailwind multiplies --spacing, and the result is only a length when it has a unit.
-  if (name === '--spacing' && value === '0') {
+  // Tailwind calculates with these two, and the result is only a length when it has a unit.
+  if ((name === '--spacing' || name === '--default-ring-width') && value === '0') {
     return undefined;
+  }
+
+  if (isShadow(name)) {
+    const text = value.replace(/\s+/g, ' ');
+    const shadows = readShadows(text, colors);
+    return name.startsWith('--text-') && text.toLowerCase() === 'none' ? 'none'
+      : shadows !== undefined && fitsShadow(root, shadows) && shadows.every(({ lengths }) => lengths.every((length) => knownSize.test(length))) ? text
+      : undefined;
   }
 
   const css = readValue(value, colors);
@@ -439,8 +462,8 @@ function findMistakeInName(name: string): string | undefined {
 
   const { prefix: namespace, suffix = '' } = namespaceOf(name) ?? {};
 
-  // These two take away the default values of transition.
-  if (namespace === undefined && !/^--default-(?:transition-)?\*$/.test(name) && unsupportedNamespaces.some((start) => name.startsWith(start))) {
+  // These take away the default values of transition and ring.
+  if (namespace === undefined && !/^--default-(?:(?:transition|ring)-)?\*$/.test(name) && unsupportedNamespaces.some((start) => name.startsWith(start))) {
     return /^--default-(?:mono-)?font-/.test(name) ? `'${name}' is not supported. Set the font on the window instead.` : `'${name}' is not supported yet.`;
   }
 

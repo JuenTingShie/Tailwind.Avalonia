@@ -155,5 +155,35 @@
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --text-shadow-* variables of your theme to add text shadows, or to change those of the default theme.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --text-shadow-xl: 0 6px 12px rgb(0 0 0 / 0.5);
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="text-shadow-xl">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-xl text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="text-shadow-xl text-shadow-red-500/60">
+                        <TextBlock
+                            docs:DocsCode.Show="True"
+                            docs:DocsCode.Attributes="Text"
+                            Text="The quick brown fox"
+                            tw:Tw.Class="text-shadow-xl text-shadow-red-500/60 text-3xl font-semibold text-gray-900 dark:text-white" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

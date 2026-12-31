@@ -27,7 +27,7 @@ public class ThemeAnalyzerTests
     [Theory]
     [InlineData("spacing: 5px;", "[spacing] Tw.Theme: 'spacing' does not start with '--'.")]
     [InlineData("--my-a: var(--my-b) 1px; --my-b: 1px var(--my-b);", "[var(--my-b) 1px] Tw.Theme: '--my-a' refers to itself.", "[1px var(--my-b)] Tw.Theme: '--my-b' refers to itself.")]
-    [InlineData("--shadow-lg: 5px;", "[--shadow-lg] Tw.Theme: '--shadow-lg' is not supported yet.")]
+    [InlineData("--animate-spin: 5px;", "[--animate-spin] Tw.Theme: '--animate-spin' is not supported yet.")]
     [InlineData("--default-font-family: Arial;", "[--default-font-family] Tw.Theme: '--default-font-family' is not supported. Set the font on the window instead.")]
     [InlineData("--text-huge--line-height: 5pt;", "[5pt] Tw.Theme: '5pt' is not a line height that '--text-huge--line-height' can have.")]
     [InlineData("--font-weight-book: heavy;", "[heavy] Tw.Theme: 'heavy' is not a font weight that '--font-weight-book' can have.")]

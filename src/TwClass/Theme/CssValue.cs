@@ -84,7 +84,7 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
             var type = TailwindCssColorParser.TryParse(text, out _) || text.Equals("currentcolor", StringComparison.OrdinalIgnoreCase) ? CssTypes.Color
                 : Patterns.Easing.IsMatch(text) ? CssTypes.Easing
                 : Patterns.Ratio.IsMatch(text) ? CssTypes.Ratio
-                : IsShadow(text) ? CssTypes.Shadow
+                : ReadShadows(text) is not null ? CssTypes.Shadow
                 : CssTypes.Other;
             return new CssValue(type, text);
         }
@@ -110,8 +110,43 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
             number + unit);
     }
 
-    private static bool IsShadow(string text) => Split(text, ',').All(static shadow => Patterns.Shadow.Match(shadow) is { Success: true } match &&
-        (match.Groups["color"].Value.Trim() is not { Length: > 0 } color || Read(color).Type == CssTypes.Color));
+    /// <summary>
+    /// Finds the lengths of each shadow in a list and whether it is inside, or gives null when the text is something else. As
+    /// in CSS, the color and the word inset can come before or after the lengths.
+    /// </summary>
+    public static IReadOnlyList<(bool IsInset, string[] Lengths)>? ReadShadows(string text)
+    {
+        var shadows = new List<(bool IsInset, string[] Lengths)>();
+
+        foreach (var shadow in Split(text, ','))
+        {
+            var words = Split(shadow, ' ').Where(static word => word.Length > 0).ToArray();
+            var start = words.TakeWhile(static word => !Patterns.Size.IsMatch(word)).Count();
+            var lengths = words.Skip(start).TakeWhile(static word => Patterns.Size.IsMatch(word)).ToArray();
+            var others = words.Take(start).Concat(words.Skip(start + lengths.Length)).ToList();
+            var isInset = others.RemoveAll(static word => word.Equals("inset", StringComparison.OrdinalIgnoreCase));
+
+            if (lengths.Length is < 2 or > 4 || (lengths.Length > 2 && lengths[2][0] == '-') || isInset > 1 || others.Count > 1 ||
+                others.Exists(static word => Read(word).Type != CssTypes.Color))
+            {
+                return null;
+            }
+
+            shadows.Add((isInset == 1, lengths));
+        }
+
+        return shadows;
+    }
+
+    /// <summary>
+    /// Whether the shadows of a class can be these: those of a text and a filter have no spread and are not inside, and
+    /// Tailwind makes one filter of a variable.
+    /// </summary>
+    /// <param name="root">The start of the class, such as drop-shadow.</param>
+    /// <param name="shadows">What <see cref="ReadShadows"/> found.</param>
+    public static bool FitsShadow(string root, IReadOnlyList<(bool IsInset, string[] Lengths)> shadows) =>
+        root is not ("text-shadow" or "drop-shadow") ||
+        (shadows.All(static shadow => !shadow.IsInset && shadow.Lengths.Length < 4) && (root == "text-shadow" || shadows.Count == 1));
 
     /// <summary>
     /// Splits a list, but not between parentheses.
@@ -145,7 +180,7 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
     private static class Patterns
     {
         private const string LengthUnit = "[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax|cap)|cm|mm|q|in|pt|pc|cq(?:w|h|i|b|min|max)";
-        private const string Size = $@"[+-]?(?:(?:\d+(?:\.\d+)?|\.\d+)(?:{LengthUnit})|0+(?:\.0+)?|\.0+)";
+        private const string Length = $@"[+-]?(?:(?:\d+(?:\.\d+)?|\.\d+)(?:{LengthUnit})|0+(?:\.0+)?|\.0+)";
 
         public static readonly Regex Number = new(
             $@"\A[+-]?(?:\d+(?<fraction>\.\d+)?|(?<fraction>\.\d+))(?<exponent>e[+-]?\d+)?(?<unit>%|deg|grad|rad|turn|m?s|{LengthUnit})?\z",
@@ -157,7 +192,9 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
             @"\A(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|(?:cubic-bezier|steps|linear)\(.*\))\z",
             RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
-        public static readonly Regex Shadow = new(
-            $@"\A(?:inset\s+)?{Size}(?:\s+{Size}){{1,3}}(?<color>\s+\S.*)?\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        /// <summary>
+        /// One of the lengths of a shadow.
+        /// </summary>
+        public static readonly Regex Size = new($@"\A{Length}\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
     }
 }

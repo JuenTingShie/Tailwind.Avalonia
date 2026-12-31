@@ -1,6 +1,6 @@
 import { indexOutsideBrackets } from './classContext.ts';
 import { findClassLists, parseName, splitClasses } from './classSorter.ts';
-import { cssTypes, describeValue, readValue, splitList, type CssValue } from './cssValue.ts';
+import { cssTypes, describeValue, fitsShadow, readShadows, readValue, splitList, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import type { ThemeProblem, VariableSource } from './themeVariables.ts';
 
@@ -63,9 +63,6 @@ const calculation = /(?<![a-z])(?:calc|min|max|clamp)\(/;
 
 /** A type hint. The start of an address (avares://) is not one. */
 const hintPattern = /^([a-z-]+):(?!\/\/)/;
-
-/** Two or three lengths and a color. */
-const simpleShadow = /^[\d.+-]\S*\s+[\d.+-]\S*(?:\s+[\d.+-]\S*)?(?:\s+[^\s\d.+-].*)?$/;
 
 const anyNumber = cssTypes.integer | cssTypes.fraction | cssTypes.negativeInteger | cssTypes.negativeFraction;
 const positiveNumber = cssTypes.integer | cssTypes.fraction;
@@ -278,12 +275,9 @@ export function checkVariable({ data, colors }: ValueSource, { root, isNegative,
     return unsupported;
   }
 
-  // The shadows of a text and a filter have no spread and are not inside, and Tailwind makes one filter of the variable.
-  // For inset-shadow it writes the word inset in front of the variable, which cannot be there twice.
-  const shadows = value.type === cssTypes.shadow ? splitList(value.text, ',') : [];
-  const isOtherShadow = (root === 'text-shadow' && !shadows.every((shadow) => simpleShadow.test(shadow))) ||
-    (root === 'drop-shadow' && shadows.length > 0 && (shadows.length > 1 || !simpleShadow.test(value.text))) ||
-    (root === 'inset-shadow' && /^inset/i.test(value.text));
+  // For inset-shadow, Tailwind writes the word inset in front of the variable, which cannot be there twice.
+  const shadows = value.type === cssTypes.shadow ? readShadows(value.text, colors) : undefined;
+  const isOtherShadow = shadows !== undefined && (root === 'inset-shadow' ? shadows[0].isInset : !fitsShadow(root, shadows));
 
   return isOtherShadow ? { state: 'wrong', problem: `'${variable}' is a shadow of another kind, which cannot be used here` } : valid;
 }

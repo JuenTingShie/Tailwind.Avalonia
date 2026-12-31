@@ -308,5 +308,31 @@
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --shadow-* and --inset-shadow-* variables of your theme to add shadows, or to change those of the default theme. As in Tailwind, a value of --inset-shadow-* needs the word inset. A color class and an opacity change these shadows too.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --shadow-3xl: 0 35px 35px rgb(0 0 0 / 0.25);
+        --inset-shadow-md: inset 0 2px 3px rgb(0 0 0 / 0.25);
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel Margin="0,0,0,40" ItemSpacing="64" LineSpacing="64">
+                    <docs:DocsCaptioned Caption="shadow-3xl">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="shadow-3xl size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="shadow-3xl shadow-cyan-500/50">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="shadow-3xl shadow-cyan-500/50 size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="inset-shadow-md">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="inset-shadow-md size-20 rounded-lg bg-white dark:bg-gray-800" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

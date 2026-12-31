@@ -55,6 +55,11 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
             return null;
         }
 
+        if (name == "ring" && !isColor && theme.Contains(ThemeNamespace.DefaultRingWidth))
+        {
+            return new ThemeClass(name, false, ThemeNamespace.DefaultRingWidth, "length:", null);
+        }
+
         var isNegative = name.StartsWith('-');
         name = isNegative ? name[1..] : name;
 
@@ -68,12 +73,32 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
                 continue;
             }
 
+            ThemeClass? removedShadow = null;
+
             foreach (var (prefix, hint) in NamespacesOf(root))
             {
-                if ((!isColor || prefix == ThemeNamespace.Color) && !(prefix == ThemeNamespace.Text && OtherTextNames.Contains(value)) && theme.FindName(prefix, value) is { } variable)
+                var isShadow = hint.Length == 0 && VariableUses.Find(root, hint) is { Accepts: CssTypes.Shadow };
+
+                if ((isColor && !isShadow && prefix != ThemeNamespace.Color) || (prefix == ThemeNamespace.Text && OtherTextNames.Contains(value)) ||
+                    (isShadow && (isNegative || value is "none" or "inherit")) || theme.FindName(prefix, value) is not { } variable)
                 {
-                    return new ThemeClass(root, isNegative, variable, hint, null);
+                    continue;
                 }
+
+                var found = new ThemeClass(root, isNegative, variable, hint, null);
+
+                // Without its shadow, the name can still be a color.
+                if (!isShadow || !theme.IsRemoved(variable))
+                {
+                    return found;
+                }
+
+                removedShadow = found;
+            }
+
+            if (removedShadow is not null)
+            {
+                return removedShadow;
             }
 
             if (!isColor && TakesSteps(root) && IsStep(value, out var steps) && (!isNegative || VariableUses.HasNegative(root)))
@@ -96,8 +121,15 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
     }
 
     /// <summary>
-    /// Finds how Tailwind sorts a font or a font size and which CSS properties it sets. Both follow from the variables that
-    /// belong to it. Null for every other class.
+    /// Whether this is a color with the name of a shadow that the theme has taken away. The library would take the class for
+    /// the shadow.
+    /// </summary>
+    public bool IsColorInsteadOfRemoved(ThemeVariables theme) =>
+        Hint == "color:" && theme.ChangesShadows && theme.IsRemoved($"--{Root}-{Variable[ThemeNamespace.Color.Length..]}");
+
+    /// <summary>
+    /// Finds how Tailwind sorts a font, a font size or a shadow and which CSS properties it sets. For the first two, both
+    /// follow from the variables that belong to it. A shadow can have the name of a color. Null for every other class.
     /// </summary>
     /// <param name="utility">The class without variants.</param>
     /// <param name="slash">The position of the slash of its modifier, or -1.</param>
@@ -108,6 +140,13 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
     /// </returns>
     public static (string Like, int Place, string[] Properties)? FindOrder(string utility, int slash, ThemeVariables theme)
     {
+        if (theme.ChangesShadows && utility.Contains("shadow-", StringComparison.Ordinal))
+        {
+            return Find(slash < 0 ? utility : utility[..slash], theme, isColor: slash >= 0) is { Use.Accepts: CssTypes.Shadow, Root: var root }
+                ? FindShadowOrder(root, slash >= 0)
+                : null;
+        }
+
         if (!(utility.StartsWith("text-", StringComparison.Ordinal) || utility.StartsWith("font-", StringComparison.Ordinal)) ||
             Find(slash < 0 ? utility : utility[..slash], theme) is not { Hint: "length:" or "family-name:" } found)
         {
@@ -131,6 +170,20 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
         // The properties come in this order: the size, the line height, the weight and the letter spacing.
         var place = (parts.Contains(ThemeNamespace.LineHeightPart) ? 0 : 4) + (parts.Contains(ThemeNamespace.FontWeightPart) ? 0 : 2) + (parts.Contains(ThemeNamespace.LetterSpacingPart) ? 0 : 1);
         return place == 7 ? ("text-[0]", UsualPlace, ["font-size"]) : ("text-sm", place, ["font-size", .. properties]);
+    }
+
+    private static (string Like, int Place, string[] Properties) FindShadowOrder(string root, bool hasOpacity)
+    {
+        string[] opacity = hasOpacity ? [$"--tw-{root}-alpha"] : [];
+        string[] properties = root switch
+        {
+            "text-shadow" => [.. opacity, "text-shadow"],
+            "drop-shadow" => ["--tw-drop-shadow", .. opacity, "--tw-drop-shadow-size", "filter"],
+            _ => [$"--tw-{root}", .. opacity, "box-shadow"],
+        };
+
+        // Without an opacity, Tailwind puts the shadows of a text at the place of their colors.
+        return (hasOpacity ? root + "-sm/" : root == "text-shadow" ? "text-shadow-*" : root + "-sm", UsualPlace, properties);
     }
 
     /// <summary>
@@ -201,6 +254,12 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
     {
         if (VariableUses.Find(root, "color") is { Accepts: CssTypes.Color })
         {
+            // As in Tailwind, a shadow comes before a color with the same name.
+            if (VariableUses.Find(root, string.Empty) is { Accepts: CssTypes.Shadow })
+            {
+                yield return ($"--{root}-", string.Empty);
+            }
+
             yield return (ThemeNamespace.Color, "color:");
 
             if (root == "text")

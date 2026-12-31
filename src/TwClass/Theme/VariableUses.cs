@@ -416,7 +416,7 @@ internal static class VariableUses
         // Effects
         Add("opacity", "the opacity", CssTypes.AnyNumber | CssTypes.AnyPercentage, "opacity-100");
         Add("shadow inset-shadow", "the shadow", CssTypes.Shadow, " invalid {0}");
-        Add("text-shadow", "the shadow", CssTypes.Shadow, "text-shadow-none");
+        Add("text-shadow", "the shadow", CssTypes.Shadow, "text-shadow-none", also: "none");
         Add("drop-shadow", "the shadow", CssTypes.Shadow, "drop-shadow-none", wrong: " invalid drop-shadow");
         Add("shadow inset-shadow text-shadow drop-shadow", "the shadow color", CssTypes.Color, " initial {0}", wrong: " invalid {0}-color", hints: "color");
         Add("blur", "the radius", CssTypes.Length, "blur-none", wrong: " invalid blur", canBeEmpty: true);

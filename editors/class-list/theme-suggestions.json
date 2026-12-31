@@ -19,6 +19,12 @@
       ["--font-", "A list of fonts for font-*"],
       ["--tracking-", "A letter spacing for tracking-*"],
       ["--leading-", "A line height for leading-* and text-sm/*"],
+      ["--shadow-", "A shadow for shadow-*"],
+      ["--inset-shadow-", "A shadow for inset-shadow-*, with the word inset"],
+      ["--drop-shadow-", "A shadow for drop-shadow-*"],
+      ["--text-shadow-", "A shadow for text-shadow-*"],
+      ["--default-ring-width: ", "The width of ring"],
+      ["--default-ring-color: ", "The color of ring-* without a color class"],
       ["--font-sans: ", "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"]
     ],
     "with": [
@@ -50,6 +56,10 @@
       ["--font-*: ", "Takes these variables of the default theme away"],
       ["--tracking-*: ", "Takes these variables of the default theme away"],
       ["--leading-*: ", "Takes these variables of the default theme away"],
+      ["--shadow-*: ", "Takes these variables of the default theme away"],
+      ["--inset-shadow-*: ", "Takes these variables of the default theme away"],
+      ["--drop-shadow-*: ", "Takes these variables of the default theme away"],
+      ["--text-shadow-*: ", "Takes these variables of the default theme away"],
       ["--*: ", "Takes these variables of the default theme away"]
     ]
   },
@@ -72,7 +82,13 @@
       ["--font-weight-", "A font weight for font-*"],
       ["--font-", "A list of fonts for font-*"],
       ["--tracking-", "A letter spacing for tracking-*"],
-      ["--leading-", "A line height for leading-* and text-sm/*"]
+      ["--leading-", "A line height for leading-* and text-sm/*"],
+      ["--shadow-", "A shadow for shadow-*"],
+      ["--inset-shadow-", "A shadow for inset-shadow-*, with the word inset"],
+      ["--drop-shadow-", "A shadow for drop-shadow-*"],
+      ["--text-shadow-", "A shadow for text-shadow-*"],
+      ["--default-ring-width: ", "The width of ring"],
+      ["--default-ring-color: ", "The color of ring-* without a color class"]
     ],
     "with": [
       ["--breakpoint-md: ", "48rem"]
@@ -261,6 +277,40 @@
     "first": [
       ["initial", "Takes the variable away"],
       ["var(--color-same)", "currentcolor"]
+    ]
+  },
+  {
+    "name": "shadow",
+    "theme": "--*: initial; --shadow-card: 0 1px 2px red; --shadow-spread: 0 1px 2px 3px red; --shadow-in: inset 0 1px red; --inset-shadow-well: inset 0 2px 4px red; --text-shadow-glow: 0 1px red, 0 2px blue; --color-brand: #0af;",
+    "before": "--shadow-x: ",
+    "all": [
+      ["initial", "Takes the variable away"],
+      ["var(--inset-shadow-well)", "inset 0 2px 4px red"],
+      ["var(--shadow-card)", "0 1px 2px red"],
+      ["var(--shadow-in)", "inset 0 1px red"],
+      ["var(--shadow-spread)", "0 1px 2px 3px red"],
+      ["var(--text-shadow-glow)", "0 1px red, 0 2px blue"]
+    ]
+  },
+  {
+    "name": "shadow of a filter",
+    "theme": "--*: initial; --shadow-card: 0 1px 2px red; --shadow-spread: 0 1px 2px 3px red; --shadow-in: inset 0 1px red; --text-shadow-glow: 0 1px red, 0 2px blue;",
+    "before": "--drop-shadow-x: ",
+    "all": [
+      ["initial", "Takes the variable away"],
+      ["var(--shadow-card)", "0 1px 2px red"]
+    ]
+  },
+  {
+    "name": "color of rings",
+    "theme": "--color-*: initial; --color-brand: #0af;",
+    "before": "--default-ring-color: ",
+    "first": [
+      ["initial", "Takes the variable away"],
+      ["var(--color-brand)", "#00aaff", "#00aaff"]
+    ],
+    "with": [
+      ["red", "#ff0000", "#ff0000"]
     ]
   }
 ]
