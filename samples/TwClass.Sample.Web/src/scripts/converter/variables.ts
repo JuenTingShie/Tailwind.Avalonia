@@ -6,9 +6,9 @@ import type { Node, Note } from './write'
 /** The variables of Tailwind's default theme, which TwClass has too. */
 const known = new Set(defaults.match(/--[\w-]+(?=:)/g))
 
-/** Names that Tailwind has classes for, but that Tw.Theme does not take yet. ThemeNamespace.cs has the same list. */
+/** Names of Tailwind's default theme that no class of TwClass reads. ThemeNamespace.cs has the same rule. */
 const unsupported =
-    /^--(text-(color|decoration-color|decoration-thickness|indent|underline-offset)|default(?!-(transition-(duration|timing-function)|ring-(width|color))$))-/
+    /^--default-(?!(transition-(duration|timing-function)|ring-(width|color)|(border|outline)-width)$)/
 
 /** The variables that a class reads, without functions such as --spacing(4). */
 const variablesIn = (name: string) => name.match(/--[^\s()[\],:;/]+(?=[),])/g) ?? []
@@ -26,6 +26,6 @@ export function notesFor(variables: string[]): Note[] {
     const others = variables.filter(name => unsupported.test(name))
     return [
         ...(own.length ? [`Add these variables to Tw.Theme, with their values from the page: ${own.join(' ')}`] : []),
-        ...(others.length ? [`Tw.Theme cannot set these variables yet: ${others.join(' ')}. Give them another name, such as --my-color`] : []),
+        ...(others.length ? [`Tw.Theme cannot set these variables: ${others.join(' ')}. Give them another name, such as --my-color`] : []),
     ].map(text => ({ line: 0, text, count: 1 }))
 }
