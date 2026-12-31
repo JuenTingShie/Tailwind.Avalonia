@@ -143,6 +143,22 @@ internal sealed class ClassListBuilder(Candidates candidates)
         return lines;
     }
 
+    /// <summary>
+    /// The names that at least one control takes without a warning, whether or not they change something there.
+    /// </summary>
+    public static string[] FindAccepted(IEnumerable<string> names)
+    {
+        var warnings = new TwWarningSink();
+        Logger.Sink = warnings;
+
+        return names.Where(name => Targets.Any(create =>
+        {
+            warnings.Clear();
+            Tw.SetClass(create(), name);
+            return !warnings.HasWarning;
+        })).ToArray();
+    }
+
     public static string Quote(string text) => JsonSerializer.Serialize(text, JsonOptions);
 
     private Dictionary<string, string> DescribeAll(IEnumerable<string> names)
