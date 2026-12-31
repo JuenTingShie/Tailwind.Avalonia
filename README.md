@@ -91,13 +91,19 @@ Classes that are not recognized, or that the control has no matching property fo
 | `--font-weight-*` | `font-book` |
 | `--tracking-*` | `tracking-tightest`, `-tracking-tightest` |
 | `--leading-*` | `leading-airy`, `text-sm/airy` |
+| `--shadow-*` | `shadow-card` |
+| `--inset-shadow-*` | `inset-shadow-well` |
+| `--drop-shadow-*` | `drop-shadow-card` |
+| `--text-shadow-*` | `text-shadow-glow` |
+| `--default-ring-width`, `--default-ring-color` | `ring`, and every `ring-*` without a color class |
 | `--default-transition-duration`, `--default-transition-timing-function` | `transition` and `transition-*` without `duration-*` or `ease-*` |
 
 - The variables add to the default theme of Tailwind. `--color-red-500: initial` takes one away, `--color-*: initial` a whole namespace and `--*: initial` everything. The last one with a name counts.
 - Lengths are in `px` or `rem`, where 1rem is 16px. `em` and `%` are possible where the class takes them, but `--container-*` in them only makes sizes such as `w-tile` and no `@tile:`. A radius is one length: `--radius-leaf: 4px 12px` is a mistake here. Colors take what `bg-[...]` takes, and `currentcolor`. `var(--color-brand)` is the value of another variable.
 - The letter spacing, weight and line height of a font size only count without a class for them: `text-huge font-normal` has the normal weight in any order. With a line height after a slash, `text-huge/6`, only the size and that line height are set, as in Tailwind.
+- A shadow is written as in CSS: `--shadow-card: 0 1px 2px rgb(0 0 0 / 10%), 0 4px 8px red`. `shadow-card/50` and `shadow-card shadow-red-500` change its colors, except those of a layer that is a whole `var(...)`. `--inset-shadow-*` needs the word `inset` in its value, as in Tailwind; without it the shadow is outside. `--drop-shadow-*` takes one shadow, and neither it nor `--text-shadow-*` takes `inset` or a spread. `shadow-none` always removes the shadow, also with `--shadow-none`.
 - A font of the app needs its address: `--font-display: avares://MyApp/Assets/Fonts#Oswald, sans-serif`. Avalonia has no `@font-face`. `font-sans`, `font-serif` and `font-mono` keep the lists of TwClass until the theme changes them. `--default-font-family` is not supported: set `FontFamily` on the `Window`.
-- When a color and a font size have the same name, the class is the color, as in Tailwind. A class with its own meaning, such as `text-center`, keeps it, also with `--text-center`.
+- When a color and a font size have the same name, the class is the color, and with a color and a shadow it is the shadow, as in Tailwind. A class with its own meaning, such as `text-center`, keeps it, also with `--text-center`.
 - A name that Tailwind does not know, such as `--my-color`, makes no classes. A class can read it as `bg-(--my-color)`, and so can another variable. Its value can be anything and is only checked where a class uses it.
 - Write a comment as `/* ... */` between the variables.
 - A mistake gives a warning under the `TwClass` log area. The classes of a variable with a wrong value do what they do in a browser: with `--radius-card: red`, `rounded-card` has no radius. The build [warns](#build-warnings) too.
@@ -110,10 +116,10 @@ A class can take the value of a variable too, [as in Tailwind](https://tailwindc
 - `bg-(--color-brand)` is short for `bg-[var(--color-brand)]`. The value can be for something else than its namespace, such as `rounded-(--spacing-gutter)`, and a part of a longer one: `shadow-[0_0_4px_var(--color-brand)]`.
 - A variable with a name of your own is for any class that takes its value: `--my-alpha: 71%` for `bg-red-500/(--my-alpha)`, `--my-tilt: 12deg` for `rotate-(--my-tilt)` and `--my-glow: 0 0 16px var(--color-brand)` for `shadow-(--my-glow)`. As in CSS, a length needs a unit, and the opacity of a color is a percentage.
 - Where a class has more than one meaning, a type in front decides: `text-(--color-brand)` is the color and `text-(length:--text-lg)` the font size. Without one it is what Tailwind takes: the color for `bg-`, `text-`, `border-`, `outline-`, `ring-`, `decoration-` and `stroke-`, the weight for `font-`, and the whole shadow for `shadow-`.
-- All default variables of Tailwind can be read, also those that the theme cannot change yet, such as `--shadow-md`.
+- All default variables of Tailwind can be read, also `--default-font-family`, which the theme cannot change. The exception is `--animate-*`: `animate-(--my-animation)` does not work yet.
 - When the variable does not exist or has the wrong type, the class does what it does in a browser: it still replaces the other classes for the same property, which then has its initial value or, for text, the one of the parent. `bg-(--no)` is transparent and `p-(--no)` is 0. The warning in the log names the class and the reason.
 
-**Not yet:** a value to fall back on (`bg-(--color-brand,red)`), calculations (`w-[calc(var(--spacing)*2)]`), and the other namespaces in the theme, such as `--shadow-*` and `--animate-*`.
+**Not yet:** a value to fall back on (`bg-(--color-brand,red)`), calculations (`w-[calc(var(--spacing)*2)]`), and the other namespaces in the theme, such as `--animate-*`.
 
 ### Build warnings
 

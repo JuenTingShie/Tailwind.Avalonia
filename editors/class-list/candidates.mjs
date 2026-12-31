@@ -28,10 +28,10 @@ const variants = listed.flatMap(({ name, values }) => {
   return expanded.map((value) => nameWith(name, value));
 });
 
-const themeCss = readFileSync(require.resolve('tailwindcss/theme.css'), 'utf8');
-const names = 'spacing|(?:breakpoint|color|container|radius|blur|perspective|aspect|ease|text|font|tracking|leading)-[\\w-]+|default-transition-[\\w-]+';
+// The last block has names of older versions, which are not in the documentation.
+const [themeCss] = readFileSync(require.resolve('tailwindcss/theme.css'), 'utf8').split('/* Deprecated */');
+const names = 'spacing|(?:breakpoint|color|container|radius|blur|perspective|aspect|ease|text|font|tracking|leading|(?:inset-|drop-|text-)?shadow)-[\\w-]+|default-transition-[\\w-]+';
 const theme = [...themeCss.matchAll(new RegExp(`^\\s*(--(?:${names})):\\s*([^;]+);`, 'gm'))]
-  .filter(([, name]) => !name.startsWith('--text-shadow-'))
   .map(([, name, value]) => [name, simplify(value)]);
 
 // A list of fonts has several lines, and the line heights are divisions, which a theme of TwClass cannot have.

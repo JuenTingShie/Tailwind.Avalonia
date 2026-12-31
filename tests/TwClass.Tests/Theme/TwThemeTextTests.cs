@@ -203,6 +203,9 @@ public sealed class TwThemeTextTests : IDisposable
         Assert.Equal(Avalonia.Media.Colors.Red, ((ISolidColorBrush)Text("text-c").Foreground!).Color);
         Assert.Equal(Avalonia.Media.Colors.Red, ((ISolidColorBrush)Text("text-red-500").Foreground!).Color);
         Assert.NotNull(Text("text-shadow-sm").Effect);
+
+        Tw.SetTheme(_application, "--color-lg: #ff0000;");
+        Assert.Equal(20, Text("text-lg").FontSize);
     }
 
     [Fact]

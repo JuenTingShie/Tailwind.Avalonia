@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia.Media;
+using TwClass.Colors;
 using TwClass.Theme;
 
 namespace TwClass.VisualStudio;
@@ -33,6 +34,10 @@ internal sealed partial class ClassList
         (new(@"\Afont-\z", RegexOptions.CultureInvariant), ThemeNamespace.Font),
         (new(@"\A-?tracking-\z", RegexOptions.CultureInvariant), ThemeNamespace.Tracking),
         (new(@"\Aleading-\z", RegexOptions.CultureInvariant), ThemeNamespace.Leading),
+        (new(@"\Ashadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.Shadow),
+        (new(@"\Ainset-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.InsetShadow),
+        (new(@"\Adrop-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.DropShadow),
+        (new(@"\Atext-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.TextShadow),
     ];
 
     private static readonly Regex Time = new(@"\A(?<number>[\d.]+)(?<unit>m?s)\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
@@ -58,6 +63,12 @@ internal sealed partial class ClassList
         (ThemeNamespace.Font, "A list of fonts for font-*"),
         (ThemeNamespace.Tracking, "A letter spacing for tracking-*"),
         (ThemeNamespace.Leading, "A line height for leading-* and text-sm/*"),
+        (ThemeNamespace.Shadow, "A shadow for shadow-*"),
+        (ThemeNamespace.InsetShadow, "A shadow for inset-shadow-*, with the word inset"),
+        (ThemeNamespace.DropShadow, "A shadow for drop-shadow-*"),
+        (ThemeNamespace.TextShadow, "A shadow for text-shadow-*"),
+        (ThemeNamespace.DefaultRingWidth, "The width of ring"),
+        (ThemeNamespace.DefaultRingColor, "The color of ring-* without a color class"),
     ];
 
     /// <summary>
@@ -133,11 +144,15 @@ internal sealed partial class ClassList
                 {
                     // As in Tailwind, one with an underscore is for a class with a dot.
                     var value = variable.Substring(start.Length);
-                    var text = prefix + (start == ThemeNamespace.Color ? value : value.Replace('_', '.'));
+                    var isShadow = start.EndsWith(ThemeNamespace.Shadow.Substring(1), StringComparison.Ordinal);
+                    var text = prefix + (start == ThemeNamespace.Color || isShadow ? value : value.Replace('_', '.'));
 
-                    // Another variable or class comes first: a color before a font size, and a line height before a space.
+                    // Another variable or class comes first: a color before a font size, a line height before a space, and a
+                    // shadow before a color.
                     if ((start is ThemeNamespace.Text or ThemeNamespace.FontWeight && places.TryGetValue(text, out var other) && classes[other] is not null) ||
-                        (start == ThemeNamespace.Spacing && prefix == "leading-" && theme.Contains(ThemeNamespace.Leading + value)))
+                        (start == ThemeNamespace.Spacing && prefix == "leading-" && theme.Contains(ThemeNamespace.Leading + value)) ||
+                        (start == ThemeNamespace.Color && prefix.EndsWith("shadow-", StringComparison.Ordinal) && theme.Contains($"--{prefix}{value}")) ||
+                        (isShadow && value is "none" or "inherit"))
                     {
                         continue;
                     }
@@ -177,8 +192,8 @@ internal sealed partial class ClassList
 
             if (Describe(prefix, variable, hint, null) is { } text)
             {
-                // Masks do not know the color of the text.
-                return VariableClass.Check($"{prefix}({hint}{variable})", theme).State != VariableState.Valid ||
+                // Masks do not know the color of the text. A shadow of the theme fits its classes, also with the word inset.
+                return (ThemeNamespace.Find(variable) is not { IsShadow: true } && VariableClass.Check($"{prefix}({hint}{variable})", theme).State != VariableState.Valid) ||
                     (isColor && prefix.StartsWith("mask-", StringComparison.Ordinal))
                     ? null
                     : new Suggestion(name, text, null);
@@ -226,8 +241,13 @@ internal sealed partial class ClassList
                 return ApplyVariable(utility, ThemeNamespace.Container + value);
             }
 
+            if (item.Text == "ring" || (utility == "ring-" && value.All(char.IsDigit)))
+            {
+                return ApplyRing(item);
+            }
+
             var other = Array.Find(otherPrefixes, start => item.Text.StartsWith(start.Prefix, StringComparison.Ordinal) &&
-                HasDefault(start.Namespace + item.Text.Substring(start.Prefix.Length)) && !item.Text.StartsWith("text-shadow-", StringComparison.Ordinal));
+                start.Namespace + item.Text.Substring(start.Prefix.Length) is var name && HasDefault(name) && ThemeNamespace.Find(name)!.Prefix == start.Namespace);
             return other.Prefix is null ? ApplyDuration(item) : ApplyVariable(other.Prefix, other.Namespace + item.Text.Substring(other.Prefix.Length));
 
             Suggestion? ApplyVariable(string prefix, string variable)
@@ -237,6 +257,28 @@ internal sealed partial class ClassList
                     : theme.TryGetValue(variable, out var current, out _) && current == original && !HasOtherParts(variable) ? item
                     : CreateClass(prefix, item.Text, variable);
             }
+        }
+
+        // A ring without a color class. The error list has a mistake in the two variables, which changes nothing here.
+        Suggestion ApplyRing(Suggestion item)
+        {
+            var detail = item.Detail;
+
+            if (item.Text == "ring" && names.Contains(ThemeNamespace.DefaultRingWidth))
+            {
+                if (Describe("ring-", ThemeNamespace.DefaultRingWidth, "length:", null) is { } text)
+                {
+                    return new Suggestion(item.Text, text, null);
+                }
+
+                theme.TryGetValue(ThemeNamespace.DefaultRingWidth, out var width, out _);
+                var pixels = double.Parse(width.Text.Substring(0, width.Text.Length - "px".Length), CultureInfo.InvariantCulture);
+                detail = pixels == 0 ? known["ring-0"].Detail : ReplaceNumber(detail, 1, pixels);
+            }
+
+            return names.Contains(ThemeNamespace.DefaultRingColor) && theme.TryGetValue(ThemeNamespace.DefaultRingColor, out var value, out _) && TailwindCssColorParser.TryParse(value.Text, out var color)
+                ? new Suggestion(item.Text, detail.Replace(" Black", " " + Format(color)), null)
+                : new Suggestion(item.Text, detail, null);
         }
 
         // The variables that belong to a font size or a font count too.
@@ -290,7 +332,7 @@ internal sealed partial class ClassList
         {
             return Namespaces.Select(static item => CreateName(item.Text, item.Detail, null))
                 .Concat(_theme.Where(static variable => variable.Name != ThemeNamespace.SpacingUnit).Select(static variable => CreateName(variable.Name, variable.Text, variable.Color)))
-                .Concat(Namespaces.Skip(1).Select(static item => item.Text).Append("--")
+                .Concat(Namespaces.Select(static item => item.Text).Where(static start => start.EndsWith("-", StringComparison.Ordinal)).Append("--")
                     .Select(static start => CreateName(start + "*", "Takes these variables of the default theme away", null)))
                 .ToArray();
         }
@@ -302,7 +344,7 @@ internal sealed partial class ClassList
             return [initial];
         }
 
-        var isColor = name.StartsWith(ThemeNamespace.Color, StringComparison.Ordinal);
+        var isColor = name.StartsWith(ThemeNamespace.Color, StringComparison.Ordinal) || name == ThemeNamespace.DefaultRingColor;
         var own = _theme.Where(variable => variable.Name == name)
             .Select(static variable => new Suggestion(variable.Text, "Value in Tailwind's default theme", variable.Color));
         var references = SortNames(theme.Names)

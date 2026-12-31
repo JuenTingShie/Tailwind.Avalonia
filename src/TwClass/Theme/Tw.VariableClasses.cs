@@ -15,6 +15,12 @@ public partial class Tw
     private const string FixedShadow = " fixed";
 
     /// <summary>
+    /// The end of a class with a named shadow of the theme, which says itself whether it is inside. After it comes which of
+    /// the shadows keep their color (see <see cref="ThemeVariables.FixedLayersOf"/>).
+    /// </summary>
+    private const string ThemeShadow = " theme ";
+
+    /// <summary>
     /// The line height after the slash of a font size that is the one of the parent.
     /// </summary>
     private const string InheritedModifier = "/ inherit";
@@ -78,17 +84,15 @@ public partial class Tw
         return bracket < 0 || (!utility.Contains("--", StringComparison.Ordinal) && utility.IndexOf(':', bracket) < 0);
     }
 
-    private static VariableResult? ResolveModifier(string utility, string modifier)
-    {
-        if (ResolveValue(utility) is not { } result)
-        {
-            return null;
-        }
+    private static VariableResult? ResolveModifier(string utility, string modifier) =>
+        ResolveValue(utility) is { } result ? ResolveModifier(result, modifier) : null;
 
+    private static VariableResult? ResolveModifier(VariableResult result, string modifier)
+    {
         var isFontSize = TryParseFontSizeUtility(result.Utility, out _);
 
         // The colors of the shadow do not change, and what stands in for a wrong value has no opacity.
-        if (result.Utility.EndsWith(FixedShadow, StringComparison.Ordinal) || (result.Problem is not null && !isFontSize))
+        if (result.Utility.EndsWith(FixedShadow, StringComparison.Ordinal) || result.Utility == "text-shadow-none" || (result.Problem is not null && !isFontSize))
         {
             return result;
         }
@@ -264,7 +268,7 @@ public partial class Tw
         ("text", "larger") => "text-[120%]",
         ("text", "math") => "text-[100%]",
         ("font-stretch", var width) when width[0] is >= 'a' and <= 'z' => "font-stretch-" + width,
-        ("bg" or "mask" or "rotate" or "scale" or "stroke" or "perspective" or "fill" or "max-w" or "max-h" or "max-inline" or "max-block", "none") => root + "-none",
+        ("bg" or "mask" or "rotate" or "scale" or "stroke" or "perspective" or "fill" or "max-w" or "max-h" or "max-inline" or "max-block" or "text-shadow", "none") => root + "-none",
         ("bg" or "mask" or "bg-size" or "mask-size" or "basis" or "grid-cols" or "grid-rows" or "auto-cols" or "auto-rows", _) => null,
         (_, "auto") => root + "-auto",
         (_, "min-content") => root + "-min",

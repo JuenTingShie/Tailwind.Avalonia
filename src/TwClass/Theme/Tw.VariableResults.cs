@@ -127,7 +127,7 @@ public partial class Tw
     /// <summary>
     /// Whether the color of a shadow counts: only when there is a shadow that takes it.
     /// </summary>
-    private static bool UsesColor([NotNullWhen(true)] ShadowLayers? layers) => layers is { Size.Count: > 0, IsFixed: false };
+    private static bool UsesColor([NotNullWhen(true)] ShadowLayers? layers) => layers?.Size?.Any(static layer => !layer.IsFixed) == true;
 
     private static bool IsBoxShadowInvalid(InvalidParts invalid, ShadowState? state) =>
         invalid.ContainsAny("shadow", "inset-shadow", "ring", "inset-ring") ||

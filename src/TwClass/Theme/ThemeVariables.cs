@@ -48,10 +48,16 @@ internal sealed class ThemeVariables
     /// </summary>
     private readonly HashSet<string> _removed = new(StringComparer.Ordinal);
 
-    private ThemeVariables(Dictionary<string, object> values, Dictionary<string, string> own)
+    /// <summary>
+    /// The shadows with a variable in the place of a whole shadow. See <see cref="FixedLayersOf"/>.
+    /// </summary>
+    private readonly Dictionary<string, string> _fixedLayers;
+
+    private ThemeVariables(Dictionary<string, object> values, Dictionary<string, string> own, Dictionary<string, string>? fixedLayers = null)
     {
         _values = values;
         _own = own;
+        _fixedLayers = fixedLayers ?? [];
 
         foreach (var (name, value) in values)
         {
@@ -86,6 +92,7 @@ internal sealed class ThemeVariables
             !name.StartsWith(ThemeNamespace.Color, StringComparison.Ordinal) && !IsSize(name)));
         ChangesText = _changed.Concat(_removed).Concat(own.Keys).Any(static name =>
             name.StartsWith(ThemeNamespace.Text, StringComparison.Ordinal) || name.StartsWith(ThemeNamespace.Font, StringComparison.Ordinal));
+        ChangesShadows = _changed.Concat(_removed).Any(static name => ThemeNamespace.Find(name) is { IsShadow: true });
 
         static bool IsSize(string name) => name == ThemeNamespace.SpacingUnit ||
             Array.Exists([ThemeNamespace.Spacing, ThemeNamespace.Container, ThemeNamespace.Breakpoint], start => name.StartsWith(start, StringComparison.Ordinal));
@@ -150,6 +157,18 @@ internal sealed class ThemeVariables
     public bool ChangesText { get; }
 
     /// <summary>
+    /// Whether it changes a shadow. The names of those can be the same as the names of colors.
+    /// </summary>
+    public bool ChangesShadows { get; }
+
+    /// <summary>
+    /// Which shadows in the list of a variable keep their color with a color class or an opacity, with a 1 for each of those
+    /// and a 0 for the others. As in Tailwind, these are the ones that come from another variable as a whole:
+    /// --shadow-card: var(--shadow-md). Empty when there are none.
+    /// </summary>
+    public string FixedLayersOf(string name) => _fixedLayers.TryGetValue(name, out var layers) ? layers : string.Empty;
+
+    /// <summary>
     /// Whether the classes of a variable have to read it.
     /// </summary>
     public bool IsChanged(string name) => _changed.Contains(name);
@@ -177,7 +196,8 @@ internal sealed class ThemeVariables
     {
         var name = prefix + value;
         return Has(name) ? name
-            : value.Contains('.') && Has(prefix + value.Replace('.', '_')) ? prefix + value.Replace('.', '_')
+            // Tailwind looks up shadows only with the name as it is.
+            : value.Contains('.') && !prefix.EndsWith(ThemeNamespace.Shadow[1..], StringComparison.Ordinal) && Has(prefix + value.Replace('.', '_')) ? prefix + value.Replace('.', '_')
             : null;
 
         // --text-shadow-md is no size for text-shadow-md, and --text-sm--line-height belongs to another one.
@@ -301,12 +321,25 @@ internal sealed class ThemeVariables
             }
         }
 
+        var fixedLayers = found.Keys
+            .Where(static name => ThemeNamespace.Find(name) is { IsShadow: true })
+            .Select(name => (Name: name, Layers: FindFixedLayers(name, references[name].Part.Text)))
+            .Where(static item => item.Layers.Contains('1'))
+            .ToDictionary(static item => item.Name, static item => item.Layers, StringComparer.Ordinal);
+
         foreach (var (name, text) in wrong)
         {
             own[name] = Patterns.LineBreak.Replace(text, " ");
         }
 
-        return new ThemeVariables(wrong.Count == 0 ? values : Without(values, wrong.ContainsKey), own);
+        return new ThemeVariables(wrong.Count == 0 ? values : Without(values, wrong.ContainsKey), own, fixedLayers);
+
+        // A variable can stand for several shadows.
+        string FindFixedLayers(string name, string text) => string.Concat(CssValue.Split(text, ',').Select(shadow =>
+        {
+            var whole = Patterns.Reference.Replace(shadow, match => TextOf(match.Groups["name"].Value, [name], own, KnownText, out _) ?? string.Empty);
+            return new string(HasColorPlace(shadow) ? '0' : '1', CssValue.Split(whole, ',').Count());
+        }));
 
         void Report(string message, TextPart part) => report(message, part.Start, part.Text.Length);
 
@@ -437,7 +470,8 @@ internal sealed class ThemeVariables
 
             if (!TryParseValue(name, description.Text, out value))
             {
-                Report($"'{name}' refers to '{target}', which is {description.Description}.", part);
+                // Two shadows can be of another kind.
+                Report($"'{name}' refers to '{target}', " + (description.Type == CssTypes.Shadow && ThemeNamespace.Find(name)!.IsShadow ? $"and {DescribeMistake(name, description.Text)}" : $"which is {description.Description}."), part);
                 return false;
             }
 
@@ -493,6 +527,18 @@ internal sealed class ThemeVariables
         return isValid ? result : null;
     }
 
+    /// <summary>
+    /// Whether Tailwind finds the place of the color in the text of a shadow, where a color class can put another one.
+    /// </summary>
+    private static bool HasColorPlace(string shadow)
+    {
+        var words = CssValue.Split(Patterns.Space.Replace(shadow, " "), ' ')
+            .Where(static word => word.Length > 0 && !word.Equals("inset", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var lengths = words.Count(Patterns.StartOfLength.IsMatch);
+        return Array.Exists(words, static word => Patterns.StartOfColor.IsMatch(word) || CssValue.Read(word).Type == CssTypes.Color) ||
+            (lengths >= 2 && words.Length - lengths <= 1);
+    }
+
     private static CssValue Describe(object value) => value switch
     {
         Color { A: byte.MaxValue } color => new CssValue(CssTypes.Color, FormattableString.Invariant($"#{color.R:x2}{color.G:x2}{color.B:x2}")),
@@ -504,7 +550,8 @@ internal sealed class ThemeVariables
     private static string DescribeMistake(string name, string value)
     {
         var start = ThemeNamespace.Find(name)!;
-        return $"'{value}' is not {start.Kind} that '{name}' can have." + (start.IsLength ? " Use px or rem." : string.Empty);
+        var isUnit = start.IsLength || (start.IsShadow && CssValue.ReadShadows(value) is { } shadows && CssValue.FitsShadow(start.Root!, shadows));
+        return $"'{value}' is not {start.Kind} that '{name}' can have." + (isUnit ? " Use px or rem." : string.Empty);
     }
 
     /// <summary>
@@ -544,9 +591,13 @@ internal sealed class ThemeVariables
     public static bool IsOwnName(string name) => ThemeNamespace.Find(name) is null;
 
     /// <summary>
-    /// Whether two variables are for the same kind of value.
+    /// Whether two variables are for the same kind of value. The shadows only differ in what they can have.
     /// </summary>
-    public static bool IsSameKind(string name, string other) => ThemeNamespace.Find(name)?.Kind == ThemeNamespace.Find(other)?.Kind;
+    public static bool IsSameKind(string name, string other)
+    {
+        var (one, two) = (ThemeNamespace.Find(name), ThemeNamespace.Find(other));
+        return one?.Kind == two?.Kind || (one is { IsShadow: true } && two is { IsShadow: true });
+    }
 
     // Two dashes stand for a part of another variable, such as --text-sm--line-height.
     private static bool IsVariableName(string name) =>
@@ -573,10 +624,27 @@ internal sealed class ThemeVariables
             return parsed is not null;
         }
 
-        // Tailwind multiplies --spacing, and the result is only a length when it has a unit.
-        if (name == ThemeNamespace.SpacingUnit && value == "0")
+        // Tailwind calculates with these two, and the result is only a length when it has a unit.
+        if (name is ThemeNamespace.SpacingUnit or ThemeNamespace.DefaultRingWidth && value == "0")
         {
             return false;
+        }
+
+        if (start.IsShadow)
+        {
+            var text = Patterns.Space.Replace(value, " ");
+
+            if (start.Prefix == ThemeNamespace.TextShadow && text.Equals("none", StringComparison.OrdinalIgnoreCase))
+            {
+                parsed = new CssValue(CssTypes.Other, "none");
+            }
+            else if (CssValue.ReadShadows(text) is { } shadows && CssValue.FitsShadow(start.Root!, shadows) &&
+                shadows.All(static shadow => Array.TrueForAll(shadow.Lengths, Patterns.KnownSize.IsMatch)))
+            {
+                parsed = new CssValue(CssTypes.Shadow, text);
+            }
+
+            return parsed is not null;
         }
 
         var css = CssValue.Read(value);
@@ -770,12 +838,26 @@ internal sealed class ThemeVariables
 
         public static readonly Regex LineBreak = new(@"\s*[\r\n]\s*", RegexOptions.CultureInvariant);
 
+        public static readonly Regex Space = new(@"\s+", RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// What Tailwind takes for a length in a shadow, and for a color.
+        /// </summary>
+        public static readonly Regex StartOfLength = new(@"\A(?:-?\.?\d|(?:calc|clamp|max|min|--spacing)\()", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        public static readonly Regex StartOfColor = new(
+            @"\A(?:#|(?:color|color-mix|contrast-color|device-cmyk|hsla?|hwb|lab|lch|light-dark|oklab|oklch|rgba?|--alpha)\()", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
         public static readonly Regex NextDeclaration = new(Name + @"\s*:", RegexOptions.CultureInvariant);
 
         /// <summary>
         /// The end of a length that the classes take in brackets.
         /// </summary>
         public static readonly Regex KnownUnit = new(@"\d(?:px|r?em)\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+        /// <summary>
+        /// A length of a shadow that the classes take in brackets.
+        /// </summary>
+        public static readonly Regex KnownSize = new(@"\A-?(?:\d+(?:\.\d+)?|\.\d+)(?:(?<=\A-?[0.]+)|px|r?em)\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
         /// <summary>
         /// A string or an address, in which a semicolon is only text.

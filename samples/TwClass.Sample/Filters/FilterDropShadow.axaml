@@ -133,5 +133,33 @@
                 </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Customizing your theme"
+            Summary="Use the --drop-shadow-* variables of your theme to add drop shadows, or to change those of the default theme. A value is one shadow without spread.">
+            <docs:DocsExample>
+                <docs:DocsExample.Snippets>
+                    <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --drop-shadow-3xl: 0 35px 35px rgb(0 0 0 / 0.25);
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                </docs:DocsExample.Snippets>
+                <WrapPanel Margin="0,0,0,40" ItemSpacing="48" LineSpacing="48">
+                    <docs:DocsCaptioned Caption="drop-shadow-3xl">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-3xl fill-white dark:fill-gray-800" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="drop-shadow-3xl drop-shadow-cyan-500/50">
+                        <Path
+                            docs:DocsCode.Show="True"
+                            Data="M25,0 L75,0 L100,43 L75,86 L25,86 L0,43 Z"
+                            tw:Tw.Class="drop-shadow-3xl drop-shadow-cyan-500/50 fill-cyan-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

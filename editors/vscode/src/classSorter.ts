@@ -1,4 +1,4 @@
-import { compareNames, findPattern, findTextOrder, placesPerLine, usualPlace, type OrderData } from './classOrder.ts';
+import { compareNames, findPattern, findThemeOrder, placesPerLine, usualPlace, type OrderData } from './classOrder.ts';
 import { splitVariants } from './classContext.ts';
 import type { ThemeVariables } from './themeVariables.ts';
 import { compareVariantKeys, parseVariant, toVariantKey, type Variant } from './variantOrder.ts';
@@ -102,8 +102,8 @@ export function parseClass(data: OrderData, theme: ThemeVariables, raw: string):
   const known = names.map((variant) => parseVariant(data, theme, variant)).filter((variant) => variant !== undefined);
   const pattern = known.length === names.length ? findPattern(data, utility) : undefined;
 
-  // The theme decides what a font or a font size sets, and that decides its place.
-  const order = pattern === undefined ? undefined : findTextOrder(theme, utility);
+  // The theme decides what a font or a font size sets, and which names are shadows. That decides their place.
+  const order = pattern === undefined ? undefined : findThemeOrder(theme, utility);
   const line = pattern === undefined ? undefined : data.places.get(order?.like ?? pattern);
 
   return {

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Avalonia;
+using TwClass.Colors;
 using TwClass.Theme;
 
 namespace TwClass.ClassList;
@@ -21,6 +22,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
         ("red-500", "--color-"), ("4", "--spacing-"), ("md", "--breakpoint-"), ("md", "--container-"), ("md", "--radius-"), ("md", "--blur-"),
         ("near", "--perspective-"), ("video", "--aspect-"), ("in", "--ease-"),
         ("sm", "--text-"), ("sans", "--font-"), ("bold", "--font-weight-"), ("wide", "--tracking-"), ("tight", "--leading-"),
+        ("sm", "--shadow-"), ("sm", "--inset-shadow-"), ("sm", "--drop-shadow-"), ("sm", "--text-shadow-"),
     ];
 
     /// <summary>
@@ -46,6 +48,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
             theme.TryGetValue(name, out var value, out _);
             values[name] = value.Type == CssTypes.Length && ThemeNamespace.Find(name)!.Kind == "a length" && value.Text.EndsWith("px", StringComparison.Ordinal)
                 ? ToText(double.Parse(value.Text[..^2], CultureInfo.InvariantCulture))
+                : name == ThemeNamespace.DefaultRingColor && TailwindCssColorParser.TryParse(value.Text, out var color) ? ValueText.ToHex(color)
                 : value.Text;
         }
 
@@ -108,7 +111,7 @@ internal sealed class ThemeCases(ClassListBuilder builder, ClassListResult list)
                 where ThemeNamespace.Find(newName) is { Suffix.Length: 0 } found && found.Prefix == sample.Namespace
                 let value = newName[sample.Namespace.Length..]
                 // As in Tailwind, a variable with an underscore is for a class with a dot. The editors suggest that one.
-                select name[..^token.Length] + (sample.Namespace == "--color-" ? value : value.Replace('_', '.'));
+                select name[..^token.Length] + (sample.Namespace == "--color-" || sample.Namespace.EndsWith("shadow-", StringComparison.Ordinal) ? value : value.Replace('_', '.'));
 
             text.Append(",\n\"filter\": ").Append(ClassListBuilder.Quote(pattern));
         }
