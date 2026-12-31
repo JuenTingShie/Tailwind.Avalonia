@@ -74,9 +74,16 @@ jobs:
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
           & $msbuild editors/visual-studio/TwClass.VisualStudio.csproj -restore -p:Configuration=Release -v:m -nologo
 
+      - name: Add the version to the file name
+        shell: pwsh
+        run: |
+          [xml]$manifest = Get-Content editors/visual-studio/source.extension.vsixmanifest
+          $version = $manifest.PackageManifest.Metadata.Identity.Version
+          Rename-Item editors/visual-studio/bin/Release/net472/TwClass.VisualStudio.vsix "TwClass.VisualStudio-$version.vsix"
+
       - name: Keep the extension
         uses: actions/upload-artifact@v7.0.2
         with:
           name: visual-studio-extension
-          path: editors/visual-studio/bin/Release/net472/TwClass.VisualStudio.vsix
+          path: editors/visual-studio/bin/Release/net472/TwClass.VisualStudio-*.vsix
           if-no-files-found: error

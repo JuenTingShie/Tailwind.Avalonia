@@ -88,6 +88,7 @@ jobs:
 
       - name: Say in the release notes how to install the editor extensions
         run: |
+          visual_studio=$(basename artifacts/TwClass.VisualStudio-*.vsix)
           vscode=$(basename artifacts/tw-class-intellisense-*.vsix)
           cat >> artifacts/release-notes.md <<EOF
 
@@ -95,7 +96,7 @@ jobs:
 
           Download the file for your editor below. They are not in the marketplaces.
 
-          - **Visual Studio 2026:** close Visual Studio and open \`TwClass.VisualStudio.vsix\`.
+          - **Visual Studio 2026:** close Visual Studio and open \`$visual_studio\`.
           - **Visual Studio Code:** choose "Install from VSIX..." in the menu of the Extensions view, or run \`code --install-extension $vscode\`.
           EOF
 
@@ -106,6 +107,5 @@ jobs:
         run: |
           prerelease=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then prerelease=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg \
-            artifacts/TwClass.VisualStudio.vsix artifacts/tw-class-intellisense-*.vsix --draft --verify-tag \
+          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.vsix --draft --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file artifacts/release-notes.md "${prerelease[@]}"
