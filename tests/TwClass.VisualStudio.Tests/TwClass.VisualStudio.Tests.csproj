@@ -67,6 +67,7 @@
     <Compile Include="..\..\src\TwClass\Theme\VariableUses.cs" Link="Shared\VariableUses.cs" />
     <Compile Include="..\..\src\TwClass\Colors\TailwindColorPalette.cs" Link="Shared\TailwindColorPalette.cs" />
     <Compile Include="..\..\src\TwClass\Colors\TailwindCssColorParser.cs" Link="Shared\TailwindCssColorParser.cs" />
+    <Compile Include="..\..\src\TwClass\Core\ClassNumber.cs" Link="Shared\ClassNumber.cs" />
     <Compile Include="..\..\src\TwClass\Spacing\SpacingScale.cs" Link="Shared\SpacingScale.cs" />
     <Compile Include="..\..\src\TwClass.Analyzers\Color.cs" Link="Shared\Color.cs" />
   </ItemGroup>

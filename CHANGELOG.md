@@ -10,6 +10,8 @@ All notable changes to this project are documented in this file.
 - A variable in `Tw.Theme` with a wrong value no longer keeps its default. As in a browser, its classes then do what they do with any wrong value: with `--color-red-500: redd`, `bg-red-500` is transparent. The warning is the same as before. To upgrade, fix the values that the build or the log names.
 - `leading-tight`, `leading-snug`, `leading-normal`, `leading-relaxed` and `leading-loose` work again, also as `text-sm/tight`. Tailwind has them in its default theme, and preview versions ignored them. To upgrade, remove the ones that you left in your classes and do not want.
 - Variables for text in `Tw.Theme` take effect: `--text-*`, `--font-*`, `--font-weight-*`, `--tracking-*` and `--leading-*` were ignored with a warning. `--*: initial` also takes the font sizes, fonts, weights, letter spacings and line heights of the default theme away, so `text-sm` and `font-bold` do nothing after it. To upgrade, add the ones that you use to the theme.
+- Numbers without brackets are read as in Tailwind, which has no class for the others. `rotate-*`, `scale-*` and `skew-*` take whole numbers: `rotate-1.5` and `scale-102.5` are ignored with a warning in the log. `font-stretch-*` takes 50% to 200%, and `z-*` no sign after the hyphen (`z--5`). No number has a needless 0: `p-02`, `w-1.50`, `opacity-050`. To upgrade, write `rotate-[1.5deg]`, `scale-[1.025]`, `font-stretch-[40%]`, `-z-5` and `p-2`.
+- The place of a color in a mask takes only whole percentages in brackets: `mask-b-from-[33.3%]` and `mask-b-from-[-20%]` are ignored. To upgrade, add the type: `mask-b-from-[length:33.3%]`.
 - Variables for shadows in `Tw.Theme` take effect: `--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*`, `--default-ring-width` and `--default-ring-color` were ignored with a warning. `--*: initial` also takes the shadows of the default theme away, so `shadow-lg` does nothing after it. To upgrade, add the ones that you use to the theme.
 
 ### Added
@@ -17,6 +19,7 @@ All notable changes to this project are documented in this file.
 - Classes can take the value of a theme variable, as in Tailwind: `bg-(--color-brand)`, `bg-[var(--color-brand)]`, `text-(length:--text-lg)`, `-mt-(--spacing-gutter)`, `text-sm/(--leading-loose)` and `shadow-[0_0_4px_var(--color-brand)]`. All default variables of Tailwind can be read, such as `--text-lg` and `--shadow-md`. A type in front, as in `text-(length:...)`, also works in brackets: `text-[length:20px]`. When the variable does not exist or has the wrong type, the class does what it does in a browser, and a warning in the log says why.
 - `auto-cols-<number>` and `auto-rows-<number>` set the size of added columns and rows in steps of 4px, as in `auto-rows-20`.
 - `filter-none` takes the blur, the drop shadow and the color filters of an element away, and `backdrop-filter-none` the blur behind it.
+- `aspect-8.5/11`: the numbers of a ratio can have quarters.
 - `via-none` takes the middle color of a gradient away, for example in a variant: `via-white md:via-none`.
 - Opacities in quarter steps: `opacity-2.5`, `bg-red-500/2.5` and `shadow-lg/12.5`.
 - `opacity-150`, `opacity-[1.5]` and `opacity-[-0.2]` count as the nearest value from 0 to 1, as in a browser. They were ignored.

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -109,7 +110,7 @@ public partial class Tw
     {
         tracks = [];
 
-        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var count))
+        if (ClassNumber.TryParseWhole(value, out int count))
         {
             if (count is < 1 or > MaxGridTracks)
             {

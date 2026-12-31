@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
+using TwClass.Core;
 using TwClass.Spacing;
 
 namespace TwClass;
@@ -190,7 +191,7 @@ public partial class Tw
         }
         else if (TryStripPrefix(name, "translate-z-", out value))
         {
-            if (!TryParseTranslate(value, sign, out var pixels, out var part) || part != 0) { return false; }
+            if (!TryParseTranslate(value, sign, out var pixels, out var part) || value.Contains('/') || part != 0) { return false; }
             state.TranslateZ = pixels;
         }
         else if (token == "translate-none")
@@ -337,7 +338,7 @@ public partial class Tw
         double.IsFinite(number) &&
         !text.StartsWith('-') && !text.StartsWith('+') && !text.EndsWith('.');
 
-    // Degrees: a bare non-negative number (rotate-45) or an arbitrary value such as rotate-[12.5deg], where only 0 can be
+    // Degrees: a whole number (rotate-45) or an arbitrary value such as rotate-[12.5deg], where only 0 can be
     // without a unit.
     private static readonly (string Unit, double Degrees)[] AngleUnits =
     [
@@ -371,7 +372,7 @@ public partial class Tw
             return ok;
         }
 
-        return TryParseNumber(value, out degrees);
+        return ClassNumber.TryParseWhole(value, out degrees);
     }
 
     // An axis and an angle, in either order: x_45deg, 45deg_y or the direction 1_1_0_45deg. Unlike TryParseDegrees, the angle
@@ -411,7 +412,7 @@ public partial class Tw
         return axis is not null;
     }
 
-    // Scale: a bare percentage (scale-150 = 1.5), or an arbitrary multiplier or percentage such as scale-[1.25] or scale-[125%].
+    // Scale: a whole percentage (scale-150 = 1.5), or an arbitrary multiplier or percentage such as scale-[1.25] or scale-[125%].
     private static bool TryParseScale(string value, out double factor)
     {
         if (TryUnwrapArbitrary(value, out var inner))
@@ -419,7 +420,7 @@ public partial class Tw
             return TryParseScaleFactor(inner, out factor);
         }
 
-        if (TryParseNumber(value, out var percent))
+        if (ClassNumber.TryParseWhole(value, out double percent))
         {
             factor = percent / 100;
             return true;

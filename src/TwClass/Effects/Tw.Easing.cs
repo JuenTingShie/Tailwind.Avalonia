@@ -44,7 +44,7 @@ public partial class Tw
     {
         if (FunctionArguments(text, "steps") is not [var countText, .. var rest] ||
             rest.Length > 1 ||
-            !TryParseNonNegativeInteger(countText, out var count))
+            !int.TryParse(countText, NumberStyles.None, CultureInfo.InvariantCulture, out var count))
         {
             return null;
         }

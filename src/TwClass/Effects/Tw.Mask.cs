@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using TwClass.Core;
 using TwClass.Spacing;
 using AvaloniaColors = Avalonia.Media.Colors;
 
@@ -9,6 +10,7 @@ namespace TwClass;
 public partial class Tw
 {
     private const string OpacityMaskName = "OpacityMask";
+    private const string MaskPositionHint = "[length:";
 
     private enum MaskSource
     {
@@ -165,7 +167,7 @@ public partial class Tw
             return TryParseCssAngle(content, out degrees);
         }
 
-        var isWhole = TryParseNonNegativeInteger(value, out var whole);
+        var isWhole = ClassNumber.TryParseWhole(value, out int whole);
         degrees = whole;
         return isWhole;
     }
@@ -347,10 +349,22 @@ public partial class Tw
         }
     }
 
-    // A whole percentage, a step of the spacing scale, or either in brackets.
+    // A whole percentage, a step of the spacing scale, or either in brackets. For any other percentage in brackets, Tailwind
+    // needs a type hint: mask-b-from-[length:33.3%].
     private static bool TryParseMaskPosition(string value, out CssLength length)
     {
         length = default;
+        var hasHint = value.StartsWith(MaskPositionHint, StringComparison.Ordinal);
+
+        if (hasHint)
+        {
+            value = $"[{value[MaskPositionHint.Length..]}";
+        }
+
+        if (!hasHint && value.EndsWith("%]", StringComparison.Ordinal) && !ClassNumber.TryParseWhole(value[1..^2], out int _))
+        {
+            return false;
+        }
 
         if (TryParseStopPosition(value, out var fraction))
         {

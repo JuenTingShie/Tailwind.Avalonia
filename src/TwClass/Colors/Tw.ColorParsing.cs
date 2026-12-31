@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Media;
 using TwClass.Colors;
+using TwClass.Core;
 
 namespace TwClass;
 
@@ -102,10 +103,7 @@ public partial class Tw
         }
 
         // Without brackets, Tailwind takes percentages in quarter steps, such as bg-sky-500/2.5.
-        if (token.Length == 0 || token[0] == '.' || (token.Contains('.') && token[^1] is '.' or '0') ||
-            !double.TryParse(token, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var percent) ||
-            !double.IsFinite(percent) ||
-            !IsIntegerValue(percent * 4))
+        if (!ClassNumber.TryParseQuarters(token, out var percent))
         {
             return false;
         }
@@ -113,8 +111,6 @@ public partial class Tw
         opacity = percent / 100d;
         return true;
     }
-
-    private static bool IsIntegerValue(double value) => value == Math.Floor(value);
 
     private static Color ApplyOpacity(Color color, double opacity)
     {

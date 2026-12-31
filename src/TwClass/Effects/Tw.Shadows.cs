@@ -1,7 +1,7 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
 using TwClass.Colors;
+using TwClass.Core;
 using TwClass.Effects;
 using TwClass.Theme;
 using AvaloniaColors = Avalonia.Media.Colors;
@@ -413,7 +413,7 @@ public partial class Tw
         var value = token[(name.Length + 1)..];
 
         // ring-<number> is that many pixels (ring-3, ring-6, ...).
-        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
+        if (ClassNumber.TryParseWhole(value, out int number))
         {
             ring.Width = number;
             return true;

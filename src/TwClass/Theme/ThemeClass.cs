@@ -1,4 +1,5 @@
 using System.Globalization;
+using TwClass.Core;
 
 namespace TwClass.Theme;
 
@@ -242,13 +243,7 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
         return CssValue.Read(number.ToString("0.##########", CultureInfo.InvariantCulture) + unit.Text[end..]);
     }
 
-    public static bool IsStep(string value, out double steps)
-    {
-        steps = default;
-        return value[0] is >= '0' and <= '9' && value[^1] is >= '0' and <= '9' &&
-            double.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out steps) &&
-            double.IsFinite(steps) && steps * 4 == Math.Floor(steps * 4);
-    }
+    public static bool IsStep(string value, out double steps) => ClassNumber.TryParseQuarters(value, out steps);
 
     private static IEnumerable<(string Prefix, string Hint)> NamespacesOf(string root)
     {

@@ -131,6 +131,8 @@ public class TwTypographyValueTests
     [Theory]
     [InlineData("font-stretch-62.5%")]
     [InlineData("font-stretch-050%")]
+    [InlineData("font-stretch-49%")]
+    [InlineData("font-stretch-201%")]
     [InlineData("font-stretch-50")]
     [InlineData("font-stretch-[50]")]
     [InlineData("font-stretch-[-50%]")]

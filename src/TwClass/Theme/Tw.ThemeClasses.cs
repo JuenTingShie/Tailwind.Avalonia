@@ -132,7 +132,7 @@ public partial class Tw
         }
 
         return ThemeClass.Multiply(use, unit, steps) is { } length
-            ? new VariableResult($"{use.Prefix}[{length.Text}]")
+            ? new VariableResult($"{use.Prefix}[{KeepHint(use, length.Text)}{length.Text}]")
             : new VariableResult(
                 use.Wrong,
                 $"'{ThemeNamespace.SpacingUnit}' is {(unit.Text == "0" ? "0 without a unit" : unit.Type == CssTypes.Length ? $"'{unit.Text}'" : unit.Description)}, which {use.Purpose} cannot be");

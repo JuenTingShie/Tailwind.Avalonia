@@ -23,6 +23,7 @@
     <Compile Include="..\TwClass\Theme\VariableUses.cs" Link="Shared\VariableUses.cs" />
     <Compile Include="..\TwClass\Colors\TailwindColorPalette.cs" Link="Shared\TailwindColorPalette.cs" />
     <Compile Include="..\TwClass\Colors\TailwindCssColorParser.cs" Link="Shared\TailwindCssColorParser.cs" />
+    <Compile Include="..\TwClass\Core\ClassNumber.cs" Link="Shared\ClassNumber.cs" />
     <Compile Include="..\TwClass\Spacing\SpacingScale.cs" Link="Shared\SpacingScale.cs" />
   </ItemGroup>
 </Project>

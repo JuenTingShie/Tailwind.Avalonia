@@ -28,6 +28,7 @@ public class TwAspectRatioTests
     [InlineData("aspect-video", 320, 180)]
     [InlineData("aspect-video w-full", 320, 180)]
     [InlineData("aspect-3/2 w-60", 240, 160)]
+    [InlineData("aspect-7.5/10 w-60", 240, 320)]
     [InlineData("aspect-[4/3]", 320, 240)]
     [InlineData("aspect-[4_/_3]", 320, 240)]
     [InlineData("aspect-[1.6]", 320, 200)]
