@@ -30,8 +30,18 @@
             <docs:UtilityReferenceRow ClassName="--drop-shadow-*" AxamlStyle="drop shadows such as drop-shadow-3xl" />
             <docs:UtilityReferenceRow ClassName="--text-shadow-*" AxamlStyle="text shadows such as text-shadow-xl" />
             <docs:UtilityReferenceRow ClassName="--animate-*" AxamlStyle="animations such as animate-wiggle, with their @keyframes next to them" />
-            <docs:UtilityReferenceRow ClassName="--default-ring-width · --default-ring-color" AxamlStyle="the width of ring, and the color of ring-* without a color class" />
+            <docs:UtilityReferenceRow ClassName="--default-ring-*" AxamlStyle="width for ring, and color for ring-* without a color class" />
             <docs:UtilityReferenceRow ClassName="--default-transition-*" AxamlStyle="duration and timing-function, for transition-* without duration-* or ease-*" />
+            <docs:UtilityReferenceRow ClassName="--default-*-width" AxamlStyle="border for border, border-t, divide-x and the like, and outline for outline" />
+            <docs:UtilityReferenceRow ClassName="--padding-*" AxamlStyle="distances such as p-card, only for p-*, px-* and the like. In the same way --margin-*, --gap-*, --space-*, --inset-*, --translate-*, --scroll-margin-*, --scroll-padding-* and --text-indent-*" />
+            <docs:UtilityReferenceRow ClassName="--width-*" AxamlStyle="sizes such as w-side, only for w-*. In the same way --height-*, --size-*, --flex-basis-*, --min-width-*, --max-width-*, --min-height-* and --max-height-*" />
+            <docs:UtilityReferenceRow ClassName="--background-color-*" AxamlStyle="colors such as bg-panel, only for backgrounds. In the same way --text-color-*, --border-color-*, --divide-color-*, --outline-color-*, --ring-color-*, --text-decoration-color-*, --accent-color-*, --caret-color-*, --fill-*, --stroke-*, --box-shadow-color-*, --drop-shadow-color-* and --text-shadow-color-*" />
+            <docs:UtilityReferenceRow ClassName="--border-width-*" AxamlStyle="widths such as border-thick. In the same way --divide-width-*, --outline-width-*, --outline-offset-*, --ring-width-*, --stroke-width-*, --text-decoration-thickness-* and --text-underline-offset-*" />
+            <docs:UtilityReferenceRow ClassName="--background-image-*" AxamlStyle="gradients such as bg-dusk; --gradient-color-stop-positions-* are for places such as from-late" />
+            <docs:UtilityReferenceRow ClassName="--opacity-*" AxamlStyle="opacities such as opacity-ghost and bg-mint-500/ghost. Other numbers and angles are --z-index-*, --order-*, --line-clamp-*, --scale-*, --rotate-* and --skew-*" />
+            <docs:UtilityReferenceRow ClassName="--brightness-*" AxamlStyle="filters such as brightness-dim. In the same way --contrast-*, --grayscale-*, --hue-rotate-*, --invert-*, --saturate-*, --sepia-* and --backdrop-blur-*" />
+            <docs:UtilityReferenceRow ClassName="--grid-template-columns-*" AxamlStyle="tracks such as grid-cols-app. In the same way --grid-template-rows-*, --grid-auto-columns-* and --grid-auto-rows-*; --grid-column-* and --grid-row-* are for places such as col-main, also with -start and -end" />
+            <docs:UtilityReferenceRow ClassName="--transform-origin-*" AxamlStyle="places such as origin-hinge. In the same way --object-position-*, --perspective-origin-*, --cursor-*, --transition-property-*, --transition-duration-* and --transition-delay-*" />
         </docs:DocsPage.Utilities>
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Other variables" Text="--default-font-family" />
@@ -268,6 +278,64 @@
         </docs:DocsSection>
 
         <docs:DocsSection
+            Heading="Variables for one kind of class"
+            Summary="Tailwind also makes classes from variables that its documentation does not list. They are for one kind of class: --background-color-panel makes bg-panel and no text-panel. Where both have the name, they come before --color-* and --spacing-*.">
+            <StackPanel Spacing="16">
+                <docs:DocsExample>
+                    <docs:DocsExample.Snippets>
+                        <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --background-color-panel: #0e7490;
+        --border-width-thick: 6px;
+        --rotate-tilt: 12deg;
+        --opacity-ghost: 45%;
+        --background-image-dusk: linear-gradient(to right, #1e2a4a, #c2412d);
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                    </docs:DocsExample.Snippets>
+                    <WrapPanel HorizontalAlignment="Center" ItemSpacing="24" LineSpacing="24">
+                        <docs:DocsCaptioned Caption="bg-panel">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-panel" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="border-thick">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg border-thick border-indigo-500" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="rotate-tilt">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rotate-tilt rounded-lg bg-indigo-500" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="opacity-ghost">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 opacity-ghost rounded-lg bg-indigo-500" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="bg-indigo-500/ghost">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-indigo-500/ghost" />
+                        </docs:DocsCaptioned>
+                        <docs:DocsCaptioned Caption="bg-dusk">
+                            <Border docs:DocsCode.Show="True" tw:Tw.Class="size-20 rounded-lg bg-dusk" />
+                        </docs:DocsCaptioned>
+                    </WrapPanel>
+                </docs:DocsExample>
+                <docs:DocsExample>
+                    <docs:DocsExample.Snippets>
+                        <x:String xml:space="preserve"><![CDATA[<Application>
+    <tw:Tw.Theme>
+        --grid-template-columns-app: 5rem 1fr;
+        --padding-card: 1.25rem;
+    </tw:Tw.Theme>
+</Application>]]></x:String>
+                    </docs:DocsExample.Snippets>
+                    <docs:DocsHatch>
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="p-card">
+                            <Grid docs:DocsCode.Show="True" tw:Tw.Class="grid-cols-app gap-4">
+                                <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="01" />
+                                <docs:DocsTile docs:DocsCode.Show="True" tw:Tw.Class="h-14 rounded-lg bg-sky-500" Text="02" />
+                            </Grid>
+                        </Border>
+                    </docs:DocsHatch>
+                </docs:DocsExample>
+            </StackPanel>
+        </docs:DocsSection>
+
+        <docs:DocsSection
             Heading="Sharing across projects"
             Summary="Several apps can use the same theme.">
             <docs:DocsNote
@@ -348,6 +416,9 @@
                 <docs:DocsNote
                     Title="Easings"
                     Body="in cubic-bezier(0.4, 0, 1, 1), out cubic-bezier(0, 0, 0.2, 1), in-out cubic-bezier(0.4, 0, 0.2, 1)." />
+                <docs:DocsNote
+                    Title="Borders and outlines"
+                    Body="No variables: border, divide-x and outline are 1px wide until your theme has --default-border-width or --default-outline-width." />
                 <docs:DocsNote
                     Title="Transitions"
                     Body="--default-transition-duration: 150ms and --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)." />

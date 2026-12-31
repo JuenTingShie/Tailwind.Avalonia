@@ -35,6 +35,13 @@
         --text-shadow-xl: 0 6px 12px rgb(0 0 0 / 0.5);
         --animate-wiggle: wiggle 1s ease-in-out infinite;
         --animate-fade-in-scale: fade-in-scale 0.3s ease-out;
+        --background-color-panel: #0e7490;
+        --border-width-thick: 6px;
+        --rotate-tilt: 12deg;
+        --opacity-ghost: 45%;
+        --background-image-dusk: linear-gradient(to right, #1e2a4a, #c2412d);
+        --grid-template-columns-app: 5rem 1fr;
+        --padding-card: 1.25rem;
         --my-color: #c2412d;
         --my-alpha: 40%;
         --my-tilt: 12deg;
