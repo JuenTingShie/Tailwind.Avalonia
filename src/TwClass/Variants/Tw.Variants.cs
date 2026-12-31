@@ -180,7 +180,8 @@ public partial class Tw
             utility = utility[..^1];
         }
 
-        var resolved = ResolveVariables(utility);
+        // A zero that Tailwind has no use for makes the class an unknown one.
+        var resolved = InvalidZero().IsMatch(utility) ? new VariableResult(string.Empty) : ResolveVariables(utility);
 
         return new ClassToken(
             token, resolved.Utility, conditions.Count == 0 && !isImportant ? ClassLayer.Base : new ClassLayer(conditions, isImportant))

@@ -111,6 +111,8 @@ public class TwMaskTests
     [InlineData("mask-radial")]
     [InlineData("mask-radial-from-50% mask-radial-[40px]")]
     [InlineData("mask-circle mask-radial-from-50% mask-radial-[50%]")]
+    [InlineData("mask-radial-from-50% mask-radial-[10%_auto]")]
+    [InlineData("mask-circle mask-radial-from-50% mask-radial-[10px_auto]")]
     public void Does_Not_Mask(string classes) => Assert.Null(WithClass(classes).OpacityMask);
 
     [Fact]

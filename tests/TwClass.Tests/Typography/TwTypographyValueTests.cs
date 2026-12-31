@@ -21,6 +21,10 @@ public class TwTypographyValueTests
     [InlineData("font-['Open_Sans']", "Open Sans")]
     [InlineData("font-[\"Open_Sans\",Arial]", "Open Sans", "Arial")]
     [InlineData("font-[My\\_Font]", "My_Font")]
+    [InlineData("font-['Source_Sans_3',Arial]", "Source Sans 3", "Arial")]
+    [InlineData("font-['3D']", "3D")]
+    [InlineData("font-[-apple-system,Schriftgröße]", "-apple-system", "Schriftgröße")]
+    [InlineData("font-[family-name:Open_Sans]", "Open Sans")]
     [InlineData("font-[Arial] font-[600]", "Arial")]
     public void Arbitrary_Font_Family(string classes, params string[] expected) =>
         Assert.Equal(expected, TextWith(classes).FontFamily.FamilyNames);
@@ -44,6 +48,12 @@ public class TwTypographyValueTests
     [Theory]
     [InlineData("font-[2xl]")]
     [InlineData("font-[Arial,3D]")]
+    [InlineData("font-[Source_Sans_3]")]
+    [InlineData("font-[10px]")]
+    [InlineData("font-[-5]")]
+    [InlineData("font-[Arial/2]")]
+    [InlineData("font-['Arial]")]
+    [InlineData("font-['Arial'_Bold]")]
     [InlineData("font-[]")]
     [InlineData("font-[,]")]
     [InlineData("font-['']")]

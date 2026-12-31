@@ -200,6 +200,8 @@ public class TwGroupAndPeerTests
     [InlineData("group/item", false)]
     [InlineData("peer/item", false)]
     [InlineData("group/", true)]
+    [InlineData("group/item:w-2", true)]
+    [InlineData("peer/item:w-2", true)]
     [InlineData("hover:group", true)]
     [InlineData("group-dark:w-2", true)]
     [InlineData("group-md:w-2", true)]

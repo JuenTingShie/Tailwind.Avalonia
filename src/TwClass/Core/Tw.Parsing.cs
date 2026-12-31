@@ -447,16 +447,53 @@ public partial class Tw
         return false;
     }
 
+    /// <summary>
+    /// A 0 without a unit where it is no length. After a minus sign Tailwind writes calc(0 * -1), which is only a number,
+    /// and classes that also take a color read the 0 as one.
+    /// </summary>
+    [GeneratedRegex(
+        @"\A(?:-(?!z-|order-|scale-)[a-z-]+-\[(?:[a-z-]+:)?-?(?:0+(?:\.0+)?|\.0+)\]|(?:text|decoration|ring|inset-ring|divide-x|divide-y)-\[-?(?:0+(?:\.0+)?|\.0+)\](?:/.+)?)\z",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex InvalidZero();
+
+    /// <summary>
+    /// One feature as in font-feature-settings of CSS: four characters in quotes, then on, off or a number.
+    /// </summary>
+    [GeneratedRegex(
+        @"\A *(?:""(?<tag>[A-Za-z0-9]{4})""|'(?<tag>[A-Za-z0-9]{4})') *(?<value>on|off|[0-9]{1,9})? *\z",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex FontFeature();
+
+    /// <summary>
+    /// Parses "smcp","liga" 0 to the text that Avalonia reads: smcp=1, liga=0.
+    /// </summary>
+    private static bool TryParseFontFeatures(string value, out string features)
+    {
+        features = value;
+
+        if (value == "normal")
+        {
+            return true;
+        }
+
+        var parts = value.Replace('_', ' ').Split(',').Select(static part => FontFeature().Match(part)).ToArray();
+        features = string.Join(", ", parts.Select(static part => part.Groups["tag"].Value + "=" + part.Groups["value"].Value switch
+        {
+            "" or "on" => "1",
+            "off" => "0",
+            var number => number,
+        }));
+        return Array.TrueForAll(parts, static part => part.Success);
+    }
+
     // font-variant-numeric utilities combine into one OpenType feature list; normal-nums resets it.
     private static bool TryParseNumericVariantUtility(string token, out string? feature)
     {
-        // font-features-[smcp,liga=0] is the arbitrary font-feature-settings form; underscores stand for spaces.
-        if (token.StartsWith("font-features-[", StringComparison.Ordinal) &&
-            token.EndsWith(']') &&
-            token.Length > "font-features-[]".Length)
+        if (TryStripPrefix(token, "font-features-", out var value) && TryUnwrapArbitrary(value, out var content))
         {
-            feature = token["font-features-[".Length..^1].Replace('_', ' ').Replace("'", string.Empty).Replace("\"", string.Empty);
-            return true;
+            var isValid = TryParseFontFeatures(content, out var features);
+            feature = features;
+            return isValid;
         }
 
         feature = token switch
