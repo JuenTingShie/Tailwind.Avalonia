@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -10,6 +11,7 @@ using Avalonia.Layout;
 using Avalonia.Logging;
 using Avalonia.Media;
 using TwClass.Colors;
+using TwClass.Spacing;
 using TwClass.Theme;
 
 namespace TwClass.ClassList;
@@ -264,14 +266,14 @@ internal sealed class ClassListBuilder(Candidates candidates)
             {
                 "current" => $"BorderBrush=text color on the {side}",
                 "inherit" => $"BorderBrush=same color as parent on the {side}",
-                _ => $"BorderBrush={GetBackground("bg-" + color)} on the {side}",
+                _ => $"BorderBrush={(FindThemeColor(name) is { } variable ? GetBackground($"bg-({variable})") : GetColor(color))} on the {side}",
             };
         }
 
         if (utility.TrimStart('-') is ['s', 'c', 'r', 'o', 'l', 'l', '-', var kind and ('m' or 'p'), ..])
         {
             var border = new Border();
-            Tw.SetClass(border, name.Replace("scroll-", string.Empty));
+            Tw.SetClass(border, WithoutOwnVariable(name.Replace("scroll-", string.Empty)));
             var space = kind == 'm' ? border.Margin : border.Padding;
             return $"space when scrolling into view={ValueText.Format(space)}";
         }
@@ -279,7 +281,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
         if (utility.TrimStart('-') == "indent")
         {
             var border = new Border();
-            Tw.SetClass(border, name.Replace("indent-", "ml-"));
+            Tw.SetClass(border, WithoutOwnVariable(name.Replace("indent-", "ml-")));
             return $"indent of the first line={ValueText.Format(border.Margin.Left)}";
         }
 
@@ -605,6 +607,12 @@ internal sealed class ClassListBuilder(Candidates candidates)
         return !_warnings.HasWarning;
     }
 
+    /// <summary>
+    /// The color of --color-*, also when the theme has another one for the background with this name.
+    /// </summary>
+    private static string? GetColor(string name) =>
+        GetBackground(ThemeVariables.Current.HasOtherNamespaces && ThemeVariables.Current.Contains("--color-" + name) ? $"bg-(--color-{name})" : "bg-" + name);
+
     private static string? GetBackground(string name)
     {
         var border = new Border();
@@ -613,14 +621,30 @@ internal sealed class ClassListBuilder(Candidates candidates)
     }
 
     /// <summary>
+    /// Writes a padding or margin that the theme has a variable for with the size of --spacing. The class that it stands for
+    /// does not read that variable.
+    /// </summary>
+    private static string WithoutOwnVariable(string name) =>
+        ThemeClass.Find(name, ThemeVariables.Current) is { } found && ThemeNamespace.Find(found.Variable) is { IsOther: true } &&
+        name.LastIndexOf('-') is var dash && SpacingScale.TryGetPixels(name[(dash + 1)..], out var pixels)
+            ? string.Create(CultureInfo.InvariantCulture, $"{name[..dash]}-[{pixels}px]")
+            : name;
+
+    /// <summary>
+    /// The variable of a class that has a color from another namespace than --color-*.
+    /// </summary>
+    private static string? FindThemeColor(string name) =>
+        ThemeClass.Find(name, ThemeVariables.Current) is { } item && ThemeNamespace.Find(item.Variable) is { IsOther: true, IsColor: true } ? item.Variable : null;
+
+    /// <summary>
     /// The color a class is about. Font-black is not a color: only a prefix that takes other colors too counts.
     /// </summary>
     private string? FindColor(string name, Dictionary<string, string?> colors)
     {
-        // A shadow of the theme can have the name of a color, and comes first.
-        if (ThemeClass.Find(name, ThemeVariables.Current) is { Variable: { } variable } && ThemeNamespace.Find(variable) is { IsShadow: true })
+        // A shadow or a width of the theme can have the name of a color, and comes first.
+        if (ThemeClass.Find(name, ThemeVariables.Current) is { Variable: { } variable } && ThemeNamespace.Find(variable) is { } found && (found.IsShadow || found.IsOther))
         {
-            return null;
+            return !found.IsColor || IsTextColor(variable) ? null : GetBackground($"bg-({variable})");
         }
 
         foreach (var prefix in _colorPrefixes.Where(prefix => name.StartsWith(prefix, StringComparison.Ordinal)))
@@ -630,7 +654,7 @@ internal sealed class ClassListBuilder(Candidates candidates)
             if (!colors.TryGetValue(value, out var color))
             {
                 // Neither the class nor the variable says which color it is.
-                color = value is "current" or "inherit" || IsTextColor("--color-" + value) ? null : GetBackground("bg-" + value);
+                color = value is "current" or "inherit" || IsTextColor("--color-" + value) ? null : GetColor(value);
                 colors[value] = color;
             }
 

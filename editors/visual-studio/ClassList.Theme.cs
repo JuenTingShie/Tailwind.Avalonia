@@ -19,59 +19,11 @@ internal sealed partial class ClassList
     private const string SampleContainer = "md";
     private const string SampleRadius = "md";
 
-    /// <summary>
-    /// The start of the classes that show another variable, and where its names begin.
-    /// </summary>
-    private static readonly (Regex Prefix, string Namespace)[] OtherNamespaces =
-    [
-        (new(@"\Arounded-(?:[a-z]{1,2}-)?\z", RegexOptions.CultureInvariant), ThemeNamespace.Radius),
-        (new(@"\A(?:backdrop-)?blur-\z", RegexOptions.CultureInvariant), ThemeNamespace.Blur),
-        (new(@"\Aperspective-\z", RegexOptions.CultureInvariant), ThemeNamespace.Perspective),
-        (new(@"\Aaspect-\z", RegexOptions.CultureInvariant), ThemeNamespace.Aspect),
-        (new(@"\Aease-\z", RegexOptions.CultureInvariant), ThemeNamespace.Ease),
-        (new(@"\Atext-\z", RegexOptions.CultureInvariant), ThemeNamespace.Text),
-        (new(@"\Afont-\z", RegexOptions.CultureInvariant), ThemeNamespace.FontWeight),
-        (new(@"\Afont-\z", RegexOptions.CultureInvariant), ThemeNamespace.Font),
-        (new(@"\A-?tracking-\z", RegexOptions.CultureInvariant), ThemeNamespace.Tracking),
-        (new(@"\Aleading-\z", RegexOptions.CultureInvariant), ThemeNamespace.Leading),
-        (new(@"\Ashadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.Shadow),
-        (new(@"\Ainset-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.InsetShadow),
-        (new(@"\Adrop-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.DropShadow),
-        (new(@"\Atext-shadow-\z", RegexOptions.CultureInvariant), ThemeNamespace.TextShadow),
-        (new(@"\Aanimate-\z", RegexOptions.CultureInvariant), ThemeNamespace.Animate),
-    ];
-
     private static readonly Regex Time = new(@"\A(?<number>[\d.]+)(?<unit>m?s)\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
     private static readonly Regex SizeVariant = new(@"\A(?<prefix>(?:not-)?(?<container>@)?(?:(?:max|min)-)?)(?<name>[\w-]+)\z", RegexOptions.CultureInvariant);
 
     private static readonly Regex NumberPattern = new(@"(?<![\w.])[0-9]+(?:\.[0-9]+)?(?![\w.%])", RegexOptions.CultureInvariant);
-
-    private static readonly (string Text, string Detail)[] Namespaces =
-    [
-        (ThemeNamespace.SpacingUnit, "What 1 stands for in p-1, w-1, gap-1, ..."),
-        (ThemeNamespace.Breakpoint, "A window width for variants such as md:"),
-        (ThemeNamespace.Color, "A color for bg-*, text-*, border-*, ..."),
-        (ThemeNamespace.Container, "A size for @md:, w-md, max-w-md, ..."),
-        (ThemeNamespace.Spacing, "A name for p-*, m-*, w-*, gap-*, ..."),
-        (ThemeNamespace.Radius, "A radius for rounded-*, rounded-t-*, ..."),
-        (ThemeNamespace.Blur, "A radius for blur-* and backdrop-blur-*"),
-        (ThemeNamespace.Perspective, "A distance for perspective-*"),
-        (ThemeNamespace.Aspect, "A ratio for aspect-*"),
-        (ThemeNamespace.Ease, "An easing for ease-*"),
-        (ThemeNamespace.Text, "A font size for text-*"),
-        (ThemeNamespace.FontWeight, "A font weight for font-*"),
-        (ThemeNamespace.Font, "A list of fonts for font-*"),
-        (ThemeNamespace.Tracking, "A letter spacing for tracking-*"),
-        (ThemeNamespace.Leading, "A line height for leading-* and text-sm/*"),
-        (ThemeNamespace.Shadow, "A shadow for shadow-*"),
-        (ThemeNamespace.InsetShadow, "A shadow for inset-shadow-*, with the word inset"),
-        (ThemeNamespace.DropShadow, "A shadow for drop-shadow-*"),
-        (ThemeNamespace.TextShadow, "A shadow for text-shadow-*"),
-        (ThemeNamespace.Animate, "An animation for animate-*, with its @keyframes in the theme too"),
-        (ThemeNamespace.DefaultRingWidth, "The width of ring"),
-        (ThemeNamespace.DefaultRingColor, "The color of ring-* without a color class"),
-    ];
 
     /// <summary>
     /// The class list for a theme: with its new names and values, and without what it takes away. The VS Code extension has
@@ -91,7 +43,8 @@ internal sealed partial class ClassList
             .ToArray();
         var otherPrefixes = _classes.Select(static item => item.Text.Substring(0, item.Text.LastIndexOf('-') + 1))
             .Distinct()
-            .SelectMany(static prefix => OtherNamespaces.Where(item => item.Prefix.IsMatch(prefix)).Select(item => (Prefix: prefix, item.Namespace)))
+            .SelectMany(static prefix => ThemeClass.NamespacesOf(RootOf(prefix)).Select(item => (Prefix: prefix, Namespace: item.Prefix)))
+            .Where(static item => item.Namespace is not (ThemeNamespace.Color or ThemeNamespace.Container or ThemeNamespace.Spacing))
             .ToArray();
         var (original, current) = (FindMilliseconds(defaults), FindMilliseconds(theme));
         var names = new HashSet<string>(theme.Names.Where(name => !ThemeVariables.IsOwnName(name) && !theme.IsWrong(name)), StringComparer.Ordinal);
@@ -146,15 +99,10 @@ internal sealed partial class ClassList
                 {
                     // As in Tailwind, one with an underscore is for a class with a dot.
                     var value = variable.Substring(start.Length);
-                    var isShadow = start.EndsWith(ThemeNamespace.Shadow.Substring(1), StringComparison.Ordinal);
-                    var text = prefix + (start == ThemeNamespace.Color || isShadow ? value : value.Replace('_', '.'));
+                    var text = prefix + (start == ThemeNamespace.Color || start.EndsWith(ThemeNamespace.Shadow.Substring(1), StringComparison.Ordinal) ? value : value.Replace('_', '.'));
 
-                    // Another variable or class comes first: a color before a font size, a line height before a space, and a
-                    // shadow before a color.
-                    if ((start is ThemeNamespace.Text or ThemeNamespace.FontWeight && places.TryGetValue(text, out var other) && classes[other] is not null) ||
-                        (start == ThemeNamespace.Spacing && prefix == "leading-" && theme.Contains(ThemeNamespace.Leading + value)) ||
-                        (start == ThemeNamespace.Color && prefix.EndsWith("shadow-", StringComparison.Ordinal) && theme.Contains($"--{prefix}{value}")) ||
-                        (isShadow && value is "none" or "inherit"))
+                    // Another variable or class can come first: a color before a font size, and a shadow before a color.
+                    if (ThemeClass.Find(text, theme) is not { } found || found.Variable != variable || found.Root != RootOf(prefix))
                     {
                         continue;
                     }
@@ -179,18 +127,15 @@ internal sealed partial class ClassList
         {
             theme.TryGetValue(variable, out var value, out _);
             var start = ThemeNamespace.Find(variable)!.Prefix;
-            var isColor = start == ThemeNamespace.Color;
+            var root = RootOf(prefix);
+            var hint = ThemeClass.NamespacesOf(root).First(item => item.Prefix == start).Hint;
+            var isColor = hint == "color:";
 
-            if (isColor && theme.Colors.TryGetValue(variable.Substring(ThemeNamespace.Color.Length), out var color))
+            if (isColor && TailwindCssColorParser.TryParse(value.Text, out var color))
             {
                 var hex = Format(color);
                 return new Suggestion(name, ReplaceColor(known[prefix + SampleColor].Detail, hex), hex);
             }
-
-            var hint = isColor ? "color:"
-                : start == ThemeNamespace.Text ? "length:"
-                : start == ThemeNamespace.Font ? "family-name:"
-                : string.Empty;
 
             if (Describe(prefix, variable, hint, null) is { } text)
             {
@@ -241,6 +186,11 @@ internal sealed partial class ClassList
             if (defaults.Containers.ContainsKey(value) && containerPrefixes.Contains(utility))
             {
                 return ApplyVariable(utility, ThemeNamespace.Container + value);
+            }
+
+            if (item.Text != "ring" && ThemeClass.Find(item.Text, theme) is { } width && width.Variable == ThemeClass.FindDefaultWidth(item.Text))
+            {
+                return !names.Contains(width.Variable) ? item : new Suggestion(item.Text, width.Describe(theme)!, null);
             }
 
             if (item.Text == "ring" || (utility == "ring-" && value.All(char.IsDigit)))
@@ -313,6 +263,8 @@ internal sealed partial class ClassList
         }
     }
 
+    private static string RootOf(string prefix) => prefix.Trim('-');
+
     /// <summary>
     /// The default duration of transitions. Without one, a transition ends at once.
     /// </summary>
@@ -332,9 +284,9 @@ internal sealed partial class ClassList
     {
         if (context.Name is not { } name)
         {
-            return Namespaces.Select(static item => CreateName(item.Text, item.Detail, null))
+            return ThemeNamespace.Suggestions.Select(static item => CreateName(item.Name, item.Description, null))
                 .Concat(_theme.Where(static variable => variable.Name != ThemeNamespace.SpacingUnit).Select(static variable => CreateName(variable.Name, variable.Text, variable.Color)))
-                .Concat(Namespaces.Select(static item => item.Text).Where(static start => start.EndsWith("-", StringComparison.Ordinal)).Append("--")
+                .Concat(ThemeNamespace.Suggestions.Select(static item => item.Name).Where(static start => ThemeNamespace.Find(start) is { IsSingle: false, IsOther: false }).Append("--")
                     .Select(static start => CreateName(start + "*", "Takes these variables of the default theme away", null)))
                 .ToArray();
         }
@@ -346,7 +298,7 @@ internal sealed partial class ClassList
             return [initial];
         }
 
-        var isColor = name.StartsWith(ThemeNamespace.Color, StringComparison.Ordinal) || name == ThemeNamespace.DefaultRingColor;
+        var isColor = ThemeNamespace.Find(name) is { IsColor: true };
         var own = _theme.Where(variable => variable.Name == name)
             .Select(static variable => new Suggestion(variable.Text, "Value in Tailwind's default theme", variable.Color));
         var references = SortNames(theme.Names)

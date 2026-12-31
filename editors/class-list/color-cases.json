@@ -23,5 +23,6 @@
 { "classes": "bg-(--color-red-500) hover:bg-(--color-red-500)! bg-(--my-a) bg-(--my-b)", "theme": "--my-a: var(--my-b); --my-b: rgb(255 0 0 / 50%);", "expected": ["bg-(--color-red-500) #fb2c36", "hover:bg-(--color-red-500)! #fb2c36", "bg-(--my-a) #ff000080", "bg-(--my-b) #ff000080"] },
 { "classes": "bg-(--color-red-500)/50 bg-red-500/(--my-half) bg-red-500/[var(--my-half)] bg-(--color-red-500)/(--my-half) bg-[#0af]/(--my-half)", "theme": "--my-half: 50%;", "expected": ["bg-(--color-red-500)/50 #fb2c3680", "bg-red-500/(--my-half) #fb2c3680", "bg-red-500/[var(--my-half)] #fb2c3680", "bg-(--color-red-500)/(--my-half) #fb2c3680", "bg-[#0af]/(--my-half) #00aaff80"] },
 { "classes": "bg-(--gone) bg-(--spacing) bg-(length:--color-red-500) p-(--color-red-500) bg-(--my-c) bg-red-500/(--spacing) bg-red-500/(--gone) cursor-(--color-red-500) shadow-(--shadow-md)", "theme": "--my-c: currentColor;", "expected": [] },
+{ "classes": "bg-panel bg-panel/50 bg-panel/half text-panel border-red-500/half bg-[#0af]/half shadow-md/half bg-red-500/wide", "theme": "--background-color-panel: #123456; --opacity-half: 45%; --opacity-wide: 0.5;", "expected": ["bg-panel #123456", "bg-panel/50 #12345680", "bg-panel/half #12345673", "border-red-500/half #fb2c3673", "bg-[#0af]/half #00aaff73"] },
 { "classes": "{Binding Classes}", "expected": [] }
 ]

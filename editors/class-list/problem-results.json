@@ -136,6 +136,7 @@
 "theme": "--my-a: abc;",
 "classes": "cursor-(--my-a) block-- p-(my-a) p-() p-(--my-a,4px) w-[calc(var(--my-a)*2)] [--x:red] my--class bg-(--my-a unknown-(--my-a) -- p---my-a p-[--my-a]",
 "problems": [
+"Tw.Class cannot use the variable in 'cursor-(--my-a)': '--my-a' is 'abc', which the cursor cannot be."
 ] },
 { "name": "hints that make no difference",
 "theme": "--my-a: 4px; --my-color: red;",
@@ -171,6 +172,17 @@
 "Tw.Class cannot use the variable in 'animate-[spin_var(--my-color)]': 'spin red' is not a value that the animation can have.",
 "Tw.Class cannot use the variable in 'duration-(--animate-a)': '--animate-a' is an animation, which the duration cannot be.",
 "Tw.Class cannot use the variable in 'p-(--animate-b)': '--animate-b' is an animation, which the spacing cannot be."
+] },
+{ "name": "names for other values",
+"theme": "--opacity-half: 45%; --opacity-wide: 0.5; --opacity-bad: red; --cursor-a: 5px; --cursor-b: help; --padding-a: red; --my-cursor: grab; --my-a: 4px;",
+"classes": "bg-red-500/half bg-red-500/wide bg-red-500/bad opacity-wide text-red-500/wide shadow-md/wide text-sm/wide w-1/2 cursor-b cursor-(--my-cursor) cursor-(--my-a) cursor-[var(--my-cursor)] p-(--padding-a) bg-(--my-a)/wide",
+"problems": [
+"Tw.Class cannot use the variable in 'bg-red-500/wide': '--opacity-wide' is a number, which the opacity cannot be. Use one from 0% to 100%.",
+"Tw.Class cannot use the variable in 'bg-red-500/bad': '--opacity-bad' is a color, which the opacity cannot be. Use one from 0% to 100%.",
+"Tw.Class cannot use the variable in 'text-red-500/wide': '--opacity-wide' is a number, which the opacity cannot be. Use one from 0% to 100%.",
+"Tw.Class cannot use the variable in 'cursor-(--my-a)': '--my-a' is a length, which the cursor cannot be.",
+"Tw.Class cannot use the variable in 'p-(--padding-a)': '--padding-a' is a color, which the spacing cannot be.",
+"Tw.Class cannot use the variable in 'bg-(--my-a)/wide': '--my-a' is a length, which the background color cannot be. Write bg-(length:--my-a) for the background size."
 ] },
 { "name": "names in other alphabets",
 "theme": "--größe: 4px; --my_size: abc;",
@@ -1108,6 +1120,9 @@
 "object-(--v)": "..........!!!!!!!..!!!!!!!!!!!!!!!!!!!!!!!!.....!!!.!!!!!!!!!!!!!!!!!!!!.!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!-!",
 "object-[var(--v)_4px]": "..........!!!!!!!..!!!!!!!!!!!!!!!!!!!!!!!!..!.!!!!.!!!!!!!!!!!!!!!!!!!!.!!!!!!!!!!!!!!!!!!!!!!!!!!?!!!!!!!!!!!!!!!!!!!!!?-.",
 "object-[red_var(--v)]": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!?!!!!!!!!!!!!!!!!!!!!!?-!",
+"cursor-(--v)": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!..!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!-!",
+"cursor-[var(--v)_4px]": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!?!!!!!!!!!!!!!!!!!!!!!?-!",
+"cursor-[red_var(--v)]": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!?!!!!!!!!!!!!!!!!!!!!!?-!",
 "caret-(--v)": "!!!!!!!!!!!!!!!!!!!!!!!!!!!.........!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!-!",
 "caret-[var(--v)_4px]": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!..!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!?!!!!!!!!!!!!!!!!!!!!!?-!",
 "caret-[red_var(--v)]": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!?!!!!!!!!!!!!!!!!!!!!!?-.",

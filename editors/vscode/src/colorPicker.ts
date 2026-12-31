@@ -4,7 +4,7 @@ import { findClassLists, parseClass } from './classSorter.ts';
 import type { FoundColor } from './colorFinder.ts';
 import { parseColor } from './themeColor.ts';
 import { findThemes } from './themeText.ts';
-import type { ThemeVariables } from './themeVariables.ts';
+import { namespacesOf, type ThemeVariables } from './themeVariables.ts';
 
 /** A color as Avalonia writes it, at the start of an attribute, of the content of a tag or of a word: #0af, #80ff0000 or rgb(255, 0, 0). */
 const plainColor = /(?<=['"\s>])#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})(?![\w.-])|\b(?:rgb|hsl)a?\([\d\s,.%]*\)/gi;
@@ -62,7 +62,7 @@ function findColorPrefix(theme: ThemeVariables, utility: string): string {
   for (let dash = plain.lastIndexOf('-'); dash > 0; dash = plain.lastIndexOf('-', dash - 1)) {
     const name = plain.slice(dash + 1);
 
-    if (name === 'transparent' || theme.has(`--color-${name}`)) {
+    if (name === 'transparent' || namespacesOf(plain.slice(0, dash)).some(([prefix, hint]) => hint === 'color' && theme.has(prefix + name))) {
       return plain.slice(0, dash + 1);
     }
   }

@@ -6,5 +6,6 @@
 { "theme": "--color-a: var(--color-unknown); --color-b: var(--spacing); --color-c: initial; --color-*: initial; --color-d: nothing;", "expected": [] },
 { "theme": "/* --color-a: red; */ --color-b: /* one; */ blue; /* --color-c: red;", "expected": ["blue #0000ff"] },
 { "theme": "--color-a: red; --color-a: blue;", "expected": ["red #ff0000", "blue #0000ff"] },
+{ "theme": "--background-color-a: red; --fill-b: var(--background-color-a); --border-width-c: red; --stroke-d: var(--color-red-500);", "expected": ["red #ff0000", "var(--background-color-a) #ff0000", "var(--color-red-500) #fb2c36"] },
 { "theme": "--spacing: red; color: red; --color--a: red; --colors-a: red;", "expected": [] }
 ]

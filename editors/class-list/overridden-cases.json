@@ -69,12 +69,14 @@
 { "classes": "shadow-(--shadow-md) shadow-(color:--color-red-500)", "expected": [] },
 { "classes": "font-(--font-weight-bold) font-(family-name:--font-mono) font-mono", "expected": ["'font-(family-name:--font-mono)' has no effect, because 'font-mono' sets the same."] },
 { "classes": "hover:text-(length:--text-lg) hover:text-[18px] text-(length:--text-lg)", "expected": ["'hover:text-(length:--text-lg)' has no effect, because 'hover:text-[18px]' sets the same."] },
-{ "classes": "cursor-(--my-a) cursor-pointer bg-(foo) bg-red-500", "expected": [] },
+{ "classes": "unknown-(--my-a) cursor-pointer bg-(foo) bg-red-500", "expected": [] },
 {"classes":"shadow-card shadow-md shadow-blue-500 ring","theme":"--shadow-card: 0 1px red; --shadow-red-500: 0 1px blue; --inset-shadow-card: inset 0 1px red; --drop-shadow-card: 0 1px red; --text-shadow-card: 0 1px red;","expected":["'shadow-card' has no effect, because 'shadow-md' and 'ring' set the same."]},
 {"classes":"shadow-red-500 shadow-md shadow-blue-500","theme":"--shadow-card: 0 1px red; --shadow-red-500: 0 1px blue; --inset-shadow-card: inset 0 1px red; --drop-shadow-card: 0 1px red; --text-shadow-card: 0 1px red;","expected":["'shadow-md' has no effect, because 'shadow-red-500' sets the same."]},
 {"classes":"shadow-card/50 shadow-card","theme":"--shadow-card: 0 1px red; --shadow-red-500: 0 1px blue; --inset-shadow-card: inset 0 1px red; --drop-shadow-card: 0 1px red; --text-shadow-card: 0 1px red;","expected":[]},
 {"classes":"inset-shadow-card inset-shadow-sm inset-shadow-red-500","theme":"--shadow-card: 0 1px red; --shadow-red-500: 0 1px blue; --inset-shadow-card: inset 0 1px red; --drop-shadow-card: 0 1px red; --text-shadow-card: 0 1px red;","expected":["'inset-shadow-card' has no effect, because 'inset-shadow-sm' sets the same."]},
 {"classes":"drop-shadow-card drop-shadow-md drop-shadow-red-500","theme":"--shadow-card: 0 1px red; --shadow-red-500: 0 1px blue; --inset-shadow-card: inset 0 1px red; --drop-shadow-card: 0 1px red; --text-shadow-card: 0 1px red;","expected":["'drop-shadow-card' has no effect, because 'drop-shadow-red-500' and 'drop-shadow-md' set the same."]},
 {"classes":"text-shadow-card text-shadow-md text-shadow-red-500","theme":"--shadow-card: 0 1px red; --shadow-red-500: 0 1px blue; --inset-shadow-card: inset 0 1px red; --drop-shadow-card: 0 1px red; --text-shadow-card: 0 1px red;","expected":["'text-shadow-card' has no effect, because 'text-shadow-md' sets the same."]},
+{ "classes": "border-thick border-2 border-red-500", "theme": "--border-width-thick: 6px;", "expected": ["'border-2' has no effect, because 'border-thick' sets the same."] },
+{ "classes": "cursor-link cursor-wait bg-panel bg-white bg-fade", "theme": "--cursor-link: pointer; --background-color-panel: red; --background-image-fade: linear-gradient(red, blue);", "expected": ["'cursor-link' has no effect, because 'cursor-wait' sets the same.", "'bg-panel' has no effect, because 'bg-white' sets the same."] },
 { "classes": "{Binding Classes}", "expected": [] }
 ]

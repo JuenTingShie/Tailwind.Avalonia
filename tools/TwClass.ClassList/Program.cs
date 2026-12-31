@@ -45,9 +45,10 @@ var isUpToDate = true;
 foreach (var (name, content) in new[]
 {
     ("classes.json", list.Json), ("theme-results.json", themes), ("problem-results.json", problems),
+    ("../vscode/src/themeNamespaces.ts", NamespaceFile.Build()),
 })
 {
-    var path = Path.Combine(folder, name);
+    var path = Path.GetFullPath(Path.Combine(folder, name));
 
     if (!args.Contains("--check"))
     {
@@ -57,7 +58,7 @@ foreach (var (name, content) in new[]
     // Git may check the file out with other line endings.
     else if (!File.Exists(path) || File.ReadAllText(path).ReplaceLineEndings("\n") != content)
     {
-        Console.Error.WriteLine($"editors/class-list/{name} is out of date. Run: dotnet run --project tools/TwClass.ClassList");
+        Console.Error.WriteLine($"{Path.GetRelativePath(Path.GetDirectoryName(Path.GetDirectoryName(folder))!, path)} is out of date. Run: dotnet run --project tools/TwClass.ClassList");
         isUpToDate = false;
     }
 }

@@ -2,7 +2,7 @@ import { indexOutsideBrackets } from './classContext.ts';
 import { findClassLists, parseName, splitClasses } from './classSorter.ts';
 import { cssTypes, describeValue, fitsShadow, readShadows, readValue, splitList, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
-import type { ThemeProblem, VariableSource } from './themeVariables.ts';
+import { findOpacity, namespacesOf, type ThemeProblem, type VariableSource } from './themeVariables.ts';
 
 /** What the check of a value needs. */
 type ValueSource = Pick<VariableSource, 'data' | 'colors'>;
@@ -91,11 +91,12 @@ export function findVariableProblems(theme: VariableSource, axaml: string): Them
 
 /** Says what is wrong with the variables of a class without variants. */
 export function checkVariables(theme: VariableSource, utility: string): VariableVerdict {
-  if (!utility.includes('--')) {
+  const slash = indexOutsideBrackets(utility, '/');
+
+  if (slash < 0 && !utility.includes('--')) {
     return valid;
   }
 
-  const slash = indexOutsideBrackets(utility, '/');
   const name = slash < 0 ? utility : utility.slice(0, slash);
   const item = readVariableClass(theme.data, name);
 
@@ -116,10 +117,12 @@ export function checkVariables(theme: VariableSource, utility: string): Variable
     return verdict;
   }
 
-  const modifier = readVariable(utility.slice(slash + 1));
+  const text = utility.slice(slash + 1);
+  const modifier = readVariable(text);
 
   if (modifier === undefined) {
-    return verdict;
+    const opacity = verdict.problem === undefined && target === 'color' ? findOpacity((other) => theme.names.includes(other), text) : undefined;
+    return opacity === undefined ? verdict : checkModifier(theme, target, opacity);
   }
 
   // Tailwind has no type hints in a modifier.
@@ -375,7 +378,7 @@ function findModifierTarget(theme: VariableSource, utility: string): ModifierTar
 
   return root === 'text' && has('length', '--text-') ? 'line height'
     : findUse(uses, root, '')?.accepts === cssTypes.shadow && has('', `--${root}-`) ? 'shadow'
-    : findUse(uses, root, 'color')?.accepts === cssTypes.color && (/^(?:transparent|current|inherit)$/.test(name) || has('color', '--color-')) ? 'color'
+    : findUse(uses, root, 'color')?.accepts === cssTypes.color && (/^(?:transparent|current|inherit)$/.test(name) || namespacesOf(root).some(([prefix, hint]) => hint === 'color' && has(hint, prefix))) ? 'color'
     : undefined;
 }
 

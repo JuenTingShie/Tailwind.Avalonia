@@ -100,11 +100,12 @@ export function parseName(raw: string): { name: string; names: string[]; last: s
 export function parseClass(data: OrderData, theme: ThemeVariables, raw: string): ParsedClass {
   const { name, names, last, utility } = parseName(raw);
   const known = names.map((variant) => parseVariant(data, theme, variant)).filter((variant) => variant !== undefined);
-  const pattern = known.length === names.length ? findPattern(data, utility) : undefined;
 
-  // The theme decides what a font or a font size sets, and which names are shadows. That decides their place.
-  const order = pattern === undefined ? undefined : findThemeOrder(theme, utility);
-  const line = pattern === undefined ? undefined : data.places.get(order?.like ?? pattern);
+  // The theme decides what a font or a font size sets, and which names are shadows or widths. That decides their place.
+  const order = known.length === names.length ? findThemeOrder(theme, utility) : undefined;
+  const pattern = known.length === names.length ? findPattern(data, utility) ?? (order === undefined ? undefined : findPattern(data, order.like)) : undefined;
+  const like = order === undefined || pattern === undefined ? pattern : findPattern(data, order.like) ?? order.like;
+  const line = like === undefined ? undefined : data.places.get(like);
 
   return {
     raw,
@@ -114,7 +115,7 @@ export function parseClass(data: OrderData, theme: ThemeVariables, raw: string):
     isImportant: utility !== last,
     pattern,
     place: line === undefined ? undefined : line * placesPerLine + (order?.place ?? usualPlace),
-    properties: order?.properties ?? data.properties.get(utility) ?? data.properties.get(pattern ?? '') ?? [],
+    properties: order?.properties ?? (order === undefined ? data.properties.get(utility) : undefined) ?? data.properties.get(like ?? '') ?? [],
     variants: toVariantKey(known),
   };
 }

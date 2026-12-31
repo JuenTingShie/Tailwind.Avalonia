@@ -25,12 +25,13 @@ internal sealed class ParsedClass : IComparable<ParsedClass>
         IsImportant = last.Length > 1 && last.EndsWith("!", StringComparison.Ordinal);
         Prefix = Name.Substring(0, Name.Length - last.Length);
         Utility = IsImportant ? last.Substring(0, last.Length - 1) : last;
-        Pattern = variants.Contains(null) ? null : ClassOrder.FindPattern(Utility);
 
-        // The theme decides what a font or a font size sets, and which names are shadows. That decides their place.
-        var order = Pattern is null ? null : ThemeClass.FindOrder(Utility, ClassOrder.IndexOfModifier(Utility), theme);
-        Place = Pattern is null ? null : (ClassOrder.PlaceOf(order?.Like ?? Pattern) * ThemeClass.PlacesPerLine) + (order?.Place ?? ThemeClass.UsualPlace);
-        Properties = Pattern is null ? [] : order?.Properties ?? ClassOrder.PropertiesOf(Utility, Pattern);
+        // The theme decides what a font or a font size sets, and which names are shadows or widths. That decides their place.
+        var order = variants.Contains(null) ? null : ThemeClass.FindOrder(Utility, ClassOrder.IndexOfModifier(Utility), theme);
+        Pattern = variants.Contains(null) ? null : ClassOrder.FindPattern(Utility) ?? (order is null ? null : ClassOrder.FindPattern(order.Value.Like));
+        var like = order is null || Pattern is null ? Pattern : ClassOrder.FindPattern(order.Value.Like) ?? order.Value.Like;
+        Place = like is null ? null : (ClassOrder.PlaceOf(like) * ThemeClass.PlacesPerLine) + (order?.Place ?? ThemeClass.UsualPlace);
+        Properties = like is null ? [] : order?.Properties ?? ClassOrder.PropertiesOf(order is null ? Utility : like, like);
 
         foreach (var variant in variants.OfType<Variant>().OrderByDescending(static variant => variant))
         {
