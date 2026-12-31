@@ -7,6 +7,17 @@ using TwClass.ClassList;
 // in theme-cases.json and the classes in problem-cases.json do, which the tests of the extensions compare with.
 // Usage: dotnet run --project tools/TwClass.ClassList [-- --check]
 // --check changes nothing and fails when a committed file is out of date.
+// -- --accepted <names> <result> only reads a list of class names and writes the ones that TwClass takes, which
+// tools/tailwind-comparison uses.
+
+if (args is ["--accepted", var input, var output])
+{
+    using var headless = HeadlessUnitTestSession.StartNew(typeof(HeadlessEntry));
+    var names = JsonSerializer.Deserialize<string[]>(File.ReadAllText(input))!;
+    var accepted = headless.Dispatch(() => ClassListBuilder.FindAccepted(names), CancellationToken.None).GetAwaiter().GetResult();
+    File.WriteAllText(output, JsonSerializer.Serialize(accepted));
+    return 0;
+}
 
 var folder = FindClassListFolder();
 var candidates = Read<Candidates>("candidates.json");

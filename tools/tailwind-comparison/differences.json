@@ -1,0 +1,324 @@
+[
+  {
+    "only": "library",
+    "reason": "Documented, but Tailwind 4.3.5 makes no CSS for them. See https://tailwindcss.com/docs/block-size and /inline-size.",
+    "classes": [
+      "block-dvw",
+      "inline-svh",
+      "(min|max)-inline-svh",
+      "(min|max)-block-dvw"
+    ]
+  },
+  {
+    "only": "library",
+    "reason": "They have no CSS of their own in Tailwind and only mark an element for the variants group-* and peer-*.",
+    "classes": [
+      "group",
+      "peer"
+    ]
+  },
+  {
+    "only": "library",
+    "reason": "Tailwind makes 0px where CSS needs an angle, and the browser drops it. TwClass starts at the same place as without it.",
+    "classes": [
+      "mask-conic-(from|to)-0"
+    ]
+  },
+  {
+    "only": "library",
+    "reason": "Tailwind makes calc(0 * -1), which is no length or angle in CSS, or reads the 0 as a color. TwClass takes it as 0. To be aligned.",
+    "classes": [
+      "-[a-z-]+-\\[0\\]",
+      "(divide-x|divide-y|decoration|text|ring|inset-ring|stroke|outline)-\\[0\\]"
+    ]
+  },
+  {
+    "only": "library",
+    "reason": "TwClass takes any text as the name of a font or feature, where the browser wants a valid name. To be aligned.",
+    "classes": [
+      "font-\\[.+\\]",
+      "font-features-\\[.+\\]"
+    ]
+  },
+  {
+    "only": "library",
+    "reason": "The size of an ellipse needs two lengths, and TwClass also takes one percentage and auto. To be aligned.",
+    "classes": [
+      "mask-radial-\\[(\\d+(\\.\\d+)?%|10%_auto)\\]"
+    ]
+  },
+  {
+    "only": "library",
+    "reason": "The name of a group belongs to a variant such as group-hover/x. TwClass also takes it without one. To be aligned.",
+    "classes": [
+      "group/x:opacity-50"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Names from before v4, which the documentation no longer lists.",
+    "classes": [
+      "(shadow|shadow-inner|rounded(-[a-z]{1,2})?|blur|drop-shadow|filter|transform|transform-cpu|transform-gpu|ring-inset|order-none|overflow-ellipsis|decoration-(slice|clone))",
+      "bg-gradient-to-[a-z]+",
+      "flex-(shrink|grow)(-.+)?",
+      "ring-offset-.+",
+      "-?(start|end)-.+",
+      "max-w-screen-.+",
+      "(bg|object)-(left|right)-(top|bottom)",
+      "placeholder-.+",
+      "backdrop-(filter|blur)",
+      "break-words"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet, see the README: units other than px, rem, em and %, and vw and vh for anything but sizes.",
+    "classes": [
+      "[a-z@-]+-\\[-?[\\d.]+(in|cm|mm|pt|pc|Q|ch|ex|lh|vw|vh|vmin|vmax|dvh|vi)\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet, see the README: calculations.",
+    "classes": [
+      "[a-z-]+-\\[(calc|min|max|clamp)\\(.+\\)\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet, see the README: color-mix() and the keywords of CSS in brackets.",
+    "classes": [
+      "[a-z-]+-\\[color-mix\\(.+\\)\\]",
+      "[a-z@-]+-\\[(currentcolor|inherit|initial)\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet, see the README: several values for the sides, the corners or both directions.",
+    "classes": [
+      "-?(scroll-)?[mp][xy]?-\\[\\S+_\\S+\\]",
+      "(inset|inset-[xy]|gap|translate-[xy]|rounded(-[a-z]{1,2})?|border(-[xy])?)-\\[\\S+_\\S+\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "No equivalent, see the README: Avalonia has nothing for these properties.",
+    "classes": [
+      "backdrop-(brightness|contrast|grayscale|invert|opacity|saturate|sepia)(-.+)?",
+      "-?backdrop-hue-rotate-.+",
+      "columns-.+",
+      "break-(after|before|inside)-.+",
+      "box-decoration-.+",
+      "bg-(fixed|local|scroll)",
+      "clear-.+",
+      "float-.+",
+      "hyphens-.+",
+      "list-.+",
+      "mask-(alpha|luminance|match|type-.+)",
+      "animate-\\[.+\\]",
+      "align-\\[.+\\]",
+      "auto-cols-min",
+      "(auto-cols|auto-rows|grid-cols|grid-rows)-\\[min-content\\]",
+      "grid-(cols|rows)-subgrid",
+      "content-(none|baseline)",
+      "(items|self|place-content|place-items|justify)-baseline(-last)?",
+      "[a-z-]+-(center|end)-safe",
+      "(min-|max-)?(w|h|size|inline|block)-(min|max|fit)",
+      "(min-|max-)?(w|h|size|inline|block)-\\[(min|max|fit)-content\\]",
+      "(basis|flex)-\\[(min|max|fit)-content\\]",
+      "mask-clip-(fill|stroke|view)",
+      "mask-no-clip",
+      "mask-origin-(fill|stroke|view)",
+      "overflow-[xy]-visible",
+      "overscroll-[xy]-.+",
+      "space-[xy]-reverse",
+      "text-(balance|pretty)",
+      "whitespace-break-spaces",
+      "(fixed|relative)",
+      "transform-(3d|flat|border|content|fill|stroke|view)",
+      "translate-3d",
+      "(perspective-)?origin-\\[.+\\]",
+      "(group-|peer-|not-|in-|has-)?(target|user-valid|autofill|inert|aria-busy|aria-\\[sort=ascending\\])(/x)?:opacity-50",
+      "(not-)?(print|noscript|motion-safe|motion-reduce|pointer-coarse|any-pointer-fine|forced-colors):opacity-50",
+      "(not-)?supports-.+:opacity-50"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not applicable, see the README: only for the layout and the content of web pages.",
+    "classes": [
+      "border-(collapse|separate|spacing-.+)",
+      "box-(border|content)",
+      "caption-(top|bottom)",
+      "table(-.+)?",
+      "isolat(e|ion-auto)",
+      "content-\\[.+\\]",
+      "transition-(discrete|normal)",
+      "(contents|flow-root|flex|grid|inline(-(block|flex|grid|table))?)",
+      "contain-.+",
+      "appearance-(auto|none)",
+      "field-sizing-.+",
+      "forced-color-adjust-.+",
+      "touch-.+",
+      "will-change-.+",
+      "scrollbar-(gutter-.+|thin)",
+      "scroll-(auto|smooth)",
+      "resize(-.+)?",
+      "select-.+"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: the keyword in brackets. The class with its name works, as in w-auto and max-w-none.",
+    "classes": [
+      "[a-z@-]+-\\[(auto|none|normal)\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: colors that follow the text or the parent. The mask only needs how opaque a color is.",
+    "classes": [
+      "mask-.+-(from|to)-(current|inherit)(/.+)?",
+      "(caret|fill|stroke)-inherit"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: the color of a shadow taken back to that of its size.",
+    "classes": [
+      "(shadow|inset-shadow|text-shadow)-initial"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: a width in the font unit ch.",
+    "classes": [
+      "max-w-prose"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: a negative value or a percentage in brackets for these classes.",
+    "classes": [
+      "-[a-z-]+-\\[-(10px|20%)\\]",
+      "(ring|inset-ring|divide-[xy]|decoration)-\\[-10px\\]",
+      "-?(space-[xy]|tracking|underline-offset|gap(-[xy])?|decoration|stroke)-\\[(percentage:)?-?[\\d.]+%\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: a length for the place of a color in a gradient, and a plus sign.",
+    "classes": [
+      "(from|via|to)-\\[(length:)?-?[\\d.]+(px|rem|em)\\]",
+      "(from|via|to)-\\[\\+5%\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: a gradient or mask that only gets one color or keyword in brackets.",
+    "classes": [
+      "-?(bg-linear|bg-conic|bg-radial|mask-linear|mask-radial)-\\[(color:)?(red|transparent|#.+|(rgba?|hsl|oklch)\\(.+\\))\\]",
+      "mask-linear-\\[to_right\\]",
+      "mask-radial-\\[circle\\]",
+      "(bg-linear|mask-linear|mask-conic)-\\[0\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: an angle for the place of a color in a round mask, and two places in one class.",
+    "classes": [
+      "mask-conic-(from|to)-\\[-?[\\d.]+(deg|turn|grad|rad)\\]",
+      "mask-.+-(from|to)-\\[\\S+_\\S+\\]",
+      "mask-radial-at-\\[percentage:50%\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: a position or size without its name. Write bg-position-[...], bg-size-[...], mask-position-[...] or mask-size-[...].",
+    "classes": [
+      "(bg|mask)-\\[(-?[\\d.]+(px|rem|em|%)|\\S+_\\S+|center|cover)\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "An address must be one of the app, as in bg-[url(avares://...)].",
+    "classes": [
+      "(bg|mask|fill|stroke|filter|backdrop-filter)-\\[url\\(a\\.png\\)\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "A grid has at most 1000 rows and columns here.",
+    "classes": [
+      "-?(grid-(cols|rows)|(col|row)(-(span|start|end))?)-1500"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Tailwind lets a browser read any word as the name of a grid line or a property.",
+    "classes": [
+      "(col|row)(-(span|start|end))?-\\[(color:)?[a-z-]+\\]",
+      "transition-\\[(color:)?[a-z-]+\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Tailwind makes a calculation of these, and the browser rounds or divides it.",
+    "classes": [
+      "-(z|order|col(-(start|end))?|row(-(start|end))?)-\\[[\\d./-]+\\]",
+      "-scale(-[xyz])?-\\[\\d/\\d\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Numbers that only work by chance, because Tailwind does not check them.",
+    "classes": [
+      "font-stretch-(050|1e2)%",
+      "-bg-conic"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "The weight of a font is a whole number in Avalonia.",
+    "classes": [
+      "font-\\[1\\.5\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "An aspect ratio of 0 changes nothing in a browser.",
+    "classes": [
+      "aspect-0/2",
+      "aspect-\\[0\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: an opacity above 100 for the shadow of a size.",
+    "classes": [
+      "(drop-|text-|inset-)?shadow-(sm|lg)/150"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Not yet: a breakpoint in other units than px, rem and em.",
+    "classes": [
+      "min-\\[50vw\\]:opacity-50"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "They only take the classes that Avalonia has a property for, such as placeholder:text-red-500, or stand for a part of a web page.",
+    "classes": [
+      "(placeholder|selection|before|after|first-letter|first-line|marker|file|backdrop|details-content):opacity-50"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "CSS selectors and rules that Avalonia cannot match.",
+    "classes": [
+      "\\[.+\\]:opacity-50",
+      "aria-foo:opacity-50"
+    ]
+  }
+]
