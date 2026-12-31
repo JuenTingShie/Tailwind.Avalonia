@@ -94,6 +94,13 @@
   },
   {
     "only": "tailwind",
+    "reason": "The value names no @keyframes that there are, so nothing moves in a browser either. The library says so in the log.",
+    "classes": [
+      "animate-\\[.+\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
     "reason": "Not yet, see the README: several values for the sides, the corners or both directions.",
     "classes": [
       "-?(scroll-)?[mp][xy]?-\\[\\S+_\\S+\\]",
@@ -115,7 +122,6 @@
       "hyphens-.+",
       "list-.+",
       "mask-(alpha|luminance|match|type-.+)",
-      "animate-\\[.+\\]",
       "align-\\[.+\\]",
       "auto-cols-min",
       "(auto-cols|auto-rows|grid-cols|grid-rows)-\\[min-content\\]",

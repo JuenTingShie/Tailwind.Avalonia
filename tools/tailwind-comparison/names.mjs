@@ -27,7 +27,7 @@ const arbitraryValues = [
   ...'calc(1px+2px) calc(100%-10px) min(10px,20px) max(10px,50%) clamp(1px,2px,3px)'.split(' '),
   ...'10px_20px 50%_20px 1px_2px_3px_4px auto_100px 10%_auto right_10px_bottom_20px center left_top cover circle to_right'.split(' '),
   ...'url(a.png) ease-in cubic-bezier(0,0,1,1) steps(4,end) 1/2 3/4 span_2 min-content max-content fit-content'.split(' '),
-  ...'length:10px color:red number:3 percentage:50% inset_0_1px_2px_red 0_1px_2px_red smcp'.split(' '),
+  ...'length:10px color:red number:3 percentage:50% inset_0_1px_2px_red 0_1px_2px_red smcp spin_1s_linear_infinite'.split(' '),
   ...`"smcp" 'smcp' "smcp","kern"_0 "smcp"_1 "smcp"_on "kern"_off "frac" smcp,kern=0 kern=0 "wght"_500`.split(' '),
 ];
 
