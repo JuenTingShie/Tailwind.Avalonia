@@ -158,7 +158,7 @@ const reference = /var\(\s*(--[A-Za-z\d_\u0080-\uffff-]+)\s*\)/g;
 export const isShadow = (name: string): boolean => /^--(?:(?:inset|drop|text)-)?shadow-$/.test(namespaceOf(name)?.prefix ?? '');
 
 /** A length of a shadow that the classes take in brackets. */
-const knownSize = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:(?<=^-?[0.]+)|px|r?em|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))$/i;
+const knownSize = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:(?<=^-?[0.]+)|px|r?em|ex|ch|ic|cap|lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))$/i;
 export const isColor = (name: string): boolean => namespaceOf(name)?.kind === 'a color';
 
 /**
@@ -556,7 +556,7 @@ export function parseThemeValue({ variables: data }: ClassList, colors: Readonly
 
   const isRight = use !== undefined && takes({ data, colors }, use, css) && !isOpenMath(css.text, use.hasPercentages);
   const isLength = (css.type & (cssTypes.length | cssTypes.negativeLength)) !== 0;
-  return isRight && (!isLength || /\d(?:px|r?em|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))$/i.test(css.text) || isWholeMath(css.text)) && ((kind !== lengthKind && kind !== 'a size') || !css.text.includes(' ') || isWholeMath(css.text)) ? css.text : undefined;
+  return isRight && (!isLength || /\d(?:px|r?em|ex|ch|ic|cap|lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))$/i.test(css.text) || isWholeMath(css.text)) && ((kind !== lengthKind && kind !== 'a size') || !css.text.includes(' ') || isWholeMath(css.text)) ? css.text : undefined;
 }
 
 /** Tailwind's default theme. */

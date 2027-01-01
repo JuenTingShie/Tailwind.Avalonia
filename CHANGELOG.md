@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file.
 - Calculations can mix percentages with other units: `w-[calc(100%-2rem)]`, `h-[min(100%,20rem)]`, `left-[calc(50%-1px)]`. This works for sizes, padding, margin, offsets, `translate-*`, `basis-*`, the tracks of a `Grid`, `rounded-*`, `indent-*`, font sizes and line heights, and follows the layout when it changes. In other classes, such as `bg-position-*`, they are still ignored with a warning in the log.
 - Lengths in parts of the window or of a container in every class, and not only in sizes: `p-[2vw]`, `text-[clamp(1rem,5vw,3rem)]`, `rounded-[1cqw]`.
 - The units `vmin`, `vmax`, `vi` and `vb`, also with `s`, `l` or `d` in front, and `cqmin` and `cqmax`.
+- Lengths in units of the font: `ch`, `ex`, `cap`, `ic` and `lh`, as in `max-w-[60ch]`, `h-[2lh]` and `w-[calc(100%-4ch)]`. They follow the font, the font size and the line height of the element.
 - `--spacing(4)` in brackets is four times the variable `--spacing`: `py-[calc(--spacing(4)-1px)]`.
 - Lengths in `in`, `cm`, `mm`, `Q`, `pc` and `pt`: `w-[5cm]` and `text-[12pt]`.
 - `Tw.Theme` takes the same calculations and units: `--radius-card: calc(var(--radius-xl) - 1px)` `--spacing-gutter: --spacing(6)` and `--spacing-page: calc(100% - 2rem)`.
@@ -18,6 +19,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - `mask-radial-at-[percentage:50%]` sets the center of the mask, as in Tailwind. It was ignored.
+- `h-lh`, `min-h-lh` and `max-h-lh` use the line height of the classes on every element, as in Tailwind: `h-lh text-lg` on a `Border` is 28px high. It was the line height of the text around it.
 
 ## 12.0.0-preview.9 — 2027-01-01
 

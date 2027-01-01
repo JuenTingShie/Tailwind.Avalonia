@@ -114,6 +114,47 @@ public partial class Tw
         public double InheritedFontSize() => ReadFromTextParent(TextElement.FontSizeProperty);
 
         /// <summary>
+        /// The size of 1ch, 1ex and so on for the font of the element.
+        /// </summary>
+        /// <param name="unit">The unit.</param>
+        /// <param name="fontSize">The font size, which can come from a class.</param>
+        /// <param name="typeface">The font, which can come from a class too.</param>
+        /// <param name="hasLineHeight">Whether a class asks for the line height of the font itself.</param>
+        public double SizeOfFontUnit(string unit, double fontSize, Typeface typeface, bool hasLineHeight)
+        {
+            if (unit == "lh" && !hasLineHeight)
+            {
+                Sources.Add((element, TextBlock.LineHeightProperty));
+
+                if (element.GetValue(TextBlock.LineHeightProperty) is var lineHeight && !double.IsNaN(lineHeight))
+                {
+                    return lineHeight;
+                }
+            }
+
+            Sources.Add((element, TextElement.FontVariationsProperty));
+            return Tw.SizeOfFontUnit(unit, fontSize, typeface, element.GetValue(TextElement.FontVariationsProperty));
+        }
+
+        /// <summary>
+        /// Does the same with the font of the parent, for a font size.
+        /// </summary>
+        public double SizeOfInheritedFontUnit(string unit)
+        {
+            if (unit == "lh" && ReadFromTextParent(TextBlock.LineHeightProperty) is var lineHeight && !double.IsNaN(lineHeight))
+            {
+                return lineHeight;
+            }
+
+            var typeface = new Typeface(
+                ReadFromTextParent(TextElement.FontFamilyProperty),
+                ReadFromTextParent(TextElement.FontStyleProperty),
+                ReadFromTextParent(TextElement.FontWeightProperty),
+                ReadFromTextParent(TextElement.FontStretchProperty));
+            return Tw.SizeOfFontUnit(unit, InheritedFontSize(), typeface, ReadFromTextParent(TextElement.FontVariationsProperty));
+        }
+
+        /// <summary>
         /// The text properties of the parent, for a variable that is not valid. Null for one without a value of its own.
         /// </summary>
         public object? InheritedTextValue(string propertyName) => propertyName switch

@@ -26,6 +26,8 @@ internal static class CssMath
     // Chrome has no length above this one.
     private const double LargestLength = 33554400;
 
+    private static readonly string[] FontUnits = ["em", "ex", "ch", "ic", "cap", "lh"];
+
     private static readonly string[] ViewportUnits = ["vw", "vh", "vi", "vb", "vmin", "vmax"];
 
     private static readonly Dictionary<string, (string Unit, double Factor)> Units = new(StringComparer.Ordinal)
@@ -61,7 +63,7 @@ internal static class CssMath
 
     /// <summary>
     /// Whether a text has a calculation that is right in CSS, but that the library cannot do: one with a unit or a function that
-    /// is not supported, such as 1ch or round(), or one with a percentage for a class that does not take it.
+    /// is not supported, such as 1rlh or round(), or one with a percentage for a class that does not take it.
     /// </summary>
     /// <param name="text">A value, in which an underscore can stand for a space.</param>
     /// <param name="hasPercentages">Whether the class can calculate with a percentage and a length.</param>
@@ -87,9 +89,15 @@ internal static class CssMath
     /// </summary>
     public static Func<string, double?> UsualSizes(bool hasPercentages) => unit =>
         unit == "em" ? UsualFontSize
+        : IsPartOfFont(unit) ? UsualPart
         : unit == "%" ? (hasPercentages ? UsualPart : null)
         : IsPartOfLayout(unit) ? UsualPart
         : null;
+
+    /// <summary>
+    /// Whether a unit follows the font of the element: em, ch, lh. Those of the root of a page, such as rch, do not exist here.
+    /// </summary>
+    public static bool IsPartOfFont(string unit) => Array.IndexOf(FontUnits, unit) >= 0;
 
     /// <summary>
     /// Whether a unit is a part of the window or of a container: vw, dvh, cqmin.

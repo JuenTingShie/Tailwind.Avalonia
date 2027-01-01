@@ -26,6 +26,13 @@
   },
   {
     "only": "tailwind",
+    "reason": "No equivalent, see the README: units that follow the root of a page.",
+    "classes": [
+      "[a-z@-]+-\\[-?[\\d.]+rlh\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
     "reason": "Names from before v4, which the documentation no longer lists.",
     "classes": [
       "(shadow|shadow-inner|rounded(-[a-z]{1,2})?|blur|drop-shadow|filter|transform|transform-cpu|transform-gpu|ring-inset|order-none|overflow-ellipsis|decoration-(slice|clone))",
@@ -33,18 +40,12 @@
       "flex-(shrink|grow)(-.+)?",
       "ring-offset-.+",
       "-?(start|end)-.+",
+      "max-w-prose",
       "max-w-screen-.+",
       "(bg|object)-(left|right)-(top|bottom)",
       "placeholder-.+",
       "backdrop-(filter|blur)",
       "break-words"
-    ]
-  },
-  {
-    "only": "tailwind",
-    "reason": "Not yet, see the README: units that depend on the font, except em and rem.",
-    "classes": [
-      "[a-z@-]+-\\[-?[\\d.]+(ch|ex|lh)\\]"
     ]
   },
   {
@@ -167,13 +168,6 @@
   },
   {
     "only": "tailwind",
-    "reason": "Not yet: a width in the font unit ch.",
-    "classes": [
-      "max-w-prose"
-    ]
-  },
-  {
-    "only": "tailwind",
     "reason": "Not yet: a negative value or a percentage in brackets for these classes.",
     "classes": [
       "-[a-z-]+-\\[-(10px|20%)\\]",
@@ -186,7 +180,7 @@
     "only": "tailwind",
     "reason": "Not yet: a length for the place of a color in a gradient, and a plus sign.",
     "classes": [
-      "(from|via|to)-\\[(length:)?-?[\\d.]+(px|rem|em|in|cm|mm|pt|pc|Q|[dls]?v\\w+|cq\\w+)\\]",
+      "(from|via|to)-\\[(length:)?-?[\\d.]+(px|rem|em|ch|ex|cap|ic|r?lh|in|cm|mm|pt|pc|Q|[dls]?v\\w+|cq\\w+)\\]",
       "(from|via|to)-\\[\\+5%\\]"
     ]
   },
@@ -220,7 +214,7 @@
     "only": "tailwind",
     "reason": "Not yet: a position or size without its name. Write bg-position-[...], bg-size-[...], mask-position-[...] or mask-size-[...].",
     "classes": [
-      "(bg|mask)-\\[(-?[\\d.]+(px|rem|em|in|cm|mm|pt|pc|Q|[dls]?v\\w+|cq\\w+|%)|(calc|min|clamp|--spacing)\\(.+\\)|\\S+_\\S+|center|cover)\\]"
+      "(bg|mask)-\\[(-?[\\d.]+(px|rem|em|ch|ex|cap|ic|r?lh|in|cm|mm|pt|pc|Q|[dls]?v\\w+|cq\\w+|%)|(calc|min|clamp|--spacing)\\(.+\\)|\\S+_\\S+|center|cover)\\]"
     ]
   },
   {

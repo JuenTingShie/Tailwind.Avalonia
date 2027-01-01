@@ -1035,12 +1035,12 @@ internal sealed class ThemeVariables
         /// <summary>
         /// The end of a length that the classes take in brackets.
         /// </summary>
-        public static readonly Regex KnownUnit = new(@"\d(?:px|r?em|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        public static readonly Regex KnownUnit = new(@"\d(?:px|r?em|ex|ch|ic|cap|lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
         /// <summary>
         /// A length of a shadow that the classes take in brackets.
         /// </summary>
-        public static readonly Regex KnownSize = new(@"\A-?(?:\d+(?:\.\d+)?|\.\d+)(?:(?<=\A-?[0.]+)|px|r?em|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        public static readonly Regex KnownSize = new(@"\A-?(?:\d+(?:\.\d+)?|\.\d+)(?:(?<=\A-?[0.]+)|px|r?em|ex|ch|ic|cap|lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
         /// <summary>
         /// A string or an address, in which a semicolon is only text.

@@ -218,7 +218,7 @@ internal static class VariableUses
     private const string PositionHints = "percentage position";
 
     // The other values of the CSS properties, for the variables of an app.
-    private const string Size = @"(?:0|[+-]?[\d.]+(?:%|[a-z]*(?:px|em|ex|ch|ic|lh|vw|vh|vi|vb|vmin|vmax)|cm|mm|q|in|pt|pc))";
+    private const string Size = @"(?:0|[+-]?[\d.]+(?:%|[a-z]*(?:px|em|ex|ch|ic|cap|lh|vw|vh|vi|vb|vmin|vmax)|cm|mm|q|in|pt|pc))";
     private const string Word = @"-?[a-z_][\w-]*";
     private const string LineNumber = @"-?[1-9]\d*";
     private const string ContentSizes = @"(?:min|max|fit)-content|fit-content\(.*\)|stretch";

@@ -680,24 +680,27 @@ public partial class Tw
     }
 
     /// <summary>
-    /// A length in em inside brackets, or an address, which can contain something that looks like one.
+    /// A length in em or another unit of the font inside brackets, or an address, which can contain something that looks like
+    /// one.
     /// </summary>
-    [GeneratedRegex(@"url\([^)]*\)|(?<=[\[(,_])(?<number>-?(\d+(\.\d+)?|\.\d+))em(?=[\]),_])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex EmLength();
+    [GeneratedRegex(@"url\([^)]*\)|(?<=[\[(,_])(?<number>-?(\d+(\.\d+)?|\.\d+))(?<unit>em|ex|ch|ic|cap|lh)(?=[\]),_])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FontLength();
 
     /// <summary>
-    /// Writes the lengths in em of an arbitrary value in pixels, so that every utility can use them: p-[2em] becomes
-    /// p-[40px] with a font size of 20. The font size is only looked up when there is such a length.
+    /// Writes the lengths in em, ch and so on of an arbitrary value in pixels, so that every utility can use them: p-[2em]
+    /// becomes p-[40px] with a font size of 20. A size is only looked up when there is such a length.
     /// </summary>
-    private static string ReplaceEm(string utility, Func<double> fontSize)
+    /// <param name="utility">The class without its variants.</param>
+    /// <param name="sizeOf">The size of 1em, 1ch and so on.</param>
+    private static string ReplaceFontUnits(string utility, Func<string, double> sizeOf)
     {
         if (!utility.Contains('['))
         {
             return utility;
         }
 
-        var result = EmLength().Replace(utility, match => match.Groups["number"] is { Success: true } number
-            ? (double.Parse(number.Value, CultureInfo.InvariantCulture) * fontSize()).ToString("0.##########", CultureInfo.InvariantCulture) + "px"
+        var result = FontLength().Replace(utility, match => match.Groups["number"] is { Success: true } number
+            ? (double.Parse(number.Value, CultureInfo.InvariantCulture) * sizeOf(match.Groups["unit"].Value.ToLowerInvariant())).ToString("0.##########", CultureInfo.InvariantCulture) + "px"
             : match.Value);
 
         if (!CssMath.IsNeeded(result))
@@ -707,18 +710,20 @@ public partial class Tw
 
         // The percentage of a line height is a part of the font size too.
         var hasPercentages = result.StartsWith("leading-", StringComparison.Ordinal) || result.StartsWith("text-", StringComparison.Ordinal);
-        return Calculate(result, unit => unit == "em" || (unit == "%" && hasPercentages) ? SizeOfFont(unit, fontSize()) : null);
+        return Calculate(result, unit => unit == "%" && !hasPercentages ? null : SizeOfFontUnit(unit, sizeOf));
     }
 
     /// <summary>
-    /// The size of 1em or 1% of a font size. Null for every other unit.
+    /// The size of 1em, 1ch and so on, or of 1% of the font size. Null for a unit that has nothing to do with the font.
     /// </summary>
-    private static double? SizeOfFont(string unit, double fontSize) => unit switch
-    {
-        "em" => fontSize,
-        "%" => fontSize / 100,
-        _ => null,
-    };
+    private static double? SizeOfFontUnit(string unit, Func<string, double> sizeOf) =>
+        unit == "%" ? sizeOf("em") / 100 : CssMath.IsPartOfFont(unit) ? sizeOf(unit) : null;
+
+    /// <summary>
+    /// Whether a class has a length in a unit of the font other than em.
+    /// </summary>
+    private static bool HasFontUnit(string utility) =>
+        utility.Contains('[') && FontLength().Matches(utility).Any(static match => match.Groups["unit"] is { Success: true } unit && !unit.Value.Equals("em", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Parses the width of a screen or a container in brackets, where em is the font size that the user chose.

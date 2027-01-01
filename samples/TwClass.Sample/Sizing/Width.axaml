@@ -8,7 +8,7 @@
         Section="Sizing"
         Title="width"
         Intro="Utilities for setting the width of an element. They map to Avalonia's Width and, for full and fit, to HorizontalAlignment."
-        Supported="A number is a step of 4px: w-24 is 96px. Names go from w-3xs (256px) to w-7xl (1280px), and brackets take an exact size.&#10;w-1/2 and w-[50%] are a part of the space in the parent, w-screen and w-[25vw] of the window. Both follow when it changes. A calculation can mix them with other units: w-[calc(100%-2rem)].&#10;w-full stretches the element to fill its parent, w-auto takes a width back, and w-fit makes it only as wide as its content.&#10;size-* sets the width and the height at once: size-10, size-1/2.&#10;Of two w-* classes, the one that comes later in Tailwind's order wins, wherever it is written. Use only one."
+        Supported="A number is a step of 4px: w-24 is 96px. Names go from w-3xs (256px) to w-7xl (1280px), and brackets take an exact size.&#10;w-1/2 and w-[50%] are a part of the space in the parent, w-screen and w-[25vw] of the window. Both follow when it changes. A calculation can mix them with other units: w-[calc(100%-2rem)].&#10;w-[20ch] is as wide as 20 zeros in the font of the element, which suits text.&#10;w-full stretches the element to fill its parent, w-auto takes a width back, and w-fit makes it only as wide as its content.&#10;size-* sets the width and the height at once: size-10, size-1/2.&#10;Of two w-* classes, the one that comes later in Tailwind's order wins, wherever it is written. Use only one."
         CollapsedRowCount="4">
         <docs:DocsPage.Utilities>
             <docs:UtilityReferenceRow ClassName="w-&lt;number&gt;" AxamlStyle="Width=&quot;&lt;number&gt;&quot;" />
