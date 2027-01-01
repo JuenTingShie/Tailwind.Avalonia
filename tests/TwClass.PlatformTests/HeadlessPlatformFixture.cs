@@ -24,6 +24,10 @@ public sealed class HeadlessPlatformFixture : IDisposable
 
     private static readonly List<Window> OpenedWindows = [];
 
+    private const int TestsPerCollection = 20;
+
+    private static int _testCount;
+
     static HeadlessPlatformFixture()
     {
         Window.WindowOpenedEvent.AddClassHandler<Window>(static (window, _) => OpenedWindows.Add(window));
@@ -65,6 +69,12 @@ public sealed class HeadlessPlatformFixture : IDisposable
             foreach (var window in OpenedWindows.ToArray())
             {
                 window.Close();
+            }
+
+            // A change of Tw.Theme updates every element that is still in memory, so those of earlier tests slow down the next.
+            if (++_testCount % TestsPerCollection == 0)
+            {
+                GC.Collect();
             }
         }
     }
