@@ -304,12 +304,35 @@
     "without": []
   },
   {
-    "name": "calculation",
+    "name": "calculation with a percentage",
     "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none);",
     "before": "w-[calc(100%_-_var(",
     "after": "",
-    "first": [],
-    "last": [],
-    "without": []
+    "first": [["--my-half", "50%"]],
+    "last": [["--my-size", "'--my-size' is a length, which TwClass does not support here"]],
+    "without": ["--spacing", "--color-red-500"]
+  },
+  {
+    "name": "calculation",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none); --my-sum: calc(1rem + 2px);",
+    "before": ["p-[calc(var(", "p-[calc(2*var("],
+    "after": "",
+    "first": [
+      ["--breakpoint-3xl", "1920px"],
+      ["--my-half", "50%"],
+      ["--my-size", "12px"],
+      ["--my-sum", "18px"],
+      ["--spacing-gutter", "12px"],
+      ["--spacing", "4px"]
+    ],
+    "without": ["--color-brand", "--color-red-500", "--font-sans", "--leading-tight"]
+  },
+  {
+    "name": "number in a calculation",
+    "theme": "--color-brand: #0af; --spacing-gutter: 12px; --breakpoint-3xl: 120rem; --my-color: red; --my-size: 12px; --my-glow: 0 0 4px red; --my-half: 50%; --my-lost: var(--none); --my-sum: calc(1rem + 2px);",
+    "before": ["p-[calc(1rem*var(", "p-[--spacing(var("],
+    "after": "",
+    "first": [["--text-xs--line-height", "1.3333333333"]],
+    "without": ["--color-red-500", "--spacing", "--font-sans"]
   }
 ]

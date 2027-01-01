@@ -108,6 +108,10 @@ function sortNames(places: ReadonlyMap<string, number>, names: Iterable<string>)
 const wholeStart = /[-/](?:\((?:[a-z-]+:)?|\[(?:[a-z-]+:)?var\()$/;
 const wholeEnd = /^\)\]?(?:\/|$)/;
 
+/** The start of a calculation in brackets, or --spacing(). */
+const startOfMath = /\[.*(?:(?<![a-z-])(?:calc|min|max|clamp)|--spacing)\(/;
+const countOpen = (text: string) => text.split('(').length - text.split(')').length;
+
 /** A name that no theme has. */
 const missingName = '--no-such-variable';
 
@@ -118,7 +122,11 @@ const missingName = '--no-such-variable';
  * class-list/variable-suggestions.json tests both.
  */
 export function suggestVariables(list: ClassList, { variants, variable }: ClassContext, theme: VariableSource): Suggestion[] {
-  const { before, rest } = variable!;
+  const { before } = variable!;
+  const open = startOfMath.test(before) ? countOpen(before + variable!.rest) : 0;
+
+  // A calculation that is not written to its end yet: p-[calc(var(--my-size).
+  const rest = open > 0 ? variable!.rest.replace(/(?=\][^\]]*$)|$/, ')'.repeat(open)) : variable!.rest;
 
   if (findPrefixes(list, variants)?.some((prefix) => before.startsWith(prefix)) === false) {
     return [];
@@ -136,7 +144,7 @@ export function suggestVariables(list: ClassList, { variants, variable }: ClassC
 
   // In a longer value, more can have to follow before it is right: shadow-[0_var(--my-size)_4px].
   if (fitting.length === 0 && !(wholeStart.test(before) && wholeEnd.test(rest))) {
-    return found.filter(({ state }) => state === 'wrong').map(({ name, value }) => toSuggestion(name, value));
+    return startOfMath.test(before) ? [] : found.filter(({ state }) => state === 'wrong').map(({ name, value }) => toSuggestion(name, value));
   }
 
   const others = found.filter(({ name, state }) => state !== 'valid' && !places.has(name) && isOwn(name));
