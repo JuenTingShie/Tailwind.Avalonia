@@ -88,9 +88,9 @@ public partial class Tw
                 return match.Value;
             }
 
-            var pixels = double.Parse(match.Groups["number"].Value, NumberStyles.Float, CultureInfo.InvariantCulture) / 100 * SizeOfUnit(match.Groups["unit"].Value.ToLowerInvariant());
-            isKnown &= double.IsFinite(pixels);
-            return CssMath.Write(pixels) + "px";
+            var size = SizeOfUnit(match.Groups["unit"].Value.ToLowerInvariant());
+            isKnown &= double.IsFinite(size);
+            return CssMath.WritePixels(double.Parse(match.Groups["number"].Value, NumberStyles.Float, CultureInfo.InvariantCulture) / 100 * size);
         });
 
         return isKnown ? string.Join(PartSeparator, result.Split(PartSeparator).Select(static part => Calculate(part))) : null;

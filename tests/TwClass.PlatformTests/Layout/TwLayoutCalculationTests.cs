@@ -119,6 +119,8 @@ public class TwLayoutCalculationTests
     [InlineData("p-[2vw]", 20)]
     [InlineData("p-[min(10%,30px)]", 30)]
     [InlineData("p-[2cqi]", 20)]
+    [InlineData("p-[-1e400vw]", 0)]
+    [InlineData("p-[1e400vw]", 33554400)]
     [InlineData("p-page", 368)]
     public void Padding(string classes, double expected) => RunWithTheme(() =>
     {

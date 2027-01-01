@@ -258,6 +258,11 @@ internal static class CssMath
         return text == "-0" ? "0" : text;
     }
 
+    /// <summary>
+    /// Writes a length, which is never longer than a browser allows.
+    /// </summary>
+    public static string WritePixels(double pixels) => Write(new Value(Pixels, pixels));
+
     private static string Write(Value value)
     {
         var (unit, number) = value.Terms.Single();
