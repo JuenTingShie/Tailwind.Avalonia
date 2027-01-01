@@ -7,13 +7,23 @@
     <docs:DocsPage
         Section="Core concepts"
         Title="Functions and directives"
-        Intro="Tailwind adds directives and functions to CSS. An Avalonia app has no CSS files, so TwClass has none of them. Most have a counterpart in AXAML."
-        Supported="@theme: tw:Tw.Theme on the Application, with the same variables.&#10;@apply: a Style of Avalonia with a Setter for tw:Tw.Class.&#10;@variant and @custom-variant: a variant in the class, such as dark:bg-black, or one of your own such as [&amp;.late]:bg-red-500.&#10;--alpha(): an opacity after a slash, such as bg-red-500/50.&#10;--spacing(): the number in a class. p-4 is four times --spacing."
+        Intro="Tailwind adds directives and functions to CSS. An Avalonia app has no CSS files, so TwClass has no directives. Most have a counterpart in AXAML. Of the functions, --spacing() works in a class and in the theme."
+        Supported="@theme: tw:Tw.Theme on the Application, with the same variables.&#10;@apply: a Style of Avalonia with a Setter for tw:Tw.Class.&#10;@variant and @custom-variant: a variant in the class, such as dark:bg-black, or one of your own such as [&amp;.late]:bg-red-500.&#10;--alpha(): an opacity after a slash, such as bg-red-500/50."
         SupportedTitle="What to use instead">
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Directives" Text="@import · @theme · @source · @utility · @variant · @custom-variant · @apply · @reference" />
-            <docs:DocsGap Title="Functions" Text="--alpha() · --spacing()" />
+            <docs:DocsGap Title="Functions" Text="--alpha()" />
             <docs:DocsGap Title="For Tailwind CSS v3" Text="@config · @plugin · theme()" />
         </docs:DocsPage.Gaps>
+
+        <docs:DocsSection
+            Heading="--spacing()"
+            Summary="--spacing(4) is four times the variable --spacing, as in p-4. It is useful in a calculation.">
+            <docs:DocsExample>
+                <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="rounded-lg bg-sky-500 px-8 py-[calc(--spacing(4)-1px)]">
+                    <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="15px above and below" tw:Tw.Class="font-medium text-white" />
+                </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
     </docs:DocsPage>
 </UserControl>

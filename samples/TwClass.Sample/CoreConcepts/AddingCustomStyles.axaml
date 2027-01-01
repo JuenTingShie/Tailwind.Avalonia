@@ -12,6 +12,7 @@
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Directives in a stylesheet" Text="@utility · @layer · @apply" />
             <docs:DocsGap Title="Properties of your own" Text="[mask-type:luminance]" />
+            <docs:DocsGap Title="Calculations" Text="w-[calc(100%-2rem)] · w-[min(100%,20rem)] · round() · abs() · mod() · sin()" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -36,6 +37,24 @@
                 <Border docs:DocsCode.Show="True" HorizontalAlignment="Center" tw:Tw.Class="w-[180px] rounded-[10px] bg-[#bada55] p-[18px]">
                     <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Your own values" tw:Tw.Class="text-[13px] text-gray-900" />
                 </Border>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Calculating a value"
+            Summary="Brackets also take calc(), min(), max() and clamp(). The spaces around the operators can be missing, and --spacing(4) is four times the spacing unit of the theme.">
+            <docs:DocsExample>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="16" LineSpacing="16">
+                    <docs:DocsCaptioned Caption="w-[calc(5rem+2px)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-20 w-[calc(5rem+2px)] rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="w-[clamp(3rem,10rem,2in)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-20 w-[clamp(3rem,10rem,2in)] rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                    <docs:DocsCaptioned Caption="w-[--spacing(30)]">
+                        <Border docs:DocsCode.Show="True" tw:Tw.Class="h-20 w-[--spacing(30)] rounded-lg bg-sky-500" />
+                    </docs:DocsCaptioned>
+                </WrapPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 

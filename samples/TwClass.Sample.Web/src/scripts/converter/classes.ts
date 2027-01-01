@@ -52,13 +52,13 @@ const box =
 // As in Tailwind, a variable is for the first thing that a class can set, unless there is a type in front of it:
 // text-(--x) is a color, and text-(length:--x) a size.
 const textGroups: [string, RegExp][] = [
-    ['size', /^text-(xs|sm|base|lg|\d?xl|\[[\d.]+(px|r?em|%)\]|[[(](length|percentage|size|absolute-size|relative-size):.*[\])])(\/|$)/],
+    ['size', /^text-(xs|sm|base|lg|\d?xl|\[([\d.]+(px|r?em|%|cm|mm|Q|in|p[ct])|(calc|min|max|clamp|--spacing)\(.*\))\]|[[(](length|percentage|size|absolute-size|relative-size):.*[\])])(\/|$)/],
     ['align', /^text-(left|center|right|justify|start|end)$/],
     ['wrap', /^(text-(wrap|nowrap|balance|pretty)|whitespace-.*)$/],
     ['cut', /^(truncate|text-(ellipsis|clip)|line-clamp-.*)$/],
     ['shadow', /^text-shadow(-|$)/],
     ['color', /^text-/],
-    ['weight', /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\d+|\[\d+\]|\((?!family-name:|generic-name:).*|\[(var\(|number:).*)$/],
+    ['weight', /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\d+|\[\d+\]|\((?!family-name:|generic-name:).*|\[(var\(|number:|(calc|min|max|clamp)\().*)$/],
     ['family', /^font-/],
     ['leading', /^leading-/],
     ['tracking', /^-?tracking-/],
