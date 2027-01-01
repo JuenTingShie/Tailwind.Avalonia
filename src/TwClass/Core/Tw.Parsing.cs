@@ -689,11 +689,24 @@ public partial class Tw
     /// Writes the lengths in em of an arbitrary value in pixels, so that every utility can use them: p-[2em] becomes
     /// p-[40px] with a font size of 20. The font size is only looked up when there is such a length.
     /// </summary>
-    private static string ReplaceEm(string utility, Func<double> fontSize) => !utility.Contains('[')
-        ? utility
-        : EmLength().Replace(utility, match => match.Groups["number"] is { Success: true } number
+    private static string ReplaceEm(string utility, Func<double> fontSize)
+    {
+        if (!utility.Contains('['))
+        {
+            return utility;
+        }
+
+        var result = EmLength().Replace(utility, match => match.Groups["number"] is { Success: true } number
             ? (double.Parse(number.Value, CultureInfo.InvariantCulture) * fontSize()).ToString("0.##########", CultureInfo.InvariantCulture) + "px"
             : match.Value);
+        return CssMath.IsNeeded(result) ? Calculate(result, fontSize()) : result;
+    }
+
+    /// <summary>
+    /// Parses the width of a screen or a container in brackets, where em is the font size that the user chose.
+    /// </summary>
+    private static bool TryParseWidth(string token, out double pixels) =>
+        TryParseArbitraryDouble(CssMath.Fold(CssMath.AddSpaces(token), CssMath.UsualFontSize), out pixels);
 
     /// <summary>
     /// Parses a length in brackets to pixels. As in CSS, only 0 can be without a unit: [120] is not a length.

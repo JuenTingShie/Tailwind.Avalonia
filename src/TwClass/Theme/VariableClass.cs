@@ -116,12 +116,36 @@ internal sealed class VariableClass
         {
             hint = value.StartsWith("url(", StringComparison.Ordinal) || value.Contains("gradient(", StringComparison.Ordinal) ? "image"
                 : StartsWithNumber(value) ? "length"
+                : CssMath.IsStart(value) ? HintOfCalculation(root)
                 : string.Empty;
         }
 
         return VariableUses.Find(root, hint) is { } use && (!isNegative || VariableUses.HasNegative(root))
             ? new VariableClass(root, isNegative, use, value, isVariable ? variable : null)
             : null;
+    }
+
+    /// <summary>
+    /// The type hint that Tailwind has for a calculation. For a picture, it takes one for a percentage first.
+    /// </summary>
+    public static string HintOfCalculation(string root) => root is "bg" or "mask" ? "percentage" : "length";
+
+    /// <summary>
+    /// Writes the calculations of a class as in CSS: p-[--spacing(4)] becomes p-[calc(4px_*_4)].
+    /// </summary>
+    public static string WithSpaces(string utility, ThemeVariables theme)
+    {
+        if (!utility.Contains('('))
+        {
+            return utility;
+        }
+
+        if (utility.Contains("--spacing(", StringComparison.Ordinal) && theme.TryGetValue(ThemeNamespace.SpacingUnit, out var unit, out _))
+        {
+            utility = CssMath.ReplaceSpacing(utility, unit.Text, "_");
+        }
+
+        return CssMath.AddSpaces(utility);
     }
 
     /// <summary>
@@ -163,6 +187,7 @@ internal sealed class VariableClass
     /// <param name="theme">The theme of the app.</param>
     public static VariableVerdict Check(string utility, ThemeVariables theme)
     {
+        utility = WithSpaces(utility, theme);
         var slash = theme.ChangesOpacity || utility.Contains("--", StringComparison.Ordinal) ? Brackets.IndexOutside(utility, '/') : -1;
 
         if (slash < 0 && !utility.Contains("--", StringComparison.Ordinal))
@@ -276,8 +301,8 @@ internal sealed class VariableClass
             return string.Empty;
         });
 
-        // var(--name,red) and calc() with a variable are not supported.
-        if (text.Contains("--", StringComparison.Ordinal) || Patterns.Calculation.IsMatch(text))
+        // var(--name,red) is not supported, and neither is a calculation that needs the size of something.
+        if (text.Contains("--", StringComparison.Ordinal) || CssMath.IsOpen(text))
         {
             return new VariableVerdict(VariableState.Unsupported);
         }
@@ -293,7 +318,14 @@ internal sealed class VariableClass
             return new VariableVerdict(Fits(text) ? VariableState.Valid : VariableState.Unsupported);
         }
 
-        var css = text.Replace('_', ' ').Trim();
+        // Only the type counts, and the font size does not change it.
+        var css = CssMath.Fold(text.Replace('_', ' ').Trim(), CssMath.UsualFontSize);
+
+        if (CssMath.IsWhole(text))
+        {
+            var result = Use.Settle(CssValue.Read(text));
+            return Use.Takes(result) ? default : new VariableVerdict(VariableState.Wrong, $"'{css}' is not a value that {Use.Purpose} can have");
+        }
 
         if (Use.IsOtherList(CssValue.Read(css)) && !Use.IsStartOfGradient(css))
         {
@@ -316,6 +348,13 @@ internal sealed class VariableClass
 
     private VariableVerdict CheckVariable(CssValue value)
     {
+        if (CssMath.IsOpen(value.Text))
+        {
+            return new VariableVerdict(VariableState.Unsupported);
+        }
+
+        value = Use.Settle(value);
+
         // CSS calculates with the value then, which only works for a single number, and 0 is no length there.
         var isTaken = IsNegative
             ? (value.Type & Use.Accepts) != 0 || ((value.Type & Use.Unsupported & (CssTypes.AnyLength | CssTypes.AnyPercentage)) != 0)
@@ -400,8 +439,6 @@ internal sealed class VariableClass
     private static class Patterns
     {
         public static readonly Regex Reference = new(@"var\((?<name>--[A-Za-z0-9_\u0080-\uffff-]+)\)", RegexOptions.CultureInvariant);
-
-        public static readonly Regex Calculation = new(@"(?<![a-z])(?:calc|min|max|clamp)\(", RegexOptions.CultureInvariant);
 
         /// <summary>
         /// A type hint. The start of an address (avares://) is not one.

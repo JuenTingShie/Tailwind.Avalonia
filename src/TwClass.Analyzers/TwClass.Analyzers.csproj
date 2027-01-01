@@ -16,6 +16,7 @@
   <!-- The library reads a theme with the same code. Avalonia is not there during a build: Color.cs stands in for it. -->
   <ItemGroup>
     <Compile Include="..\TwClass\Core\Brackets.cs" Link="Shared\Brackets.cs" />
+    <Compile Include="..\TwClass\Theme\CssMath.cs" Link="Shared\CssMath.cs" />
     <Compile Include="..\TwClass\Theme\CssValue.cs" Link="Shared\CssValue.cs" />
     <Compile Include="..\TwClass\Theme\CssAnimation.cs" Link="Shared\CssAnimation.cs" />
     <Compile Include="..\TwClass\Theme\ThemeNamespace.cs" Link="Shared\ThemeNamespace.cs" />

@@ -1,5 +1,6 @@
 import { indexOutsideBrackets } from './classContext.ts';
 import { findClassLists, parseName, splitClasses } from './classSorter.ts';
+import { addMathSpaces, foldMath, formatNumber, isOpenMath, isWholeMath, needsMath, replaceSpacing, startsWithMath, usualFontSize } from './cssMath.ts';
 import { cssTypes, describeValue, fitsShadow, readShadows, readValue, splitList, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { findOpacity, namespacesOf, type ThemeProblem, type VariableSource } from './themeVariables.ts';
@@ -59,7 +60,6 @@ const unsupported: VariableVerdict = { state: 'unsupported' };
 
 const reference = /var\((--[A-Za-z\d_\u0080-\uffff-]+)\)/g;
 const wholeReference = /^var\((--[A-Za-z\d_\u0080-\uffff-]+)\)$/;
-const calculation = /(?<![a-z])(?:calc|min|max|clamp)\(/;
 
 /** A type hint. The start of an address (avares://) is not one. */
 const hintPattern = /^([a-z-]+):(?!\/\/)/;
@@ -89,8 +89,15 @@ export function findVariableProblems(theme: VariableSource, axaml: string): Them
     }));
 }
 
+/** Writes the calculations of a class as in CSS: p-[--spacing(4)] becomes p-[calc(4px_*_4)]. */
+function addSpaces(theme: VariableSource, utility: string): string {
+  const unit = utility.includes('--spacing(') ? theme.find('--spacing') : '';
+  return addMathSpaces(typeof unit === 'string' ? utility : replaceSpacing(utility, unit.text, '_'));
+}
+
 /** Says what is wrong with the variables of a class without variants. */
-export function checkVariables(theme: VariableSource, utility: string): VariableVerdict {
+export function checkVariables(theme: VariableSource, written: string): VariableVerdict {
+  const utility = addSpaces(theme, written);
   const slash = indexOutsideBrackets(utility, '/');
 
   if (slash < 0 && !utility.includes('--')) {
@@ -164,7 +171,11 @@ export function readVariableClass({ uses, negative }: VariableData, utility: str
 
     // As in Tailwind, a value that does not start with a variable can say itself what it is for.
     if (hint === '' && !value.startsWith('var(')) {
-      hint = value.startsWith('url(') || value.includes('gradient(') ? 'image' : startsWithNumber(value) ? 'length' : '';
+      hint = value.startsWith('url(') || value.includes('gradient(') ? 'image'
+        : startsWithNumber(value) ? 'length'
+        // For a picture, Tailwind takes a calculation for a percentage first.
+        : startsWithMath(value) ? (root === 'bg' || root === 'mask' ? 'percentage' : 'length')
+        : '';
     }
   }
 
@@ -230,8 +241,8 @@ export function checkValue(theme: VariableSource, item: VariableClass): Variable
     return value.text.replaceAll(', ', ',').replaceAll(' ', '_');
   });
 
-  // var(--name,red) and calc() with a variable are not supported.
-  if (text.includes('--') || calculation.test(text)) {
+  // var(--name,red) is not supported, and neither is a calculation that needs the size of something.
+  if (text.includes('--') || isOpenMath(text)) {
     return unsupported;
   }
 
@@ -244,7 +255,13 @@ export function checkValue(theme: VariableSource, item: VariableClass): Variable
     return fits(theme, item.use, text) ? valid : unsupported;
   }
 
-  const css = text.replaceAll('_', ' ').trim();
+  // Only the type counts, and the font size does not change it.
+  const css = foldMath(text.replaceAll('_', ' ').trim(), usualFontSize);
+
+  if (isWholeMath(text)) {
+    return takes(theme, item.use, readValue(text, theme.colors)) ? valid : { state: 'wrong', problem: `'${css}' is not a value that ${item.use.purpose} can have` };
+  }
+
   const isStartOfGradient = item.use.gradient !== undefined && !css.includes(',') && matches(css, item.use.gradient);
   const value = readValue(css, theme.colors);
 
@@ -257,8 +274,13 @@ export function checkValue(theme: VariableSource, item: VariableClass): Variable
     : { state: 'wrong', problem: `'${css}' is not a value that ${item.use.purpose} can have` };
 }
 
-export function checkVariable({ data, colors }: ValueSource, { root, isNegative, use }: Pick<VariableClass, 'root' | 'isNegative' | 'use'>, variable: string, value: CssValue): VariableVerdict {
+export function checkVariable({ data, colors }: ValueSource, { root, isNegative, use }: Pick<VariableClass, 'root' | 'isNegative' | 'use'>, variable: string, found: CssValue): VariableVerdict {
+  if (isOpenMath(found.text)) {
+    return unsupported;
+  }
+
   const other = use.unsupported ?? 0;
+  const value = settle(use, found);
 
   // CSS calculates with the value then, which only works for a single number, and 0 is no length there.
   const isTaken = isNegative
@@ -292,7 +314,34 @@ export const takes = (theme: ValueSource, use: VariableUse, value: CssValue): bo
 const isOtherList = (theme: ValueSource, use: VariableUse, value: CssValue): boolean =>
   use.otherStops !== undefined && !isSupported(theme, use, value) && matches(kindsOf(theme, use, value.text), use.otherStops);
 
-function isSupported(theme: ValueSource, use: VariableUse, value: CssValue): boolean {
+/**
+ * The value that CSS takes for the result of a calculation: the nearest whole number for an order, and 0 for a padding that
+ * would be smaller. Any other value stays as it is.
+ */
+export function settle({ accepts, unsupported: other = 0, min = 0, max = Infinity }: VariableUse, value: CssValue): CssValue {
+  if (value.isComputed !== true || needsMath(value.text)) {
+    return value;
+  }
+
+  const types = accepts | other;
+
+  if ((value.type & anyNumber) !== 0 && (types & anyNumber) !== 0) {
+    let number = Number(value.text);
+    number = (types & cssTypes.fraction) === 0 ? Math.floor(number + 0.5) : number;
+    number = (types & cssTypes.negativeInteger) === 0 ? Math.min(Math.max(number, min), max) : number;
+    return { ...readValue(formatNumber(number), new Map()), isComputed: true };
+  }
+
+  const [positive, smallest] = value.type === cssTypes.negativeLength ? [cssTypes.length, '0px']
+    : value.type === cssTypes.negativePercentage ? [cssTypes.percentage, '0%']
+    : value.type === cssTypes.negativeTime ? [cssTypes.time, '0s']
+    : [0, ''];
+  return (types & positive) !== 0 && (types & value.type) === 0 ? { type: positive, text: smallest, isComputed: true } : value;
+}
+
+function isSupported(theme: ValueSource, use: VariableUse, found: CssValue): boolean {
+  const value = settle(use, found);
+
   if (value.text === '') {
     return use.canBeEmpty === true;
   }
@@ -333,13 +382,13 @@ function kindsOf({ colors }: ValueSource, { gradient, places = 0 }: VariableUse,
   }).join('');
 }
 
-function takesPart({ accepts, unsupported: other = 0, isCalculated, min = 0, max = Infinity }: VariableUse, { type, text }: CssValue): boolean {
+function takesPart({ accepts, unsupported: other = 0, isCalculated, min = 0, max = Infinity }: VariableUse, { type, text, isComputed }: CssValue): boolean {
   if ((type & accepts) !== 0) {
     return (type & positiveNumber) === 0 || (Number(text) >= min && Number(text) <= max);
   }
 
-  // Only 0 can be a length or an angle without a unit.
-  return !isCalculated && ((accepts | other) & (cssTypes.length | cssTypes.angle)) !== 0 && (type & positiveNumber) !== 0 && Number(text) === 0;
+  // Only 0 can be a length or an angle without a unit, but not as the result of a calculation.
+  return !isCalculated && isComputed !== true && ((accepts | other) & (cssTypes.length | cssTypes.angle)) !== 0 && (type & positiveNumber) !== 0 && Number(text) === 0;
 }
 
 /** Whether a value can have one of the types, as far as the classes would confuse them without a type hint. */

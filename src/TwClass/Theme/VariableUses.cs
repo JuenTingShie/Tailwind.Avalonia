@@ -94,8 +94,42 @@ internal sealed record VariableUse(string Purpose, CssTypes Accepts, string Pref
 
     public bool IsStartOfGradient(string css) => Gradient is not null && !css.Contains(',') && IsMatch(css, Gradient);
 
+    /// <summary>
+    /// The value that CSS takes for the result of a calculation: the nearest whole number for an order, and 0 for a padding that
+    /// would be smaller. Any other value stays as it is.
+    /// </summary>
+    public CssValue Settle(CssValue value)
+    {
+        if (!value.IsComputed || CssMath.IsNeeded(value.Text))
+        {
+            return value;
+        }
+
+        var types = Accepts | Unsupported;
+
+        if ((value.Type & CssTypes.AnyNumber) != 0 && (types & CssTypes.AnyNumber) != 0)
+        {
+            var number = double.Parse(value.Text, CultureInfo.InvariantCulture);
+            number = (types & CssTypes.Fraction) == 0 ? Math.Floor(number + 0.5) : number;
+            number = (types & CssTypes.NegativeInteger) == 0 ? Math.Min(Math.Max(number, Range.Min), Range.Max) : number;
+            return CssValue.Read(CssMath.Write(number)) with { IsComputed = true };
+        }
+
+        var (positive, smallest) = value.Type switch
+        {
+            CssTypes.NegativeLength => (CssTypes.Length, "0px"),
+            CssTypes.NegativePercentage => (CssTypes.Percentage, "0%"),
+            CssTypes.NegativeTime => (CssTypes.Time, "0s"),
+            _ => (CssTypes.None, string.Empty),
+        };
+
+        return (types & positive) != 0 && (types & value.Type) == 0 ? new CssValue(positive, smallest) { IsComputed = true } : value;
+    }
+
     private bool IsSupported(CssValue value)
     {
+        value = Settle(value);
+
         if (value.Text.Length == 0)
         {
             return CanBeEmpty;
@@ -162,8 +196,8 @@ internal sealed record VariableUse(string Purpose, CssTypes Accepts, string Pref
                 (double.Parse(value.Text, CultureInfo.InvariantCulture) is var number && number >= Range.Min && number <= Range.Max);
         }
 
-        // Only 0 can be a length or an angle without a unit.
-        return !IsCalculated && ((Accepts | Unsupported) & (CssTypes.Length | CssTypes.Angle)) != 0 && (value.Type & CssTypes.Number) != 0 &&
+        // Only 0 can be a length or an angle without a unit, but not as the result of a calculation.
+        return !IsCalculated && !value.IsComputed && ((Accepts | Unsupported) & (CssTypes.Length | CssTypes.Angle)) != 0 && (value.Type & CssTypes.Number) != 0 &&
             double.Parse(value.Text, CultureInfo.InvariantCulture) == 0;
     }
 }

@@ -25,6 +25,11 @@ internal sealed partial class ClassList
         .Select(static (name, index) => (name, index))
         .ToDictionary(static item => item.name, static item => item.index, StringComparer.Ordinal);
 
+    /// <summary>
+    /// The start of a calculation in brackets, or --spacing().
+    /// </summary>
+    private static readonly Regex StartOfCalculation = new(@"\[.*(?:(?<![a-z-])(?:calc|min|max|clamp)|--spacing)\(", RegexOptions.CultureInvariant);
+
     private Dictionary<string, int>? _places;
 
     /// <summary>
@@ -47,6 +52,11 @@ internal sealed partial class ClassList
             return [];
         }
 
+        // A calculation that is not written to its end yet: p-[calc(var(--my-size).
+        var isCalculation = StartOfCalculation.IsMatch(place.Before);
+        var open = isCalculation ? CountOpen(place.Before + place.Rest) : 0;
+        var rest = open > 0 ? place.Rest.Insert(place.Rest.LastIndexOf(']') is >= 0 and var end ? end : place.Rest.Length, new string(')', open)) : place.Rest;
+
         // The class takes no variable here when it does not matter that there is none: p-4/(--name).
         if (Check(MissingName).Problem?.Contains(MissingName) != true)
         {
@@ -61,7 +71,7 @@ internal sealed partial class ClassList
         // In a longer value, more can have to follow before it is right: shadow-[0_var(--my-size)_4px].
         if (fitting.Length == 0 && !(WholeStart.IsMatch(place.Before) && WholeEnd.IsMatch(place.Rest)))
         {
-            return found.Where(static item => item.Verdict.State == VariableState.Wrong).Select(item => CreateItem(item.Name)).ToArray();
+            return isCalculation ? [] : found.Where(static item => item.Verdict.State == VariableState.Wrong).Select(item => CreateItem(item.Name)).ToArray();
         }
 
         return fitting
@@ -70,7 +80,9 @@ internal sealed partial class ClassList
                 .Select(item => CreateItem(item.Name, item.Verdict.Problem ?? DescribeGap(item.Name))))
             .ToArray();
 
-        VariableVerdict Check(string name) => VariableClass.Check(place.Before + name + place.Rest, theme);
+        VariableVerdict Check(string name) => VariableClass.Check(place.Before + name + rest, theme);
+
+        static int CountOpen(string text) => text.Count(static character => character == '(') - text.Count(static character => character == ')');
 
         // The class is right in Tailwind, but the library does not have it.
         string DescribeGap(string name) =>

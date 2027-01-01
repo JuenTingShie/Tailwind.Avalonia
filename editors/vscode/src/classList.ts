@@ -1,5 +1,6 @@
 import type { ClassContext } from './classContext.ts';
-import { cssTypes, describeValue, formatNumber, readValue, type CssValue } from './cssValue.ts';
+import { formatNumber } from './cssMath.ts';
+import { cssTypes, describeValue, negate, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { themeSuggestions } from './themeNamespaces.ts';
 import { defaultsOf, findDefaultWidth, findThemeClass, isColor, isIn, isOther, isOwn, isSameKind, isShadow, namespacesOf, parseThemeValue, partsOf, toCssValue, typeOf, type ThemeVariables, type VariableSource } from './themeVariables.ts';
@@ -107,6 +108,10 @@ function sortNames(places: ReadonlyMap<string, number>, names: Iterable<string>)
 const wholeStart = /[-/](?:\((?:[a-z-]+:)?|\[(?:[a-z-]+:)?var\()$/;
 const wholeEnd = /^\)\]?(?:\/|$)/;
 
+/** The start of a calculation in brackets, or --spacing(). */
+const startOfMath = /\[.*(?:(?<![a-z-])(?:calc|min|max|clamp)|--spacing)\(/;
+const countOpen = (text: string) => text.split('(').length - text.split(')').length;
+
 /** A name that no theme has. */
 const missingName = '--no-such-variable';
 
@@ -117,7 +122,11 @@ const missingName = '--no-such-variable';
  * class-list/variable-suggestions.json tests both.
  */
 export function suggestVariables(list: ClassList, { variants, variable }: ClassContext, theme: VariableSource): Suggestion[] {
-  const { before, rest } = variable!;
+  const { before } = variable!;
+  const open = startOfMath.test(before) ? countOpen(before + variable!.rest) : 0;
+
+  // A calculation that is not written to its end yet: p-[calc(var(--my-size).
+  const rest = open > 0 ? variable!.rest.replace(/(?=\][^\]]*$)|$/, ')'.repeat(open)) : variable!.rest;
 
   if (findPrefixes(list, variants)?.some((prefix) => before.startsWith(prefix)) === false) {
     return [];
@@ -135,7 +144,7 @@ export function suggestVariables(list: ClassList, { variants, variable }: ClassC
 
   // In a longer value, more can have to follow before it is right: shadow-[0_var(--my-size)_4px].
   if (fitting.length === 0 && !(wholeStart.test(before) && wholeEnd.test(rest))) {
-    return found.filter(({ state }) => state === 'wrong').map(({ name, value }) => toSuggestion(name, value));
+    return startOfMath.test(before) ? [] : found.filter(({ state }) => state === 'wrong').map(({ name, value }) => toSuggestion(name, value));
   }
 
   const others = found.filter(({ name, state }) => state !== 'valid' && !places.has(name) && isOwn(name));
@@ -341,7 +350,7 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
     const root = prefix.slice(isNegative ? 1 : 0, -1);
     const hint = namespacesOf(root).find(([namespace]) => isIn(namespace, variable))?.[1] ?? (variable.startsWith('--default-') && !root.startsWith('divide') ? 'length' : '');
     const use = findUse(list.variables.uses, root, hint);
-    const text = !isNegative ? value.text : value.text.startsWith('-') ? value.text.slice(1) : `-${value.text}`;
+    const text = isNegative ? negate(value.text) : value.text;
 
     // Masks do not know the color of the text.
     if (use === undefined || (root.startsWith('mask-') && value.text.toLowerCase() === 'currentcolor')) {

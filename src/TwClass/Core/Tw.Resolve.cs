@@ -228,10 +228,28 @@ public partial class Tw
 
             foreach (var other in tokens)
             {
-                size = TryParseFontSizeUtility(other.Utility.Split(PartSeparator)[0], out var utility) ? utility.Size : size;
+                var name = other.Utility.Split(PartSeparator)[0];
+
+                // A line height with em needs this size itself.
+                name = name.StartsWith("text-", StringComparison.Ordinal) && CssMath.IsNeeded(name) ? WithoutModifier(SizeOfText(name)) : name;
+                size = TryParseFontSizeUtility(name, out var utility) ? utility.Size : size;
             }
 
             return size is { } known ? PixelsOfFontSize(known) : surroundings.CurrentFontSize();
+
+            static string WithoutModifier(string name) => ClassOrder.IndexOfModifier(name) is > 0 and var slash ? name[..slash] : name;
+        }
+
+        // The em of a font size is the one of the parent, but that of the line height after it is the font size.
+        string SizeOfText(string name)
+        {
+            if (!CssMath.IsNeeded(name))
+            {
+                return name;
+            }
+
+            var slash = ClassOrder.IndexOfModifier(name);
+            return slash < 0 ? Calculate(name, surroundings.InheritedFontSize()) : Calculate(name[..slash], surroundings.InheritedFontSize()) + name[slash..];
         }
 
         foreach (var classToken in tokens)
@@ -254,8 +272,9 @@ public partial class Tw
                 Array.ForEach(parts[1..], ApplyPart);
             }
 
-            // The em of a font size is the one of the parent.
-            var token = writtenToken.StartsWith("text-[", StringComparison.Ordinal) ? writtenToken : ReplaceEm(writtenToken, SizeOfEm);
+            var token = !writtenToken.StartsWith("text-[", StringComparison.Ordinal) ? ReplaceEm(writtenToken, SizeOfEm)
+                : SizeOfText(writtenToken) is var text && CssMath.IsNeeded(text) ? Calculate(text, SizeOfEm())
+                : text;
 
             if (!tokenLayer.Equals(layer))
             {

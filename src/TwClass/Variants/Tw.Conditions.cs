@@ -556,7 +556,7 @@ public partial class Tw
         var isMax = TryStripPrefix(name, "max-", out var value);
         var isRange = isMax || TryStripPrefix(name, "min-", out value);
         var isKnown = ThemeVariables.Current.Breakpoints.TryGetValue(isRange ? value : name, out var width) ||
-            (isRange && TryParseArbitraryDouble(value, out width));
+            (isRange && TryParseWidth(value, out width));
 
         condition = new Condition(isMax ? ConditionKind.MaxWidth : ConditionKind.MinWidth) { Width = width };
         return isKnown;
@@ -583,7 +583,7 @@ public partial class Tw
 
         condition = new Condition(isMax ? ConditionKind.ContainerMaxWidth : ConditionKind.ContainerMinWidth)
         {
-            Width = ThemeVariables.Current.Containers.TryGetValue(value, out var width) || TryParseArbitraryDouble(value, out width) ? width : 0,
+            Width = ThemeVariables.Current.Containers.TryGetValue(value, out var width) || TryParseWidth(value, out width) ? width : 0,
             Marker = container,
         };
         return condition.Width > 0;

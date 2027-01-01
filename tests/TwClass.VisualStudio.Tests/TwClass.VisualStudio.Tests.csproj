@@ -41,6 +41,7 @@
     <EmbeddedResource Include="..\..\editors\class-list\class-suggestions.json" LogicalName="class-suggestions.json" />
     <EmbeddedResource Include="..\..\editors\class-list\classes.json" LogicalName="classes.json" />
     <EmbeddedResource Include="..\..\editors\class-list\color-cases.json" LogicalName="color-cases.json" />
+    <EmbeddedResource Include="..\..\editors\class-list\math-cases.json" LogicalName="math-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\context-cases.json" LogicalName="context-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-color-cases.json" LogicalName="theme-color-cases.json" />
     <EmbeddedResource Include="..\..\editors\class-list\theme-context-cases.json" LogicalName="theme-context-cases.json" />
@@ -59,6 +60,7 @@
   <!-- The library reads a theme with the same code. Color.cs stands in for Avalonia. -->
   <ItemGroup>
     <Compile Include="..\..\src\TwClass\Core\Brackets.cs" Link="Shared\Brackets.cs" />
+    <Compile Include="..\..\src\TwClass\Theme\CssMath.cs" Link="Shared\CssMath.cs" />
     <Compile Include="..\..\src\TwClass\Theme\CssValue.cs" Link="Shared\CssValue.cs" />
     <Compile Include="..\..\src\TwClass\Theme\CssAnimation.cs" Link="Shared\CssAnimation.cs" />
     <Compile Include="..\..\src\TwClass\Theme\ThemeClass.cs" Link="Shared\ThemeClass.cs" />

@@ -87,6 +87,7 @@ const cases: [rule: string, html: string, ...axaml: string[]][] = [
 const variableCases: typeof cases = [
     ['size in a variable', '<div class="text-sm text-red-500"><p class="text-(length:--big)">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-red-500 text-(length:--big)" />'],
     ['size in square brackets with a type', '<div class="text-sm"><p class="text-[length:var(--big)]/6">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-[length:var(--big)]/6" />'],
+    ['calculated size and weight', '<div class="text-sm font-bold text-red-500"><p class="text-[calc(1rem+2px)] font-[calc(3*100)]">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-red-500 text-[calc(1rem+2px)] font-[calc(3*100)]" />'],
     ['color in a variable', '<div class="text-sm text-red-500"><p class="text-(--ink)">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-sm text-(--ink)" />'],
     ['color in square brackets', '<div class="text-sm text-red-500"><p class="text-[var(--ink)]">A</p></div>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-sm text-[var(--ink)]" />'],
     ['size and color in variables in a text', '<p class="text-lg text-red-500"><b class="text-(--ink)">A</b></p>', '<TextBlock Text="A" tw:Tw.Class="text-wrap text-lg font-bold text-(--ink)" />'],

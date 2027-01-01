@@ -20,6 +20,8 @@ internal static class VariableFiles
     [
         "0", "4px", "-4px", "1.5rem", "2em", "10vw", "0px", "50%", "150%", "-5%", "5", "-5", "1.5", "-0.5", ".5", "700", "1e2", "1e2px", "+4px", "45deg",
         "-45deg", "0.25turn", "0.2s", "-150ms", "0.2s, 1s", "16/9", "16 / 9", "red", "#0af", "#0af8", "RED", "rgb(1 2 3 / 50%)",
+        "calc(1rem + 1px)", "calc(1px - 5px)", "calc(5% - 10%)", "calc(0)", "calc(3 / 2)", "calc(1 - 3)", "calc(45deg * 2)", "calc(1s / 4)", "calc(1s - 2s)", "calc(100% - 1rem)",
+        "calc(1em + 1px)", "calc(1rem+1px)", "1in", "calc(4px) calc(8px)", "0 0 calc(2px * 2) red", "round(1.5px, 1px)",
         "oklch(0.7 0.1 200)", "currentColor", "transparent", "auto", "none", "normal", "bold", "medium", "thin", "small", "cover", "center", "top left",
         "left 10% top 4px", "4px 8px", "4px 8px 1px 2px", "4px 8px 1px 2px 3px", "4px, 8px", "4px 8px, 1px auto", "50% 50%", "1fr 2fr", "repeat(3, 1fr)",
         "minmax(0, 1fr)", "[a] 1fr [b]", "min-content", "fit-content(10px)", "span 2", "span 2 / span 3", "1 / 3", "main", "main / side", "-1",

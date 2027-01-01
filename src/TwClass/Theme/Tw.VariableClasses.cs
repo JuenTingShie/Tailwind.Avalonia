@@ -39,6 +39,70 @@ public partial class Tw
     /// </summary>
     private static VariableResult ResolveVariables(string utility)
     {
+        var result = ReplaceVariables(VariableClass.WithSpaces(utility, ThemeVariables.Current));
+        return result with { Utility = Calculate(result.Utility) };
+    }
+
+    /// <summary>
+    /// Writes the results of the calculations in a class, and the lengths in cm, mm, Q, in, pc and pt in pixels: p-[1in]
+    /// becomes p-[96px]. A calculation with em stays until there is a font size. This is empty when CSS does not take the
+    /// result of a calculation.
+    /// </summary>
+    private static string Calculate(string utility, double? fontSize = null)
+    {
+        var start = utility.IndexOf("-[", StringComparison.Ordinal);
+
+        if (!CssMath.IsNeeded(utility))
+        {
+            return utility;
+        }
+
+        var slash = ClassOrder.IndexOfModifier(utility);
+        var (name, modifier) = slash < 0 ? (utility, string.Empty) : (utility[..slash], CssMath.Fold(utility[slash..], fontSize));
+        var content = start > 0 && name.EndsWith(']') ? name[(start + 2)..^1] : string.Empty;
+        var hint = VariableClass.FindHint(content);
+        content = hint is null ? content : content[(hint.Length + 1)..];
+
+        if (!CssMath.IsWhole(content))
+        {
+            // A track cannot be smaller than 0, and neither can a picture.
+            var isSize = name.StartsWith("grid-", StringComparison.Ordinal) || name.StartsWith("auto-", StringComparison.Ordinal) || name.Contains("-size-", StringComparison.Ordinal);
+            return CssMath.Fold(name, fontSize, isSize) + modifier;
+        }
+
+        var isNegative = name.StartsWith('-');
+        var root = name[(isNegative ? 1 : 0)..start];
+        var folded = CssMath.Fold(content, fontSize);
+
+        if (CssMath.IsWhole(folded))
+        {
+            return name + modifier;
+        }
+
+        var value = CssValue.Read(folded) with { IsComputed = true };
+
+        if (VariableUses.Find(root, hint ?? VariableClass.HintOfCalculation(root)) is { } use)
+        {
+            // The result is a number that CSS does not take, also when it is 0. Tailwind only changes the sign of an angle that
+            // is none of a calculation.
+            if (((value.Type & CssTypes.AnyNumber) != 0 && ((use.Accepts | use.Unsupported) & CssTypes.AnyNumber) == 0) ||
+                (isNegative && root == "bg-linear"))
+            {
+                return string.Empty;
+            }
+
+            value = use.Settle(isNegative ? value.Negate() : value);
+            isNegative = isNegative && value.Text.StartsWith('-');
+            value = isNegative ? value.Negate() : value;
+            value = root == "font" && (value.Type & CssTypes.Number) != 0 ? value with { Text = RoundWeight(value.Text) } : value;
+            hint = KeepHint(use, value.Text) is { Length: > 0 } kept ? kept.TrimEnd(':') : hint;
+        }
+
+        return $"{(isNegative ? "-" : string.Empty)}{root}-[{(hint is null ? string.Empty : hint + ":")}{value.Text}]{modifier}";
+    }
+
+    private static VariableResult ReplaceVariables(string utility)
+    {
         var changesClasses = ThemeVariables.Current.ChangesClasses;
 
         if (!changesClasses && IsWithoutVariable(utility))
@@ -51,7 +115,7 @@ public partial class Tw
         {
             if (TryStripPrefix(utility, variant, out var rest))
             {
-                var inner = ResolveVariables(rest);
+                var inner = ReplaceVariables(rest);
 
                 // There is no selection around the selected text that it could inherit a color from.
                 var name = variant == "selection:" && inner is { Problem: not null, Utility: "text-inherit" } ? "text-current" : inner.Utility;
@@ -170,11 +234,12 @@ public partial class Tw
         var (root, use) = (item.Root, item.Use);
         ThemeVariables.Current.TryGetValue(variable, out var value, out _, OklchOfDefault);
 
-        // Two minus signs cancel each other out.
         if (item.IsNegative && (value.Type & (CssTypes.AnyLength | CssTypes.AnyNumber | CssTypes.AnyPercentage | CssTypes.Angle)) != 0)
         {
-            value = value with { Text = value.Text.StartsWith('-') ? value.Text[1..] : "-" + value.Text };
+            value = CssValue.Read(value.Negate().Text) with { IsComputed = value.IsComputed };
         }
+
+        value = use.Settle(value);
 
         if (use.Accepts == CssTypes.Fonts && value.Type != CssTypes.Fonts)
         {
@@ -224,9 +289,7 @@ public partial class Tw
             // CSS takes a larger opacity for 1, and a smaller one for 0.
             "opacity" => $"opacity-[{ClampOpacity(value.Text)}]",
 
-            // Avalonia only has whole font weights.
-            "font" when value.Type == CssTypes.Fraction =>
-                $"font-[{Math.Max(1, Math.Round(double.Parse(value.Text, CultureInfo.InvariantCulture)))}]",
+            "font" when value.Type == CssTypes.Fraction => $"font-[{RoundWeight(value.Text)}]",
 
             // The classes for an angle or a place take no plain 0 in brackets.
             _ when value.Type == CssTypes.Integer && double.Parse(value.Text, CultureInfo.InvariantCulture) == 0 && (use.Accepts & CssTypes.AnyNumber) == 0 &&
@@ -257,7 +320,7 @@ public partial class Tw
 
     // The place of a color in a mask takes more percentages with a type hint than without one.
     private static string KeepHint(VariableUse use, string text) =>
-        use.Places != CssTypes.None && use.Accepts != CssTypes.Color && text.TrimEnd('_').EndsWith('%') && use.Prefix.StartsWith("mask-", StringComparison.Ordinal)
+        use.Places != CssTypes.None && use.Gradient is null && use.Accepts != CssTypes.Color && text.TrimEnd('_').EndsWith('%') && use.Prefix.StartsWith("mask-", StringComparison.Ordinal)
             ? MaskPositionHint[1..]
             : string.Empty;
 
@@ -303,6 +366,9 @@ public partial class Tw
         "lighter" => "font-[100]",
         _ => null,
     };
+
+    // Avalonia only has whole font weights.
+    private static string RoundWeight(string weight) => CssMath.Write(Math.Max(1, Math.Round(double.Parse(weight, CultureInfo.InvariantCulture))));
 
     private static string ClampOpacity(string opacity)
     {

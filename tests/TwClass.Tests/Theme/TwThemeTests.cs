@@ -238,7 +238,7 @@ public sealed class TwThemeTests : IDisposable
     /// </summary>
     [Theory]
     [InlineData("--my-a: 5; --spacing: var(--my-a);", "'--spacing' refers to '--my-a', and '5' is not a length that '--spacing' can have. Use px or rem.")]
-    [InlineData("--spacing: 5pt;", "'5pt' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--spacing: 5vw;", "'5vw' is not a length that '--spacing' can have. Use px or rem.")]
     [InlineData("--spacing: 5;", "'5' is not a length that '--spacing' can have. Use px or rem.")]
     [InlineData("--spacing: 5.px;", "'5.px' is not a length that '--spacing' can have. Use px or rem.")]
     [InlineData("--spacing: ;", "'' is not a length that '--spacing' can have. Use px or rem.")]

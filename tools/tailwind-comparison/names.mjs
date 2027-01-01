@@ -25,6 +25,8 @@ const arbitraryValues = [
   ...'red #f00 #ff000080 rgb(255_0_0) rgb(255_0_0_/_50%) rgba(255,0,0,0.5) hsl(200_50%_50%) oklch(0.7_0.1_200)'.split(' '),
   ...'color-mix(in_oklab,red,blue) transparent currentcolor inherit initial auto none normal bold 1fr'.split(' '),
   ...'calc(1px+2px) calc(100%-10px) min(10px,20px) max(10px,50%) clamp(1px,2px,3px)'.split(' '),
+  ...'calc(1px-5px) calc(1in-1cm) calc(1em+2px) calc(1px_+_2px) calc(1+1) calc(1.5*1) calc(1-5) calc(0) calc(10%*2)'.split(' '),
+  ...'calc(5%-10%) calc(45deg*2) calc(1s/4) calc(1s-2s) calc(1px+2) calc(1px*2px) calc(1px/0) calc(1px calc() --spacing(4)'.split(' '),
   ...'10px_20px 50%_20px 1px_2px_3px_4px auto_100px 10%_auto right_10px_bottom_20px center left_top cover circle to_right'.split(' '),
   ...'url(a.png) ease-in cubic-bezier(0,0,1,1) steps(4,end) 1/2 3/4 span_2 min-content max-content fit-content'.split(' '),
   ...'length:10px color:red number:3 percentage:50% inset_0_1px_2px_red 0_1px_2px_red smcp spin_1s_linear_infinite'.split(' '),
@@ -46,6 +48,7 @@ const variantPrefixes = ['not', 'group', 'peer', 'in', 'has'];
 const otherVariants = [
   ...'* ** before after first-letter first-line marker selection file placeholder backdrop details-content'.split(' '),
   ...'min-md max-md not-max-md not-min-md min-3xl min-[600px] max-[600px] min-[40rem] max-[30em] min-[50vw]'.split(' '),
+  ...'min-[calc(40rem+1px)] max-[20cm] @min-[calc(10rem+1px)]'.split(' '),
   ...'@md @max-md @min-md @[475px] @min-[475px] @max-[475px] @md/x @max-md/x @sm/x_y not-@md'.split(' '),
   ...'data-foo-bar data-1 nth-0 nth-1.5 nth-odd nth-[odd] nth-[even] nth-[3] nth-[-n+3] aria-foo -hover'.split(' '),
   ...'supports-[display:grid] supports-grid not-supports-grid [&_p] [&>*] [&:hover] [&:nth-child(3)] [p] [&]'.split(' '),

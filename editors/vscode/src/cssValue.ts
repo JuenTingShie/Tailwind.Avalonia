@@ -1,4 +1,5 @@
 import { isAnimation } from './cssAnimation.ts';
+import { foldMath, formatNumber, isWholeMath, needsMath, usualFontSize } from './cssMath.ts';
 import { parseColor } from './themeColor.ts';
 
 /** The types of the values, as in CssValue.cs. classes.json has the same numbers. */
@@ -27,6 +28,8 @@ export const cssTypes = {
 export interface CssValue {
   type: number;
   text: string;
+  /** Whether it is the result of a calculation. Where CSS does not take it, CSS then takes the nearest one instead. */
+  isComputed?: boolean;
 }
 
 const descriptions = new Map([
@@ -55,8 +58,30 @@ const ratio = /^\d*\.?\d+\s*\/\s*\d*\.?\d+$/;
 const easing = /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|(?:cubic-bezier|steps|linear)\(.*\))$/i;
 const shadowSize = new RegExp(`^${size}$`, 'i');
 
-/** Finds the type of a value that an app wrote. */
+/** The value of a class with a minus sign in front. Two minus signs cancel each other out. */
+export const negate = (text: string): string => (isWholeMath(text) ? `calc(${text} * -1)` : text.startsWith('-') ? text.slice(1) : `-${text}`);
+
+/**
+ * Finds the type of a value that an app wrote, and calculates it. A calculation with em stays, because the font size is not
+ * known here.
+ */
 export function readValue(text: string, colors: ReadonlyMap<string, string>): CssValue {
+  if (!needsMath(text)) {
+    return findType(text, colors);
+  }
+
+  const folded = foldMath(text);
+  const value = findType(folded, colors);
+
+  if (value.type === cssTypes.other && needsMath(folded)) {
+    const { type } = findType(foldMath(folded, usualFontSize), colors);
+    value.type = type === cssTypes.negativeLength ? cssTypes.length : type;
+  }
+
+  return isWholeMath(text) ? { ...value, isComputed: true } : value;
+}
+
+function findType(text: string, colors: ReadonlyMap<string, string>): CssValue {
   const match = number.exec(text);
 
   if (match === null) {
@@ -109,11 +134,6 @@ export function splitList(text: string, separator: string): string[] {
   }
 
   return [...parts, text.slice(start).trim()];
-}
-
-/** Writes a number without an exponent and with ten decimals at most. */
-export function formatNumber(value: number): string {
-  return value.toFixed(10).replace(/\.?0+$/, '');
 }
 
 /** One shadow of a list. */

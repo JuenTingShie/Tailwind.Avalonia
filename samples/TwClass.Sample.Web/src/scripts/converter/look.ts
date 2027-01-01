@@ -79,7 +79,7 @@ export function color(value: string): string | undefined {
     return alpha < 255 ? `${name}/${Math.round((alpha / 255) * 100)}` : name
 }
 
-/** The part of a class for a variable: (--ink) for var(--ink). TwClass has no value to fall back on and no calculations. */
+/** The part of a class for a variable: (--ink) for var(--ink). TwClass has no value to fall back on. */
 export function variable(value: string, type = ''): string | undefined {
     const name = /^var\(\s*(--[^\s,()]+)\s*\)$/i.exec(value.trim())?.[1]
     return name && `(${type}${name})`

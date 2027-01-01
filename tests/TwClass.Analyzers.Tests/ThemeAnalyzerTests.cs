@@ -41,15 +41,15 @@ public class ThemeAnalyzerTests
     [InlineData("@keyframes a { 0%, 120%, half { opacity: 1; } }", "[120%] Tw.Theme: '120%' is not the place of a step. Use from, to or a percentage from 0% to 100%.", "[half] Tw.Theme: 'half' is not the place of a step. Use from, to or a percentage from 0% to 100%.")]
     [InlineData("@keyframes a { opacity: 1; }", "[opacity: 1;] Tw.Theme: 'opacity: 1;' is not a step. A step looks like 50% { opacity: 0.5; }.")]
     [InlineData("@keyframes a { to { opacity: 1; }", "[a] Tw.Theme: '@keyframes a' has no '}' at its end.")]
-    [InlineData("@keyframes a; --spacing: 5pt;", "[a] Tw.Theme: '@keyframes a' has no steps between '{' and '}'.", "[5pt] Tw.Theme: '5pt' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("@keyframes a; --spacing: 5vw;", "[a] Tw.Theme: '@keyframes a' has no steps between '{' and '}'.", "[5vw] Tw.Theme: '5vw' is not a length that '--spacing' can have. Use px or rem.")]
     [InlineData("@keyframes { to { opacity: 1; } }", "[@keyframes] Tw.Theme: '@keyframes' has no name.")]
     [InlineData("@keyframes 5a { to { opacity: 1; } }", "[5a] Tw.Theme: '5a' is not a valid name for '@keyframes'.")]
-    [InlineData("--my-a: 1px\n@keyframes a { to { opacity: 1; } } --spacing: 5pt;", "[5pt] Tw.Theme: '5pt' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--my-a: 1px\n@keyframes a { to { opacity: 1; } } --spacing: 5vw;", "[5vw] Tw.Theme: '5vw' is not a length that '--spacing' can have. Use px or rem.")]
     [InlineData("--default-font-family: Arial;", "[--default-font-family] Tw.Theme: '--default-font-family' is not supported. Set the font on the window instead.")]
-    [InlineData("--text-huge--line-height: 5pt;", "[5pt] Tw.Theme: '5pt' is not a line height that '--text-huge--line-height' can have. Use px or rem.")]
+    [InlineData("--text-huge--line-height: 5vw;", "[5vw] Tw.Theme: '5vw' is not a line height that '--text-huge--line-height' can have. Use px or rem.")]
     [InlineData("--font-weight-book: heavy;", "[heavy] Tw.Theme: 'heavy' is not a font weight that '--font-weight-book' can have.")]
     [InlineData("--spacing 5px;", "[--spacing 5px] Tw.Theme: '--spacing 5px' has no colon between the name and the value.")]
-    [InlineData("--spacing:  5pt ;", "[5pt] Tw.Theme: '5pt' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("--spacing:  5vw ;", "[5vw] Tw.Theme: '5vw' is not a length that '--spacing' can have. Use px or rem.")]
     [InlineData("--spacing:;", "[:] Tw.Theme: '' is not a length that '--spacing' can have. Use px or rem.")]
     [InlineData("--color-brand: #0ag;", "[#0ag] Tw.Theme: '#0ag' is not a color that '--color-brand' can have.")]
     [InlineData("--color-brand: redd;", "[redd] Tw.Theme: 'redd' is not a color that '--color-brand' can have.")]
@@ -63,7 +63,7 @@ public class ThemeAnalyzerTests
     [InlineData("--color-a: var(--color-b);", "[var(--color-b)] Tw.Theme: '--color-a' refers to '--color-b', which the theme does not have.")]
     [InlineData("--color-a: var(--color-a);", "[var(--color-a)] Tw.Theme: '--color-a' refers to itself.")]
     [InlineData("--spacing: 5px /* no end", "[/*] Tw.Theme: A comment has no end.")]
-    [InlineData("/* one */ --spacing: /* two */ 5pt;", "[5pt] Tw.Theme: '5pt' is not a length that '--spacing' can have. Use px or rem.")]
+    [InlineData("/* one */ --spacing: /* two */ 5vw;", "[5vw] Tw.Theme: '5vw' is not a length that '--spacing' can have. Use px or rem.")]
     public async Task Mistake_Is_Marked(string theme, params string[] expected) => Assert.Equal(expected, await Marks(Start + theme + End));
 
     [Theory]
@@ -103,19 +103,19 @@ public class ThemeAnalyzerTests
     }
 
     [Theory]
-    [InlineData("<Application xmlns:tw=\"using:TwClass\" tw:Tw.Theme=\"--spacing: 5px;&#10;--spacing: 5pt;\" />")]
-    [InlineData("<Application xmlns:tw='using:TwClass'\r\n    tw:Tw.Theme='--spacing: 5px;\r\n    --spacing: 5pt;' />")]
-    [InlineData("<Application xmlns:x=\"clr-namespace:TwClass;assembly=TwClass\"><x:Tw.Theme><![CDATA[--spacing: 5pt;]]></x:Tw.Theme></Application>")]
-    [InlineData("<Application xmlns:tw=\"using:TwClass\"><tw:Tw.Theme>--spacing: 1px;<!-- one -->--spacing: 5pt;</tw:Tw.Theme></Application>")]
+    [InlineData("<Application xmlns:tw=\"using:TwClass\" tw:Tw.Theme=\"--spacing: 5px;&#10;--spacing: 5vw;\" />")]
+    [InlineData("<Application xmlns:tw='using:TwClass'\r\n    tw:Tw.Theme='--spacing: 5px;\r\n    --spacing: 5vw;' />")]
+    [InlineData("<Application xmlns:x=\"clr-namespace:TwClass;assembly=TwClass\"><x:Tw.Theme><![CDATA[--spacing: 5vw;]]></x:Tw.Theme></Application>")]
+    [InlineData("<Application xmlns:tw=\"using:TwClass\"><tw:Tw.Theme>--spacing: 1px;<!-- one -->--spacing: 5vw;</tw:Tw.Theme></Application>")]
     public async Task Every_Way_To_Write_It_Is_Read(string source) =>
-        Assert.Equal(["[5pt] Tw.Theme: '5pt' is not a length that '--spacing' can have. Use px or rem."], await Marks(source));
+        Assert.Equal(["[5vw] Tw.Theme: '5vw' is not a length that '--spacing' can have. Use px or rem."], await Marks(source));
 
     [Theory]
     [InlineData("App.axaml", "<Application xmlns:tw=\"using:TwClass\" tw:Tw.Theme=\"{x:Static brand:BrandTheme.Variables}\" />")]
-    [InlineData("App.axaml", "<Application xmlns:tw=\"using:Other\" tw:Tw.Theme=\"--spacing: 5pt;\" />")]
-    [InlineData("App.axaml", "<Application xmlns:tw=\"using:TwClass\"><tw:Tw.Theme>--spacing: 5pt;")]
+    [InlineData("App.axaml", "<Application xmlns:tw=\"using:Other\" tw:Tw.Theme=\"--spacing: 5vw;\" />")]
+    [InlineData("App.axaml", "<Application xmlns:tw=\"using:TwClass\"><tw:Tw.Theme>--spacing: 5vw;")]
     [InlineData("App.axaml", "<Border><!-- Tw.Theme --></Border>")]
-    [InlineData("notes.txt", "<Application xmlns:tw=\"using:TwClass\" tw:Tw.Theme=\"--spacing: 5pt;\" />")]
+    [InlineData("notes.txt", "<Application xmlns:tw=\"using:TwClass\" tw:Tw.Theme=\"--spacing: 5vw;\" />")]
     public async Task Other_Text_Is_Left_Alone(string path, string source) => Assert.Empty(await Analyze(source, path));
 
     /// <summary>

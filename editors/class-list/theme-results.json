@@ -1880,9 +1880,9 @@
 "--color-red-950"
 ] },
 { "name": "comments",
-"text": "/* one */ --spacing: /* two; */ 5pt; /**/",
+"text": "/* one */ --spacing: /* two; */ 5vw; /**/",
 "problems": [
-[32, 3, "'5pt' is not a length that '--spacing' can have. Use px or rem."]
+[32, 3, "'5vw' is not a length that '--spacing' can have. Use px or rem."]
 ],
 "changed": [],
 "removed": [
@@ -1941,13 +1941,13 @@
 "changed": [],
 "removed": [] },
 { "name": "wrong lengths",
-"text": "--spacing: 1e3px; --spacing: 5.px; --spacing: .5rem; --spacing: -1px; --spacing: 5 px; --spacing: 5; --spacing: 5PX; --spacing: 0; --spacing: 5pt; --spacing: red; --spacing:; --spacing: px;",
+"text": "--spacing: 1e3px; --spacing: 5.px; --spacing: .5rem; --spacing: -1px; --spacing: 5 px; --spacing: 5; --spacing: 5PX; --spacing: 0; --spacing: 5vw; --spacing: red; --spacing:; --spacing: px;",
 "problems": [
 [29, 4, "'5.px' is not a length that '--spacing' can have. Use px or rem."],
 [81, 4, "'5 px' is not a length that '--spacing' can have. Use px or rem."],
 [98, 1, "'5' is not a length that '--spacing' can have. Use px or rem."],
 [128, 1, "'0' is not a length that '--spacing' can have. Use px or rem."],
-[142, 3, "'5pt' is not a length that '--spacing' can have. Use px or rem."],
+[142, 3, "'5vw' is not a length that '--spacing' can have. Use px or rem."],
 [158, 3, "'red' is not a length that '--spacing' can have. Use px or rem."],
 [173, 0, "'' is not a length that '--spacing' can have. Use px or rem."],
 [186, 2, "'px' is not a length that '--spacing' can have. Use px or rem."]
@@ -3027,12 +3027,12 @@
 "text": "--radius-a: var(--my-a)px; --radius-b: calc(var(--spacing) * 2); --my-x: 0.3; --ease-a: cubic-bezier(var(--my-x), 0, 0, 1); --aspect-a: var(--my-w) / var(--my-h); --my-w: 4; --my-h: 3; --aspect-b: var(--aspect-a); --aspect-c: var(--my-none) / 2; --aspect-d: 1 / var(--aspect-d); --color-a: rgb(var(--my-w) 2 3);",
 "problems": [
 [12, 13, "'--radius-a' refers to '--my-a', which the theme does not have."],
-[39, 24, "'calc(4px * 2)' is not a length that '--radius-b' can have. Use px or rem."],
 [226, 18, "'--aspect-c' refers to '--my-none', which the theme does not have."],
 [258, 19, "'--aspect-d' refers to itself."]
 ],
 "changed": [
 ["--color-a", "#040203"],
+["--radius-b", "8"],
 ["--ease-a", "cubic-bezier(0.3, 0, 0, 1)"],
 ["--aspect-a", "4 / 3"],
 ["--aspect-b", "4 / 3"]
@@ -3044,7 +3044,8 @@
 ["aspect-a", "ratio=4 / 3"],
 ["aspect-b", "ratio=4 / 3"],
 ["bg-a", "Background=#040203", "#040203"],
-["ease-a", "easing=cubic-bezier(0.3, 0, 0, 1)"]
+["ease-a", "easing=cubic-bezier(0.3, 0, 0, 1)"],
+["rounded-b", "CornerRadius=8"]
 ],
 "removedClasses": [],
 "filter": "^(?:aspect|ease|rounded|bg)-[a-d]$" },
@@ -3227,7 +3228,7 @@
 ],
 "filter": "^-?(?:tracking|leading)-" },
 { "name": "text values of the wrong type",
-"text": "--text-a: red; --text-b: -4px; --text-c: 10; --text-sm: red; --text-lg--line-height: red; --text-lg--letter-spacing: 5; --text-lg--font-weight: 1200; --font-a: 12px; --font-b: 1abc; --font-c: Arial; --font-c--font-feature-settings: red; --font-c--font-variation-settings: opsz 32; --font-weight-a: red; --font-weight-b: 0; --font-weight-c: 10px; --font-weight-bold: 1001; --tracking-a: 5; --tracking-tight: red; --leading-a: -1; --leading-b: 5pt; --leading-tight: red; --text-d: 5pt; --font-d: 'a;b', c;",
+"text": "--text-a: red; --text-b: -4px; --text-c: 10; --text-sm: red; --text-lg--line-height: red; --text-lg--letter-spacing: 5; --text-lg--font-weight: 1200; --font-a: 12px; --font-b: 1abc; --font-c: Arial; --font-c--font-feature-settings: red; --font-c--font-variation-settings: opsz 32; --font-weight-a: red; --font-weight-b: 0; --font-weight-c: 10px; --font-weight-bold: 1001; --tracking-a: 5; --tracking-tight: red; --leading-a: -1; --leading-b: 5vw; --leading-tight: red; --text-d: 5vw; --font-d: 'a;b', c;",
 "problems": [
 [10, 3, "'red' is not a length that '--text-a' can have. Use px or rem."],
 [25, 4, "'-4px' is not a length that '--text-b' can have. Use px or rem."],
@@ -3247,9 +3248,9 @@
 [386, 1, "'5' is not a length that '--tracking-a' can have. Use px or rem."],
 [407, 3, "'red' is not a length that '--tracking-tight' can have. Use px or rem."],
 [425, 2, "'-1' is not a line height that '--leading-a' can have."],
-[442, 3, "'5pt' is not a line height that '--leading-b' can have. Use px or rem."],
+[442, 3, "'5vw' is not a line height that '--leading-b' can have. Use px or rem."],
 [464, 3, "'red' is not a line height that '--leading-tight' can have."],
-[479, 3, "'5pt' is not a length that '--text-d' can have. Use px or rem."]
+[479, 3, "'5vw' is not a length that '--text-d' can have. Use px or rem."]
 ],
 "changed": [
 ["--font-c", "Arial"],
@@ -3714,9 +3715,9 @@
 ],
 "filter": "^animate-(?![dj]$)" },
 { "name": "wrong keyframes",
-"text": "@keyframes a { to { width: 5px; opacity: 5px; transform: rotate(5) } half, 120%, 5% { opacity 1; animation-timing-function: fast } } @keyframes b { to { opacity: var(--gone); transform: translateX(var(--my-x)); } } --my-x: 5px; @keyframes c { opacity: 1; } @keyframes { } @keyframes 5a {} @keyframes d; @KEYFRAMES e {} --my-y: 1px\n@keyframes none {} @keyframes 'f' {} --animate-f: f 1s; --my-z: var(--my-z); @keyframes g { from { opacity: var(--my-z) } } --spacing: 5pt; @keyframes h { to { opacity: 1; }",
+"text": "@keyframes a { to { width: 5px; opacity: 5px; transform: rotate(5) } half, 120%, 5% { opacity 1; animation-timing-function: fast } } @keyframes b { to { opacity: var(--gone); transform: translateX(var(--my-x)); } } --my-x: 5px; @keyframes c { opacity: 1; } @keyframes { } @keyframes 5a {} @keyframes d; @KEYFRAMES e {} --my-y: 1px\n@keyframes none {} @keyframes 'f' {} --animate-f: f 1s; --my-z: var(--my-z); @keyframes g { from { opacity: var(--my-z) } } --spacing: 5vw; @keyframes h { to { opacity: 1; }",
 "problems": [
-[466, 3, "'5pt' is not a length that '--spacing' can have. Use px or rem."],
+[466, 3, "'5vw' is not a length that '--spacing' can have. Use px or rem."],
 [395, 11, "'--my-z' refers to itself."],
 [20, 5, "'width' is not supported in @keyframes. Only opacity, transform and animation-timing-function are."],
 [41, 3, "'5px' is not a value that opacity can have here."],
@@ -3745,8 +3746,7 @@
 "problems": [
 [573, 14, "'translate(1em)' is not a value that transform can have here."],
 [607, 17, "'perspective(-1px)' is not a value that transform can have here."],
-[644, 17, "'rotate(1deg) none' is not a value that transform can have here."],
-[679, 7, "'calc(1)' is not a value that opacity can have here."]
+[644, 17, "'rotate(1deg) none' is not a value that transform can have here."]
 ],
 "changed": [],
 "removed": [] },
@@ -4261,12 +4261,12 @@
 "removedClasses": [],
 "filter": "-(?:half|50|modal|auto|late|few|big|tilt|app|main|link|size|slow|150)$" },
 { "name": "values of the wrong type for some classes",
-"text": "--padding-a: red; --padding-b: -5px; --margin-a: 5; --width-a: 5pt; --background-color-a: 5px; --border-width-a: 5%; --z-index-a: 1.5; --opacity-a: 5px; --rotate-a: 5; --grid-column-a: red blue; --cursor-a: 5px; --transition-duration-a: 5; --background-image-a: red; --default-border-width: red; --default-outline-width: 0; --text-indent-a: 0;",
+"text": "--padding-a: red; --padding-b: -5px; --margin-a: 5; --width-a: 5vw; --background-color-a: 5px; --border-width-a: 5%; --z-index-a: 1.5; --opacity-a: 5px; --rotate-a: 5; --grid-column-a: red blue; --cursor-a: 5px; --transition-duration-a: 5; --background-image-a: red; --default-border-width: red; --default-outline-width: 0; --text-indent-a: 0;",
 "problems": [
 [13, 3, "'red' is not a size that '--padding-a' can have."],
 [31, 4, "'-5px' is not a size that '--padding-b' can have. Use px or rem."],
 [49, 1, "'5' is not a size that '--margin-a' can have. Use px or rem."],
-[63, 3, "'5pt' is not a size that '--width-a' can have. Use px or rem."],
+[63, 3, "'5vw' is not a size that '--width-a' can have. Use px or rem."],
 [90, 3, "'5px' is not a color that '--background-color-a' can have."],
 [113, 2, "'5%' is not a length that '--border-width-a' can have. Use px or rem."],
 [130, 3, "'1.5' is not a whole number that '--z-index-a' can have."],
@@ -4404,5 +4404,52 @@
 "removedVariants": [],
 "changedClasses": [],
 "removedClasses": [],
-"filter": "^(?:border(?:-[a-z]+)?(?:-2)?|divide-[xy](?:-2)?|outline(?:-2)?)$" }
+"filter": "^(?:border(?:-[a-z]+)?(?:-2)?|divide-[xy](?:-2)?|outline(?:-2)?)$" },
+{ "name": "calculations",
+"text": "--spacing: calc(1rem / 2); --spacing-a: --spacing(4); --radius-a: calc(var(--radius-xl) - 1px); --radius-b: calc(1px - 5px); --radius-c: calc(1em + 2px); --text-a: clamp(1rem, 20px, 3rem); --text-a--line-height: calc(1 / 0.5); --breakpoint-3xl: calc(100em + 1px); --container-a: 10cm; --my-a: calc(1rem + 2px); --padding-a: calc(var(--my-a) * 2); --z-index-a: calc(5 / 2); --opacity-a: calc(50% / 2); --shadow-a: 0 0 calc(1px * 4) red; --blur-a: 1in; --animate-a: spin calc(1s / 4); --default-transition-duration: calc(1s / 4); --aspect-a: calc(16 / 8); --rotate-a: calc(1turn / 8); --tracking-a: calc(1em / 10); --grid-template-columns-a: calc(1rem + 1px) 1fr;",
+"problems": [],
+"changed": [
+["--spacing", "8"],
+["--spacing-a", "32"],
+["--breakpoint-3xl", "1601"],
+["--container-a", "377.95"],
+["--default-transition-duration", "250ms"],
+["--radius-b", "0"],
+["--radius-c", "calc(1em + 2px)"],
+["--text-a", "20"],
+["--text-a--line-height", "2"],
+["--z-index-a", "3"],
+["--opacity-a", "25%"],
+["--shadow-a", "0 0 4px red"],
+["--blur-a", "96"],
+["--animate-a", "spin 250ms"],
+["--aspect-a", "2"],
+["--rotate-a", "45deg"],
+["--tracking-a", "0.1em"],
+["--grid-template-columns-a", "17px 1fr"],
+["--radius-a", "11"],
+["--padding-a", "36px"]
+],
+"removed": [] },
+{ "name": "wrong calculations",
+"text": "--spacing: calc(0); --spacing: calc(1rem+2px); --radius-a: calc(100% - 1rem); --radius-b: calc(1rem + 2); --radius-c: calc(3); --radius-d: --spacing(); --radius-e: calc(1ch + 1px); --radius-f: round(1.5px, 1px); --text-a: calc(1rem * 2px); --padding-a: calc(100% - 1rem); --z-index-a: calc(1px); --my-a: calc(1rem+2px); --padding-b: calc(var(--my-a) * 2); --shadow-a: 0 0 calc(4) red;",
+"problems": [
+[11, 7, "'calc(0)' is not a length that '--spacing' can have. Use px or rem."],
+[31, 14, "'calc(1rem+2px)' is not a length that '--spacing' can have. Use px or rem."],
+[59, 17, "'calc(100% - 1rem)' is not a length that '--radius-a' can have. Use px or rem."],
+[90, 14, "'calc(1rem + 2)' is not a length that '--radius-b' can have. Use px or rem."],
+[118, 7, "'calc(3)' is not a length that '--radius-c' can have. Use px or rem."],
+[139, 11, "'--spacing()' is not a length that '--radius-d' can have. Use px or rem."],
+[164, 15, "'calc(1ch + 1px)' is not a length that '--radius-e' can have. Use px or rem."],
+[193, 17, "'round(1.5px, 1px)' is not a length that '--radius-f' can have. Use px or rem."],
+[222, 16, "'calc(1rem * 2px)' is not a length that '--text-a' can have. Use px or rem."],
+[253, 17, "'calc(100% - 1rem)' is not a size that '--padding-a' can have."],
+[285, 9, "'calc(1px)' is not a whole number that '--z-index-a' can have."],
+[368, 15, "'0 0 calc(4) red' is not a shadow that '--shadow-a' can have."],
+[333, 21, "'calc(calc(1rem+2px) * 2)' is not a size that '--padding-b' can have."]
+],
+"changed": [],
+"removed": [
+"--spacing"
+] }
 ]

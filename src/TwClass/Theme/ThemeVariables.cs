@@ -367,7 +367,7 @@ internal sealed class ThemeVariables
         {
             if (value is null)
             {
-                wrong[name] = references[name].Part.Text;
+                wrong[name] = ReplaceSpacing(references[name].Part.Text);
             }
             else
             {
@@ -436,7 +436,7 @@ internal sealed class ThemeVariables
         (string? Text, string Problem) Substitute(string text)
         {
             var problem = string.Empty;
-            var result = Patterns.Reference.Replace(text, match =>
+            var result = Patterns.Reference.Replace(ReplaceSpacing(text), match =>
             {
                 var name = match.Groups["name"].Value;
 
@@ -451,7 +451,7 @@ internal sealed class ThemeVariables
                 return string.Empty;
             });
 
-            return (problem.Length == 0 ? result : null, problem);
+            return (problem.Length == 0 ? CssMath.Fold(result) : null, problem);
         }
 
         // A variable can stand for several shadows.
@@ -465,7 +465,7 @@ internal sealed class ThemeVariables
 
         void Declare(string name, TextPart part)
         {
-            var value = part.Text;
+            var value = ReplaceSpacing(part.Text);
 
             if (name.StartsWith(ThemeNamespace.Animate, StringComparison.Ordinal))
             {
@@ -612,7 +612,7 @@ internal sealed class ThemeVariables
 
         // The references are not in the values yet.
         string? KnownText(string name) =>
-            references.TryGetValue(name, out var reference) ? reference.Part.Text
+            references.TryGetValue(name, out var reference) ? ReplaceSpacing(reference.Part.Text)
                 : wrong.TryGetValue(name, out var text) ? text
                 : values.TryGetValue(name, out var value) ? Describe(value).Text
                 : null;
@@ -736,6 +736,10 @@ internal sealed class ThemeVariables
         return isReference && target.Length > 2 && !target.EndsWith('*') && Patterns.OwnName.IsMatch(target);
     }
 
+    // As in Tailwind, --spacing(4) is four times the variable, which the theme can still change.
+    private static string ReplaceSpacing(string value) =>
+        value.Contains("--spacing(", StringComparison.Ordinal) ? CssMath.ReplaceSpacing(value, $"var({ThemeNamespace.SpacingUnit})", " ") : value;
+
     private static bool TryParseValue(string name, string value, [NotNullWhen(true)] out object? parsed)
     {
         parsed = null;
@@ -757,7 +761,7 @@ internal sealed class ThemeVariables
 
         if (start.IsShadow)
         {
-            var text = Patterns.Space.Replace(value, " ");
+            var text = Patterns.Space.Replace(CssMath.Fold(value), " ");
 
             if (start.Prefix == ThemeNamespace.TextShadow && text.Equals("none", StringComparison.OrdinalIgnoreCase))
             {
@@ -775,19 +779,21 @@ internal sealed class ThemeVariables
         // Any word can be the name of @keyframes.
         if (start.Prefix == ThemeNamespace.Animate)
         {
+            value = CssMath.Fold(value);
             parsed = CssAnimation.Parse(value) is null ? null : new CssValue(CssTypes.Animation, Patterns.Space.Replace(value, " "));
             return parsed is not null;
         }
 
-        var css = CssValue.Read(value);
+        var css = CssValue.Read(start.Root is null ? CssMath.Fold(value, CssMath.UsualFontSize) : value);
+        css = start.Use?.Settle(css) ?? css;
 
-        if (start.IsLength && TryParseLength(css.Text, start.Root is null, out var pixels))
+        if (start.IsLength && !(css.IsComputed && css.Text == "0") && TryParseLength(css.Text, start.Root is null, out var pixels))
         {
             parsed = pixels;
         }
         else if (start.Use is { } use && use.Takes(css) &&
-            ((css.Type & CssTypes.AnyLength) == 0 || Patterns.KnownUnit.IsMatch(css.Text)) &&
-            !(start.IsOneValue && css.Text.Contains(' ')))
+            ((css.Type & CssTypes.AnyLength) == 0 || Patterns.KnownUnit.IsMatch(css.Text) || CssMath.IsWhole(css.Text)) &&
+            !(start.IsOneValue && css.Text.Contains(' ') && !CssMath.IsWhole(css.Text)))
         {
             // The library has other fonts for the default ones, so it has to know them.
             parsed = start is { Prefix: ThemeNamespace.Font, Suffix.Length: 0 } && FindDefaultFonts(css.Text) is { } fonts ? Defaults[ThemeNamespace.Font + fonts] : css;

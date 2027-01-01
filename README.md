@@ -138,7 +138,9 @@ A class can take the value of a variable too, [as in Tailwind](https://tailwindc
 - All default variables of Tailwind can be read, also `--default-font-family`, which the theme cannot change.
 - When the variable does not exist or has the wrong type, the class does what it does in a browser: it still replaces the other classes for the same property, which then has its initial value or, for text, the one of the parent. `bg-(--no)` is transparent and `p-(--no)` is 0. The warning in the log names the class and the reason.
 
-**Not yet:** a value to fall back on (`bg-(--color-brand,red)`) and calculations (`w-[calc(var(--spacing)*2)]`).
+[Calculations](#calculations) can use variables: `rounded-[calc(var(--radius-xl)-1px)]`.
+
+**Not yet:** a value to fall back on (`bg-(--color-brand,red)`).
 
 ### Build warnings
 
@@ -167,11 +169,22 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 Lengths, angles and times in brackets need a unit, as in CSS: `w-[120px]`, not `w-[120]`. A length can be 0 without one. Classes that take a number need none, such as `leading-[1.5]`, `z-[5]` and `stroke-[2]`. A class with a wrong value is ignored with a warning in the log.
 
-Lengths in brackets are in `px`, `rem`, `em` or `%`, and sizes such as `w-[50vw]` also take `vw`, `vh` and [container units](#fractions-and-viewport-sizes). **Not yet:** other units, such as `cm`, `pt`, `ch` and `vmin`, `vw` and `vh` for anything but sizes, `calc()`, `min()`, `max()` and `clamp()`, `color-mix()`, `currentcolor`, `inherit` and `initial`, and several values for the sides or corners, as in `p-[10px_20px]`.
+Lengths in brackets are in `px`, `rem`, `em`, `%`, `in`, `cm`, `mm`, `Q`, `pc` or `pt`, where `1in` is 96px, and sizes such as `w-[50vw]` also take `vw`, `vh` and [container units](#fractions-and-viewport-sizes). They can also be [calculations](#calculations). **Not yet:** other units, such as `ch` and `vmin`, `vw` and `vh` for anything but sizes, `color-mix()`, `currentcolor`, `inherit` and `initial`, and several values for the sides or corners, as in `p-[10px_20px]`.
 
 Tailwind still accepts some names from before v4 so that older pages keep working, such as `shadow`, `rounded`, `blur`, `shadow-inner`, `bg-gradient-to-r`, `flex-grow-0` and `ring-offset-2`. Its documentation lists the new names only, and so does this library: write `shadow-sm`, `rounded-sm`, `blur-sm`, `inset-shadow-sm`, `bg-linear-to-r` and `grow-0`.
 
 The custom-property form (`bg-(--color-brand)`) works for the [theme variables](#theme-variables) with every value that the class takes in brackets. **Not yet:** a variable with only the angle or position of a gradient (`bg-linear-(--my-angle)`) or with a list of colors for one part of a mask (`mask-conic-from-(--my-colors)`), and `from-(length:--spacing)`. **No equivalent:** `origin-(--spacing)` and `perspective-origin-(--spacing)`, which are a length with a percentage.
+
+### Calculations
+
+`calc()`, `min()`, `max()` and `clamp()` work wherever a class takes a length, an angle, a time or a number, as in `w-[calc(10rem+2px)]`, `text-[clamp(1rem,20px,3rem)]` and `rotate-[calc(1turn/8)]`, and in the values of `Tw.Theme`:
+
+- In a class, the spaces around `+`, `-`, `*` and `/` can be missing, as in Tailwind. In `Tw.Theme`, `+` and `-` need them, as in CSS: `calc(1rem + 2px)`.
+- `--spacing(4)` is four times the variable `--spacing`: `py-[calc(--spacing(4)-1px)]`.
+- As in a browser, a result that is out of range counts as the nearest value: `p-[calc(1px-5px)]` is 0. Where only whole numbers fit, the result is rounded: `z-[calc(5/2)]` is 3.
+- A calculation that is wrong in CSS, such as `w-[calc(1rem+2)]`, is ignored with a warning in the log.
+
+**Not yet:** calculations that mix units whose size depends on the layout with others, such as `w-[calc(100%-2rem)]` and `w-[min(100%,20rem)]`. `calc(100%/3)` works, because it has one unit. Other functions, such as `round()`, `abs()`, `mod()` and `sin()`, are not supported.
 
 ### Layout
 
@@ -563,7 +576,7 @@ When several apply and set the same thing, the same one wins as in Tailwind, whe
 
 Next to a `scheme-*` class, `dark:` looks at the theme around the element, so `scheme-light dark:scheme-dark` works. Its children see the theme that `scheme-*` selects.
 
-`sm:`, `md:`, `lg:`, `xl:` and `2xl:` apply from a window width of 640, 768, 1024, 1280 and 1536 up. `max-md:` applies below 768, and the others likewise. `min-[600px]:` and `max-[600px]:` take any width in `px`, `rem` or `em`, where 1rem and 1em are 16px as in CSS. In every other class, 1em is the font size of the element. The content of a popup follows the window that the popup belongs to. Outside a window no breakpoint applies.
+`sm:`, `md:`, `lg:`, `xl:` and `2xl:` apply from a window width of 640, 768, 1024, 1280 and 1536 up. `max-md:` applies below 768, and the others likewise. `min-[600px]:` and `max-[600px]:` take any width in `px`, `rem`, `em` or a unit such as `cm`, also as a calculation, where 1rem and 1em are 16px as in CSS. In every other class, 1em is the font size of the element. The content of a popup follows the window that the popup belongs to. Outside a window no breakpoint applies.
 
 `@container` makes an element a container: `@3xs:` to `@7xl:` on anything inside then apply from a container width of 256 to 1280 up. `@max-md:` applies below 448, and `@[475px]:`, `@min-[475px]:` and `@max-[475px]:` take any width.
 
