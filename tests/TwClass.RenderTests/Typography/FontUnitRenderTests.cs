@@ -130,6 +130,14 @@ public class FontUnitRenderTests
     public void Letter_Spacing_Takes_Them() => Run("tracking-[1ch]", 30, Text, static (_, element) =>
         Assert.Equal(11.459, ((TextBlock)element).LetterSpacing, 0.01));
 
+    // Only a font size and a line height look at the line height of the parent.
+    [Theory]
+    [InlineData("leading-[40px] text-shadow-[0_1lh_0_red]", 40)]
+    [InlineData("leading-[40px] text-shadow-[0_calc(1lh+2px)_0_red]", 42)]
+    [InlineData("text-shadow-[0_1lh_0_red]", 30)]
+    public void Text_Shadow_Takes_The_Line_Height_Of_The_Element(string classes, double expected) => Run(classes, 30, Text, (_, element) =>
+        Assert.Equal(expected, Assert.IsType<DropShadowEffect>(element.Effect).OffsetY));
+
     [Fact]
     public void Sizes_Follow_The_Font() => Run("w-[10ch] h-[1lh] p-[1ex]", 30, Text, (window, element) =>
     {

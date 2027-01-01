@@ -132,7 +132,7 @@ public partial class Tw
         }
 
         return ThemeClass.Multiply(use, unit, steps) is { } length
-            ? new VariableResult($"{use.Prefix}[{KeepHint(use, length.Text)}{length.Text}]")
+            ? new VariableResult($"{use.Prefix}[{KeepHint(use, length.Text)}{VariableClass.WithoutSpaces(length.Text)}]")
             : new VariableResult(
                 use.Wrong,
                 $"'{ThemeNamespace.SpacingUnit}' is {(unit.Text == "0" ? "0 without a unit" : unit.Type == CssTypes.Length ? $"'{unit.Text}'" : unit.Description)}, which {use.Purpose} cannot be");
@@ -166,7 +166,7 @@ public partial class Tw
             return isSizeChanged ? new VariableResult($"text-(length:{size})/{modifier}") : null;
         }
 
-        if ((isSizeChanged ? ResolveValue($"text-(length:{size})") : ResolveValue(name)) is not { } main || !TryParseFontSizeUtility(main.Utility, out _))
+        if ((isSizeChanged ? ResolveValue($"text-(length:{size})") : ResolveValue(name)) is not { } main || !IsFontSize(main.Utility))
         {
             return null;
         }

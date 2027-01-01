@@ -256,7 +256,7 @@ public partial class Tw
                 var pixels = LimitRelativeSize(propertyName, MeasureRelativeSize(element, propertyName, size.Length));
 
                 if (!pixels.Equals(size.Pixels) &&
-                    (size.Length.Basis != RelativeTo.Parent || (_sizeLoops ??= new()).CanChange(propertyName, size.Pixels, pixels)))
+                    (size.Length.Basis is not (RelativeTo.Parent or RelativeTo.FlexSpace) || (_sizeLoops ??= new()).CanChange(propertyName, size.Pixels, pixels)))
                 {
                     isChanged = true;
 
@@ -287,7 +287,7 @@ public partial class Tw
         }
 
         /// <summary>
-        /// The size to use for a property that is a part of the parent, which can be kept back to end a loop.
+        /// The size to use for a property that is a part of the parent or the flex container, which can be kept back to end a loop.
         /// </summary>
         public double LimitRelativeSize(string propertyName, double measured) =>
             _sizeLoops?.Limit(propertyName, measured) ?? measured;

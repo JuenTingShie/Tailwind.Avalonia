@@ -1,5 +1,5 @@
 import type { ClassContext } from './classContext.ts';
-import { formatNumber } from './cssMath.ts';
+import { formatNumber, isOpenMath, isWholeMath } from './cssMath.ts';
 import { cssTypes, describeValue, negate, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { themeSuggestions } from './themeNamespaces.ts';
@@ -234,7 +234,7 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
       return unit === defaults.get('--spacing') || (step === 0 && unit !== undefined) ? entry
         : typeof unit === 'number' ? [name, replaceNumber(detail, step * 4, step * unit)]
         : unit === undefined ? undefined
-        : describe(prefix, name, '--spacing', multiply(unit, step));
+        : describe(prefix, name, '--spacing', multiply(unit, prefix.startsWith('-') ? -step : step));
     }
 
     if (containerPrefixes.includes(prefix) && defaults.has(`--container-${value}`)) {
@@ -350,7 +350,7 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
     const root = prefix.slice(isNegative ? 1 : 0, -1);
     const hint = namespacesOf(root).find(([namespace]) => isIn(namespace, variable))?.[1] ?? (variable.startsWith('--default-') && !root.startsWith('divide') ? 'length' : '');
     const use = findUse(list.variables.uses, root, hint);
-    const text = isNegative ? negate(value.text) : value.text;
+    const text = isNegative && variable !== '--spacing' ? negate(value.text) : value.text;
 
     // Masks do not know the color of the text.
     if (use === undefined || (root.startsWith('mask-') && value.text.toLowerCase() === 'currentcolor')) {
@@ -361,10 +361,10 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
       `; ${part.root === undefined ? 'font variations' : list.variables.uses[part.root].purpose.slice('the '.length)}=${toCssValue(part.value, colors).text}`);
     const show = (shown: string): ClassEntry => [name, `${use.purpose.slice('the '.length)}=${shown}${parts.join('')}`];
 
-    // --spacing itself is multiplied, and CSS takes 0 for a result that is too small.
+    // --spacing itself is multiplied, also with the minus sign, and CSS takes 0 for a result that is too small.
     if (variable === '--spacing') {
       const { type } = readValue(text, colors);
-      return (type & use.accepts) !== 0 ? show(text) : (type & (cssTypes.negativeLength | cssTypes.negativePercentage)) !== 0 ? show('0px') : undefined;
+      return isOpenMath(text, use.hasPercentages) ? undefined : (type & use.accepts) !== 0 ? show(text) : (type & (cssTypes.negativeLength | cssTypes.negativePercentage)) !== 0 ? show('0px') : undefined;
     }
 
     // A shadow of the theme fits its classes, also with the word inset.
@@ -372,6 +372,10 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
   }
 
   function multiply(value: string, steps: number): CssValue {
+    if (isWholeMath(value)) {
+      return readValue(`calc(${value} * ${formatNumber(steps)})`, colors);
+    }
+
     const [, number, end] = /^([+-]?[\d.]+)(.*)$/.exec(value)!;
     return readValue(formatNumber(Number(number) * steps) + end, colors);
   }

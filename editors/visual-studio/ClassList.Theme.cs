@@ -242,7 +242,7 @@ internal sealed partial class ClassList
             var isNegative = prefix[0] == '-';
             var use = VariableUses.Find(prefix.Trim('-'), string.Empty)!;
             theme.TryGetValue(ThemeNamespace.SpacingUnit, out var unit, out _);
-            return ThemeClass.Multiply(use, unit, isNegative ? -steps : steps) is { } length && (length.Type & use.Accepts) != 0;
+            return ThemeClass.Multiply(use, unit, isNegative ? -steps : steps) is { } length && (length.Type & use.Accepts) != 0 && !CssMath.IsOpen(length.Text, use.HasPercentages);
         }
 
         // Transitions last as long as the theme says. A duration that is the same shows nothing.

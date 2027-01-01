@@ -151,12 +151,20 @@ public partial class Tw
         return bracket < 0 || (!utility.Contains("--", StringComparison.Ordinal) && utility.IndexOf(':', bracket) < 0);
     }
 
+    /// <summary>
+    /// Whether a class sets the font size. Its size can still wait for the font, the window or a container.
+    /// </summary>
+    private static bool IsFontSize(string utility) =>
+        utility.StartsWith("text-", StringComparison.Ordinal) &&
+        (TryParseFontSizeUtility(utility, out _) ||
+            (ReplaceLayoutUnits(utility, static _ => SizeInTrial) is { } sized && TryParseFontSizeUtility(ReplaceFontUnits(sized, static _ => CssMath.UsualFontSize), out _)));
+
     private static VariableResult? ResolveModifier(string utility, string modifier) =>
         ResolveValue(utility) is { } result ? ResolveModifier(result, modifier) : null;
 
     private static VariableResult? ResolveModifier(VariableResult result, string modifier)
     {
-        var isFontSize = TryParseFontSizeUtility(result.Utility, out _);
+        var isFontSize = IsFontSize(result.Utility);
 
         // The colors of the shadow do not change, and what stands in for a wrong value has no opacity.
         if (result.Utility.EndsWith(FixedShadow, StringComparison.Ordinal) || result.Utility == "text-shadow-none" || (result.Problem is not null && !isFontSize))

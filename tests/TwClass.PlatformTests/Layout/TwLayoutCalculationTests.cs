@@ -14,7 +14,7 @@ namespace TwClass.PlatformTests.Layout;
 /// </summary>
 public class TwLayoutCalculationTests
 {
-    private const string Theme = "--spacing-page: calc(100% - 2rem); --my-part: calc(100% - 1rem); --my-view: 10vw; --radius-view: 2vw; --text-view: clamp(1rem, 5vw, 3rem);";
+    private const string Theme = "--spacing-page: calc(100% - 2rem); --my-part: calc(100% - 1rem); --my-view: 10vw; --radius-view: 2vw; --text-view: clamp(1rem, 5vw, 3rem); --my-line: 1.5; --leading-tight: 1.25;";
 
     private static Border Item(string classes)
     {
@@ -119,6 +119,8 @@ public class TwLayoutCalculationTests
     [InlineData("p-[2vw]", 20)]
     [InlineData("p-[min(10%,30px)]", 30)]
     [InlineData("p-[2cqi]", 20)]
+    [InlineData("p-[-1e400vw]", 0)]
+    [InlineData("p-[1e400vw]", 33554400)]
     [InlineData("p-page", 368)]
     public void Padding(string classes, double expected) => RunWithTheme(() =>
     {
@@ -171,6 +173,13 @@ public class TwLayoutCalculationTests
     [InlineData("text-view", 48, double.NaN)]
     [InlineData("text-[5vw]/[calc(100%+2px)]", 50, 52)]
     [InlineData("text-sm/[calc(100%+2px)]", 14, 16)]
+    [InlineData("text-[clamp(1rem,5vw,3rem)]/(--my-line)", 48, 72)]
+    [InlineData("text-[calc(1rem+2px)]/(--my-line)", 18, 27)]
+    [InlineData("text-[calc(1em+2px)]/(--my-line)", 22, 33)]
+    [InlineData("text-[5vw]/(--my-line)", 50, 75)]
+    [InlineData("text-[1in]/(--my-line)", 96, 144)]
+    [InlineData("text-view/(--my-line)", 48, 72)]
+    [InlineData("text-view/tight", 48, 60)]
     [InlineData("leading-[calc(100%+2px)] text-[30px]", 30, 32)]
     [InlineData("text-[5vw] leading-[calc(1em+1vw)]", 50, 60)]
     public void Font_Size_And_Line_Height(string classes, double fontSize, double lineHeight) => RunWithTheme(() =>
@@ -356,6 +365,10 @@ public class TwLayoutCalculationTests
 
     [Theory]
     [InlineData("--spacing: 1vw;", "p-2", 20)]
+    [InlineData("--spacing: clamp(0.2rem, 0.5vw, 0.3rem);", "p-4", 19)]
+    [InlineData("--spacing: calc(0.2rem + 0.1vw);", "p-2.5", 10)]
+    [InlineData("--spacing: calc(0.2rem + 0.1vw);", "p-0", 0)]
+    [InlineData("--spacing: calc(1% + 1px);", "p-2", 22)]
     [InlineData("--spacing-a: 1vw;", "p-a", 10)]
     [InlineData("--padding-a: calc(1vw + 1px);", "p-a", 11)]
     [InlineData("--my-a: 1vw;", "p-[calc(var(--my-a)*3)]", 30)]
@@ -402,6 +415,24 @@ public class TwLayoutCalculationTests
             window.Width = 500;
             Settle(window);
             Assert.Equal((240, 16, new Thickness(5)), (item.Width, item.Height, item.Padding));
+        });
+    });
+
+    [Theory]
+    [InlineData("basis-[calc(50%-4px)]")]
+    [InlineData("basis-[calc(50%-4px)] shrink-0")]
+    [InlineData("flex-[0_0_calc(50%-4px)]")]
+    public void Layout_Comes_To_An_End_In_A_Flex_Item_That_Shrinks(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var item = new Border { Height = 10 };
+        Tw.SetClass(item, classes);
+        var inner = new FlexPanel { Children = { item } };
+        var outer = new FlexPanel { Width = 400, Children = { inner, new Border { Width = 320, Height = 10 } } };
+
+        ShowIn(outer, window =>
+        {
+            Settle(window);
+            Assert.InRange(item.Bounds.Width, 1, 196);
         });
     });
 

@@ -77,6 +77,7 @@ public class ThemeAnalyzerTests
     [InlineData("--animate-a: a 1s ease-in-out 0.5s infinite alternate both; --animate-b: var(--animate-a), spin 2s; --animate-none: none; --animate-*: initial; @keyframes a { from { opacity: 0 } }")]
     [InlineData("--my-x: 5px; @keyframes a { 0%, 50.5% { transform: translate(-50%, var(--my-x)) rotate(-3deg) scale(1.1); opacity: 50%; /* } */ } to { transform: none } } @keyframes 'b' {}")]
     [InlineData("--my-a: 'a b'; --my-b: f(1 2); --my-c: 'a b' 1s; --my-d: span 2, x y;")]
+    [InlineData("--shadow-a: 0 0 clamp(4px, 1vw, 16px) red; --drop-shadow-a: 0 calc(1em + 1px) 2px red; --spacing: clamp(0.2rem, 0.5vw, 0.3rem);")]
     [InlineData("--radius-*: initial; --default-*: initial; --default-transition-*: initial; --ease-in: initial; --color-same: currentcolor;")]
     [InlineData("")]
     public async Task Valid_Theme_Has_No_Diagnostics(string theme) => Assert.Empty(await Analyze(Start + theme + End));

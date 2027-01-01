@@ -1,6 +1,6 @@
 import type { ClassList } from './classList.ts';
 import { checkKeyframes, defaultKeyframes, keyframesStart, parseAnimations } from './cssAnimation.ts';
-import { foldMath, formatNumber, isOpenMath, isWholeMath, replaceSpacing, usualFontSize } from './cssMath.ts';
+import { foldMath, formatNumber, isOpenMath, isWholeMath, replaceSpacing, usualFontSize, usualSizes } from './cssMath.ts';
 import { cssTypes, describeValue, fitsShadow, readShadows, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { classNamespaces, otherClassNames, themeNamespaces, themeParts, type ThemeNamespace } from './themeNamespaces.ts';
@@ -530,7 +530,8 @@ export function parseThemeValue({ variables: data }: ClassList, colors: Readonly
 
   if (isShadow(name)) {
     const text = foldMath(value).replace(/\s+/g, ' ');
-    const shadows = readShadows(text, colors);
+    // Only the types count, and the sizes do not change them.
+    const shadows = readShadows(foldMath(text, usualSizes(false)), colors);
     return name.startsWith('--text-') && text.toLowerCase() === 'none' ? 'none'
       : shadows !== undefined && fitsShadow(root, shadows) && shadows.every(({ lengths }) => lengths.every((length) => knownSize.test(length))) ? text
       : undefined;
