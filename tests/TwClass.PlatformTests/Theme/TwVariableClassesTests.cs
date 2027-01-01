@@ -18,7 +18,7 @@ public class TwVariableClassesTests
         --my-time: 0.2s; --my-ease: ease-in; --my-ratio: 16 / 9; --my-shadow: 0 0 4px var(--color-brand); --my-plain-shadow: 0 0 4px;
         --my-shadows: 0 0 4px red, 0 1px 2px blue; --my-font: 'Open Sans', sans-serif; --my-other-font: My_Font; --my-tracks: 1fr 2fr;
         --my-place: top left; --my-gradient: 25deg, var(--my-color), red; --my-stops: 10%, red, blue; --my-image: linear-gradient(red, blue); --my-auto: auto; --my-none: none;
-        --my-properties: opacity, transform; --my-vw: 10vw; --my-list: 10px 20px; --my-word: abc; --my-empty:; --my-alias: var(--my-size);
+        --my-properties: opacity, transform; --my-vw: 10vw; --my-rlh: 10rlh; --my-list: 10px 20px; --my-word: abc; --my-empty:; --my-alias: var(--my-size);
         --my-default: var(--color-red-500); --my-circle: var(--my-circle); --my-gap: 1px var(--nothing); --größe: 7px; --my--x: 3px;
         """;
 
@@ -389,7 +389,10 @@ public class TwVariableClassesTests
     [InlineData("foo-red/(--spacing)")]
     [InlineData("bg-(--color-brand,red)")]
     [InlineData("bg-[var(--color-brand,red)]")]
-    [InlineData("w-[calc(100%-var(--spacing))]")]
+    [InlineData("gap-[calc(100%-var(--spacing))]")]
+    [InlineData("w-[calc(100%-1rem+2)]")]
+    [InlineData("p-[calc(1vw+2)]")]
+    [InlineData("-p-[1vw]")]
     [InlineData("origin-(--spacing)")]
     [InlineData("from-(length:--spacing)")]
     [InlineData("bg-linear-(--color-brand)")]
@@ -402,7 +405,7 @@ public class TwVariableClassesTests
     [InlineData("bg-red-500/(length:--spacing)")]
     [InlineData("min-[var(--breakpoint-sm)]:p-4")]
     [InlineData("hidden/(--spacing)")]
-    [InlineData("p-(--my-vw)")]
+    [InlineData("p-(--my-rlh)")]
     [InlineData("p-(--my-list)")]
     [InlineData("bg-linear-(--my-angle)")]
     [InlineData("mask-conic-(--my-gradient)")]
@@ -477,6 +480,34 @@ public class TwVariableClassesTests
         Tw.SetClass(text, string.Empty);
 
         Assert.Equal(before, ClassResult.Describe(text));
+    });
+
+    // The size of the window is not known before the element is in one, which is no mistake in the class.
+    [Theory]
+    [InlineData("p-[2vw]")]
+    [InlineData("p-[calc(10%+1px)]")]
+    [InlineData("m-[calc(10%-1px)]")]
+    [InlineData("w-[calc(100%-1rem)]")]
+    [InlineData("basis-[calc(50%-1rem)]")]
+    [InlineData("flex-[0_0_calc(50%-1rem)]")]
+    [InlineData("rounded-[calc(10%+1px)]")]
+    [InlineData("leading-[calc(100%+2px)]")]
+    [InlineData("translate-x-[calc(50%-1px)]")]
+    [InlineData("text-[5vw]/[calc(100%+2px)]")]
+    [InlineData("w-(--my-part)")]
+    [InlineData("hover:p-(--my-view)")]
+    public void Size_That_Is_Not_Known_Yet_Is_Not_Reported(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        Tw.SetTheme(Application.Current!, "--my-part: calc(100% - 1rem); --my-view: 5vw;");
+
+        try
+        {
+            Assert.Empty(ProblemsIn(classes));
+        }
+        finally
+        {
+            Tw.SetTheme(Application.Current!, null);
+        }
     });
 
     private static List<(string Class, string Reason)> ProblemsIn(string classes)

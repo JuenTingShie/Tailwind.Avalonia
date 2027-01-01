@@ -40,6 +40,11 @@ public partial class Tw
     private const double SmallestTextMetric = 0.001;
 
     /// <summary>
+    /// The size of the window that stands for any other one while it is not known and does not matter.
+    /// </summary>
+    private const double SizeInTrial = 1000;
+
+    /// <summary>
     /// The font size divided by this is the thickness of each decoration-double line, and of an underline with an offset,
     /// when no class sets one. Most fonts recommend about as much for a single underline.
     /// </summary>
@@ -68,7 +73,13 @@ public partial class Tw
     /// utilities first, then one layer per variant, then the important ones (see <see cref="SortIntoLayers"/>). Within a layer the class
     /// that comes last in Tailwind's style sheet wins; a later layer also overrides what an earlier one set through a different class.
     /// </summary>
-    private static ResolvedUtilities Resolve(AvaloniaObject element, IEnumerable<ClassToken> tokens, LogLevel log)
+    /// <param name="element">The element with the classes.</param>
+    /// <param name="tokens">The classes.</param>
+    /// <param name="log">Which problems to log.</param>
+    /// <param name="isTrial">
+    /// Whether this only looks at what the classes set. A size that is not known yet then does not matter.
+    /// </param>
+    private static ResolvedUtilities Resolve(AvaloniaObject element, IEnumerable<ClassToken> tokens, LogLevel log, bool isTrial = false)
     {
         var values = new Dictionary<string, object>(StringComparer.Ordinal);
         var surroundings = new Surroundings(element);
@@ -249,7 +260,63 @@ public partial class Tw
             }
 
             var slash = ClassOrder.IndexOfModifier(name);
-            return slash < 0 ? Calculate(name, surroundings.InheritedFontSize()) : Calculate(name[..slash], surroundings.InheritedFontSize()) + name[slash..];
+            return slash < 0 ? Calculate(name, SizeOfUnit) : Calculate(name[..slash], SizeOfUnit) + name[slash..];
+
+            double? SizeOfUnit(string unit) => unit is "em" or "%" ? SizeOfFont(unit, surroundings.InheritedFontSize()) : null;
+        }
+
+        // While the size of the window or the container is not known, such a class is not there.
+        IEnumerable<ClassToken> ReplaceUnits(IEnumerable<ClassToken> written)
+        {
+            foreach (var token in written)
+            {
+                if (!token.HasLayoutUnit)
+                {
+                    yield return token;
+                }
+                else if (ReplaceLayoutUnits(token.Utility, SizeOfUnits) is { } utility)
+                {
+                    yield return token with { Utility = utility };
+                }
+                else if (element is not Layoutable)
+                {
+                    ReportUnsupported(token.WrittenUtility);
+                }
+                else if (log != LogLevel.None)
+                {
+                    Resolve(element, [token], log, isTrial: true);
+                }
+            }
+
+            double SizeOfUnits(string name)
+            {
+                var size = Measure(name, new RelativeLength(1, BasisOfUnits(name)));
+                return isTrial && !double.IsFinite(size) ? SizeInTrial : size;
+            }
+        }
+
+        // For a margin, a padding, a radius and the size of a flex item. The others work with a RelativeLength.
+        string ReplacePercentages(string token)
+        {
+            if (!token.Contains('%') || !CssMath.IsNeeded(token) || FindPercentageBasis(token) is not { } basis)
+            {
+                return token;
+            }
+
+            var whole = Measure(basis.PropertyName, new RelativeLength(1, basis.Basis));
+
+            if (!double.IsFinite(whole) && basis.Basis == RelativeTo.Parent)
+            {
+                // Like a percentage alone.
+                whole = 0;
+            }
+
+            return double.IsFinite(whole) ? Calculate(token, unit => unit == "%" ? whole / 100 : null) : ReplaceByAuto(token);
+        }
+
+        if (tokens.Any(static token => token.HasLayoutUnit))
+        {
+            tokens = ReplaceUnits(tokens).ToArray();
         }
 
         foreach (var classToken in tokens)
@@ -273,8 +340,18 @@ public partial class Tw
             }
 
             var token = !writtenToken.StartsWith("text-[", StringComparison.Ordinal) ? ReplaceEm(writtenToken, SizeOfEm)
-                : SizeOfText(writtenToken) is var text && CssMath.IsNeeded(text) ? Calculate(text, SizeOfEm())
+                : SizeOfText(writtenToken) is var text && CssMath.IsNeeded(text) ? Calculate(text, unit => unit is "em" or "%" ? SizeOfFont(unit, SizeOfEm()) : null)
                 : text;
+            var hasOpenSize = classToken.HasLayoutUnit;
+
+            if (ReplacePercentages(token) is var replaced && replaced != token)
+            {
+                token = replaced;
+                hasOpenSize = true;
+            }
+
+            // Like a percentage alone, the result must not take more room than there is.
+            double Rounded(double pixels) => hasOpenSize && element is Layoutable layoutable ? RoundDown(layoutable, pixels) : pixels;
 
             if (!tokenLayer.Equals(layer))
             {
@@ -327,7 +404,7 @@ public partial class Tw
                             hasMargin = true;
                         }
 
-                        margin = ApplyEdge(margin, spacingUtility.Edge, spacingUtility.Pixels, element, isOutside: true);
+                        margin = ApplyEdge(margin, spacingUtility.Edge, Rounded(spacingUtility.Pixels), element, isOutside: true);
                         marginParts = ApplyEdge(marginParts, spacingUtility.Edge, spacingUtility.Part, element, isOutside: true);
                         autoMargins = ApplyEdge(autoMargins, spacingUtility.Edge, spacingUtility.IsAuto ? 1 : 0, element, isOutside: true);
                         break;
@@ -339,7 +416,7 @@ public partial class Tw
                             hasPadding = true;
                         }
 
-                        padding = ApplyEdge(padding, spacingUtility.Edge, spacingUtility.Pixels, element);
+                        padding = ApplyEdge(padding, spacingUtility.Edge, Rounded(spacingUtility.Pixels), element);
                         paddingParts = ApplyEdge(paddingParts, spacingUtility.Edge, spacingUtility.Part, element);
                         break;
 
@@ -363,6 +440,8 @@ public partial class Tw
 
             if (TryParseSizingUtility(token, out var sizingUtility))
             {
+                sizingUtility = sizingUtility with { Pixels = Rounded(sizingUtility.Pixels) };
+
                 switch (sizingUtility.Target)
                 {
                     case SizingTarget.Width:
@@ -1158,8 +1237,8 @@ public partial class Tw
                     Origin = null,
                     TranslateX = TranslationOf(TranslateXName, transform.TranslateX, transform.PartX),
                     TranslateY = TranslationOf(TranslateYName, transform.TranslateY, transform.PartY),
-                    PartX = 0,
-                    PartY = 0,
+                    PartX = null,
+                    PartY = null,
                     Functions = transform.Functions is { } functions
                         ? new ValueList<TransformFunction>([.. functions.Select(ResolvePercentages)])
                         : null,
@@ -1249,7 +1328,7 @@ public partial class Tw
             {
                 values[FontVariationsName] = variations;
             }
-            else if (TryParseLineHeightUtility(part, out var height))
+            else if (TryParseLineHeightUtility(CssMath.IsNeeded(part) ? utility : part, out var height))
             {
                 (defaultLineHeight, pairedLineHeight) = (height, null);
             }
@@ -1513,8 +1592,7 @@ public partial class Tw
 
         int CountTracks(string propertyName) => (int)Measure(propertyName, new RelativeLength(1, RelativeTo.TrackCount));
 
-        double TranslationOf(string name, double pixels, double part) =>
-            part == 0 ? pixels : Measure(name, new RelativeLength(part, RelativeTo.Element));
+        double TranslationOf(string name, double pixels, RelativeLength? part) => part is { } length ? Measure(name, length) : pixels;
 
         // Effects and backgrounds are drawn in the coordinates of the element itself. The offset of a BoxShadow is not
         // mirrored, and neither is text.

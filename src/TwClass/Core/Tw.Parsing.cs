@@ -127,7 +127,7 @@ public partial class Tw
 
         if (token.StartsWith("-", StringComparison.Ordinal) ||
             token.Contains(':') ||
-            token.Contains('('))
+            HasOtherParentheses(token))
         {
             return false;
         }
@@ -699,8 +699,26 @@ public partial class Tw
         var result = EmLength().Replace(utility, match => match.Groups["number"] is { Success: true } number
             ? (double.Parse(number.Value, CultureInfo.InvariantCulture) * fontSize()).ToString("0.##########", CultureInfo.InvariantCulture) + "px"
             : match.Value);
-        return CssMath.IsNeeded(result) ? Calculate(result, fontSize()) : result;
+
+        if (!CssMath.IsNeeded(result))
+        {
+            return result;
+        }
+
+        // The percentage of a line height is a part of the font size too.
+        var hasPercentages = result.StartsWith("leading-", StringComparison.Ordinal) || result.StartsWith("text-", StringComparison.Ordinal);
+        return Calculate(result, unit => unit == "em" || (unit == "%" && hasPercentages) ? SizeOfFont(unit, fontSize()) : null);
     }
+
+    /// <summary>
+    /// The size of 1em or 1% of a font size. Null for every other unit.
+    /// </summary>
+    private static double? SizeOfFont(string unit, double fontSize) => unit switch
+    {
+        "em" => fontSize,
+        "%" => fontSize / 100,
+        _ => null,
+    };
 
     /// <summary>
     /// Parses the width of a screen or a container in brackets, where em is the font size that the user chose.

@@ -70,6 +70,11 @@ public partial class Tw
         OwnSpace,
 
         /// <summary>
+        /// The space of the FlexPanel around the element in its own direction, for basis-*.
+        /// </summary>
+        FlexSpace,
+
+        /// <summary>
         /// The width the container class allows in a window as wide as this one.
         /// </summary>
         Breakpoint,
@@ -101,9 +106,15 @@ public partial class Tw
     private const string TranslateYName = "TranslateY";
 
     /// <summary>
-    /// A size that is only known from the layout: w-1/2, w-[50%], w-screen, left-1/2, translate-x-full.
+    /// A size that is only known from the layout: w-1/2, w-[50%], w-screen, left-1/2, translate-x-full. A calculation
+    /// takes the place of the factor.
     /// </summary>
-    private readonly record struct RelativeLength(double Factor, RelativeTo Basis);
+    private readonly record struct RelativeLength(double Factor, RelativeTo Basis, LayoutCalculation? Calculation = null)
+    {
+        public double Of(double whole) => Calculation?.Of(whole) ?? (whole * Factor);
+
+        public RelativeLength Negate() => this with { Factor = -Factor, Calculation = Calculation?.Negate() };
+    }
 
     /// <summary>
     /// A relative size with the pixels it stood for when it was last looked up.
@@ -120,6 +131,11 @@ public partial class Tw
         if (TryParseFraction(value, out var fraction))
         {
             length = new RelativeLength(fraction, RelativeTo.Parent);
+            return true;
+        }
+
+        if (TryParseCalculation(value, RelativeTo.Parent, out length))
+        {
             return true;
         }
 
@@ -229,6 +245,7 @@ public partial class Tw
                 RelativeTo.Breakpoint => ViewportOf(layoutable) is { } viewport ? ContainerWidthIn(viewport.Width) : double.NaN,
                 RelativeTo.LineHeight => LineHeightOf(layoutable),
                 RelativeTo.TrackCount => TrackCountAround(layoutable, isHorizontal),
+                RelativeTo.FlexSpace => layoutable.GetVisualParent() is FlexPanel panel ? SpaceOf(panel, !IsInFlexColumn(layoutable)) : double.NaN,
                 RelativeTo.FlexDirection => IsInFlexColumn(layoutable) ? 1 : 0,
                 _ => SpaceInParent(layoutable, isHorizontal),
             };
@@ -245,8 +262,15 @@ public partial class Tw
 
         // A transform is not part of the layout, so nothing rounds it. A line would be cut off if it lost a part of a
         // pixel. Tracks are rounded one by one.
-        var pixels = basis * length.Factor;
-        return length.Basis is RelativeTo.Parent or RelativeTo.ViewportWidth or RelativeTo.ViewportHeight or RelativeTo.Canvas or RelativeTo.ScrollPort or
+        var pixels = length.Of(basis);
+
+        // CSS takes 0 for the result of a calculation that is too small for a size.
+        if (length.Calculation is not null && propertyName is "Width" or "Height" or "MinWidth" or "MinHeight" or "MaxWidth" or "MaxHeight")
+        {
+            pixels = Math.Max(pixels, 0);
+        }
+
+        return !IsSizeOfUnits(propertyName) && length.Basis is RelativeTo.Parent or RelativeTo.ViewportWidth or RelativeTo.ViewportHeight or RelativeTo.Canvas or RelativeTo.ScrollPort or
             RelativeTo.ContainerWidth or RelativeTo.ContainerHeight
             ? RoundDown((Layoutable)element, pixels)
             : pixels;

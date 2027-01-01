@@ -246,8 +246,12 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
 
     private static CssValue? Multiply(CssValue unit, double steps)
     {
-        // Lengths have other units too, which the library does not know.
-        var end = unit.Text.TrimEnd('%', 'e', 'm', 'p', 'x', 'r').Length;
+        var end = unit.Text.Length;
+
+        while (end > 0 && unit.Text[end - 1] is '%' or (>= 'a' and <= 'z'))
+        {
+            end--;
+        }
 
         if ((unit.Type & (CssTypes.AnyLength | CssTypes.AnyPercentage)) == 0 ||
             !double.TryParse(unit.Text[..end], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number))

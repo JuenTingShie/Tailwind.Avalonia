@@ -128,6 +128,7 @@ internal static class VariableFiles
         Add(use.Range.Min != 0, "min", $"{use.Range.Min}");
         Add(use.Range.Max < double.MaxValue, "max", $"{use.Range.Max}");
         Add(use.IsCalculated, "isCalculated", "true");
+        Add(use.HasPercentages, "hasPercentages", "true");
         Add(use.CanBeEmpty, "canBeEmpty", "true");
         Add(use.Gradient is not null, "gradient", ClassListBuilder.Quote(ToJavaScript(use.Gradient)));
         Add(use.Stops is not null, "stops", ClassListBuilder.Quote(use.Stops ?? string.Empty));

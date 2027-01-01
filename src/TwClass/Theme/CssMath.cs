@@ -18,8 +18,15 @@ internal static class CssMath
 
     private const string Pixels = "px";
 
+    /// <summary>
+    /// The size of 1vw that stands for any other one where only the type of a value counts.
+    /// </summary>
+    private const double UsualPart = 10;
+
     // Chrome has no length above this one.
     private const double LargestLength = 33554400;
+
+    private static readonly string[] ViewportUnits = ["vw", "vh", "vi", "vb", "vmin", "vmax"];
 
     private static readonly Dictionary<string, (string Unit, double Factor)> Units = new(StringComparer.Ordinal)
     {
@@ -53,16 +60,20 @@ internal static class CssMath
     public static bool IsStart(string text) => Patterns.AnyFunction.Match(text) is { Success: true, Index: 0 };
 
     /// <summary>
-    /// Whether a text has a calculation that is right in CSS, but that needs more than is known here: calc(100% - 1rem), or a
-    /// function that is not supported, such as round().
+    /// Whether a text has a calculation that is right in CSS, but that the library cannot do: one with a unit or a function that
+    /// is not supported, such as 1ch or round(), or one with a percentage for a class that does not take it.
     /// </summary>
-    public static bool IsOpen(string text)
+    /// <param name="text">A value, in which an underscore can stand for a space.</param>
+    /// <param name="hasPercentages">Whether the class can calculate with a percentage and a length.</param>
+    public static bool IsOpen(string text, bool hasPercentages = false)
     {
+        var sizeOf = UsualSizes(hasPercentages);
+
         foreach (Match match in Patterns.AnyFunction.Matches(text))
         {
             var end = FindEnd(text, match.Index + match.Length - 1);
 
-            if (end > 0 && Evaluate(text.Substring(match.Index, end - match.Index), UsualFontSize) is { IsSingle: false })
+            if (end > 0 && Evaluate(text.Substring(match.Index, end - match.Index), sizeOf) is { IsSingle: false })
             {
                 return true;
             }
@@ -70,6 +81,28 @@ internal static class CssMath
 
         return false;
     }
+
+    /// <summary>
+    /// Sizes that stand for any other ones where only the type of a value counts.
+    /// </summary>
+    public static Func<string, double?> UsualSizes(bool hasPercentages) => unit =>
+        unit == "em" ? UsualFontSize
+        : unit == "%" ? (hasPercentages ? UsualPart : null)
+        : IsPartOfLayout(unit) ? UsualPart
+        : null;
+
+    /// <summary>
+    /// Whether a unit is a part of the window or of a container: vw, dvh, cqmin.
+    /// </summary>
+    private static bool IsPartOfLayout(string unit) => unit.StartsWith("cq", StringComparison.Ordinal) || Array.IndexOf(ViewportUnits, unit.TrimStart('s', 'l', 'd')) >= 0;
+
+    /// <summary>
+    /// Calculates a length. Returns null when the text is something else, or needs another size.
+    /// </summary>
+    /// <param name="text">One calculation, in which an underscore can stand for a space.</param>
+    /// <param name="sizeOf">The pixels that 1 of a unit stands for, or null when that is not known.</param>
+    public static double? Measure(string text, Func<string, double?> sizeOf) =>
+        Evaluate(text, sizeOf) is { IsSingle: true } value && value.Terms.TryGetValue(Pixels, out var pixels) ? Limit(Pixels, pixels) : null;
 
     /// <summary>
     /// Writes the calculations of a class as CSS needs them. As in Tailwind, the spaces around the operators can be missing:
@@ -171,7 +204,16 @@ internal static class CssMath
     /// <param name="text">A value, in which an underscore can stand for a space.</param>
     /// <param name="fontSize">The size of 1em in a calculation. Without it, only calc(1em * 2) has a result: 2em.</param>
     /// <param name="isPositive">Whether CSS takes 0 for a result that is smaller.</param>
-    public static string Fold(string text, double? fontSize = null, bool isPositive = false)
+    public static string Fold(string text, double? fontSize = null, bool isPositive = false) =>
+        Fold(text, fontSize is null ? static _ => null : unit => unit == "em" ? fontSize : null, isPositive);
+
+    /// <summary>
+    /// Does the same with the sizes of other units.
+    /// </summary>
+    /// <param name="text">A value, in which an underscore can stand for a space.</param>
+    /// <param name="sizeOf">The pixels that 1 of a unit in a calculation stands for, or null when that is not known.</param>
+    /// <param name="isPositive">Whether CSS takes 0 for a result that is smaller.</param>
+    public static string Fold(string text, Func<string, double?> sizeOf, bool isPositive = false)
     {
         var result = new StringBuilder();
         var position = 0;
@@ -190,7 +232,7 @@ internal static class CssMath
             {
                 part = text.Substring(match.Index, end - match.Index);
                 position = end;
-                part = Evaluate(part, fontSize) is { IsSingle: true } value ? Write(isPositive ? value.Map(static number => Math.Max(0, number)) : value) : part;
+                part = Evaluate(part, sizeOf) is { IsSingle: true } value ? Write(isPositive ? value.Map(static number => Math.Max(0, number)) : value) : part;
             }
 
             result.Append(part);
@@ -211,8 +253,13 @@ internal static class CssMath
     private static string Write(Value value)
     {
         var (unit, number) = value.Terms.Single();
+        return Write(Limit(unit, number)) + unit;
+    }
+
+    private static double Limit(string unit, double number)
+    {
         var largest = unit == Pixels ? LargestLength : int.MaxValue;
-        return Write(double.IsNaN(number) ? 0 : Math.Max(-largest, Math.Min(largest, number))) + unit;
+        return double.IsNaN(number) ? 0 : Math.Max(-largest, Math.Min(largest, number));
     }
 
     private static double Parse(string number) => double.Parse(number, NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -244,9 +291,9 @@ internal static class CssMath
     /// <summary>
     /// Calculates a function, or returns null when it is wrong in CSS.
     /// </summary>
-    private static Value? Evaluate(string text, double? fontSize)
+    private static Value? Evaluate(string text, Func<string, double?> sizeOf)
     {
-        var parser = new Parser(text, fontSize);
+        var parser = new Parser(text, sizeOf);
         return parser.ReadValue() is { } value && parser.IsAtEnd ? value : null;
     }
 
@@ -308,7 +355,7 @@ internal static class CssMath
     /// <summary>
     /// Reads a calculation from left to right. Every method returns null for a mistake.
     /// </summary>
-    private sealed class Parser(string text, double? fontSize)
+    private sealed class Parser(string text, Func<string, double?> sizeOf)
     {
         private int _position;
 
@@ -332,7 +379,7 @@ internal static class CssMath
                 var number = Parse(match.Groups["number"].Value);
 
                 return Units.TryGetValue(unit, out var known) ? new Value(known.Unit, number * known.Factor)
-                    : unit == "em" && fontSize is { } size ? new Value(Pixels, number * size)
+                    : sizeOf(unit) is { } size ? new Value(Pixels, number * size)
                     : new Value(unit, number);
             }
 

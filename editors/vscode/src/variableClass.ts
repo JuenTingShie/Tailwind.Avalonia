@@ -1,6 +1,6 @@
 import { indexOutsideBrackets } from './classContext.ts';
 import { findClassLists, parseName, splitClasses } from './classSorter.ts';
-import { addMathSpaces, foldMath, formatNumber, isOpenMath, isWholeMath, needsMath, replaceSpacing, startsWithMath, usualFontSize } from './cssMath.ts';
+import { addMathSpaces, foldMath, formatNumber, isOpenMath, isWholeMath, needsMath, replaceSpacing, startsWithMath, usualSizes } from './cssMath.ts';
 import { cssTypes, describeValue, fitsShadow, readShadows, readValue, splitList, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { findOpacity, namespacesOf, type ThemeProblem, type VariableSource } from './themeVariables.ts';
@@ -18,6 +18,7 @@ interface VariableUse {
   min?: number;
   max?: number;
   isCalculated?: boolean;
+  hasPercentages?: boolean;
   canBeEmpty?: boolean;
   gradient?: string;
   stops?: string;
@@ -241,8 +242,8 @@ export function checkValue(theme: VariableSource, item: VariableClass): Variable
     return value.text.replaceAll(', ', ',').replaceAll(' ', '_');
   });
 
-  // var(--name,red) is not supported, and neither is a calculation that needs the size of something.
-  if (text.includes('--') || isOpenMath(text)) {
+  // var(--name,red) is not supported, and neither is every calculation.
+  if (text.includes('--') || isOpenMath(text, item.use.hasPercentages)) {
     return unsupported;
   }
 
@@ -255,8 +256,8 @@ export function checkValue(theme: VariableSource, item: VariableClass): Variable
     return fits(theme, item.use, text) ? valid : unsupported;
   }
 
-  // Only the type counts, and the font size does not change it.
-  const css = foldMath(text.replaceAll('_', ' ').trim(), usualFontSize);
+  // Only the type counts, and the sizes do not change it.
+  const css = foldMath(text.replaceAll('_', ' ').trim(), usualSizes(item.use.hasPercentages === true));
 
   if (isWholeMath(text)) {
     return takes(theme, item.use, readValue(text, theme.colors)) ? valid : { state: 'wrong', problem: `'${css}' is not a value that ${item.use.purpose} can have` };
@@ -275,7 +276,7 @@ export function checkValue(theme: VariableSource, item: VariableClass): Variable
 }
 
 export function checkVariable({ data, colors }: ValueSource, { root, isNegative, use }: Pick<VariableClass, 'root' | 'isNegative' | 'use'>, variable: string, found: CssValue): VariableVerdict {
-  if (isOpenMath(found.text)) {
+  if (isOpenMath(found.text, use.hasPercentages)) {
     return unsupported;
   }
 

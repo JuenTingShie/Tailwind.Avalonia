@@ -15,7 +15,8 @@ public class MathTests
 
     public static IEnumerable<object[]> Spaces => Pairs("spaces");
 
-    public static IEnumerable<object[]> OpenOnes => Cases["open"]!.Select(static text => new object[] { (string)text! });
+    public static IEnumerable<object[]> OpenOnes => new[] { "sized", "percentages", "open" }
+        .SelectMany(static kind => Cases[kind]!.Select(text => new object[] { (string)text!, kind }));
 
     public static IEnumerable<object[]> WrongOnes => Cases["wrong"]!.Select(static text => new object[] { (string)text! });
 
@@ -29,12 +30,13 @@ public class MathTests
 
     [Theory]
     [MemberData(nameof(OpenOnes))]
-    public void Calculation_That_Needs_A_Size_Stays(string text)
+    public void Calculation_That_Needs_A_Size_Stays(string text, string kind)
     {
         Assert.Equal(text, CssMath.Fold(text));
 
-        // The type of one with em is known.
-        Assert.NotEqual(text.Contains("em +"), CssMath.IsOpen(text));
+        // The library finds the sizes, but only some classes know what a percentage is a part of.
+        Assert.Equal(kind != "sized", CssMath.IsOpen(text));
+        Assert.Equal(kind == "open", CssMath.IsOpen(text, hasPercentages: true));
     }
 
     [Theory]
@@ -43,6 +45,7 @@ public class MathTests
     {
         Assert.Equal(text, CssMath.Fold(text));
         Assert.False(CssMath.IsOpen(text));
+        Assert.False(CssMath.IsOpen(text, hasPercentages: true));
     }
 
     [Fact]

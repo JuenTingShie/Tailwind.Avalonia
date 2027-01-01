@@ -122,6 +122,12 @@ public partial class Tw
 
         var sign = isNegative ? -1 : 1;
 
+        if (TryParseCalculation(indent, RelativeTo.Parent, out var calculation))
+        {
+            assignment = new KeywordAssignment(TextIndentName, isNegative ? calculation.Negate() : calculation);
+            return true;
+        }
+
         if (TryParsePercentage(indent, out var part))
         {
             assignment = new KeywordAssignment(TextIndentName, new RelativeLength(sign * part, RelativeTo.Parent));

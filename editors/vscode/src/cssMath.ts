@@ -1,6 +1,9 @@
 /** The font size that stands for any other one where only the type of a value with em counts, and the one of a browser. */
 export const usualFontSize = 16;
 
+/** The size of 1vw that stands for any other one where only the type of a value counts. */
+const usualPart = 10;
+
 // Chrome has no length above this one.
 const largestLength = 33554400;
 const largestNumber = 2147483647;
@@ -60,13 +63,23 @@ export function isWholeMath(text: string): boolean {
 /** Whether a text starts with a calculation. */
 export const startsWithMath = (text: string): boolean => text.search(anyFunction) === 0;
 
+/** The pixels that 1 of a unit stands for, or undefined when that is not known. */
+type SizeOf = (unit: string) => number | undefined;
+
+/** Sizes that stand for any other ones where only the type of a value counts. */
+export const usualSizes = (hasPercentages: boolean): SizeOf => (unit) =>
+  unit === 'em' ? usualFontSize
+  : unit === '%' ? (hasPercentages ? usualPart : undefined)
+  : /^(?:[sld]?v|cq)/.test(unit) ? usualPart
+  : undefined;
+
 /**
- * Whether a text has a calculation that is right in CSS, but that needs more than is known here: calc(100% - 1rem), or a
- * function that is not supported, such as round().
+ * Whether a text has a calculation that is right in CSS, but that the library cannot do: one with a unit or a function that is
+ * not supported, such as 1ch or round(), or one with a percentage for a class that does not take it.
  */
-export const isOpenMath = (text: string): boolean => [...text.matchAll(anyFunction)].some((match) => {
+export const isOpenMath = (text: string, hasPercentages = false): boolean => [...text.matchAll(anyFunction)].some((match) => {
   const end = findEnd(text, match.index + match[0].length - 1);
-  const value = end < 0 ? undefined : evaluate(text.slice(match.index, end), usualFontSize);
+  const value = end < 0 ? undefined : evaluate(text.slice(match.index, end), usualSizes(hasPercentages));
   return value !== undefined && !isSingle(value);
 });
 
@@ -142,10 +155,11 @@ function hasComma(text: string): boolean {
 
 /**
  * Writes the result in the place of each calculation that has one, and pixels in the place of cm, mm, Q, in, pc and pt. The
- * font size is the size of 1em in a calculation. Without it, only calc(1em * 2) has a result: 2em. The library does the same
- * in CssMath.cs; class-list/math-cases.json tests both.
+ * sizes are those of 1em, 1% and so on in a calculation; a number is the font size alone. Without them, only calc(1em * 2) has a
+ * result: 2em. The library does the same in CssMath.cs; class-list/math-cases.json tests both.
  */
-export function foldMath(text: string, fontSize?: number): string {
+export function foldMath(text: string, sizes?: number | SizeOf): string {
+  const sizeOf: SizeOf = typeof sizes === 'function' ? sizes : (unit) => (unit === 'em' ? sizes : undefined);
   let result = '';
   let position = 0;
 
@@ -167,7 +181,7 @@ export function foldMath(text: string, fontSize?: number): string {
       if (end > 0) {
         part = text.slice(match.index, end);
         position = end;
-        const value = evaluate(part, fontSize);
+        const value = evaluate(part, sizeOf);
         part = value !== undefined && isSingle(value) ? write(...[...value.terms][0]) : part;
       }
     }
@@ -248,7 +262,7 @@ function divide(left: Sum, right: Sum): Sum | undefined {
 }
 
 /** Calculates a function, or gives undefined when it is wrong in CSS. */
-function evaluate(text: string, fontSize: number | undefined): Sum | undefined {
+function evaluate(text: string, sizeOf: SizeOf): Sum | undefined {
   let position = 0;
   const result = readValue();
   return position === text.length ? result : undefined;
@@ -285,8 +299,9 @@ function evaluate(text: string, fontSize: number | undefined): Sum | undefined {
       const unit = (match.groups!.unit ?? '').toLowerCase();
       const number = Number(match.groups!.number);
       const known = units.get(unit);
+      const size = sizeOf(unit);
       return known !== undefined ? sumOf(known[0], number * known[1])
-        : unit === 'em' && fontSize !== undefined ? sumOf('px', number * fontSize)
+        : size !== undefined ? sumOf('px', number * size)
         : sumOf(unit, number);
     }
 

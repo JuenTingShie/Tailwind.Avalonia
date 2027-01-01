@@ -57,6 +57,11 @@ internal sealed record VariableUse(string Purpose, CssTypes Accepts, string Pref
     public bool CanBeEmpty { get; init; }
 
     /// <summary>
+    /// Whether the library can calculate with a percentage and a length for it: calc(100% - 1rem).
+    /// </summary>
+    public bool HasPercentages { get; init; }
+
+    /// <summary>
     /// How a gradient can start before its colors, as a regular expression.
     /// </summary>
     public string? Gradient { get; init; }
@@ -217,7 +222,7 @@ internal static class VariableUses
     private const string Word = @"-?[a-z_][\w-]*";
     private const string LineNumber = @"-?[1-9]\d*";
     private const string ContentSizes = @"(?:min|max|fit)-content|fit-content\(.*\)|stretch";
-    private const string Track = $@"(?:minmax|fit-content)\(.*\)|\[.*\]|[\d.]+fr|{Size}|auto|min-content|max-content";
+    private const string Track = $@"(?:minmax|fit-content|calc|min|max|clamp)\(.*\)|\[.*\]|[\d.]+fr|{Size}|auto|min-content|max-content";
     private const string AutoTracks = $@"(?:(?:{Track})(?:\s+|\z))+";
     private const string Tracks = $@"none|(?:(?:repeat\(.*\)|{Track})(?:\s+|\z))+";
     private const string Line = $@"(?:{Word}|(?:span\s+)?(?:{LineNumber}|{Word}\s+{LineNumber}|{LineNumber}\s+{Word})|span\s+{Word})";
@@ -247,6 +252,16 @@ internal static class VariableUses
     // Colors with places between them, where one more can follow from another class. The library draws two or more colors.
     private const string Stops = "(?:[abc]h?)+";
     private const string DrawnStops = "s?(?:[abc]h?)+[abc]";
+
+    /// <summary>
+    /// The classes that know what their percentage is a part of, by the start and the hint.
+    /// </summary>
+    private const string LaidOutRoots = "p px py ps pe pbs pbe pt pr pb pl m mx my ms me mbs mbe mt mr mb ml " +
+        "w h size inline block min-w min-h min-inline min-block max-w max-h max-inline max-block " +
+        "inset inset-x inset-y top right bottom left inset-s inset-e inset-bs inset-be basis flex grid-cols grid-rows auto-cols auto-rows " +
+        "text:length text:percentage text:size text:absolute-size text:relative-size leading indent " +
+        "rounded rounded-s rounded-e rounded-t rounded-r rounded-b rounded-l rounded-ss rounded-se rounded-ee rounded-es " +
+        "rounded-tl rounded-tr rounded-br rounded-bl translate translate-x translate-y";
 
     private static readonly string[] BorderRoots =
         ["border", "border-x", "border-y", "border-s", "border-e", "border-bs", "border-be", "border-t", "border-r", "border-b", "border-l"];
@@ -501,6 +516,11 @@ internal static class VariableUses
         Add("stroke", "the stroke color", CssTypes.Color, "stroke-none", also: "none");
         Add("stroke", "the stroke width", CssTypes.Length | CssTypes.Number | CssTypes.Percentage, "stroke-[1]", hints: "length percentage number");
         Add("scrollbar-thumb scrollbar-track", "the color", CssTypes.Color, "{0}-transparent");
+
+        foreach (var root in LaidOutRoots.Split(' '))
+        {
+            all[root] = all[root] with { HasPercentages = true };
+        }
 
         return all;
 

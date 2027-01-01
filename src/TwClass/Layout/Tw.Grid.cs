@@ -43,15 +43,16 @@ public partial class Tw
                 min,
                 Math.Max(min, PixelsOf(Parts.Max, double.PositiveInfinity) ?? Max));
 
-            double? PixelsOf(double? part, double unknown) =>
-                part is { } factor ? isKnown ? RoundDown(grid, factor * gridSize) : unknown : null;
+            // CSS takes 0 for the result of a calculation that is too small.
+            double? PixelsOf(RelativeLength? part, double unknown) =>
+                part is { } length ? isKnown ? RoundDown(grid, Math.Max(length.Of(gridSize), 0)) : unknown : null;
         }
     }
 
     /// <summary>
     /// The sizes of a track that are a part of the grid, or null for each that is not.
     /// </summary>
-    private readonly record struct GridTrackParts(double? Size, double? Min, double? Max);
+    private readonly record struct GridTrackParts(RelativeLength? Size, RelativeLength? Min, RelativeLength? Max);
 
     /// <summary>
     /// The tracks of one grid-cols-* or grid-rows-* class. Two lists are equal when their tracks are, so an unchanged
@@ -185,7 +186,7 @@ public partial class Tw
         if (TryGetArguments(text, "minmax", out var arguments))
         {
             var min = 0.0;
-            double? minPart = null;
+            RelativeLength? minPart = null;
 
             if (arguments.Length != 2 ||
                 (arguments[0] != "auto" && !TryParseTrackLength(arguments[0], out min, out minPart)))
@@ -267,7 +268,7 @@ public partial class Tw
     }
 
     // A percentage gives a part of the grid and 0 pixels.
-    private static bool TryParseTrackLength(string text, out double pixels, out double? part)
+    private static bool TryParseTrackLength(string text, out double pixels, out RelativeLength? part)
     {
         part = null;
 
@@ -276,12 +277,18 @@ public partial class Tw
             return pixels >= 0;
         }
 
+        if (TryParseCalculation($"[{text}]", RelativeTo.OwnSpace, out var calculation))
+        {
+            part = calculation;
+            return true;
+        }
+
         if (!text.EndsWith('%') || !TryParseFactor(text[..^1], out var percent))
         {
             return false;
         }
 
-        part = percent / 100;
+        part = new RelativeLength(percent / 100, RelativeTo.OwnSpace);
         return true;
     }
 

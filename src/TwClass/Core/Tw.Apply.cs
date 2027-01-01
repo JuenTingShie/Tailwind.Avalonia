@@ -260,7 +260,12 @@ public partial class Tw
                 {
                     isChanged = true;
 
-                    if (size.Length.Basis == RelativeTo.Element)
+                    if (IsSizeOfUnits(propertyName))
+                    {
+                        // Any property can follow from it.
+                        _isReset = true;
+                    }
+                    else if (size.Length.Basis == RelativeTo.Element)
                     {
                         instantProperties.Add(RenderTransformName);
                     }
@@ -697,7 +702,7 @@ public partial class Tw
             foreach (var token in tokens)
             {
                 // Whether a class fits the children is only known there, but a class that does not exist is a mistake here.
-                Resolve(element, [token], LogLevel.Unrecognized);
+                Resolve(element, [token], LogLevel.Unrecognized, isTrial: true);
             }
 
             _childStyler ??= new ChildStyler(styled);
@@ -777,7 +782,7 @@ public partial class Tw
                 var hasVariant = token.Layer.Conditions.Count > 0;
                 // The element that has a * class already reported it.
                 var isLogged = log && hasVariant && !token.Layer.IsForOthers;
-                var resolved = Resolve(element, [token], isLogged ? LogLevel.All : LogLevel.None);
+                var resolved = Resolve(element, [token], isLogged ? LogLevel.All : LogLevel.None, isTrial: true);
                 _propertiesByLayeredClass[token.Raw] = resolved.Values.Keys.ToArray();
 
                 if (!hasVariant)

@@ -301,8 +301,8 @@ internal sealed class VariableClass
             return string.Empty;
         });
 
-        // var(--name,red) is not supported, and neither is a calculation that needs the size of something.
-        if (text.Contains("--", StringComparison.Ordinal) || CssMath.IsOpen(text))
+        // var(--name,red) is not supported, and neither is every calculation.
+        if (text.Contains("--", StringComparison.Ordinal) || CssMath.IsOpen(text, Use.HasPercentages))
         {
             return new VariableVerdict(VariableState.Unsupported);
         }
@@ -318,8 +318,8 @@ internal sealed class VariableClass
             return new VariableVerdict(Fits(text) ? VariableState.Valid : VariableState.Unsupported);
         }
 
-        // Only the type counts, and the font size does not change it.
-        var css = CssMath.Fold(text.Replace('_', ' ').Trim(), CssMath.UsualFontSize);
+        // Only the type counts, and the sizes do not change it.
+        var css = CssMath.Fold(text.Replace('_', ' ').Trim(), CssMath.UsualSizes(Use.HasPercentages));
 
         if (CssMath.IsWhole(text))
         {
@@ -348,7 +348,7 @@ internal sealed class VariableClass
 
     private VariableVerdict CheckVariable(CssValue value)
     {
-        if (CssMath.IsOpen(value.Text))
+        if (CssMath.IsOpen(value.Text, Use.HasPercentages))
         {
             return new VariableVerdict(VariableState.Unsupported);
         }

@@ -25,14 +25,14 @@ public partial class Tw
         public double TranslateZ { get; set; }
 
         /// <summary>
-        /// The translation as a fraction of the width of the element. It is 0 when <see cref="TranslateX"/> has the pixels.
+        /// The translation as a part of the width of the element. It is null when <see cref="TranslateX"/> has the pixels.
         /// </summary>
-        public double PartX { get; set; }
+        public RelativeLength? PartX { get; set; }
 
         /// <summary>
-        /// The translation as a fraction of the height of the element.
+        /// The translation as a part of the height of the element.
         /// </summary>
-        public double PartY { get; set; }
+        public RelativeLength? PartY { get; set; }
 
         public double ScaleX { get; set; } = 1;
 
@@ -98,7 +98,7 @@ public partial class Tw
         public TransformState Mirror() => this with
         {
             TranslateX = -TranslateX,
-            PartX = -PartX,
+            PartX = PartX?.Negate(),
             Rotation = Rotation.Mirror(),
             RotateYDegrees = -RotateYDegrees,
             RotateZDegrees = -RotateZDegrees,
@@ -151,7 +151,7 @@ public partial class Tw
             return true;
         }
 
-        if (token.Contains(':') || token.Contains('('))
+        if (token.Contains(':') || HasOtherParentheses(token))
         {
             return false;
         }
@@ -191,13 +191,13 @@ public partial class Tw
         }
         else if (TryStripPrefix(name, "translate-z-", out value))
         {
-            if (!TryParseTranslate(value, sign, out var pixels, out var part) || value.Contains('/') || part != 0) { return false; }
+            if (!TryParseTranslate(value, sign, out var pixels, out var part) || value.Contains('/') || part is not null) { return false; }
             state.TranslateZ = pixels;
         }
         else if (token == "translate-none")
         {
             state.TranslateX = state.TranslateY = state.TranslateZ = 0;
-            state.PartX = state.PartY = 0;
+            state.PartX = state.PartY = null;
         }
         else if (TryStripPrefix(name, "translate-", out value))
         {
@@ -315,15 +315,21 @@ public partial class Tw
     }
 
     // Either the pixels or the part is set; the other one is 0.
-    private static bool TryParseTranslate(string value, int sign, out double pixels, out double part)
+    private static bool TryParseTranslate(string value, int sign, out double pixels, out RelativeLength? part)
     {
         pixels = 0;
+        part = null;
 
-        if (TryParsePart(value, out part))
+        if (TryParseCalculation(value, RelativeTo.Element, out var calculation))
         {
-            var isDoubleNegative = sign < 0 && part < 0;
-            part *= sign;
-            return !isDoubleNegative;
+            part = sign < 0 ? calculation.Negate() : calculation;
+            return true;
+        }
+
+        if (TryParsePart(value, out var fraction))
+        {
+            part = fraction == 0 ? null : new RelativeLength(sign * fraction, RelativeTo.Element);
+            return sign > 0 || fraction >= 0;
         }
 
         // Only a value in brackets can be negative itself, and not after another minus sign.
