@@ -52,7 +52,7 @@ const box =
 // As in Tailwind, a variable is for the first thing that a class can set, unless there is a type in front of it:
 // text-(--x) is a color, and text-(length:--x) a size.
 const textGroups: [string, RegExp][] = [
-    ['size', /^text-(xs|sm|base|lg|\d?xl|\[([\d.]+(px|r?em|%|cm|mm|Q|in|p[ct])|(calc|min|max|clamp|--spacing)\(.*\))\]|[[(](length|percentage|size|absolute-size|relative-size):.*[\])])(\/|$)/],
+    ['size', /^text-(xs|sm|base|lg|\d?xl|\[([\d.]+(px|r?em|%|cm|mm|Q|in|p[ct]|[sld]?v([whib]|min|max)|cq([whib]|min|max))|(calc|min|max|clamp|--spacing)\(.*\))\]|[[(](length|percentage|size|absolute-size|relative-size):.*[\])])(\/|$)/],
     ['align', /^text-(left|center|right|justify|start|end)$/],
     ['wrap', /^(text-(wrap|nowrap|balance|pretty)|whitespace-.*)$/],
     ['cut', /^(truncate|text-(ellipsis|clip)|line-clamp-.*)$/],
