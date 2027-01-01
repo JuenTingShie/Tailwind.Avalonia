@@ -405,6 +405,24 @@ public class TwLayoutCalculationTests
         });
     });
 
+    [Theory]
+    [InlineData("basis-[calc(50%-4px)]")]
+    [InlineData("basis-[calc(50%-4px)] shrink-0")]
+    [InlineData("flex-[0_0_calc(50%-4px)]")]
+    public void Layout_Comes_To_An_End_In_A_Flex_Item_That_Shrinks(string classes) => HeadlessPlatformFixture.Run(() =>
+    {
+        var item = new Border { Height = 10 };
+        Tw.SetClass(item, classes);
+        var inner = new FlexPanel { Children = { item } };
+        var outer = new FlexPanel { Width = 400, Children = { inner, new Border { Width = 320, Height = 10 } } };
+
+        ShowIn(outer, window =>
+        {
+            Settle(window);
+            Assert.InRange(item.Bounds.Width, 1, 196);
+        });
+    });
+
     // The size of each of these follows from its content, which must not end in a loop.
     [Theory]
     [InlineData("w-[calc(50%-4px)]")]
