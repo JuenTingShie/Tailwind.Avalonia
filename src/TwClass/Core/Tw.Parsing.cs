@@ -709,9 +709,16 @@ public partial class Tw
         }
 
         // The percentage of a line height is a part of the font size too.
-        var hasPercentages = result.StartsWith("leading-", StringComparison.Ordinal) || result.StartsWith("text-", StringComparison.Ordinal);
+        var hasPercentages = IsSizeOfText(result);
         return Calculate(result, unit => unit == "%" && !hasPercentages ? null : SizeOfFontUnit(unit, sizeOf));
     }
+
+    /// <summary>
+    /// Whether a class is a line height or can be a font size. The size of a text shadow is neither.
+    /// </summary>
+    private static bool IsSizeOfText(string utility) =>
+        utility.StartsWith("leading-", StringComparison.Ordinal) ||
+        (utility.StartsWith("text-", StringComparison.Ordinal) && !utility.StartsWith("text-shadow-", StringComparison.Ordinal));
 
     /// <summary>
     /// The size of 1em, 1ch and so on, or of 1% of the font size. Null for a unit that has nothing to do with the font.

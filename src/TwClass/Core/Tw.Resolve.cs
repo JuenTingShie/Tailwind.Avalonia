@@ -440,7 +440,7 @@ public partial class Tw
             // h-lh is as high as h-[1lh].
             writtenToken = writtenToken is "h-lh" or "min-h-lh" or "max-h-lh" or "block-lh" or "min-block-lh" or "max-block-lh" ? writtenToken[..^2] + "[1lh]" : writtenToken;
 
-            var isLineHeight = writtenToken.StartsWith("leading-", StringComparison.Ordinal) || writtenToken.StartsWith("text-", StringComparison.Ordinal);
+            var isLineHeight = IsSizeOfText(writtenToken);
             var token = !writtenToken.StartsWith("text-[", StringComparison.Ordinal) ? ReplaceFontUnits(writtenToken, isLineHeight ? SizeOfFontForLine : SizeOfFont)
                 : SizeOfText(writtenToken) is var text && (CssMath.IsNeeded(text) || HasFontUnit(text)) ? ReplaceFontUnits(text, SizeOfFontForLine)
                 : text;
