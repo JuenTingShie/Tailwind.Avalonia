@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="TwClass.VisualStudio" Version="0.1.0" Language="en-US" Publisher="JuenTingShie" />
+    <Identity Id="TwClass.VisualStudio" Version="0.2.0" Language="en-US" Publisher="JuenTingShie" />
     <DisplayName>TwClass IntelliSense</DisplayName>
     <Description xml:space="preserve">Completes utility classes in tw:Tw.Class, with the properties they set and color previews. Works with Avalonia projects that use the TwClass package. Unofficial: not affiliated with or endorsed by AvaloniaUI OÜ or Tailwind Labs Inc.</Description>
     <MoreInfo>https://github.com/JuenTingShie/TwClass</MoreInfo>
