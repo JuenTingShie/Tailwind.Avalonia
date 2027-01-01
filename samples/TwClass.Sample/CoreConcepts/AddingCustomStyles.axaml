@@ -12,7 +12,7 @@
         <docs:DocsPage.Gaps>
             <docs:DocsGap Title="Directives in a stylesheet" Text="@utility · @layer · @apply" />
             <docs:DocsGap Title="Properties of your own" Text="[mask-type:luminance]" />
-            <docs:DocsGap Title="Calculations" Text="w-[calc(100%-2rem)] · w-[min(100%,20rem)] · round() · abs() · mod() · sin()" />
+            <docs:DocsGap Title="Calculations" Text="bg-position-[calc(50%+4px)] · origin-[calc(50%+4px)] · round() · abs() · mod() · sin()" />
         </docs:DocsPage.Gaps>
 
         <docs:DocsSection
@@ -55,6 +55,30 @@
                         <Border docs:DocsCode.Show="True" tw:Tw.Class="h-20 w-[--spacing(30)] rounded-lg bg-sky-500" />
                     </docs:DocsCaptioned>
                 </WrapPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
+            Heading="Mixing units in a calculation"
+            Summary="A calculation can have a percentage or a part of the window next to other units. It follows the layout when that changes: the first bar leaves 4rem free, and the second one is never wider than 12rem.">
+            <docs:DocsExample>
+                <StackPanel tw:Tw.Class="gap-4">
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-10 w-[calc(100%-4rem)] rounded-lg bg-sky-500"
+                        Text="w-[calc(100%-4rem)]"
+                        HorizontalAlignment="Left" />
+                    <docs:DocsTile
+                        docs:DocsCode.Show="True"
+                        tw:Tw.Class="h-10 w-[min(100%,12rem)] rounded-lg bg-sky-500"
+                        Text="w-[min(100%,12rem)]"
+                        HorizontalAlignment="Left" />
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="A size that follows the window"
+                        tw:Tw.Class="text-wrap text-[clamp(1rem,4vw,2.25rem)] font-medium text-gray-900 dark:text-white" />
+                </StackPanel>
             </docs:DocsExample>
         </docs:DocsSection>
 
