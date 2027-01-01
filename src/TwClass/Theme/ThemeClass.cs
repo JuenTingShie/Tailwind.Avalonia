@@ -246,6 +246,11 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
 
     private static CssValue? Multiply(CssValue unit, double steps)
     {
+        if (CssMath.IsWhole(unit.Text))
+        {
+            return CssValue.Read($"calc({unit.Text} * {CssMath.Write(steps)})");
+        }
+
         var end = unit.Text.Length;
 
         while (end > 0 && unit.Text[end - 1] is '%' or (>= 'a' and <= 'z'))

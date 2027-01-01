@@ -767,7 +767,8 @@ internal sealed class ThemeVariables
             {
                 parsed = new CssValue(CssTypes.Other, "none");
             }
-            else if (CssValue.ReadShadows(text) is { } shadows && CssValue.FitsShadow(start.Root!, shadows) &&
+            // Only the types count, and the sizes do not change them.
+            else if (CssValue.ReadShadows(CssMath.Fold(text, CssMath.UsualSizes(hasPercentages: false))) is { } shadows && CssValue.FitsShadow(start.Root!, shadows) &&
                 shadows.All(static shadow => Array.TrueForAll(shadow.Lengths, Patterns.KnownSize.IsMatch)))
             {
                 parsed = new CssValue(CssTypes.Shadow, text);

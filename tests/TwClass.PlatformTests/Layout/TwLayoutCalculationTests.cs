@@ -358,6 +358,10 @@ public class TwLayoutCalculationTests
 
     [Theory]
     [InlineData("--spacing: 1vw;", "p-2", 20)]
+    [InlineData("--spacing: clamp(0.2rem, 0.5vw, 0.3rem);", "p-4", 19)]
+    [InlineData("--spacing: calc(0.2rem + 0.1vw);", "p-2.5", 10)]
+    [InlineData("--spacing: calc(0.2rem + 0.1vw);", "p-0", 0)]
+    [InlineData("--spacing: calc(1% + 1px);", "p-2", 22)]
     [InlineData("--spacing-a: 1vw;", "p-a", 10)]
     [InlineData("--padding-a: calc(1vw + 1px);", "p-a", 11)]
     [InlineData("--my-a: 1vw;", "p-[calc(var(--my-a)*3)]", 30)]
