@@ -86,8 +86,8 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
     };
 
     /// <summary>
-    /// Finds the type of a value that an app wrote, and calculates it. A calculation with em stays, because the font size is not
-    /// known here.
+    /// Finds the type of a value that an app wrote, and calculates it. A calculation with em, a percentage or a part of the window
+    /// stays, because their size is not known here.
     /// </summary>
     public static CssValue Read(string text)
     {
@@ -101,7 +101,7 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
 
         if (value.Type == CssTypes.Other && CssMath.IsNeeded(folded))
         {
-            var type = FindType(CssMath.Fold(folded, CssMath.UsualFontSize)).Type;
+            var type = FindType(CssMath.Fold(folded, CssMath.UsualSizes(hasPercentages: true))).Type;
             value = value with { Type = type == CssTypes.NegativeLength ? CssTypes.Length : type };
         }
 

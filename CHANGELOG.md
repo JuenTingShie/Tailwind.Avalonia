@@ -6,10 +6,13 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- `calc()`, `min()`, `max()` and `clamp()`, as in Tailwind, for every class that takes a length, an angle, a time or a number: `w-[calc(10rem+2px)]`, `text-[clamp(1rem,20px,3rem)]`, `z-[calc(5*2)]`. They can use variables, as in `rounded-[calc(var(--radius-xl)-1px)]`, and stand in variants such as `min-[calc(40rem+1px)]:`. Calculations that mix `%` or `vw` with other units, such as `w-[calc(100%-2rem)]`, are not supported yet and are ignored with a warning in the log, as before.
+- `calc()`, `min()`, `max()` and `clamp()`, as in Tailwind, for every class that takes a length, an angle, a time or a number: `w-[calc(10rem+2px)]`, `text-[clamp(1rem,20px,3rem)]`, `z-[calc(5*2)]`. They can use variables, as in `rounded-[calc(var(--radius-xl)-1px)]`, and stand in variants such as `min-[calc(40rem+1px)]:`.
+- Calculations can mix percentages with other units: `w-[calc(100%-2rem)]`, `h-[min(100%,20rem)]`, `left-[calc(50%-1px)]`. This works for sizes, padding, margin, offsets, `translate-*`, `basis-*`, the tracks of a `Grid`, `rounded-*`, `indent-*`, font sizes and line heights, and follows the layout when it changes. In other classes, such as `bg-position-*`, they are still ignored with a warning in the log.
+- Lengths in parts of the window or of a container in every class, and not only in sizes: `p-[2vw]`, `text-[clamp(1rem,5vw,3rem)]`, `rounded-[1cqw]`.
+- The units `vmin`, `vmax`, `vi` and `vb`, also with `s`, `l` or `d` in front, and `cqmin` and `cqmax`.
 - `--spacing(4)` in brackets is four times the variable `--spacing`: `py-[calc(--spacing(4)-1px)]`.
 - Lengths in `in`, `cm`, `mm`, `Q`, `pc` and `pt`: `w-[5cm]` and `text-[12pt]`.
-- `Tw.Theme` takes the same calculations and units: `--radius-card: calc(var(--radius-xl) - 1px)` and `--spacing-gutter: --spacing(6)`.
+- `Tw.Theme` takes the same calculations and units: `--radius-card: calc(var(--radius-xl) - 1px)` `--spacing-gutter: --spacing(6)` and `--spacing-page: calc(100% - 2rem)`.
 - The extensions for Visual Studio and Visual Studio Code and the build know the calculations. The extensions also suggest variables inside them, as in `p-[calc(var(`.
 
 ### Fixed

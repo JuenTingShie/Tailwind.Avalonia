@@ -48,8 +48,11 @@ public partial class Tw
     /// becomes p-[96px]. A calculation with em stays until there is a font size. This is empty when CSS does not take the
     /// result of a calculation.
     /// </summary>
-    private static string Calculate(string utility, double? fontSize = null)
+    /// <param name="utility">The class without its variants.</param>
+    /// <param name="sizeOf">The pixels that 1 of a unit stands for, or null when that is not known.</param>
+    private static string Calculate(string utility, Func<string, double?>? sizeOf = null)
     {
+        sizeOf ??= static _ => null;
         var start = utility.IndexOf("-[", StringComparison.Ordinal);
 
         if (!CssMath.IsNeeded(utility))
@@ -58,21 +61,21 @@ public partial class Tw
         }
 
         var slash = ClassOrder.IndexOfModifier(utility);
-        var (name, modifier) = slash < 0 ? (utility, string.Empty) : (utility[..slash], CssMath.Fold(utility[slash..], fontSize));
+        var (name, modifier) = slash < 0 ? (utility, string.Empty) : (utility[..slash], CssMath.Fold(utility[slash..], sizeOf));
         var content = start > 0 && name.EndsWith(']') ? name[(start + 2)..^1] : string.Empty;
         var hint = VariableClass.FindHint(content);
         content = hint is null ? content : content[(hint.Length + 1)..];
 
         if (!CssMath.IsWhole(content))
         {
-            // A track cannot be smaller than 0, and neither can a picture.
-            var isSize = name.StartsWith("grid-", StringComparison.Ordinal) || name.StartsWith("auto-", StringComparison.Ordinal) || name.Contains("-size-", StringComparison.Ordinal);
-            return CssMath.Fold(name, fontSize, isSize) + modifier;
+            // A track cannot be smaller than 0, and neither can a picture or the size of a flex item.
+            var isSize = name.StartsWith("grid-", StringComparison.Ordinal) || name.StartsWith("flex-", StringComparison.Ordinal) || name.StartsWith("auto-", StringComparison.Ordinal) || name.Contains("-size-", StringComparison.Ordinal);
+            return CssMath.Fold(name, sizeOf, isSize) + modifier;
         }
 
         var isNegative = name.StartsWith('-');
         var root = name[(isNegative ? 1 : 0)..start];
-        var folded = CssMath.Fold(content, fontSize);
+        var folded = CssMath.Fold(content, sizeOf);
 
         if (CssMath.IsWhole(folded))
         {

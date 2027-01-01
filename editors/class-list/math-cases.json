@@ -57,15 +57,22 @@
     ["url(1in/calc(1px)) '1in' \"1in\"", "url(1in/calc(1px)) '1in' \"1in\""],
     ["a1in #1in 1inch 1-1in", "a1in #1in 1inch 1-1in"]
   ],
-  "open": [
-    "calc(100% - 1rem)",
-    "calc(100vw - 1rem)",
+  "sized": [
     "calc(1em + 2px)",
+    "calc(100vw - 1rem)",
+    "clamp(1rem, 5vw, 3rem)",
+    "calc(10dvh + 1cqmin - 1svmax)"
+  ],
+  "percentages": [
+    "calc(100% - 1rem)",
     "calc((100% - 1rem) * 2)",
     "min(100%, 20rem)",
     "calc(min(100%, 20rem) / 2)",
-    "clamp(1rem, 5vw, 3rem)",
+    "calc(100% - 1em + 2lvb)"
+  ],
+  "open": [
     "calc(1ch + 2px)",
+    "calc(100% - 1ch)",
     "round(1.5px, 1px)",
     "calc(abs(-1px) + 2px)",
     "calc(1px * sign(-2))"

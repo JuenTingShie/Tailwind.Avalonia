@@ -106,6 +106,11 @@ public partial class Tw
         /// What is wrong with a variable of the class, or null.
         /// </summary>
         public string? VariableProblem { get; init; }
+
+        /// <summary>
+        /// Whether the class has a length such as 5vw, which needs the size of the window or of a container.
+        /// </summary>
+        public bool HasLayoutUnit { get; init; }
     }
 
     /// <summary>
@@ -188,6 +193,7 @@ public partial class Tw
         {
             WrittenUtility = utility,
             VariableProblem = resolved.Problem,
+            HasLayoutUnit = HasLayoutUnit(resolved.Utility),
         };
 
         bool TryAdd(Condition[] variant)

@@ -42,14 +42,14 @@
   },
   {
     "only": "tailwind",
-    "reason": "Not yet, see the README: units that depend on the font or the window, except em, rem and sizes in vw and vh.",
+    "reason": "Not yet, see the README: units that depend on the font, except em and rem.",
     "classes": [
-      "[a-z@-]+-\\[-?[\\d.]+(ch|ex|lh|vw|vh|vmin|vmax|dvh|vi)\\]"
+      "[a-z@-]+-\\[-?[\\d.]+(ch|ex|lh)\\]"
     ]
   },
   {
     "only": "tailwind",
-    "reason": "Not yet, see the README: calculations that mix percentages with other units.",
+    "reason": "Not yet, see the README: calculations that mix percentages with other units, for these classes.",
     "classes": [
       "[a-z-]+-\\[(calc\\(100%-10px\\)|max\\(10px,50%\\))\\]"
     ]
@@ -186,7 +186,7 @@
     "only": "tailwind",
     "reason": "Not yet: a length for the place of a color in a gradient, and a plus sign.",
     "classes": [
-      "(from|via|to)-\\[(length:)?-?[\\d.]+(px|rem|em|in|cm|mm|pt|pc|Q)\\]",
+      "(from|via|to)-\\[(length:)?-?[\\d.]+(px|rem|em|in|cm|mm|pt|pc|Q|[dls]?v\\w+|cq\\w+)\\]",
       "(from|via|to)-\\[\\+5%\\]"
     ]
   },
@@ -220,7 +220,7 @@
     "only": "tailwind",
     "reason": "Not yet: a position or size without its name. Write bg-position-[...], bg-size-[...], mask-position-[...] or mask-size-[...].",
     "classes": [
-      "(bg|mask)-\\[(-?[\\d.]+(px|rem|em|in|cm|mm|pt|pc|Q|%)|(calc|min|clamp|--spacing)\\(.+\\)|\\S+_\\S+|center|cover)\\]"
+      "(bg|mask)-\\[(-?[\\d.]+(px|rem|em|in|cm|mm|pt|pc|Q|[dls]?v\\w+|cq\\w+|%)|(calc|min|clamp|--spacing)\\(.+\\)|\\S+_\\S+|center|cover)\\]"
     ]
   },
   {

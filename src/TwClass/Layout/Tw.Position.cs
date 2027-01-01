@@ -11,7 +11,7 @@ public partial class Tw
     {
         assignments = [];
 
-        if (token.Contains(':') || token.Contains('('))
+        if (token.Contains(':') || HasOtherParentheses(token))
         {
             return false;
         }
@@ -41,6 +41,13 @@ public partial class Tw
         {
             assignments = properties.Select(static property => new KeywordAssignment(property, double.NaN)).ToArray();
             return !negative;
+        }
+
+        if (TryParseCalculation(value, RelativeTo.Canvas, out var calculation))
+        {
+            calculation = negative ? calculation.Negate() : calculation;
+            assignments = properties.Select(property => new KeywordAssignment(property, calculation)).ToArray();
+            return true;
         }
 
         if (TryParsePart(value, out var part))

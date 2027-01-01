@@ -1,5 +1,5 @@
 import { isAnimation } from './cssAnimation.ts';
-import { foldMath, formatNumber, isWholeMath, needsMath, usualFontSize } from './cssMath.ts';
+import { foldMath, formatNumber, isWholeMath, needsMath, usualSizes } from './cssMath.ts';
 import { parseColor } from './themeColor.ts';
 
 /** The types of the values, as in CssValue.cs. classes.json has the same numbers. */
@@ -62,8 +62,8 @@ const shadowSize = new RegExp(`^${size}$`, 'i');
 export const negate = (text: string): string => (isWholeMath(text) ? `calc(${text} * -1)` : text.startsWith('-') ? text.slice(1) : `-${text}`);
 
 /**
- * Finds the type of a value that an app wrote, and calculates it. A calculation with em stays, because the font size is not
- * known here.
+ * Finds the type of a value that an app wrote, and calculates it. A calculation with em, a percentage or a part of the window
+ * stays, because their size is not known here.
  */
 export function readValue(text: string, colors: ReadonlyMap<string, string>): CssValue {
   if (!needsMath(text)) {
@@ -74,7 +74,7 @@ export function readValue(text: string, colors: ReadonlyMap<string, string>): Cs
   const value = findType(folded, colors);
 
   if (value.type === cssTypes.other && needsMath(folded)) {
-    const { type } = findType(foldMath(folded, usualFontSize), colors);
+    const { type } = findType(foldMath(folded, usualSizes(true)), colors);
     value.type = type === cssTypes.negativeLength ? cssTypes.length : type;
   }
 

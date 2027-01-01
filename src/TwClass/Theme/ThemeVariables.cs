@@ -791,7 +791,7 @@ internal sealed class ThemeVariables
         {
             parsed = pixels;
         }
-        else if (start.Use is { } use && use.Takes(css) &&
+        else if (start.Use is { } use && use.Takes(css) && !CssMath.IsOpen(css.Text, use.HasPercentages) &&
             ((css.Type & CssTypes.AnyLength) == 0 || Patterns.KnownUnit.IsMatch(css.Text) || CssMath.IsWhole(css.Text)) &&
             !(start.IsOneValue && css.Text.Contains(' ') && !CssMath.IsWhole(css.Text)))
         {
@@ -1035,12 +1035,12 @@ internal sealed class ThemeVariables
         /// <summary>
         /// The end of a length that the classes take in brackets.
         /// </summary>
-        public static readonly Regex KnownUnit = new(@"\d(?:px|r?em)\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        public static readonly Regex KnownUnit = new(@"\d(?:px|r?em|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
         /// <summary>
         /// A length of a shadow that the classes take in brackets.
         /// </summary>
-        public static readonly Regex KnownSize = new(@"\A-?(?:\d+(?:\.\d+)?|\.\d+)(?:(?<=\A-?[0.]+)|px|r?em)\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+        public static readonly Regex KnownSize = new(@"\A-?(?:\d+(?:\.\d+)?|\.\d+)(?:(?<=\A-?[0.]+)|px|r?em|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
         /// <summary>
         /// A string or an address, in which a semicolon is only text.

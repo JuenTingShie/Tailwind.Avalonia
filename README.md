@@ -115,7 +115,7 @@ Tailwind also makes classes from these. Its documentation does not list them:
 | `--object-position-*`, `--transform-origin-*`, `--perspective-origin-*`, `--cursor-*`, `--transition-property-*`, `--transition-duration-*`, `--transition-delay-*` | `object-face`, `origin-hinge`, `perspective-origin-side`, `cursor-link`, `transition-size`, `duration-slow`, `delay-slow` |
 
 - The variables add to the default theme of Tailwind. `--color-red-500: initial` takes one away, `--color-*: initial` a whole namespace and `--*: initial` everything. The last one with a name counts.
-- Lengths are in `px` or `rem`, where 1rem is 16px. `em` and `%` are possible where the class takes them, but `--container-*` in them only makes sizes such as `w-tile` and no `@tile:`. A radius is one length: `--radius-leaf: 4px 12px` is a mistake here, and so is `--padding-card: 4px 12px`. Colors take what `bg-[...]` takes, and `currentcolor`. `var(--color-brand)` is the value of another variable.
+- Lengths are in `px` or `rem`, where 1rem is 16px. `em`, `%`, and units of the window or a container such as `vw` and `cqw` are possible where the class takes them, but `--container-*` in them only makes sizes such as `w-tile` and no `@tile:`, and `--breakpoint-*` does not take them. A radius is one length: `--radius-leaf: 4px 12px` is a mistake here, and so is `--padding-card: 4px 12px`. Colors take what `bg-[...]` takes, and `currentcolor`. `var(--color-brand)` is the value of another variable.
 - The letter spacing, weight and line height of a font size only count without a class for them: `text-huge font-normal` has the normal weight in any order. With a line height after a slash, `text-huge/6`, only the size and that line height are set, as in Tailwind.
 - A shadow is written as in CSS: `--shadow-card: 0 1px 2px rgb(0 0 0 / 10%), 0 4px 8px red`. `shadow-card/50` and `shadow-card shadow-red-500` change its colors, except those of a layer that is a whole `var(...)`. `--inset-shadow-*` needs the word `inset` in its value, as in Tailwind; without it the shadow is outside. `--drop-shadow-*` takes one shadow, and neither it nor `--text-shadow-*` takes `inset` or a spread. `shadow-none` always removes the shadow, also with `--shadow-none`.
 - An animation is written as in CSS: `--animate-wiggle: wiggle 1s ease-in-out infinite;`, and its steps next to it: `@keyframes wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }`. The steps can set `opacity`, `transform` and `animation-timing-function`; other properties give a warning and are left out. Lengths are in `px`, `rem` or `%` of the element. `spin`, `ping`, `pulse` and `bounce` are always there as names, unless the theme has its own `@keyframes` with the same name.
@@ -169,7 +169,7 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 Lengths, angles and times in brackets need a unit, as in CSS: `w-[120px]`, not `w-[120]`. A length can be 0 without one. Classes that take a number need none, such as `leading-[1.5]`, `z-[5]` and `stroke-[2]`. A class with a wrong value is ignored with a warning in the log.
 
-Lengths in brackets are in `px`, `rem`, `em`, `%`, `in`, `cm`, `mm`, `Q`, `pc` or `pt`, where `1in` is 96px, and sizes such as `w-[50vw]` also take `vw`, `vh` and [container units](#fractions-and-viewport-sizes). They can also be [calculations](#calculations). **Not yet:** other units, such as `ch` and `vmin`, `vw` and `vh` for anything but sizes, `color-mix()`, `currentcolor`, `inherit` and `initial`, and several values for the sides or corners, as in `p-[10px_20px]`.
+Lengths in brackets are in `px`, `rem`, `em`, `%`, `in`, `cm`, `mm`, `Q`, `pc` or `pt`, where `1in` is 96px, or in [units of the window or a container](#fractions-and-viewport-sizes), such as `vw` and `cqw`. They can also be [calculations](#calculations). **Not yet:** units of the font other than `em` and `rem`, such as `ch` and `lh`, `color-mix()`, `currentcolor`, `inherit` and `initial`, and several values for the sides or corners, as in `p-[10px_20px]`.
 
 Tailwind still accepts some names from before v4 so that older pages keep working, such as `shadow`, `rounded`, `blur`, `shadow-inner`, `bg-gradient-to-r`, `flex-grow-0` and `ring-offset-2`. Its documentation lists the new names only, and so does this library: write `shadow-sm`, `rounded-sm`, `blur-sm`, `inset-shadow-sm`, `bg-linear-to-r` and `grow-0`.
 
@@ -184,7 +184,9 @@ The custom-property form (`bg-(--color-brand)`) works for the [theme variables](
 - As in a browser, a result that is out of range counts as the nearest value: `p-[calc(1px-5px)]` is 0. Where only whole numbers fit, the result is rounded: `z-[calc(5/2)]` is 3.
 - A calculation that is wrong in CSS, such as `w-[calc(1rem+2)]`, is ignored with a warning in the log.
 
-**Not yet:** calculations that mix units whose size depends on the layout with others, such as `w-[calc(100%-2rem)]` and `w-[min(100%,20rem)]`. `calc(100%/3)` works, because it has one unit. Other functions, such as `round()`, `abs()`, `mod()` and `sin()`, are not supported.
+A calculation can mix a percentage with other units: `w-[calc(100%-2rem)]`, `w-[min(100%,20rem)]`, `left-[calc(50%-1px)]`. It is done again when the layout changes, and the percentage is a part of [the same size as without a calculation](#fractions-and-viewport-sizes). This works for sizes, padding, margin, offsets, `translate-*`, `basis-*` and `flex-*`, the tracks of a `Grid`, `rounded-*`, `indent-*`, font sizes and line heights.
+
+**Not yet:** a percentage with other units in any other class, such as `bg-position-[calc(50%+4px)]`, `origin-[calc(50%+4px)]` and `transform-[translate(calc(50%+4px))]`, and other functions, such as `round()`, `abs()`, `mod()` and `sin()`.
 
 ### Layout
 
@@ -347,8 +349,9 @@ Both follow the layout: they are looked up again after every change of the windo
 - A percentage of a padding or margin is part of the same space. Without a limit it is 0.
 - For `left-1/2` and the other offsets it is the size of the `Canvas`, of the `Panel` or `Grid` around an `absolute` element, or of the visible area of the `ScrollViewer` around a `sticky` one, for `translate-x-1/2` the size of the element. `left-1/2 top-1/2 -translate-1/2` centers an element in a `Canvas`.
 - Sizes are rounded down to whole device pixels, so that three times `w-1/3` fits in a row.
-- `w-[50cqw]` is part of the width of the nearest `@container`, and `h-[50cqh]` of the height of the nearest `@container-size`. `cqi` and `cqb` are the same. Without a container they are part of the window.
-- The viewport is the window, also inside a popup. The large, small and dynamic viewports (`lvw`, `svw`, `dvw`) are the same in Avalonia.
+- Lengths in every class can be a part of the window or of a container: `w-[50vw]`, `p-[2vw]`, `text-[clamp(1rem,5vw,3rem)]`. Such a class has no effect before the element is in a window, and a change of the window does not start a transition.
+- `w-[50cqw]` is part of the width of the nearest `@container`, and `h-[50cqh]` of the height of the nearest `@container-size`. `cqi` and `cqb` are the same, and `cqmin` and `cqmax` are part of the smaller and the larger of both. Without a container they are part of the window.
+- The viewport is the window, also inside a popup. `vw` and `vi` are part of its width, `vh` and `vb` of its height, `vmin` and `vmax` of the smaller and the larger of both. The large, small and dynamic viewports (`lvw`, `svw`, `dvw`) are the same in Avalonia.
 
 ### Typography
 

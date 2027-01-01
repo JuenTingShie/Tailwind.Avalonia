@@ -125,7 +125,7 @@ public class TwCalculationTests
     public void Em_Is_The_Font_Size(string classes, string expected) => RunWithTheme(() =>
         Assert.Equal(ClassResult.Of(expected), ClassResult.Of(classes)));
 
-    // The browser ignores the first ones. The others need the size of something else, or are not supported.
+    // The browser ignores some of them. The others are not supported.
     [Theory]
     [InlineData("p-[calc(1rem+2)]")]
     [InlineData("p-[calc(2px*3px)]")]
@@ -150,10 +150,16 @@ public class TwCalculationTests
     [InlineData("min-[--spacing(4)]:p-4")]
     [InlineData("min-[calc(1px*2px)]:p-4")]
     [InlineData("p-[calc(1ch+2px)]")]
-    [InlineData("w-[calc(100%-1rem)]")]
-    [InlineData("w-[calc(100vw-1rem)]")]
-    [InlineData("w-[min(100%,20rem)]")]
-    [InlineData("w-(--my-part)")]
+    [InlineData("w-[calc(100%-1ch)]")]
+    [InlineData("w-[calc(100%-1rem+2)]")]
+    [InlineData("p-[calc(1vw+2)]")]
+    [InlineData("gap-[calc(10%+1px)]")]
+    [InlineData("gap-(--my-part)")]
+    [InlineData("border-[calc(10%+1px)]")]
+    [InlineData("scroll-p-[calc(10%+1px)]")]
+    [InlineData("rotate-[calc(50%+1deg)]")]
+    [InlineData("translate-z-[calc(50%+1px)]")]
+    [InlineData("min-[calc(50vw+1px)]:p-4")]
     [InlineData("p-[round(1.5px,1px)]")]
     [InlineData("p-[calc(abs(-1px)+2px)]")]
     public void Other_Calculations_Are_Ignored(string classes) => RunWithTheme(() =>

@@ -24,7 +24,7 @@ const arbitraryValues = [
   ...'10vw 10vh 10vmin 10vmax 10dvh 10vi 50% 33.3% -20% 150% 45deg -45deg 0.5turn 100grad 1rad 200ms 0.2s'.split(' '),
   ...'red #f00 #ff000080 rgb(255_0_0) rgb(255_0_0_/_50%) rgba(255,0,0,0.5) hsl(200_50%_50%) oklch(0.7_0.1_200)'.split(' '),
   ...'color-mix(in_oklab,red,blue) transparent currentcolor inherit initial auto none normal bold 1fr'.split(' '),
-  ...'calc(1px+2px) calc(100%-10px) min(10px,20px) max(10px,50%) clamp(1px,2px,3px)'.split(' '),
+  ...'10cqw 10cqmin calc(10vw+1px) calc(1px+2px) calc(100%-10px) min(10px,20px) max(10px,50%) clamp(1px,2px,3px)'.split(' '),
   ...'calc(1px-5px) calc(1in-1cm) calc(1em+2px) calc(1px_+_2px) calc(1+1) calc(1.5*1) calc(1-5) calc(0) calc(10%*2)'.split(' '),
   ...'calc(5%-10%) calc(45deg*2) calc(1s/4) calc(1s-2s) calc(1px+2) calc(1px*2px) calc(1px/0) calc(1px calc() --spacing(4)'.split(' '),
   ...'10px_20px 50%_20px 1px_2px_3px_4px auto_100px 10%_auto right_10px_bottom_20px center left_top cover circle to_right'.split(' '),
