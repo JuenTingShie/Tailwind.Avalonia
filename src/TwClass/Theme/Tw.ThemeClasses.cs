@@ -166,7 +166,7 @@ public partial class Tw
             return isSizeChanged ? new VariableResult($"text-(length:{size})/{modifier}") : null;
         }
 
-        if ((isSizeChanged ? ResolveValue($"text-(length:{size})") : ResolveValue(name)) is not { } main || !TryParseFontSizeUtility(main.Utility, out _))
+        if ((isSizeChanged ? ResolveValue($"text-(length:{size})") : ResolveValue(name)) is not { } main || !IsFontSize(main.Utility))
         {
             return null;
         }
