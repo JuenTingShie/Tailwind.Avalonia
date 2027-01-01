@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",
-    "@fontsource/ibm-plex-mono": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.1",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.5.3",
+    "astro": "7.5.4",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
