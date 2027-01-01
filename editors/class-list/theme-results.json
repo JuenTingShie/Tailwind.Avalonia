@@ -4449,25 +4449,43 @@
 ],
 "removed": [] },
 { "name": "wrong calculations",
-"text": "--spacing: calc(0); --spacing: calc(1rem+2px); --radius-a: calc(100% - 1ch); --radius-b: calc(1rem + 2); --radius-c: calc(3); --radius-d: --spacing(); --radius-e: calc(1ch + 1px); --radius-f: round(1.5px, 1px); --text-a: calc(1rem * 2px); --padding-a: calc(100% - 1ch); --blur-a: calc(10% + 1px); --z-index-a: calc(1px); --my-a: calc(1rem+2px); --padding-b: calc(var(--my-a) * 2); --shadow-a: 0 0 calc(4) red;",
+"text": "--spacing: calc(0); --spacing: calc(1rem+2px); --radius-a: calc(100% - 1rch); --radius-b: calc(1rem + 2); --radius-c: calc(3); --radius-d: --spacing(); --radius-e: calc(1rlh + 1px); --radius-f: round(1.5px, 1px); --text-a: calc(1rem * 2px); --padding-a: calc(100% - 1rch); --blur-a: calc(10% + 1px); --z-index-a: calc(1px); --my-a: calc(1rem+2px); --padding-b: calc(var(--my-a) * 2); --shadow-a: 0 0 calc(4) red;",
 "problems": [
 [11, 7, "'calc(0)' is not a length that '--spacing' can have. Use px or rem."],
 [31, 14, "'calc(1rem+2px)' is not a length that '--spacing' can have. Use px or rem."],
-[59, 16, "'calc(100% - 1ch)' is not a length that '--radius-a' can have. Use px or rem."],
-[89, 14, "'calc(1rem + 2)' is not a length that '--radius-b' can have. Use px or rem."],
-[117, 7, "'calc(3)' is not a length that '--radius-c' can have. Use px or rem."],
-[138, 11, "'--spacing()' is not a length that '--radius-d' can have. Use px or rem."],
-[163, 15, "'calc(1ch + 1px)' is not a length that '--radius-e' can have. Use px or rem."],
-[192, 17, "'round(1.5px, 1px)' is not a length that '--radius-f' can have. Use px or rem."],
-[221, 16, "'calc(1rem * 2px)' is not a length that '--text-a' can have. Use px or rem."],
-[252, 16, "'calc(100% - 1ch)' is not a size that '--padding-a' can have."],
-[280, 15, "'calc(10% + 1px)' is not a length that '--blur-a' can have. Use px or rem."],
-[310, 9, "'calc(1px)' is not a whole number that '--z-index-a' can have."],
-[393, 15, "'0 0 calc(4) red' is not a shadow that '--shadow-a' can have."],
-[358, 21, "'calc(calc(1rem+2px) * 2)' is not a size that '--padding-b' can have."]
+[59, 17, "'calc(100% - 1rch)' is not a length that '--radius-a' can have. Use px or rem."],
+[90, 14, "'calc(1rem + 2)' is not a length that '--radius-b' can have. Use px or rem."],
+[118, 7, "'calc(3)' is not a length that '--radius-c' can have. Use px or rem."],
+[139, 11, "'--spacing()' is not a length that '--radius-d' can have. Use px or rem."],
+[164, 16, "'calc(1rlh + 1px)' is not a length that '--radius-e' can have. Use px or rem."],
+[194, 17, "'round(1.5px, 1px)' is not a length that '--radius-f' can have. Use px or rem."],
+[223, 16, "'calc(1rem * 2px)' is not a length that '--text-a' can have. Use px or rem."],
+[254, 17, "'calc(100% - 1rch)' is not a size that '--padding-a' can have."],
+[283, 15, "'calc(10% + 1px)' is not a length that '--blur-a' can have. Use px or rem."],
+[313, 9, "'calc(1px)' is not a whole number that '--z-index-a' can have."],
+[396, 15, "'0 0 calc(4) red' is not a shadow that '--shadow-a' can have."],
+[361, 21, "'calc(calc(1rem+2px) * 2)' is not a size that '--padding-b' can have."]
 ],
 "changed": [],
 "removed": [
 "--spacing"
-] }
+] },
+{ "name": "units of the font",
+"text": "--radius-a: 1ch; --spacing-b: 2lh; --text-c: 1.5EX; --leading-d: 2lh; --blur-e: 1cap; --container-f: 65ch; --padding-g: calc(1ic + 1px); --shadow-h: 0 0 1ch red; --my-i: calc(2ch - 1ex); --radius-j: 1rch; --breakpoint-k: 40ch; --breakpoint-l: calc(40ch + 1px);",
+"problems": [
+[199, 4, "'1rch' is not a length that '--radius-j' can have. Use px or rem."],
+[221, 4, "'40ch' is not a length that '--breakpoint-k' can have. Use px or rem."],
+[243, 16, "'calc(40ch + 1px)' is not a length that '--breakpoint-l' can have. Use px or rem."]
+],
+"changed": [
+["--radius-a", "1ch"],
+["--spacing-b", "2lh"],
+["--text-c", "1.5ex"],
+["--leading-d", "2lh"],
+["--blur-e", "1cap"],
+["--container-f", "65ch"],
+["--padding-g", "calc(1ic + 1px)"],
+["--shadow-h", "0 0 1ch red"]
+],
+"removed": [] }
 ]

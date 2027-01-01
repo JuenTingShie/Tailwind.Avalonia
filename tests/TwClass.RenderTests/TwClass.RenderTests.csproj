@@ -18,6 +18,9 @@
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="..\..\samples\TwClass.Sample\Assets\Fonts\Archivo-Regular.ttf" Link="Assets\Fonts\Archivo-Regular.ttf" />
+    <AvaloniaResource Include="..\..\samples\TwClass.Sample\Assets\Fonts\Archivo-Bold.ttf" Link="Assets\Fonts\Archivo-Bold.ttf" />
+    <AvaloniaResource Include="..\..\samples\TwClass.Sample\Assets\Fonts\IBMPlexMono-Medium.ttf" Link="Assets\Fonts\IBMPlexMono-Medium.ttf" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

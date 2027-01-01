@@ -169,11 +169,28 @@ Tracks the [Tailwind CSS v4.3](https://tailwindcss.com/docs) documentation's uti
 
 Lengths, angles and times in brackets need a unit, as in CSS: `w-[120px]`, not `w-[120]`. A length can be 0 without one. Classes that take a number need none, such as `leading-[1.5]`, `z-[5]` and `stroke-[2]`. A class with a wrong value is ignored with a warning in the log.
 
-Lengths in brackets are in `px`, `rem`, `em`, `%`, `in`, `cm`, `mm`, `Q`, `pc` or `pt`, where `1in` is 96px, or in [units of the window or a container](#fractions-and-viewport-sizes), such as `vw` and `cqw`. They can also be [calculations](#calculations). **Not yet:** units of the font other than `em` and `rem`, such as `ch` and `lh`, `color-mix()`, `currentcolor`, `inherit` and `initial`, and several values for the sides or corners, as in `p-[10px_20px]`.
+Lengths in brackets are in `px`, `rem`, `em`, `%`, `in`, `cm`, `mm`, `Q`, `pc` or `pt`, where `1in` is 96px, in [units of the window or a container](#fractions-and-viewport-sizes), such as `vw` and `cqw`, or in [units of the font](#units-of-the-font), such as `ch` and `lh`. They can also be [calculations](#calculations). **Not yet:** `color-mix()`, `currentcolor`, `inherit` and `initial`, and several values for the sides or corners, as in `p-[10px_20px]`.
 
 Tailwind still accepts some names from before v4 so that older pages keep working, such as `shadow`, `rounded`, `blur`, `shadow-inner`, `bg-gradient-to-r`, `flex-grow-0` and `ring-offset-2`. Its documentation lists the new names only, and so does this library: write `shadow-sm`, `rounded-sm`, `blur-sm`, `inset-shadow-sm`, `bg-linear-to-r` and `grow-0`.
 
 The custom-property form (`bg-(--color-brand)`) works for the [theme variables](#theme-variables) with every value that the class takes in brackets. **Not yet:** a variable with only the angle or position of a gradient (`bg-linear-(--my-angle)`) or with a list of colors for one part of a mask (`mask-conic-from-(--my-colors)`), and `from-(length:--spacing)`. **No equivalent:** `origin-(--spacing)` and `perspective-origin-(--spacing)`, which are a length with a percentage.
+
+### Units of the font
+
+These units follow the font of the element, its size and its line height, and change with them:
+
+| Unit  | Size                                                                                                    |
+| ----- | ------------------------------------------------------------------------------------------------------- |
+| `em`  | The font size                                                                                           |
+| `ch`  | The width of a 0, or half the font size in a font without one                                           |
+| `ex`  | The height of small letters, or half the font size when the font does not tell                          |
+| `cap` | The height of capital letters, or the part of a line above the baseline when the font does not tell     |
+| `ic`  | The width of 水, or the font size in a font without it                                                  |
+| `lh`  | The line height. Without one, it is the height that the font asks for, which a browser can round to whole pixels |
+
+As in CSS, a font size in these units follows the font of the parent (`text-[2ch]`), and so does a line height in `lh` (`leading-[2lh]`).
+
+**Not yet:** breakpoints in units of the font other than `em` and `rem`, such as `min-[40ch]:`. **No equivalent:** `rch`, `rex`, `rcap`, `ric` and `rlh`, which follow the root of a web page.
 
 ### Calculations
 

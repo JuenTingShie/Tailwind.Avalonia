@@ -20,7 +20,7 @@ const fractions = '01/2 1/02 0/2 1.5/2 +1/2 1/-2 -1/2'.split(' ');
 const stopPercentages = ['[33.3%]', '[-20%]', '[+5%]'];
 
 const arbitraryValues = [
-  ...'0 1 3 1.5 0.3 -2 300 10px -10px 1.5px 2rem 1.2em 0.5in 2cm 3mm 4pt 1pc 5Q 2ch 2ex 1lh'.split(' '),
+  ...'0 1 3 1.5 0.3 -2 300 10px -10px 1.5px 2rem 1.2em 0.5in 2cm 3mm 4pt 1pc 5Q 2ch 2ex 1lh 2cap 2ic 1rlh'.split(' '),
   ...'10vw 10vh 10vmin 10vmax 10dvh 10vi 50% 33.3% -20% 150% 45deg -45deg 0.5turn 100grad 1rad 200ms 0.2s'.split(' '),
   ...'red #f00 #ff000080 rgb(255_0_0) rgb(255_0_0_/_50%) rgba(255,0,0,0.5) hsl(200_50%_50%) oklch(0.7_0.1_200)'.split(' '),
   ...'color-mix(in_oklab,red,blue) transparent currentcolor inherit initial auto none normal bold 1fr'.split(' '),

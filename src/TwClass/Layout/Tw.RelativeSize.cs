@@ -1,10 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 using TwClass.Theme;
 
@@ -80,11 +78,6 @@ public partial class Tw
         Breakpoint,
 
         /// <summary>
-        /// The height of one line of text in the element.
-        /// </summary>
-        LineHeight,
-
-        /// <summary>
         /// Not a length but the number of tracks in the grid around the element, to count lines from the end.
         /// </summary>
         TrackCount,
@@ -151,12 +144,6 @@ public partial class Tw
             }
 
             length = new RelativeLength(percent / 100, unitBasis);
-            return true;
-        }
-
-        if (value == "lh" && target is SizingTarget.Height or SizingTarget.MinHeight or SizingTarget.MaxHeight)
-        {
-            length = new RelativeLength(1, RelativeTo.LineHeight);
             return true;
         }
 
@@ -243,7 +230,6 @@ public partial class Tw
                 RelativeTo.OtherSide => SideForAspectRatio(layoutable, !isHorizontal),
                 RelativeTo.OwnSpace => SpaceOf(layoutable, isHorizontal),
                 RelativeTo.Breakpoint => ViewportOf(layoutable) is { } viewport ? ContainerWidthIn(viewport.Width) : double.NaN,
-                RelativeTo.LineHeight => LineHeightOf(layoutable),
                 RelativeTo.TrackCount => TrackCountAround(layoutable, isHorizontal),
                 RelativeTo.FlexSpace => layoutable.GetVisualParent() is FlexPanel panel ? SpaceOf(panel, !IsInFlexColumn(layoutable)) : double.NaN,
                 RelativeTo.FlexDirection => IsInFlexColumn(layoutable) ? 1 : 0,
@@ -365,33 +351,6 @@ public partial class Tw
     // The container class makes an element as wide as the largest breakpoint that fits in the window.
     private static double ContainerWidthIn(double viewportWidth) =>
         ThemeVariables.Current.Breakpoints.Values.Where(width => width <= viewportWidth).DefaultIfEmpty(double.PositiveInfinity).Max();
-
-    /// <summary>
-    /// The height of a line of text: the line height that applies to the element, or else the one its font asks for.
-    /// </summary>
-    private static double LineHeightOf(Layoutable element, double? fontSize = null)
-    {
-        var lineHeight = element.GetValue(TextBlock.LineHeightProperty);
-
-        if (!double.IsNaN(lineHeight))
-        {
-            return lineHeight;
-        }
-
-        var typeface = new Typeface(
-            element.GetValue(TextElement.FontFamilyProperty),
-            element.GetValue(TextElement.FontStyleProperty),
-            element.GetValue(TextElement.FontWeightProperty),
-            element.GetValue(TextElement.FontStretchProperty));
-
-        if (!FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphs))
-        {
-            return double.NaN;
-        }
-
-        var metrics = glyphs.Metrics;
-        return (fontSize ?? element.GetValue(TextElement.FontSizeProperty)) * metrics.LineSpacing / metrics.DesignEmHeight;
-    }
 
     private static double Along(Size size, bool isHorizontal) => isHorizontal ? size.Width : size.Height;
 

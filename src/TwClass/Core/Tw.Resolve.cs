@@ -242,7 +242,7 @@ public partial class Tw
                 var name = other.Utility.Split(PartSeparator)[0];
 
                 // A line height with em needs this size itself.
-                name = name.StartsWith("text-", StringComparison.Ordinal) && CssMath.IsNeeded(name) ? WithoutModifier(SizeOfText(name)) : name;
+                name = name.StartsWith("text-", StringComparison.Ordinal) && (CssMath.IsNeeded(name) || HasFontUnit(name)) ? WithoutModifier(SizeOfText(name)) : name;
                 size = TryParseFontSizeUtility(name, out var utility) ? utility.Size : size;
             }
 
@@ -251,18 +251,116 @@ public partial class Tw
             static string WithoutModifier(string name) => ClassOrder.IndexOfModifier(name) is > 0 and var slash ? name[..slash] : name;
         }
 
-        // The em of a font size is the one of the parent, but that of the line height after it is the font size.
+        double SizeOfFont(string unit)
+        {
+            if (unit == "em")
+            {
+                return SizeOfEm();
+            }
+
+            var height = unit == "lh" ? LineHeightOfClasses() : null;
+            return height is { } known && !double.IsNaN(known)
+                ? Math.Max(known, SmallestTextMetric)
+                : surroundings.SizeOfFontUnit(unit, SizeOfEm(), TypefaceOfClasses(), hasLineHeight: height is not null);
+        }
+
+        // As with the font size, the classes count on every element: a Border has no font, but in CSS its ch has one.
+        Typeface TypefaceOfClasses()
+        {
+            var typeface = surroundings.CurrentTypeface();
+            var (family, style, weight, stretch) = (typeface.FontFamily, typeface.Style, typeface.Weight, typeface.Stretch);
+            FontWeight? weightOfSize = null;
+            var hasWeight = false;
+
+            foreach (var other in tokens)
+            {
+                var parts = other.Utility.Split(PartSeparator);
+
+                foreach (var part in parts[1..])
+                {
+                    weightOfSize = TryParseKeywordUtility(part, out var partAssignments) && partAssignments[0].Value is FontWeight weightOfPart ? weightOfPart : weightOfSize;
+                }
+
+                if (!TryParseKeywordUtility(parts[0], out var assignments))
+                {
+                    continue;
+                }
+
+                foreach (var assignment in assignments)
+                {
+                    switch (assignment.Value)
+                    {
+                        case FontFamily value: family = value; break;
+                        case FontStyle value: style = value; break;
+                        case FontWeight value: (weight, hasWeight) = (value, true); break;
+                        case FontStretch value: stretch = value; break;
+                    }
+                }
+            }
+
+            return new Typeface(family, style, hasWeight ? weight : weightOfSize ?? weight, stretch);
+        }
+
+        // Null without such a class, and not a number for the line height of the font itself.
+        double? LineHeightOfClasses()
+        {
+            TextMetricUtility? ofSize = null;
+            TextMetricUtility? ofSlash = null;
+            TextMetricUtility? ofLeading = null;
+
+            foreach (var other in tokens)
+            {
+                var parts = other.Utility.Split(PartSeparator);
+
+                foreach (var part in parts[1..])
+                {
+                    if (part.StartsWith(' ') && part.EndsWith(" LineHeight", StringComparison.Ordinal))
+                    {
+                        (ofSize, ofSlash) = (TextMetricUtility.Inherit, null);
+                    }
+                    else if (TryParseLineHeightUtility(HasFontUnit(part) || CssMath.IsNeeded(part) ? ReplaceFontUnits(part, SizeOfFontForLine) : part, out var height))
+                    {
+                        (ofSize, ofSlash) = (height, null);
+                    }
+                }
+
+                var name = parts[0];
+
+                if (name.StartsWith("leading-", StringComparison.Ordinal) && TryParseLineHeightUtility(ReplaceFontUnits(name, SizeOfFontForLine), out var leadingOfClass))
+                {
+                    (ofLeading, ofSlash) = (leadingOfClass, null);
+                }
+                else if (name.StartsWith("text-", StringComparison.Ordinal) && TryParseFontSizeUtility(ReplaceFontUnits(SizeOfText(name), SizeOfFontForLine), out var size) &&
+                    (size.LineHeight is not null || size.DefaultLineHeight is not null))
+                {
+                    (ofSlash, ofSize) = (size.LineHeight, size.DefaultLineHeight ?? ofSize);
+                }
+                else if (name == " inherit LineHeight")
+                {
+                    (ofLeading, ofSlash) = (TextMetricUtility.Inherit, null);
+                }
+            }
+
+            return (ofSlash ?? ofLeading ?? ofSize) is not { } found ? null
+                : found == TextMetricUtility.Inherit ? (double)surroundings.InheritedTextValue("LineHeight")!
+                : found.IsRelative ? found.Resolve(SizeOfEm()) : found.Value;
+        }
+
+        // A line height in lh is a part of the line height of the parent.
+        double SizeOfFontForLine(string unit) => unit == "lh" ? SizeOfParentFont(unit) : SizeOfFont(unit);
+
+        double SizeOfParentFont(string unit) => unit == "em" ? surroundings.InheritedFontSize() : surroundings.SizeOfInheritedFontUnit(unit);
+
+        // The units of a font size are those of the parent, but the ones of the line height after it follow the new size.
         string SizeOfText(string name)
         {
-            if (!CssMath.IsNeeded(name))
+            if (!CssMath.IsNeeded(name) && !HasFontUnit(name))
             {
                 return name;
             }
 
             var slash = ClassOrder.IndexOfModifier(name);
-            return slash < 0 ? Calculate(name, SizeOfUnit) : Calculate(name[..slash], SizeOfUnit) + name[slash..];
-
-            double? SizeOfUnit(string unit) => unit is "em" or "%" ? SizeOfFont(unit, surroundings.InheritedFontSize()) : null;
+            return slash < 0 ? ReplaceFontUnits(name, SizeOfParentFont) : ReplaceFontUnits(name[..slash], SizeOfParentFont) + name[slash..];
         }
 
         // While the size of the window or the container is not known, such a class is not there.
@@ -339,8 +437,12 @@ public partial class Tw
                 Array.ForEach(parts[1..], ApplyPart);
             }
 
-            var token = !writtenToken.StartsWith("text-[", StringComparison.Ordinal) ? ReplaceEm(writtenToken, SizeOfEm)
-                : SizeOfText(writtenToken) is var text && CssMath.IsNeeded(text) ? Calculate(text, unit => unit is "em" or "%" ? SizeOfFont(unit, SizeOfEm()) : null)
+            // h-lh is as high as h-[1lh].
+            writtenToken = writtenToken is "h-lh" or "min-h-lh" or "max-h-lh" or "block-lh" or "min-block-lh" or "max-block-lh" ? writtenToken[..^2] + "[1lh]" : writtenToken;
+
+            var isLineHeight = writtenToken.StartsWith("leading-", StringComparison.Ordinal) || writtenToken.StartsWith("text-", StringComparison.Ordinal);
+            var token = !writtenToken.StartsWith("text-[", StringComparison.Ordinal) ? ReplaceFontUnits(writtenToken, isLineHeight ? SizeOfFontForLine : SizeOfFont)
+                : SizeOfText(writtenToken) is var text && (CssMath.IsNeeded(text) || HasFontUnit(text)) ? ReplaceFontUnits(text, SizeOfFontForLine)
                 : text;
             var hasOpenSize = classToken.HasLayoutUnit;
 
@@ -1263,11 +1365,6 @@ public partial class Tw
 
         double PixelsOfMetric(TextMetricUtility metric) => metric.IsRelative ? metric.Resolve(EffectiveFontSize()) : metric.Value;
 
-        // The line height of these classes is not on the element yet.
-        height = LinesOf("Height", height);
-        minHeight = LinesOf("MinHeight", minHeight);
-        maxHeight = LinesOf("MaxHeight", maxHeight);
-
         if (hasTextDecoration)
         {
             if (textDecorationLocations.Count > 0)
@@ -1322,13 +1419,13 @@ public partial class Tw
                 return;
             }
 
-            var utility = ReplaceEm(part, SizeOfEm);
+            var utility = ReplaceFontUnits(part, part.StartsWith("leading-", StringComparison.Ordinal) ? SizeOfFontForLine : SizeOfFont);
 
             if (TryStripPrefix(part, VariationsStart, out var variations))
             {
                 values[FontVariationsName] = variations;
             }
-            else if (TryParseLineHeightUtility(CssMath.IsNeeded(part) ? utility : part, out var height))
+            else if (TryParseLineHeightUtility(CssMath.IsNeeded(part) || HasFontUnit(part) ? utility : part, out var height))
             {
                 (defaultLineHeight, pairedLineHeight) = (height, null);
             }
@@ -1568,26 +1665,6 @@ public partial class Tw
             }
 
             return new SolidColorBrush(color.Resolve(color.IsCurrent ? CurrentColor() : default));
-        }
-
-        double LinesOf(string propertyName, double pixels)
-        {
-            if (!relativeSizes.TryGetValue(propertyName, out var size) || size.Length.Basis != RelativeTo.LineHeight)
-            {
-                return pixels;
-            }
-
-            if (lineHeight is { } known && FindKeywordProperty(element.GetType(), "LineHeight") is not null)
-            {
-                pixels = Math.Max(PixelsOfMetric(known), SmallestTextMetric);
-            }
-            else if (hasFontSize && FindKeywordProperty(element.GetType(), "FontSize") is not null)
-            {
-                pixels = LineHeightOf((Layoutable)element, Math.Max(fontSize, SmallestTextMetric));
-            }
-
-            relativeSizes[propertyName] = size with { Pixels = pixels };
-            return pixels;
         }
 
         int CountTracks(string propertyName) => (int)Measure(propertyName, new RelativeLength(1, RelativeTo.TrackCount));

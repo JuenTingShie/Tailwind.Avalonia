@@ -70,12 +70,12 @@ type SizeOf = (unit: string) => number | undefined;
 export const usualSizes = (hasPercentages: boolean): SizeOf => (unit) =>
   unit === 'em' ? usualFontSize
   : unit === '%' ? (hasPercentages ? usualPart : undefined)
-  : /^(?:[sld]?v|cq)/.test(unit) ? usualPart
+  : /^(?:ex|ch|ic|cap|lh|[sld]?v.*|cq.*)$/.test(unit) ? usualPart
   : undefined;
 
 /**
  * Whether a text has a calculation that is right in CSS, but that the library cannot do: one with a unit or a function that is
- * not supported, such as 1ch or round(), or one with a percentage for a class that does not take it.
+ * not supported, such as 1rlh or round(), or one with a percentage for a class that does not take it.
  */
 export const isOpenMath = (text: string, hasPercentages = false): boolean => [...text.matchAll(anyFunction)].some((match) => {
   const end = findEnd(text, match.index + match[0].length - 1);

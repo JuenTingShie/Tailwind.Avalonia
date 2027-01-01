@@ -130,6 +130,22 @@ public class FontWidthRenderTests
         }
     });
 
+    // The sizes that a browser has with the same classes.
+    [Theory]
+    [InlineData("text-[20px] w-[10ch] h-[10ex]", 110.344, 101.359)]
+    [InlineData("text-[20px] font-bold w-[10ch] h-[10cap]", 110.344, 141.984)]
+    [InlineData("text-[20px] font-stretch-75% w-[10ch] h-[1ch]", 83, 8.3)]
+    public void Units_Of_The_Font_Follow_The_Width(string classes, double width, double height) => Run(() =>
+    {
+        var text = TextWith(classes);
+        var window = new Window { Content = text };
+        window.Show();
+        window.UpdateLayout();
+        Assert.Equal(width, text.Width, 0.02);
+        Assert.Equal(height, text.Height, 0.02);
+        window.Close();
+    });
+
     [Fact]
     public void A_Font_Without_Widths_Is_Left_Alone() => RenderPlatformFixture.Run(() =>
         Assert.False(With(new TextBlock(), "font-stretch-90%").IsSet(TextBlock.FontVariationsProperty)));
