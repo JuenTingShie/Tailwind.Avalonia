@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## Unreleased
+
+### Added
+
+- `calc()`, `min()`, `max()` and `clamp()`, as in Tailwind, for every class that takes a length, an angle, a time or a number: `w-[calc(10rem+2px)]`, `text-[clamp(1rem,20px,3rem)]`, `z-[calc(5*2)]`. They can use variables, as in `rounded-[calc(var(--radius-xl)-1px)]`, and stand in variants such as `min-[calc(40rem+1px)]:`. Calculations that mix `%` or `vw` with other units, such as `w-[calc(100%-2rem)]`, are not supported yet and are ignored with a warning in the log, as before.
+- `--spacing(4)` in brackets is four times the variable `--spacing`: `py-[calc(--spacing(4)-1px)]`.
+- Lengths in `in`, `cm`, `mm`, `Q`, `pc` and `pt`: `w-[5cm]` and `text-[12pt]`.
+- `Tw.Theme` takes the same calculations and units: `--radius-card: calc(var(--radius-xl) - 1px)` and `--spacing-gutter: --spacing(6)`.
+- The extensions for Visual Studio and Visual Studio Code and the build know the calculations. The extensions also suggest variables inside them, as in `p-[calc(var(`.
+
+### Fixed
+
+- `mask-radial-at-[percentage:50%]` sets the center of the mask, as in Tailwind. It was ignored.
+
 ## 12.0.0-preview.9 — 2027-01-01
 
 When you upgrade from preview.8, check Breaking first: it lists what can look different without a change to your classes. When you upgrade from an older version, also follow the steps under Breaking of the versions in between.

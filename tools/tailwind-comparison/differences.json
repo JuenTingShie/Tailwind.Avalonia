@@ -42,16 +42,16 @@
   },
   {
     "only": "tailwind",
-    "reason": "Not yet, see the README: units other than px, rem, em and %, and vw and vh for anything but sizes.",
+    "reason": "Not yet, see the README: units that depend on the font or the window, except em, rem and sizes in vw and vh.",
     "classes": [
-      "[a-z@-]+-\\[-?[\\d.]+(in|cm|mm|pt|pc|Q|ch|ex|lh|vw|vh|vmin|vmax|dvh|vi)\\]"
+      "[a-z@-]+-\\[-?[\\d.]+(ch|ex|lh|vw|vh|vmin|vmax|dvh|vi)\\]"
     ]
   },
   {
     "only": "tailwind",
-    "reason": "Not yet, see the README: calculations.",
+    "reason": "Not yet, see the README: calculations that mix percentages with other units.",
     "classes": [
-      "[a-z-]+-\\[(calc|min|max|clamp)\\(.+\\)\\]"
+      "[a-z-]+-\\[(calc\\(100%-10px\\)|max\\(10px,50%\\))\\]"
     ]
   },
   {
@@ -177,16 +177,24 @@
     "reason": "Not yet: a negative value or a percentage in brackets for these classes.",
     "classes": [
       "-[a-z-]+-\\[-(10px|20%)\\]",
-      "(ring|inset-ring|divide-[xy]|decoration)-\\[-10px\\]",
-      "-?(space-[xy]|tracking|underline-offset|gap(-[xy])?|decoration|stroke)-\\[(percentage:)?-?[\\d.]+%\\]"
+      "(ring|inset-ring|divide-[xy]|decoration)-\\[(-10px|calc\\(1px-5px\\))\\]",
+      "-?(space-[xy]|tracking|underline-offset|gap(-[xy])?|decoration|stroke)-\\[(percentage:)?(-?[\\d.]+%|calc\\([\\d%*-]+%[\\d%*-]*\\))\\]",
+      "delay-\\[calc\\(1s-2s\\)\\]"
     ]
   },
   {
     "only": "tailwind",
     "reason": "Not yet: a length for the place of a color in a gradient, and a plus sign.",
     "classes": [
-      "(from|via|to)-\\[(length:)?-?[\\d.]+(px|rem|em)\\]",
+      "(from|via|to)-\\[(length:)?-?[\\d.]+(px|rem|em|in|cm|mm|pt|pc|Q)\\]",
       "(from|via|to)-\\[\\+5%\\]"
+    ]
+  },
+  {
+    "only": "tailwind",
+    "reason": "Tailwind does not check the place of a color in a gradient. With a number or an angle, no browser shows the gradient.",
+    "classes": [
+      "(from|via|to)-\\[(calc|min|clamp|--spacing)\\(.*\\)\\]"
     ]
   },
   {
@@ -196,6 +204,7 @@
       "-?(bg-linear|bg-conic|bg-radial|mask-linear|mask-radial)-\\[(color:)?(red|transparent|#.+|(rgba?|hsl|oklch)\\(.+\\))\\]",
       "mask-linear-\\[to_right\\]",
       "mask-radial-\\[circle\\]",
+      "bg-radial-\\[calc\\(1px-5px\\)\\]",
       "(bg-linear|mask-linear|mask-conic)-\\[0\\]"
     ]
   },
@@ -203,16 +212,15 @@
     "only": "tailwind",
     "reason": "Not yet: an angle for the place of a color in a round mask, and two places in one class.",
     "classes": [
-      "mask-conic-(from|to)-\\[-?[\\d.]+(deg|turn|grad|rad)\\]",
-      "mask-.+-(from|to)-\\[\\S+_\\S+\\]",
-      "mask-radial-at-\\[percentage:50%\\]"
+      "mask-conic-(from|to)-\\[(-?[\\d.]+(deg|turn|grad|rad)|calc\\(45deg\\*2\\))\\]",
+      "mask-.+-(from|to)-\\[\\S+_\\S+\\]"
     ]
   },
   {
     "only": "tailwind",
     "reason": "Not yet: a position or size without its name. Write bg-position-[...], bg-size-[...], mask-position-[...] or mask-size-[...].",
     "classes": [
-      "(bg|mask)-\\[(-?[\\d.]+(px|rem|em|%)|\\S+_\\S+|center|cover)\\]"
+      "(bg|mask)-\\[(-?[\\d.]+(px|rem|em|in|cm|mm|pt|pc|Q|%)|(calc|min|clamp|--spacing)\\(.+\\)|\\S+_\\S+|center|cover)\\]"
     ]
   },
   {
@@ -265,7 +273,7 @@
     "reason": "An aspect ratio of 0 changes nothing in a browser.",
     "classes": [
       "aspect-0/2",
-      "aspect-\\[0\\]"
+      "aspect-\\[(0|calc\\((0|1-5)\\))\\]"
     ]
   },
   {
@@ -277,7 +285,7 @@
   },
   {
     "only": "tailwind",
-    "reason": "Not yet: a breakpoint in other units than px, rem and em.",
+    "reason": "Not yet: a breakpoint in a unit that depends on the window.",
     "classes": [
       "min-\\[50vw\\]:opacity-50"
     ]

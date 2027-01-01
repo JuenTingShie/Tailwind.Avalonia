@@ -51,6 +51,11 @@ internal enum CssTypes
 /// </summary>
 internal readonly record struct CssValue(CssTypes Type, string Text)
 {
+    /// <summary>
+    /// Whether the value is the result of a calculation. Where CSS does not take it, CSS then takes the nearest one instead.
+    /// </summary>
+    public bool IsComputed { get; init; }
+
     public string Description => Type switch
     {
         CssTypes.Color => "a color",
@@ -73,9 +78,37 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
     };
 
     /// <summary>
-    /// Finds the type of a value that an app wrote.
+    /// The value of a class with a minus sign in front. Two minus signs cancel each other out.
+    /// </summary>
+    public CssValue Negate() => this with
+    {
+        Text = CssMath.IsWhole(Text) ? $"calc({Text} * -1)" : Text.StartsWith('-') ? Text.Substring(1) : "-" + Text,
+    };
+
+    /// <summary>
+    /// Finds the type of a value that an app wrote, and calculates it. A calculation with em stays, because the font size is not
+    /// known here.
     /// </summary>
     public static CssValue Read(string text)
+    {
+        if (!CssMath.IsNeeded(text))
+        {
+            return FindType(text);
+        }
+
+        var folded = CssMath.Fold(text);
+        var value = FindType(folded);
+
+        if (value.Type == CssTypes.Other && CssMath.IsNeeded(folded))
+        {
+            var type = FindType(CssMath.Fold(folded, CssMath.UsualFontSize)).Type;
+            value = value with { Type = type == CssTypes.NegativeLength ? CssTypes.Length : type };
+        }
+
+        return value with { IsComputed = CssMath.IsWhole(text) };
+    }
+
+    private static CssValue FindType(string text)
     {
         var match = Patterns.Number.Match(text);
 
@@ -96,7 +129,7 @@ internal readonly record struct CssValue(CssTypes Type, string Text)
 
         // The classes know no exponent, no plus sign and only small letters.
         var number = match.Groups["exponent"].Success
-            ? double.Parse(text.Substring(0, text.Length - unit.Length), NumberStyles.Float, CultureInfo.InvariantCulture).ToString("0.##########", CultureInfo.InvariantCulture)
+            ? CssMath.Write(double.Parse(text.Substring(0, text.Length - unit.Length), NumberStyles.Float, CultureInfo.InvariantCulture))
             : text.Substring(0, text.Length - unit.Length).TrimStart('+');
         return new CssValue(
             unit switch

@@ -389,7 +389,7 @@ public class TwVariableClassesTests
     [InlineData("foo-red/(--spacing)")]
     [InlineData("bg-(--color-brand,red)")]
     [InlineData("bg-[var(--color-brand,red)]")]
-    [InlineData("w-[calc(var(--spacing)*2)]")]
+    [InlineData("w-[calc(100%-var(--spacing))]")]
     [InlineData("origin-(--spacing)")]
     [InlineData("from-(length:--spacing)")]
     [InlineData("bg-linear-(--color-brand)")]

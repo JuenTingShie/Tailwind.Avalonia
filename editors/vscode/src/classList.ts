@@ -1,5 +1,6 @@
 import type { ClassContext } from './classContext.ts';
-import { cssTypes, describeValue, formatNumber, readValue, type CssValue } from './cssValue.ts';
+import { formatNumber } from './cssMath.ts';
+import { cssTypes, describeValue, negate, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { themeSuggestions } from './themeNamespaces.ts';
 import { defaultsOf, findDefaultWidth, findThemeClass, isColor, isIn, isOther, isOwn, isSameKind, isShadow, namespacesOf, parseThemeValue, partsOf, toCssValue, typeOf, type ThemeVariables, type VariableSource } from './themeVariables.ts';
@@ -341,7 +342,7 @@ export function applyTheme(list: ClassList, theme: ThemeVariables): ClassList {
     const root = prefix.slice(isNegative ? 1 : 0, -1);
     const hint = namespacesOf(root).find(([namespace]) => isIn(namespace, variable))?.[1] ?? (variable.startsWith('--default-') && !root.startsWith('divide') ? 'length' : '');
     const use = findUse(list.variables.uses, root, hint);
-    const text = !isNegative ? value.text : value.text.startsWith('-') ? value.text.slice(1) : `-${value.text}`;
+    const text = isNegative ? negate(value.text) : value.text;
 
     // Masks do not know the color of the text.
     if (use === undefined || (root.startsWith('mask-') && value.text.toLowerCase() === 'currentcolor')) {

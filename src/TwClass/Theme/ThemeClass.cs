@@ -213,9 +213,8 @@ internal readonly record struct ThemeClass(string Root, bool IsNegative, string 
         }
 
         var text = Steps is { } steps ? Multiply(Use, value, steps)?.Text
-            : !IsNegative ? value.Text
-            : value.Text.StartsWith('-') ? value.Text[1..]
-            : "-" + value.Text;
+            : !IsNegative ? Use.Settle(value).Text
+            : Use.Settle(value.Negate()).Text;
         var variable = Variable;
         var parts = ThemeNamespace.PartsOf(variable)
             .Where(part => theme.Contains(variable + part.Suffix) && !theme.IsWrong(variable + part.Suffix))

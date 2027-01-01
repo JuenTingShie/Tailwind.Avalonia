@@ -1,9 +1,10 @@
 import type { ClassList } from './classList.ts';
 import { checkKeyframes, defaultKeyframes, keyframesStart, parseAnimations } from './cssAnimation.ts';
-import { cssTypes, describeValue, fitsShadow, formatNumber, readShadows, readValue, type CssValue } from './cssValue.ts';
+import { foldMath, formatNumber, isWholeMath, replaceSpacing, usualFontSize } from './cssMath.ts';
+import { cssTypes, describeValue, fitsShadow, readShadows, readValue, type CssValue } from './cssValue.ts';
 import { parseColor } from './themeColor.ts';
 import { classNamespaces, otherClassNames, themeNamespaces, themeParts, type ThemeNamespace } from './themeNamespaces.ts';
-import { findUse, takes, type VariableData } from './variableClass.ts';
+import { findUse, settle, takes, type VariableData } from './variableClass.ts';
 
 /** A mistake in the text of a theme, and which part of the text it is about. */
 export interface ThemeProblem {
@@ -217,7 +218,7 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
   for (const [name, value] of [...references].map(([name, { part }]) => [name, follow(name, part)] as const)) {
     if (value === undefined) {
       const { part } = references.get(name)!;
-      wrong.set(name, { text: part.text, part });
+      wrong.set(name, { text: expandSpacing(part.text), part });
     } else {
       values.set(name, value);
     }
@@ -298,7 +299,7 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
 
   function replaceVariables(text: string): { text: string } | { problem: string } {
     let problem = '';
-    const result = text.replace(reference, (_, name: string) => {
+    const result = expandSpacing(text).replace(reference, (_, name: string) => {
       const expanded = expand(name, []);
 
       if ('text' in expanded) {
@@ -311,11 +312,11 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
       return '';
     });
 
-    return problem === '' ? { text: result } : { problem };
+    return problem === '' ? { text: foldMath(result) } : { problem };
   }
 
   function declare(name: string, part: TextPart): void {
-    const value = part.text;
+    const value = expandSpacing(part.text);
 
     if (name.startsWith('--animate-')) {
       animations.set(name, part);
@@ -466,7 +467,7 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
     }
 
     const value = values.get(name);
-    const text = own.get(name)?.text ?? references.get(name)?.part.text ?? wrong.get(name)?.text ??
+    const text = own.get(name)?.text ?? expandSpacing(references.get(name)?.part.text) ?? wrong.get(name)?.text ??
       (value === undefined ? others.get(name)?.text : toCssValue(value, names).text);
 
     if (text === undefined) {
@@ -489,6 +490,11 @@ export function parseTheme(list: ClassList, css: string | undefined): { variable
 
     return { text: result + text.slice(position) };
   }
+}
+
+/** As in Tailwind, --spacing(4) is four times the variable, which the theme can still change. */
+function expandSpacing<Text extends string | undefined>(text: Text): Text {
+  return (text === undefined ? text : replaceSpacing(text, 'var(--spacing)', ' ')) as Text;
 }
 
 /** The variable that is the whole value. */
@@ -523,7 +529,7 @@ export function parseThemeValue({ variables: data }: ClassList, colors: Readonly
   }
 
   if (isShadow(name)) {
-    const text = value.replace(/\s+/g, ' ');
+    const text = foldMath(value).replace(/\s+/g, ' ');
     const shadows = readShadows(text, colors);
     return name.startsWith('--text-') && text.toLowerCase() === 'none' ? 'none'
       : shadows !== undefined && fitsShadow(root, shadows) && shadows.every(({ lengths }) => lengths.every((length) => knownSize.test(length))) ? text
@@ -532,11 +538,13 @@ export function parseThemeValue({ variables: data }: ClassList, colors: Readonly
 
   // Any word can be the name of @keyframes.
   if (root === 'animate') {
-    return parseAnimations(value) === undefined ? undefined : value.replace(/\s+/g, ' ');
+    const text = foldMath(value);
+    return parseAnimations(text) === undefined ? undefined : text.replace(/\s+/g, ' ');
   }
 
-  const css = readValue(value, colors);
-  const pixels = kind === lengthKind ? parseLength(css.text, root === undefined) : undefined;
+  const found = readValue(root === undefined ? foldMath(value, usualFontSize) : value, colors);
+  const css = use === undefined ? found : settle(use, found);
+  const pixels = kind === lengthKind && !(css.isComputed === true && css.text === '0') ? parseLength(css.text, root === undefined) : undefined;
 
   if (pixels !== undefined) {
     return pixels;
@@ -548,7 +556,7 @@ export function parseThemeValue({ variables: data }: ClassList, colors: Readonly
 
   const isRight = use !== undefined && takes({ data, colors }, use, css);
   const isLength = (css.type & (cssTypes.length | cssTypes.negativeLength)) !== 0;
-  return isRight && (!isLength || /\d(?:px|r?em)$/i.test(css.text)) && ((kind !== lengthKind && kind !== 'a size') || !css.text.includes(' ')) ? css.text : undefined;
+  return isRight && (!isLength || /\d(?:px|r?em)$/i.test(css.text) || isWholeMath(css.text)) && ((kind !== lengthKind && kind !== 'a size') || !css.text.includes(' ') || isWholeMath(css.text)) ? css.text : undefined;
 }
 
 /** Tailwind's default theme. */
