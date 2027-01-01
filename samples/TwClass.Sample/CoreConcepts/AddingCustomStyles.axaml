@@ -83,6 +83,26 @@
         </docs:DocsSection>
 
         <docs:DocsSection
+            Heading="Lengths that follow the font"
+            Summary="ch is the width of a 0 in the font of the element, and lh its line height. ex, cap and ic work as well. The line of text is never wider than 30ch, and the bars next to the text are as high as one and two of its lines.">
+            <docs:DocsExample>
+                <StackPanel tw:Tw.Class="gap-6">
+                    <TextBlock
+                        docs:DocsCode.Show="True"
+                        docs:DocsCode.Attributes="Text"
+                        Text="A line of this text ends after about thirty characters, whatever its font size is."
+                        HorizontalAlignment="Left"
+                        tw:Tw.Class="text-wrap max-w-[30ch] text-lg text-gray-900 dark:text-white" />
+                    <StackPanel Orientation="Horizontal" tw:Tw.Class="gap-3">
+                        <TextBlock docs:DocsCode.Show="True" tw:Tw.Class="h-[1lh] w-[1ch] bg-sky-500 text-lg" VerticalAlignment="Top" />
+                        <TextBlock docs:DocsCode.Show="True" tw:Tw.Class="h-[2lh] w-[1ch] bg-sky-500 text-lg" VerticalAlignment="Top" />
+                        <TextBlock docs:DocsCode.Show="True" docs:DocsCode.Attributes="Text" Text="Two lines of text" tw:Tw.Class="text-wrap w-[8ch] text-lg text-gray-900 dark:text-white" />
+                    </StackPanel>
+                </StackPanel>
+            </docs:DocsExample>
+        </docs:DocsSection>
+
+        <docs:DocsSection
             Heading="Using a variable as the value"
             Summary="Parentheses take a theme variable: fill-(--my-color) is short for fill-[var(--my-color)]. The page Theme variables shows how to set one.">
             <docs:DocsExample>
