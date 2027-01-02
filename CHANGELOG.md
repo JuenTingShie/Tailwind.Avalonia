@@ -2,24 +2,31 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 12.0.0-preview.10 — 2027-01-02
+
+When you upgrade from preview.9, check Breaking first: it lists what can look different without a change to your classes. When you upgrade from an older version, also follow the steps under Breaking of the versions in between.
+
+### Breaking
+
+- Classes and theme values with a calculation or one of the units under Added take effect, such as `w-[calc(100%-2rem)]`, `p-[2vw]` and `--radius-card: 5pt`. They were ignored with a warning in the log or from the build. To upgrade, remove the ones that you left in your classes or your theme and do not want.
+- `h-lh`, `min-h-lh` and `max-h-lh` use the line height of the classes on every element, as in Tailwind: `h-lh text-lg` on a `Border` is 28px high. It was the line height of the text around it. To upgrade, remove the text classes that the height must not follow, or write the height in pixels.
 
 ### Added
 
 - `calc()`, `min()`, `max()` and `clamp()`, as in Tailwind, for every class that takes a length, an angle, a time or a number: `w-[calc(10rem+2px)]`, `text-[clamp(1rem,20px,3rem)]`, `z-[calc(5*2)]`. They can use variables, as in `rounded-[calc(var(--radius-xl)-1px)]`, and stand in variants such as `min-[calc(40rem+1px)]:`.
-- Calculations can mix percentages with other units: `w-[calc(100%-2rem)]`, `h-[min(100%,20rem)]`, `left-[calc(50%-1px)]`. This works for sizes, padding, margin, offsets, `translate-*`, `basis-*`, the tracks of a `Grid`, `rounded-*`, `indent-*`, font sizes and line heights, and follows the layout when it changes. In other classes, such as `bg-position-*`, they are still ignored with a warning in the log.
+- Calculations can mix percentages with other units: `w-[calc(100%-2rem)]`, `h-[min(100%,20rem)]`, `left-[calc(50%-1px)]`. This works for sizes, padding, margin, offsets, `translate-*`, `basis-*`, `flex-*`, the tracks of a `Grid`, `rounded-*`, `indent-*`, font sizes and line heights, and follows the layout when it changes. In other classes, such as `bg-position-*`, they are still ignored with a warning in the log.
 - Lengths in parts of the window or of a container in every class, and not only in sizes: `p-[2vw]`, `text-[clamp(1rem,5vw,3rem)]`, `rounded-[1cqw]`.
 - The units `vmin`, `vmax`, `vi` and `vb`, also with `s`, `l` or `d` in front, and `cqmin` and `cqmax`.
 - Lengths in units of the font: `ch`, `ex`, `cap`, `ic` and `lh`, as in `max-w-[60ch]`, `h-[2lh]` and `w-[calc(100%-4ch)]`. They follow the font, the font size and the line height of the element.
 - `--spacing(4)` in brackets is four times the variable `--spacing`: `py-[calc(--spacing(4)-1px)]`.
 - Lengths in `in`, `cm`, `mm`, `Q`, `pc` and `pt`: `w-[5cm]` and `text-[12pt]`.
-- `Tw.Theme` takes the same calculations and units: `--radius-card: calc(var(--radius-xl) - 1px)` `--spacing-gutter: --spacing(6)` and `--spacing-page: calc(100% - 2rem)`.
+- `Tw.Theme` takes the same calculations and units: `--radius-card: calc(var(--radius-xl) - 1px)`, `--spacing-gutter: --spacing(6)` and `--spacing-page: calc(100% - 2rem)`.
 - The extensions for Visual Studio and Visual Studio Code and the build know the calculations. The extensions also suggest variables inside them, as in `p-[calc(var(`.
+- HTML to AXAML on the sample site knows that `text-[calc(1rem+2px)]`, `text-[5vw]` and `text-[2lh]` are font sizes and `font-[calc(3*100)]` is a weight, so they take the place of the size or the weight around them.
 
 ### Fixed
 
 - `mask-radial-at-[percentage:50%]` sets the center of the mask, as in Tailwind. It was ignored.
-- `h-lh`, `min-h-lh` and `max-h-lh` use the line height of the classes on every element, as in Tailwind: `h-lh text-lg` on a `Border` is 28px high. It was the line height of the text around it.
 
 ## 12.0.0-preview.9 — 2027-01-01
 

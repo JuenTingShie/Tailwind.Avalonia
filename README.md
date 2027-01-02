@@ -21,7 +21,7 @@ The major version follows Avalonia.
 TwClass is on [nuget.org](https://www.nuget.org/packages/TwClass):
 
 ```shell
-dotnet add package TwClass --version 12.0.0-preview.9
+dotnet add package TwClass --version 12.0.0-preview.10
 ```
 
 The package has the same name as the namespace, `TwClass` without a dot. If you cannot use nuget.org, download the `.nupkg` file from the [GitHub release](https://github.com/JuenTingShie/TwClass/releases) and install it from a [local folder](https://learn.microsoft.com/nuget/hosting-packages/local-feeds).
