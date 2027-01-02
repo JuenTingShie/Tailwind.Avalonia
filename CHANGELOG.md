@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented in this file.
 
-## Unreleased
+## 12.0.0-preview.10 — 2027-01-02
+
+When you upgrade from preview.9, check Breaking first: it lists what can look different without a change to your classes. When you upgrade from an older version, also follow the steps under Breaking of the versions in between.
 
 ### Breaking
 
